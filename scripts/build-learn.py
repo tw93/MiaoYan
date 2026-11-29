@@ -591,7 +591,8 @@ def page(lang):
             "@type": "BreadcrumbList",
             "itemListElement": [
                 {"@type": "ListItem", "position": 1, "name": ui["home_name"], "item": SITE + site.lang_entry(lang)[1]},
-                {"@type": "ListItem", "position": 2, "name": copy["title"], "item": canonical},
+                {"@type": "ListItem", "position": 2, "name": ui["hub"]["title"], "item": SITE + bt.route(lang)},
+                {"@type": "ListItem", "position": 3, "name": copy["title"], "item": canonical},
             ],
         },
         {
@@ -636,6 +637,7 @@ def page(lang):
     shot = f"/assets/shots/{lang}-split-1400.webp"
     finish_text = inline(copy["finish_text"])
     main = f"""<main class="tool-page learn-page">
+  <nav class="blog-crumb" aria-label="Breadcrumb"><a href="{bt.route(lang)}">{esc(ui["hub"]["title"])}</a></nav>
   <h1 class="section-title">{esc(copy["title"])}</h1>
   <p class="section-lede">{esc(copy["lede"])}</p>
   <div class="tool learn-tool" id="learn-tool">

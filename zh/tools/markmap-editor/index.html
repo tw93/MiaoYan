@@ -583,6 +583,7 @@ section { margin-bottom: var(--gap); scroll-margin-top: var(--anchor-clear); }
 .blog-group + .blog-group { margin-top: 56px; }
 .blog-group-title { font-family: var(--serif); font-weight: 500; font-size: var(--text-title); line-height: 1.3; color: var(--near-black); margin: 0 0 6px; }
 .blog-group-description { font-size: var(--text-lede); color: var(--olive); margin: 0 0 20px; }
+.blog-group-title + .blog-cards { margin-top: 16px; }
 .blog-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .blog-card, .blog-related-list a {
   background: var(--ivory); border: 1px solid var(--line); border-radius: 14px;
@@ -595,6 +596,7 @@ section { margin-bottom: var(--gap); scroll-margin-top: var(--anchor-clear); }
 .blog-card-body { display: flex; flex-direction: column; flex: 1; padding: 18px 20px 20px; }
 .blog-card-title { font-weight: 600; font-size: var(--text-lede); line-height: 1.35; color: var(--near-black); margin: 0 0 6px; }
 .blog-card-desc { font-size: var(--text-body); line-height: 1.6; color: var(--dark-warm); margin: 0 0 14px; }
+.blog-card-desc:last-child { margin-bottom: 0; }
 .blog-card-meta, .blog-related-meta, .blog-related-cat { font-size: var(--text-meta); color: var(--stone); }
 .blog-card-meta { margin-top: auto; }
 @media (hover: hover) {
@@ -671,17 +673,23 @@ html:is([lang="zh-CN"], [lang="zh-Hant"], [lang="ja"], [lang="ko"]) .blog-title 
 /* Free tools (scripts/build-tools.py): the tool first, at page width, then the
    way into the app, then the prose in the blog's reading type. */
 .tool-page { padding-bottom: var(--gap); }
+.tool-page > .blog-crumb { margin-bottom: 10px; }
+.tool-page > .section-lede { margin-bottom: 18px; }
+.tool-page .blog-related-name { flex: none; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .tool-templates { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
 .tool-chip {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  box-sizing: border-box; min-height: 34px;
   font: inherit; font-size: var(--text-meta); line-height: 1.4; color: var(--olive);
   background: var(--ivory); border: 1px solid var(--line); border-radius: 999px;
-  padding: 6px 14px; cursor: pointer; transition: background 0.15s, color 0.15s, border-color 0.15s;
+  padding: 5px 14px; cursor: pointer; transition: background 0.12s ease-out, color 0.12s ease-out, border-color 0.12s ease-out;
 }
 .tool-chip:hover { background: var(--warm-sand); }
 .tool-chip[aria-pressed="true"] { background: var(--warm-sand); border-color: var(--warm-sand); color: var(--near-black); }
 .tool-chip:focus { outline: none; }
 .tool-chip.tool-select {
+  display: inline-block; height: 34px;
   appearance: none; -webkit-appearance: none; padding-right: 30px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23504e49' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 12px center;
@@ -773,8 +781,26 @@ body:has(> .wrap > main.tool-page) footer .wrap { max-width: calc(var(--tool-pag
 /* One row above the panes: the tool's own controls, then its actions. */
 .tool-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin: 0 0 16px; }
 .tool-bar > :is(.tool-templates, .table-bar) { flex: 1 1 auto; margin: 0; }
-.tool-bar > .tool-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 0 auto; }
+.tool-bar > .tool-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 0 auto; }
 .tool-chip-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.tool-menu { position: relative; display: inline-flex; }
+.tool-menu-btn svg { color: var(--stone); transition: transform 0.12s ease-out; }
+.tool-menu-btn[aria-expanded="true"] { background: var(--warm-sand); color: var(--near-black); }
+.tool-menu-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+.tool-menu-list {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 30;
+  display: grid; gap: 2px; min-width: 168px; padding: 6px;
+  background: var(--ivory); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(20, 19, 19, 0.08);
+}
+.tool-menu-list[hidden] { display: none; }
+.tool-menu-item {
+  display: flex; align-items: center; width: 100%; min-height: 34px; padding: 6px 12px;
+  border: 0; border-radius: 6px; background: none;
+  font: inherit; font-size: var(--text-meta); line-height: 1.4; color: var(--olive);
+  text-align: left; white-space: nowrap; cursor: pointer; transition: background 0.12s ease-out, color 0.12s ease-out;
+}
+.tool-menu-item:hover, .tool-menu-item:focus-visible { background: var(--warm-sand); color: var(--near-black); outline: none; }
 /* The full-screen switch: an icon the height of a chip, at the end of the row. */
 .tool-full { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 1px solid var(--line); border-radius: 999px; background: var(--ivory); color: var(--olive); cursor: pointer; transition: background 0.15s, color 0.15s; }
 .tool-full:hover { background: var(--warm-sand); color: var(--near-black); }
@@ -1365,6 +1391,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
   </nav>
 </header>
 <main class="tool-page">
+  <nav class="blog-crumb" aria-label="Breadcrumb"><a href="/zh/tools/">Markdown 在线工具</a></nav>
   <h1 class="section-title">Markmap 思维导图</h1>
   <p class="section-lede">写一份 Markdown 大纲，右边按妙言的配色长成思维导图，可以收起分支和缩放，画好下载成 PNG 或 SVG。</p>
   <div class="tool markmap-tool" id="markmap-tool">
@@ -1414,6 +1441,10 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <section class="faq tool-faq"><h2 id="常见问题">常见问题</h2><details><summary><span>和 Mermaid 的思维导图有什么不同？</span></summary><p>Markmap 直接读 Markdown 的标题和列表，平时写的大纲不用改就能画，分支还能点开收起，Mermaid 的 mindmap 要按缩进写它自己的一套写法，节点形状用括号标出来，好处是能和流程图、时序图写在同一个地方。手上已经有一份大纲就用 Markmap，想和别的图放在一起就用 <a href="/zh/tools/mermaid-editor/">Mermaid 在线编辑</a>。</p></details><details><summary><span>导出的图片和网页上看到的一样吗？</span></summary><p>一样的布局和颜色，导出的是当前展开的样子，收起的分支不会出现在图里。PNG 按两倍大小导出，SVG 里的节点文字是普通的 SVG 文本，放进别的软件里也能正常显示和改字。</p></details><details><summary><span>和妙言里的导图有什么不同？</span></summary><p>用的是妙言同一版本的 Markmap 和配色，妙言的预览里导图大小固定、不能点击收起，这里可以收起、缩放和拖动，方便看一份很长的大纲。</p></details><details><summary><span>大纲会保存吗？</span></summary><p>最后一次的大纲存在这个浏览器里，下次打开还在，换了浏览器或者清掉网站数据就没了，大纲只在浏览器里画，不会发到服务器。</p></details></section>
 
   </div>
+  <nav class="blog-related" aria-labelledby="tool-related-title">
+    <h2 class="blog-related-title" id="tool-related-title">更多 Markdown 工具</h2>
+    <ul class="blog-related-list"><li><a href="/zh/tools/mermaid-editor/"><span class="blog-related-name">Mermaid 在线编辑器</span><span class="blog-related-meta">写 Mermaid 代码，图跟着实时画出来，画好了下载下来，或者复制进笔记里。</span></a></li><li><a href="/zh/tools/markdown-slides/"><span class="blog-related-name">妙言 PPT</span><span class="blog-related-meta">用 Markdown 写幻灯片，一行 --- 分一页，右边实时画出妙言 PPT 模式的那套幻灯片，写好了直接全屏演示，或者存成 PDF。</span></a></li><li><a href="/zh/tools/markdown-viewer/"><span class="blog-related-name">Markdown 在线预览</span><span class="blog-related-meta">打开或粘贴 Markdown，按妙言的预览样式实时显示，公式、代码和 Mermaid 图都会画出来，写完一键复制到公众号，也能存成 Word、PDF、HTML 和 Markdown。</span></a></li></ul>
+  </nav>
   <section class="tool-app" aria-labelledby="tool-app-title">
     <div class="tool-app-text">
       <h2 class="tool-app-title" id="tool-app-title">在笔记里画导图</h2>
@@ -1436,7 +1467,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
   </div>
 </footer>
 <script type="application/json" id="markmap-data">{"vendor":["/assets/vendor/d3-6.7.0.min.js?v=fbb8da602a76","/assets/vendor/markmap-0.14.min.js?v=40ba3d1e3c2c","/assets/vendor/miaoyan-theme-config.js?v=6fd8cd13a7a7"],"katex":["/assets/vendor/katex-0.16.47.min.js?v=a29d2961d314"],"katexCss":"/assets/vendor/katex/katex.min.css?v=0289a02cf451","font":"-apple-system, BlinkMacSystemFont, Helvetica Neue, PingFang SC, Hiragino Sans GB, Microsoft YaHei UI, Microsoft YaHei, Arial, sans-serif","codeFont":"SFMono-Regular, Menlo, Consolas, \"Liberation Mono\", \"Courier New\", monospace","ink":"#262626","link":"#1C5D33","strings":{"loadFailed":"Markmap 没加载上，检查网络后刷新页面。","copiedMarkdown":"已复制成 Markdown 代码块。","copiedImage":"图片已复制，可以直接粘贴。","copyFailed":"这个浏览器不允许复制。","exportFailed":"这个浏览器存不了这张图。","empty":"写一份大纲就能画出导图。","oldBrowser":"这个浏览器打不开导图链接，更新一下或者换个浏览器打开。"}}</script>
-<script src="/assets/tools/tool-shell.js?v=5017e17f2a9d" defer></script>
+<script src="/assets/tools/tool-shell.js?v=d6d7f614e4e0" defer></script>
 <script src="/assets/tools/save-to-miaoyan.js?v=a189c8ac6217" defer></script>
 <script src="/assets/tools/md-highlight.js?v=fe9f44b7f773" defer></script>
 <script src="/assets/tools/markmap-editor.js?v=0e1c7ba635b1" defer></script>

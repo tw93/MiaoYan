@@ -44,15 +44,33 @@
   var CHECK = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var saveButton = finish.querySelector("[data-miaoyan-save]");
 
-  var state = { at: 0, done: {}, text: {} };
+  var LANG = data.lang || "en";
+  var state = { at: 0, done: {}, textByLang: {} };
   try {
     var saved = JSON.parse(localStorage.getItem(KEY) || "null");
     if (saved && typeof saved === "object") {
       state.at = Math.min(Math.max(parseInt(saved.at, 10) || 0, 0), LV.length - 1);
       if (saved.done && typeof saved.done === "object") state.done = saved.done;
-      if (saved.text && typeof saved.text === "object") state.text = saved.text;
+      if (saved.textByLang && typeof saved.textByLang === "object") {
+        state.textByLang = saved.textByLang;
+      } else if (saved.text && typeof saved.text === "object") {
+        var enDrafts = {}, zhDrafts = {};
+        Object.keys(saved.text).forEach(function (id) {
+          var val = saved.text[id];
+          if (typeof val === "string") {
+            if (/[\u4e00-\u9fff]/.test(val)) zhDrafts[id] = val;
+            else enDrafts[id] = val;
+          }
+        });
+        state.textByLang = { en: enDrafts, zh: zhDrafts };
+      }
     }
   } catch (e) { /* storage blocked or unreadable: start fresh */ }
+
+  function drafts() {
+    if (!state.textByLang[LANG] || typeof state.textByLang[LANG] !== "object") state.textByLang[LANG] = {};
+    return state.textByLang[LANG];
+  }
 
   function store() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage blocked */ }
@@ -447,7 +465,7 @@
     textEl.innerHTML = L.text;
     hintEl.innerHTML = L.hint;
     hintEl.hidden = true;
-    code.value = state.text[L.id] != null ? state.text[L.id] : L.start;
+    code.value = drafts()[L.id] != null ? drafts()[L.id] : L.start;
     code.scrollTop = 0;
     code.setSelectionRange(code.value.length, code.value.length);
     nextButton.hidden = i === LV.length - 1;
@@ -469,7 +487,7 @@
   // ---- Input ------------------------------------------------------------------------
 
   code.addEventListener("input", function () {
-    state.text[level().id] = code.value;
+    drafts()[level().id] = code.value;
     store();
     schedule();
   });
@@ -514,13 +532,13 @@
       track("learn_hint", { level: L.id });
     } else if (action === "answer") {
       code.value = L.answer;
-      state.text[L.id] = L.answer;
+      drafts()[L.id] = L.answer;
       store();
       render();
       track("learn_answer", { level: L.id });
     } else if (action === "reset") {
       code.value = L.start;
-      delete state.text[L.id];
+      delete drafts()[L.id];
       store();
       render();
       code.focus();
@@ -539,7 +557,7 @@
     } else if (action === "skip") {
       if (state.at < LV.length - 1) go(state.at + 1, true);
     } else if (action === "again") {
-      state = { at: 0, done: {}, text: {} };
+      state = { at: 0, done: {}, textByLang: {} };
       store();
       go(0, true);
     }

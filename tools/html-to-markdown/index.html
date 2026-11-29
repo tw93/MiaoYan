@@ -581,6 +581,7 @@ section { margin-bottom: var(--gap); scroll-margin-top: var(--anchor-clear); }
 .blog-group + .blog-group { margin-top: 56px; }
 .blog-group-title { font-family: var(--serif); font-weight: 500; font-size: var(--text-title); line-height: 1.3; color: var(--near-black); margin: 0 0 6px; }
 .blog-group-description { font-size: var(--text-lede); color: var(--olive); margin: 0 0 20px; }
+.blog-group-title + .blog-cards { margin-top: 16px; }
 .blog-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .blog-card, .blog-related-list a {
   background: var(--ivory); border: 1px solid var(--line); border-radius: 14px;
@@ -593,6 +594,7 @@ section { margin-bottom: var(--gap); scroll-margin-top: var(--anchor-clear); }
 .blog-card-body { display: flex; flex-direction: column; flex: 1; padding: 18px 20px 20px; }
 .blog-card-title { font-weight: 600; font-size: var(--text-lede); line-height: 1.35; color: var(--near-black); margin: 0 0 6px; }
 .blog-card-desc { font-size: var(--text-body); line-height: 1.6; color: var(--dark-warm); margin: 0 0 14px; }
+.blog-card-desc:last-child { margin-bottom: 0; }
 .blog-card-meta, .blog-related-meta, .blog-related-cat { font-size: var(--text-meta); color: var(--stone); }
 .blog-card-meta { margin-top: auto; }
 @media (hover: hover) {
@@ -669,17 +671,23 @@ html:is([lang="zh-CN"], [lang="zh-Hant"], [lang="ja"], [lang="ko"]) .blog-title 
 /* Free tools (scripts/build-tools.py): the tool first, at page width, then the
    way into the app, then the prose in the blog's reading type. */
 .tool-page { padding-bottom: var(--gap); }
+.tool-page > .blog-crumb { margin-bottom: 10px; }
+.tool-page > .section-lede { margin-bottom: 18px; }
+.tool-page .blog-related-name { flex: none; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .tool-templates { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
 .tool-chip {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  box-sizing: border-box; min-height: 34px;
   font: inherit; font-size: var(--text-meta); line-height: 1.4; color: var(--olive);
   background: var(--ivory); border: 1px solid var(--line); border-radius: 999px;
-  padding: 6px 14px; cursor: pointer; transition: background 0.15s, color 0.15s, border-color 0.15s;
+  padding: 5px 14px; cursor: pointer; transition: background 0.12s ease-out, color 0.12s ease-out, border-color 0.12s ease-out;
 }
 .tool-chip:hover { background: var(--warm-sand); }
 .tool-chip[aria-pressed="true"] { background: var(--warm-sand); border-color: var(--warm-sand); color: var(--near-black); }
 .tool-chip:focus { outline: none; }
 .tool-chip.tool-select {
+  display: inline-block; height: 34px;
   appearance: none; -webkit-appearance: none; padding-right: 30px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23504e49' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 12px center;
@@ -771,8 +779,26 @@ body:has(> .wrap > main.tool-page) footer .wrap { max-width: calc(var(--tool-pag
 /* One row above the panes: the tool's own controls, then its actions. */
 .tool-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin: 0 0 16px; }
 .tool-bar > :is(.tool-templates, .table-bar) { flex: 1 1 auto; margin: 0; }
-.tool-bar > .tool-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 0 auto; }
+.tool-bar > .tool-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 0 auto; }
 .tool-chip-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.tool-menu { position: relative; display: inline-flex; }
+.tool-menu-btn svg { color: var(--stone); transition: transform 0.12s ease-out; }
+.tool-menu-btn[aria-expanded="true"] { background: var(--warm-sand); color: var(--near-black); }
+.tool-menu-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+.tool-menu-list {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 30;
+  display: grid; gap: 2px; min-width: 168px; padding: 6px;
+  background: var(--ivory); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(20, 19, 19, 0.08);
+}
+.tool-menu-list[hidden] { display: none; }
+.tool-menu-item {
+  display: flex; align-items: center; width: 100%; min-height: 34px; padding: 6px 12px;
+  border: 0; border-radius: 6px; background: none;
+  font: inherit; font-size: var(--text-meta); line-height: 1.4; color: var(--olive);
+  text-align: left; white-space: nowrap; cursor: pointer; transition: background 0.12s ease-out, color 0.12s ease-out;
+}
+.tool-menu-item:hover, .tool-menu-item:focus-visible { background: var(--warm-sand); color: var(--near-black); outline: none; }
 /* The full-screen switch: an icon the height of a chip, at the end of the row. */
 .tool-full { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 1px solid var(--line); border-radius: 999px; background: var(--ivory); color: var(--olive); cursor: pointer; transition: background 0.15s, color 0.15s; }
 .tool-full:hover { background: var(--warm-sand); color: var(--near-black); }
@@ -1363,6 +1389,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
   </nav>
 </header>
 <main class="tool-page">
+  <nav class="blog-crumb" aria-label="Breadcrumb"><a href="/tools/">Markdown Tools</a></nav>
   <h1 class="section-title">HTML and Word to Markdown</h1>
   <p class="section-lede">Paste a web page, a Word document or a Google Doc, or open a .docx, and get Markdown with its headings, lists, tables, links and code.</p>
   <div class="tool h2m-tool" id="h2m-tool">
@@ -1418,6 +1445,10 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <section class="faq tool-faq"><h2 id="faq">FAQ</h2><details><summary><span>Is this what MiaoYan does when I paste?</span></summary><p>Yes. This is the conversion MiaoYan's Mac app runs when you paste from a web page, written line for line from its source, so the same page gives the same Markdown in both. MiaoYan converts only when the paste has headings, lists, tables, quotes or code blocks and pastes a plain sentence as it is, while this page always converts, and it also reads Google Docs' bold wrapper, Word's lists and the caption under a picture.</p></details><details><summary><span>Can it convert a PDF?</span></summary><p>It cannot open a PDF, which holds laid-out text without the structure of headings and lists. Text copied from a PDF reader and pasted here comes out as plain paragraphs, and the headings and lists are yours to add.</p></details><details><summary><span>Is what I paste uploaded?</span></summary><p>No. The conversion runs in your browser, so what you paste and the files you open are never sent to a server; only the images shown on the left load from the sites they came from.</p></details><details><summary><span>How do I use the Markdown?</span></summary><p>Copy it into MiaoYan, GitHub, Obsidian or anywhere else that takes Markdown, or download it as a .md file named after the file you opened or the first heading. To see it laid out first, paste it into the <a href="/tools/markdown-viewer/">Markdown Viewer</a>.</p></details></section>
 
   </div>
+  <nav class="blog-related" aria-labelledby="tool-related-title">
+    <h2 class="blog-related-title" id="tool-related-title">More Markdown tools</h2>
+    <ul class="blog-related-list"><li><a href="/tools/markdown-viewer/"><span class="blog-related-name">Markdown Viewer</span><span class="blog-related-meta">Open or paste Markdown and read it in MiaoYan&#x27;s preview styling as you type, with math, code highlighting and Mermaid diagrams, then copy it with its styles or save it as Word, PDF, HTML or Markdown.</span></a></li><li><a href="/tools/chinese-typography-cleaner/"><span class="blog-related-name">Chinese Typography Cleaner</span><span class="blog-related-meta">Paste Chinese text or Markdown to add a space between Chinese and English or digits and fix half-width punctuation, with every change marked and code and links left alone.</span></a></li><li><a href="/tools/markdown-to-word/"><span class="blog-related-name">Markdown to Word</span><span class="blog-related-meta">Write or paste Markdown and download a Word document with its headings, lists, tables, code, task boxes, formulas as Word equations and Mermaid diagrams as pictures.</span></a></li></ul>
+  </nav>
   <section class="tool-app" aria-labelledby="tool-app-title">
     <div class="tool-app-text">
       <h2 class="tool-app-title" id="tool-app-title">Paste straight into MiaoYan</h2>
@@ -1440,7 +1471,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
   </div>
 </footer>
 <script type="application/json" id="h2m-data">{"strings":{"converted":"Converted to Markdown.","opened":"Opened {name}.","reading":"Reading the Word file.","fileType":"Open a .docx or .html file under 20 MB.","docxFailed":"This Word file could not be read. Save it again as .docx and try once more.","imageLost":"1 embedded image was left out, as Markdown keeps only an image's address.","imagesLost":"{n} embedded images were left out, as Markdown keeps only an image's address.","copied":"Copied.","copyFailed":"This browser does not allow copying.","exportFailed":"This browser cannot save the file."},"mammoth":"/assets/vendor/mammoth-1.13.0.browser.min.js?v=a175021900f7"}</script>
-<script src="/assets/tools/tool-shell.js?v=5017e17f2a9d" defer></script>
+<script src="/assets/tools/tool-shell.js?v=d6d7f614e4e0" defer></script>
 <script src="/assets/tools/save-to-miaoyan.js?v=a189c8ac6217" defer></script>
 <script src="/assets/tools/md-highlight.js?v=fe9f44b7f773" defer></script>
 <script src="/assets/tools/html-to-markdown-core.js?v=d8a714481af5" defer></script>

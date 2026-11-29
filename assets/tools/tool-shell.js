@@ -96,8 +96,83 @@
   document.addEventListener("fullscreenchange", onScreenChange);
   document.addEventListener("webkitfullscreenchange", onScreenChange);
 
+  var menus = Array.prototype.slice.call(document.querySelectorAll(".tool-menu"));
+
+  function closeMenus(except) {
+    menus.forEach(function (menu) {
+      if (menu === except) return;
+      var btn = menu.querySelector(".tool-menu-btn");
+      var list = menu.querySelector(".tool-menu-list");
+      if (btn) btn.setAttribute("aria-expanded", "false");
+      if (list) list.hidden = true;
+    });
+  }
+
+  menus.forEach(function (menu) {
+    var btn = menu.querySelector(".tool-menu-btn");
+    var list = menu.querySelector(".tool-menu-list");
+    if (!btn || !list) return;
+    var items = Array.prototype.slice.call(list.querySelectorAll(".tool-menu-item"));
+    function openMenu(focusFirst) {
+      closeMenus(menu);
+      btn.setAttribute("aria-expanded", "true");
+      list.hidden = false;
+      if (focusFirst && items[0]) items[0].focus();
+    }
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (list.hidden) openMenu(e.detail === 0);
+      else closeMenus();
+    });
+    btn.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        openMenu(true);
+      }
+    });
+    list.addEventListener("click", function (e) {
+      if (e.target.closest(".tool-menu-item")) closeMenus();
+    });
+    list.addEventListener("keydown", function (e) {
+      if (!items.length) return;
+      var idx = items.indexOf(document.activeElement);
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        items[(idx + 1 + items.length) % items.length].focus();
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        items[(idx - 1 + items.length) % items.length].focus();
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        items[0].focus();
+      } else if (e.key === "End") {
+        e.preventDefault();
+        items[items.length - 1].focus();
+      }
+    });
+  });
+
+  if (menus.length) {
+    document.addEventListener("click", function (e) {
+      if (!e.target.closest(".tool-menu")) closeMenus();
+    });
+  }
+
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && full && !screenElement()) leave();
+    if (e.key === "Escape") {
+      var open = menus.find(function (m) {
+        var l = m.querySelector(".tool-menu-list");
+        return l && !l.hidden;
+      });
+      if (open) {
+        closeMenus();
+        var btn = open.querySelector(".tool-menu-btn");
+        if (btn) btn.focus();
+        e.preventDefault();
+        return;
+      }
+      if (full && !screenElement()) leave();
+    }
   });
   window.addEventListener("resize", function () {
     if (full) measure();

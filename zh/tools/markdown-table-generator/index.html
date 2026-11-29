@@ -583,6 +583,7 @@ section { margin-bottom: var(--gap); scroll-margin-top: var(--anchor-clear); }
 .blog-group + .blog-group { margin-top: 56px; }
 .blog-group-title { font-family: var(--serif); font-weight: 500; font-size: var(--text-title); line-height: 1.3; color: var(--near-black); margin: 0 0 6px; }
 .blog-group-description { font-size: var(--text-lede); color: var(--olive); margin: 0 0 20px; }
+.blog-group-title + .blog-cards { margin-top: 16px; }
 .blog-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .blog-card, .blog-related-list a {
   background: var(--ivory); border: 1px solid var(--line); border-radius: 14px;
@@ -595,6 +596,7 @@ section { margin-bottom: var(--gap); scroll-margin-top: var(--anchor-clear); }
 .blog-card-body { display: flex; flex-direction: column; flex: 1; padding: 18px 20px 20px; }
 .blog-card-title { font-weight: 600; font-size: var(--text-lede); line-height: 1.35; color: var(--near-black); margin: 0 0 6px; }
 .blog-card-desc { font-size: var(--text-body); line-height: 1.6; color: var(--dark-warm); margin: 0 0 14px; }
+.blog-card-desc:last-child { margin-bottom: 0; }
 .blog-card-meta, .blog-related-meta, .blog-related-cat { font-size: var(--text-meta); color: var(--stone); }
 .blog-card-meta { margin-top: auto; }
 @media (hover: hover) {
@@ -671,17 +673,23 @@ html:is([lang="zh-CN"], [lang="zh-Hant"], [lang="ja"], [lang="ko"]) .blog-title 
 /* Free tools (scripts/build-tools.py): the tool first, at page width, then the
    way into the app, then the prose in the blog's reading type. */
 .tool-page { padding-bottom: var(--gap); }
+.tool-page > .blog-crumb { margin-bottom: 10px; }
+.tool-page > .section-lede { margin-bottom: 18px; }
+.tool-page .blog-related-name { flex: none; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .tool-templates { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
 .tool-chip {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  box-sizing: border-box; min-height: 34px;
   font: inherit; font-size: var(--text-meta); line-height: 1.4; color: var(--olive);
   background: var(--ivory); border: 1px solid var(--line); border-radius: 999px;
-  padding: 6px 14px; cursor: pointer; transition: background 0.15s, color 0.15s, border-color 0.15s;
+  padding: 5px 14px; cursor: pointer; transition: background 0.12s ease-out, color 0.12s ease-out, border-color 0.12s ease-out;
 }
 .tool-chip:hover { background: var(--warm-sand); }
 .tool-chip[aria-pressed="true"] { background: var(--warm-sand); border-color: var(--warm-sand); color: var(--near-black); }
 .tool-chip:focus { outline: none; }
 .tool-chip.tool-select {
+  display: inline-block; height: 34px;
   appearance: none; -webkit-appearance: none; padding-right: 30px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23504e49' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 12px center;
@@ -773,8 +781,26 @@ body:has(> .wrap > main.tool-page) footer .wrap { max-width: calc(var(--tool-pag
 /* One row above the panes: the tool's own controls, then its actions. */
 .tool-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin: 0 0 16px; }
 .tool-bar > :is(.tool-templates, .table-bar) { flex: 1 1 auto; margin: 0; }
-.tool-bar > .tool-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 0 auto; }
+.tool-bar > .tool-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 0 auto; }
 .tool-chip-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.tool-menu { position: relative; display: inline-flex; }
+.tool-menu-btn svg { color: var(--stone); transition: transform 0.12s ease-out; }
+.tool-menu-btn[aria-expanded="true"] { background: var(--warm-sand); color: var(--near-black); }
+.tool-menu-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+.tool-menu-list {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 30;
+  display: grid; gap: 2px; min-width: 168px; padding: 6px;
+  background: var(--ivory); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(20, 19, 19, 0.08);
+}
+.tool-menu-list[hidden] { display: none; }
+.tool-menu-item {
+  display: flex; align-items: center; width: 100%; min-height: 34px; padding: 6px 12px;
+  border: 0; border-radius: 6px; background: none;
+  font: inherit; font-size: var(--text-meta); line-height: 1.4; color: var(--olive);
+  text-align: left; white-space: nowrap; cursor: pointer; transition: background 0.12s ease-out, color 0.12s ease-out;
+}
+.tool-menu-item:hover, .tool-menu-item:focus-visible { background: var(--warm-sand); color: var(--near-black); outline: none; }
 /* The full-screen switch: an icon the height of a chip, at the end of the row. */
 .tool-full { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 1px solid var(--line); border-radius: 999px; background: var(--ivory); color: var(--olive); cursor: pointer; transition: background 0.15s, color 0.15s; }
 .tool-full:hover { background: var(--warm-sand); color: var(--near-black); }
@@ -1365,6 +1391,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
   </nav>
 </header>
 <main class="tool-page">
+  <nav class="blog-crumb" aria-label="Breadcrumb"><a href="/zh/tools/">Markdown 在线工具</a></nav>
   <h1 class="section-title">Markdown 表格生成器</h1>
   <p class="section-lede">在网格里编辑表格，或者直接粘贴 Excel、Google Sheets、CSV 和已有的 Markdown 表格，复制出来就是各列对齐的 Markdown。</p>
   <div class="tool table-tool" id="table-tool">
@@ -1401,6 +1428,10 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <section class="faq tool-faq"><h2 id="常见问题">常见问题</h2><details><summary><span>表格最多能放多大？</span></summary><p>网格最多 500 行、30 列，从 Excel 或 CSV 粘贴的内容超出时，多出的行和列不会放进来，状态栏会说明。</p></details><details><summary><span>中文为什么按两个字符宽对齐？</span></summary><p>终端和 Prettier 都把一个汉字算成两个字符宽，这里也这样补空格，在中英文等宽的字体里打开，各列的竖线就能对齐，不需要对齐时把对齐各列关掉，输出就不再补空格。</p></details><details><summary><span>能合并单元格吗？</span></summary><p>Markdown 表格不能合并单元格，粘贴进来的合并单元格会拆开，内容留在第一格，确实需要合并，只能在笔记里写 HTML 的 <code>&lt;table&gt;</code>，用 <code>colspan</code> 和 <code>rowspan</code> 合并。</p></details><details><summary><span>表格会保存吗？</span></summary><p>最后编辑的表格存在这个浏览器里，下次打开还在，换了浏览器或者清掉网站数据就没了。粘贴的数据只在浏览器里转换，不会发到服务器。</p></details></section>
 
   </div>
+  <nav class="blog-related" aria-labelledby="tool-related-title">
+    <h2 class="blog-related-title" id="tool-related-title">更多 Markdown 工具</h2>
+    <ul class="blog-related-list"><li><a href="/zh/tools/markdown-viewer/"><span class="blog-related-name">Markdown 在线预览</span><span class="blog-related-meta">打开或粘贴 Markdown，按妙言的预览样式实时显示，公式、代码和 Mermaid 图都会画出来，写完一键复制到公众号，也能存成 Word、PDF、HTML 和 Markdown。</span></a></li><li><a href="/zh/tools/html-to-markdown/"><span class="blog-related-name">网页和 Word 转 Markdown</span><span class="blog-related-meta">粘贴网页、Word 或 Google 文档，或者打开一个 .docx，标题、列表、表格、链接和代码都会变成 Markdown。</span></a></li><li><a href="/zh/tools/markdown-to-word/"><span class="blog-related-name">Markdown 转 Word</span><span class="blog-related-meta">写或粘贴 Markdown，下载一份 Word 文档，标题、列表、表格、代码和任务框都在，公式变成 Word 公式，Mermaid 图变成图片。</span></a></li></ul>
+  </nav>
   <section class="tool-app" aria-labelledby="tool-app-title">
     <div class="tool-app-text">
       <h2 class="tool-app-title" id="tool-app-title">把表格贴进笔记</h2>
@@ -1423,7 +1454,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
   </div>
 </footer>
 <script type="application/json" id="table-data">{"lang":"zh","start":{"rows":[["任务","负责人","工时","状态"],["写提纲","小林","3","已完成"],["写初稿","阿杰","12","进行中"],["校对","晓雯","5","待开始"]],"align":["","","right","center"]},"ui":{"cell":"第 {row} 行第 {col} 列","align_group":"第 {col} 列对齐","align_left":"左对齐","align_center":"居中","align_right":"右对齐","del_col":"删除第 {col} 列","del_row":"删除第 {row} 行"},"icons":{"x":"<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"><path d=\"M4.5 4.5l7 7M11.5 4.5l-7 7\"/><\/svg>","left":"<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"><path d=\"M2.5 4h11M2.5 8h7M2.5 12h9\"/><\/svg>","center":"<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"><path d=\"M2.5 4h11M4.5 8h7M3.5 12h9\"/><\/svg>","right":"<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"><path d=\"M2.5 4h11M6.5 8h7M4.5 12h9\"/><\/svg>"},"strings":{"copied":"已复制，贴进 Markdown 文件或者笔记里就行。","copyFailed":"这个浏览器不允许复制。","pasted":"已粘贴 {rows} 行 {cols} 列。","trimmed":"网格最多放 {rows} 行 {cols} 列，多出的部分没有放进来。","noTable":"这个文件里没有表格。","fileType":"拖进来的需要是 4 MB 以内的 CSV、TSV、Markdown 或文本文件。","cleared":"已清空表格。","deleted":"已删除。"}}</script>
-<script src="/assets/tools/tool-shell.js?v=5017e17f2a9d" defer></script>
+<script src="/assets/tools/tool-shell.js?v=d6d7f614e4e0" defer></script>
 <script src="/assets/tools/save-to-miaoyan.js?v=a189c8ac6217" defer></script>
 <script src="/assets/tools/markdown-table-generator.js?v=ee503fb3698d" defer></script>
 <script>

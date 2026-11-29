@@ -583,6 +583,7 @@ section { margin-bottom: var(--gap); scroll-margin-top: var(--anchor-clear); }
 .blog-group + .blog-group { margin-top: 56px; }
 .blog-group-title { font-family: var(--serif); font-weight: 500; font-size: var(--text-title); line-height: 1.3; color: var(--near-black); margin: 0 0 6px; }
 .blog-group-description { font-size: var(--text-lede); color: var(--olive); margin: 0 0 20px; }
+.blog-group-title + .blog-cards { margin-top: 16px; }
 .blog-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .blog-card, .blog-related-list a {
   background: var(--ivory); border: 1px solid var(--line); border-radius: 14px;
@@ -595,6 +596,7 @@ section { margin-bottom: var(--gap); scroll-margin-top: var(--anchor-clear); }
 .blog-card-body { display: flex; flex-direction: column; flex: 1; padding: 18px 20px 20px; }
 .blog-card-title { font-weight: 600; font-size: var(--text-lede); line-height: 1.35; color: var(--near-black); margin: 0 0 6px; }
 .blog-card-desc { font-size: var(--text-body); line-height: 1.6; color: var(--dark-warm); margin: 0 0 14px; }
+.blog-card-desc:last-child { margin-bottom: 0; }
 .blog-card-meta, .blog-related-meta, .blog-related-cat { font-size: var(--text-meta); color: var(--stone); }
 .blog-card-meta { margin-top: auto; }
 @media (hover: hover) {
@@ -671,17 +673,23 @@ html:is([lang="zh-CN"], [lang="zh-Hant"], [lang="ja"], [lang="ko"]) .blog-title 
 /* Free tools (scripts/build-tools.py): the tool first, at page width, then the
    way into the app, then the prose in the blog's reading type. */
 .tool-page { padding-bottom: var(--gap); }
+.tool-page > .blog-crumb { margin-bottom: 10px; }
+.tool-page > .section-lede { margin-bottom: 18px; }
+.tool-page .blog-related-name { flex: none; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .tool-templates { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
 .tool-chip {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  box-sizing: border-box; min-height: 34px;
   font: inherit; font-size: var(--text-meta); line-height: 1.4; color: var(--olive);
   background: var(--ivory); border: 1px solid var(--line); border-radius: 999px;
-  padding: 6px 14px; cursor: pointer; transition: background 0.15s, color 0.15s, border-color 0.15s;
+  padding: 5px 14px; cursor: pointer; transition: background 0.12s ease-out, color 0.12s ease-out, border-color 0.12s ease-out;
 }
 .tool-chip:hover { background: var(--warm-sand); }
 .tool-chip[aria-pressed="true"] { background: var(--warm-sand); border-color: var(--warm-sand); color: var(--near-black); }
 .tool-chip:focus { outline: none; }
 .tool-chip.tool-select {
+  display: inline-block; height: 34px;
   appearance: none; -webkit-appearance: none; padding-right: 30px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23504e49' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 12px center;
@@ -773,8 +781,26 @@ body:has(> .wrap > main.tool-page) footer .wrap { max-width: calc(var(--tool-pag
 /* One row above the panes: the tool's own controls, then its actions. */
 .tool-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin: 0 0 16px; }
 .tool-bar > :is(.tool-templates, .table-bar) { flex: 1 1 auto; margin: 0; }
-.tool-bar > .tool-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 0 auto; }
+.tool-bar > .tool-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 0 auto; }
 .tool-chip-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.tool-menu { position: relative; display: inline-flex; }
+.tool-menu-btn svg { color: var(--stone); transition: transform 0.12s ease-out; }
+.tool-menu-btn[aria-expanded="true"] { background: var(--warm-sand); color: var(--near-black); }
+.tool-menu-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+.tool-menu-list {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 30;
+  display: grid; gap: 2px; min-width: 168px; padding: 6px;
+  background: var(--ivory); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(20, 19, 19, 0.08);
+}
+.tool-menu-list[hidden] { display: none; }
+.tool-menu-item {
+  display: flex; align-items: center; width: 100%; min-height: 34px; padding: 6px 12px;
+  border: 0; border-radius: 6px; background: none;
+  font: inherit; font-size: var(--text-meta); line-height: 1.4; color: var(--olive);
+  text-align: left; white-space: nowrap; cursor: pointer; transition: background 0.12s ease-out, color 0.12s ease-out;
+}
+.tool-menu-item:hover, .tool-menu-item:focus-visible { background: var(--warm-sand); color: var(--near-black); outline: none; }
 /* The full-screen switch: an icon the height of a chip, at the end of the row. */
 .tool-full { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 1px solid var(--line); border-radius: 999px; background: var(--ivory); color: var(--olive); cursor: pointer; transition: background 0.15s, color 0.15s; }
 .tool-full:hover { background: var(--warm-sand); color: var(--near-black); }
@@ -1365,6 +1391,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
   </nav>
 </header>
 <main class="tool-page">
+  <nav class="blog-crumb" aria-label="Breadcrumb"><a href="/zh/tools/">Markdown 在线工具</a></nav>
   <h1 class="section-title">Mermaid 在线编辑器</h1>
   <p class="section-lede">写 Mermaid 代码，图跟着实时画出来，画好了下载下来，或者复制进笔记里。</p>
   <div class="tool" id="mermaid-tool">
@@ -1413,6 +1440,10 @@ flowchart LR
 <section class="faq tool-faq"><h2 id="常见问题">常见问题</h2><details><summary><span>能画哪些图？</span></summary><p>模板里有流程图、时序图、时间线、甘特图、类图、状态图、ER 图、饼图、思维导图和 XY 图表，点一个换成它的示例再改最快，模板里没有的类型照着 Mermaid 的写法直接写也能画。用的是 Mermaid 11.14.0，和妙言 App 自带的是同一个文件，配色也一样，这里画好的图放进笔记里就是同一张。</p></details><details><summary><span>下载的图片够清楚吗？</span></summary><p>PNG 按两倍大小导出，底色是妙言图表的浅色背景，特别大的图会把倍数往下调一点，整张控制在 1600 万像素以内，复制图片拿到的也是这张 PNG，可以直接粘贴到聊天和文档里。要放大也不糊就下载 SVG，文字是 SVG 自己的文本，放进别的软件里也能正常显示。</p></details><details><summary><span>怎么把图发给别人？</span></summary><p>点复制链接，代码会压缩后写进链接里，对方打开就是这张图，图不存在服务器上，你和对方都不用注册。</p></details><details><summary><span>图为什么不更新了？</span></summary><p>代码写错时，上一张能画出来的图会留着并变淡，编辑器下面显示 Mermaid 的报错，出错的那一行在行号上标了出来。常见的原因是流程图里用了小写的 <code>end</code> 当节点名、时间线里少了冒号，或者用了 Mermaid 11.14.0 还不认识的图类型。</p></details></section>
 
   </div>
+  <nav class="blog-related" aria-labelledby="tool-related-title">
+    <h2 class="blog-related-title" id="tool-related-title">更多 Markdown 工具</h2>
+    <ul class="blog-related-list"><li><a href="/zh/tools/markmap-editor/"><span class="blog-related-name">Markmap 思维导图</span><span class="blog-related-meta">写一份 Markdown 大纲，右边按妙言的配色长成思维导图，可以收起分支和缩放，画好下载成 PNG 或 SVG。</span></a></li><li><a href="/zh/tools/markdown-viewer/"><span class="blog-related-name">Markdown 在线预览</span><span class="blog-related-meta">打开或粘贴 Markdown，按妙言的预览样式实时显示，公式、代码和 Mermaid 图都会画出来，写完一键复制到公众号，也能存成 Word、PDF、HTML 和 Markdown。</span></a></li><li><a href="/zh/tools/markdown-slides/"><span class="blog-related-name">妙言 PPT</span><span class="blog-related-meta">用 Markdown 写幻灯片，一行 --- 分一页，右边实时画出妙言 PPT 模式的那套幻灯片，写好了直接全屏演示，或者存成 PDF。</span></a></li></ul>
+  </nav>
   <section class="tool-app" aria-labelledby="tool-app-title">
     <div class="tool-app-text">
       <h2 class="tool-app-title" id="tool-app-title">在笔记里画同样的图</h2>
@@ -1435,7 +1466,7 @@ flowchart LR
   </div>
 </footer>
 <script type="application/json" id="mermaid-data">{"lang":"zh","default":"flowchart","templates":[{"id":"flowchart","label":"流程图","kind":"流程图","code":"flowchart LR\n    A[写笔记] --> B{写好了吗}\n    B -->|是| C[发布]\n    B -->|否| D[修改]\n    D --> B","svg":"/img/mermaid/6283e98ec5e4.svg","width":657,"height":250,"syntax":"/zh/blog/mermaid-flowchart/","syntaxLabel":"流程图写法"},{"id":"sequence","label":"时序图","kind":"时序图","code":"sequenceDiagram\n    participant U as 用户\n    participant A as 应用\n    participant S as 服务器\n    U->>A: 登录\n    A->>S: 校验密码\n    S-->>A: 返回令牌\n    A-->>U: 欢迎回来","svg":"/img/mermaid/caa45cb7f61c.svg","width":650,"height":347,"syntax":"/zh/blog/mermaid-sequence-diagram/","syntaxLabel":"时序图写法"},{"id":"timeline","label":"时间线","kind":"时间线","code":"timeline\n    title 写一本书\n    section 初稿\n        一月 : 列提纲\n        二月 : 写前几章 : 外出调研\n    section 修改\n        三月 : 第二稿\n        四月 : 校对","svg":"/img/mermaid/ca5365823d47.svg","width":1190,"height":642,"syntax":"/zh/blog/mermaid-timeline/","syntaxLabel":"时间线写法"},{"id":"gantt","label":"甘特图","kind":"甘特图","code":"gantt\n    title 发布计划\n    dateFormat YYYY-MM-DD\n    section 开发\n        设计 :a1, 2026-12-01, 4d\n        编码 :a2, after a1, 6d\n    section 上线\n        测试 :a3, after a2, 3d\n        发布 :milestone, after a3, 0d","svg":"/img/mermaid/c4bc04b8a0ba.svg","width":1264,"height":196,"syntax":"/zh/blog/mermaid-gantt-chart/","syntaxLabel":"甘特图写法"},{"id":"class","label":"类图","kind":"类图","code":"classDiagram\n    class Folder {\n        +String name\n        +notes() List~Note~\n    }\n    class Note {\n        +String title\n        +Date modified\n        +save()\n    }\n    Folder \"1\" --> \"*\" Note : 包含","svg":"/img/mermaid/966f6d48a281.svg","width":215,"height":385,"syntax":"/zh/blog/mermaid-class-diagram/","syntaxLabel":"类图写法"},{"id":"state","label":"状态图","kind":"状态图","code":"stateDiagram-v2\n    state \"草稿\" as Draft\n    state \"审阅\" as Review\n    state \"已发布\" as Published\n    [*] --> Draft\n    Draft --> Review : 提交\n    Review --> Draft : 要求修改\n    Review --> Published : 通过\n    Published --> [*]","svg":"/img/mermaid/e2c7f27acec8.svg","width":140,"height":505,"syntax":null,"syntaxLabel":"状态图写法"},{"id":"er","label":"ER 图","kind":"ER 图","code":"erDiagram\n    AUTHOR ||--o{ NOTE : 撰写\n    NOTE }o--o{ TAG : 标记\n    AUTHOR {\n        string name\n        string email\n    }\n    NOTE {\n        string title\n        date created\n    }","svg":"/img/mermaid/baea98ef8f39.svg","width":171,"height":511,"syntax":"/zh/blog/mermaid-er-diagram/","syntaxLabel":"ER 图写法"},{"id":"pie","label":"饼图","kind":"饼图","code":"pie title 写作时间都花在哪\n    \"写作\" : 45\n    \"修改\" : 30\n    \"查资料\" : 25","svg":"/img/mermaid/51ae00406d4a.svg","width":563,"height":450,"syntax":null,"syntaxLabel":"饼图写法"},{"id":"mindmap","label":"思维导图","kind":"思维导图","code":"mindmap\n  root((笔记))\n    写作\n      草稿\n      想法\n    阅读\n      书\n      文章\n    工作\n      会议","svg":"/img/mermaid/fe42d07845af.svg","width":529,"height":359,"syntax":null,"syntaxLabel":"思维导图写法"},{"id":"xychart","label":"XY 图表","kind":"XY 图表","code":"xychart-beta\n    title \"每月写的笔记\"\n    x-axis [\"1月\", \"2月\", \"3月\", \"4月\", \"5月\", \"6月\"]\n    y-axis \"篇数\" 0 --> 40\n    bar [12, 18, 25, 22, 30, 36]\n    line [12, 18, 25, 22, 30, 36]","svg":"/img/mermaid/b54554d6aa4e.svg","width":700,"height":500,"syntax":null,"syntaxLabel":"XY 图表写法"}],"config":{"securityLevel":"strict","htmlLabels":false,"fontFamily":"Arial, Helvetica, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif"},"vendor":["/assets/vendor/miaoyan-theme-config.js?v=6fd8cd13a7a7","/assets/vendor/mermaid-11.14.0.min.js?v=217b66ef4279"],"preview":"{kind}预览","strings":{"loading":"正在加载 Mermaid…","loadFailed":"Mermaid 没加载上，检查网络后刷新页面。","replaced":"已换成这个模板。","copiedMarkdown":"已复制成 Markdown 代码块。","copiedImage":"图片已复制，可以直接粘贴。","copiedLink":"链接已复制，打开就是这张图。","copyFailed":"这个浏览器不允许复制。","exportFailed":"这个浏览器存不了这张图。","empty":"写一段 Mermaid 就能画出图。","oldBrowser":"这个浏览器打不开图表链接，更新一下或者换个浏览器打开。"}}</script>
-<script src="/assets/tools/tool-shell.js?v=5017e17f2a9d" defer></script>
+<script src="/assets/tools/tool-shell.js?v=d6d7f614e4e0" defer></script>
 <script src="/assets/tools/save-to-miaoyan.js?v=a189c8ac6217" defer></script>
 <script src="/assets/tools/mermaid-editor.js?v=a7d83ae44da9" defer></script>
 <script>

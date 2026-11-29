@@ -583,6 +583,7 @@ section { margin-bottom: var(--gap); scroll-margin-top: var(--anchor-clear); }
 .blog-group + .blog-group { margin-top: 56px; }
 .blog-group-title { font-family: var(--serif); font-weight: 500; font-size: var(--text-title); line-height: 1.3; color: var(--near-black); margin: 0 0 6px; }
 .blog-group-description { font-size: var(--text-lede); color: var(--olive); margin: 0 0 20px; }
+.blog-group-title + .blog-cards { margin-top: 16px; }
 .blog-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .blog-card, .blog-related-list a {
   background: var(--ivory); border: 1px solid var(--line); border-radius: 14px;
@@ -595,6 +596,7 @@ section { margin-bottom: var(--gap); scroll-margin-top: var(--anchor-clear); }
 .blog-card-body { display: flex; flex-direction: column; flex: 1; padding: 18px 20px 20px; }
 .blog-card-title { font-weight: 600; font-size: var(--text-lede); line-height: 1.35; color: var(--near-black); margin: 0 0 6px; }
 .blog-card-desc { font-size: var(--text-body); line-height: 1.6; color: var(--dark-warm); margin: 0 0 14px; }
+.blog-card-desc:last-child { margin-bottom: 0; }
 .blog-card-meta, .blog-related-meta, .blog-related-cat { font-size: var(--text-meta); color: var(--stone); }
 .blog-card-meta { margin-top: auto; }
 @media (hover: hover) {
@@ -671,17 +673,23 @@ html:is([lang="zh-CN"], [lang="zh-Hant"], [lang="ja"], [lang="ko"]) .blog-title 
 /* Free tools (scripts/build-tools.py): the tool first, at page width, then the
    way into the app, then the prose in the blog's reading type. */
 .tool-page { padding-bottom: var(--gap); }
+.tool-page > .blog-crumb { margin-bottom: 10px; }
+.tool-page > .section-lede { margin-bottom: 18px; }
+.tool-page .blog-related-name { flex: none; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .tool-templates { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
 .tool-chip {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  box-sizing: border-box; min-height: 34px;
   font: inherit; font-size: var(--text-meta); line-height: 1.4; color: var(--olive);
   background: var(--ivory); border: 1px solid var(--line); border-radius: 999px;
-  padding: 6px 14px; cursor: pointer; transition: background 0.15s, color 0.15s, border-color 0.15s;
+  padding: 5px 14px; cursor: pointer; transition: background 0.12s ease-out, color 0.12s ease-out, border-color 0.12s ease-out;
 }
 .tool-chip:hover { background: var(--warm-sand); }
 .tool-chip[aria-pressed="true"] { background: var(--warm-sand); border-color: var(--warm-sand); color: var(--near-black); }
 .tool-chip:focus { outline: none; }
 .tool-chip.tool-select {
+  display: inline-block; height: 34px;
   appearance: none; -webkit-appearance: none; padding-right: 30px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23504e49' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 12px center;
@@ -773,8 +781,26 @@ body:has(> .wrap > main.tool-page) footer .wrap { max-width: calc(var(--tool-pag
 /* One row above the panes: the tool's own controls, then its actions. */
 .tool-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin: 0 0 16px; }
 .tool-bar > :is(.tool-templates, .table-bar) { flex: 1 1 auto; margin: 0; }
-.tool-bar > .tool-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 0 auto; }
+.tool-bar > .tool-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 0 auto; }
 .tool-chip-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.tool-menu { position: relative; display: inline-flex; }
+.tool-menu-btn svg { color: var(--stone); transition: transform 0.12s ease-out; }
+.tool-menu-btn[aria-expanded="true"] { background: var(--warm-sand); color: var(--near-black); }
+.tool-menu-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+.tool-menu-list {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 30;
+  display: grid; gap: 2px; min-width: 168px; padding: 6px;
+  background: var(--ivory); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(20, 19, 19, 0.08);
+}
+.tool-menu-list[hidden] { display: none; }
+.tool-menu-item {
+  display: flex; align-items: center; width: 100%; min-height: 34px; padding: 6px 12px;
+  border: 0; border-radius: 6px; background: none;
+  font: inherit; font-size: var(--text-meta); line-height: 1.4; color: var(--olive);
+  text-align: left; white-space: nowrap; cursor: pointer; transition: background 0.12s ease-out, color 0.12s ease-out;
+}
+.tool-menu-item:hover, .tool-menu-item:focus-visible { background: var(--warm-sand); color: var(--near-black); outline: none; }
 /* The full-screen switch: an icon the height of a chip, at the end of the row. */
 .tool-full { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 1px solid var(--line); border-radius: 999px; background: var(--ivory); color: var(--olive); cursor: pointer; transition: background 0.15s, color 0.15s; }
 .tool-full:hover { background: var(--warm-sand); color: var(--near-black); }
@@ -1365,6 +1391,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
   </nav>
 </header>
 <main class="tool-page">
+  <nav class="blog-crumb" aria-label="Breadcrumb"><a href="/zh/tools/">Markdown 在线工具</a></nav>
   <h1 class="section-title">Markdown 在线预览</h1>
   <p class="section-lede">打开或粘贴 Markdown，按妙言的预览样式实时显示，公式、代码和 Mermaid 图都会画出来，写完一键复制到公众号，也能存成 Word、PDF、HTML 和 Markdown。</p>
   <div class="tool viewer-tool" id="viewer-tool">
@@ -1375,7 +1402,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
         <button type="button" class="tool-chip" id="viewer-phone" aria-pressed="false">手机宽度</button>
       </div>
       <div class="tool-actions">
-        <button type="button" class="tool-chip tool-chip-primary" data-action="copy">复制到公众号</button><button type="button" class="tool-chip" data-action="docx">下载 Word</button><button type="button" class="tool-chip" data-action="pdf">存成 PDF</button><button type="button" class="tool-chip" data-action="html">下载 HTML</button><button type="button" class="tool-chip" data-action="md">下载 Markdown</button>
+        <button type="button" class="tool-chip tool-chip-primary" data-action="copy">复制到公众号</button><div class="tool-menu"><button type="button" class="tool-chip tool-menu-btn" aria-expanded="false" aria-haspopup="menu">导出<svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="tool-menu-list" role="menu" hidden><button type="button" class="tool-menu-item" role="menuitem" data-action="docx">下载 Word</button><button type="button" class="tool-menu-item" role="menuitem" data-action="pdf">存成 PDF</button><button type="button" class="tool-menu-item" role="menuitem" data-action="html">下载 HTML</button><button type="button" class="tool-menu-item" role="menuitem" data-action="md">下载 Markdown</button></div></div>
       <button type="button" class="tool-full" aria-pressed="false" aria-label="全屏" title="全屏" data-on="全屏" data-off="退出全屏"><svg class="tool-full-on" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5h4v4M13.5 2.5L9 7M6.5 13.5h-4v-4M2.5 13.5L7 9"/></svg><svg class="tool-full-off" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 6.5h-4v-4M9.5 6.5l4-4M2.5 9.5h4v4M6.5 9.5l-4 4"/></svg></button>
       </div>
     </div>
@@ -1444,6 +1471,10 @@ flowchart LR
 <section class="faq tool-faq"><h2 id="常见问题">常见问题</h2><details><summary><span>公式能复制到公众号吗？</span></summary><p>现在不行，公式会按 <code>$...$</code> 的源码复制过去，排好的公式要靠 KaTeX 的字体，粘贴时带不过去。文章里公式多的话可以下载 Word，公式会变成 Word 公式，或者存成 PDF。</p></details><details><summary><span>外部链接为什么变成了文末的编号？</span></summary><p>公众号正文里指向其他网站的链接点不开，复制时就把它们换成右上角的编号，地址统一列在文末的参考链接里，读者至少能看到地址，公众号自己的文章链接保持原样。</p></details><details><summary><span>图片为什么显示不出来？</span></summary><p>网页读不到电脑上的文件，<code>images/a.png</code> 这种本地路径的图片不会显示，只有以 <code>https://</code> 开头的网络图片能显示，在妙言里打开同一个文件，本地图片照常显示。</p></details><details><summary><span>写的内容会保存吗？</span></summary><p>最后一次的内容存在这个浏览器里，下次打开还在，换了浏览器、用了无痕窗口或者清掉网站数据就没了，要留着的文章按 <code>⌘S</code> 存成 .md 文件。打开的文件只在浏览器里读，不会发到服务器。</p></details><details><summary><span>支持哪些写法？</span></summary><p>标题、列表、引用、表格、任务列表、删除线、代码块和代码高亮都支持，公式用 <code>$...$</code> 和 <code>$$...$$</code>，写在 mermaid 代码块里的图会画出来，Mermaid 的写法见 <a href="/zh/blog/mermaid-diagrams-in-markdown/">Markdown 里画 Mermaid 图</a>。</p></details></section>
 
   </div>
+  <nav class="blog-related" aria-labelledby="tool-related-title">
+    <h2 class="blog-related-title" id="tool-related-title">更多 Markdown 工具</h2>
+    <ul class="blog-related-list"><li><a href="/zh/tools/markdown-to-word/"><span class="blog-related-name">Markdown 转 Word</span><span class="blog-related-meta">写或粘贴 Markdown，下载一份 Word 文档，标题、列表、表格、代码和任务框都在，公式变成 Word 公式，Mermaid 图变成图片。</span></a></li><li><a href="/zh/tools/markdown-to-image/"><span class="blog-related-name">Markdown 转长图</span><span class="blog-related-meta">写或粘贴 Markdown，按妙言的预览样式存成一张长图，手机宽度或电脑宽度都行，代码、表格、公式和 Mermaid 图都画在里面。</span></a></li><li><a href="/zh/tools/markdown-slides/"><span class="blog-related-name">妙言 PPT</span><span class="blog-related-meta">用 Markdown 写幻灯片，一行 --- 分一页，右边实时画出妙言 PPT 模式的那套幻灯片，写好了直接全屏演示，或者存成 PDF。</span></a></li></ul>
+  </nav>
   <section class="tool-app" aria-labelledby="tool-app-title">
     <div class="tool-app-text">
       <h2 class="tool-app-title" id="tool-app-title">在妙言里读和写</h2>
@@ -1466,7 +1497,7 @@ flowchart LR
   </div>
 </footer>
 <script type="application/json" id="viewer-data">{"lang":"zh","parser":["/assets/vendor/markdown-it-14.1.0.min.js?v=38c70a1e7ca9","/assets/vendor/highlight-11.5.1.min.js?v=7d31127fbc6c"],"katex":["/assets/vendor/katex-0.16.47.min.js?v=a29d2961d314"],"katexCss":"/assets/vendor/katex/katex.min.css?v=0289a02cf451","mermaid":["/assets/vendor/miaoyan-theme-config.js?v=6fd8cd13a7a7","/assets/vendor/mermaid-11.14.0.min.js?v=217b66ef4279"],"mermaidConfig":{"securityLevel":"strict","htmlLabels":false,"fontFamily":"Arial, Helvetica, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif"},"css":["/assets/vendor/preview/typography.css?v=7eca8db5f31f","/assets/vendor/preview/theme-light.css?v=c929441d212b","/assets/vendor/preview/base.css?v=51fd8b37a4f5","/assets/vendor/preview/diagrams.css?v=e004b542c098"],"pageCss":":root { --code-text-font: SFMono-Regular, Menlo, Consolas, \"Liberation Mono\", \"Courier New\", monospace; } html { font-size: 16px; padding-top: 24px; } #write { max-width: 760px; margin: 0 auto; }","site":"https://miaoyan.app","wechat":true,"strings":{"opened":"已打开 {name}。","fileType":"打开的需要是 5 MB 以内的 Markdown 或文本文件。","copied":"已复制，到公众号编辑器里粘贴就行，样式会跟着过去。","copiedLinks":"已复制，文中 {n} 个外部链接改成了文末的参考链接，公众号正文里的外链点不开。","copiedMath":"公式按源码复制，公众号里不会排成公式。","references":"参考链接","word":"{n} 字","words":"{n} 字","copyFailed":"这个浏览器不允许复制。","exportFailed":"这个浏览器存不了这个文件。","loadFailed":"预览有一部分没加载上，检查网络后刷新页面。","wordImage":"已保存，有 1 张图片没放进去，它所在的网站不让网页读取，或者用的是相对路径。","wordImages":"已保存，有 {n} 张图片没放进去，它们所在的网站不让网页读取，或者用的是相对路径。","imageMaking":"正在生成长图。","imageSaved":"已保存长图，","imageCopied":"已复制长图，到微信或别的地方粘贴就行。","imageMissed":"有 1 张图片没放进去，它所在的网站不让网页读取，或者用的是相对路径。","imagesMissed":"有 {n} 张图片没放进去，它们所在的网站不让网页读取，或者用的是相对路径。","imageTooLong":"这篇太长，一张图放不下，分成几段分别生成。","imageFailed":"这个浏览器生成不了这张图片。"},"docx":["/assets/vendor/docx-9.15.3.js?v=32706f12e03a"]}</script>
-<script src="/assets/tools/tool-shell.js?v=5017e17f2a9d" defer></script>
+<script src="/assets/tools/tool-shell.js?v=d6d7f614e4e0" defer></script>
 <script src="/assets/tools/save-to-miaoyan.js?v=a189c8ac6217" defer></script>
 <script src="/assets/tools/md-highlight.js?v=fe9f44b7f773" defer></script>
 <script src="/assets/tools/md-editor.js?v=8725d41dbbb2" defer></script>

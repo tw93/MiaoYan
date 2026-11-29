@@ -583,6 +583,7 @@ section { margin-bottom: var(--gap); scroll-margin-top: var(--anchor-clear); }
 .blog-group + .blog-group { margin-top: 56px; }
 .blog-group-title { font-family: var(--serif); font-weight: 500; font-size: var(--text-title); line-height: 1.3; color: var(--near-black); margin: 0 0 6px; }
 .blog-group-description { font-size: var(--text-lede); color: var(--olive); margin: 0 0 20px; }
+.blog-group-title + .blog-cards { margin-top: 16px; }
 .blog-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .blog-card, .blog-related-list a {
   background: var(--ivory); border: 1px solid var(--line); border-radius: 14px;
@@ -595,6 +596,7 @@ section { margin-bottom: var(--gap); scroll-margin-top: var(--anchor-clear); }
 .blog-card-body { display: flex; flex-direction: column; flex: 1; padding: 18px 20px 20px; }
 .blog-card-title { font-weight: 600; font-size: var(--text-lede); line-height: 1.35; color: var(--near-black); margin: 0 0 6px; }
 .blog-card-desc { font-size: var(--text-body); line-height: 1.6; color: var(--dark-warm); margin: 0 0 14px; }
+.blog-card-desc:last-child { margin-bottom: 0; }
 .blog-card-meta, .blog-related-meta, .blog-related-cat { font-size: var(--text-meta); color: var(--stone); }
 .blog-card-meta { margin-top: auto; }
 @media (hover: hover) {
@@ -671,17 +673,23 @@ html:is([lang="zh-CN"], [lang="zh-Hant"], [lang="ja"], [lang="ko"]) .blog-title 
 /* Free tools (scripts/build-tools.py): the tool first, at page width, then the
    way into the app, then the prose in the blog's reading type. */
 .tool-page { padding-bottom: var(--gap); }
+.tool-page > .blog-crumb { margin-bottom: 10px; }
+.tool-page > .section-lede { margin-bottom: 18px; }
+.tool-page .blog-related-name { flex: none; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .tool-templates { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
 .tool-chip {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  box-sizing: border-box; min-height: 34px;
   font: inherit; font-size: var(--text-meta); line-height: 1.4; color: var(--olive);
   background: var(--ivory); border: 1px solid var(--line); border-radius: 999px;
-  padding: 6px 14px; cursor: pointer; transition: background 0.15s, color 0.15s, border-color 0.15s;
+  padding: 5px 14px; cursor: pointer; transition: background 0.12s ease-out, color 0.12s ease-out, border-color 0.12s ease-out;
 }
 .tool-chip:hover { background: var(--warm-sand); }
 .tool-chip[aria-pressed="true"] { background: var(--warm-sand); border-color: var(--warm-sand); color: var(--near-black); }
 .tool-chip:focus { outline: none; }
 .tool-chip.tool-select {
+  display: inline-block; height: 34px;
   appearance: none; -webkit-appearance: none; padding-right: 30px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23504e49' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 12px center;
@@ -773,8 +781,26 @@ body:has(> .wrap > main.tool-page) footer .wrap { max-width: calc(var(--tool-pag
 /* One row above the panes: the tool's own controls, then its actions. */
 .tool-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin: 0 0 16px; }
 .tool-bar > :is(.tool-templates, .table-bar) { flex: 1 1 auto; margin: 0; }
-.tool-bar > .tool-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 0 auto; }
+.tool-bar > .tool-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 0 auto; }
 .tool-chip-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.tool-menu { position: relative; display: inline-flex; }
+.tool-menu-btn svg { color: var(--stone); transition: transform 0.12s ease-out; }
+.tool-menu-btn[aria-expanded="true"] { background: var(--warm-sand); color: var(--near-black); }
+.tool-menu-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+.tool-menu-list {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 30;
+  display: grid; gap: 2px; min-width: 168px; padding: 6px;
+  background: var(--ivory); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(20, 19, 19, 0.08);
+}
+.tool-menu-list[hidden] { display: none; }
+.tool-menu-item {
+  display: flex; align-items: center; width: 100%; min-height: 34px; padding: 6px 12px;
+  border: 0; border-radius: 6px; background: none;
+  font: inherit; font-size: var(--text-meta); line-height: 1.4; color: var(--olive);
+  text-align: left; white-space: nowrap; cursor: pointer; transition: background 0.12s ease-out, color 0.12s ease-out;
+}
+.tool-menu-item:hover, .tool-menu-item:focus-visible { background: var(--warm-sand); color: var(--near-black); outline: none; }
 /* The full-screen switch: an icon the height of a chip, at the end of the row. */
 .tool-full { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 1px solid var(--line); border-radius: 999px; background: var(--ivory); color: var(--olive); cursor: pointer; transition: background 0.15s, color 0.15s; }
 .tool-full:hover { background: var(--warm-sand); color: var(--near-black); }
@@ -1365,6 +1391,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
   </nav>
 </header>
 <main class="tool-page">
+  <nav class="blog-crumb" aria-label="Breadcrumb"><a href="/zh/tools/">Markdown 在线工具</a></nav>
   <h1 class="section-title">妙言 PPT</h1>
   <p class="section-lede">用 Markdown 写幻灯片，一行 --- 分一页，右边实时画出妙言 PPT 模式的那套幻灯片，写好了直接全屏演示，或者存成 PDF。</p>
   <div class="tool ppt-tool" id="ppt-tool">
@@ -1518,6 +1545,10 @@ $$\sum_{i=1}^{n} i = \frac{n(n+1)}{2}$$
 <section class="faq tool-faq"><h2 id="常见问题">常见问题</h2><details><summary><span>怎么分页？</span></summary><p>单独一行写 <code>---</code> 就是新的一页，前后空不空行都行。代码块里单独一行的 <code>---</code> 也会分页，这和妙言 App 里一样，代码里要这一行时可以写成 <code>- - -</code>。</p></details><details><summary><span>能存成 PowerPoint 吗？</span></summary><p>不能直接存成 .pptx，这里做的是网页幻灯片，可以存成 PDF，PDF 在预览或 Acrobat 里也能全屏一页页放，要改成 .pptx 得在 PowerPoint 里重新排。</p></details><details><summary><span>和妙言 App 里放映有什么不一样？</span></summary><p>排版和主题是同一套，有三处不一样，这里的幻灯片固定按 16:9 排、跟着屏幕等比缩放，App 里铺满窗口；字体这里只能从电脑自带的几种里挑，App 用设置里选的预览字体，装了什么都能用；App 里能画的 Mermaid 图这里还画不出来，会显示成代码。</p></details><details><summary><span>文稿会上传吗？</span></summary><p>不会，幻灯片在浏览器里生成和放映，内容不会发到服务器，只有文中的网络图片会从它所在的网站加载。</p></details></section>
 
   </div>
+  <nav class="blog-related" aria-labelledby="tool-related-title">
+    <h2 class="blog-related-title" id="tool-related-title">更多 Markdown 工具</h2>
+    <ul class="blog-related-list"><li><a href="/zh/tools/markdown-viewer/"><span class="blog-related-name">Markdown 在线预览</span><span class="blog-related-meta">打开或粘贴 Markdown，按妙言的预览样式实时显示，公式、代码和 Mermaid 图都会画出来，写完一键复制到公众号，也能存成 Word、PDF、HTML 和 Markdown。</span></a></li><li><a href="/zh/tools/mermaid-editor/"><span class="blog-related-name">Mermaid 在线编辑器</span><span class="blog-related-meta">写 Mermaid 代码，图跟着实时画出来，画好了下载下来，或者复制进笔记里。</span></a></li><li><a href="/zh/tools/markmap-editor/"><span class="blog-related-name">Markmap 思维导图</span><span class="blog-related-meta">写一份 Markdown 大纲，右边按妙言的配色长成思维导图，可以收起分支和缩放，画好下载成 PNG 或 SVG。</span></a></li></ul>
+  </nav>
   <section class="tool-app" aria-labelledby="tool-app-title">
     <div class="tool-app-text">
       <h2 class="tool-app-title" id="tool-app-title">在妙言里放映</h2>
@@ -1540,7 +1571,7 @@ $$\sum_{i=1}^{n} i = \frac{n(n+1)}{2}$$
   </div>
 </footer>
 <script type="application/json" id="ppt-data">{"deck":"/tools/markdown-slides/deck.html?v=0d85e28360aa","fonts":[{"id":"system","label":"系统字体","names":[],"stack":"-apple-system, BlinkMacSystemFont, Helvetica Neue, PingFang SC, Hiragino Sans GB, Microsoft YaHei UI, Microsoft YaHei, Arial, sans-serif"},{"id":"song","label":"宋体","names":["Songti SC","STSong","SimSun","Noto Serif CJK SC","Source Han Serif SC"],"stack":"\"Songti SC\", \"STSong\", \"SimSun\", \"Noto Serif CJK SC\", \"Source Han Serif SC\", serif"},{"id":"kai","label":"楷体","names":["Kaiti SC","STKaiti","KaiTi","BiauKai"],"stack":"\"Kaiti SC\", \"STKaiti\", \"KaiTi\", \"BiauKai\", serif"},{"id":"tsanger","label":"仓耳今楷","names":["TsangerJinKai02"],"stack":"\"TsangerJinKai02\", -apple-system, BlinkMacSystemFont, Helvetica Neue, PingFang SC, Hiragino Sans GB, Microsoft YaHei UI, Microsoft YaHei, Arial, sans-serif"},{"id":"georgia","label":"Georgia","names":["Georgia"],"stack":"\"Georgia\", \"Songti SC\", STSong, SimSun, serif"}],"strings":{"slide":"{n} 页","slides":"{n} 页","opened":"已打开 {name}。","fileType":"打开的需要是 5 MB 以内的 Markdown 或文本文件。","printing":"正在把幻灯片排成一页一张，弹出打印窗口后选存储为 PDF。","exportFailed":"这个浏览器存不了这个文件。","notSaved":"这份文稿太大，浏览器存不下，关掉页面前记得下载 Markdown。"}}</script>
-<script src="/assets/tools/tool-shell.js?v=5017e17f2a9d" defer></script>
+<script src="/assets/tools/tool-shell.js?v=d6d7f614e4e0" defer></script>
 <script src="/assets/tools/save-to-miaoyan.js?v=a189c8ac6217" defer></script>
 <script src="/assets/tools/md-highlight.js?v=fe9f44b7f773" defer></script>
 <script src="/assets/tools/md-editor.js?v=8725d41dbbb2" defer></script>

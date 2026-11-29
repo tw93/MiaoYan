@@ -54,8 +54,12 @@ UI = {
             "head_title": "Free Markdown Tools: Mermaid, Markmap, tables and preview",
             "lede": "Small tools for writing Markdown, free and in your browser.",
             "description": "Free browser tools from MiaoYan: a Mermaid live editor, a Markmap mind map editor, a Markdown table generator, a Markdown viewer, Markdown slides, Markdown to Word, Markdown to image and HTML to Markdown converters and a Chinese typography cleaner.",
+            "learn_group": "Learn",
+            "learn_title": "Learn Markdown",
+            "learn_lede": "26 levels, one way of writing in each: make your text draw the same as the goal and the level is done.",
         },
         "faq": "FAQ",
+        "related": "More Markdown tools",
         "app_cta": "View in App Store",
         "fullscreen": "Full screen",
         "exit_fullscreen": "Exit full screen",
@@ -182,6 +186,7 @@ UI = {
             "png": "Download image",
             "copy_image": "Copy image",
             "copy": "Copy formatted",
+            "export": "Export",
             "app_title": "Read and write it in MiaoYan",
             "app_text": "MiaoYan, a Markdown notebook for Mac, iPhone and iPad, keeps every note as a plain .md file, and this preview is drawn with its stylesheets.",
             "app_alt": "MiaoYan on a Mac, with the note list on the left and a note in its preview on the right",
@@ -289,8 +294,12 @@ UI = {
             "head_title": "Markdown 在线工具：Mermaid、Markmap 思维导图、表格和预览",
             "lede": "写 Markdown 时顺手用的几个小工具，免费，打开浏览器就能用。",
             "description": "妙言的免费在线工具，Mermaid 在线编辑器、Markmap 思维导图、Markdown 表格生成器、Markdown 在线预览、妙言 PPT、Markdown 转 Word、Markdown 转长图、网页转 Markdown，以及中英文排版整理。",
+            "learn_group": "学习",
+            "learn_title": "Markdown 闯关",
+            "learn_lede": "26 关，每关学一种写法，让你写的和目标排出来一样就过关，做完常用的 Markdown 就都会了。",
         },
         "faq": "常见问题",
+        "related": "更多 Markdown 工具",
         "app_cta": "在 App Store 获取",
         "fullscreen": "全屏",
         "exit_fullscreen": "退出全屏",
@@ -416,6 +425,7 @@ UI = {
             "png": "下载长图",
             "copy_image": "复制长图",
             "copy": "复制到公众号",
+            "export": "导出",
             "app_title": "在妙言里读和写",
             "app_text": "妙言是 Mac、iPhone 和 iPad 上的 Markdown 笔记本，每篇笔记都是一个普通的 .md 文件，这里的预览用的就是它的样式表。",
             "app_alt": "Mac 上的妙言，左边是笔记列表，右边是一篇笔记的预览",
@@ -800,14 +810,16 @@ def tool_page(tool, lang, *, category, tool_html, data_id, data, script, before=
     )
     store = site.store_url(lang)
     shot = f"/assets/shots/{lang}-{copy['app_shot']}-1400.webp"
+    rel = related_html(slug, lang)
     main = f"""<main class="tool-page">
+  <nav class="blog-crumb" aria-label="Breadcrumb"><a href="{route(lang)}">{esc(ui["hub"]["title"])}</a></nav>
   <h1 class="section-title">{esc(meta["title"])}</h1>
   <p class="section-lede">{esc(meta["lede"])}</p>
 {tool_html}
   <div class="blog-body tool-body">
 {fold_faq(prose, lang)}
   </div>
-  <section class="tool-app" aria-labelledby="tool-app-title">
+{rel}  <section class="tool-app" aria-labelledby="tool-app-title">
     <div class="tool-app-text">
       <h2 class="tool-app-title" id="tool-app-title">{esc(copy["app_title"])}</h2>
       <p>{esc(copy["app_text"])}</p>
@@ -1070,12 +1082,17 @@ def viewer_page(tool, lang):
             f'<button type="button" class="btn btn-ghost" data-action="md">{esc(ui["md"])}</button>'
         )
     else:
+        caret = '<svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        menu_items = "".join(
+            f'<button type="button" class="tool-menu-item" role="menuitem" data-action="{k}">{esc(ui[k])}</button>'
+            for k in ("docx", "pdf", "html", "md")
+        )
         actions = (
             f'<button type="button" class="btn btn-primary" data-action="copy">{esc(ui["copy"])}</button>'
-            f'<button type="button" class="btn btn-ghost" data-action="docx">{esc(ui["docx"])}</button>'
-            f'<button type="button" class="btn btn-ghost" data-action="pdf">{esc(ui["pdf"])}</button>'
-            f'<button type="button" class="btn btn-ghost" data-action="html">{esc(ui["html"])}</button>'
-            f'<button type="button" class="btn btn-ghost" data-action="md">{esc(ui["md"])}</button>'
+            f'<div class="tool-menu">'
+            f'<button type="button" class="tool-chip tool-menu-btn" aria-expanded="false" aria-haspopup="menu">{esc(ui["export"])}{caret}</button>'
+            f'<div class="tool-menu-list" role="menu" hidden>{menu_items}</div>'
+            f"</div>"
         )
     tool_html = f"""  <div class="tool viewer-tool" id="viewer-tool">
     <div class="table-bar">
@@ -1377,6 +1394,38 @@ HUB_GROUPS = (
     ("convert", ("html-to-markdown", "markdown-to-word", "markdown-to-image", "markdown-slides", "netnewswire-theme")),
 )
 
+RELATED_TOOLS = {
+    "mermaid-editor": ("markmap-editor", "markdown-viewer", "markdown-slides"),
+    "markdown-table-generator": ("markdown-viewer", "html-to-markdown", "markdown-to-word"),
+    "markdown-viewer": ("markdown-to-word", "markdown-to-image", "markdown-slides"),
+    "markmap-editor": ("mermaid-editor", "markdown-slides", "markdown-viewer"),
+    "chinese-typography-cleaner": ("markdown-viewer", "markdown-to-word", "markdown-to-image"),
+    "html-to-markdown": ("markdown-viewer", "chinese-typography-cleaner", "markdown-to-word"),
+    "markdown-to-word": ("markdown-viewer", "markdown-to-image", "html-to-markdown"),
+    "markdown-to-image": ("markdown-viewer", "chinese-typography-cleaner", "markdown-slides"),
+    "markdown-slides": ("markdown-viewer", "mermaid-editor", "markmap-editor"),
+    "netnewswire-theme": ("html-to-markdown", "markdown-viewer", "chinese-typography-cleaner"),
+}
+
+
+def related_html(slug, lang):
+    picks = RELATED_TOOLS.get(slug, ())
+    if not picks:
+        return ""
+    by_slug = {t["slug"]: t for t in load_tools()}
+    items = "".join(
+        f'<li><a href="{route(lang, s)}">'
+        f'<span class="blog-related-name">{esc(by_slug[s][lang]["title"])}</span>'
+        f'<span class="blog-related-meta">{esc(by_slug[s][lang]["lede"])}</span></a></li>'
+        for s in picks
+    )
+    return (
+        f'  <nav class="blog-related" aria-labelledby="tool-related-title">\n'
+        f'    <h2 class="blog-related-title" id="tool-related-title">{esc(UI[lang]["related"])}</h2>\n'
+        f'    <ul class="blog-related-list">{items}</ul>\n'
+        f"  </nav>\n"
+    )
+
 
 def hub_page(tools, lang):
     """/tools/: every tool with its lede, on the blog index's cards."""
@@ -1420,6 +1469,15 @@ def hub_page(tools, lang):
         sections += (f'\n  <section id="{group}" class="blog-group" aria-labelledby="{group}-title">'
                      f'\n    <h2 class="blog-group-title" id="{group}-title">{esc(label)}</h2>'
                      f'\n    <ul class="blog-cards">{cards}</ul>\n  </section>')
+    learn_card = (
+        f'<li class="blog-card"><a href="{site.learn_path(lang)}"><span class="blog-card-body">'
+        f'<h3 class="blog-card-title">{esc(hub["learn_title"])}</h3>'
+        f'<span class="blog-card-desc">{esc(hub["learn_lede"])}</span>'
+        f"</span></a></li>"
+    )
+    sections += (f'\n  <section id="learn" class="blog-group" aria-labelledby="learn-title">'
+                 f'\n    <h2 class="blog-group-title" id="learn-title">{esc(hub["learn_group"])}</h2>'
+                 f'\n    <ul class="blog-cards">{learn_card}</ul>\n  </section>')
     main = f"""<main class="blog-index">
   <h1 class="section-title">{esc(hub["title"])}</h1>
   <p class="section-lede">{esc(hub["lede"])}</p>{sections}
