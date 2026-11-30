@@ -513,13 +513,15 @@ func renderMarkdownHTML(markdown: String, useGithubLineBreak: Bool, documentLang
     newRes = newRes.replacingOccurrences(of: #"(<li\b[^>]*>)(<input type="checkbox"[^>]*/>)\s*(<p\b[^>]*>)"#, with: "$1$3$2 ", options: .regularExpression)
 
     let hanLanguage = documentLanguage.flatMap { lang in ["zh", "ja", "ko"].contains(where: lang.hasPrefix) ? lang : nil } ?? "zh"
-    var rendered = Emphasis.markCJK(
-        in: renderHighlightMarks(in: renderAttachmentMedia(in: renderEmptyTaskItems(in: transformGitHubAlerts(in: newRes)))),
-        hanLanguage: hanLanguage)
-    if marksEscapedHighlight {
-        rendered = rendered.replacingOccurrences(of: String(highlightEscapeMarker), with: "=")
-    }
-    return rendered
+    return restoreEscapedHighlight(
+        Emphasis.markCJK(
+            in: renderHighlightMarks(in: renderAttachmentMedia(in: renderEmptyTaskItems(in: transformGitHubAlerts(in: newRes)))),
+            hanLanguage: hanLanguage),
+        enabled: marksEscapedHighlight)
+}
+
+private func restoreEscapedHighlight(_ html: String, enabled: Bool) -> String {
+    enabled ? html.replacingOccurrences(of: String(highlightEscapeMarker), with: "=") : html
 }
 
 /// Shields `\=` outside fenced and inline code before cmark strips Markdown
