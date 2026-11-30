@@ -69,4 +69,82 @@ final class ConflictBackupPathTests: XCTestCase {
         XCTAssertEqual(decoded.bodyLine, 12)
         XCTAssertTrue(decoded.isEditing)
     }
+
+    @MainActor
+    func testFocusModeDimsSurroundingParagraphsViaLayoutTemporaryAttributes() throws {
+        let prevFocus = UserDefaultsManagement.focusMode
+        defer { UserDefaultsManagement.focusMode = prevFocus }
+
+        let dir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("FocusModeTests-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        let noteURL = dir.appendingPathComponent("Focus.md")
+        let body = "First paragraph.\n\nSecond paragraph.\n\nThird paragraph."
+        try body.write(to: noteURL, atomically: true, encoding: .utf8)
+        let note = Note(url: noteURL, with: Project(url: dir))
+        note.content = NSMutableAttributedString(string: body)
+
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 480, height: 320),
+            styleMask: [.titled],
+            backing: .buffered,
+            defer: false
+        )
+        let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 480, height: 320))
+        window.contentView = editor
+        editor.publishStorage(NSAttributedString(string: body), owner: note)
+
+        UserDefaultsManagement.focusMode = true
+        let secondStart = (body as NSString).range(of: "Second").location
+        editor.setSelectedRange(NSRange(location: secondStart, length: 0))
+        editor.applyFocusModeTemporaryAttributes()
+
+        let manager = try XCTUnwrap(editor.layoutManager)
+        XCTAssertNotNil(manager.temporaryAttribute(.foregroundColor, atCharacterIndex: 0, effectiveRange: nil))
+        XCTAssertNil(manager.temporaryAttribute(.foregroundColor, atCharacterIndex: secondStart, effectiveRange: nil))
+        let thirdStart = (body as NSString).range(of: "Third").location
+        XCTAssertNotNil(manager.temporaryAttribute(.foregroundColor, atCharacterIndex: thirdStart, effectiveRange: nil))
+        XCTAssertEqual(editor.string, body)
+
+        UserDefaultsManagement.focusMode = false
+        editor.applyFocusModeTemporaryAttributes()
+        XCTAssertNil(manager.temporaryAttribute(.foregroundColor, atCharacterIndex: 0, effectiveRange: nil))
+    }
+
+    @MainActor
+    func testQuickNoteResolvesTitleAndReferenceWindowTracksNote() throws {
+        defer { ReferenceNoteWindowController.closeAllForTesting() }
+
+        XCTAssertEqual(
+            QuickNoteWindowController.resolvedTitle(
+                explicitTitle: "",
+                markdownBody: "\n## Capture Idea: Ship V4\nDetails"
+            ),
+            "Capture Idea- Ship V4"
+        )
+        XCTAssertEqual(
+            QuickNoteWindowController.resolvedTitle(
+                explicitTitle: "Custom Name",
+                markdownBody: "# Ignored"
+            ),
+            "Custom Name"
+        )
+
+        let dir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("RefWinTests-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        let noteURL = dir.appendingPathComponent("Reference.md")
+        try "---\ntags: [ref]\n---\n# Clean Body".write(to: noteURL, atomically: true, encoding: .utf8)
+        let note = Note(url: noteURL, with: Project(url: dir))
+        note.load()
+
+        ReferenceNoteWindowController.open(note: note)
+        XCTAssertEqual(ReferenceNoteWindowController.openCount, 1)
+        ReferenceNoteWindowController.closeAllForTesting()
+        XCTAssertEqual(ReferenceNoteWindowController.openCount, 0)
+    }
 }

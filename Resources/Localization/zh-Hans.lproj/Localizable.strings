@@ -399,3 +399,10 @@
 "Signature" = "署名";
 "Copy" = "复制";
 "Copied to clipboard" = "已复制到剪贴板";
+
+"Typewriter Mode" = "打字机模式";
+"Keep the active line centered while typing" = "输入时让当前行保持在视口中间";
+"Focus Mode" = "聚焦模式";
+"Dim surrounding paragraphs while editing" = "编辑时淡化当前段落以外的内容";
+"Quick Note" = "速记窗口";
+"Open in Reference Window" = "在参考窗口打开";

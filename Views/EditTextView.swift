@@ -222,6 +222,15 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
         }
     }
 
+    override func setSelectedRanges(
+        _ ranges: [NSValue], affinity: NSSelectionAffinity, stillSelecting stillSelectingFlag: Bool
+    ) {
+        super.setSelectedRanges(ranges, affinity: affinity, stillSelecting: stillSelectingFlag)
+        if !stillSelectingFlag {
+            refreshWritingFocusModes(didEdit: false)
+        }
+    }
+
     override func setNeedsDisplay(_ invalidRect: NSRect) {
         var newInvalidRect = NSRect(origin: invalidRect.origin, size: invalidRect.size)
         newInvalidRect.size.width += caretWidth - 1
@@ -547,6 +556,9 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
             NoteVersionManager.shared.saveVersionIfNeeded(for: previous, force: true)
         }
         MacHandoffCoordinator.shared.advertise(note: note, isEditing: !isPreviewModeActive)
+        DispatchQueue.main.async { [weak self] in
+            self?.refreshWritingFocusModes(didEdit: false)
+        }
 
         // Two distinct races have to be defended against here:
         //   1. Stale-task race: an older fill task resumes from its await after a
@@ -861,6 +873,7 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
         editorJustReplacedRanges = []
         if !hasMarkedText() {
             refreshWikilinkCompletion()
+            refreshWritingFocusModes(didEdit: true)
         }
         if editorSearchBar != nil, !editorLastSearchText.isEmpty {
             handleSearchInput(editorLastSearchText, jumpToFirstMatch: false)

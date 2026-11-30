@@ -1065,6 +1065,9 @@ private struct ShellNoteMenu: View {
                 model.selectedNoteURL = note.url
                 NSApp.sendAction(#selector(ShellWindowController.showInfo(_:)), to: nil, from: nil)
             }
+            item("Open in Reference Window", "macwindow.badge.plus") {
+                ReferenceNoteWindowController.open(note: note)
+            }
             item("Reveal in Finder", "folder") { model.revealInFinder(group) }
             item("Copy URL", "link") {
                 model.selectedNoteURL = note.url

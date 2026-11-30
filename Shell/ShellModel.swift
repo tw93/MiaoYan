@@ -247,6 +247,7 @@ final class ShellModel {
             UserDefaultsManagement.lastSelectedURL = url
             if let note = storage.getBy(url: url) {
                 MacHandoffCoordinator.shared.advertise(note: note, isEditing: editorMode != .preview)
+                requestOpenedFolderAccessIfNeeded(for: note)
             }
         }
     }
@@ -318,6 +319,7 @@ final class ShellModel {
     }
 
     @ObservationIgnored let storage = AppEnvironment.current.storage
+    @ObservationIgnored var declinedOpenedFolders: Set<String> = []
     @ObservationIgnored private var refreshTask: Task<Void, Never>?
 
     init() {

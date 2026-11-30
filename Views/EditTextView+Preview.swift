@@ -501,4 +501,88 @@ extension EditTextView {
         setSelectedRange(NSRange(location: lineRange.location, length: 0))
         scrollRangeToVisible(lineRange)
     }
+
+    // MARK: - Typewriter & Focus Modes
+
+    @MainActor
+    static func refreshActiveWritingFocusModes() {
+        if let vc = (NSApp.delegate as? AppDelegate)?.appContext.viewController {
+            vc.editArea?.refreshWritingFocusModes(didEdit: UserDefaultsManagement.typewriterMode)
+        }
+        if #available(macOS 14, *),
+            let shell = (NSApp.delegate as? AppDelegate)?.shellWindowController as? ShellWindowController
+        {
+            shell.model.editor.textView.refreshWritingFocusModes(didEdit: UserDefaultsManagement.typewriterMode)
+        }
+    }
+
+    func refreshWritingFocusModes(didEdit: Bool) {
+        applyFocusModeTemporaryAttributes()
+        if didEdit, UserDefaultsManagement.typewriterMode {
+            centerActiveLineForTypewriter()
+        }
+    }
+
+    func applyFocusModeTemporaryAttributes() {
+        guard let storage = textStorage, let manager = layoutManager else { return }
+        let totalLength = storage.length
+        guard totalLength > 0 else { return }
+        let fullRange = NSRange(location: 0, length: totalLength)
+        manager.removeTemporaryAttribute(.foregroundColor, forCharacterRange: fullRange)
+
+        guard UserDefaultsManagement.focusMode, !isPreviewModeActive, !hasMarkedText() else { return }
+        let selection = selectedRange()
+        let clampedLoc = min(selection.location, totalLength)
+        let clampedLen = min(selection.length, totalLength - clampedLoc)
+        let activeParagraph = (storage.string as NSString).paragraphRange(
+            for: NSRange(location: clampedLoc, length: clampedLen))
+        let dimmedColor = Theme.Ink.tertiary.withAlphaComponent(0.38)
+        if activeParagraph.location > 0 {
+            manager.addTemporaryAttribute(
+                .foregroundColor,
+                value: dimmedColor,
+                forCharacterRange: NSRange(location: 0, length: activeParagraph.location)
+            )
+        }
+        let afterStart = NSMaxRange(activeParagraph)
+        if afterStart < totalLength {
+            manager.addTemporaryAttribute(
+                .foregroundColor,
+                value: dimmedColor,
+                forCharacterRange: NSRange(location: afterStart, length: totalLength - afterStart)
+            )
+        }
+    }
+
+    func centerActiveLineForTypewriter() {
+        guard !isPreviewModeActive, !hasMarkedText(),
+            let storage = textStorage,
+            let manager = layoutManager,
+            let container = textContainer,
+            let scrollView = enclosingScrollView
+        else { return }
+        let clipView = scrollView.contentView
+        let visibleHeight = clipView.bounds.height
+        guard visibleHeight > 60 else { return }
+
+        let caretLoc = min(selectedRange().location, storage.length)
+        let glyphIndex: Int
+        if storage.length == 0 {
+            return
+        } else if caretLoc < storage.length {
+            glyphIndex = manager.glyphIndexForCharacter(at: caretLoc)
+        } else {
+            glyphIndex = max(0, manager.numberOfGlyphs - 1)
+        }
+        guard glyphIndex < manager.numberOfGlyphs else { return }
+        let lineRect = manager.lineFragmentRect(forGlyphAt: glyphIndex, effectiveRange: nil)
+        let lineMidY = lineRect.midY + textContainerOrigin.y
+        let docHeight = bounds.height
+        let maxOffset = max(0, docHeight - visibleHeight)
+        let targetY = min(max(0, (lineMidY - visibleHeight * 0.45).rounded()), maxOffset)
+        if abs(clipView.bounds.origin.y - targetY) > 1 {
+            clipView.scroll(to: NSPoint(x: clipView.bounds.origin.x, y: targetY))
+            scrollView.reflectScrolledClipView(clipView)
+        }
+    }
 }

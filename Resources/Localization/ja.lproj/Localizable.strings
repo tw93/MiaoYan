@@ -397,3 +397,10 @@
 "Signature" = "署名";
 "Copy" = "コピー";
 "Copied to clipboard" = "クリップボードにコピーしました";
+
+"Typewriter Mode" = "タイプライターモード";
+"Keep the active line centered while typing" = "入力中の行を画面の中央に保ちます";
+"Focus Mode" = "フォーカスモード";
+"Dim surrounding paragraphs while editing" = "編集中の段落以外を薄く表示します";
+"Quick Note" = "クイックノート";
+"Open in Reference Window" = "参照ウインドウで開く";
