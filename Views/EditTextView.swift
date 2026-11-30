@@ -81,6 +81,8 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
     public var markdownView: MPreviewView?
     public static var imagesLoaderQueue = OperationQueue()
     private var imagePreviewManager: ImagePreviewManager?
+    var wikilinkPopup: WikilinkCompletionPopup?
+    var dismissedWikilinkOpenOffset: Int?
     nonisolated(unsafe) private var splitViewUpdateTimer: Timer?
     private var splitPreviewUpdateDelay: TimeInterval = 0.15
     private var clipboardManager: ClipboardManager?
@@ -124,7 +126,7 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
         editorLastSearchText.isEmpty ? nil : editorLastSearchText
     }
     // Tracks whether the last ESC key press was consumed by the IME
-    private var shouldIgnoreEscapeNavigation = false
+    var shouldIgnoreEscapeNavigation = false
     // Debounce appearance changes to avoid flashing
     private var lastAppearanceChangeTime: TimeInterval = 0
     override var textContainerOrigin: NSPoint {
@@ -227,6 +229,7 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
     }
 
     override func mouseDown(with event: NSEvent) {
+        hideWikilinkCompletion(dismissedByUser: false)
         imagePreviewManager?.handleMouseClick(at: event.locationInWindow)
         guard EditTextView.note != nil else { return }
         guard let container = textContainer, let manager = layoutManager else { return }
@@ -847,6 +850,9 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
     override func didChangeText() {
         super.didChangeText()
         editorJustReplacedRanges = []
+        if !hasMarkedText() {
+            refreshWikilinkCompletion()
+        }
         if editorSearchBar != nil, !editorLastSearchText.isEmpty {
             handleSearchInput(editorLastSearchText, jumpToFirstMatch: false)
         }
@@ -932,7 +938,7 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
     /// The caret's paragraph and the one before it: Return splits a line in
     /// two and a link can end up in either half. Marking the whole note on
     /// every Return was the one key that did.
-    private func paragraphsAroundCaret() -> NSRange? {
+    func paragraphsAroundCaret() -> NSRange? {
         guard let storage = textStorage else { return nil }
         let text = storage.mutableString
         let current = text.paragraphRange(for: NSRange(location: min(selectedRange().location, storage.length), length: 0))
@@ -1000,6 +1006,7 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
     /// which note they belong to. Every full-storage assignment must go
     /// through here so `storageNote` can never drift from the actual bytes.
     func publishStorage(_ content: NSAttributedString, owner: Note?) {
+        hideWikilinkCompletion(dismissedByUser: false)
         textStorage?.setAttributedString(content)
         storageNote = owner
     }
@@ -1329,6 +1336,8 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
             super.keyDown(with: event)
             return
         }
+
+        if handleWikilinkCompletionKeyDown(event) { return }
 
         if event.keyCode == kVK_Escape {
             if hasMarkedText() {

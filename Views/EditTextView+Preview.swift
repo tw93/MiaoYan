@@ -1,4 +1,5 @@
 import AppKit
+import MiaoYanCore
 
 /// How the editor hands a note to its preview: in place, as an update to the
 /// note on screen, or as a full load behind a fade.
@@ -90,6 +91,339 @@ extension EditTextView {
                     }
                 }
             }
+        }
+    }
+}
+
+// MARK: - Wikilink (`[[`) Live Autocomplete
+
+extension EditTextView {
+    var isWikilinkCompletionVisible: Bool {
+        wikilinkPopup?.isVisible == true
+    }
+
+    func handleWikilinkCompletionKeyDown(_ event: NSEvent) -> Bool {
+        guard isWikilinkCompletionVisible, !hasMarkedText() else { return false }
+        let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        guard flags.isEmpty else { return false }
+        switch Int(event.keyCode) {
+        case 125:  // kVK_DownArrow
+            wikilinkPopup?.moveSelection(1)
+            return true
+        case 126:  // kVK_UpArrow
+            wikilinkPopup?.moveSelection(-1)
+            return true
+        case 36, 48:  // kVK_Return, kVK_Tab
+            return acceptWikilinkCompletion()
+        case 53:  // kVK_Escape
+            shouldIgnoreEscapeNavigation = true
+            hideWikilinkCompletion(dismissedByUser: true)
+            return true
+        default:
+            return false
+        }
+    }
+
+    func candidateWikilinkTitles(for query: String) -> [String] {
+        let currentTitle = storageNote?.title ?? EditTextView.note?.title
+        let recent = storage.noteList
+            .filter { !$0.isTrash() && !$0.project.isExternal }
+            .sorted { $0.modifiedLocalAt > $1.modifiedLocalAt }
+            .map(\.title)
+        let indexed = AppEnvironment.current.wikilinkIndex.allIndexedTitles.sorted {
+            $0.localizedStandardCompare($1) == .orderedAscending
+        }
+        return WikilinkEditing.rankCandidates(
+            titles: recent + indexed,
+            query: query,
+            excluding: currentTitle,
+            limit: 6)
+    }
+
+    func refreshWikilinkCompletion() {
+        guard isEditable, !isPreviewModeActive, !hasMarkedText(),
+            let hostWindow = window, hostWindow.isVisible
+        else {
+            hideWikilinkCompletion(dismissedByUser: false)
+            return
+        }
+
+        let caret = selectedRange().location
+        guard selectedRange().length == 0,
+            let active = WikilinkEditing.activeQuery(in: string as NSString, caret: caret)
+        else {
+            dismissedWikilinkOpenOffset = nil
+            hideWikilinkCompletion(dismissedByUser: false)
+            return
+        }
+
+        if dismissedWikilinkOpenOffset == active.openLocation {
+            hideWikilinkCompletion(dismissedByUser: true)
+            return
+        }
+        dismissedWikilinkOpenOffset = nil
+
+        let items = candidateWikilinkTitles(for: active.query)
+        guard !items.isEmpty else {
+            hideWikilinkCompletion(dismissedByUser: false)
+            return
+        }
+
+        var actual = NSRange(location: 0, length: 0)
+        let caretScreenRect = firstRect(
+            forCharacterRange: NSRange(location: min(caret, (string as NSString).length), length: 0),
+            actualRange: &actual)
+        let popup =
+            wikilinkPopup
+            ?? WikilinkCompletionPopup { [weak self] chosen in
+                _ = self?.acceptWikilinkCompletion(chosenTitle: chosen)
+            }
+        wikilinkPopup = popup
+        popup.show(items: items, nearScreenRect: caretScreenRect, parentWindow: hostWindow)
+    }
+
+    func hideWikilinkCompletion(dismissedByUser: Bool) {
+        if dismissedByUser,
+            let active = WikilinkEditing.activeQuery(in: string as NSString, caret: selectedRange().location)
+        {
+            dismissedWikilinkOpenOffset = active.openLocation
+        } else if !dismissedByUser {
+            dismissedWikilinkOpenOffset = nil
+        }
+        wikilinkPopup?.hide()
+    }
+
+    @discardableResult
+    func acceptWikilinkCompletion(chosenTitle: String? = nil) -> Bool {
+        guard let targetTitle = chosenTitle ?? wikilinkPopup?.selectedTitle,
+            let active = WikilinkEditing.activeQuery(in: string as NSString, caret: selectedRange().location)
+        else {
+            hideWikilinkCompletion(dismissedByUser: false)
+            return false
+        }
+        hideWikilinkCompletion(dismissedByUser: false)
+        let edit = WikilinkEditing.completionEdit(for: targetTitle, query: active)
+        breakUndoCoalescing()
+        insertText(edit.replacement, replacementRange: edit.range)
+        setSelectedRange(edit.selection)
+        fillHighlightLinks(range: paragraphsAroundCaret())
+        saveCursorPosition()
+        return true
+    }
+}
+
+@MainActor
+final class WikilinkCompletionPopup {
+    private let panel: NSPanel
+    private let containerView = PopupContainerView()
+    private let stackView = NSStackView()
+    private var rowViews: [PopupRowView] = []
+    private var items: [String] = []
+    private var selectedIndex = 0
+    private let onSelect: (String) -> Void
+
+    var isVisible: Bool { panel.isVisible && !items.isEmpty }
+    var selectedTitle: String? {
+        items.indices.contains(selectedIndex) ? items[selectedIndex] : nil
+    }
+
+    init(onSelect: @escaping (String) -> Void) {
+        self.onSelect = onSelect
+        let p = NSPanel(
+            contentRect: NSRect(x: 0, y: 0, width: 248, height: 40),
+            styleMask: [.borderless, .nonactivatingPanel],
+            backing: .buffered,
+            defer: true)
+        p.isOpaque = false
+        p.backgroundColor = .clear
+        p.hasShadow = false
+        p.level = .floating
+        p.hidesOnDeactivate = true
+
+        stackView.orientation = .vertical
+        stackView.alignment = .width
+        stackView.spacing = 2
+        stackView.edgeInsets = NSEdgeInsets(top: 6, left: 6, bottom: 6, right: 6)
+        stackView.translatesAutoresizingMaskIntoConstraints = false
+        containerView.addSubview(stackView)
+        NSLayoutConstraint.activate([
+            stackView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),
+            stackView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor),
+            stackView.topAnchor.constraint(equalTo: containerView.topAnchor),
+            stackView.bottomAnchor.constraint(equalTo: containerView.bottomAnchor),
+        ])
+        p.contentView = containerView
+        self.panel = p
+    }
+
+    func show(items: [String], nearScreenRect rect: NSRect, parentWindow: NSWindow) {
+        let previousSelection = selectedTitle
+        self.items = items
+        if let prev = previousSelection, let idx = items.firstIndex(of: prev) {
+            selectedIndex = idx
+        } else {
+            selectedIndex = 0
+        }
+
+        panel.appearance = parentWindow.effectiveAppearance
+        rebuildRows()
+
+        let rowHeight: CGFloat = 28
+        let totalHeight = CGFloat(items.count) * rowHeight + CGFloat(max(0, items.count - 1)) * 2 + 12
+        let width: CGFloat = 248
+        let screenFrame = parentWindow.screen?.visibleFrame ?? NSScreen.main?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
+        var originX = min(max(screenFrame.minX + 8, rect.minX), screenFrame.maxX - width - 8)
+        var originY = rect.minY - totalHeight - 6
+        if originY < screenFrame.minY + 8 {
+            originY = rect.maxY + 6
+        }
+        originX = originX.rounded()
+        originY = originY.rounded()
+
+        panel.setFrame(NSRect(x: originX, y: originY, width: width, height: totalHeight), display: true)
+        containerView.refreshTheme()
+        if panel.parent !== parentWindow {
+            parentWindow.addChildWindow(panel, ordered: .above)
+        }
+        panel.orderFront(nil)
+    }
+
+    func hide() {
+        items = []
+        if let parent = panel.parent {
+            parent.removeChildWindow(panel)
+        }
+        panel.orderOut(nil)
+    }
+
+    func moveSelection(_ delta: Int) {
+        guard !items.isEmpty else { return }
+        selectedIndex = (selectedIndex + delta + items.count) % items.count
+        for (idx, row) in rowViews.enumerated() {
+            row.isSelected = idx == selectedIndex
+        }
+    }
+
+    private func rebuildRows() {
+        rowViews.forEach {
+            stackView.removeArrangedSubview($0)
+            $0.removeFromSuperview()
+        }
+        rowViews.removeAll(keepingCapacity: true)
+        for (idx, title) in items.enumerated() {
+            let row = PopupRowView(title: title, isSelected: idx == selectedIndex) { [weak self] in
+                self?.onSelect(title)
+            }
+            rowViews.append(row)
+            stackView.addArrangedSubview(row)
+        }
+    }
+
+    private final class PopupContainerView: NSView {
+        private let surface = NSView()
+
+        override init(frame frameRect: NSRect) {
+            super.init(frame: frameRect)
+            wantsLayer = true
+            layer?.masksToBounds = false
+
+            surface.wantsLayer = true
+            surface.layer?.cornerRadius = Theme.Metrics.floatingCornerRadius
+            if #available(macOS 13.0, *) {
+                surface.layer?.cornerCurve = .continuous
+            }
+            surface.layer?.masksToBounds = true
+            surface.translatesAutoresizingMaskIntoConstraints = false
+            addSubview(surface, positioned: .below, relativeTo: nil)
+            NSLayoutConstraint.activate([
+                surface.leadingAnchor.constraint(equalTo: leadingAnchor),
+                surface.trailingAnchor.constraint(equalTo: trailingAnchor),
+                surface.topAnchor.constraint(equalTo: topAnchor),
+                surface.bottomAnchor.constraint(equalTo: bottomAnchor),
+            ])
+        }
+
+        @available(*, unavailable)
+        required init?(coder: NSCoder) { nil }
+
+        override func viewDidChangeEffectiveAppearance() {
+            super.viewDidChangeEffectiveAppearance()
+            refreshTheme()
+        }
+
+        func refreshTheme() {
+            let appearance = effectiveAppearance
+            let isDark = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+            surface.layer?.backgroundColor = Theme.panelBackgroundColor.resolvedColor(for: appearance).cgColor
+            surface.layer?.borderWidth = 0.5
+            surface.layer?.borderColor = Theme.panelHairlineColor.resolvedColor(for: appearance).cgColor
+            Theme.FloatingShadow.apply(to: layer, onDarkSurface: isDark)
+        }
+    }
+
+    private final class PopupRowView: NSView {
+        private let label = NSTextField(labelWithString: "")
+        private let onClick: () -> Void
+        private var tracking: NSTrackingArea?
+
+        var isSelected: Bool {
+            didSet { updateHighlight() }
+        }
+
+        init(title: String, isSelected: Bool, onClick: @escaping () -> Void) {
+            self.isSelected = isSelected
+            self.onClick = onClick
+            super.init(frame: .zero)
+            wantsLayer = true
+            layer?.cornerRadius = 6
+            if #available(macOS 13.0, *) {
+                layer?.cornerCurve = .continuous
+            }
+            translatesAutoresizingMaskIntoConstraints = false
+            heightAnchor.constraint(equalToConstant: 28).isActive = true
+
+            label.stringValue = title
+            label.font = NSFont.systemFont(ofSize: 13, weight: .regular)
+            label.textColor = Theme.Ink.primary
+            label.lineBreakMode = .byTruncatingMiddle
+            label.translatesAutoresizingMaskIntoConstraints = false
+            addSubview(label)
+            NSLayoutConstraint.activate([
+                label.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 10),
+                label.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -10),
+                label.centerYAnchor.constraint(equalTo: centerYAnchor),
+            ])
+            updateHighlight()
+        }
+
+        @available(*, unavailable)
+        required init?(coder: NSCoder) { nil }
+
+        override func updateTrackingAreas() {
+            super.updateTrackingAreas()
+            if let tracking { removeTrackingArea(tracking) }
+            let area = NSTrackingArea(
+                rect: bounds, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect], owner: self)
+            addTrackingArea(area)
+            tracking = area
+        }
+
+        override func viewDidChangeEffectiveAppearance() {
+            super.viewDidChangeEffectiveAppearance()
+            updateHighlight()
+        }
+
+        override func mouseDown(with event: NSEvent) {
+            onClick()
+        }
+
+        private func updateHighlight() {
+            let appearance = effectiveAppearance
+            label.textColor = Theme.Ink.primary.resolvedColor(for: appearance)
+            layer?.backgroundColor =
+                isSelected
+                ? Theme.selectionBackgroundColor.resolvedColor(for: appearance).cgColor
+                : NSColor.clear.cgColor
         }
     }
 }

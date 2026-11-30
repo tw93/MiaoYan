@@ -212,4 +212,52 @@ final class WikilinkIndexTests: XCTestCase {
         popoverVC.selectBacklink("Weekly Draft")
         XCTAssertEqual(openedBacklink, "Weekly Draft")
     }
+
+    @MainActor
+    func testRenamingNoteRewritesLoadedAndUnloadedBacklinksAndUpdatesIndex() throws {
+        resetIndex()
+        let tempDir = FileManager.default.temporaryDirectory.appendingPathComponent("MiaoYanRenameLinks-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tempDir) }
+
+        let targetURL = tempDir.appendingPathComponent("Old Spec.md")
+        let loadedCallerURL = tempDir.appendingPathComponent("Loaded Caller.md")
+        let unloadedCallerURL = tempDir.appendingPathComponent("Unloaded Caller.md")
+
+        try "# Old Spec\n\nLinks to [[Design]].".write(to: targetURL, atomically: true, encoding: .utf8)
+        try "Read [[Old Spec]] and `[[Old Spec]]`.".write(to: loadedCallerURL, atomically: true, encoding: .utf8)
+        try "Alias [[Old Spec|spec doc]]\n```\n[[Old Spec]]\n```\n".write(
+            to: unloadedCallerURL, atomically: true, encoding: .utf8)
+
+        let storage = Storage(loadsLibrary: false)
+        let project = Project(url: tempDir, label: "rename", isRoot: true)
+
+        let target = Note(url: targetURL, with: project)
+        target.load()
+        storage.add(target)
+
+        let loadedCaller = Note(url: loadedCallerURL, with: project)
+        loadedCaller.load()
+        storage.add(loadedCaller)
+
+        let unloadedCaller = Note(url: unloadedCallerURL, with: project)
+        unloadedCaller.title = "Unloaded Caller"
+        storage.add(unloadedCaller)
+        XCTAssertFalse(unloadedCaller.isContentLoaded)
+
+        index.updateNote(title: "Old Spec", content: target.content.string)
+        index.updateNote(title: "Loaded Caller", content: loadedCaller.content.string)
+        index.updateNote(title: "Unloaded Caller", content: "Alias [[Old Spec|spec doc]]")
+
+        XCTAssertTrue(target.renameFile(to: "New Spec", in: storage))
+        XCTAssertEqual(loadedCaller.content.string, "Read [[New Spec]] and `[[Old Spec]]`.")
+        let diskUnloaded = try String(contentsOf: unloadedCallerURL, encoding: .utf8)
+        XCTAssertEqual(diskUnloaded, "Alias [[New Spec|spec doc]]\n```\n[[Old Spec]]\n```\n")
+        XCTAssertEqual(Set(index.getBacklinks(for: "New Spec")), Set(["Loaded Caller", "Unloaded Caller"]))
+        XCTAssertTrue(index.getBacklinks(for: "Old Spec").isEmpty)
+
+        for t in ["Old Spec", "New Spec", "Loaded Caller", "Unloaded Caller", "Design"] {
+            index.removeNote(title: t)
+        }
+    }
 }

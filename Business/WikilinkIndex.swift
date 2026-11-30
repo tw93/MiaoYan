@@ -127,6 +127,10 @@ final class WikilinkIndex: ObservableObject {
         Array(outlinks[noteTitle] ?? []).sorted()
     }
 
+    var allIndexedTitles: [String] {
+        Array(outlinks.keys)
+    }
+
     nonisolated private static func makeWikilinkRegex() -> NSRegularExpression? {
         try? NSRegularExpression(pattern: #"\[\[([^\]]+)\]\]"#)
     }
@@ -182,15 +186,30 @@ final class WikilinkIndex: ObservableObject {
         outlinks.removeValue(forKey: title)
     }
 
-    /// The renamed note keeps its outlinks under the new title; notes that
-    /// wrote `[[old]]` still point at the old title, which no longer exists.
+    /// Moves both outlinks and incoming backlinks from `old` to `new` when a
+    /// note is renamed and referencing notes are rewritten to point at `new`.
     func renameNote(from old: String, to new: String) {
-        guard old != new, let links = outlinks.removeValue(forKey: old) else { return }
-        for target in links {
-            inlinks[target]?.remove(old)
-            inlinks[target, default: []].insert(new)
+        guard old != new else { return }
+        if let links = outlinks.removeValue(forKey: old) {
+            for target in links {
+                inlinks[target]?.remove(old)
+                inlinks[target, default: []].insert(new)
+            }
+            outlinks[new] = links
         }
-        outlinks[new] = links
+        if let callers = inlinks.removeValue(forKey: old) {
+            var mergedCallers = inlinks[new] ?? []
+            for caller in callers {
+                let effectiveCaller = caller == old ? new : caller
+                mergedCallers.insert(effectiveCaller)
+                if var callerLinks = outlinks[effectiveCaller] {
+                    callerLinks.remove(old)
+                    callerLinks.insert(new)
+                    outlinks[effectiveCaller] = callerLinks
+                }
+            }
+            inlinks[new] = mergedCallers
+        }
     }
 }
 
@@ -202,4 +221,98 @@ nonisolated func wikilinkParts(_ inner: String) -> (target: String, label: Strin
     let target = parts[0].trimmingCharacters(in: .whitespaces)
     let label = parts.count > 1 ? parts[1].trimmingCharacters(in: .whitespaces) : ""
     return (target, label.isEmpty ? target : label)
+}
+
+extension Storage {
+    /// Rewrites `[[oldTitle]]` and `[[oldTitle|alias]]` across every loaded and
+    /// unloaded note in this library when a note is renamed, preserving aliases,
+    /// fenced and inline code, creation/modification dates and extended attributes.
+    @MainActor
+    func rewriteIncomingWikilinks(from oldTitle: String, to newTitle: String, excluding renamedURL: URL) {
+        let oldClean = oldTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        let newClean = newTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !oldClean.isEmpty, !newClean.isEmpty, oldClean != newClean else { return }
+
+        let excludedPath = renamedURL.resolvingSymlinksInPath().path
+        var handledPaths: Set<String> = [excludedPath]
+
+        for note in noteList where !note.isTrash() && !note.project.isExternal {
+            let resolved = note.url.resolvingSymlinksInPath().path
+            guard resolved != excludedPath, note.isContentLoaded else { continue }
+            handledPaths.insert(resolved)
+            guard !note.loadFailed,
+                let rewritten = WikilinkEditing.rewriteRenamedTarget(
+                    in: note.content.string, from: oldClean, to: newClean)
+            else { continue }
+            note.content = NSMutableAttributedString(string: rewritten)
+            note.save()
+        }
+
+        let candidateURLs = collectUnloadedWikilinkCandidates(excluding: handledPaths)
+        for url in candidateURLs {
+            guard let data = try? Data(contentsOf: url),
+                let text = String(data: data, encoding: .utf8),
+                let rewritten = WikilinkEditing.rewriteRenamedTarget(in: text, from: oldClean, to: newClean)
+            else { continue }
+            let attrs = try? FileManager.default.attributesOfItem(atPath: url.path)
+            var coordinatorError: NSError?
+            NSFileCoordinator().coordinate(writingItemAt: url, options: .forReplacing, error: &coordinatorError) { dst in
+                do {
+                    let wrapper = FileWrapper(regularFileWithContents: Data(rewritten.utf8))
+                    try wrapper.write(to: dst, options: .atomic, originalContentsURL: dst)
+                    if let attrs {
+                        try? FileManager.default.setAttributes(Note.restorableAttributes(attrs), ofItemAtPath: dst.path)
+                    }
+                } catch {
+                    AppDelegate.trackError(error, context: "Storage.rewriteIncomingWikilinks")
+                }
+            }
+            if let listed = getBy(url: url) {
+                listed.loadModifiedLocalAt()
+                AppEnvironment.current.wikilinkIndex.updateNote(title: listed.title, content: rewritten)
+            }
+        }
+    }
+
+    @MainActor
+    private func collectUnloadedWikilinkCandidates(excluding initialSeen: Set<String>) -> [URL] {
+        let roots = UserDefaultsManagement.isSingleMode ? [] : getRootProjects().filter { !$0.isTrash }.map(\.url)
+        let projectDirs = getProjects().filter { !$0.isTrash && !$0.isExternal }.map(\.url)
+        let trashPaths = Set(getProjects().filter(\.isTrash).map { $0.url.resolvingSymlinksInPath().path })
+        let skipFolders: Set<String> = [".cache", "i", ".Trash", "Trash", "files"]
+        let extensions = allowedExtensions
+
+        var candidateURLs: [URL] = []
+        var seenPaths = initialSeen
+        for note in noteList where !note.isTrash() && !note.project.isExternal && !note.isContentLoaded {
+            let resolved = note.url.resolvingSymlinksInPath().path
+            if seenPaths.insert(resolved).inserted {
+                candidateURLs.append(note.url)
+            }
+        }
+        for root in roots + projectDirs {
+            guard
+                let enumerator = FileManager.default.enumerator(
+                    at: root, includingPropertiesForKeys: [.isDirectoryKey],
+                    options: [.skipsHiddenFiles, .skipsPackageDescendants])
+            else { continue }
+            for case let url as URL in enumerator {
+                if (try? url.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true {
+                    if skipFolders.contains(url.lastPathComponent)
+                        || trashPaths.contains(url.resolvingSymlinksInPath().path)
+                        || Self.isHiddenAssetsFolder(url, allowedExtensions: extensions)
+                    {
+                        enumerator.skipDescendants()
+                    }
+                    continue
+                }
+                guard extensions.contains(url.pathExtension.lowercased()) else { continue }
+                let resolved = url.resolvingSymlinksInPath().path
+                if seenPaths.insert(resolved).inserted {
+                    candidateURLs.append(url)
+                }
+            }
+        }
+        return candidateURLs
+    }
 }

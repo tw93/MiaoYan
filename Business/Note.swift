@@ -1245,7 +1245,7 @@ public class Note: NSObject {
     /// name another file already has is refused, and so is a title of spaces,
     /// whose empty name resolved to the folder itself plus `.md` and moved the
     /// note out of its folder. Returns false when the file was not moved.
-    func renameFile(to title: String) -> Bool {
+    func renameFile(to title: String, in targetStorage: Storage? = nil) -> Bool {
         let fileName =
             title
             .trimmingCharacters(in: CharacterSet.whitespaces)
@@ -1258,8 +1258,13 @@ public class Note: NSObject {
         // move(to:) retitles the note from its new file name.
         let oldTitle = self.title
         guard (!FileManager.default.fileExists(atPath: dst.path) || isCaseChange) && move(to: dst) else { return false }
-        WikilinkIndex.shared.renameNote(from: oldTitle, to: title)
-        self.title = title
+        let settledTitle = self.title.isEmpty ? title : self.title
+        if !project.isTrash, !project.isExternal {
+            (targetStorage ?? sharedStorage).rewriteIncomingWikilinks(
+                from: oldTitle, to: settledTitle, excluding: url)
+            AppEnvironment.current.wikilinkIndex.renameNote(from: oldTitle, to: settledTitle)
+        }
+        self.title = settledTitle
         return true
     }
 

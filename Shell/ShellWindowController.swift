@@ -704,6 +704,7 @@ final class ShellWindowController: NSWindowController, NSWindowDelegate, NSMenuI
             }
             escapeLeavesEditor =
                 flags.isEmpty && responder === editor && !editor.hasMarkedText() && !editor.isSearchBarVisible
+                && !editor.isWikilinkCompletionVisible
             return event
         case kVK_ANSI_S where flags == [.command]:
             // A title being edited is committed first, as the storyboard's
