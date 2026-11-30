@@ -391,3 +391,4 @@
 "Upload to S3 or R2" = "上传到 S3 或 R2";
 "Could not save the secret key to the Keychain" = "密钥没能存进钥匙串";
 "Images go to your bucket and the note links them through the public URL. The secret key is kept in your Keychain." = "图片会上传到你的存储桶，笔记里用访问地址引用它，密钥存在钥匙串里。";
+"Todo" = "待办";

@@ -460,6 +460,33 @@ struct ShellNoteList: View {
                 .background(ShellStyle.background)
                 .zIndex(1)
 
+            if model.isSearchOpen,
+                model.searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                !model.quickSearchFilters.isEmpty
+            {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 6) {
+                        ForEach(model.quickSearchFilters) { chip in
+                            Button {
+                                model.searchText = chip.query
+                            } label: {
+                                Text(chip.label)
+                                    .font(ShellStyle.interface(12))
+                                    .foregroundStyle(ShellStyle.secondaryText)
+                                    .lineLimit(1)
+                                    .padding(.horizontal, 9)
+                                    .padding(.vertical, 3)
+                                    .background(ShellStyle.selection, in: Capsule())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 6)
+                }
+                .background(ShellStyle.background)
+            }
+
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0) {

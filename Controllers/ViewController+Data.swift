@@ -246,9 +246,10 @@ extension ViewController {
         // Only a note whose title leaves the query open needs its body, and
         // only a loaded one hands over its in-memory text; the rest are read
         // from disk by the background matcher.
+        let hasStructured = NoteSearchQuery.parse(terms: terms).hasStructuredFilters
         let candidates = scoped.enumerated().map { index, note in
             let title = note.searchTitle
-            let needsBody = !terms.allSatisfy { title.contains($0) }
+            let needsBody = hasStructured || !terms.allSatisfy { title.contains($0) }
             return NoteSearchCandidate(
                 index: index,
                 title: title,

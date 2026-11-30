@@ -751,6 +751,9 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
             ListHangingIndent.drawStructure(of: storage)
         }
         restoreCursorPosition(needScrollToCursor: options.needScrollToCursor)
+        if options.highlight {
+            scrollToFirstSearchMatchIfNeeded(search: getSearchText())
+        }
     }
 
     public func clear() {

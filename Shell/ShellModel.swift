@@ -813,7 +813,55 @@ final class ShellModel {
     // MARK: - Note commands
 
     /// The list's search field is open; menu search and new-note flows open it.
-    var isSearchOpen = false
+    var isSearchOpen = false {
+        didSet {
+            if isSearchOpen, !oldValue {
+                refreshQuickSearchFilters()
+            }
+        }
+    }
+
+    struct SearchFilterChip: Identifiable, Equatable, Sendable {
+        let id: String
+        let label: String
+        let query: String
+    }
+
+    var quickSearchFilters: [SearchFilterChip] = []
+
+    func refreshQuickSearchFilters() {
+        let (projects, type) = scopeProjects()
+        let scoped = storage.noteList.filter { Self.isInScope($0, projects: projects, type: type) && !$0.isTrash() }
+        let snapshots: [(url: URL, loaded: String?)] = scoped.prefix(200).map {
+            ($0.url, $0.isContentLoaded ? $0.content.string : nil)
+        }
+        let todoLabel = I18n.str("Todo")
+        Task { [weak self] in
+            let computed = await Task.detached(priority: .utility) { () -> [SearchFilterChip] in
+                var bodies: [String] = []
+                bodies.reserveCapacity(snapshots.count)
+                var anyOpenTodo = false
+                for item in snapshots {
+                    guard let text = item.loaded ?? (try? Data(contentsOf: item.url)).flatMap(NoteText.decode) else {
+                        continue
+                    }
+                    if !anyOpenTodo, NoteMetadataIndex.hasOpenTask(in: text) {
+                        anyOpenTodo = true
+                    }
+                    bodies.append(text)
+                }
+                var chips: [SearchFilterChip] = []
+                if anyOpenTodo {
+                    chips.append(SearchFilterChip(id: "todo:", label: todoLabel, query: "todo:"))
+                }
+                for tag in NoteMetadataIndex.topTags(in: bodies, limit: 8) {
+                    chips.append(SearchFilterChip(id: "#\(tag.lowercased())", label: "#\(tag)", query: "#\(tag)"))
+                }
+                return chips
+            }.value
+            self?.quickSearchFilters = computed
+        }
+    }
     /// The note whose title is being edited. Tied to that note, not to a flag:
     /// a flag was cleared by the selection change that new-note and the
     /// context menu's Rename make just before opening the field, and the
@@ -1644,6 +1692,12 @@ final class ShellModel {
     @ObservationIgnored var selectedRowFrame: CGRect?
 
     func snippet(for note: Note) -> String? {
+        let parsed = NoteSearchQuery.parse(searchText)
+        if parsed.requiresOpenTask, note.isContentLoaded,
+            let taskLine = NoteMetadataIndex.firstOpenTaskSnippet(in: note.content.string, matching: parsed.textTerms)
+        {
+            return taskLine
+        }
         if let text = snippets[note.url] { return text }
         guard !pendingSnippets.contains(note.url) else { return nil }
         pendingSnippets.insert(note.url)
@@ -1708,9 +1762,10 @@ final class ShellModel {
         if terms.isEmpty {
             ordered = storage.sortNotes(noteList: scoped, filter: "", project: projects.first)
         } else {
+            let hasStructured = NoteSearchQuery.parse(terms: terms).hasStructuredFilters
             let candidates = scoped.enumerated().map { index, note in
                 let title = (note.title.isEmpty ? note.url.deletingPathExtension().lastPathComponent : note.title).lowercased()
-                let needsBody = !terms.allSatisfy { title.contains($0) }
+                let needsBody = hasStructured || !terms.allSatisfy { title.contains($0) }
                 return NoteSearchCandidate(
                     index: index,
                     title: title,

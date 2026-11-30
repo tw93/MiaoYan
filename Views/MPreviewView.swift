@@ -646,6 +646,9 @@ class MPreviewView: WKWebView, WKUIDelegate {
         for entry in waiting where entry.note === note {
             entry.block()
         }
+        if !splitChromeEnabled, !UserDefaultsManagement.magicPPT, !UserDefaultsManagement.presentation {
+            scrollToActiveListSearchIfNeeded(for: note)
+        }
     }
 
     /// Toggle the `body.miaoyan-split-mode` class so base.css can hide the

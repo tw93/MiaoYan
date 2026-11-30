@@ -1,0 +1,84 @@
+import XCTest
+
+@testable import MiaoYanCore
+
+final class NoteMetadataIndexTests: XCTestCase {
+    func testExtractsFrontmatterAndInlineTagsWhileSkippingHeadingsCodeURLsAndHexColors() {
+        let md = """
+            ---
+            title: Architecture
+            tags: [roadmap/2026, SwiftUI]
+            ---
+            # Heading Not A Tag
+
+            Working on #work/miaoyan and #周报 with #coffee.
+            Skip hex #FDFCF9 and #1C5D33 and #333 and issue #524.
+            Skip inline `#notatag` and [docs](https://miaoyan.app/#anchor) and https://example.com/#frag.
+
+            ```swift
+            // #codecomment
+            let hex = "#abcdef"
+            ```
+            """
+        let tags = NoteMetadataIndex.extractTags(from: md)
+        XCTAssertEqual(tags, ["roadmap/2026", "SwiftUI", "work/miaoyan", "周报", "coffee"])
+        XCTAssertTrue(NoteMetadataIndex.hasTag("roadmap", in: md))
+        XCTAssertTrue(NoteMetadataIndex.hasTag("work", in: md))
+        XCTAssertTrue(NoteMetadataIndex.hasTag("work/miaoyan", in: md))
+        XCTAssertTrue(NoteMetadataIndex.hasTag("#周报", in: md))
+        XCTAssertFalse(NoteMetadataIndex.hasTag("FDFCF9", in: md))
+        XCTAssertFalse(NoteMetadataIndex.hasTag("notatag", in: md))
+    }
+
+    func testExtractsYAMLListTagsAndRanksTopTags() {
+        let first = "---\ntags:\n  - Design\n  - iOS\n---\nBody"
+        let second = "Notes for #ios and #mac"
+        XCTAssertEqual(NoteMetadataIndex.extractTags(from: first), ["Design", "iOS"])
+        let top = NoteMetadataIndex.topTags(in: [first, second], limit: 5)
+        XCTAssertEqual(top.first?.lowercased(), "ios")
+        XCTAssertEqual(top.count, 3)
+    }
+
+    func testExtractsOpenTasksOutsideCodeFencesAndFindsFirstMatchPositions() {
+        let md = """
+            ---
+            title: Sprint
+            ---
+            Intro line
+            - [x] finished item
+            - [ ] ship search highlight
+            ```
+            - [ ] fenced literal
+            ```
+            """
+        let tasks = NoteMetadataIndex.extractOpenTasks(from: md)
+        XCTAssertEqual(tasks.count, 1)
+        XCTAssertEqual(tasks.first?.bodyLine, 3)
+        XCTAssertEqual(tasks.first?.text, "ship search highlight")
+        XCTAssertEqual(NoteMetadataIndex.firstOpenTaskSnippet(in: md), "- [ ] ship search highlight")
+
+        XCTAssertEqual(NoteMetadataIndex.firstMatchBodyLine(for: "todo:", in: md), 3)
+        XCTAssertEqual(NoteMetadataIndex.firstMatchBodyLine(for: "search", in: md), 3)
+        XCTAssertNil(NoteMetadataIndex.firstPresentHighlightTerm(for: "todo:", in: md))
+        XCTAssertEqual(NoteMetadataIndex.firstPresentHighlightTerm(for: "todo: highlight", in: md), "highlight")
+    }
+
+    func testStructuredSearchMatchesTagsAndOpenTodos() {
+        let candidates = [
+            NoteSearchCandidate(index: 0, title: "todo list", url: URL(fileURLWithPath: "/a"), loadedText: "- [x] all done #work"),
+            NoteSearchCandidate(index: 1, title: "notes", url: URL(fileURLWithPath: "/b"), loadedText: "- [ ] buy milk #home"),
+            NoteSearchCandidate(index: 2, title: "plan", url: URL(fileURLWithPath: "/c"), loadedText: "- [ ] ship v4 #work/q4"),
+        ]
+
+        let openTodos = NoteContentMatcher.match(candidates, terms: ["todo:"], limit: 50, isCancelled: { false })
+        XCTAssertEqual(openTodos.map(\.index), [1, 2])
+
+        let workTag = NoteContentMatcher.match(candidates, terms: ["#work"], limit: 50, isCancelled: { false })
+        XCTAssertEqual(workTag.map(\.index), [0, 2])
+
+        let workOpenTodos = NoteContentMatcher.match(
+            candidates, terms: ["#work", "todo:", "ship"], limit: 50, isCancelled: { false })
+        XCTAssertEqual(workOpenTodos.map(\.index), [2])
+        XCTAssertEqual(workOpenTodos.first?.priority, 4)
+    }
+}

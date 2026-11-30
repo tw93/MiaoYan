@@ -389,3 +389,4 @@
 "Upload to S3 or R2" = "S3 または R2 にアップロード";
 "Could not save the secret key to the Keychain" = "シークレットキーをキーチェーンに保存できませんでした";
 "Images go to your bucket and the note links them through the public URL. The secret key is kept in your Keychain." = "画像はバケットにアップロードされ、ノートには公開 URL でリンクされます。シークレットキーはキーチェーンに保存されます。";
+"Todo" = "ToDo";

@@ -1,4 +1,5 @@
 import Cocoa
+import MiaoYanCore
 import WebKit
 
 extension MPreviewView {
@@ -442,5 +443,48 @@ extension MPreviewView {
         evaluateJavaScript(script) { _, _ in
             completion()
         }
+    }
+
+    /// Scrolls the standalone preview to the first match of the active sidebar /
+    /// list search when opening a note from search results.
+    func scrollToActiveListSearchIfNeeded(for note: Note?) {
+        guard !isSearchBarVisible,
+            let note,
+            let rawQuery = activeListSearchText(),
+            !rawQuery.isEmpty
+        else { return }
+        let markdown = note.content.string
+        if let term = NoteMetadataIndex.firstPresentHighlightTerm(for: rawQuery, in: markdown) {
+            focusFirstPreviewMatch(with: term)
+        } else if let bodyLine = NoteMetadataIndex.firstMatchBodyLine(for: rawQuery, in: markdown) {
+            let script = """
+                (function() {
+                    const targetLine = \(bodyLine);
+                    if (window.__miaoyanSync && typeof window.__miaoyanSync.scrollForLine === 'function') {
+                        window.scrollTo(0, Math.max(0, window.__miaoyanSync.scrollForLine(targetLine) - 80));
+                        return true;
+                    }
+                    const el = document.querySelector('[data-sourcepos^="' + targetLine + ':"]');
+                    if (el && el.scrollIntoView) {
+                        el.scrollIntoView({ block: 'center', behavior: 'auto' });
+                        return true;
+                    }
+                    return false;
+                })();
+                """
+            evaluateJavaScript(script, completionHandler: nil)
+        }
+    }
+
+    private func activeListSearchText() -> String? {
+        if #available(macOS 14, *), let shell = window?.windowController as? ShellWindowController {
+            let trimmed = shell.model.searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+            return trimmed.isEmpty ? nil : trimmed
+        }
+        if let vc = window?.contentViewController as? ViewController {
+            let trimmed = vc.search.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
+            return trimmed.isEmpty ? nil : trimmed
+        }
+        return nil
     }
 }

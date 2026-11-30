@@ -34,6 +34,23 @@ public enum NoteContentMatcher {
         isCancelled: () -> Bool
     ) -> [(index: Int, priority: Int)] {
         guard !terms.isEmpty else { return candidates.map { ($0.index, 0) } }
+        let parsed = NoteSearchQuery.parse(terms: terms)
+        if parsed.hasStructuredFilters {
+            var matches: [(index: Int, priority: Int)] = []
+            for candidate in candidates {
+                if matches.count >= limit { break }
+                if isCancelled() { return [] }
+                let body = {
+                    candidate.loadedText ?? (try? Data(contentsOf: candidate.url)).flatMap(NoteText.decode) ?? ""
+                }
+                guard let score = structuredPriority(title: candidate.title, body: body, parsed: parsed) else {
+                    continue
+                }
+                matches.append((candidate.index, score))
+            }
+            return matches.sorted { $0.index < $1.index }
+        }
+
         var matches: [(index: Int, priority: Int)] = []
         var titleMatched = Set<Int>()
         for candidate in candidates where terms.allSatisfy({ candidate.title.contains($0) }) {
@@ -55,8 +72,38 @@ public enum NoteContentMatcher {
 
     /// 4 when every term is in the title, then 3, 2, 1 as more of the match
     /// comes from the body; nil when some term is in neither. `body` is only
-    /// read when the title alone does not settle it.
+    /// read when the title alone does not settle it (unless structured `#tag`
+    /// or `todo:` filters are present).
     public static func priority(title: String, body: () -> String, terms: [String]) -> Int? {
+        guard !terms.isEmpty else { return 0 }
+        let parsed = NoteSearchQuery.parse(terms: terms)
+        if parsed.hasStructuredFilters {
+            return structuredPriority(title: title, body: body, parsed: parsed)
+        }
+        return plainPriority(title: title, body: body, terms: terms)
+    }
+
+    private static func structuredPriority(title: String, body: () -> String, parsed: NoteSearchQuery) -> Int? {
+        let rawBody = body()
+        for tag in parsed.tags where !NoteMetadataIndex.hasTag(tag, in: rawBody) {
+            return nil
+        }
+        if parsed.requiresOpenTask, !NoteMetadataIndex.hasOpenTask(in: rawBody) {
+            return nil
+        }
+        guard !parsed.textTerms.isEmpty else { return 3 }
+        if parsed.requiresOpenTask,
+            NoteMetadataIndex.extractOpenTasks(from: rawBody).contains(where: { task in
+                let lower = task.text.lowercased()
+                return parsed.textTerms.allSatisfy { lower.contains($0) }
+            })
+        {
+            return 4
+        }
+        return plainPriority(title: title, body: { rawBody }, terms: parsed.textTerms)
+    }
+
+    private static func plainPriority(title: String, body: () -> String, terms: [String]) -> Int? {
         guard !terms.isEmpty else { return 0 }
 
         let titleMatches = terms.filter { title.contains($0) }.count

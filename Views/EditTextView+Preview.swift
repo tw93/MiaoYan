@@ -478,4 +478,17 @@ extension EditTextView {
         let boxRect = manager.boundingRect(forGlyphRange: glyphRange, in: container).insetBy(dx: -3, dy: -2)
         return !boxRect.isEmpty && boxRect.contains(properPoint)
     }
+
+    func scrollToFirstSearchMatchIfNeeded(search: String) {
+        let trimmed = search.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty,
+            let storage = textStorage,
+            let matchRange = NoteMetadataIndex.firstMatchRange(for: trimmed, in: storage.string),
+            NSMaxRange(matchRange) <= storage.length
+        else { return }
+        scrollRangeToVisible(matchRange)
+        if window?.isVisible == true {
+            showFindIndicator(for: matchRange)
+        }
+    }
 }
