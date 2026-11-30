@@ -7,7 +7,11 @@ final class WikilinkIndex: ObservableObject {
     static let shared = WikilinkIndex()
 
     private var outlinks: [String: Set<String>] = [:]
+    /// Keyed by the lowercased title linked to, as opening a link ignores case.
     private var inlinks: [String: Set<String>] = [:]
+    /// Every indexed note's title, lowercased, so `[[C# Notes]]` is read as
+    /// the note "C# Notes" when there is one, the way opening it reads it.
+    private var titleKeys: Set<String> = []
 
     private init() {}
 
@@ -59,9 +63,8 @@ final class WikilinkIndex: ObservableObject {
     nonisolated private static func readEntries(
         listed: [ListedNote], roots: [URL], trashPaths: Set<String>, allowedExtensions: [String]
     ) -> [(title: String, links: Set<String>)] {
-        let regex = makeWikilinkRegex()
         func links(_ text: String) -> Set<String> {
-            extractWikilinks(from: text, regex: regex)
+            rawTargets(in: text)
         }
         func read(_ url: URL) -> String {
             (try? Data(contentsOf: url)).flatMap(NoteText.decode) ?? ""
@@ -104,14 +107,18 @@ final class WikilinkIndex: ObservableObject {
 
     /// Titles with their text, for callers that read bodies from disk.
     func rebuild(entries: [(title: String, text: String)]) {
-        apply(entries.map { ($0.title, extractWikilinks(from: $0.text)) })
+        apply(entries.map { ($0.title, Self.rawTargets(in: $0.text)) })
     }
 
+    /// Entries hold each note's raw link targets; they are resolved once all
+    /// titles are known.
     private func apply(_ entries: [(title: String, links: Set<String>)]) {
         outlinks.removeAll()
         inlinks.removeAll()
+        titleKeys = Set(entries.map { $0.title.lowercased() })
 
-        for (title, links) in entries {
+        for (title, raw) in entries {
+            let links = resolve(raw)
             outlinks[title] = links
 
             for target in links {
@@ -132,42 +139,23 @@ final class WikilinkIndex: ObservableObject {
         Array(outlinks.keys)
     }
 
-    nonisolated private static func makeWikilinkRegex() -> NSRegularExpression? {
-        try? NSRegularExpression(pattern: #"\[\[([^\]]+)\]\]"#)
+    /// The left part of each `[[...]]` outside fenced and inline code, whole:
+    /// the same links the editor makes clickable and a rename rewrites.
+    nonisolated private static func rawTargets(in text: String) -> Set<String> {
+        WikilinkEditing.linkedTitles(in: text) { _ in true }
     }
 
-    private static let wikilinkRegex: NSRegularExpression? = makeWikilinkRegex()
-
-    private func extractWikilinks(from text: String) -> Set<String> {
-        Self.extractWikilinks(from: text, regex: Self.wikilinkRegex)
-    }
-
-    nonisolated private static func extractWikilinks(from text: String, regex: NSRegularExpression?) -> Set<String> {
-        guard let regex else {
-            return []
-        }
-
-        let matches = regex.matches(in: text, range: NSRange(text.startIndex..., in: text))
-        var links = Set<String>()
-
-        for match in matches {
-            if let range = Range(match.range(at: 1), in: text) {
-                let rawTarget = wikilinkParts(String(text[range])).target
-                let link: String
-                if let hash = rawTarget.firstIndex(of: "#"), hash != rawTarget.startIndex {
-                    link = String(rawTarget[..<hash]).trimmingCharacters(in: .whitespaces)
-                } else {
-                    link = rawTarget
-                }
-                if !link.isEmpty { links.insert(link) }
-            }
-        }
-
-        return links
+    private func resolve(_ raw: Set<String>) -> Set<String> {
+        Set(
+            raw.compactMap { target in
+                let title = WikilinkEditing.resolveTarget(target) { titleKeys.contains($0.lowercased()) }.title
+                return title.isEmpty ? nil : title
+            })
     }
 
     func updateNote(title: String, content: String) {
-        let links = extractWikilinks(from: content)
+        titleKeys.insert(title.lowercased())
+        let links = resolve(Self.rawTargets(in: content))
         let newKeys = Set(links.map { $0.lowercased() })
 
         if let oldLinks = outlinks[title] {
@@ -192,6 +180,7 @@ final class WikilinkIndex: ObservableObject {
             }
         }
         outlinks.removeValue(forKey: title)
+        titleKeys.remove(title.lowercased())
     }
 
     /// Moves both outlinks and incoming backlinks from `old` to `new` when a
@@ -200,6 +189,8 @@ final class WikilinkIndex: ObservableObject {
         guard old != new else { return }
         let oldKey = old.lowercased()
         let newKey = new.lowercased()
+        titleKeys.remove(oldKey)
+        titleKeys.insert(newKey)
         if let links = outlinks.removeValue(forKey: old) {
             for target in links {
                 let targetKey = target.lowercased()
@@ -247,68 +238,170 @@ extension Storage {
         let excludedPath = renamedURL.resolvingSymlinksInPath().path
         var handledPaths: Set<String> = [excludedPath]
 
-        var activeEditors: [EditTextView] = []
-        if let vcEditor = (NSApp.delegate as? AppDelegate)?.appContext.viewController?.editArea {
-            activeEditors.append(vcEditor)
-        }
-        if #available(macOS 14, *),
-            let shell = (NSApp.delegate as? AppDelegate)?.shellWindowController as? ShellWindowController
-        {
-            activeEditors.append(shell.model.editor.textView)
-        }
+        let activeEditors = Self.activeEditors()
 
-        for note in noteList where !note.isTrash() && !note.project.isExternal {
-            let resolved = note.url.resolvingSymlinksInPath().path
-            guard resolved != excludedPath, note.isContentLoaded else { continue }
-            handledPaths.insert(resolved)
-            guard !note.loadFailed else { continue }
-            // An open note is edited in place, so its undo history and caret
-            // stay; reloading it from a rewritten string cleared both.
-            if let owningEditor = activeEditors.first(where: { $0.storageNote === note }),
-                let ts = owningEditor.textStorage
-            {
-                owningEditor.applyLinkRenameEdits(
-                    WikilinkEditing.renamedTargetEdits(in: ts.string, from: oldClean, to: newClean))
-                continue
-            }
-            guard
-                let rewritten = WikilinkEditing.rewriteRenamedTarget(
-                    in: note.content.string, from: oldClean, to: newClean)
-            else { continue }
-            note.content = NSMutableAttributedString(string: rewritten)
-            note.undoManager.removeAllActions()
-            note.save()
-        }
+        // Titles as they are now, so `[[C# Notes]]` stays with the note
+        // "C# Notes" when "C" is renamed.
+        let titleKeys = Set(noteList.map { $0.title.lowercased() })
+
+        handledPaths.formUnion(
+            rewriteLoadedNotes(
+                from: oldClean, to: newClean, excluding: excludedPath, titleKeys: titleKeys, editors: activeEditors))
 
         // Notes not loaded are found and read from disk off the main thread: a
         // large library, or iCloud bringing a note down, held the rename there.
         let scan = unloadedWikilinkScan(excluding: handledPaths)
         let previous = pendingWikilinkRewrite
+        wikilinkRewriteGeneration += 1
+        let generation = wikilinkRewriteGeneration
         pendingWikilinkRewrite = Task { [weak self] in
-            await previous?.value
+            if let previous {
+                await previous.value
+                // The rename before this one may have just brought a note
+                // opened in between onto this rename's old title; the pass
+                // below skips loaded notes, so they take this rename here,
+                // unless a note has taken the old title since and the links
+                // now mean it.
+                if let self, !self.noteList.contains(where: { $0.title.lowercased() == oldClean.lowercased() }) {
+                    self.rewriteLoadedNotes(
+                        from: oldClean, to: newClean, excluding: excludedPath,
+                        titleKeys: Set(self.noteList.map { $0.title.lowercased() }), editors: Self.activeEditors())
+                }
+            }
             let outcome = await Task.detached(priority: .userInitiated) {
-                Storage.rewriteUnloadedWikilinks(scan, from: oldClean, to: newClean)
+                Storage.rewriteUnloadedWikilinks(scan, from: oldClean, to: newClean, titleKeys: titleKeys)
             }.value
             for (error, context) in outcome.errors {
                 AppDelegate.trackError(error, context: context)
             }
-            guard let self, !outcome.rewritten.isEmpty else { return }
-            let index = AppEnvironment.current.wikilinkIndex
-            for (url, text) in outcome.rewritten {
-                if let listed = self.getBy(url: url) {
-                    if listed.isContentLoaded, !listed.needsSave, !listed.hasPendingSave {
-                        listed.content = NSMutableAttributedString(string: text)
-                    }
-                    listed.loadModifiedLocalAt()
-                    index.updateNote(title: listed.title, content: text)
-                }
+            guard let self else { return }
+            self.adoptRewrittenNotes(
+                outcome.rewritten, from: oldClean, to: newClean, titleKeys: titleKeys, editors: Self.activeEditors())
+            if self.wikilinkRewriteGeneration == generation {
+                self.pendingWikilinkRewrite = nil
             }
-            // The index reads links inside code fences too, so a fenced
-            // `[[old]]` the rewrite left alone came back as a backlink of the
-            // old title; renaming again after the update settles it, the
-            // order the rename ran in when this pass was synchronous.
-            index.renameNote(from: oldClean, to: newClean)
         }
+    }
+
+    /// Rewrites every loaded note but the renamed one and returns their paths.
+    @MainActor
+    @discardableResult
+    private func rewriteLoadedNotes(
+        from oldTitle: String, to newTitle: String, excluding excludedPath: String, titleKeys: Set<String>,
+        editors: [EditTextView]
+    ) -> Set<String> {
+        var handled: Set<String> = []
+        for note in noteList where !note.isTrash() && !note.project.isExternal {
+            let resolved = note.url.resolvingSymlinksInPath().path
+            guard resolved != excludedPath, note.isContentLoaded else { continue }
+            handled.insert(resolved)
+            guard !note.loadFailed else { continue }
+            applyRenamedLinks(to: note, from: oldTitle, to: newTitle, titleKeys: titleKeys, editors: editors)
+        }
+        return handled
+    }
+
+    /// Brings notes the background pass rewrote on disk up to date in memory.
+    /// One opened while the pass ran holds the file's text from before or
+    /// after the write, plus anything typed since, so it takes the same edits
+    /// on the text it holds now; putting the pass's text in its place lost
+    /// that typing.
+    @MainActor
+    func adoptRewrittenNotes(
+        _ rewritten: [(URL, String)], from oldTitle: String, to newTitle: String, titleKeys: Set<String>,
+        editors: [EditTextView]
+    ) {
+        let index = AppEnvironment.current.wikilinkIndex
+        for (url, text) in rewritten {
+            guard let listed = getBy(url: url) else { continue }
+            if listed.isContentLoaded, !listed.loadFailed {
+                applyRenamedLinks(to: listed, from: oldTitle, to: newTitle, titleKeys: titleKeys, editors: editors)
+            }
+            listed.loadModifiedLocalAt()
+            index.updateNote(title: listed.title, content: listed.isContentLoaded ? listed.content.string : text)
+        }
+    }
+
+    /// The editors that can hold a note: the storyboard window's and the shell's.
+    @MainActor
+    static func activeEditors() -> [EditTextView] {
+        var editors: [EditTextView] = []
+        if let vcEditor = (NSApp.delegate as? AppDelegate)?.appContext.viewController?.editArea {
+            editors.append(vcEditor)
+        }
+        if #available(macOS 14, *),
+            let shell = (NSApp.delegate as? AppDelegate)?.shellWindowController as? ShellWindowController
+        {
+            editors.append(shell.model.editor.textView)
+        }
+        return editors
+    }
+
+    /// Rewrites one loaded note's links. A note open for editing is edited in
+    /// place, so its undo history and caret stay; one shown read-only (preview,
+    /// presentation) cannot take edits, so its text is rewritten, saved and
+    /// shown again, as every open note was before.
+    @MainActor
+    func applyRenamedLinks(
+        to note: Note, from oldTitle: String, to newTitle: String, titleKeys: Set<String>, editors: [EditTextView]
+    ) {
+        let exists: (String) -> Bool = { titleKeys.contains($0.lowercased()) }
+        let owner = editors.first { $0.storageNote === note }
+        if let owner, owner.isEditable(note: note), !owner.isPresentationModeActive, !owner.isMagicPPTModeActive,
+            let ts = owner.textStorage
+        {
+            owner.applyLinkRenameEdits(
+                WikilinkEditing.renamedTargetEdits(in: ts.string, from: oldTitle, to: newTitle, titleExists: exists))
+            return
+        }
+        guard
+            let rewritten = WikilinkEditing.rewriteRenamedTarget(
+                in: note.content.string, from: oldTitle, to: newTitle, titleExists: exists)
+        else { return }
+        // A read-only mode keeps the note's buffer in the editor, and leaving
+        // it saves that buffer: it takes the same edits, outside undo, so it
+        // cannot write the old links back. Typing undo measured on the old
+        // text goes with them.
+        if let owner, let ts = owner.textStorage {
+            let edits = WikilinkEditing.renamedTargetEdits(in: ts.string, from: oldTitle, to: newTitle, titleExists: exists)
+            for edit in edits.reversed() where NSMaxRange(edit.range) <= ts.length {
+                ts.replaceCharacters(in: edit.range, with: edit.replacement)
+            }
+        }
+        note.content = NSMutableAttributedString(string: rewritten)
+        note.undoManager.removeAllActions()
+        note.save()
+        // Refill only an editor showing this note now: in preview the buffer
+        // keeps the last edited note while the selection moves on (#543), and
+        // refilling the buffer's owner switched the window to a note nobody
+        // had selected.
+        let readOnly: (EditTextView) -> Bool = {
+            $0.isPreviewModeActive || $0.isPresentationModeActive || $0.isMagicPPTModeActive
+        }
+        editors.first { readOnly($0) && EditTextView.note === note }?.fill(note: note, options: .forced)
+    }
+
+    /// Lets quitting wait for the link rewrite of a rename, at most `cap`
+    /// seconds: before it moved off the main thread it always finished first,
+    /// and a quit mid-pass left the notes not yet reached on the old title.
+    @MainActor
+    func deferUntilLinkRewriteFinishes(cap: TimeInterval = 10, _ done: @escaping @MainActor () -> Void) -> Bool {
+        guard let task = pendingWikilinkRewrite else { return false }
+        var fired = false
+        let finish = {
+            guard !fired else { return }
+            fired = true
+            done()
+        }
+        Task { @MainActor in
+            await task.value
+            finish()
+        }
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: UInt64(cap * 1_000_000_000))
+            finish()
+        }
+        return true
     }
 
     /// What the background pass walks, gathered on the main actor.
@@ -350,9 +443,10 @@ extension Storage {
     }
 
     nonisolated static func rewriteUnloadedWikilinks(
-        _ scan: UnloadedWikilinkScan, from oldTitle: String, to newTitle: String
+        _ scan: UnloadedWikilinkScan, from oldTitle: String, to newTitle: String, titleKeys: Set<String> = []
     ) -> UnloadedWikilinkOutcome {
         var outcome = UnloadedWikilinkOutcome()
+        let exists: (String) -> Bool = { titleKeys.contains($0.lowercased()) }
         for url in unloadedWikilinkCandidates(scan) {
             if (try? url.resourceValues(forKeys: [.ubiquitousItemDownloadingStatusKey]))?.ubiquitousItemDownloadingStatus == .notDownloaded {
                 continue
@@ -361,22 +455,23 @@ extension Storage {
             // nearly every note in the library has no link to `oldTitle`.
             guard let probeData = try? Data(contentsOf: url, options: .mappedIfSafe),
                 let probeText = String(data: probeData, encoding: .utf8),
-                WikilinkEditing.rewriteRenamedTarget(in: probeText, from: oldTitle, to: newTitle) != nil
+                WikilinkEditing.rewriteRenamedTarget(in: probeText, from: oldTitle, to: newTitle, titleExists: exists) != nil
             else { continue }
 
             // Re-read and swap under one coordinated write so a save landing
             // in between wins.
             var coordinatorError: NSError?
             NSFileCoordinator().coordinate(writingItemAt: url, options: .forReplacing, error: &coordinatorError) { dst in
-                guard let attrs = try? FileManager.default.attributesOfItem(atPath: dst.path),
+                let real = dst.resolvingSymlinksInPath()
+                guard let attrs = try? FileManager.default.attributesOfItem(atPath: real.path),
                     let data = try? Data(contentsOf: dst),
                     let text = String(data: data, encoding: .utf8),
-                    let rewritten = WikilinkEditing.rewriteRenamedTarget(in: text, from: oldTitle, to: newTitle)
+                    let rewritten = WikilinkEditing.rewriteRenamedTarget(in: text, from: oldTitle, to: newTitle, titleExists: exists)
                 else { return }
                 do {
                     let wrapper = FileWrapper(regularFileWithContents: Data(rewritten.utf8))
                     try Note.writeReplacingExistingFile(wrapper, at: dst, originalContentsURL: dst)
-                    try? FileManager.default.setAttributes(Note.restorableAttributes(attrs), ofItemAtPath: dst.path)
+                    try? FileManager.default.setAttributes(Note.restorableAttributes(attrs), ofItemAtPath: real.path)
                     outcome.rewritten.append((url, rewritten))
                 } catch {
                     outcome.errors.append((error, "Storage.rewriteIncomingWikilinks"))

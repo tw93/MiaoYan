@@ -42,6 +42,8 @@ class Storage {
     /// The rename link rewrite running over notes not loaded; each rename
     /// waits for the one before it, and tests await it.
     var pendingWikilinkRewrite: Task<Void, Never>?
+    /// Which rename `pendingWikilinkRewrite` belongs to; the last one clears it.
+    var wikilinkRewriteGeneration = 0
 
     var allowedExtensions = [
         "md", "markdown",

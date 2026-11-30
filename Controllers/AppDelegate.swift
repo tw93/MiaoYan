@@ -207,6 +207,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
     ) -> NSApplication.TerminateReply {
         let wait = QuitWait(reply: reply)
         if storage.deferUntilFolderMoveFinishes({ wait.done() }) { wait.pending += 1 }
+        if storage.deferUntilLinkRewriteFinishes({ wait.done() }) { wait.pending += 1 }
         if ImagesProcessor.deferUntilCopiesFinish(cap: copyCap, { wait.done() }) { wait.pending += 1 }
         return wait.pending == 0 ? .terminateNow : .terminateLater
     }

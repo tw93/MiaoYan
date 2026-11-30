@@ -315,6 +315,91 @@ final class WikilinkIndexTests: XCTestCase {
             index.removeNote(title: t)
         }
     }
+
+    private func scratchFolder() throws -> URL {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("MiaoYanLinkPass-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        addTeardownBlock { try? FileManager.default.removeItem(at: dir) }
+        return dir
+    }
+
+    /// A note opened and typed in while the background pass ran took the
+    /// pass's text when it finished, and the typing was gone from memory,
+    /// then from disk at the next save.
+    @MainActor
+    func testANoteOpenedDuringTheLinkPassKeepsWhatWasTyped() throws {
+        let dir = try scratchFolder()
+        let url = dir.appendingPathComponent("Caller.md")
+        try "Read [[Old Spec]].".write(to: url, atomically: true, encoding: .utf8)
+        let storage = Storage(loadsLibrary: false)
+        let note = Note(url: url, with: Project(url: dir, label: "pass", isRoot: true))
+        note.load()
+        storage.add(note)
+        // Opened before the pass wrote it, typed in and saved.
+        note.content = NSMutableAttributedString(string: "Read [[Old Spec]]. hello")
+        note.save()
+        XCTAssertTrue(note.flushPendingSave())
+
+        storage.adoptRewrittenNotes(
+            [(url, "Read [[New Spec]].")], from: "Old Spec", to: "New Spec", titleKeys: [], editors: [])
+        XCTAssertEqual(note.content.string, "Read [[New Spec]]. hello")
+        _ = note.flushPendingSave()
+        XCTAssertEqual(try String(contentsOf: url, encoding: .utf8), "Read [[New Spec]]. hello")
+        index.removeNote(title: note.title)
+    }
+
+    /// A note open in preview is read-only to the editor, so in-place edits
+    /// were all refused and its links stayed on the old title.
+    @MainActor
+    func testANoteOpenInPreviewIsStillRewritten() throws {
+        let dir = try scratchFolder()
+        let url = dir.appendingPathComponent("Shown.md")
+        try "See [[Old Spec]].".write(to: url, atomically: true, encoding: .utf8)
+        let storage = Storage(loadsLibrary: false)
+        let note = Note(url: url, with: Project(url: dir, label: "pass", isRoot: true))
+        note.load()
+        storage.add(note)
+        let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 400, height: 300))
+        editor.publishStorage(NSAttributedString(string: note.content.string), owner: note)
+        let savedPreview = UserDefaultsManagement.preview
+        UserDefaultsManagement.preview = true
+        defer { UserDefaultsManagement.preview = savedPreview }
+        XCTAssertFalse(editor.isEditable(note: note))
+
+        storage.applyRenamedLinks(to: note, from: "Old Spec", to: "New Spec", titleKeys: [], editors: [editor])
+        XCTAssertEqual(note.content.string, "See [[New Spec]].")
+        XCTAssertEqual(editor.string, "See [[New Spec]].", "leaving preview saves the buffer, so it holds the new link too")
+        _ = note.flushPendingSave()
+        XCTAssertEqual(try String(contentsOf: url, encoding: .utf8), "See [[New Spec]].")
+    }
+
+    /// Quitting right after a rename left the notes the pass had not reached
+    /// on the old title; it now waits, up to a cap.
+    @MainActor
+    func testQuittingWaitsForTheLinkPass() async throws {
+        let storage = Storage(loadsLibrary: false)
+        storage.pendingWikilinkRewrite = Task { try? await Task.sleep(nanoseconds: 200_000_000) }
+        let replied = expectation(description: "quit goes ahead once the pass ends")
+        XCTAssertEqual(AppDelegate.terminationReply(storage: storage) { replied.fulfill() }, .terminateLater)
+        await fulfillment(of: [replied], timeout: 5)
+    }
+
+    /// The index reads links the way a click opens them: `[[C# Notes]]` is the
+    /// note "C# Notes" when it exists, and links in code are not links.
+    @MainActor
+    func testBacklinksResolveHashTitlesAndSkipCode() {
+        resetIndex()
+        index.rebuild(entries: [
+            (title: "C# Notes", text: "body"),
+            (title: "C", text: "body"),
+            (title: "Reader", text: "[[C# Notes]] and [[C#Intro]]\n```\n[[Fenced]]\n```\n`[[Inline]]`"),
+        ])
+        XCTAssertEqual(index.getBacklinks(for: "C# Notes"), ["Reader"])
+        XCTAssertEqual(index.getBacklinks(for: "C"), ["Reader"])
+        XCTAssertEqual(index.getBacklinks(for: "Fenced"), [])
+        XCTAssertEqual(index.getBacklinks(for: "Inline"), [])
+        for t in ["C# Notes", "C", "Reader"] { index.removeNote(title: t) }
+    }
 }
 
 private final class UndoHolder: NSObject, NSTextViewDelegate {

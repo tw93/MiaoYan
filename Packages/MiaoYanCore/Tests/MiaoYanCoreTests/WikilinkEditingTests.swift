@@ -85,6 +85,25 @@ final class WikilinkEditingTests: XCTestCase {
         XCTAssertEqual(
             applied as String, "\u{FFFC}\r\nSee [[New Plan|it]]\r\n```\r\n[[Old Plan]]\r\n```\r\n[[New Plan#A]]")
 
+        // A title holding `#` is the whole title when that note exists, as
+        // opening the link tries the whole title first: renaming "C" left
+        // "C# Notes" alone only by luck, and renaming "C# Notes" missed it.
+        let sharp = "See [[C# Notes]] and [[C#Intro]]."
+        let titles: Set<String> = ["c# notes", "c"]
+        XCTAssertEqual(
+            WikilinkEditing.rewriteRenamedTarget(in: sharp, from: "C", to: "D", titleExists: { titles.contains($0.lowercased()) }),
+            "See [[C# Notes]] and [[D#Intro]].")
+        XCTAssertEqual(
+            WikilinkEditing.rewriteRenamedTarget(in: sharp, from: "C# Notes", to: "Swift Notes"),
+            "See [[Swift Notes]] and [[C#Intro]].")
+
+        // What the backlink index reads: links outside code, headings resolved.
+        XCTAssertEqual(
+            WikilinkEditing.linkedTitles(
+                in: "[[Plan#Goals]] `[[Inline]]`\n```\n[[Fenced]]\n```\n[[C# Notes|c]] [[Other]]",
+                titleExists: { titles.contains($0.lowercased()) }),
+            ["Plan", "C# Notes", "Other"])
+
         let tildeTask = "~~~\n- [ ] inside tilde fence\n~~~" as NSString
         XCTAssertNil(TaskMarker.toggleEdit(at: 8, in: tildeTask))
     }

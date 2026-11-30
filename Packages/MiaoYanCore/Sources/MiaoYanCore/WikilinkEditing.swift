@@ -169,13 +169,16 @@ public enum WikilinkEditing {
 
     /// Rewrites `[[oldTitle]]` and `[[oldTitle|alias]]` outside fenced and inline
     /// code to `newTitle`, preserving line endings and aliases. Returns `nil` when
-    /// no link in `markdown` pointed at `oldTitle`.
+    /// no link in `markdown` pointed at `oldTitle`. `titleExists` answers for the
+    /// library's other titles, so `[[C# Notes]]` stays a link to the note
+    /// "C# Notes" when "C" is renamed.
     public static func rewriteRenamedTarget(
         in markdown: String,
         from oldTitle: String,
-        to newTitle: String
+        to newTitle: String,
+        titleExists: (String) -> Bool = { _ in false }
     ) -> String? {
-        let edits = renamedTargetEdits(in: markdown, from: oldTitle, to: newTitle)
+        let edits = renamedTargetEdits(in: markdown, from: oldTitle, to: newTitle, titleExists: titleExists)
         guard !edits.isEmpty else { return nil }
         let mutable = NSMutableString(string: markdown)
         for edit in edits.reversed() {
@@ -191,18 +194,66 @@ public enum WikilinkEditing {
     public static func renamedTargetEdits(
         in markdown: String,
         from oldTitle: String,
-        to newTitle: String
+        to newTitle: String,
+        titleExists: (String) -> Bool = { _ in false }
     ) -> [RenameEdit] {
         let oldClean = oldTitle.trimmingCharacters(in: .whitespacesAndNewlines)
         let newClean = newTitle.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !oldClean.isEmpty, !newClean.isEmpty, oldClean != newClean, markdown.contains("[[") else {
             return []
         }
-
-        let ns = markdown as NSString
+        // The renamed note no longer has its old title on disk, but its old
+        // links still mean it, so the whole old title wins over a cut at `#`.
+        let oldKey = oldClean.lowercased()
         var edits: [RenameEdit] = []
-        var activeFence: (char: unichar, count: Int)?
+        forEachLink(in: markdown) { innerRange, inner in
+            let parts = inner.split(separator: "|", maxSplits: 1, omittingEmptySubsequences: false)
+            let target = resolveTarget(String(parts[0])) { $0.lowercased() == oldKey || titleExists($0) }
+            // Case-insensitive like the lookup that opens a link (the Mac's
+            // `Storage.getBy(title:)`): `[[foo]]` opens Foo, so renaming Foo
+            // rewrites it too.
+            guard target.title.lowercased() == oldKey else { return }
+            let rewrittenTarget = newClean + target.heading
+            let replacementInner = parts.count > 1 ? "\(rewrittenTarget)|\(parts[1])" : rewrittenTarget
+            if replacementInner != inner {
+                edits.append(RenameEdit(range: innerRange, replacement: replacementInner))
+            }
+        }
+        return edits
+    }
 
+    /// The note titles `markdown` links to outside fenced and inline code,
+    /// each resolved by `resolveTarget`, in their written case.
+    public static func linkedTitles(in markdown: String, titleExists: (String) -> Bool = { _ in false }) -> Set<String> {
+        guard markdown.contains("[[") else { return [] }
+        var titles = Set<String>()
+        forEachLink(in: markdown) { _, inner in
+            let left = inner.split(separator: "|", maxSplits: 1, omittingEmptySubsequences: false)[0]
+            let title = resolveTarget(String(left), titleExists: titleExists).title
+            if !title.isEmpty { titles.insert(title) }
+        }
+        return titles
+    }
+
+    /// The note a link's target (the part before `|`) names, and the
+    /// `#Heading` after it. The whole target is a title when a note has it, as
+    /// opening a link tries the whole title first; otherwise a `#` past the
+    /// first character starts a heading.
+    public static func resolveTarget(_ rawLeft: String, titleExists: (String) -> Bool) -> (title: String, heading: String) {
+        let left = rawLeft.trimmingCharacters(in: .whitespaces)
+        guard let hash = left.firstIndex(of: "#"), hash != left.startIndex, !titleExists(left) else {
+            return (left, "")
+        }
+        return (String(left[..<hash]).trimmingCharacters(in: .whitespaces), String(left[hash...]))
+    }
+
+    // MARK: - Helpers
+
+    /// Calls `body` with each `[[...]]` outside fenced and inline code: the
+    /// range of its inner text in `markdown` (UTF-16) and that text.
+    private static func forEachLink(in markdown: String, _ body: (NSRange, String) -> Void) {
+        let ns = markdown as NSString
+        var activeFence: (char: unichar, count: Int)?
         var cursor = 0
         while cursor < ns.length {
             let (lineEnd, nextLine) = lineBounds(from: cursor, in: ns)
@@ -220,53 +271,18 @@ public enum WikilinkEditing {
                 continue
             }
 
-            let line = ns.substring(with: lineRange)
-            if activeFence == nil, line.contains("[[") {
-                for edit in lineEdits(line, from: oldClean, to: newClean) {
-                    edits.append(
-                        RenameEdit(
-                            range: NSRange(location: cursor + edit.range.location, length: edit.range.length),
-                            replacement: edit.replacement))
+            if activeFence == nil {
+                let line = ns.substring(with: lineRange) as NSString
+                if line.range(of: "[[").location != NSNotFound {
+                    let masked = maskInlineCode(in: line)
+                    for match in linkRegex.matches(in: masked, range: NSRange(location: 0, length: line.length)) {
+                        let inner = match.range(at: 1)
+                        body(NSRange(location: cursor + inner.location, length: inner.length), line.substring(with: inner))
+                    }
                 }
             }
             cursor = nextLine
         }
-        return edits
-    }
-
-    // MARK: - Helpers
-
-    private static func lineEdits(_ line: String, from oldTitle: String, to newTitle: String) -> [RenameEdit] {
-        let ns = line as NSString
-        let full = NSRange(location: 0, length: ns.length)
-        let masked = maskInlineCode(in: ns)
-        let oldKey = oldTitle.lowercased()
-        var edits: [RenameEdit] = []
-        for match in linkRegex.matches(in: masked, range: full) {
-            let innerRange = match.range(at: 1)
-            let inner = ns.substring(with: innerRange)
-            let parts = inner.split(separator: "|", maxSplits: 1, omittingEmptySubsequences: false)
-            let rawLeft = String(parts[0]).trimmingCharacters(in: .whitespaces)
-            let targetTitle: String
-            let headingSuffix: String
-            if let hash = rawLeft.firstIndex(of: "#"), hash != rawLeft.startIndex {
-                targetTitle = String(rawLeft[..<hash]).trimmingCharacters(in: .whitespaces)
-                headingSuffix = String(rawLeft[hash...])
-            } else {
-                targetTitle = rawLeft
-                headingSuffix = ""
-            }
-            // Case-insensitive like the lookup that opens a link (the Mac's
-            // `Storage.getBy(title:)`): `[[foo]]` opens Foo, so renaming Foo
-            // rewrites it too.
-            guard targetTitle.lowercased() == oldKey else { continue }
-            let rewrittenTarget = newTitle + headingSuffix
-            let replacementInner = parts.count > 1 ? "\(rewrittenTarget)|\(parts[1])" : rewrittenTarget
-            if replacementInner != inner {
-                edits.append(RenameEdit(range: innerRange, replacement: replacementInner))
-            }
-        }
-        return edits
     }
 
     private static func maskInlineCode(in line: NSString) -> String {
