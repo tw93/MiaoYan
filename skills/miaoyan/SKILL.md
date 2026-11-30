@@ -31,6 +31,8 @@ Use these supported extensions when they improve the content:
 
 ~~Removed text~~
 
+==Highlighted text==
+
 Text with a footnote.[^1]
 
 [^1]: Footnote details.

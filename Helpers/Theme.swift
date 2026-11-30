@@ -305,6 +305,9 @@ enum Theme {
     /// the green read as a cool grey on the paper.
     nonisolated static let versionAddedLine = dynamic(0x1C5D33, 0x54C59F, lightAlpha: 0.14, darkAlpha: 0.18)
     nonisolated static let versionRewrittenLine = dynamic(0x9A7400, 0xDAAE76, lightAlpha: 0.14, darkAlpha: 0.16)
+    /// Inline `==highlight==` wash in the editor, matching the preview's warm
+    /// amber paper mark rather than fluorescent yellow.
+    nonisolated static let editorHighlightFill = dynamic(0xE8B931, 0xDAAE76, lightAlpha: 0.26, darkAlpha: 0.22)
 
     /// The Settings window's colours: the shell's warm paper, Kami's warm
     /// greys and sand, and MiaoYan green for switches and actions. Opaque on

@@ -71,6 +71,8 @@ extension NSAttributedString.Key {
     public static var codeLanguage: NSAttributedString.Key {
         NSAttributedString.Key(rawValue: AppIdentifier.codeLanguageKey)
     }
+
+    public static let markHighlight = NSAttributedString.Key(rawValue: "com.tw93.miaoyan.mark.highlight")
 }
 
 // MARK: - Utility Types

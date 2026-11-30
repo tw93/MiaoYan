@@ -74,6 +74,8 @@ enum CodeBlockHighlighter {
             }
         }
 
+        attributedString.removeAttribute(.markHighlight, range: range)
+        attributedString.removeAttribute(.backgroundColor, range: range)
         attributedString.addAttribute(.codeBlock, value: true, range: range)
         if let language = preDefinedLanguage {
             attributedString.addAttribute(.codeLanguage, value: language, range: range)
@@ -140,6 +142,8 @@ enum CodeBlockHighlighter {
 
         attributedString.addAttribute(.font, value: codeFont, range: range)
         attributedString.addAttribute(.foregroundColor, value: NotesTextProcessor.codeBlockPlainColor, range: range)
+        attributedString.removeAttribute(.markHighlight, range: range)
+        attributedString.removeAttribute(.backgroundColor, range: range)
         attributedString.addAttribute(.codeBlock, value: true, range: range)
         attributedString.removeAttribute(.codeLanguage, range: range)
         attributedString.fixAttributes(in: range)

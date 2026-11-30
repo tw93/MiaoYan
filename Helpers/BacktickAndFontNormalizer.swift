@@ -9,6 +9,7 @@ enum BacktickAndFontNormalizer {
         styleApplier.enumerateAttribute(.backgroundColor, in: range) { value, innerRange, _ in
             guard value != nil,
                 innerRange.upperBound <= styleApplier.length,
+                styleApplier.attribute(.markHighlight, at: innerRange.location, effectiveRange: nil) == nil,
                 let font = UserDefaultsManagement.noteFont
             else {
                 return

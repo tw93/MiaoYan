@@ -36,6 +36,7 @@ private let katexIgnoredHTMLRegex: NSRegularExpression = {
 /// both line-break modes. The caller marks only notes that do not already hold
 /// this private-use scalar, so stripping it never removes the note's own text.
 private let mathLineBreakMarker: Unicode.Scalar = "\u{E000}"
+private let highlightEscapeMarker: Unicode.Scalar = "\u{E001}"
 
 /// Shields math from Markdown emphasis, code, link, and raw-HTML parsing.
 /// KaTeX receives the original text because cmark/marked decode numeric HTML
@@ -473,7 +474,10 @@ func renderMarkdownHTML(markdown: String, useGithubLineBreak: Bool, documentLang
     }
 
     let marksMathLineBreaks = !markdown.unicodeScalars.contains(mathLineBreakMarker)
-    let protectedMarkdown = protectMarkdownMath(markdown, marksLineBreaks: marksMathLineBreaks, literalEscapedDollars: true)
+    let marksEscapedHighlight = markdown.contains("\\=") && !markdown.unicodeScalars.contains(highlightEscapeMarker)
+    let escapedHighlightMarkdown = marksEscapedHighlight ? protectEscapedHighlight(in: markdown) : markdown
+    let protectedMarkdown = protectMarkdownMath(
+        escapedHighlightMarkdown, marksLineBreaks: marksMathLineBreaks, literalEscapedDollars: true)
     cmark_parser_feed(parser, protectedMarkdown, protectedMarkdown.utf8.count)
     guard let node = cmark_parser_finish(parser) else { return nil }
     defer { cmark_node_free(node) }
@@ -509,8 +513,113 @@ func renderMarkdownHTML(markdown: String, useGithubLineBreak: Bool, documentLang
     newRes = newRes.replacingOccurrences(of: #"(<li\b[^>]*>)(<input type="checkbox"[^>]*/>)\s*(<p\b[^>]*>)"#, with: "$1$3$2 ", options: .regularExpression)
 
     let hanLanguage = documentLanguage.flatMap { lang in ["zh", "ja", "ko"].contains(where: lang.hasPrefix) ? lang : nil } ?? "zh"
-    return Emphasis.markCJK(
-        in: renderAttachmentMedia(in: renderEmptyTaskItems(in: transformGitHubAlerts(in: newRes))), hanLanguage: hanLanguage)
+    var rendered = Emphasis.markCJK(
+        in: renderHighlightMarks(in: renderAttachmentMedia(in: renderEmptyTaskItems(in: transformGitHubAlerts(in: newRes)))),
+        hanLanguage: hanLanguage)
+    if marksEscapedHighlight {
+        rendered = rendered.replacingOccurrences(of: String(highlightEscapeMarker), with: "=")
+    }
+    return rendered
+}
+
+/// Shields `\=` outside fenced and inline code before cmark strips Markdown
+/// punctuation escapes, so `\==text==` stays literal `==text==`.
+private func protectEscapedHighlight(in markdown: String) -> String {
+    let scalars = Array(markdown.unicodeScalars)
+    let codeMask = markdownCodeMask(in: scalars, markdown: markdown)
+    var out = ""
+    out.reserveCapacity(markdown.utf8.count)
+    var index = 0
+    while index < scalars.count {
+        if index + 1 < scalars.count,
+            scalars[index].value == 92,
+            scalars[index + 1].value == 61,
+            !codeMask[index],
+            !codeMask[index + 1],
+            !isEscaped(in: scalars, at: index)
+        {
+            out.unicodeScalars.append(highlightEscapeMarker)
+            index += 2
+            continue
+        }
+        out.unicodeScalars.append(scalars[index])
+        index += 1
+    }
+    return out
+}
+
+private let highlightSkipElementRegex = try? NSRegularExpression(
+    pattern: #"<(pre|code|script|style|kbd|samp|mark)\b[^>]*>[\s\S]*?</\1\s*>"#,
+    options: [.caseInsensitive])
+private let htmlTagTokenRegex = try? NSRegularExpression(pattern: #"<(/?)([A-Za-z0-9-]+)\b[^>]*>"#)
+private let highlightSpanRegex = try? NSRegularExpression(
+    pattern: #"(?<!=)==(?![=\s])([^\r\n]+?)(?<![=\s])==(?!=)"#)
+private let highlightBlockTagNames: Set<String> = [
+    "p", "div", "li", "ul", "ol", "blockquote", "h1", "h2", "h3", "h4", "h5", "h6",
+    "table", "thead", "tbody", "tr", "td", "th", "hr", "section", "pre",
+]
+private let highlightVoidTagNames: Set<String> = ["br", "img", "input", "hr", "wbr"]
+
+/// Converts `==text==` outside code, math and HTML tag attributes into `<mark>text</mark>`,
+/// preserving balanced inline markup inside the highlighted span.
+func renderHighlightMarks(in html: String) -> String {
+    guard html.contains("=="),
+        let skipRegex = highlightSkipElementRegex,
+        let tagRegex = htmlTagTokenRegex,
+        let spanRegex = highlightSpanRegex
+    else { return html }
+
+    let ns = html as NSString
+    let fullRange = NSRange(location: 0, length: ns.length)
+    var units = [unichar](repeating: 0, count: ns.length)
+    ns.getCharacters(&units, range: fullRange)
+
+    for match in skipRegex.matches(in: html, range: fullRange) {
+        for idx in match.range.location..<NSMaxRange(match.range) {
+            units[idx] = 0x0A
+        }
+    }
+    for match in tagRegex.matches(in: html, range: fullRange) {
+        guard units[match.range.location] != 0x0A else { continue }
+        let name = ns.substring(with: match.range(at: 2)).lowercased()
+        let fill: unichar = highlightBlockTagNames.contains(name) ? 0x0A : 0xFFFC
+        for idx in match.range.location..<NSMaxRange(match.range) {
+            units[idx] = fill
+        }
+    }
+
+    let masked = String(utf16CodeUnits: units, count: units.count)
+    let matches = spanRegex.matches(in: masked, range: fullRange)
+    guard !matches.isEmpty else { return html }
+
+    let result = NSMutableString(string: html)
+    for match in matches.reversed() {
+        let innerRange = match.range(at: 1)
+        let inner = result.substring(with: innerRange)
+        guard hasBalancedInlineTags(in: inner, tagRegex: tagRegex) else { continue }
+        result.replaceCharacters(in: match.range, with: "<mark>\(inner)</mark>")
+    }
+    return result as String
+}
+
+private func hasBalancedInlineTags(in fragment: String, tagRegex: NSRegularExpression) -> Bool {
+    guard fragment.contains("<") else { return true }
+    let ns = fragment as NSString
+    var stack: [String] = []
+    for match in tagRegex.matches(in: fragment, range: NSRange(location: 0, length: ns.length)) {
+        let full = ns.substring(with: match.range)
+        let isClosing = ns.substring(with: match.range(at: 1)) == "/"
+        let name = ns.substring(with: match.range(at: 2)).lowercased()
+        if highlightVoidTagNames.contains(name) || full.hasSuffix("/>") {
+            continue
+        }
+        if isClosing {
+            guard stack.popLast() == name else { return false }
+        } else {
+            stack.append(name)
+        }
+    }
+    return stack.isEmpty
 }
 
 private let attachmentImageRegex = try? NSRegularExpression(pattern: #"<img src="([^"]*)" alt="([^"]*)"(?: title="[^"]*")? />"#)

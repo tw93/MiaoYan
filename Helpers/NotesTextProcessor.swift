@@ -699,6 +699,10 @@ public class NotesTextProcessor {
     fileprivate static let strikePattern = "(\\~\\~) (?=\\S) (.+?[~]*) (?<=\\S) \\1"
     @MainActor public static let strikeRegex = MarklightRegex(pattern: strikePattern, options: [.allowCommentsAndWhitespace, .anchorsMatchLines])
 
+    // MARK: Highlight
+    fileprivate static let markHighlightPattern = "(?<!=)(==)(?![=\\s])([^\\r\\n]+?)(?<![=\\s])\\1(?!=)"
+    @MainActor public static let markHighlightRegex = MarklightRegex(pattern: markHighlightPattern, options: [.anchorsMatchLines])
+
     fileprivate static let codeLinePattern = "(\\`\\`\\`) (?=\\S) (.+?[`]*) (?<=\\S) \\1"
     @MainActor public static let codeLineRegex = MarklightRegex(pattern: codeLinePattern, options: [.allowCommentsAndWhitespace, .anchorsMatchLines])
 

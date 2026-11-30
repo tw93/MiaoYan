@@ -492,10 +492,69 @@ const MiaoYanCommon = {
       e.preventDefault();
       let id = anchor.getAttribute('href').slice(1);
       try { id = decodeURIComponent(id); } catch (error) { /* keep it as written */ }
+      if (!e.altKey && (anchor.closest('sup.footnote-ref') || anchor.hasAttribute('data-footnote-ref')) && this.toggleFootnotePopover(anchor, id)) {
+        return;
+      }
+      this.hideFootnotePopover();
       const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const target = document.getElementById(id) || this._slugTargets?.get(id.toLowerCase());
       target?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
     });
+  },
+
+  hideFootnotePopover() {
+    if (!this._fnPopover) return;
+    this._fnPopover.classList.remove('active');
+    this._fnAnchor = null;
+  },
+
+  toggleFootnotePopover(anchor, id) {
+    const item = document.getElementById(id);
+    if (!item || !item.closest('.footnotes')) return false;
+    if (this._fnPopover && this._fnPopover.classList.contains('active') && this._fnAnchor === anchor) {
+      this.hideFootnotePopover();
+      return true;
+    }
+    if (!this._fnPopover) {
+      const pop = document.createElement('div');
+      pop.className = 'footnote-popover';
+      pop.setAttribute('role', 'note');
+      document.body.appendChild(pop);
+      this._fnPopover = pop;
+      document.addEventListener('mousedown', (e) => {
+        if (!pop.classList.contains('active')) return;
+        if (pop.contains(e.target) || (e.target.closest && e.target.closest('sup.footnote-ref, a[data-footnote-ref]'))) return;
+        this.hideFootnotePopover();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') this.hideFootnotePopover();
+      });
+      window.addEventListener('resize', () => this.hideFootnotePopover());
+      window.addEventListener('scroll', () => {
+        if (!pop.classList.contains('active')) return;
+        if (Math.abs(window.scrollY - (this._fnScrollY || 0)) > 24) this.hideFootnotePopover();
+      }, { passive: true });
+    }
+    const clone = item.cloneNode(true);
+    clone.removeAttribute('id');
+    clone.querySelectorAll('.footnote-backref, a[data-footnote-backref], a[href^="#fnref"]').forEach(el => el.remove());
+    this._fnPopover.innerHTML = clone.innerHTML;
+    this._fnAnchor = anchor;
+    this._fnScrollY = window.scrollY;
+    this._fnPopover.style.left = '16px';
+    this._fnPopover.style.top = '0px';
+    this._fnPopover.classList.add('active');
+    const rect = anchor.getBoundingClientRect();
+    const popRect = this._fnPopover.getBoundingClientRect();
+    const left = Math.min(
+      Math.max(16, rect.left + rect.width / 2 - popRect.width / 2),
+      Math.max(16, window.innerWidth - popRect.width - 16)
+    );
+    const fitsBelow = rect.bottom + 8 + popRect.height <= window.innerHeight - 12;
+    const top = fitsBelow ? rect.bottom + 8 : Math.max(12, rect.top - popRect.height - 8);
+    this._fnPopover.style.left = Math.round(left) + 'px';
+    this._fnPopover.style.top = Math.round(top) + 'px';
+    return true;
   },
 
   // GitHub's heading slug (github-slugger): lower case, punctuation dropped
@@ -928,6 +987,7 @@ const MiaoYanCommon = {
   showNote(html) {
     const container = document.getElementById('write');
     if (!container) return false;
+    this.hideFootnotePopover();
     container.__miaoyanBlocks = null;
     this.patchContent(container, html);
     window.scrollTo(0, 0);

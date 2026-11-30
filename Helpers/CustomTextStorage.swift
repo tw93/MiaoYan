@@ -138,6 +138,7 @@ extension NSTextStorage: @retroactive @preconcurrency NSTextStorageDelegate {
 
         if let fencedRange = NotesTextProcessor.getFencedCodeBlockRange(paragraphRange: parRange, string: textStorage) {
             textStorage.removeAttribute(.backgroundColor, range: parRange)
+            textStorage.removeAttribute(.markHighlight, range: parRange)
             highlight(textStorage: textStorage, fencedRange: fencedRange, parRange: parRange, delta: delta, editedRange: editedRange)
 
             if delta == 1,

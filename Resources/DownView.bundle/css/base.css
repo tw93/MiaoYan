@@ -231,6 +231,71 @@ pre code {
   }
 }
 
+/* ==================== Footnotes & Inline Popover ==================== */
+.heti .footnotes {
+  margin-block-start: 2.2em;
+  padding-block-start: 1em;
+  border-block-start: 1px solid var(--border-color);
+  font-size: 0.88em;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.heti .footnotes ol {
+  margin-block-start: 0.4em;
+  margin-block-end: 0;
+}
+
+.footnote-popover {
+  position: fixed;
+  z-index: 120;
+  max-width: min(360px, calc(100vw - 32px));
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 10px 14px;
+  background: var(--bg-color, #FDFCF9);
+  border: 0.5px solid var(--border-color, #E8E6DC);
+  border-radius: 10px;
+  box-shadow: 0 1.5px 6px rgba(0, 0, 0, 0.1);
+  font-family: var(--text-font);
+  font-size: 0.9em;
+  line-height: 1.55;
+  color: var(--text-color);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.footnote-popover.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.footnote-popover p {
+  margin: 0;
+}
+
+.footnote-popover p + p {
+  margin-top: 0.5em;
+}
+
+body.darkmode .footnote-popover {
+  background: var(--code-bg, #282724);
+  border: 0.5px solid var(--border-color, #3A3936);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .footnote-popover {
+    transition: opacity 0.12s ease-out;
+  }
+}
+
+@media print {
+  .footnote-popover {
+    display: none !important;
+  }
+}
+
 /* ==================== HR ==================== */
 .heti hr {
   background-color: var(--border-color);

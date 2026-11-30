@@ -116,4 +116,53 @@ final class GitHubAlertsTests: XCTestCase {
         // cmark renders with SOURCEPOS; the wrapper div keeps the blockquote's attrs.
         XCTAssertTrue(html.contains("<div class=\"markdown-alert markdown-alert-note\" data-sourcepos="))
     }
+
+    // MARK: - Highlight (==text==) and Footnote Rendering
+
+    func testHighlightMarksProseAndNestedEmphasis() {
+        let html = renderMarkdownHTML(
+            markdown: "Read ==key **point**== and ==中文重点==.", useGithubLineBreak: false)!
+        XCTAssertTrue(html.contains("<mark>key <strong>point</strong></mark>"), html)
+        XCTAssertTrue(html.contains("<mark>中文重点</mark>"), html)
+    }
+
+    func testHighlightSkipsCodeMathOperatorsUrlsAndEscapes() {
+        let markdown = """
+            Inline `==code==` and comparison a == b && c === d and \\==escaped==.
+            Link [search](https://example.com/?q==1&r==2) and math $x == y$.
+
+            ```swift
+            let x = "==not highlighted=="
+            ```
+            """
+        let html = renderMarkdownHTML(markdown: markdown, useGithubLineBreak: false)!
+        XCTAssertFalse(html.contains("<mark>"), html)
+        XCTAssertTrue(html.contains("==escaped=="), html)
+        XCTAssertTrue(html.contains("https://example.com/?q==1&amp;r==2"), html)
+    }
+
+    @MainActor
+    func testEditorHighlightsMarkSpanAndClearsInsideCodeFence() {
+        let dir = FileManager.default.temporaryDirectory
+        let project = Project(url: dir, label: "test", isRoot: true)
+        let note = Note(url: dir.appendingPathComponent("HighlightTest.md"), with: project)
+        let storage = NSTextStorage(string: "Keep ==warm mark== plain\n\n```\n==in code==\n```\n")
+        MarkdownRuleHighlighter.highlightMarkdown(attributedString: storage, note: note)
+        NotesTextProcessor.highlightFencedAndIndentCodeBlocks(attributedString: storage)
+
+        let ns = storage.string as NSString
+        let innerRange = ns.range(of: "warm mark")
+        let codeInnerRange = ns.range(of: "in code")
+        XCTAssertNotNil(storage.attribute(.markHighlight, at: innerRange.location, effectiveRange: nil))
+        XCTAssertNotNil(storage.attribute(.backgroundColor, at: innerRange.location, effectiveRange: nil))
+        XCTAssertNil(storage.attribute(.markHighlight, at: codeInnerRange.location, effectiveRange: nil))
+        XCTAssertNil(storage.attribute(.backgroundColor, at: codeInnerRange.location, effectiveRange: nil))
+    }
+
+    func testFootnotesEmitFootnoteSectionAndRefAnchors() {
+        let html = renderMarkdownHTML(markdown: "Claim[^1]\n\n[^1]: Grounded source.", useGithubLineBreak: false)!
+        XCTAssertTrue(html.contains("class=\"footnotes\""), html)
+        XCTAssertTrue(html.contains("class=\"footnote-ref\""), html)
+        XCTAssertTrue(html.contains("Grounded source."), html)
+    }
 }

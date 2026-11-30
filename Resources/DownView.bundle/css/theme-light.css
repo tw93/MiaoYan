@@ -17,6 +17,7 @@
   --code-bg: #F5F4ED;
   --diagram-bg: #F5F4ED;
   --media-pulse: #E9E7DD;
+  --mark-bg: rgba(232, 185, 49, 0.30);
 
   /* Syntax Highlight - Light */
   --hljs-base: #24292e;

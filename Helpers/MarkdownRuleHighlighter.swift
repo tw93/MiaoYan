@@ -131,6 +131,14 @@ enum MarkdownRuleHighlighter {
             attributedString.removeAttribute(.strikethroughStyle, range: range)
         }
 
+        attributedString.enumerateAttribute(.markHighlight, in: paragraphRange) { value, range, _ in
+            guard value != nil, range.upperBound <= attributedString.length else {
+                return
+            }
+            attributedString.removeAttribute(.markHighlight, range: range)
+            attributedString.removeAttribute(.backgroundColor, range: range)
+        }
+
         attributedString.addAttribute(.font, value: NotesTextProcessor.font, range: paragraphRange)
         attributedString.fixAttributes(in: paragraphRange)
 
@@ -170,6 +178,16 @@ enum MarkdownRuleHighlighter {
         emphasisMatches(NotesTextProcessor.strikeRegex) { range, delimiterLength in
             attributedString.fixAttributes(in: range)
             attributedString.addAttribute(.foregroundColor, value: NotesTextProcessor.htmlColor, range: range)
+            markDelimiters(of: range, length: delimiterLength)
+        }
+
+        emphasisMatches(NotesTextProcessor.markHighlightRegex) { range, delimiterLength in
+            attributedString.fixAttributes(in: range)
+            let innerRange = NSRange(location: range.location + delimiterLength, length: range.length - delimiterLength * 2)
+            if innerRange.length > 0 {
+                attributedString.addAttribute(.markHighlight, value: true, range: innerRange)
+                attributedString.addAttribute(.backgroundColor, value: Theme.editorHighlightFill, range: innerRange)
+            }
             markDelimiters(of: range, length: delimiterLength)
         }
 
