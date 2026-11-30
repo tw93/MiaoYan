@@ -474,14 +474,13 @@ blockquote blockquote {
   margin-inline-end: 1px;
 }
 
-.heti mark {
-  padding-block-start: 2px;
-  padding-block-end: 2px;
-  padding-inline-start: 1px;
-  padding-inline-end: 1px;
+.heti mark,
+.footnote-popover mark {
+  padding: 1px 3px;
   margin-inline-start: 1px;
   margin-inline-end: 1px;
-  background-color: rgba(255, 247, 0, 0.88);
+  border-radius: 3px;
+  background-color: var(--mark-bg, rgba(232, 185, 49, 0.30));
   color: inherit;
 }
 

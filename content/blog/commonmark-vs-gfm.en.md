@@ -29,7 +29,7 @@ MiaoYan renders Markdown with cmark-gfm. In the source, the parser is created wi
 - With the autolink extension attached, a bare `https://example.com` or `www.example.com` becomes a link in the preview and in exports, as on GitHub. Before V4.10.0 it stayed plain text, so `<https://example.com>` is still the safer form for notes read in older versions or other apps.
 - The tagfilter extension is not attached, so GFM's disallowed raw HTML rule is not applied in the preview. Raw HTML such as a `<details>` block renders, which is what makes collapsible sections work, and it also means you should only open notes you trust.
 
-Before the parser runs, MiaoYan shields math. It protects `$$ ... $$`, `$ ... $`, `\( ... \)` and `\[ ... \]` so that underscores and asterisks in a formula are not read as emphasis; KaTeX typesets them later in the preview. After the parser, a post-processing step turns `> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` and `[!CAUTION]` blockquotes into callouts, as GitHub does. The preview's script then draws fenced `mermaid`, `plantuml` and `markmap` blocks and colors code with highlight.js. A leading `---` front matter block is stripped from the preview when it looks like YAML.
+Before the parser runs, MiaoYan shields math. It protects `$$ ... $$`, `$ ... $`, `\( ... \)` and `\[ ... \]` so that underscores and asterisks in a formula are not read as emphasis; KaTeX typesets them later in the preview. After the parser, post-processing converts `==text==` outside code, math and URLs into `<mark>text</mark>`, and turns `> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` and `[!CAUTION]` blockquotes into callouts, as GitHub does. The preview's script then draws fenced `mermaid`, `plantuml` and `markmap` blocks and colors code with highlight.js. A leading `---` front matter block is stripped from the preview when it looks like YAML.
 
 [[figure:commonmark-vs-gfm|Flow from a Markdown note through math shielding, the cmark-gfm parser with four extensions, callout rewriting and a web view that runs KaTeX, the diagram scripts and highlight.js, producing the rendered preview.|The parser handles CommonMark plus tables, footnotes, strikethrough and task lists; math, callouts and diagrams are added before and after it.]]
 
@@ -90,7 +90,7 @@ graph LR
 
 Read the result like this. Two lines joined into one means the app follows the CommonMark soft break rule, two lines kept apart means it breaks at every newline. If the table or the task boxes appear as text, the app lacks the GFM extension. The `www.example.com` link tells you about extended autolinks. A block quote that still shows `[!NOTE]` has no callouts. Literal dollar signs mean no math, and a code block showing the Mermaid source means no diagrams.
 
-In MiaoYan, expect the table, task boxes and strikethrough to render, `www.example.com` to stay plain text, the footnote, callout, math and diagram to render, and the two lines to join or separate depending on the Line Break setting.
+In MiaoYan, expect the table, task boxes, strikethrough and `www.example.com` autolink to render, along with the footnote, callout, math and diagram, and the two lines to join or separate depending on the Line Break setting.
 
 ## How other tools differ
 

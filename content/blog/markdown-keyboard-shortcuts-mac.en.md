@@ -71,7 +71,7 @@ These keys are in no menu; the app handles them in code.
 
 | Keys | What it does |
 | --- | --- |
-| Tab / ⇧ Tab | Indent or outdent the line, or every selected line, by two spaces (three after a numbered item) |
+| Tab / ⇧ Tab | Move between cells in a Markdown table, or indent and outdent lines by two spaces (three after a numbered item) |
 | Return | Continue a list: bullets, numbers (next number), tasks (unticked) and quotes. On an empty marker it removes the marker |
 | ⇧ Return | A plain new line, with no list continuation |
 | ⌘ Delete | Delete to the start of the line while the editor is focused |
@@ -91,7 +91,7 @@ Type a slash and a name, then press Tab, to insert a template. Format > Tab Quic
 | `/fold` | A `<details>` collapsible section |
 | `/time` | The current time as `yyyy-MM-dd HH:mm:ss` |
 
-The placeholder text inside these templates is Chinese in V4.11.0, so replace it. What each block renders is in [Mermaid diagrams in Markdown](/blog/mermaid-diagrams-in-markdown/).
+The placeholder text inside these templates follows MiaoYan's interface language, so replace it with your own content. What each block renders is in [Mermaid diagrams in Markdown](/blog/mermaid-diagrams-in-markdown/).
 
 ## MiaoYan: notes and folders
 

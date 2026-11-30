@@ -71,7 +71,7 @@
 
 | 按键 | 作用 |
 | --- | --- |
-| Tab / ⇧ Tab | 给当前行或所有选中行缩进或取消缩进两个空格，数字列表后面是三个 |
+| Tab / ⇧ Tab | 在 Markdown 表格里切换单元格，普通行则缩进或取消缩进两个空格（数字列表后面是三个） |
 | Return | 延续列表，符号列表照旧，数字列表接下一个数字，待办接一个未勾选的，引用接下一行 `>`，空标记上再按会删掉标记 |
 | ⇧ Return | 只换行，不延续列表 |
 | ⌘ Delete | 编辑器有焦点时删到行首 |
@@ -91,7 +91,7 @@
 | `/fold` | `<details>` 折叠块 |
 | `/time` | 当前时间，格式 `yyyy-MM-dd HH:mm:ss` |
 
-这些模板里的占位文字在 V4.11.0 里是中文，英文笔记里要自己替换。每种块渲染出什么见 [Markdown 里画 Mermaid 图](/zh/blog/mermaid-diagrams-in-markdown/)。
+这些模板里的占位文字会跟随妙言的界面语言生成，替换成自己的内容即可。每种块渲染出什么见 [Markdown 里画 Mermaid 图](/zh/blog/mermaid-diagrams-in-markdown/)。
 
 ## 妙言：笔记和文件夹
 

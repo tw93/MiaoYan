@@ -1,4 +1,4 @@
-There is no highlight syntax in Markdown. Neither CommonMark nor GitHub Flavored Markdown defines one, so the portable way is the HTML tag `<mark>text</mark>`, which GitHub, MiaoYan and many other renderers keep. The shorter `==text==` form only works where the app or converter has switched on an extension, such as Obsidian, Pandoc or markdown-it with a plugin. In a renderer without that extension the equals signs show up as literal text. Pick the form by where the note will be read, and use bold when you only need emphasis.
+There is no highlight syntax in standard Markdown. Neither CommonMark nor GitHub Flavored Markdown defines one, so the most portable form across the web is the HTML tag `<mark>text</mark>`, which GitHub, MiaoYan and many other renderers keep. The shorter `==text==` form works where the app or converter adds that extension, including MiaoYan, Obsidian, Pandoc and markdown-it with a plugin. In a renderer without that extension, such as GitHub, the equals signs show up as literal text. Pick the form by where the note will be read, and use bold when you only need emphasis.
 
 ## Why `==text==` is not standard
 
@@ -14,7 +14,7 @@ GitHub's formatting guide lists headings, bold, italic, strikethrough, quotes, c
 | Pandoc | The `mark` extension, which is switched on explicitly | Pandoc User's Guide, extension `mark` |
 | markdown-it | Plugin `markdown-it-mark` | The plugin's README |
 | GitHub | Not supported | GitHub Docs, Basic writing and formatting syntax |
-| MiaoYan | Not supported, stays literal | See below |
+| MiaoYan | Built in: `==Highlighted text==` and `<mark>` | See below |
 
 Obsidian's help page lists highlight in its table of formatting syntax, next to bold and strikethrough, and adds one thing most people miss: highlights support six colours, chosen by putting a colour emoji right after the opening `==`, as in `==🔴Important==`. Without an emoji the highlight uses the theme colour. That colour trick is Obsidian's own, and it will not mean anything in another app.
 
@@ -60,11 +60,11 @@ A pale background under light text is unreadable, so in a page that has a dark t
 
 ## How MiaoYan treats highlights
 
-MiaoYan converts Markdown with cmark-gfm and asks it to keep raw HTML. The parser has four extensions on, which are table, footnotes, strikethrough and tasklist, and none of them handles `==`. So `==text==` is shown as typed in the preview, and `<mark>text</mark>` is turned into a highlight by the web view.
+MiaoYan converts Markdown with cmark-gfm and asks it to keep raw HTML, then runs a post-processing pass that turns `==text==` outside code spans, fenced code blocks, math and URLs into `<mark>text</mark>`. Both `==text==` and `<mark>text</mark>` highlight in the editor, the preview and the iPhone and iPad reader, while `\==escaped==` and `a == b` comparisons stay plain text.
 
-The preview styles `<mark>` itself. In the light theme it is a yellow background (`rgba(255, 247, 0, 0.88)`) with a pixel or two of padding and the surrounding text colour. In the dark theme it is a dark olive background (`rgba(77, 74, 0, 0.88)`), so light text stays readable. PDF export always uses the light yellow with the print ink colour, since the dark olive would otherwise come out as dark on dark. An inline `style` on the tag is not removed, and inline styles beat the stylesheet, so a `style="background: ..."` on a `<mark>` overrides the theme colour in the preview. It will not carry over to a stricter site later. The [Markdown to PDF](/blog/markdown-to-pdf-mac/) post covers the export steps.
+The preview styles `<mark>` in a warm amber tint (`rgba(232, 185, 49, 0.30)` in the light theme and `rgba(218, 174, 118, 0.25)` in the dark theme) with slight horizontal padding and the surrounding text colour. PDF export uses the same light warm amber with the print ink colour so highlights stay crisp on white paper. An inline `style` on a `<mark>` tag is kept and overrides the theme colour in the preview, though a stricter site such as GitHub strips inline styles later. The [Markdown to PDF](/blog/markdown-to-pdf-mac/) post covers the export steps.
 
-A note moved from Obsidian will therefore show its `==text==` highlights as literal equals signs in MiaoYan, and they need to be changed to `<mark>` tags by hand or with a find and replace.
+A note moved from Obsidian renders its `==text==` highlights directly in MiaoYan; convert them to `<mark>` only when publishing to a target such as GitHub that leaves `==` untouched.
 
 ## Alternatives to a highlight
 

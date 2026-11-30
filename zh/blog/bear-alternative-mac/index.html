@@ -20,7 +20,7 @@
 <meta property="og:description" content="把 Bear 笔记导出成 Markdown，搬进妙言读取的文件夹，说清没有标签的代价和纯文件的好处。">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/bear-alternative-mac.webp">
 <meta property="article:published_time" content="2026-10-19">
-<meta property="article:modified_time" content="2026-11-21">
+<meta property="article:modified_time" content="2026-11-30">
 <meta property="article:section" content="笔记管理">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -28,8 +28,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=0440a024dc0f" crossorigin fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=dcb024b5607a" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e" crossorigin fetchpriority="high">
 <style id="site-css">
 /* MiaoYan site. Tokens and type follow mole.fit so the two read as one family;
    the accent is MiaoYan's own green and the footer its dark paper. */
@@ -95,7 +95,7 @@
 }
 @font-face {
   font-family: "MiaoYan Mark";
-  src: url("/fonts/miaoyan-mark.woff2?v=fc8636647bcd") format("woff2");
+  src: url("/fonts/miaoyan-mark.woff2?v=eb676dd8c12c") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: block;
@@ -112,28 +112,28 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=0440a024dc0f") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=dcb024b5607a") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=330e4e1fc0b4") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=0ee5f8bad681") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=13a0e8cf6d53") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=092964b5f52e") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1377,7 +1377,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Mac 上的 Bear 替代品：纯 Markdown 文件", "item": "https://miaoyan.app/zh/blog/bear-alternative-mac/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/bear-alternative-mac/#article", "headline": "Mac 上的 Bear 替代品：纯 Markdown 文件", "description": "把 Bear 笔记导出成 Markdown，搬进妙言读取的文件夹，说清没有标签的代价和纯文件的好处。", "url": "https://miaoyan.app/zh/blog/bear-alternative-mac/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/bear-alternative-mac/", "datePublished": "2026-10-19", "dateModified": "2026-11-21", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/bear-alternative-mac.webp", "timeRequired": "PT7M", "articleSection": "笔记管理", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/"}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Bear 免费版能把全部笔记导出成 Markdown 吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以。免费版支持导出 Markdown、纯文本、Text Bundle、Bear Note 和 RTF，全选笔记后用 File > Export notes…（⇧⌘S）。"}}, {"@type": "Question", "name": "妙言支持 Bear 的 #标签吗？", "acceptedAnswer": {"@type": "Answer", "text": "不支持。笔记里的 #tag 只是文字，文件夹是唯一的组织方式，搬之前或之后把主要的标签改成文件夹。"}}, {"@type": "Question", "name": "能直接读 Bear 的数据库吗？", "acceptedAnswer": {"@type": "Answer", "text": "Mac 上可以只读打开那个 SQLite 文件，Bear 说只读是安全的，不过官方支持的路径是导出，iOS 上数据库不对外开放。"}}, {"@type": "Question", "name": "搬完以后笔记会同步到 iPhone 和 iPad 吗？", "acceptedAnswer": {"@type": "Answer", "text": "资料库文件夹在 iCloud Drive 里就会，妙言的 iPhone 和 iPad 版打开的是同一个文件夹，同步由 iCloud 完成。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Mac 上的 Bear 替代品：纯 Markdown 文件", "item": "https://miaoyan.app/zh/blog/bear-alternative-mac/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/bear-alternative-mac/#article", "headline": "Mac 上的 Bear 替代品：纯 Markdown 文件", "description": "把 Bear 笔记导出成 Markdown，搬进妙言读取的文件夹，说清没有标签的代价和纯文件的好处。", "url": "https://miaoyan.app/zh/blog/bear-alternative-mac/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/bear-alternative-mac/", "datePublished": "2026-10-19", "dateModified": "2026-11-30", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/bear-alternative-mac.webp", "timeRequired": "PT7M", "articleSection": "笔记管理", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/"}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Bear 免费版能把全部笔记导出成 Markdown 吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以。免费版支持导出 Markdown、纯文本、Text Bundle、Bear Note 和 RTF，全选笔记后用 File > Export notes…（⇧⌘S）。"}}, {"@type": "Question", "name": "妙言支持 Bear 的 #标签吗？", "acceptedAnswer": {"@type": "Answer", "text": "妙言侧边栏没有标签树，但正文里的 #tag 与 #父/子 标签会被索引，可在搜索框里按 #tag 过滤。侧栏分类仍以文件夹为准，建议把最常用的顶层标签整理成文件夹。"}}, {"@type": "Question", "name": "能直接读 Bear 的数据库吗？", "acceptedAnswer": {"@type": "Answer", "text": "Mac 上可以只读打开那个 SQLite 文件，Bear 说只读是安全的，不过官方支持的路径是导出，iOS 上数据库不对外开放。"}}, {"@type": "Question", "name": "搬完以后笔记会同步到 iPhone 和 iPad 吗？", "acceptedAnswer": {"@type": "Answer", "text": "资料库文件夹在 iCloud Drive 里就会，妙言的 iPhone 和 iPad 版打开的是同一个文件夹，同步由 iCloud 完成。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1401,7 +1401,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
     <p class="blog-meta"><span><a href="/zh/blog/#topic-notes">笔记管理</a></span><span><time datetime="2026-10-19">2026年10月19日</time></span><span>约 7 分钟</span></p>
     <figure class="blog-cover" aria-hidden="true"><img src="/img/blog/cards/bear-alternative-mac.webp" width="1600" height="900" alt="" fetchpriority="high"></figure>
     <div class="blog-body">
-<p>想离开 Bear 又继续在 Mac 上写 Markdown，做法是先把笔记导出成 <code>.md</code> 文件，再用一个直接读普通文件的编辑器打开那个文件夹，妙言就是这样一个选择。文件夹就是分类，每篇笔记就是一个文件，把文件夹放在 iCloud Drive 里，iPhone 和 iPad 上也能打开同一份。代价也要说在前面，Bear 靠标签跨整个资料库组织笔记，妙言没有标签功能，如果你的笔记主要靠 <code>#标签</code> 找，搬之前先想好怎么改成文件夹。</p>
+<p>想离开 Bear 又继续在 Mac 上写 Markdown，做法是先把笔记导出成 <code>.md</code> 文件，再用一个直接读普通文件的编辑器打开那个文件夹，妙言就是这样一个选择。文件夹就是分类，每篇笔记就是一个文件，把文件夹放在 iCloud Drive 里，iPhone 和 iPad 上也能打开同一份。取舍也要说在前面，Bear 靠侧边栏标签树跨整个资料库组织笔记，妙言侧栏只按文件夹分层，正文里的 <code>#标签</code> 主要用于搜索框筛选，如果笔记完全靠多层标签树管理，搬之前最好先规划一下顶层文件夹。</p>
 <h2 id="bear-擅长什么">Bear 擅长什么</h2>
 <p>Bear 官方 FAQ 把标签比作话题标签，在笔记任何位置输入 <code>#tag</code> 就行，一篇笔记可以带任意多个标签，多个词的标签用一对井号包起来（<code>#vacation plans#</code>），用斜杠做嵌套（<code>#recipes/italian</code>），在侧边栏点一个标签，就能看到所有包含它的笔记。这和文件夹不是一个模型，因为一篇笔记可以同时挂在好几个标签下。</p>
 <p>编辑器基于 CommonMark 规范，Markdown 指南里说格式会在笔记里显示出来而内容仍是纯文本，「Hide Markdown」在 Settings &gt; General 里。它有 Mac 和 iOS 版本，Bear Web 用同一个 iCloud 账号，在主流浏览器里就能打开。</p>
@@ -1431,10 +1431,10 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <p>iPhone 和 iPad 上，妙言没有账号也没有自己的同步服务，App 打开的是和 Mac 同一个 iCloud Drive 文件夹，文件由 iCloud 来搬。出问题时看<a href="/zh/blog/sync-markdown-notes-across-devices/">跨设备同步 Markdown 笔记的几种做法</a>。</p>
 <h2 id="bear-更好的地方以及你会失去什么">Bear 更好的地方，以及你会失去什么</h2>
 <ul>
-<li><strong>跨文件夹的标签。</strong> 妙言没有，<code>#recipes</code> 你可以照样打在正文里并去搜，但它只是文字。</li>
-<li><strong>为写作做的移动端。</strong> Bear 有原生的 iPhone 和 iPad 版，FAQ 里写了 iPadOS 键盘快捷键，妙言的 iPhone 和 iPad 版是先进入阅读，点编辑按钮才切到编辑器，接上键盘后从 V4.9.0 起也有自己的快捷键，比如 <code>⌘T</code> 切换任务、<code>⌘K</code> 插入链接、<code>⌘]</code> 和 <code>⌘[</code> 移动整行。</li>
+<li><strong>侧边栏标签树。</strong> 妙言侧边栏不列标签树，正文或 YAML frontmatter 里的 <code>#recipes</code>、<code>#recipes/italian</code> 会被建立索引，在搜索框里输入 <code>#recipes</code> 或 <code>todo:</code> 就能跨文件夹筛选，但日常层级仍靠文件夹。</li>
+<li><strong>为写作做的移动端。</strong> Bear 有原生的 iPhone 和 iPad 版，FAQ 里写了 iPadOS 键盘快捷键；妙言的 iPhone 和 iPad 版先进入阅读，点编辑按钮切到编辑器，iPad 支持左右分栏实时预览（<code>⌘\</code>），外接键盘也有 <code>⌘T</code> 切换任务、<code>⌘K</code> 插入链接、<code>⌘]</code> 和 <code>⌘[</code> 移动整行等快捷键。</li>
 <li><strong>Apple Watch。</strong> Bear 的 FAQ 列了 Watch 版，妙言没有。小组件和快捷指令已经不算差距，4.11.0 起妙言的 iPhone 和 iPad 版有放在主屏幕和锁定屏幕上的最近的笔记小组件，锁定屏幕和控制中心可以一键新建笔记，快捷指令和 Siri 也能新建、打开、搜索和追加笔记。</li>
-<li><strong>PDF、DOCX、JPG 导出。</strong> 在 Bear 里属于 Pro，妙言有自己的 PDF 路径，见 <a href="/zh/blog/markdown-to-pdf-mac/">在 Mac 上把 Markdown 转成 PDF</a>，没有 DOCX。</li>
+<li><strong>PDF、DOCX、JPG 导出。</strong> 在 Bear 里属于 Pro，妙言在 Mac、iPhone 和 iPad 上都能导出 PDF、HTML 与整页图片（iPhone 和 iPad 还支持九色分页分享卡片），见 <a href="/zh/blog/markdown-to-pdf-mac/">在 Mac 上把 Markdown 转成 PDF</a>，客户端本身不带 DOCX 导出。</li>
 <li><strong>一篇笔记放在多个位置。</strong> 妙言里一篇笔记只在一个文件夹里。</li>
 </ul>
 <p>得到的是一个不依赖任何 App 的资料库，文件能被任何编辑器打开，备份就是复制文件夹，同步也不用 Pro，用你本来就在用的网盘就行。妙言在 Mac 上还能渲染 LaTeX、Mermaid、PlantUML 和 Markmap，Bear 的 Markdown 指南没有提到这些。</p>
@@ -1445,7 +1445,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <h3 id="bear-免费版能把全部笔记导出成-markdown-吗">Bear 免费版能把全部笔记导出成 Markdown 吗？</h3>
 <p>可以。免费版支持导出 Markdown、纯文本、Text Bundle、Bear Note 和 RTF，全选笔记后用 File &gt; Export notes…（⇧⌘S）。</p>
 <h3 id="妙言支持-bear-的-标签吗">妙言支持 Bear 的 #标签吗？</h3>
-<p>不支持。笔记里的 <code>#tag</code> 只是文字，文件夹是唯一的组织方式，搬之前或之后把主要的标签改成文件夹。</p>
+<p>妙言侧边栏没有标签树，但正文里的 <code>#tag</code> 与 <code>#父/子</code> 标签会被索引，可在搜索框里按 <code>#tag</code> 过滤。侧栏分类仍以文件夹为准，建议把最常用的顶层标签整理成文件夹。</p>
 <h3 id="能直接读-bear-的数据库吗">能直接读 Bear 的数据库吗？</h3>
 <p>Mac 上可以只读打开那个 SQLite 文件，Bear 说只读是安全的，不过官方支持的路径是导出，iOS 上数据库不对外开放。</p>
 <h3 id="搬完以后笔记会同步到-iphone-和-ipad-吗">搬完以后笔记会同步到 iPhone 和 iPad 吗？</h3>

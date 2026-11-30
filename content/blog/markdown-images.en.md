@@ -31,7 +31,7 @@ A note that uses `/i/harbor.jpg` or `i/harbor.jpg` works on any Mac as long as t
 - **The path is absolute.** It names a location on one machine.
 - **The link is remote and the page moved or the site blocks hotlinks.** The note then depends on someone else's server.
 
-Local files cost disk space and need to move with the note. Remote images keep the note small and need a network every time you open it. If you want remote links without hand-uploading, the Editor pane of MiaoYan's Settings has an `Image Upload` setting with None, uPic, PicGo, Picsee and PicList. MiaoYan sends the pasted image over HTTP to PicGo or PicList, which must be running, and runs the uPic or Picsee app installed in `/Applications` to upload it. When an upload succeeds the remote URL goes into the note and the local copy is deleted; when it fails, the local `/i/` path stays and MiaoYan shows a failure message.
+Local files cost disk space and need to move with the note. Remote images keep the note small and need a network every time you open it. If you want remote links without hand-uploading, the Editor pane of MiaoYan's Settings has an `Image Upload` setting with None, S3 / R2, uPic, PicGo, Picsee and PicList. Choosing `S3 / R2` uploads pasted and dropped images directly to your S3-compatible bucket or Cloudflare R2 on both Mac and iPhone or iPad, keeping the secret key in your Keychain. PicGo and PicList receive the pasted image over local HTTP while running on your Mac, and uPic and Picsee run from `/Applications`. When an upload succeeds the remote URL goes into the note and the local copy is removed; when it fails, the local `/i/` path stays and MiaoYan shows a failure message.
 
 ## Resizing an image
 

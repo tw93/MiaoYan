@@ -20,7 +20,7 @@
 <meta property="og:description" content="用妙言、Chrome 整页截图或 Pandoc 加开发者工具，把 Markdown 笔记做成一张长 PNG，发到聊天或社交平台。">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/markdown-to-image.webp">
 <meta property="article:published_time" content="2026-11-12">
-<meta property="article:modified_time" content="2026-11-21">
+<meta property="article:modified_time" content="2026-11-30">
 <meta property="article:section" content="Markdown 写作">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -28,8 +28,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=0440a024dc0f" crossorigin fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=dcb024b5607a" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e" crossorigin fetchpriority="high">
 <style id="site-css">
 /* MiaoYan site. Tokens and type follow mole.fit so the two read as one family;
    the accent is MiaoYan's own green and the footer its dark paper. */
@@ -95,7 +95,7 @@
 }
 @font-face {
   font-family: "MiaoYan Mark";
-  src: url("/fonts/miaoyan-mark.woff2?v=fc8636647bcd") format("woff2");
+  src: url("/fonts/miaoyan-mark.woff2?v=eb676dd8c12c") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: block;
@@ -112,28 +112,28 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=0440a024dc0f") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=dcb024b5607a") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=330e4e1fc0b4") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=0ee5f8bad681") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=13a0e8cf6d53") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=092964b5f52e") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1377,7 +1377,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown 转图片：把笔记导出成一张长图", "item": "https://miaoyan.app/zh/blog/markdown-to-image/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/markdown-to-image/#article", "headline": "Markdown 转图片：把笔记导出成一张长图", "description": "用妙言、Chrome 整页截图或 Pandoc 加开发者工具，把 Markdown 笔记做成一张长 PNG，发到聊天或社交平台。", "url": "https://miaoyan.app/zh/blog/markdown-to-image/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/markdown-to-image/", "datePublished": "2026-11-12", "dateModified": "2026-11-21", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/markdown-to-image.webp", "timeRequired": "PT6M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/"}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "放大能看清楚吗？", "acceptedAnswer": {"@type": "Answer", "text": "快照按预览区点数的两倍绘制，在 Retina 屏上相当于每个点四个像素，放大后文字依然清楚，但对方应用之后怎么处理它就不好说了。"}}, {"@type": "Question", "name": "文件存在哪里？", "acceptedAnswer": {"@type": "Answer", "text": "下载文件夹，用笔记标题命名。"}}, {"@type": "Question", "name": "能只导出一部分吗？", "acceptedAnswer": {"@type": "Answer", "text": "导出菜单只处理整篇笔记，想导一部分，就把那部分复制到新笔记里再导出。"}}, {"@type": "Question", "name": "分享用图片还是 PDF？", "acceptedAnswer": {"@type": "Answer", "text": "图片更容易发，在手机上也好读。PDF 有分页和可选中的文字，打印时更合适，见 Mac 上把 Markdown 导出成 PDF。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown 转图片：把笔记导出成一张长图", "item": "https://miaoyan.app/zh/blog/markdown-to-image/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/markdown-to-image/#article", "headline": "Markdown 转图片：把笔记导出成一张长图", "description": "用妙言、Chrome 整页截图或 Pandoc 加开发者工具，把 Markdown 笔记做成一张长 PNG，发到聊天或社交平台。", "url": "https://miaoyan.app/zh/blog/markdown-to-image/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/markdown-to-image/", "datePublished": "2026-11-12", "dateModified": "2026-11-30", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/markdown-to-image.webp", "timeRequired": "PT7M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/"}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "放大能看清楚吗？", "acceptedAnswer": {"@type": "Answer", "text": "快照按预览区点数的两倍绘制，在 Retina 屏上相当于每个点四个像素，放大后文字依然清楚，但对方应用之后怎么处理它就不好说了。"}}, {"@type": "Question", "name": "文件存在哪里？", "acceptedAnswer": {"@type": "Answer", "text": "下载文件夹，用笔记标题命名。"}}, {"@type": "Question", "name": "能只导出一部分吗？", "acceptedAnswer": {"@type": "Answer", "text": "导出菜单只处理整篇笔记，想导一部分，就把那部分复制到新笔记里再导出。"}}, {"@type": "Question", "name": "分享用图片还是 PDF？", "acceptedAnswer": {"@type": "Answer", "text": "图片更容易发，在手机上也好读。PDF 有分页和可选中的文字，打印时更合适，见 Mac 上把 Markdown 导出成 PDF。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1398,12 +1398,12 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
   <article class="blog-article">
     <nav class="blog-crumb" aria-label="Breadcrumb"><a href="/zh/blog/">博客</a></nav>
     <h1 class="blog-title">Markdown 转图片：把笔记导出成一张长图</h1>
-    <p class="blog-meta"><span><a href="/zh/blog/#topic-writing">Markdown 写作</a></span><span><time datetime="2026-11-12">2026年11月12日</time></span><span>约 6 分钟</span></p>
+    <p class="blog-meta"><span><a href="/zh/blog/#topic-writing">Markdown 写作</a></span><span><time datetime="2026-11-12">2026年11月12日</time></span><span>约 7 分钟</span></p>
     <figure class="blog-cover" aria-hidden="true"><img src="/img/blog/cards/markdown-to-image.webp" width="1600" height="900" alt="" fetchpriority="high"></figure>
     <div class="blog-body">
 <p>想把一篇 Markdown 笔记变成一张长图，最省事的办法是用能渲染预览并存成 PNG 的应用，在妙言里选中笔记，点「文件」&gt;「导出」&gt;「图片」，整篇渲染好的笔记就会以一张 PNG 存进下载文件夹。没有这样的应用时，也可以先把 Markdown 转成 HTML，再用浏览器截整页，这条路能走通，只是宽度和高度要自己定。不管走哪条路，都先想好宽度，因为长图多数是在手机上看的。</p>
 <h2 id="在妙言里把笔记导出成图片">在妙言里把笔记导出成图片</h2>
-<p>在笔记列表里选中笔记，点「文件」&gt;「导出」，会在选中那一行旁边弹出导出子菜单，里面有 HTML、图片、PDF 和妙言 PPT PDF。笔记列表获得焦点、且没开幻灯片模式时，按 <code>Control + Shift + I</code> 效果一样，没有选中任何一行就什么都不会导出。</p>
+<p>在笔记列表里选中笔记，点「文件」&gt;「导出」，会在选中那一行旁边弹出导出子菜单，里面有 HTML、图片、PDF 和妙言 PPT PDF（在 iPhone 和 iPad 上点「分享为图片」则可挑九种纸色生成 1080 像素宽长图或 3:4 分页卡片）。笔记列表获得焦点、且没开幻灯片模式时，按 <code>Control + Shift + I</code> 会导出整页预览 PNG，没有选中任何一行就什么都不会导出。</p>
 <p>预览如果是关着的，妙言会先打开它，等一秒再导出，导完再关回去。导出时提示条显示「正在导出」和百分比，结束后是「已导出到下载文件夹」或「导出失败」。文件名是 <code>笔记标题.png</code>，下载文件夹里已有同名文件时，会在名字后面加上 <code>_yyyy-MM-dd_HH-mm-ss</code> 的时间，写不进下载文件夹时，比如在沙盒版本里，会改为弹出存储面板。快捷键、预览开关和命名规则都和 PDF 导出一致，细节在 <a href="/zh/blog/markdown-to-pdf-mac/">Mac 上把 Markdown 导出成 PDF</a>。</p>
 <h2 id="png-里有什么">PNG 里有什么</h2>
 <p>图片是对实时预览的一次快照，按两倍比例绘制。笔记标题会作为一个 <code>h1</code> 加在内容最上面，下面带一条细线，笔记本身已经以一级 <code>#</code> 标题开头时就不再加，直接用这行当标题，V4.10.0 之前是每次都加，以标题开头的笔记会印出两遍，目录和标题旁边的锚点链接都会隐藏，表格不再横向滚动，而是铺满正文列宽，所以很宽的表格会被挤成等宽的几列，和 PDF 里一样。</p>

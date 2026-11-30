@@ -2,7 +2,7 @@ To turn a Markdown note into one long image on a Mac, the shortest route is an a
 
 ## Export a note as an image in MiaoYan
 
-Select the note in the list, then choose File > Export, which opens the Export submenu beside the selected row with HTML, Image, PDF and MiaoYan PPT PDF. The Chinese interface calls the item 图片 under 导出. With the note list focused and slide mode off, `Control + Shift + I` does the same. With no row selected, nothing is exported.
+Select the note in the list, then choose File > Export, which opens the Export submenu beside the selected row with HTML, Image, PDF and MiaoYan PPT PDF. The Chinese interface calls the item 图片 under 导出 (while Share as Image on iPhone and iPad makes 1080px long images and 3:4 paged cards across nine paper palettes). With the note list focused and slide mode off, `Control + Shift + I` exports the full preview PNG. With no row selected, nothing is exported.
 
 If the preview is hidden, MiaoYan switches it on, waits one second, exports, and switches it off again. A toast shows `Exporting...` with a percentage, then `Saved to Downloads` (已导出到下载文件夹 in Chinese) or `Export failed`. The file is `Note title.png`; if that name is already in Downloads, the time is added to the name as `_yyyy-MM-dd_HH-mm-ss`. If the write to Downloads fails, as it can in a sandboxed build, a save panel opens instead. The shortcut, the preview switch and the file naming are the same as for PDF, which [Markdown to PDF on Mac](/blog/markdown-to-pdf-mac/) walks through.
 

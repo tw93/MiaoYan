@@ -1,4 +1,4 @@
-A wikilink is a link written as a note's title inside double square brackets, like `[[Project plan]]`. In MiaoYan, typing one links to the note whose file name exactly matches that title, and the linked note lists incoming references as backlinks. They keep links short and readable. The trade-off is that wikilinks are not part of standard Markdown. In MiaoYan, they match titles only, so renaming a note breaks existing links; `[[Title|shown text]]` changes the text a link shows, while heading links and embeds are not supported.
+A wikilink is a link written as a note's title inside double square brackets, like `[[Project plan]]`. In MiaoYan, typing `[[` brings up live completion for matching note titles, linking to the note whose file name matches that title, and the linked note lists incoming references as clickable backlinks. Renaming a note inside MiaoYan automatically rewrites incoming wikilinks across the library. `[[Title|shown text]]` customizes the displayed label and `[[Title#Heading]]` jumps to a heading inside the note, while block references and embeds are not supported.
 
 ## Wikilinks versus normal Markdown links
 
@@ -12,7 +12,7 @@ A wikilink drops the path and the label: `[[Project plan]]`. You name the note a
 | Points to | A path | A title |
 | Works in any Markdown viewer | Yes | No, the app must support it |
 | Survives moving the file | No, the path changes | Yes, if the title stays |
-| Survives renaming the file | Only if the path is updated | No, the title changes |
+| Survives renaming the file | Only if the path is updated | Yes, when renamed inside MiaoYan |
 | Custom link text | `[text](...)` | `[[Note title|text]]` |
 
 Portability is the real cost. Open the same folder in a viewer that does not know wikilinks and `[[Project plan]]` shows up as literal text. If you publish notes to GitHub or a static site, expect to convert them.
@@ -27,7 +27,7 @@ See [[Project plan]] for next steps, and [[Meeting notes 2026-10]] for context.
 
 The title is the file name without its extension, so `Project plan.md` is `[[Project plan]]`. The match is case-sensitive and exact, so extra characters break the link. MiaoYan's agent skill makes the same point: keep the target aligned with the note title and do not invent alias, heading or block-reference syntax.
 
-Obsidian documents `[[Example|Custom name]]` for display text, `[[Note#Heading]]` for headings and `#^block-id` for blocks. Since V4.10.0 MiaoYan reads the first form the same way: `[[Project plan|plan]]` shows "plan" in the preview, opens Project plan, and counts as a backlink for Project plan. The other two are not implemented, so `[[Project plan#Budget]]` looks for a note titled "Project plan#Budget", which does not exist.
+Obsidian documents `[[Example|Custom name]]` for display text, `[[Note#Heading]]` for headings and `#^block-id` for blocks. MiaoYan supports the first two forms: `[[Project plan|plan]]` shows "plan" in the preview, opens Project plan, and counts as a backlink for Project plan, while `[[Project plan#Budget]]` opens Project plan and jumps to the Budget heading. Block references (`#^block-id`) and embeds (`![[Note]]`) are not implemented.
 
 ## How MiaoYan implements them
 
@@ -45,17 +45,17 @@ Here is how it works, based on the source.
 
 ## Backlinks
 
-Backlinks show which notes link to the current note. MiaoYan displays them in the document properties panel, opened with Command Option I, next to the word count and the created and modified dates. The line reads "Backlinks:" followed by a count, then one title per line, or "None" when nothing links to the note.
+Backlinks show which notes link to the current note. MiaoYan displays them in the document info popover, opened with Command Option I (or Note Info on iPhone and iPad), alongside four live statistics (words, characters, paragraphs and estimated reading time) and the created and modified dates.
 
-The list is plain text and the titles are not clickable, so use the search field to jump to a linked note.
+Clicking any backlink title in the popover opens that note directly.
 
 ## What goes wrong and how to check
 
 - **A link opens the wrong note or starts a search.** Two notes share a title. Rename one, since MiaoYan uses the file name as the identity.
 - **"No note has this title".** The target does not match any file name exactly. Check case, spaces and punctuation, and remember that `Project plan.md` is `Project plan`.
-- **You renamed a note and links elsewhere stopped working.** MiaoYan does not rewrite links in other notes when you rename a file. Search for the old title with the search field, which looks in both titles and bodies, and update the links.
+- **You renamed a file in Finder instead of inside MiaoYan.** Renaming inside MiaoYan rewrites incoming `[[Old Title]]` links automatically, whereas renaming on disk outside the app leaves old text untouched until updated.
 - **Backlinks look incomplete.** The index covers every note file in the library, so a missing backlink usually means the title inside the link does not match the note's title exactly. Check case, spaces and punctuation.
-- **A link written for another app shows as text.** Heading links, block references and embeds such as `![[image.png]]` are Obsidian syntax and MiaoYan does not support them. Convert them to plain titles or standard Markdown.
+- **A link written for another app shows as text.** Block references and embeds such as `![[image.png]]` are Obsidian syntax and MiaoYan does not support them. Convert them to plain titles or standard Markdown.
 
 ## When to use plain links instead
 
@@ -73,7 +73,7 @@ No. Use the title only, such as `[[Project plan]]`.
 
 ### Does MiaoYan support `[[Note|alias]]` or `[[Note#Heading]]`?
 
-The first, yes, since V4.10.0: `[[Note|alias]]` links to Note and shows alias. `[[Note#Heading]]` does not resolve, because everything before a `|` is treated as the title.
+Yes to both: `[[Note|alias]]` links to Note and displays alias, and `[[Note#Heading]]` opens Note at that heading. Block references (`#^id`) and embeds (`![[Note]]`) are not supported.
 
 ### Do wikilinks work in code blocks?
 

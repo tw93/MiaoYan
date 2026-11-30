@@ -129,7 +129,7 @@
     {
       "slug": "wikilinks-and-backlinks",
       "date": "2026-10-19",
-      "modified": "2026-11-21",
+      "modified": "2026-11-30",
       "category": "notes",
       "en": {
         "title": "Wikilinks: [[note]] links and backlinks in Markdown",
@@ -199,7 +199,7 @@
     {
       "slug": "bear-alternative-mac",
       "date": "2026-10-19",
-      "modified": "2026-11-21",
+      "modified": "2026-11-30",
       "category": "notes",
       "en": {
         "title": "A Bear alternative for Mac: plain Markdown files",
@@ -227,7 +227,7 @@
     {
       "slug": "commonmark-vs-gfm",
       "date": "2026-10-19",
-      "modified": "2026-11-21",
+      "modified": "2026-11-30",
       "category": "writing",
       "en": {
         "title": "CommonMark vs GFM: which Markdown flavor to write",
@@ -311,7 +311,7 @@
     {
       "slug": "markdown-images",
       "date": "2026-10-19",
-      "modified": "2026-11-21",
+      "modified": "2026-11-30",
       "category": "writing",
       "en": {
         "title": "Markdown image syntax: insert, resize and fix paths",
@@ -787,7 +787,7 @@
     {
       "slug": "markdown-keyboard-shortcuts-mac",
       "date": "2026-11-05",
-      "modified": "2026-11-20",
+      "modified": "2026-11-30",
       "category": "notes",
       "en": {
         "title": "Markdown keyboard shortcuts on Mac: macOS and MiaoYan",
@@ -801,7 +801,7 @@
     {
       "slug": "markdown-highlight-text",
       "date": "2026-11-06",
-      "modified": "2026-11-06",
+      "modified": "2026-11-30",
       "category": "writing",
       "en": {
         "title": "Markdown highlight text: ==mark== syntax and the mark tag",
@@ -885,7 +885,7 @@
     {
       "slug": "markdown-to-image",
       "date": "2026-11-12",
-      "modified": "2026-11-21",
+      "modified": "2026-11-30",
       "category": "writing",
       "en": {
         "title": "Markdown to image: export a note as a long PNG",

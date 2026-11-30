@@ -261,7 +261,7 @@
         inner = normalize(inlineChildren(node));
         var href = address(node.getAttribute("href") || "");
         if (!href || href.charAt(0) === "#") return inner;
-        return inner ? "[" + inner + "](" + href + ")" : href;
+        return inner ? "[" + inner + "](" + href + ")" : "";
       }
       case "img": {
         var src = address(node.getAttribute("src") || "");

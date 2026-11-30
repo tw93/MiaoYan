@@ -1,4 +1,4 @@
-If you want to leave Bear but keep writing Markdown on a Mac, the move is to export your notes as `.md` files and open the folder in an editor that reads plain files. MiaoYan does this: folders are your categories, every note is a file, and an iCloud Drive folder carries the notes to iPhone and iPad. Bear organizes with tags across the whole library and MiaoYan has no tags at all, so a library that lives on `#tags` needs a plan before you move.
+If you want to leave Bear but keep writing Markdown on a Mac, the move is to export your notes as `.md` files and open the folder in an editor that reads plain files. MiaoYan does this: folders are your categories, every note is a file, and an iCloud Drive folder carries the notes to iPhone and iPad. Bear organizes around a sidebar tag tree across the whole library, whereas MiaoYan uses folders as its main structure and indexes `#tags` for search filters, so a library built entirely on nested tag trees still benefits from a folder plan before you move.
 
 ## What Bear does well
 
@@ -43,10 +43,10 @@ For the iPhone and iPad, MiaoYan has no account and no sync service of its own. 
 
 ## What Bear does better, and what you lose
 
-- **Tags across folders.** MiaoYan has none. You can type `#recipes` as text and search for it, but it is only text.
-- **A mobile app built for writing.** Bear has native iPhone and iPad apps, and its FAQ documents iPadOS keyboard shortcuts. MiaoYan's iPhone and iPad app opens a note in a reader first and switches to an editor when you tap the edit button; with a hardware keyboard it has had its own shortcuts since V4.9.0, such as `⌘T` for a task, `⌘K` for a link, and `⌘]` and `⌘[` to shift lines.
+- **A sidebar tag tree.** MiaoYan has no tag sidebar. Inline `#recipes` or `#recipes/italian` tags and YAML frontmatter `tags` are indexed so you can filter by `#recipes` or `todo:` in the search bar, while folders remain the sidebar hierarchy.
+- **A mobile app built for writing.** Bear has native iPhone and iPad apps, and its FAQ documents iPadOS keyboard shortcuts. MiaoYan's iPhone and iPad app opens a note in a reader first and switches to an editor when you tap the edit button, with side-by-side Split View (`⌘\`) on iPad and hardware keyboard shortcuts such as `⌘T` for a task, `⌘K` for a link, and `⌘]` and `⌘[` to shift lines.
 - **Apple Watch.** Bear's FAQ lists a Watch app, and MiaoYan has none. Widgets and Shortcuts are no longer a gap: since 4.11.0 MiaoYan's iPhone and iPad app has Recent Notes widgets for the Home Screen and Lock Screen, a New Note button for the Lock Screen and Control Center, and Shortcuts and Siri actions that create, open, search and append to notes.
-- **Export to PDF, DOCX and JPG as Pro features.** MiaoYan has its own PDF route, described in [Markdown to PDF on Mac](/blog/markdown-to-pdf-mac/), without DOCX.
+- **Export to PDF, DOCX and JPG as Pro features.** MiaoYan exports PDF, HTML and full-note PNG across Mac, iPhone and iPad (plus paged Share as Image cards on iPhone and iPad), described in [Markdown to PDF on Mac](/blog/markdown-to-pdf-mac/), without native app DOCX export.
 - **One note, several places.** A note lives in one folder, so it cannot also sit under a second heading.
 
 What you gain is a library that survives any app. Files open in any editor, a backup is a copy of a folder, and there is no Pro tier gating sync, because the sync is whatever you already use for the folder. MiaoYan also renders LaTeX, Mermaid, PlantUML and Markmap on the Mac, which Bear's Markdown guide does not mention.
@@ -65,7 +65,7 @@ Yes. The free version exports to Markdown, plain text, Text Bundle, Bear Note an
 
 ### Does MiaoYan support Bear's #tags?
 
-No. A `#tag` in a note stays as text. Folders are the only organization, so turn your main tags into folders before or after the move.
+MiaoYan has no sidebar tag tree, though inline `#tag` and `#parent/child` markers are indexed for `#tag` search filters. Folders remain the main sidebar structure, so turn your top-level tags into folders when moving.
 
 ### Can I read Bear's database directly?
 
