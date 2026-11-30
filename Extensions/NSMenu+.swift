@@ -15,46 +15,6 @@ extension NSMenu {
                 keyEquivalent: "")
             insertItem(cardItem, at: imageIndex + 1)
         }
-        if let newIndex = items.firstIndex(where: { $0.identifier?.rawValue == "fileMenu.new" }),
-            !items.contains(where: { $0.action == #selector(AppDelegate.openQuickNoteWindow(_:)) })
-        {
-            let quickItem = NSMenuItem(
-                title: I18n.str("Quick Note"),
-                action: #selector(AppDelegate.openQuickNoteWindow(_:)),
-                keyEquivalent: "n")
-            quickItem.keyEquivalentModifierMask = [.option, .command]
-            insertItem(quickItem, at: newIndex + 1)
-        }
-        if let topIndex = items.firstIndex(where: { $0.identifier?.rawValue == "viewMenu.alwaysOnTop" }),
-            !items.contains(where: { $0.action == #selector(AppDelegate.toggleTypewriterMode(_:)) })
-        {
-            let typewriterItem = NSMenuItem(
-                title: I18n.str("Typewriter Mode"),
-                action: #selector(AppDelegate.toggleTypewriterMode(_:)),
-                keyEquivalent: "t")
-            typewriterItem.keyEquivalentModifierMask = [.option, .shift, .command]
-            let focusItem = NSMenuItem(
-                title: I18n.str("Focus Mode"),
-                action: #selector(AppDelegate.toggleFocusMode(_:)),
-                keyEquivalent: "d")
-            focusItem.keyEquivalentModifierMask = [.option, .shift, .command]
-            let refItem = NSMenuItem(
-                title: I18n.str("Open in Reference Window"),
-                action: #selector(AppDelegate.openReferenceWindow(_:)),
-                keyEquivalent: "")
-            insertItem(refItem, at: topIndex + 1)
-            insertItem(focusItem, at: topIndex + 1)
-            insertItem(typewriterItem, at: topIndex + 1)
-        }
-        if let infoIndex = items.firstIndex(where: { $0.action == #selector(ViewController.showInfo(_:)) }),
-            !items.contains(where: { $0.action == #selector(AppDelegate.openReferenceWindow(_:)) })
-        {
-            let refContextItem = NSMenuItem(
-                title: I18n.str("Open in Reference Window"),
-                action: #selector(AppDelegate.openReferenceWindow(_:)),
-                keyEquivalent: "")
-            insertItem(refContextItem, at: infoIndex + 1)
-        }
         for item in items {
             if let symbolName = MenuIconRegistry.symbol(for: item),
                 let image = NSImage(systemSymbolName: symbolName, accessibilityDescription: item.title)
@@ -132,10 +92,6 @@ enum MenuIconRegistry {
         IconMapping(symbol: "sparkles", selectors: ["toggleMagicPPT:"], identifiers: []),
         IconMapping(symbol: "flag", selectors: ["pinMenu:"], identifiers: []),
         IconMapping(symbol: "pin.circle", selectors: ["toggleAlwaysOnTop:"], identifiers: ["viewMenu.alwaysOnTop"]),
-        IconMapping(symbol: "text.aligncenter", selectors: ["toggleTypewriterMode:"], identifiers: []),
-        IconMapping(symbol: "viewfinder", selectors: ["toggleFocusMode:"], identifiers: []),
-        IconMapping(symbol: "bolt.horizontal.circle", selectors: ["openQuickNoteWindow:"], identifiers: []),
-        IconMapping(symbol: "macwindow.badge.plus", selectors: ["openReferenceWindow:"], identifiers: []),
         IconMapping(symbol: "chevron.left.forwardslash.chevron.right", selectors: ["exportHtml:"], identifiers: []),
         IconMapping(symbol: "photo", selectors: ["exportImage:"], identifiers: []),
         IconMapping(symbol: "rectangle.portrait.on.rectangle.portrait", selectors: ["exportShareCard:"], identifiers: []),

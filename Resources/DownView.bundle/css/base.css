@@ -659,7 +659,7 @@ img.border {
   }
 
   .heti mark {
-    background-color: rgba(77, 74, 0, 0.88);
+    background-color: var(--mark-bg, rgba(218, 174, 118, 0.25));
   }
 
   .heti sup:target,

@@ -171,17 +171,28 @@ extension AppDelegate {
 
     @MainActor
     func RouteMiaoYanGoto(_ url: URL) {
-        // An editor wikilink carries its label too (`Title|shown text`).
-        let query = wikilinkParts(url.lastPathComponent.removingPercentEncoding ?? url.lastPathComponent).target
+        // An editor wikilink carries its label too (`Title|shown text`), and may
+        // include a `#Heading` fragment (`[[Title#Heading]]`).
+        let rawComponent = url.lastPathComponent.removingPercentEncoding ?? url.lastPathComponent
+        var rawTarget = wikilinkParts(rawComponent).target
+        if let urlFrag = url.fragment?.removingPercentEncoding, !urlFrag.isEmpty, !rawTarget.contains("#") {
+            rawTarget += "#\(urlFrag)"
+        }
         if #available(macOS 14, *), let shell = shellWindowController as? ShellWindowController {
-            shell.model.openNote(titled: query)
+            shell.model.openNote(titled: rawTarget)
             return
         }
         guard let vc = ViewController.shared() else {
             pendingGoto = url
             return
         }
-        let notes = vc.storage.noteList.filter { $0.title == query && !$0.project.isExternal }
+        var headingFragment: String?
+        var notes = vc.storage.noteList.filter { $0.title == rawTarget && !$0.project.isExternal }
+        if notes.isEmpty, let hash = rawTarget.firstIndex(of: "#"), hash != rawTarget.startIndex {
+            let baseTitle = String(rawTarget[..<hash]).trimmingCharacters(in: .whitespaces)
+            headingFragment = String(rawTarget[rawTarget.index(after: hash)...]).trimmingCharacters(in: .whitespaces)
+            notes = vc.storage.noteList.filter { $0.title == baseTitle && !$0.project.isExternal }
+        }
         if notes.count > 1 {
             vc.updateTable {
                 DispatchQueue.main.async {
@@ -197,13 +208,14 @@ extension AppDelegate {
                 if let sidebarItem = items.first(where: { ($0 as? SidebarItem)?.project == notes[0].project }) {
                     sidebarIndex = vc.storageOutlineView.row(forItem: sidebarItem)
                 }
+                let targetNote = notes[0]
+                let targetHeading = headingFragment
                 vc.updateTable {
                     DispatchQueue.main.async {
                         vc.storageOutlineView.selectRowIndexes([sidebarIndex], byExtendingSelection: false)
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.04) {
-                            if let index = vc.notesTableView.noteList.firstIndex(where: { $0 === notes[0] }) {
-                                vc.notesTableView.selectRowIndexes([index], byExtendingSelection: false)
-                                vc.notesTableView.scrollRowToVisible(row: index, animated: false)
+                        Self.selectWhenListed(targetNote, in: vc) {
+                            if let targetHeading, !targetHeading.isEmpty {
+                                vc.editArea.scrollToFirstSearchMatchIfNeeded(search: targetHeading)
                             }
                         }
                     }
@@ -259,7 +271,17 @@ extension AppDelegate {
             shell.model.createNote(name: name, content: content)
             return
         }
-        guard let controller = ViewController.shared() else { return }
+        guard let controller = ViewController.shared() else {
+            newName = name
+            newContent = content
+            return
+        }
+        if controller.sessionMagicPPTMode {
+            controller.disableMiaoYanPPT()
+        }
+        if let type = controller.getSidebarType(), type == .Trash || type == .Opened {
+            controller.storageOutlineView.deselectAll(nil)
+        }
         controller.createNote(name: name, content: content)
     }
     // MARK: - nvALT routes, for compatibility
@@ -398,19 +420,49 @@ extension AppDelegate {
             vc.updateTable {
                 DispatchQueue.main.async {
                     vc.storageOutlineView.selectRowIndexes([sidebarIndex], byExtendingSelection: false)
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
-                        if let index = vc.notesTableView.noteList.firstIndex(where: { $0 === matchedNote }) {
-                            vc.notesTableView.selectRowIndexes([index], byExtendingSelection: false)
-                            vc.notesTableView.scrollRowToVisible(row: index, animated: false)
-                        }
+                    Self.selectWhenListed(matchedNote, in: vc) {
                         if targetLine > 0 {
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
-                                vc.editArea.scrollToSourceLine(targetLine, in: matchedNote)
-                            }
+                            vc.editArea.scrollToSourceLine(targetLine, in: matchedNote)
                         }
                     }
                 }
             }
+        }
+    }
+}
+
+extension AppDelegate {
+    /// Selects `note` once the folder just chosen has listed it, then runs
+    /// `opened` once the editor holds it. Both wait on the state itself, for
+    /// at most a second: fixed delays of 40 to 120 ms missed on a slow Mac
+    /// or a large folder and left the note unselected or unscrolled.
+    static func selectWhenListed(
+        _ note: Note, in vc: ViewController, attempt: Int = 0, opened: @escaping @MainActor () -> Void
+    ) {
+        let step = 0.05
+        let limit = 20
+        guard let index = vc.notesTableView.noteList.firstIndex(where: { $0 === note }) else {
+            guard attempt < limit else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + step) {
+                selectWhenListed(note, in: vc, attempt: attempt + 1, opened: opened)
+            }
+            return
+        }
+        vc.notesTableView.selectRowIndexes([index], byExtendingSelection: false)
+        vc.notesTableView.scrollRowToVisible(row: index, animated: false)
+        whenEditorHolds(note, in: vc, attempt: 0, opened: opened)
+    }
+
+    private static func whenEditorHolds(
+        _ note: Note, in vc: ViewController, attempt: Int, opened: @escaping @MainActor () -> Void
+    ) {
+        if vc.editArea.storageNote === note {
+            opened()
+            return
+        }
+        guard attempt < 20 else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+            whenEditorHolds(note, in: vc, attempt: attempt + 1, opened: opened)
         }
     }
 }
@@ -452,260 +504,5 @@ final class MacHandoffCoordinator {
         currentActivity?.invalidate()
         currentActivity = activity
         activity.becomeCurrent()
-    }
-}
-
-// MARK: - Reference Note Window & Quick Note Capture
-
-@MainActor
-final class ReferenceNoteWindowController: NSWindowController, NSWindowDelegate {
-    private static var openControllers: [URL: ReferenceNoteWindowController] = [:]
-
-    let noteURL: URL
-    private let textView = NSTextView()
-
-    static func open(note: Note) {
-        let key = note.url.resolvingSymlinksInPath().standardizedFileURL
-        if let existing = openControllers[key] {
-            existing.reload(from: note)
-            existing.showWindow(nil)
-            existing.window?.makeKeyAndOrderFront(nil)
-            NSApp.activate(ignoringOtherApps: true)
-            return
-        }
-        let controller = ReferenceNoteWindowController(note: note, key: key)
-        openControllers[key] = controller
-        controller.showWindow(nil)
-        controller.window?.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
-    }
-
-    static var openCount: Int { openControllers.count }
-
-    static func closeAllForTesting() {
-        for controller in Array(openControllers.values) {
-            controller.close()
-        }
-        openControllers.removeAll()
-    }
-
-    private init(note: Note, key: URL) {
-        self.noteURL = key
-        let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 640, height: 700),
-            styleMask: [.titled, .closable, .miniaturizable, .resizable],
-            backing: .buffered,
-            defer: false
-        )
-        window.minSize = NSSize(width: 420, height: 340)
-        window.title = note.title
-        window.backgroundColor = Theme.paper
-        window.isReleasedWhenClosed = false
-        if #available(macOS 11.0, *) {
-            window.toolbarStyle = .unified
-        }
-        window.center()
-        super.init(window: window)
-        window.delegate = self
-
-        let scrollView = NSScrollView(frame: window.contentView?.bounds ?? .zero)
-        scrollView.autoresizingMask = [.width, .height]
-        scrollView.hasVerticalScroller = true
-        scrollView.drawsBackground = true
-        scrollView.backgroundColor = Theme.paper
-
-        textView.isEditable = false
-        textView.isSelectable = true
-        textView.drawsBackground = true
-        textView.backgroundColor = Theme.paper
-        textView.textContainerInset = NSSize(width: 32, height: 28)
-        textView.autoresizingMask = [.width]
-        textView.isVerticallyResizable = true
-        textView.isHorizontallyResizable = false
-        textView.textContainer?.widthTracksTextView = true
-        scrollView.documentView = textView
-        window.contentView = scrollView
-
-        reload(from: note)
-    }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-
-    func reload(from note: Note) {
-        window?.title = note.title
-        let raw =
-            note.isContentLoaded
-            ? note.content.string
-            : ((try? String(contentsOf: note.url, encoding: .utf8)) ?? note.content.string)
-        let body = String(Frontmatter.body(of: raw))
-        let font = UserDefaultsManagement.noteFont
-        let paragraph = NSMutableParagraphStyle()
-        paragraph.lineSpacing = 6
-        let attrs: [NSAttributedString.Key: Any] = [
-            .font: font,
-            .foregroundColor: Theme.Ink.primary,
-            .paragraphStyle: paragraph,
-        ]
-        textView.textStorage?.setAttributedString(NSAttributedString(string: body, attributes: attrs))
-    }
-
-    func windowWillClose(_ notification: Notification) {
-        Self.openControllers.removeValue(forKey: noteURL)
-    }
-}
-
-@MainActor
-final class QuickNoteWindowController: NSWindowController {
-    static let shared = QuickNoteWindowController()
-
-    private let titleField = NSTextField()
-    private let bodyTextView = NSTextView()
-
-    private init() {
-        let panel = NSPanel(
-            contentRect: NSRect(x: 0, y: 0, width: 520, height: 340),
-            styleMask: [.titled, .closable, .resizable, .fullSizeContentView],
-            backing: .buffered,
-            defer: false
-        )
-        panel.minSize = NSSize(width: 380, height: 240)
-        panel.title = I18n.str("Quick Note")
-        panel.level = .floating
-        panel.backgroundColor = Theme.paper
-        panel.isReleasedWhenClosed = false
-        panel.center()
-        super.init(window: panel)
-        setupContent(in: panel)
-    }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-
-    static func resolvedTitle(explicitTitle: String, markdownBody: String, now: Date = Date()) -> String {
-        let cleanTitle = explicitTitle.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !cleanTitle.isEmpty { return cleanTitle }
-        for rawLine in markdownBody.components(separatedBy: .newlines) {
-            let trimmed =
-                rawLine
-                .replacingOccurrences(of: #"^#{1,6}\s+"#, with: "", options: .regularExpression)
-                .trimmingCharacters(in: .whitespacesAndNewlines)
-            if !trimmed.isEmpty {
-                let cleaned =
-                    trimmed
-                    .replacingOccurrences(of: "/", with: "-")
-                    .replacingOccurrences(of: ":", with: "-")
-                return String(cleaned.prefix(48))
-            }
-        }
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd HH-mm"
-        return "\(I18n.str("Quick Note")) \(formatter.string(from: now))"
-    }
-
-    func showCapture() {
-        window?.title = I18n.str("Quick Note")
-        titleField.placeholderString = I18n.str("Title")
-        showWindow(nil)
-        window?.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
-        window?.makeFirstResponder(bodyTextView)
-    }
-
-    private func setupContent(in panel: NSWindow) {
-        let root = NSView(frame: panel.contentView?.bounds ?? .zero)
-        root.translatesAutoresizingMaskIntoConstraints = false
-        panel.contentView = root
-
-        titleField.isBordered = false
-        titleField.drawsBackground = false
-        titleField.focusRingType = .none
-        titleField.font = NSFont.systemFont(ofSize: 16, weight: .semibold)
-        titleField.textColor = Theme.Ink.primary
-        titleField.placeholderString = I18n.str("Title")
-        titleField.translatesAutoresizingMaskIntoConstraints = false
-
-        let divider = NSBox()
-        divider.boxType = .custom
-        divider.borderWidth = 0
-        divider.fillColor = Theme.Ink.tertiary.withAlphaComponent(0.16)
-        divider.translatesAutoresizingMaskIntoConstraints = false
-
-        let scrollView = NSScrollView()
-        scrollView.drawsBackground = false
-        scrollView.hasVerticalScroller = true
-        scrollView.translatesAutoresizingMaskIntoConstraints = false
-
-        bodyTextView.drawsBackground = false
-        bodyTextView.isRichText = false
-        bodyTextView.isAutomaticQuoteSubstitutionEnabled = false
-        bodyTextView.isAutomaticDashSubstitutionEnabled = false
-        bodyTextView.font = UserDefaultsManagement.noteFont
-        bodyTextView.textColor = Theme.Ink.primary
-        bodyTextView.insertionPointColor = Theme.brand
-        bodyTextView.textContainerInset = NSSize(width: 16, height: 12)
-        bodyTextView.autoresizingMask = [.width]
-        bodyTextView.isVerticallyResizable = true
-        bodyTextView.textContainer?.widthTracksTextView = true
-        scrollView.documentView = bodyTextView
-
-        let cancelButton = PrefsPillButton(title: I18n.str("Cancel"), target: self, action: #selector(cancelCapture(_:)))
-        let saveButton = PrefsPillButton(title: I18n.str("Save"), target: self, action: #selector(commitCapture(_:)))
-        saveButton.keyEquivalent = "\r"
-        saveButton.keyEquivalentModifierMask = [.command]
-
-        let footer = NSStackView(views: [cancelButton, saveButton])
-        footer.orientation = .horizontal
-        footer.spacing = 8
-        footer.translatesAutoresizingMaskIntoConstraints = false
-
-        root.addSubview(titleField)
-        root.addSubview(divider)
-        root.addSubview(scrollView)
-        root.addSubview(footer)
-
-        NSLayoutConstraint.activate([
-            titleField.topAnchor.constraint(equalTo: root.topAnchor, constant: 38),
-            titleField.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 20),
-            titleField.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -20),
-
-            divider.topAnchor.constraint(equalTo: titleField.bottomAnchor, constant: 10),
-            divider.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 20),
-            divider.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -20),
-            divider.heightAnchor.constraint(equalToConstant: 1),
-
-            scrollView.topAnchor.constraint(equalTo: divider.bottomAnchor, constant: 4),
-            scrollView.leadingAnchor.constraint(equalTo: root.leadingAnchor),
-            scrollView.trailingAnchor.constraint(equalTo: root.trailingAnchor),
-            scrollView.bottomAnchor.constraint(equalTo: footer.topAnchor, constant: -8),
-
-            footer.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -16),
-            footer.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -14),
-        ])
-    }
-
-    @objc private func cancelCapture(_ sender: Any?) {
-        close()
-    }
-
-    @objc private func commitCapture(_ sender: Any?) {
-        let body = bodyTextView.string
-        let title = titleField.stringValue
-        guard
-            !body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                || !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        else {
-            close()
-            return
-        }
-        let resolved = Self.resolvedTitle(explicitTitle: title, markdownBody: body)
-        titleField.stringValue = ""
-        bodyTextView.string = ""
-        close()
-        (NSApp.delegate as? AppDelegate)?.create(name: resolved, content: body)
     }
 }

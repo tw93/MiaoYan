@@ -282,9 +282,13 @@ enum Theme {
     /// Kami's warm text greys, read by the shell and the Settings window
     /// alike: primary to read, secondary for supporting text, tertiary for
     /// meta and icons. Primary is the product sites' 长石灰 `#363433`;
-    /// `#141413` read too black on the paper.
+    /// `#141413` read too black on the paper. In dark it is `#E9E6DF`,
+    /// 13.5:1 on the paper, the maintainer's pick of three set side by
+    /// side in Clam on 2026-11-28 and the same value there: `#F2F0EA`
+    /// (14.8:1) glared over a page, and `#D6D1C7` (11:1), the ink the
+    /// iPhone, the widgets and the share sheet read in, was dim on a Mac.
     enum Ink {
-        static let primary = dynamic(0x363433, 0xF2F0EA)
+        static let primary = dynamic(0x363433, 0xE9E6DF)
         static let secondary = dynamic(0x504E49, 0xB5B1A7)
         static let tertiary = dynamic(0x6B6A64, 0x8E8B83)
     }
@@ -315,22 +319,19 @@ enum Theme {
     /// sidebar.
     @MainActor
     enum Settings {
-        static let background = paper
+        static let background = dynamic(0xF7F6F1, 0x1E1D1B)
+        static let cardSurface = dynamic(0xFFFFFF, 0x282724)
+        static let cardBorder = dynamic(0x1F1E1C, 0xFFFFFF, lightAlpha: 0.045, darkAlpha: 0.055)
         static let primaryText = Ink.primary
         static let secondaryText = Ink.secondary
         static let tertiaryText = Ink.tertiary
-        static let tabSelection = sand
-        static let controlFill = dynamic(0x141413, 0xFFFFFF, lightAlpha: 0.06, darkAlpha: 0.07)
-        static let controlHoverFill = dynamic(0x141413, 0xFFFFFF, lightAlpha: 0.09, darkAlpha: 0.10)
-        static let switchOffFill = dynamic(0x141413, 0xFFFFFF, lightAlpha: 0.14, darkAlpha: 0.16)
-        /// Between sections, and the fainter one between rows of a section.
-        /// The row line at 6.5% could hardly be seen, the note list's old
-        /// trouble (`noteRowHairline`), so it takes the same 13% and the
-        /// section line moves from 12% to 16% to stay the stronger one
-        /// (2026-11-17). Light only, as in the note list: dark keeps the
-        /// values it had, where a light line needs far less to show.
-        static let sectionHairline = dynamic(0x141413, 0xF2F0EA, lightAlpha: 0.16, darkAlpha: 0.12)
-        static let rowHairline = dynamic(0x141413, 0xF2F0EA, lightAlpha: 0.13, darkAlpha: 0.065)
+        static let tabTrack = dynamic(0x1F1E1C, 0xFFFFFF, lightAlpha: 0.055, darkAlpha: 0.06)
+        static let tabSelection = dynamic(0xFFFFFF, 0x363531)
+        static let tabSelectionBorder = dynamic(0x1F1E1C, 0xFFFFFF, lightAlpha: 0.06, darkAlpha: 0.08)
+        static let controlFill = dynamic(0xF3F1EB, 0xFFFFFF, darkAlpha: 0.075)
+        static let controlHoverFill = dynamic(0xEAE7DF, 0xFFFFFF, darkAlpha: 0.11)
+        static let switchOffFill = dynamic(0x1F1E1C, 0xFFFFFF, lightAlpha: 0.13, darkAlpha: 0.16)
+        static let rowHairline = dynamic(0x1F1E1C, 0xFFFFFF, lightAlpha: 0.055, darkAlpha: 0.055)
         static let accent = brand
     }
 

@@ -373,10 +373,4 @@
 "Signature" = "署名";
 "Copy" = "複製";
 "Copied to clipboard" = "已複製到剪貼簿";
-
-"Typewriter Mode" = "打字機模式";
-"Keep the active line centered while typing" = "輸入時讓目前行保持在視窗中間";
-"Focus Mode" = "聚焦模式";
-"Dim surrounding paragraphs while editing" = "編輯時淡化目前段落以外的內容";
-"Quick Note" = "速記視窗";
-"Open in Reference Window" = "在參考視窗打開";
+"MiaoYan" = "妙言";

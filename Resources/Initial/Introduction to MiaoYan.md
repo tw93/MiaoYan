@@ -12,7 +12,7 @@ A small table:
 | Switch between editing and preview | `⌘3` |
 | Open MiaoYan PPT | `⌥⌘P` |
 
-A to-do list, ticked by clicking its boxes in the preview:
+A to-do list, ticked by clicking its boxes in the editor or preview:
 
 - [x] Open MiaoYan
 - [ ] Write a first note

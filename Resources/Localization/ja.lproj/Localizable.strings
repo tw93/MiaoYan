@@ -261,8 +261,8 @@
 "Restore to This Version" = "このバージョンに復元";
 "Restored to version from %@" = "%@ のバージョンに復元しました";
 "No Version History" = "バージョン履歴はありません";
-"Words" = "文字数";
-"Characters" = "文字";
+"Words" = "語数";
+"Characters" = "文字数";
 "Paragraphs" = "段落";
 "Reading Time" = "読了時間";
 "Modified" = "更新";
@@ -397,10 +397,4 @@
 "Signature" = "署名";
 "Copy" = "コピー";
 "Copied to clipboard" = "クリップボードにコピーしました";
-
-"Typewriter Mode" = "タイプライターモード";
-"Keep the active line centered while typing" = "入力中の行を画面の中央に保ちます";
-"Focus Mode" = "フォーカスモード";
-"Dim surrounding paragraphs while editing" = "編集中の段落以外を薄く表示します";
-"Quick Note" = "クイックノート";
-"Open in Reference Window" = "参照ウインドウで開く";
+"MiaoYan" = "MiaoYan";

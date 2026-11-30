@@ -105,7 +105,8 @@
   outline-color: var(--code-bg);
 }
 
-.darkmode .heti mark {
+.darkmode .heti mark,
+.darkmode .footnote-popover mark {
   background-color: var(--mark-bg);
 }
 

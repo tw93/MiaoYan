@@ -26,7 +26,7 @@ class BasePrefsViewController: NSViewController {
         stackView.translatesAutoresizingMaskIntoConstraints = false
         stackView.orientation = .vertical
         stackView.alignment = .leading
-        stackView.spacing = 0
+        stackView.spacing = PrefsMetrics.sectionSpacing
         documentView.addSubview(stackView)
 
         let clipView = scrollView.contentView
@@ -60,16 +60,11 @@ class BasePrefsViewController: NSViewController {
         return PrefsMetrics.pageTopInset + stackView.fittingSize.height + PrefsMetrics.pageBottomInset
     }
 
-    /// Lays rows out in sections: a 12% hairline between sections, a 6.5%
-    /// one between rows, no headings.
+    /// Groups each section into a rounded `cardSurface` card over `background`,
+    /// with inset hairlines between rows inside a card, matching MiaoYanMobile.
     func addSections(_ sections: [[NSView]]) {
-        for (sectionIndex, rows) in sections.enumerated() {
-            for (rowIndex, row) in rows.enumerated() {
-                if sectionIndex > 0 || rowIndex > 0 {
-                    append(PrefsHairline(color: rowIndex == 0 ? Theme.Settings.sectionHairline : Theme.Settings.rowHairline))
-                }
-                append(row)
-            }
+        for rows in sections where !rows.isEmpty {
+            append(PrefsSectionCardView(rows: rows))
         }
     }
 

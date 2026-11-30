@@ -11,15 +11,12 @@ final class EditorPrefsViewController: BasePrefsViewController {
     private var lineBreakRow: PrefsRowView!
     private var previewLocationDropdown: PrefsDropdown!
     private var previewWidthDropdown: PrefsDropdown!
-    private var typewriterSwitch: PrefsSwitch!
-    private var focusSwitch: PrefsSwitch!
 
     private static let previewWidths = ["600px", "800px", "1000px", "1200px", "1400px"]
 
     override func viewDidLoad() {
         super.viewDidLoad()
         NotificationCenter.default.addObserver(self, selector: #selector(handleSplitViewModeChanged), name: .splitViewModeChanged, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(handleWritingFocusChanged), name: .writingFocusSettingsChanged, object: nil)
     }
 
     deinit {
@@ -28,11 +25,6 @@ final class EditorPrefsViewController: BasePrefsViewController {
 
     @objc private func handleSplitViewModeChanged() {
         defaultModeDropdown?.selectOption { $0 as? Bool == UserDefaultsManagement.splitViewMode }
-    }
-
-    @objc private func handleWritingFocusChanged() {
-        typewriterSwitch?.isOn = UserDefaultsManagement.typewriterMode
-        focusSwitch?.isOn = UserDefaultsManagement.focusMode
     }
 
     override func setupUI() {
@@ -65,16 +57,10 @@ final class EditorPrefsViewController: BasePrefsViewController {
         previewWidthDropdown.addOption(I18n.str("Full Width"), value: UserDefaultsManagement.FullWidthValue)
 
         lineBreakRow = PrefsRowView(title: I18n.str("Line Breaks"), detail: "", controls: [lineBreakDropdown])
-        typewriterSwitch = PrefsSwitch(target: self, action: #selector(typewriterModeChanged(_:)))
-        typewriterSwitch.setAccessibilityLabel(I18n.str("Typewriter Mode"))
-        focusSwitch = PrefsSwitch(target: self, action: #selector(focusModeChanged(_:)))
-        focusSwitch.setAccessibilityLabel(I18n.str("Focus Mode"))
 
         addSections([
             [
                 PrefsRowView(title: I18n.str("Default Mode"), detail: I18n.str("Write alone, or with the preview beside it"), controls: [defaultModeDropdown]),
-                PrefsRowView(title: I18n.str("Typewriter Mode"), detail: I18n.str("Keep the active line centered while typing"), controls: [typewriterSwitch]),
-                PrefsRowView(title: I18n.str("Focus Mode"), detail: I18n.str("Dim surrounding paragraphs while editing"), controls: [focusSwitch]),
                 uploadRow,
             ],
             [
@@ -99,8 +85,6 @@ final class EditorPrefsViewController: BasePrefsViewController {
         lineBreakDropdown.selectOption { $0 as? String == settings.editorLineBreak }
         previewLocationDropdown.selectOption { $0 as? String == settings.previewLocation }
         previewWidthDropdown.selectOption { $0 as? String == settings.previewWidth }
-        typewriterSwitch.isOn = UserDefaultsManagement.typewriterMode
-        focusSwitch.isOn = UserDefaultsManagement.focusMode
         updateLineBreakDetail()
     }
 
@@ -201,16 +185,6 @@ final class EditorPrefsViewController: BasePrefsViewController {
         guard let raw = sender.selectedItem?.representedObject as? String else { return }
         settings.previewWidth = raw
         settings.applyChanges()
-    }
-
-    @objc private func typewriterModeChanged(_ sender: PrefsSwitch) {
-        UserDefaultsManagement.typewriterMode = sender.isOn
-        EditTextView.refreshActiveWritingFocusModes()
-    }
-
-    @objc private func focusModeChanged(_ sender: PrefsSwitch) {
-        UserDefaultsManagement.focusMode = sender.isOn
-        EditTextView.refreshActiveWritingFocusModes()
     }
 
     @objc private func uploadServiceChanged(_ sender: PrefsDropdown) {

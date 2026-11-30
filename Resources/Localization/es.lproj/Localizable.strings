@@ -391,10 +391,4 @@
 "Signature" = "Firma";
 "Copy" = "Copiar";
 "Copied to clipboard" = "Copiado al portapapeles";
-
-"Typewriter Mode" = "Modo máquina";
-"Keep the active line centered while typing" = "Mantiene centrada la línea actual al escribir";
-"Focus Mode" = "Modo enfoque";
-"Dim surrounding paragraphs while editing" = "Atenúa los demás párrafos al editar";
-"Quick Note" = "Nota rápida";
-"Open in Reference Window" = "Abrir en ventana de referencia";
+"MiaoYan" = "MiaoYan";

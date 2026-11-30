@@ -258,7 +258,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        if !flag {
+        let hasMainVisible =
+            mainWindowController?.window?.isVisible == true
+            || shellWindowController?.window?.isVisible == true
+        if !hasMainVisible {
             applyAppearance()
             mainWindowController?.makeNew()
             shellWindowController?.showWindow(nil)
@@ -502,52 +505,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         toggleAlwaysOnTop()
     }
 
-    @IBAction func toggleTypewriterMode(_ sender: Any?) {
-        UserDefaultsManagement.typewriterMode.toggle()
-        EditTextView.refreshActiveWritingFocusModes()
-    }
-
-    @IBAction func toggleFocusMode(_ sender: Any?) {
-        UserDefaultsManagement.focusMode.toggle()
-        EditTextView.refreshActiveWritingFocusModes()
-    }
-
-    @IBAction func openQuickNoteWindow(_ sender: Any?) {
-        QuickNoteWindowController.shared.showCapture()
-    }
-
-    @IBAction func openReferenceWindow(_ sender: Any?) {
-        if #available(macOS 14, *), let shell = shellWindowController as? ShellWindowController,
-            let note = shell.model.selectedNote
-        {
-            ReferenceNoteWindowController.open(note: note)
-            return
-        }
-        if let vc = resolveViewController(),
-            let note = vc.notesTableView.getSelectedNote() ?? EditTextView.note
-        {
-            ReferenceNoteWindowController.open(note: note)
-        }
-    }
-
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
         if menuItem.identifier?.rawValue == "viewMenu.alwaysOnTop" {
             menuItem.state = UserDefaultsManagement.alwaysOnTop ? .on : .off
             return true
-        }
-        if menuItem.action == #selector(toggleTypewriterMode(_:)) {
-            menuItem.state = UserDefaultsManagement.typewriterMode ? .on : .off
-            return true
-        }
-        if menuItem.action == #selector(toggleFocusMode(_:)) {
-            menuItem.state = UserDefaultsManagement.focusMode ? .on : .off
-            return true
-        }
-        if menuItem.action == #selector(openReferenceWindow(_:)) {
-            if #available(macOS 14, *), let shell = shellWindowController as? ShellWindowController {
-                return shell.model.selectedNote != nil
-            }
-            return (resolveViewController()?.notesTableView.getSelectedNote() ?? EditTextView.note) != nil
         }
         // Only validate menu items that AppDelegate can actually handle
         if let action = menuItem.action {

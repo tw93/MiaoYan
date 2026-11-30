@@ -161,6 +161,12 @@ public enum WikilinkEditing {
             selection: NSRange(location: newCaret, length: 0))
     }
 
+    /// One link target to replace, in UTF-16 positions of the whole text.
+    public struct RenameEdit: Equatable, Sendable {
+        public let range: NSRange
+        public let replacement: String
+    }
+
     /// Rewrites `[[oldTitle]]` and `[[oldTitle|alias]]` outside fenced and inline
     /// code to `newTitle`, preserving line endings and aliases. Returns `nil` when
     /// no link in `markdown` pointed at `oldTitle`.
@@ -169,27 +175,40 @@ public enum WikilinkEditing {
         from oldTitle: String,
         to newTitle: String
     ) -> String? {
+        let edits = renamedTargetEdits(in: markdown, from: oldTitle, to: newTitle)
+        guard !edits.isEmpty else { return nil }
+        let mutable = NSMutableString(string: markdown)
+        for edit in edits.reversed() {
+            mutable.replaceCharacters(in: edit.range, with: edit.replacement)
+        }
+        return mutable as String
+    }
+
+    /// The edits `rewriteRenamedTarget` makes, in ascending order, so an open
+    /// editor can apply them in place and keep its undo history. A U+FFFC
+    /// attachment character in `markdown` is never part of a link, so the
+    /// positions hold for an editor's text with its images loaded.
+    public static func renamedTargetEdits(
+        in markdown: String,
+        from oldTitle: String,
+        to newTitle: String
+    ) -> [RenameEdit] {
         let oldClean = oldTitle.trimmingCharacters(in: .whitespacesAndNewlines)
         let newClean = newTitle.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !oldClean.isEmpty, !newClean.isEmpty, oldClean != newClean, markdown.contains("[[") else {
-            return nil
+            return []
         }
 
         let ns = markdown as NSString
-        var output = ""
-        output.reserveCapacity(markdown.count + 16)
-        var changed = false
+        var edits: [RenameEdit] = []
         var activeFence: (char: unichar, count: Int)?
 
         var cursor = 0
         while cursor < ns.length {
             let (lineEnd, nextLine) = lineBounds(from: cursor, in: ns)
             let lineRange = NSRange(location: cursor, length: lineEnd - cursor)
-            let endingRange = NSRange(location: lineEnd, length: nextLine - lineEnd)
-            let line = ns.substring(with: lineRange)
-            let ending = ns.substring(with: endingRange)
 
-            if let fence = parseFenceMarker(in: line as NSString) {
+            if let fence = parseFenceMarker(in: ns, range: lineRange) {
                 if let current = activeFence {
                     if fence.char == current.char, fence.count >= current.count, fence.isClosingCandidate {
                         activeFence = nil
@@ -197,58 +216,57 @@ public enum WikilinkEditing {
                 } else {
                     activeFence = (fence.char, fence.count)
                 }
-                output += line + ending
                 cursor = nextLine
                 continue
             }
 
-            if activeFence != nil || !line.contains("[[") {
-                output += line + ending
-                cursor = nextLine
-                continue
-            }
-
-            if let rewritten = rewriteLine(line, from: oldClean, to: newClean) {
-                output += rewritten + ending
-                changed = true
-            } else {
-                output += line + ending
+            let line = ns.substring(with: lineRange)
+            if activeFence == nil, line.contains("[[") {
+                for edit in lineEdits(line, from: oldClean, to: newClean) {
+                    edits.append(
+                        RenameEdit(
+                            range: NSRange(location: cursor + edit.range.location, length: edit.range.length),
+                            replacement: edit.replacement))
+                }
             }
             cursor = nextLine
         }
-
-        return changed ? output : nil
+        return edits
     }
 
     // MARK: - Helpers
 
-    private static func rewriteLine(_ line: String, from oldTitle: String, to newTitle: String) -> String? {
+    private static func lineEdits(_ line: String, from oldTitle: String, to newTitle: String) -> [RenameEdit] {
         let ns = line as NSString
         let full = NSRange(location: 0, length: ns.length)
         let masked = maskInlineCode(in: ns)
-        let matches = linkRegex.matches(in: masked, range: full)
-        guard !matches.isEmpty else { return nil }
-
-        let mutable = NSMutableString(string: line)
-        var didChange = false
-        for match in matches.reversed() {
+        let oldKey = oldTitle.lowercased()
+        var edits: [RenameEdit] = []
+        for match in linkRegex.matches(in: masked, range: full) {
             let innerRange = match.range(at: 1)
-            let inner = mutable.substring(with: innerRange)
+            let inner = ns.substring(with: innerRange)
             let parts = inner.split(separator: "|", maxSplits: 1, omittingEmptySubsequences: false)
-            let rawTarget = String(parts[0]).trimmingCharacters(in: .whitespaces)
-            guard rawTarget == oldTitle else { continue }
-            let replacementInner: String
-            if parts.count > 1 {
-                replacementInner = "\(newTitle)|\(parts[1])"
+            let rawLeft = String(parts[0]).trimmingCharacters(in: .whitespaces)
+            let targetTitle: String
+            let headingSuffix: String
+            if let hash = rawLeft.firstIndex(of: "#"), hash != rawLeft.startIndex {
+                targetTitle = String(rawLeft[..<hash]).trimmingCharacters(in: .whitespaces)
+                headingSuffix = String(rawLeft[hash...])
             } else {
-                replacementInner = newTitle
+                targetTitle = rawLeft
+                headingSuffix = ""
             }
+            // Case-insensitive like the lookup that opens a link (the Mac's
+            // `Storage.getBy(title:)`): `[[foo]]` opens Foo, so renaming Foo
+            // rewrites it too.
+            guard targetTitle.lowercased() == oldKey else { continue }
+            let rewrittenTarget = newTitle + headingSuffix
+            let replacementInner = parts.count > 1 ? "\(rewrittenTarget)|\(parts[1])" : rewrittenTarget
             if replacementInner != inner {
-                mutable.replaceCharacters(in: innerRange, with: replacementInner)
-                didChange = true
+                edits.append(RenameEdit(range: innerRange, replacement: replacementInner))
             }
         }
-        return didChange ? (mutable as String) : nil
+        return edits
     }
 
     private static func maskInlineCode(in line: NSString) -> String {
@@ -329,6 +347,13 @@ public enum WikilinkEditing {
     }
 
     private static func isInsideFencedCode(in text: NSString, beforeLineContaining offset: Int) -> Bool {
+        let prefixRange = NSRange(location: 0, length: min(offset, text.length))
+        guard
+            text.range(of: "```", options: [], range: prefixRange).location != NSNotFound
+                || text.range(of: "~~~", options: [], range: prefixRange).location != NSNotFound
+        else {
+            return false
+        }
         var activeFence: (char: unichar, count: Int)?
         var cursor = 0
         while cursor < text.length {
@@ -336,8 +361,8 @@ public enum WikilinkEditing {
             if offset >= cursor && offset <= lineEnd {
                 return activeFence != nil
             }
-            let line = text.substring(with: NSRange(location: cursor, length: lineEnd - cursor)) as NSString
-            if let fence = parseFenceMarker(in: line) {
+            let lineRange = NSRange(location: cursor, length: lineEnd - cursor)
+            if let fence = parseFenceMarker(in: text, range: lineRange) {
                 if let current = activeFence {
                     if fence.char == current.char, fence.count >= current.count, fence.isClosingCandidate {
                         activeFence = nil
@@ -352,25 +377,26 @@ public enum WikilinkEditing {
         return activeFence != nil
     }
 
-    private static func parseFenceMarker(in line: NSString) -> FenceMarker? {
-        var idx = 0
+    private static func parseFenceMarker(in text: NSString, range: NSRange) -> FenceMarker? {
+        var idx = range.location
+        let end = NSMaxRange(range)
         var spaces = 0
-        while idx < line.length, line.character(at: idx) == 0x20, spaces < 4 {
+        while idx < end, text.character(at: idx) == 0x20, spaces < 4 {
             idx += 1
             spaces += 1
         }
-        guard spaces < 4, idx < line.length else { return nil }
-        let ch = line.character(at: idx)
+        guard spaces < 4, idx + 3 <= end else { return nil }
+        let ch = text.character(at: idx)
         guard ch == 0x60 || ch == 0x7E else { return nil }
         var count = 0
-        while idx < line.length, line.character(at: idx) == ch {
+        while idx < end, text.character(at: idx) == ch {
             count += 1
             idx += 1
         }
         guard count >= 3 else { return nil }
         var onlyTrailingSpaces = true
-        while idx < line.length {
-            let rest = line.character(at: idx)
+        while idx < end {
+            let rest = text.character(at: idx)
             if ch == 0x60 && rest == 0x60 { return nil }
             if rest != 0x20 && rest != 0x09 { onlyTrailingSpaces = false }
             idx += 1

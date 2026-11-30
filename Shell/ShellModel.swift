@@ -833,8 +833,13 @@ final class ShellModel {
     }
 
     var quickSearchFilters: [SearchFilterChip] = []
+    /// Only the latest scan sets the chips: an earlier one over a larger
+    /// folder could finish last and show that folder's tags.
+    @ObservationIgnored private var quickSearchFiltersGeneration = 0
 
     func refreshQuickSearchFilters() {
+        quickSearchFiltersGeneration += 1
+        let generation = quickSearchFiltersGeneration
         let (projects, type) = scopeProjects()
         let scoped = storage.noteList.filter { Self.isInScope($0, projects: projects, type: type) && !$0.isTrash() }
         let snapshots: [(url: URL, loaded: String?)] = scoped.prefix(200).map {
@@ -864,7 +869,8 @@ final class ShellModel {
                 }
                 return chips
             }.value
-            self?.quickSearchFilters = computed
+            guard let self, generation == self.quickSearchFiltersGeneration else { return }
+            self.quickSearchFilters = computed
         }
     }
     /// The note whose title is being edited. Tied to that note, not to a flag:
@@ -973,7 +979,10 @@ final class ShellModel {
 
     /// The folder a new note goes into: the chosen folder, else the root.
     private var targetProject: Project? {
-        if case .project(let url) = scope, let project = storage.getProjects().first(where: { $0.url == url }) {
+        if case .project(let url) = scope,
+            let project = storage.getProjects().first(where: { $0.url == url }),
+            !project.isExternal, !project.isTrash
+        {
             return project
         }
         return storage.getRootProject() ?? storage.getProjects().first
@@ -990,7 +999,11 @@ final class ShellModel {
         note.save()
         searchText = ""
         isSearchOpen = false
-        if scope == .trash { scope = .all }
+        if scope == .trash {
+            scope = .all
+        } else if case .project(let url) = scope, url != project.url {
+            scope = .all
+        }
         if editorMode == .preview { editorMode = .edit }
         selectedNoteURL = note.url
         refreshNotes(keepSelection: true)
@@ -1037,12 +1050,20 @@ final class ShellModel {
     /// A wikilink or `miaoyan://goto/<title>`: the note with that title. Two
     /// or more are listed as search results; none is reported.
     func openNote(titled title: String) {
-        let matches = storage.noteList.filter { $0.title == title && !$0.isTrash() }
+        var searchTitle = title
+        var headingFragment: String?
+        var matches = storage.noteList.filter { $0.title == title && !$0.isTrash() }
+        if matches.isEmpty, let hash = title.firstIndex(of: "#"), hash != title.startIndex {
+            let baseTitle = String(title[..<hash]).trimmingCharacters(in: .whitespaces)
+            headingFragment = String(title[title.index(after: hash)...]).trimmingCharacters(in: .whitespaces)
+            searchTitle = baseTitle
+            matches = storage.noteList.filter { $0.title == baseTitle && !$0.isTrash() }
+        }
         guard matches.count == 1, let note = matches.first else {
             if matches.isEmpty {
                 host?.toast(message: I18n.str("No note has this title"), style: .failure)
             } else {
-                search(for: title)
+                search(for: searchTitle)
                 host?.toast(message: I18n.str("Several notes share this title. Showing search results"), style: .failure)
             }
             return
@@ -1052,6 +1073,11 @@ final class ShellModel {
         isSearchOpen = false
         if !notes.contains(where: { $0 === note }) { scope = .all }
         refreshNow(selecting: note.url)
+        if let headingFragment, !headingFragment.isEmpty {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) { [weak self] in
+                self?.editor.textView.scrollToFirstSearchMatchIfNeeded(search: headingFragment)
+            }
+        }
     }
 
     /// `miaoyan://find/<query>`: the search field opened on that query.

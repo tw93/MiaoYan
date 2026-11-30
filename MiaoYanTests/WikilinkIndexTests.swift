@@ -1,3 +1,4 @@
+import MiaoYanCore
 import XCTest
 
 @testable import MiaoYan
@@ -214,7 +215,7 @@ final class WikilinkIndexTests: XCTestCase {
     }
 
     @MainActor
-    func testRenamingNoteRewritesLoadedAndUnloadedBacklinksAndUpdatesIndex() throws {
+    func testRenamingNoteRewritesLoadedAndUnloadedBacklinksAndUpdatesIndex() async throws {
         resetIndex()
         let tempDir = FileManager.default.temporaryDirectory.appendingPathComponent("MiaoYanRenameLinks-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
@@ -226,8 +227,12 @@ final class WikilinkIndexTests: XCTestCase {
 
         try "# Old Spec\n\nLinks to [[Design]].".write(to: targetURL, atomically: true, encoding: .utf8)
         try "Read [[Old Spec]] and `[[Old Spec]]`.".write(to: loadedCallerURL, atomically: true, encoding: .utf8)
-        try "Alias [[Old Spec|spec doc]]\n```\n[[Old Spec]]\n```\n".write(
+        try "Alias [[Old Spec|spec doc]] and [[Old Spec#Overview]]\n```\n[[Old Spec]]\n```\n".write(
             to: unloadedCallerURL, atomically: true, encoding: .utf8)
+        let pinFlag = Data([1])
+        pinFlag.withUnsafeBytes { raw in
+            _ = setxattr(unloadedCallerURL.path, "com.tw93.miaoyan.pin", raw.baseAddress, raw.count, 0, 0)
+        }
 
         let storage = Storage(loadsLibrary: false)
         let project = Project(url: tempDir, label: "rename", isRoot: true)
@@ -247,17 +252,73 @@ final class WikilinkIndexTests: XCTestCase {
 
         index.updateNote(title: "Old Spec", content: target.content.string)
         index.updateNote(title: "Loaded Caller", content: loadedCaller.content.string)
-        index.updateNote(title: "Unloaded Caller", content: "Alias [[Old Spec|spec doc]]")
+        index.updateNote(title: "Unloaded Caller", content: "Alias [[Old Spec|spec doc]] and [[Old Spec#Overview]]")
 
         XCTAssertTrue(target.renameFile(to: "New Spec", in: storage))
         XCTAssertEqual(loadedCaller.content.string, "Read [[New Spec]] and `[[Old Spec]]`.")
+        // Notes not loaded are read and rewritten off the main thread.
+        let pending = try XCTUnwrap(storage.pendingWikilinkRewrite)
+        await pending.value
         let diskUnloaded = try String(contentsOf: unloadedCallerURL, encoding: .utf8)
-        XCTAssertEqual(diskUnloaded, "Alias [[New Spec|spec doc]]\n```\n[[Old Spec]]\n```\n")
+        XCTAssertEqual(diskUnloaded, "Alias [[New Spec|spec doc]] and [[New Spec#Overview]]\n```\n[[Old Spec]]\n```\n")
+        XCTAssertGreaterThan(getxattr(unloadedCallerURL.path, "com.tw93.miaoyan.pin", nil, 0, 0, 0), 0)
         XCTAssertEqual(Set(index.getBacklinks(for: "New Spec")), Set(["Loaded Caller", "Unloaded Caller"]))
-        XCTAssertTrue(index.getBacklinks(for: "Old Spec").isEmpty)
+        XCTAssertEqual(index.getBacklinks(for: "Old Spec"), [])
 
         for t in ["Old Spec", "New Spec", "Loaded Caller", "Unloaded Caller", "Design"] {
             index.removeNote(title: t)
         }
     }
+
+    /// A note open in the editor while another is renamed keeps its undo
+    /// history and caret: it used to be reloaded from a rewritten string.
+    @MainActor
+    func testAnOpenNoteTakesARenameAsOneUndoableEdit() {
+        let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 400, height: 300))
+        editor.allowsUndo = true
+        let undo = UndoManager()
+        undo.groupsByEvent = false
+        let holder = UndoHolder(undo)
+        editor.delegate = holder
+        editor.string = "See [[old spec]] and [[Old Spec|it]].\nTail"
+        let caretText = (editor.string as NSString).range(of: "Tail")
+        editor.setSelectedRange(NSRange(location: caretText.location, length: 0))
+
+        undo.beginUndoGrouping()
+        editor.insertText("x", replacementRange: NSRange(location: (editor.string as NSString).length, length: 0))
+        undo.endUndoGrouping()
+
+        undo.beginUndoGrouping()
+        editor.applyLinkRenameEdits(
+            WikilinkEditing.renamedTargetEdits(in: editor.string, from: "Old Spec", to: "New Spec"))
+        undo.endUndoGrouping()
+        XCTAssertEqual(editor.string, "See [[New Spec]] and [[New Spec|it]].\nTailx")
+        XCTAssertEqual(editor.selectedRange().location, (editor.string as NSString).range(of: "Tail").location, "the caret stays on its text")
+
+        undo.undo()
+        XCTAssertEqual(editor.string, "See [[old spec]] and [[Old Spec|it]].\nTailx", "one undo takes the rename back")
+        undo.undo()
+        XCTAssertEqual(editor.string, "See [[old spec]] and [[Old Spec|it]].\nTail", "the typing before it is still undoable")
+        withExtendedLifetime(holder) {}
+    }
+
+    func testBacklinksMatchCaseInsensitivelyAndStripHeadingAnchors() {
+        resetIndex()
+        index.updateNote(title: "A", content: "See [[target note#Intro]] for context.")
+        index.updateNote(title: "B", content: "And [[TARGET NOTE|alias]].")
+        XCTAssertEqual(index.getBacklinks(for: "Target Note"), ["A", "B"])
+
+        index.renameNote(from: "Target Note", to: "target note")
+        XCTAssertEqual(index.getBacklinks(for: "target note"), ["A", "B"])
+
+        for t in ["A", "B", "Target Note", "target note"] {
+            index.removeNote(title: t)
+        }
+    }
+}
+
+private final class UndoHolder: NSObject, NSTextViewDelegate {
+    let manager: UndoManager
+    init(_ manager: UndoManager) { self.manager = manager }
+    func undoManager(for view: NSTextView) -> UndoManager? { manager }
 }

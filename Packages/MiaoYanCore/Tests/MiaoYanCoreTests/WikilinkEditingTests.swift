@@ -51,15 +51,41 @@ final class WikilinkEditingTests: XCTestCase {
 
     func testRewriteRenamedTargetPreservesAliasesCRLFAndSkipsCode() {
         let source =
-            "Read [[Old Plan]] and [[Old Plan|roadmap]], keep `[[Old Plan]]`.\r\n"
+            "Read [[Old Plan]], [[Old Plan#Milestones]], [[Old Plan#Milestones|Q4]] and [[Old Plan|roadmap]], keep `[[Old Plan]]`.\r\n"
             + "```\r\n[[Old Plan]]\r\n```\r\n"
+            + "~~~\r\n- [ ] [[Old Plan]]\r\n~~~\r\n"
             + "Leave [[Other Note]] untouched.\r\n"
         let rewritten = WikilinkEditing.rewriteRenamedTarget(in: source, from: "Old Plan", to: "New Plan")
         XCTAssertEqual(
             rewritten,
-            "Read [[New Plan]] and [[New Plan|roadmap]], keep `[[Old Plan]]`.\r\n"
+            "Read [[New Plan]], [[New Plan#Milestones]], [[New Plan#Milestones|Q4]] and [[New Plan|roadmap]], keep `[[Old Plan]]`.\r\n"
                 + "```\r\n[[Old Plan]]\r\n```\r\n"
+                + "~~~\r\n- [ ] [[Old Plan]]\r\n~~~\r\n"
                 + "Leave [[Other Note]] untouched.\r\n")
         XCTAssertNil(WikilinkEditing.rewriteRenamedTarget(in: source, from: "Missing", to: "New Plan"))
+
+        // A link opens its note whatever the case (`Storage.getBy(title:)`),
+        // so a rename rewrites it whatever the case too; `[[old plan]]` was
+        // left pointing at a title that no longer existed.
+        XCTAssertEqual(
+            WikilinkEditing.rewriteRenamedTarget(in: "See [[old plan]] and [[OLD PLAN|it]].", from: "Old Plan", to: "New Plan"),
+            "See [[New Plan]] and [[New Plan|it]].")
+        XCTAssertEqual(
+            WikilinkEditing.rewriteRenamedTarget(in: "See [[plan]] and [[PLAN]].", from: "Plan", to: "plan"),
+            "See [[plan]] and [[plan]].", "a case-only rename settles every spelling on the new one")
+
+        // The open editor applies the same edits in place: positions are the
+        // whole text's, past CRLF lines and an image's attachment character.
+        let editorText = "\u{FFFC}\r\nSee [[Old Plan|it]]\r\n```\r\n[[Old Plan]]\r\n```\r\n[[old plan#A]]"
+        let edits = WikilinkEditing.renamedTargetEdits(in: editorText, from: "Old Plan", to: "New Plan")
+        XCTAssertEqual(edits.map(\.replacement), ["New Plan|it", "New Plan#A"])
+        let applied = NSMutableString(string: editorText)
+        for edit in edits.reversed() { applied.replaceCharacters(in: edit.range, with: edit.replacement) }
+        XCTAssertEqual(applied as String, WikilinkEditing.rewriteRenamedTarget(in: editorText, from: "Old Plan", to: "New Plan"))
+        XCTAssertEqual(
+            applied as String, "\u{FFFC}\r\nSee [[New Plan|it]]\r\n```\r\n[[Old Plan]]\r\n```\r\n[[New Plan#A]]")
+
+        let tildeTask = "~~~\n- [ ] inside tilde fence\n~~~" as NSString
+        XCTAssertNil(TaskMarker.toggleEdit(at: 8, in: tildeTask))
     }
 }

@@ -39,6 +39,10 @@ class Storage {
 
     private var loadedProjectInfo: [String: LoadedProjectInfo] = [:]
 
+    /// The rename link rewrite running over notes not loaded; each rename
+    /// waits for the one before it, and tests await it.
+    var pendingWikilinkRewrite: Task<Void, Never>?
+
     var allowedExtensions = [
         "md", "markdown",
         "txt",

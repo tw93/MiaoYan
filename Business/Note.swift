@@ -696,7 +696,7 @@ public class Note: NSObject {
             }
 
             if let originalContentsURL = originalContentsURL {
-                try writeReplacingExistingFile(
+                try Self.writeReplacingExistingFile(
                     fileWrapper,
                     at: dst,
                     originalContentsURL: originalContentsURL)
@@ -745,7 +745,8 @@ public class Note: NSObject {
     /// write recreates a missing destination, even with originalContentsURL,
     /// which lets an external delete race resurrect a note. RENAME_SWAP
     /// requires both paths to exist at the instant of the exchange.
-    private func writeReplacingExistingFile(
+    /// Nonisolated so a rename can rewrite links in other notes off the main thread.
+    nonisolated static func writeReplacingExistingFile(
         _ fileWrapper: FileWrapper,
         at destination: URL,
         originalContentsURL: URL
@@ -761,7 +762,7 @@ public class Note: NSObject {
                 do {
                     try FileManager.default.removeItem(at: replacement)
                 } catch {
-                    AppDelegate.trackError(error, context: "Note.cleanupReplacementFile")
+                    Task { @MainActor in AppDelegate.trackError(error, context: "Note.cleanupReplacementFile") }
                 }
             }
         }
@@ -782,7 +783,7 @@ public class Note: NSObject {
 
     /// Atomically exchanges two existing filesystem items. Kept internal so
     /// the fail-closed missing-destination behavior has direct test coverage.
-    static func swapExistingFile(at destination: URL, with replacement: URL) throws {
+    nonisolated static func swapExistingFile(at destination: URL, with replacement: URL) throws {
         let result = replacement.path.withCString { source in
             destination.path.withCString { target in
                 renamex_np(source, target, UInt32(RENAME_SWAP))

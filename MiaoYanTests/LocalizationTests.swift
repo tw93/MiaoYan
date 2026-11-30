@@ -51,4 +51,21 @@ final class LocalizationTests: XCTestCase {
             XCTAssertEqual(I18n.count(key, 2), "Couldn't restore 2 notes from the Trash")
         }
     }
+
+    @MainActor
+    func testSystemSpanishResolvesSpanishBundleWhenDefaultLanguageUnset() throws {
+        let esBundle = I18n.resolvedBundle(storedLanguage: nil, preferredLanguages: ["es-ES", "en"])
+        XCTAssertEqual(
+            NSLocalizedString("Share Card", tableName: "Localizable", bundle: esBundle, value: "Share Card", comment: ""),
+            "Tarjeta para compartir"
+        )
+        XCTAssertEqual(
+            NSLocalizedString("Long Image", tableName: "Localizable", bundle: esBundle, value: "Long Image", comment: ""),
+            "Imagen larga"
+        )
+        try withLanguage("ja") {
+            XCTAssertEqual(I18n.str("Words"), "語数")
+            XCTAssertEqual(I18n.str("Characters"), "文字数")
+        }
+    }
 }

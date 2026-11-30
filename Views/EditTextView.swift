@@ -83,6 +83,8 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
     private var imagePreviewManager: ImagePreviewManager?
     var wikilinkPopup: WikilinkCompletionPopup?
     var dismissedWikilinkOpenOffset: Int?
+    var cachedWikilinkOpenOffset: Int?
+    var cachedWikilinkBaseTitles: [String] = []
     nonisolated(unsafe) private var splitViewUpdateTimer: Timer?
     private var splitPreviewUpdateDelay: TimeInterval = 0.15
     private var clipboardManager: ClipboardManager?
@@ -219,15 +221,6 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
         super.updateInsertionPointStateAndRestartTimer(true)
         if let range = selectedRanges[0] as? NSRange, range.length > 0, range != initRange {
             self.initRange = range
-        }
-    }
-
-    override func setSelectedRanges(
-        _ ranges: [NSValue], affinity: NSSelectionAffinity, stillSelecting stillSelectingFlag: Bool
-    ) {
-        super.setSelectedRanges(ranges, affinity: affinity, stillSelecting: stillSelectingFlag)
-        if !stillSelectingFlag {
-            refreshWritingFocusModes(didEdit: false)
         }
     }
 
@@ -556,9 +549,6 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
             NoteVersionManager.shared.saveVersionIfNeeded(for: previous, force: true)
         }
         MacHandoffCoordinator.shared.advertise(note: note, isEditing: !isPreviewModeActive)
-        DispatchQueue.main.async { [weak self] in
-            self?.refreshWritingFocusModes(didEdit: false)
-        }
 
         // Two distinct races have to be defended against here:
         //   1. Stale-task race: an older fill task resumes from its await after a
@@ -776,6 +766,9 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
         splitViewUpdateTimer?.invalidate()
         splitViewUpdateTimer = nil
         publishStorage(NSAttributedString(), owner: nil)
+        cachedWikilinkOpenOffset = nil
+        cachedWikilinkBaseTitles = []
+        MacHandoffCoordinator.shared.advertise(note: nil)
         markdownView?.isHidden = true
         imagePreviewManager?.hideImagePreview()
         isEditable = false
@@ -873,7 +866,6 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
         editorJustReplacedRanges = []
         if !hasMarkedText() {
             refreshWikilinkCompletion()
-            refreshWritingFocusModes(didEdit: true)
         }
         if editorSearchBar != nil, !editorLastSearchText.isEmpty {
             handleSearchInput(editorLastSearchText, jumpToFirstMatch: false)

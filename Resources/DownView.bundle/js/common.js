@@ -951,6 +951,7 @@ const MiaoYanCommon = {
   // (MPreviewView.buildUpdateScript); the blocks it kept had it done when
   // they came in. Math and diagrams follow in the update, throttled.
   renderBlocks(nodes) {
+    this.hideFootnotePopover();
     this.guardKaTeXRender();
     const targets = nodes.filter(node => node.nodeType === Node.ELEMENT_NODE);
     if (window.hljs && typeof window.hljs.highlightElement === 'function') {

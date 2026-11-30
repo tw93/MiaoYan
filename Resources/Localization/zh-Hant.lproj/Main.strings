@@ -671,9 +671,6 @@
 /* Class = "NSMenuItem"; title = "Move to…"; ObjectID = "MvF-01-iTm"; */
 "MvF-01-iTm.title" = "移動到…";
 
-/* Class = "NSMenuItem"; title = "MiaoYan for iPhone and iPad"; ObjectID = "mYi-Ph-iPd"; */
-"mYi-Ph-iPd.title" = "iPhone 與 iPad 版";
-
 /* Class = "NSMenuItem"; title = "Table"; ObjectID = "Tbl-Mn-Itm"; */
 "Tbl-Mn-Itm.title" = "表格";
 

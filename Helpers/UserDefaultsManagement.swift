@@ -7,7 +7,6 @@ extension Notification.Name {
     static let editorSettingsChanged = Notification.Name("EditorSettingsChanged")
     static let splitViewModeChanged = Notification.Name("SplitViewModeChanged")
     static let alwaysOnTopChanged = Notification.Name("alwaysOnTopChanged")
-    static let writingFocusSettingsChanged = Notification.Name("writingFocusSettingsChanged")
 }
 // MARK: - App Identifier
 enum AppIdentifier {
@@ -154,8 +153,6 @@ public enum UserDefaultsManagement {
         static let SplitViewMode = "splitViewMode"
         static let EditorContentSplitPosition = "editorContentSplitPosition"
         static let EditorModeKey = "editorMode"
-        static let TypewriterMode = "typewriterMode"
-        static let FocusMode = "focusMode"
     }
 
     /// The stored choice, even when that face is not installed right now. A
@@ -287,32 +284,6 @@ public enum UserDefaultsManagement {
         }
         set {
             UserDefaults.standard.set(newValue, forKey: Constants.AlwaysOnTop)
-        }
-    }
-
-    static var typewriterMode: Bool {
-        get {
-            UserDefaults.standard.object(forKey: Constants.TypewriterMode) as? Bool ?? false
-        }
-        set {
-            let previous = typewriterMode
-            UserDefaults.standard.set(newValue, forKey: Constants.TypewriterMode)
-            if previous != newValue {
-                NotificationCenter.default.post(name: .writingFocusSettingsChanged, object: nil)
-            }
-        }
-    }
-
-    static var focusMode: Bool {
-        get {
-            UserDefaults.standard.object(forKey: Constants.FocusMode) as? Bool ?? false
-        }
-        set {
-            let previous = focusMode
-            UserDefaults.standard.set(newValue, forKey: Constants.FocusMode)
-            if previous != newValue {
-                NotificationCenter.default.post(name: .writingFocusSettingsChanged, object: nil)
-            }
         }
     }
 

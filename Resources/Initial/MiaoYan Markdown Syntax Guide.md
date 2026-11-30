@@ -39,7 +39,7 @@
 
 ## Text Formatting
 
-**Alice** was beginning to get very tired of sitting by her *sister* on the bank, and of having ***nothing*** to do: once or twice she had peeped into the book her sister was reading, but it had no pictures or conversations in it.
+**Alice** was beginning to get very tired of sitting by her *sister* on the bank, and of having ***nothing*** to do: once or twice she had peeped into the book her sister was reading, but it had ==no pictures or conversations== in it.
 
 ~~She thought~~ "And what is the use of a book," thought Alice "without pictures or conversation?"
 
@@ -310,17 +310,17 @@ Alice's adventure had many distinct phases:
 
 ***
 
-**Phase 1: The Rabbit Hole**
+**Phase 1: The Rabbit Hole**  
 Alice's journey begins with curiosity...
 
 ---
 
-**Phase 2: The Hall of Doors**
+**Phase 2: The Hall of Doors**  
 She discovers a world of impossible choices...
 
 ___
 
-**Phase 3: The Garden Party**
+**Phase 3: The Garden Party**  
 Where logic gives way to delightful nonsense...
 
 ---

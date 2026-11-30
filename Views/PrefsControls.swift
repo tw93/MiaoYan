@@ -1,26 +1,30 @@
 import Cocoa
 import KeyboardShortcuts
 
-/// The Settings window's one row shape and three control kinds, after Mole's
-/// settings: title over a one-line detail on the left, a switch, a capsule
-/// dropdown or a compact pill button on the right, hairlines between rows.
+/// The Settings window's grouped white cards (`PrefsSectionCardView`), one row
+/// shape and three control kinds: title over a one-line detail on the left, a
+/// switch, a capsule dropdown or a compact pill button on the right, hairlines
+/// between rows inside each card.
 @MainActor
 enum PrefsMetrics {
     static let windowWidth: CGFloat = 568
     /// The unified title bar band; the tabs sit on the traffic lights' line.
-    static let headerHeight: CGFloat = 52
-    static let sideInset: CGFloat = 32
-    static let pageTopInset: CGFloat = 4
+    static let headerHeight: CGFloat = 54
+    static let sideInset: CGFloat = 22
+    static let cardHorizontalInset: CGFloat = 16
+    static let cardCornerRadius: CGFloat = 14
+    static let sectionSpacing: CGFloat = 12
+    static let pageTopInset: CGFloat = 6
     static let pageBottomInset: CGFloat = 20
-    static let rowVerticalPadding: CGFloat = 12
+    static let rowVerticalPadding: CGFloat = 11
     static let titleDetailSpacing: CGFloat = 2
     static let rowControlGap: CGFloat = 16
     static let controlSpacing: CGFloat = 8
     static let controlHeight: CGFloat = 24
-    static let controlHorizontalPadding: CGFloat = 10
+    static let controlHorizontalPadding: CGFloat = 8
     static let pillHorizontalPadding: CGFloat = 12
-    static let tabHeight: CGFloat = 28
-    static let tabHorizontalPadding: CGFloat = 14
+    static let tabHeight: CGFloat = 26
+    static let tabHorizontalPadding: CGFloat = 15
     /// The shortcut capsule fits what it shows, with room on each side for
     /// the clear button so the keys stay centred.
     static let shortcutSideRoom: CGFloat = 26
@@ -89,10 +93,13 @@ final class PrefsRowView: NSView {
                 return shortest
             }(),
         ]
+        // Unhovered dropdowns have 8pt internal hover padding, so nudging +6pt
+        // aligns their chevron ink with switches and pill buttons on the right.
+        let trailingOffset: CGFloat = controls.last is PrefsDropdown ? 6 : 0
         NSLayoutConstraint.activate([
             titleLabel.leadingAnchor.constraint(equalTo: leadingAnchor),
             detailLabel.leadingAnchor.constraint(equalTo: leadingAnchor),
-            controlStack.trailingAnchor.constraint(equalTo: trailingAnchor),
+            controlStack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: trailingOffset),
             controlStack.centerYAnchor.constraint(equalTo: centerYAnchor),
             controlStack.leadingAnchor.constraint(greaterThanOrEqualTo: titleLabel.trailingAnchor, constant: PrefsMetrics.rowControlGap),
             controlStack.leadingAnchor.constraint(greaterThanOrEqualTo: detailLabel.trailingAnchor, constant: PrefsMetrics.rowControlGap),
@@ -256,7 +263,9 @@ final class PrefsDropdown: NSPopUpButton {
 
     override func draw(_ dirtyRect: NSRect) {
         let rect = NSRect(x: 0, y: (bounds.height - PrefsMetrics.controlHeight) / 2, width: bounds.width, height: PrefsMetrics.controlHeight)
-        drawCapsule(in: rect, color: isHovered ? Theme.Settings.controlHoverFill : Theme.Settings.controlFill)
+        if isHovered {
+            drawCapsule(in: rect, color: Theme.Settings.controlFill)
+        }
 
         let padding = PrefsMetrics.controlHorizontalPadding
         let chevron = chevronSize
@@ -511,10 +520,10 @@ final class PrefsTabBar: NSView {
         stack.spacing = 2
         addSubview(stack)
         NSLayoutConstraint.activate([
-            stack.leadingAnchor.constraint(equalTo: leadingAnchor),
-            stack.trailingAnchor.constraint(equalTo: trailingAnchor),
-            stack.topAnchor.constraint(equalTo: topAnchor),
-            stack.bottomAnchor.constraint(equalTo: bottomAnchor),
+            stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 3),
+            stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -3),
+            stack.topAnchor.constraint(equalTo: topAnchor, constant: 3),
+            stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -3),
         ])
         for (index, title) in titles.enumerated() {
             let button = PrefsTabButton(title: title, target: self, action: #selector(tabClicked(_:)))
@@ -531,6 +540,15 @@ final class PrefsTabBar: NSView {
         fatalError("init(coder:) has not been implemented")
     }
 
+    override func draw(_ dirtyRect: NSRect) {
+        drawCapsule(in: bounds, color: Theme.Settings.tabTrack.resolvedColor(for: effectiveAppearance))
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        needsDisplay = true
+    }
+
     func select(index: Int) {
         for button in buttons { button.isSelected = button.tag == index }
     }
@@ -541,8 +559,8 @@ final class PrefsTabBar: NSView {
     }
 }
 
-/// One tab: the selected one sits on Kami's sand, like a selected sidebar
-/// row, with primary text; the others are tertiary text on the paper.
+/// One tab inside the segmented capsule track: active tab takes a crisp
+/// white / elevated pill matching the grouped cards below.
 @MainActor
 private final class PrefsTabButton: NSButton {
     private let hover = HoverTracker()
@@ -586,7 +604,16 @@ private final class PrefsTabButton: NSButton {
 
     override func draw(_ dirtyRect: NSRect) {
         if isSelected {
-            drawCapsule(in: bounds, color: Theme.Settings.tabSelection)
+            let fill = Theme.Settings.tabSelection.resolvedColor(for: effectiveAppearance)
+            let border = Theme.Settings.tabSelectionBorder.resolvedColor(for: effectiveAppearance)
+            let path = NSBezierPath(
+                roundedRect: bounds.insetBy(dx: 0.25, dy: 0.25),
+                xRadius: bounds.height / 2, yRadius: bounds.height / 2)
+            fill.setFill()
+            path.fill()
+            border.setStroke()
+            path.lineWidth = 0.5
+            path.stroke()
         }
         let color: NSColor = isSelected ? Theme.Settings.primaryText : isHovered ? Theme.Settings.secondaryText : Theme.Settings.tertiaryText
         drawCentredText(title, in: bounds, color: color, font: PrefsMetrics.tabFont)
@@ -720,4 +747,61 @@ final class PrefsShortcutRecorder: NSView {
 
 extension Notification.Name {
     fileprivate static let keyboardShortcutsRecorderActiveStatusDidChange = Notification.Name("KeyboardShortcuts_recorderActiveStatusDidChange")
+}
+
+/// Rounded grouped card surface holding one section's rows with inset hairlines,
+/// matching MiaoYanMobile's Settings section cards.
+@MainActor
+final class PrefsSectionCardView: NSView {
+    init(rows: [NSView]) {
+        super.init(frame: .zero)
+        translatesAutoresizingMaskIntoConstraints = false
+
+        let inner = NSStackView()
+        inner.translatesAutoresizingMaskIntoConstraints = false
+        inner.orientation = .vertical
+        inner.alignment = .leading
+        inner.spacing = 0
+        addSubview(inner)
+
+        let inset = PrefsMetrics.cardHorizontalInset
+        NSLayoutConstraint.activate([
+            inner.leadingAnchor.constraint(equalTo: leadingAnchor, constant: inset),
+            inner.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -inset),
+            inner.topAnchor.constraint(equalTo: topAnchor, constant: 2),
+            inner.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -2),
+        ])
+
+        for (index, row) in rows.enumerated() {
+            if index > 0 {
+                let line = PrefsHairline(color: Theme.Settings.rowHairline)
+                inner.addArrangedSubview(line)
+                line.widthAnchor.constraint(equalTo: inner.widthAnchor).isActive = true
+            }
+            inner.addArrangedSubview(row)
+            row.widthAnchor.constraint(equalTo: inner.widthAnchor).isActive = true
+        }
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        let fill = Theme.Settings.cardSurface.resolvedColor(for: effectiveAppearance)
+        let border = Theme.Settings.cardBorder.resolvedColor(for: effectiveAppearance)
+        let radius = PrefsMetrics.cardCornerRadius
+        let path = NSBezierPath(roundedRect: bounds.insetBy(dx: 0.25, dy: 0.25), xRadius: radius, yRadius: radius)
+        fill.setFill()
+        path.fill()
+        border.setStroke()
+        path.lineWidth = 0.5
+        path.stroke()
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        needsDisplay = true
+    }
 }

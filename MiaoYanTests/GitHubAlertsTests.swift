@@ -129,7 +129,7 @@ final class GitHubAlertsTests: XCTestCase {
     func testHighlightSkipsCodeMathOperatorsUrlsAndEscapes() {
         let markdown = """
             Inline `==code==` and comparison a == b && c === d and \\==escaped==.
-            Link [search](https://example.com/?q==1&r==2) and math $x == y$.
+            Link [search](https://example.com/?q==1&r==2), bare https://example.com/?a==1&b==2 and math $x == y$.
 
             ```swift
             let x = "==not highlighted=="
@@ -139,6 +139,27 @@ final class GitHubAlertsTests: XCTestCase {
         XCTAssertFalse(html.contains("<mark>"), html)
         XCTAssertTrue(html.contains("==escaped=="), html)
         XCTAssertTrue(html.contains("https://example.com/?q==1&amp;r==2"), html)
+    }
+
+    /// `==` inside math is an operator; a line with two formulas was wrapped
+    /// from the first formula's `==` to the second's, breaking both.
+    func testHighlightLeavesMathWithoutSpacesAlone() {
+        let markdown = """
+            Inline $a==b$ and $c==d$, display $$x==y==z$$ with ==real==.
+
+            $$
+            f==g
+            $$
+            """
+        let html = renderMarkdownHTML(markdown: markdown, useGithubLineBreak: false)!
+        XCTAssertTrue(html.contains("$a==b$ and $c==d$"), html)
+        XCTAssertTrue(html.contains("$$x==y==z$$"), html)
+        XCTAssertTrue(html.contains("<mark>real</mark>"), html)
+        XCTAssertEqual(html.components(separatedBy: "<mark>").count, 2, html)
+        let around = renderMarkdownHTML(markdown: "==note $a==b$ here==", useGithubLineBreak: false)!
+        XCTAssertTrue(around.contains("<mark>note $a==b$ here</mark>"), around)
+        let latexParens = renderMarkdownHTML(markdown: #"Compare \(a==b\) and \(c==d\), plus \[p==q\]."#, useGithubLineBreak: false)!
+        XCTAssertFalse(latexParens.contains("<mark>"), latexParens)
     }
 
     @MainActor

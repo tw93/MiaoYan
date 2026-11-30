@@ -285,10 +285,18 @@ extension ViewController {
         //      moveItem leaves note.url pointing at a path that doesn't exist
         //      and the next debounced save writes to the wrong place,
         //      splitting content across two files.
+        let oldTitle = note.title
         do {
             try FileManager.default.moveItem(at: url, to: newUrl)
             note.overwrite(url: newUrl)
+            if UserDataService.instance.pendingTitleChange?.note === note {
+                UserDataService.instance.pendingTitleChange = nil
+            }
             updateTitleAndFinishImport(note: note, title: value)
+            if !note.project.isTrash, !note.project.isExternal {
+                storage.rewriteIncomingWikilinks(from: oldTitle, to: value, excluding: newUrl)
+                AppEnvironment.current.wikilinkIndex.renameNote(from: oldTitle, to: value)
+            }
         } catch {
             AppDelegate.trackError(error, context: "Note.rename.moveItem")
             note.parseURL()
@@ -416,7 +424,7 @@ extension ViewController {
     }
 
     @IBAction func deleteNote(_ sender: Any) {
-        guard let vc = ViewController.shared() else {
+        guard let vc = ViewController.shared(), vc.view.window?.isKeyWindow == true else {
             return
         }
 
@@ -914,7 +922,26 @@ extension ViewController {
         EditTextView.note = note
         emptyEditAreaView.isHidden = true
 
-        if sessionSplitMode {
+        if !name.isEmpty {
+            UserDataService.instance.isUpdatingTitle = true
+            titleLabel.setStringValueSafely(note.getTitleWithoutLabel())
+            UserDataService.instance.isUpdatingTitle = false
+        }
+
+        if !text.isEmpty {
+            let fillOptions = FillOptions(
+                highlight: false,
+                saveTyping: false,
+                force: true,
+                needScrollToCursor: false,
+                previewOnly: false,
+                animatePreview: false
+            )
+            editArea.fill(note: note, options: fillOptions)
+            if sessionSplitMode {
+                editArea.markdownView?.setSplitChrome(true)
+            }
+        } else if sessionSplitMode {
             let previewOptions = FillOptions(
                 highlight: false,
                 saveTyping: true,
@@ -927,9 +954,13 @@ extension ViewController {
             editArea.markdownView?.setSplitChrome(true)
         }
 
-        // Move focus into the title field in the same frame, so the cursor is
-        // already blinking by the time the table reload finishes.
-        titleLabel.editModeOn()
+        if name.isEmpty {
+            // Move focus into the title field in the same frame, so the cursor is
+            // already blinking by the time the table reload finishes.
+            titleLabel.editModeOn()
+        } else {
+            view.window?.makeFirstResponder(editArea)
+        }
 
         // Update table and handle completion
         updateTable {

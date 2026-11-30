@@ -348,6 +348,7 @@ class FileSystemEventManager {
             return
         }
 
+        let wasLoadFailed = note.loadFailed
         guard let fsContent = note.getContent() else { return }
 
         let memoryContent = note.content.attributedSubstring(from: NSRange(0..<note.content.length))
@@ -359,8 +360,10 @@ class FileSystemEventManager {
         // If this note is open and its editor body diverges from what we are
         // about to overwrite with disk content, write a backup so the user's
         // in-progress text is not silently destroyed by an external sync /
-        // editor.
-        if EditTextView.note == note,
+        // editor. Skip when the previous load had failed (`loadFailed`), so
+        // U+FFFD replacement text is never archived over a repaired file.
+        if !wasLoadFailed,
+            EditTextView.note == note,
             let buffer = delegate?.fsEditorBuffer,
             // In preview-family modes the buffer may still hold another
             // note's text (#543); only treat it as this note's local copy

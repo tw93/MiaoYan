@@ -474,7 +474,8 @@ blockquote blockquote {
   margin-inline-end: 1px;
 }
 
-.heti mark {
+.heti mark,
+.footnote-popover mark {
   padding: 1px 3px;
   margin-inline-start: 1px;
   margin-inline-end: 1px;

@@ -8,18 +8,46 @@ enum I18n {
         static var overrideBundle: Bundle?
     #endif
 
-    private static var bundle: Bundle {
-        #if DEBUG
-            if let overrideBundle { return overrideBundle }
-        #endif
-        let langIndex = UserDefaultsManagement.defaultLanguage
-        if let lang = LanguageType(rawValue: langIndex),
-            let path = Bundle.main.path(forResource: lang.code, ofType: "lproj"),
+    static func resolvedBundle(
+        storedLanguage: Int?,
+        preferredLanguages: [String] = Locale.preferredLanguages,
+        in hostBundle: Bundle = .main
+    ) -> Bundle {
+        if let stored = storedLanguage,
+            let lang = LanguageType(rawValue: stored),
+            let path = hostBundle.path(forResource: lang.code, ofType: "lproj"),
             let b = Bundle(path: path)
         {
             return b
         }
-        return .main
+        if let first = preferredLanguages.first {
+            let code: String
+            if first.hasPrefix("zh-Hans") {
+                code = "zh-Hans"
+            } else if first.hasPrefix("zh-Hant") || first.hasPrefix("zh-HK") || first.hasPrefix("zh-TW") {
+                code = "zh-Hant"
+            } else if first.hasPrefix("ja") {
+                code = "ja"
+            } else if first.hasPrefix("es") {
+                code = "es"
+            } else {
+                code = "en"
+            }
+            if let path = hostBundle.path(forResource: code, ofType: "lproj"),
+                let b = Bundle(path: path)
+            {
+                return b
+            }
+        }
+        return hostBundle
+    }
+
+    private static var bundle: Bundle {
+        #if DEBUG
+            if let overrideBundle { return overrideBundle }
+        #endif
+        let stored = UserDefaults.standard.object(forKey: "defaultLanguage") as? Int
+        return resolvedBundle(storedLanguage: stored)
     }
 
     static func str(_ key: String) -> String {

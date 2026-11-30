@@ -233,10 +233,15 @@ final class ShellEditorController: NSObject, NSTextViewDelegate {
         // scroll left alone rather than moved to the saved cursor.
         textView.fill(note: note, options: .silent)
         textView.updateTextContainerInset()
-        // Another note starts at its top. The scroll offset of a longer note
-        // read before left a short one scrolled past its end, a blank pane.
-        scrollView.contentView.scroll(to: .zero)
-        scrollView.reflectScrolledClipView(scrollView.contentView)
+        let activeSearch = (searchQuery?() ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        if activeSearch.isEmpty {
+            // Another note starts at its top. The scroll offset of a longer note
+            // read before left a short one scrolled past its end, a blank pane.
+            scrollView.contentView.scroll(to: .zero)
+            scrollView.reflectScrolledClipView(scrollView.contentView)
+        } else {
+            textView.scrollToFirstSearchMatchIfNeeded(search: activeSearch)
+        }
         invalidateLineStarts()
     }
 

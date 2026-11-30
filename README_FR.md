@@ -32,7 +32,7 @@ L'application Mac open source est aussi disponible via Homebrew (`brew install -
 
 ## Synchronisation avec Nutstore ou d'autres services cloud
 
-MiaoYan ne se connecte pas à WebDAV ni à des comptes cloud ; il lit et écrit uniquement dans le dossier Markdown choisi. Après l'installation, créez un dossier `MiaoYan` dans iCloud Drive, dans le répertoire synchronisé par le client de bureau Nutstore ou à l'emplacement de votre choix, puis ouvrez les Préférences (⌘,) et définissez-le comme emplacement de stockage. La synchronisation entre appareils est assurée par iCloud Drive, Nutstore, Dropbox ou un autre client.
+MiaoYan ne se connecte pas à WebDAV ni à des comptes cloud ; il lit et écrit uniquement dans le dossier Markdown choisi. Après l'installation, créez un dossier `MiaoYan` dans iCloud Drive, dans le répertoire synchronisé par le client de bureau Nutstore ou à l'emplacement de votre choix, puis ouvrez les Réglages (⌘,) et définissez-le comme emplacement de stockage. La synchronisation entre appareils est assurée par iCloud Drive, Nutstore, Dropbox ou un autre client.
 
 - **iPhone** : sélectionnez le même dossier dans l'application Fichiers, et si un fournisseur n'y propose pas de dossier modifiable, utilisez iCloud Drive ou rendez le dossier disponible hors ligne au préalable
 - **Vérification du dossier** : MiaoYan vérifie les accès en lecture et écriture avant de changer d'emplacement et conserve le chemin actuel si le dossier est inaccessible, sans signaler le problème comme une erreur de synchronisation de MiaoYan
@@ -54,7 +54,7 @@ miao update                # Mettre à jour le CLI
 
 ## Mode Éditeur et Aperçu divisé
 
-Édition et aperçu s'affichent côte à côte. Appuyez sur `⌘\` pour basculer en mode divisé, ou ouvrez les Préférences, section Editor, et réglez Default Mode sur Split. Pourquoi pas de WYSIWYG comme Typora ? L'écriture en Markdown pur est au cœur du projet. Un WYSIWYG natif en Swift est lourd et fragile ; le mode divisé garantit une écriture concentrée tout en offrant un retour visuel instantané et fluide.
+Édition et aperçu s'affichent côte à côte. Appuyez sur `⌘\` pour basculer en mode divisé, ou ouvrez les Réglages, section Editor, et réglez Default Mode sur Split. Pourquoi pas de WYSIWYG comme Typora ? L'écriture en Markdown pur est au cœur du projet. Un WYSIWYG natif en Swift est lourd et fragile ; le mode divisé garantit une écriture concentrée tout en offrant un retour visuel instantané et fluide.
 
 <img src="https://miaoyan.app/assets/shots/en-split-2400.webp" width="100%" alt="Mode Éditeur et Aperçu divisé" />
 

@@ -859,6 +859,7 @@ class ViewController:
         presentationButton.setAccessibilityLabel(presentationButton.toolTip)
         toggleListButton?.setAccessibilityLabel(I18n.str("Toggle Note List"))
         toggleSplitButton?.setAccessibilityLabel(I18n.str("Toggle Split View"))
+        addProjectButton?.toolTip = I18n.str("New Folder")
         addProjectButton?.setAccessibilityLabel(I18n.str("New Folder"))
         if let newNoteButton = search?.superview?.subviews.compactMap({ $0 as? NSButton })
             .first(where: { $0.action == #selector(fileMenuNewNote(_:)) })
@@ -1358,6 +1359,7 @@ class ViewController:
             $0
         }
         NSEvent.addLocalMonitorForEvents(matching: NSEvent.EventTypeMask.keyDown) { event in
+            guard event.window === self.view.window else { return event }
             let responder = NSApp.mainWindow?.firstResponder
             let fromList = responder is NotesTableView || responder is SidebarProjectView
             let passThrough = self.handleKeyDown(with: event)

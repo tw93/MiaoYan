@@ -553,6 +553,13 @@ private func protectEscapedHighlight(in markdown: String) -> String {
 private let highlightSkipElementRegex = try? NSRegularExpression(
     pattern: #"<(pre|code|script|style|kbd|samp|mark)\b[^>]*>[\s\S]*?</\1\s*>"#,
     options: [.caseInsensitive])
+private let highlightAutolinkElementRegex = try? NSRegularExpression(
+    pattern: #"<a\b[^>]*>\s*(?:https?|ftp|mailto):[^\s<]*</a\s*>"#,
+    options: [.caseInsensitive])
+/// The spans the preview's KaTeX renders (`common.js`): dollar and
+/// backslash-paren or backslash-bracket math, inline and display.
+private let highlightMathRegex = try? NSRegularExpression(
+    pattern: #"\$\$[\s\S]+?\$\$|(?<![\\$])\$[^$\r\n]+?(?<!\\)\$|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]"#)
 private let htmlTagTokenRegex = try? NSRegularExpression(pattern: #"<(/?)([A-Za-z0-9-]+)\b[^>]*>"#)
 private let highlightSpanRegex = try? NSRegularExpression(
     pattern: #"(?<!=)==(?![=\s])([^\r\n]+?)(?<![=\s])==(?!=)"#)
@@ -579,6 +586,24 @@ func renderHighlightMarks(in html: String) -> String {
     for match in skipRegex.matches(in: html, range: fullRange) {
         for idx in match.range.location..<NSMaxRange(match.range) {
             units[idx] = 0x0A
+        }
+    }
+    if let autolinkRegex = highlightAutolinkElementRegex {
+        for match in autolinkRegex.matches(in: html, range: fullRange) {
+            guard units[match.range.location] != 0x0A else { continue }
+            for idx in match.range.location..<NSMaxRange(match.range) {
+                units[idx] = 0xFFFC
+            }
+        }
+    }
+    // Math keeps its `==` as an operator; masked as text so a highlight
+    // around a whole formula still closes.
+    if let mathRegex = highlightMathRegex {
+        for match in mathRegex.matches(in: html, range: fullRange) {
+            guard units[match.range.location] != 0x0A else { continue }
+            for idx in match.range.location..<NSMaxRange(match.range) where units[idx] != 0x0A {
+                units[idx] = 0xFFFC
+            }
         }
     }
     for match in tagRegex.matches(in: html, range: fullRange) {

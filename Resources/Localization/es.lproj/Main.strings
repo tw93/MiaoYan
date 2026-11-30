@@ -219,7 +219,7 @@
 "Fuh-qO-nt2.title" = "Carpeta";
 
 /* Class = "NSMenuItem"; title = "Todo"; ObjectID = "FxB-UV-FA4"; */
-"FxB-UV-FA4.title" = "Todo";
+"FxB-UV-FA4.title" = "Tarea";
 
 /* Class = "NSMenuItem"; title = "Clean Unused Attachments"; ObjectID = "G9H-Lg-TXE"; */
 "G9H-Lg-TXE.title" = "Limpiar archivos adjuntos sin usar";
@@ -671,9 +671,6 @@
 
 /* Class = "NSMenuItem"; title = "Move to…"; ObjectID = "MvF-01-iTm"; */
 "MvF-01-iTm.title" = "Mover a…";
-
-/* Class = "NSMenuItem"; title = "MiaoYan for iPhone and iPad"; ObjectID = "mYi-Ph-iPd"; */
-"mYi-Ph-iPd.title" = "MiaoYan para iPhone y iPad";
 
 /* Class = "NSMenuItem"; title = "Table"; ObjectID = "Tbl-Mn-Itm"; */
 "Tbl-Mn-Itm.title" = "Tabla";

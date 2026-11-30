@@ -216,7 +216,7 @@ class HtmlManager {
                    back the product's own light-theme highlight instead of
                    inventing a print colour. */
                 mark {
-                    background-color: rgba(255, 247, 0, 0.88) !important;
+                    background-color: rgba(232, 185, 49, 0.30) !important;
                     color: var(--pdf-ink) !important;
                 }
                 a {

@@ -43,7 +43,6 @@
 		276312822E75813D007BB5E9 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 276312782E75813D007BB5E9 /* Localizable.strings */; };
 		B0AD6CFF88B84EE9CAB22A14 /* Localizable.stringsdict in Resources */ = {isa = PBXBuildFile; fileRef = 33EAE19BD6F5A7BDDB1059D9 /* Localizable.stringsdict */; };
 		276312842E75813D007BB5E9 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 276312732E75813D007BB5E9 /* InfoPlist.strings */; };
-		276312862E75813D007BB5E9 /* ContentViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 2763126B2E75813D007BB5E9 /* ContentViewController.xib */; };
 		276312872E75813D007BB5E9 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 2763127E2E75813D007BB5E9 /* Main.storyboard */; };
 		2763128B2E75E26C007BB5E9 /* BasePrefsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2763128A2E75E26C007BB5E9 /* BasePrefsViewController.swift */; };
 		2763128D2E766CE3007BB5E9 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2763128C2E766CE3007BB5E9 /* Theme.swift */; };
@@ -254,11 +253,6 @@
 		275F9F5F2E6820F8006BC2AC /* ViewController+Layout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ViewController+Layout.swift"; sourceTree = "<group>"; };
 		275F9F612E682239006BC2AC /* ViewController+Editor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ViewController+Editor.swift"; sourceTree = "<group>"; };
 		276312602E7580B5007BB5E9 /* Localization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Localization.swift; sourceTree = "<group>"; };
-		276312662E75813D007BB5E9 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/ContentViewController.xib; sourceTree = "<group>"; };
-		276312682E75813D007BB5E9 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/ContentViewController.strings; sourceTree = "<group>"; };
-		37632F310446AC46BD160A83 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/ContentViewController.strings; sourceTree = "<group>"; };
-		276312692E75813D007BB5E9 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/ContentViewController.strings"; sourceTree = "<group>"; };
-		2763126A2E75813D007BB5E9 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/ContentViewController.strings"; sourceTree = "<group>"; };
 		276312702E75813D007BB5E9 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		FCED506276231D5A7CC70AEE /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		276312712E75813D007BB5E9 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
@@ -480,7 +474,6 @@
 		276312812E75813D007BB5E9 /* Localization */ = {
 			isa = PBXGroup;
 			children = (
-				2763126B2E75813D007BB5E9 /* ContentViewController.xib */,
 				276312732E75813D007BB5E9 /* InfoPlist.strings */,
 				276312782E75813D007BB5E9 /* Localizable.strings */,
 				33EAE19BD6F5A7BDDB1059D9 /* Localizable.stringsdict */,
@@ -894,7 +887,6 @@
 				B0AD6CFF88B84EE9CAB22A14 /* Localizable.stringsdict in Resources */,
 				27EAA59A2EA8C76500D13871 /* app.icon in Resources */,
 				276312842E75813D007BB5E9 /* InfoPlist.strings in Resources */,
-				276312862E75813D007BB5E9 /* ContentViewController.xib in Resources */,
 				276312872E75813D007BB5E9 /* Main.storyboard in Resources */,
 				FA075E976CACD6C8641C8A64 /* MiaoYanMark.ttf in Resources */,
 				3FB6D80F8E4940D07129B87C /* THIRD-PARTY-NOTICES.md in Resources */,
@@ -1100,18 +1092,6 @@
 /* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
-		2763126B2E75813D007BB5E9 /* ContentViewController.xib */ = {
-			isa = PBXVariantGroup;
-			children = (
-				276312662E75813D007BB5E9 /* Base */,
-				276312682E75813D007BB5E9 /* ja */,
-				37632F310446AC46BD160A83 /* es */,
-				276312692E75813D007BB5E9 /* zh-Hans */,
-				2763126A2E75813D007BB5E9 /* zh-Hant */,
-			);
-			name = ContentViewController.xib;
-			sourceTree = "<group>";
-		};
 		276312732E75813D007BB5E9 /* InfoPlist.strings */ = {
 			isa = PBXVariantGroup;
 			children = (

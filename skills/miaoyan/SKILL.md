@@ -54,7 +54,9 @@ Link to another note by its exact title, without the `.md` suffix:
 See [[Project plan]] for the next steps.
 ```
 
-Keep the target text aligned with the note title so MiaoYan can build backlinks. `[[Project plan|plan]]` shows plan and still links to Project plan (MiaoYan 4.10.0 and later). Do not invent heading or block-reference syntax, since `[[Note#Heading]]` and embeds are not supported.
+Keep the target text aligned with the note title so MiaoYan can build backlinks. `[[Project plan|plan]]` shows plan and still links to Project plan, and `[[Project plan#Milestones]]` jumps to that heading inside the target note. Renaming a note inside MiaoYan automatically rewrites incoming `[[Old Title]]` links across the library. Do not invent block-reference or embed syntax such as `![[Note]]` or `[[Note^block]]`, since embeds are not supported.
+
+Inline `#tag` and `#parent/child` tags in prose or YAML frontmatter `tags` are indexed for in-app search (`#tag` and `todo:` filters in the search bar). Note that `==Highlighted text==` and footnotes apply to normal notes rather than Reveal.js PPT slides.
 
 ### Add local images
 
@@ -236,7 +238,7 @@ miao update
 
 Use `miao list .` to include notes stored at the library root. When note titles repeat, inspect the candidate paths and use an explicit path; an exact title still resolves to the first match.
 
-Use `miao cat` to inspect a note and `miao open` to show it in the app. Use `miao new` only for new notes. The CLI does not provide an edit-existing command, so do not invent `miao edit`, `miao append`, or similar commands.
+Use `miao cat` to inspect a note and `miao open` to show it in the app. `miao search` matches literal text in note filenames and bodies from the terminal (unlike the app's `#tag` and `todo:` structured search filters). Use `miao new` only for new notes. The CLI does not provide an edit-existing command, so do not invent `miao edit`, `miao append`, or similar commands.
 
 `miao update` replaces the installed CLI. Run it only when the user asks to update the CLI, not while inspecting or editing notes.
 

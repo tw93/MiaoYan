@@ -38,20 +38,22 @@ struct S3UploadConfig: Equatable, Sendable {
         if host.hasSuffix(".") { host.removeLast() }
         switch parts.scheme?.lowercased() {
         case "https": return true
-        case "http":
-            if host.contains(":") {
-                // IPv6: loopback, link-local and unique local addresses.
-                let address = host.trimmingCharacters(in: CharacterSet(charactersIn: "[]"))
-                return address == "::1" || ["fe80:", "fc", "fd"].contains { address.hasPrefix($0) }
-            }
-            let octets = host.split(separator: ".").map { UInt8($0) }
-            if octets.count == 4, let first = octets[0], let second = octets[1], !octets.contains(nil) {
-                // Loopback, the private ranges and link-local; any other
-                // address is out on the internet.
-                return first == 127 || first == 10 || (first == 192 && second == 168) || (first == 172 && (16...31).contains(second))
-                    || (first == 169 && second == 254)
-            }
-            return !host.contains(".") || host.hasSuffix(".local")
+        #if os(macOS)
+            case "http":
+                if host.contains(":") {
+                    // IPv6: loopback, link-local and unique local addresses.
+                    let address = host.trimmingCharacters(in: CharacterSet(charactersIn: "[]"))
+                    return address == "::1" || ["fe80:", "fc", "fd"].contains { address.hasPrefix($0) }
+                }
+                let octets = host.split(separator: ".").map { UInt8($0) }
+                if octets.count == 4, let first = octets[0], let second = octets[1], !octets.contains(nil) {
+                    // Loopback, the private ranges and link-local; any other
+                    // address is out on the internet.
+                    return first == 127 || first == 10 || (first == 192 && second == 168) || (first == 172 && (16...31).contains(second))
+                        || (first == 169 && second == 254)
+                }
+                return !host.contains(".") || host.hasSuffix(".local")
+        #endif
         default: return false
         }
     }
@@ -399,6 +401,10 @@ enum S3UploadSettings {
     }
 
     private static func writeSecret(_ secret: String) -> Bool {
+        if secret.isEmpty {
+            let status = SecItemDelete(baseQuery as CFDictionary)
+            return status == errSecSuccess || status == errSecItemNotFound
+        }
         let data = Data(secret.utf8)
         let update = SecItemUpdate(baseQuery as CFDictionary, [kSecValueData as String: data] as CFDictionary)
         if update == errSecSuccess { return true }
