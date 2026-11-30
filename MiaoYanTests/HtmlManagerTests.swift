@@ -1371,7 +1371,9 @@ final class MathRenderingRuntimeTests: XCTestCase {
             while Date() < deadline {
                 if (try? await webView.evaluateJavaScript("window.__miaoyanMathDone === true") as? Bool) == true {
                     state = (try? await webView.evaluateJavaScript(probe) as? [String: Any]) ?? [:]
-                    if state["svg"] as? Bool == true, !(state["nodeFill"] as? String ?? "").isEmpty { break }
+                    if state["svg"] as? Bool == true, !(state["nodeFill"] as? String ?? "").isEmpty, state["markmaps"] as? Int == 1 {
+                        break
+                    }
                 }
                 try await Task.sleep(nanoseconds: 50_000_000)
             }
