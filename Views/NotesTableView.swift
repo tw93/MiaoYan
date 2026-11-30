@@ -57,6 +57,19 @@ class NotesTableView: NSTableView {
         super.draw(dirtyRect)
     }
 
+    /// The row menu acts on the selection, so a right-click or Control-click
+    /// selects its row and the sand plate marks the target. NSTableView's own
+    /// `menu(for:)` also outlined the clicked row, a square white frame around
+    /// the whole padded row over that plate (maintainer, 2026-11-30), so the
+    /// menu is handed back here without it.
+    override func menu(for event: NSEvent) -> NSMenu? {
+        let clicked = row(at: convert(event.locationInWindow, from: nil))
+        if noteList.indices.contains(clicked), !selectedRowIndexes.contains(clicked) {
+            selectRowIndexes(IndexSet(integer: clicked), byExtendingSelection: false)
+        }
+        return menu
+    }
+
     override func tile() {
         super.tile()
         guard let clipView = superview as? NSClipView,
