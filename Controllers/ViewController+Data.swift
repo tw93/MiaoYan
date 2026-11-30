@@ -235,7 +235,7 @@ extension ViewController {
         let scoped = storage.noteList.filter {
             isInScope(note: $0, projects: searchParams.projects, type: searchParams.type)
         }
-        let terms = searchParams.filter.split(separator: " ").map { $0.lowercased() }
+        let terms = searchParams.filter.split(separator: " ").map(String.init)
 
         guard !terms.isEmpty else {
             let results = scoped.map { NoteSearchResult(note: $0, priority: 0, modifiedAt: $0.modifiedLocalAt) }
@@ -247,9 +247,10 @@ extension ViewController {
         // only a loaded one hands over its in-memory text; the rest are read
         // from disk by the background matcher.
         let hasStructured = NoteSearchQuery.parse(terms: terms).hasStructuredFilters
+        let lowerTerms = terms.map { $0.lowercased() }
         let candidates = scoped.enumerated().map { index, note in
             let title = note.searchTitle
-            let needsBody = hasStructured || !terms.allSatisfy { title.contains($0) }
+            let needsBody = hasStructured || !lowerTerms.allSatisfy { title.contains($0) }
             return NoteSearchCandidate(
                 index: index,
                 title: title,

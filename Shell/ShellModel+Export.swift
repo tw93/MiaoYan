@@ -171,8 +171,9 @@ extension ShellModel {
         }
     }
 
-    func openHandoffNote(_ note: Note, bodyLine: Int) {
+    func openHandoffNote(_ note: Note, bodyLine: Int, isEditing: Bool = false) {
         if isPresenting { setPresenting(false) }
+        if isEditing, editorMode == .preview { setMode(.edit) }
         searchText = ""
         isSearchOpen = false
         if !notes.contains(where: { $0 === note }) { scope = .all }

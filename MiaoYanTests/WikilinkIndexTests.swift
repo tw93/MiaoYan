@@ -458,6 +458,77 @@ final class WikilinkIndexTests: XCTestCase {
         XCTAssertTrue(editor.handleWikilinkCompletionKeyDown(returnKey))
         XCTAssertEqual(editor.string, "Link [[Second Note]]")
     }
+
+    @MainActor
+    func testRenamingOneDuplicateTitledNoteLeavesWikilinksForRemainingSibling() throws {
+        resetIndex()
+        let root = try scratchFolder()
+        let folderA = root.appendingPathComponent("A", isDirectory: true)
+        let folderB = root.appendingPathComponent("B", isDirectory: true)
+        try FileManager.default.createDirectory(at: folderA, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: folderB, withIntermediateDirectories: true)
+
+        let urlA = folderA.appendingPathComponent("Weekly.md")
+        let urlB = folderB.appendingPathComponent("Weekly.md")
+        let callerURL = root.appendingPathComponent("Index.md")
+        try "First copy".write(to: urlA, atomically: true, encoding: .utf8)
+        try "Second copy".write(to: urlB, atomically: true, encoding: .utf8)
+        try "Read [[Weekly]].".write(to: callerURL, atomically: true, encoding: .utf8)
+
+        let storage = Storage(loadsLibrary: false)
+        let projRoot = Project(url: root, label: "root", isRoot: true)
+        let projA = Project(url: folderA, label: "A", isRoot: false)
+        let projB = Project(url: folderB, label: "B", isRoot: false)
+        let noteA = Note(url: urlA, with: projA)
+        let noteB = Note(url: urlB, with: projB)
+        let caller = Note(url: callerURL, with: projRoot)
+        noteA.load()
+        noteB.load()
+        caller.load()
+        storage.add(noteA)
+        storage.add(noteB)
+        storage.add(caller)
+
+        index.updateNote(title: "Weekly", content: "Second copy")
+        index.updateNote(title: "Index", content: "Read [[Weekly]].")
+
+        XCTAssertTrue(noteA.renameFile(to: "Archived Weekly", in: storage))
+        XCTAssertEqual(caller.content.string, "Read [[Weekly]].", "sibling still owns Weekly so links stay")
+        XCTAssertEqual(index.getBacklinks(for: "Weekly"), ["Index"])
+        for t in ["Weekly", "Archived Weekly", "Index"] { index.removeNote(title: t) }
+    }
+
+    @MainActor
+    func testLinkedFolderWalkHeadingScrollAndExternalHandoffGuard() throws {
+        let root = try scratchFolder()
+        let outside = try scratchFolder()
+        let outsideNote = outside.appendingPathComponent("LinkedRef.md")
+        try "See [[Main Spec]].".write(to: outsideNote, atomically: true, encoding: .utf8)
+        let linkURL = root.appendingPathComponent("LinkedFolder")
+        try FileManager.default.createSymbolicLink(at: linkURL, withDestinationURL: outside)
+
+        let found = Storage.walkLibraryNoteURLs(
+            roots: [root], trashPaths: [], allowedExtensions: ["md"])
+        XCTAssertEqual(found.map { $0.deletingPathExtension().lastPathComponent }, ["LinkedRef"])
+
+        let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 480, height: 320))
+        let md = "Intro mentions Setup first.\n\n## Setup\n\nDetails."
+        let noteURL = root.appendingPathComponent("Main Spec.md")
+        try md.write(to: noteURL, atomically: true, encoding: .utf8)
+        let libProj = Project(url: root, label: "lib", isRoot: true)
+        let libNote = Note(url: noteURL, with: libProj)
+        libNote.load()
+        editor.publishStorage(NSAttributedString(string: md), owner: libNote)
+        editor.scrollToMarkdownHeading("setup", in: libNote)
+        let headingLoc = (md as NSString).range(of: "## Setup").location + 3
+        XCTAssertEqual(editor.selectedRange().location, headingLoc)
+        XCTAssertEqual(editor.currentBodyLine(in: libNote), 3)
+
+        XCTAssertNotNil(MacHandoffCoordinator.shared.makeActivity(for: libNote, storageRoot: root, bodyLine: 3, isEditing: true))
+        let extProj = Project(url: outside, label: "ext", isExternal: true)
+        let extNote = Note(url: outsideNote, with: extProj)
+        XCTAssertNil(MacHandoffCoordinator.shared.makeActivity(for: extNote, storageRoot: root))
+    }
 }
 
 private final class UndoHolder: NSObject, NSTextViewDelegate {

@@ -548,7 +548,6 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
         if let previous = EditTextView.note, previous !== note {
             NoteVersionManager.shared.saveVersionIfNeeded(for: previous, force: true)
         }
-        MacHandoffCoordinator.shared.advertise(note: note, isEditing: !isPreviewModeActive)
 
         // Two distinct races have to be defended against here:
         //   1. Stale-task race: an older fill task resumes from its await after a
@@ -718,6 +717,8 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
         }
 
         if options.previewOnly || (shouldRenderPreview && !isSplitModeActive) {
+            MacHandoffCoordinator.shared.advertise(
+                note: note, bodyLine: currentBodyLine(in: note), isEditing: !isPreviewModeActive)
             return
         }
         guard let storage = textStorage else { return }
@@ -754,9 +755,11 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
             ListHangingIndent.drawStructure(of: storage)
         }
         restoreCursorPosition(needScrollToCursor: options.needScrollToCursor)
-        if options.highlight {
+        if options.highlight, !options.keepPlace, options.needScrollToCursor {
             scrollToFirstSearchMatchIfNeeded(search: getSearchText())
         }
+        MacHandoffCoordinator.shared.advertise(
+            note: note, bodyLine: currentBodyLine(in: note), isEditing: !isPreviewModeActive)
     }
 
     public func clear() {
@@ -929,6 +932,10 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
             var length = location
             let data = Data(bytes: &length, count: MemoryLayout.size(ofValue: length))
             try? url.setExtendedAttribute(data: data, forName: AppIdentifier.cursorKey)
+            if let self, EditTextView.note === note {
+                MacHandoffCoordinator.shared.advertise(
+                    note: note, bodyLine: self.currentBodyLine(in: note), isEditing: !self.isPreviewModeActive)
+            }
         }
         cursorSaveWork = work
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5, execute: work)

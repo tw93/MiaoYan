@@ -551,13 +551,66 @@ extension EditTextView {
         }
     }
 
+    func scrollToMarkdownHeading(_ heading: String, in note: Note) {
+        let trimmed = heading.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        if isPreviewModeActive, let preview = markdownView {
+            let markdown = note.content.string
+            let bodyLine =
+                NoteMetadataIndex.headingMatchBodyLine(for: trimmed, in: markdown)
+                ?? NoteMetadataIndex.firstMatchBodyLine(for: trimmed, in: markdown)
+            if let bodyLine, bodyLine > 0 {
+                preview.runWhenShowing(note) { [weak preview] in
+                    preview?.scrollToLine(CGFloat(bodyLine))
+                }
+            }
+            return
+        }
+        guard let storage = textStorage else { return }
+        let matchRange =
+            NoteMetadataIndex.headingMatchRange(for: trimmed, in: storage.string)
+            ?? NoteMetadataIndex.firstMatchRange(for: trimmed, in: storage.string)
+        guard let matchRange, NSMaxRange(matchRange) <= storage.length else { return }
+        setSelectedRange(NSRange(location: matchRange.location, length: 0))
+        scrollRangeToVisible(matchRange)
+        if window?.isVisible == true {
+            showFindIndicator(for: matchRange)
+        }
+    }
+
     func scrollToSourceLine(_ bodyLine: Int, in note: Note) {
-        guard bodyLine > 0, let storage = textStorage else { return }
+        guard bodyLine > 0 else { return }
+        if isPreviewModeActive, let preview = markdownView {
+            preview.runWhenShowing(note) { [weak preview] in
+                preview?.scrollToLine(CGFloat(bodyLine))
+            }
+            return
+        }
+        guard let storage = textStorage else { return }
         let docLine = Frontmatter.lineCount(of: storage.string) + max(0, bodyLine - 1)
         guard let lineRange = SourceLines.range(ofLine: docLine, in: storage.mutableString),
             NSMaxRange(lineRange) <= storage.length
         else { return }
         setSelectedRange(NSRange(location: lineRange.location, length: 0))
         scrollRangeToVisible(lineRange)
+    }
+
+    func currentBodyLine(in note: Note) -> Int {
+        guard let storage = textStorage, storageNote === note, storage.length > 0 else { return 0 }
+        let offset: Int
+        if let scrollView = enclosingScrollView,
+            let container = textContainer,
+            let manager = layoutManager
+        {
+            let visible = scrollView.documentVisibleRect
+            let origin = textContainerOrigin
+            let topPoint = NSPoint(x: max(0, visible.minX - origin.x), y: max(0, visible.minY - origin.y))
+            let glyphIndex = manager.glyphIndex(for: topPoint, in: container)
+            offset = min(manager.characterIndexForGlyph(at: glyphIndex), storage.length)
+        } else {
+            offset = min(selectedRange().location, storage.length)
+        }
+        let docLine = SourceLines.line(atOffset: offset, in: storage.mutableString)
+        return max(1, docLine + 1 - Frontmatter.lineCount(of: storage.string))
     }
 }

@@ -27,9 +27,7 @@ final class WikilinkIndex: ObservableObject {
         rebuildTask?.cancel()
         let notes = storage.noteList.filter { !$0.isTrash() && !$0.project.isExternal }
         let listed = notes.map { ListedNote(title: $0.title, url: $0.url, text: $0.isContentLoaded ? $0.content.string : nil) }
-        // A single opened file's folder can be anything (Downloads, home),
-        // so only a library is walked.
-        let roots = UserDefaultsManagement.isSingleMode ? [] : storage.getRootProjects().filter { !$0.isTrash }.map(\.url)
+        let roots = storage.libraryNoteScanRoots()
         let trashPaths = Set(storage.getProjects().filter(\.isTrash).map { $0.url.resolvingSymlinksInPath().path })
         let extensions = storage.allowedExtensions
         rebuildTask = Task {
@@ -54,10 +52,9 @@ final class WikilinkIndex: ObservableObject {
     }
 
     /// Listed notes first (their loaded text wins), then every other note
-    /// file under the roots, each with the links its text holds: the regex
-    /// runs here, off the main thread, which only fills the two maps. Stops adding files from disk past
-    /// `maxWalkedNotes`, so a huge folder cannot keep the scan going for
-    /// minutes; the listed notes are always included.
+    /// file under the roots (including symlinked folders), each with the links
+    /// its text holds: the regex runs here, off the main thread, which only
+    /// fills the two maps. Stops adding files from disk past `maxWalkedNotes`.
     nonisolated private static let maxWalkedNotes = 20_000
 
     nonisolated private static func readEntries(
@@ -75,32 +72,17 @@ final class WikilinkIndex: ObservableObject {
             seen.insert(note.url.resolvingSymlinksInPath().path)
             entries.append((note.title, links(note.text ?? read(note.url))))
         }
-        let skipFolders: Set<String> = [".cache", "i", ".Trash", "files"]
-        let keys: [URLResourceKey] = [.isDirectoryKey]
-        var walked = 0
-        for root in roots {
-            guard
-                let enumerator = FileManager.default.enumerator(
-                    at: root, includingPropertiesForKeys: keys, options: [.skipsHiddenFiles, .skipsPackageDescendants])
-            else { continue }
-            for case let url as URL in enumerator {
-                if Task.isCancelled || walked >= maxWalkedNotes { return entries }
-                if (try? url.resourceValues(forKeys: Set(keys)))?.isDirectory == true {
-                    if skipFolders.contains(url.lastPathComponent)
-                        || trashPaths.contains(url.resolvingSymlinksInPath().path)
-                        || Storage.isHiddenAssetsFolder(url, allowedExtensions: allowedExtensions)
-                    {
-                        enumerator.skipDescendants()
-                    }
-                    continue
-                }
-                guard allowedExtensions.contains(url.pathExtension.lowercased()),
-                    seen.insert(url.resolvingSymlinksInPath().path).inserted
-                else { continue }
-                walked += 1
-                let title = url.deletingPathExtension().lastPathComponent.replacingOccurrences(of: ":", with: "/")
-                entries.append((title, links(read(url))))
-            }
+        let diskURLs = Storage.walkLibraryNoteURLs(
+            roots: roots,
+            trashPaths: trashPaths,
+            allowedExtensions: allowedExtensions,
+            initialSeen: seen,
+            limit: maxWalkedNotes
+        )
+        for url in diskURLs {
+            if Task.isCancelled { return entries }
+            let title = url.deletingPathExtension().lastPathComponent.replacingOccurrences(of: ":", with: "/")
+            entries.append((title, links(read(url))))
         }
         return entries
     }
@@ -229,13 +211,22 @@ extension Storage {
     /// Rewrites `[[oldTitle]]` and `[[oldTitle|alias]]` across every loaded and
     /// unloaded note in this library when a note is renamed, preserving aliases,
     /// fenced and inline code, creation/modification dates and extended attributes.
+    /// Returns false without rewriting when another note in the library still
+    /// owns `oldTitle`, so links to that sibling are not hijacked.
     @MainActor
-    func rewriteIncomingWikilinks(from oldTitle: String, to newTitle: String, excluding renamedURL: URL) {
+    @discardableResult
+    func rewriteIncomingWikilinks(from oldTitle: String, to newTitle: String, excluding renamedURL: URL) -> Bool {
         let oldClean = oldTitle.trimmingCharacters(in: .whitespacesAndNewlines)
         let newClean = newTitle.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !oldClean.isEmpty, !newClean.isEmpty, oldClean != newClean else { return }
+        guard !oldClean.isEmpty, !newClean.isEmpty, oldClean != newClean else { return false }
 
         let excludedPath = renamedURL.resolvingSymlinksInPath().path
+        let siblingStillHasOldTitle = noteList.contains {
+            !$0.isTrash() && !$0.project.isExternal
+                && $0.url.resolvingSymlinksInPath().path != excludedPath
+                && $0.title.caseInsensitiveCompare(oldClean) == .orderedSame
+        }
+        guard !siblingStillHasOldTitle else { return false }
         var handledPaths: Set<String> = [excludedPath]
 
         let activeEditors = Self.activeEditors()
@@ -281,6 +272,7 @@ extension Storage {
                 self.pendingWikilinkRewrite = nil
             }
         }
+        return true
     }
 
     /// Rewrites every loaded note but the renamed one and returns their paths.
@@ -419,8 +411,9 @@ extension Storage {
     }
 
     @MainActor
-    private func unloadedWikilinkScan(excluding initialSeen: Set<String>) -> UnloadedWikilinkScan {
-        let roots = UserDefaultsManagement.isSingleMode ? [] : getRootProjects().filter { !$0.isTrash }.map(\.url)
+    func libraryNoteScanRoots() -> [URL] {
+        guard !UserDefaultsManagement.isSingleMode else { return [] }
+        let roots = getRootProjects().filter { !$0.isTrash }.map(\.url)
         let rootPrefixes = roots.map {
             let p = $0.resolvingSymlinksInPath().path
             return p.hasSuffix("/") ? p : p + "/"
@@ -433,10 +426,15 @@ extension Storage {
                 let slash = resolved.hasSuffix("/") ? resolved : resolved + "/"
                 return !rootPrefixes.contains { slash.hasPrefix($0) }
             }
+        return roots + extraDirs
+    }
+
+    @MainActor
+    private func unloadedWikilinkScan(excluding initialSeen: Set<String>) -> UnloadedWikilinkScan {
         let listed = noteList.filter { !$0.isTrash() && !$0.project.isExternal && !$0.isContentLoaded }.map(\.url)
         return UnloadedWikilinkScan(
             listedURLs: listed,
-            roots: roots + extraDirs,
+            roots: libraryNoteScanRoots(),
             trashPaths: Set(getProjects().filter(\.isTrash).map { $0.url.resolvingSymlinksInPath().path }),
             extensions: allowedExtensions,
             seen: initialSeen)
@@ -446,8 +444,14 @@ extension Storage {
         _ scan: UnloadedWikilinkScan, from oldTitle: String, to newTitle: String, titleKeys: Set<String> = []
     ) -> UnloadedWikilinkOutcome {
         var outcome = UnloadedWikilinkOutcome()
+        let candidates = unloadedWikilinkCandidates(scan)
+        let unloadedSiblingHasOldTitle = candidates.contains { url in
+            let title = url.deletingPathExtension().lastPathComponent.replacingOccurrences(of: ":", with: "/")
+            return title.caseInsensitiveCompare(oldTitle) == .orderedSame
+        }
+        guard !unloadedSiblingHasOldTitle else { return outcome }
         let exists: (String) -> Bool = { titleKeys.contains($0.lowercased()) }
-        for url in unloadedWikilinkCandidates(scan) {
+        for url in candidates {
             if (try? url.resourceValues(forKeys: [.ubiquitousItemDownloadingStatusKey]))?.ubiquitousItemDownloadingStatus == .notDownloaded {
                 continue
             }
@@ -485,23 +489,45 @@ extension Storage {
     }
 
     nonisolated private static func unloadedWikilinkCandidates(_ scan: UnloadedWikilinkScan) -> [URL] {
-        let trashPaths = scan.trashPaths
-        let skipFolders: Set<String> = [".cache", "i", ".Trash", "Trash", "files"]
-        let extensions = scan.extensions
-        let keys: Set<URLResourceKey> = [.isDirectoryKey, .isPackageKey, .isSymbolicLinkKey]
-
         var candidateURLs: [URL] = []
         var seenPaths = scan.seen
         for url in scan.listedURLs where seenPaths.insert(url.resolvingSymlinksInPath().path).inserted {
             candidateURLs.append(url)
         }
+        candidateURLs.append(
+            contentsOf: walkLibraryNoteURLs(
+                roots: scan.roots,
+                trashPaths: scan.trashPaths,
+                allowedExtensions: scan.extensions,
+                initialSeen: seenPaths
+            ))
+        return candidateURLs
+    }
+
+    /// Symlink-aware, cycle-safe directory walk shared by `WikilinkIndex` and
+    /// `rewriteUnloadedWikilinks` so backlinks and link rewrites see the exact
+    /// same notes, including notes inside linked folders.
+    nonisolated static func walkLibraryNoteURLs(
+        roots: [URL],
+        trashPaths: Set<String>,
+        allowedExtensions: [String],
+        initialSeen: Set<String> = [],
+        limit: Int = .max
+    ) -> [URL] {
+        let skipFolders: Set<String> = [".cache", "i", ".Trash", "Trash", "files"]
+        let keys: Set<URLResourceKey> = [.isDirectoryKey, .isPackageKey, .isSymbolicLinkKey]
+        var found: [URL] = []
+        var seenPaths = initialSeen
         var walkedDirs: Set<String> = []
-        var pending = scan.roots
+        var pending = Array(roots.reversed())
+
         while let directory = pending.popLast() {
+            if Task.isCancelled || found.count >= limit { return found }
             let resolvedDir = directory.resolvingSymlinksInPath().path
             guard !trashPaths.contains(resolvedDir), walkedDirs.insert(resolvedDir).inserted else { continue }
             guard let names = try? FileManager.default.contentsOfDirectory(atPath: directory.path) else { continue }
             for name in names where !name.hasPrefix(".") {
+                if Task.isCancelled || found.count >= limit { return found }
                 let item = directory.appendingPathComponent(name)
                 guard var values = try? item.resourceValues(forKeys: keys) else { continue }
                 if values.isSymbolicLink == true {
@@ -515,19 +541,19 @@ extension Storage {
                     if values.isPackage != true,
                         !skipFolders.contains(name),
                         !trashPaths.contains(item.resolvingSymlinksInPath().path),
-                        !Self.isHiddenAssetsFolder(item, allowedExtensions: extensions)
+                        !Self.isHiddenAssetsFolder(item, allowedExtensions: allowedExtensions)
                     {
                         pending.append(item)
                     }
-                } else if extensions.contains(item.pathExtension.lowercased()) {
+                } else if allowedExtensions.contains(item.pathExtension.lowercased()) {
                     let resolved = item.resolvingSymlinksInPath().path
                     if seenPaths.insert(resolved).inserted {
-                        candidateURLs.append(item)
+                        found.append(item)
                     }
                 }
             }
         }
-        return candidateURLs
+        return found
     }
 }
 

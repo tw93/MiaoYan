@@ -187,11 +187,17 @@ extension AppDelegate {
             return
         }
         var headingFragment: String?
-        var notes = vc.storage.noteList.filter { $0.title == rawTarget && !$0.project.isExternal }
+        let matchTitled: (String) -> [Note] = { target in
+            let candidates = vc.storage.noteList.filter { !$0.isTrash() && !$0.project.isExternal }
+            let exact = candidates.filter { $0.title == target }
+            if !exact.isEmpty { return exact }
+            return candidates.filter { $0.title.caseInsensitiveCompare(target) == .orderedSame }
+        }
+        var notes = matchTitled(rawTarget)
         if notes.isEmpty, let hash = rawTarget.firstIndex(of: "#"), hash != rawTarget.startIndex {
             let baseTitle = String(rawTarget[..<hash]).trimmingCharacters(in: .whitespaces)
             headingFragment = String(rawTarget[rawTarget.index(after: hash)...]).trimmingCharacters(in: .whitespaces)
-            notes = vc.storage.noteList.filter { $0.title == baseTitle && !$0.project.isExternal }
+            notes = matchTitled(baseTitle)
         }
         if notes.count > 1 {
             vc.updateTable {
@@ -215,7 +221,7 @@ extension AppDelegate {
                         vc.storageOutlineView.selectRowIndexes([sidebarIndex], byExtendingSelection: false)
                         Self.selectWhenListed(targetNote, in: vc) {
                             if let targetHeading, !targetHeading.isEmpty {
-                                vc.editArea.scrollToFirstSearchMatchIfNeeded(search: targetHeading)
+                                vc.editArea.scrollToMarkdownHeading(targetHeading, in: targetNote)
                             }
                         }
                     }
@@ -383,13 +389,17 @@ extension AppDelegate {
                             == url.resolvingSymlinksInPath().standardizedFileURL.path
                     })
             }
-            ?? storage.noteList.first(where: { !$0.isTrash() && $0.title == payload.title })
+            ?? {
+                let candidates = storage.noteList.filter { !$0.isTrash() && !$0.project.isExternal }
+                return candidates.first(where: { $0.title == payload.title })
+                    ?? candidates.first(where: { $0.title.caseInsensitiveCompare(payload.title) == .orderedSame })
+            }()
 
         if #available(macOS 14, *), let shell = shellWindowController as? ShellWindowController {
             if shell.window?.isVisible != true { shell.showWindow(nil) }
             NSApp.activate(ignoringOtherApps: true)
             if let matchedNote {
-                shell.model.openHandoffNote(matchedNote, bodyLine: payload.bodyLine)
+                shell.model.openHandoffNote(matchedNote, bodyLine: payload.bodyLine, isEditing: payload.isEditing)
             } else if !payload.title.isEmpty {
                 shell.model.openNote(titled: payload.title)
             }
@@ -417,10 +427,14 @@ extension AppDelegate {
                 sidebarIndex = vc.storageOutlineView.row(forItem: sidebarItem)
             }
             let targetLine = payload.bodyLine
+            let wantsEditing = payload.isEditing
             vc.updateTable {
                 DispatchQueue.main.async {
                     vc.storageOutlineView.selectRowIndexes([sidebarIndex], byExtendingSelection: false)
                     Self.selectWhenListed(matchedNote, in: vc) {
+                        if wantsEditing, UserDefaultsManagement.preview {
+                            vc.disablePreview()
+                        }
                         if targetLine > 0 {
                             vc.editArea.scrollToSourceLine(targetLine, in: matchedNote)
                         }
@@ -492,7 +506,7 @@ final class MacHandoffCoordinator: NSObject, NSUserActivityDelegate {
     private nonisolated let payloadBox = HandoffPayloadBox()
 
     func makeActivity(for note: Note, storageRoot: URL?, bodyLine: Int = 0, isEditing: Bool = false) -> NSUserActivity? {
-        guard !note.isTrash() else { return nil }
+        guard !note.isTrash(), !note.project.isExternal else { return nil }
         let relative = HandoffPayload.relativePath(of: note.url, under: storageRoot) ?? note.name
         let payload = HandoffPayload(
             relativePath: relative,
@@ -500,16 +514,19 @@ final class MacHandoffCoordinator: NSObject, NSUserActivityDelegate {
             bodyLine: bodyLine,
             isEditing: isEditing
         )
+        payloadBox.set(payload)
         let activity = NSUserActivity(activityType: HandoffPayload.activityType)
+        activity.delegate = self
         activity.title = note.title
         activity.isEligibleForHandoff = true
         activity.isEligibleForSearch = false
         activity.userInfo = payload.userInfo
+        activity.needsSave = true
         return activity
     }
 
     func advertise(note: Note?, bodyLine: Int = 0, isEditing: Bool = false) {
-        guard let note, !note.isTrash() else {
+        guard let note, !note.isTrash(), !note.project.isExternal else {
             clearActiveWindows()
             currentActivity?.invalidate()
             currentActivity = nil
@@ -518,30 +535,28 @@ final class MacHandoffCoordinator: NSObject, NSUserActivityDelegate {
             return
         }
         let root = AppEnvironment.current.storage.getDefault()?.url ?? UserDefaultsManagement.storageUrl
-        let relative = HandoffPayload.relativePath(of: note.url, under: root) ?? note.name
-        let payload = HandoffPayload(
-            relativePath: relative,
-            title: note.title,
-            bodyLine: bodyLine,
-            isEditing: isEditing
-        )
-        payloadBox.set(payload)
         let standardized = note.url.standardizedFileURL
         let activity: NSUserActivity
         if let existing = currentActivity, currentNoteURL == standardized {
+            let relative = HandoffPayload.relativePath(of: note.url, under: root) ?? note.name
+            let payload = HandoffPayload(
+                relativePath: relative,
+                title: note.title,
+                bodyLine: bodyLine,
+                isEditing: isEditing
+            )
+            payloadBox.set(payload)
             activity = existing
             activity.title = note.title
             activity.addUserInfoEntries(from: payload.userInfo)
             activity.needsSave = true
         } else {
             currentActivity?.invalidate()
-            let fresh = NSUserActivity(activityType: HandoffPayload.activityType)
-            fresh.delegate = self
-            fresh.title = note.title
-            fresh.isEligibleForHandoff = true
-            fresh.isEligibleForSearch = false
-            fresh.userInfo = payload.userInfo
-            fresh.needsSave = true
+            guard let fresh = makeActivity(for: note, storageRoot: root, bodyLine: bodyLine, isEditing: isEditing) else {
+                currentActivity = nil
+                currentNoteURL = nil
+                return
+            }
             currentActivity = fresh
             currentNoteURL = standardized
             activity = fresh

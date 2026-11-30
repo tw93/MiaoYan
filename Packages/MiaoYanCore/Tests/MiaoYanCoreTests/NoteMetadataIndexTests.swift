@@ -81,4 +81,49 @@ final class NoteMetadataIndexTests: XCTestCase {
         XCTAssertEqual(workOpenTodos.map(\.index), [2])
         XCTAssertEqual(workOpenTodos.first?.priority, 4)
     }
+
+    func testHexColorQueriesMatchPlainBodyTextRegardlessOfCase() {
+        let candidates = [
+            NoteSearchCandidate(index: 0, title: "palette", url: URL(fileURLWithPath: "/a"), loadedText: "Background is #FFFFFF and accent #1C5D33."),
+            NoteSearchCandidate(index: 1, title: "architecture", url: URL(fileURLWithPath: "/b"), loadedText: "Pattern notes #facade"),
+        ]
+
+        XCTAssertEqual(
+            NoteContentMatcher.match(candidates, terms: ["#FFFFFF"], limit: 50, isCancelled: { false }).map(\.index),
+            [0])
+        XCTAssertEqual(
+            NoteContentMatcher.match(candidates, terms: ["#ffffff"], limit: 50, isCancelled: { false }).map(\.index),
+            [0])
+        XCTAssertEqual(
+            NoteContentMatcher.match(candidates, terms: ["#1C5D33"], limit: 50, isCancelled: { false }).map(\.index),
+            [0])
+        XCTAssertEqual(
+            NoteContentMatcher.match(candidates, terms: ["#facade"], limit: 50, isCancelled: { false }).map(\.index),
+            [1])
+    }
+
+    func testHeadingMatchRangeSkipsEarlierProseAndFencedCode() {
+        let markdown = """
+            ---
+            title: Guide
+            ---
+            See Overview below before reading.
+
+            ```markdown
+            ## Overview
+            ```
+
+            ## Overview
+
+            Body text.
+            """
+        let ns = markdown as NSString
+        let range = NoteMetadataIndex.headingMatchRange(for: "Overview", in: markdown)
+        XCTAssertNotNil(range)
+        if let range {
+            let lineRange = ns.lineRange(for: range)
+            XCTAssertEqual(ns.substring(with: lineRange).trimmingCharacters(in: .whitespacesAndNewlines), "## Overview")
+        }
+        XCTAssertEqual(NoteMetadataIndex.headingMatchBodyLine(for: "overview", in: markdown), 7)
+    }
 }

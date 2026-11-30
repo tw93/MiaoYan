@@ -41,6 +41,7 @@ class MPreviewView: WKWebView, WKUIDelegate {
     /// while it renders (the blank preload, on a Command-3 right after
     /// launch) keeps the closures waiting for it.
     private var loadingNote: Note?
+    private var searchScrolledNoteID: ObjectIdentifier?
     /// Whether this preview is currently rendered as the right pane of
     /// MiaoYan's split editor. Tracked locally so we can re-apply the
     /// `body.miaoyan-split-mode` class on every webView(_:didFinish:),
@@ -646,8 +647,14 @@ class MPreviewView: WKWebView, WKUIDelegate {
         for entry in waiting where entry.note === note {
             entry.block()
         }
-        if !splitChromeEnabled, !UserDefaultsManagement.magicPPT, !UserDefaultsManagement.presentation {
-            scrollToActiveListSearchIfNeeded(for: note)
+        if !splitChromeEnabled, !UserDefaultsManagement.magicPPT, !UserDefaultsManagement.presentation,
+            let currentNote = note
+        {
+            let currentID = ObjectIdentifier(currentNote)
+            if searchScrolledNoteID != currentID {
+                searchScrolledNoteID = currentID
+                scrollToActiveListSearchIfNeeded(for: currentNote)
+            }
         }
     }
 
@@ -705,6 +712,7 @@ class MPreviewView: WKWebView, WKUIDelegate {
 
     func resetPreviewStateForReuse() {
         pauseAllMedia()
+        searchScrolledNoteID = nil
         contentUpdateVersion &+= 1
         contentUpdateWorkItem?.cancel()
         contentUpdateWorkItem = nil

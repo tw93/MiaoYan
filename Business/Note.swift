@@ -1268,9 +1268,13 @@ public class Note: NSObject {
         guard (!FileManager.default.fileExists(atPath: dst.path) || isCaseChange) && move(to: dst) else { return false }
         let settledTitle = self.title.isEmpty ? title : self.title
         if !project.isTrash, !project.isExternal {
-            (targetStorage ?? sharedStorage).rewriteIncomingWikilinks(
+            let rewrote = (targetStorage ?? sharedStorage).rewriteIncomingWikilinks(
                 from: oldTitle, to: settledTitle, excluding: url)
-            AppEnvironment.current.wikilinkIndex.renameNote(from: oldTitle, to: settledTitle)
+            if rewrote {
+                AppEnvironment.current.wikilinkIndex.renameNote(from: oldTitle, to: settledTitle)
+            } else if isContentLoaded {
+                AppEnvironment.current.wikilinkIndex.updateNote(title: settledTitle, content: content.string)
+            }
         }
         self.title = settledTitle
         return true

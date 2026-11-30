@@ -311,6 +311,53 @@ public enum NoteMetadataIndex {
         return max(1, fullLine + 1 - fmLines)
     }
 
+    /// Character range of a Markdown ATX heading (`# ...` through `###### ...`)
+    /// matching `heading` outside YAML frontmatter and fenced code blocks, so
+    /// `[[Note#Section]]` lands on the heading line rather than an earlier prose
+    /// mention of the same words.
+    public static func headingMatchRange(for heading: String, in markdown: String) -> NSRange? {
+        let needle = heading.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !needle.isEmpty else { return nil }
+        let needleSlug = headingSlug(needle)
+        let ns = markdown as NSString
+        let fmLines = Frontmatter.lineCount(of: markdown)
+        var fence: FenceState?
+        var exactRange: NSRange?
+        var fallbackRange: NSRange?
+
+        SourceLines.forEach(in: ns) { lineIndex, lineRange in
+            if lineIndex < fmLines { return true }
+            if updateFenceState(&fence, lineRange: lineRange, in: ns) || fence != nil { return true }
+            let line = ns.substring(with: lineRange)
+            guard let (rawTitle, titleOffsetInLine) = parseATXHeading(line) else { return true }
+            let plainTitle = stripInlineHeadingFormatting(rawTitle)
+            let candidateRange = NSRange(
+                location: lineRange.location + titleOffsetInLine,
+                length: (rawTitle as NSString).length)
+            if rawTitle == needle || plainTitle == needle {
+                exactRange = candidateRange
+                return false
+            }
+            if fallbackRange == nil,
+                rawTitle.caseInsensitiveCompare(needle) == .orderedSame
+                    || plainTitle.caseInsensitiveCompare(needle) == .orderedSame
+                    || (!needleSlug.isEmpty && headingSlug(plainTitle) == needleSlug)
+            {
+                fallbackRange = candidateRange
+            }
+            return true
+        }
+        return exactRange ?? fallbackRange
+    }
+
+    /// 1-based body line (after YAML frontmatter) of the matching ATX heading.
+    public static func headingMatchBodyLine(for heading: String, in markdown: String) -> Int? {
+        guard let range = headingMatchRange(for: heading, in: markdown) else { return nil }
+        let fullLine = SourceLines.line(atOffset: range.location, in: markdown as NSString)
+        let fmLines = Frontmatter.lineCount(of: markdown)
+        return max(1, fullLine + 1 - fmLines)
+    }
+
     /// Returns the best concrete term present in `markdown` to feed native Find
     /// bars (`UIFindInteraction` / `WKWebView.find`), or nil when the query is
     /// purely structural (`todo:`) with no literal text to highlight.
@@ -368,17 +415,75 @@ public enum NoteMetadataIndex {
             return nil
         }
 
-        // 3, 6, or 8 ASCII hex characters containing a digit or uppercase hex
-        // (`#333`, `#1C5D33`, `#FDFCF9`, `#FFFFFF`) are CSS hex colours, while
-        // lowercase English words (`#coffee`, `#facade`) remain valid tags.
+        // 3, 6, or 8 ASCII hex characters containing a digit, uppercase hex, or
+        // a single repeated hex letter (`#333`, `#1C5D33`, `#FFFFFF`, `#ffffff`,
+        // `#fff`) are CSS hex colours, while lowercase English words (`#coffee`,
+        // `#facade`) remain valid tags.
         if [3, 6, 8].contains(token.utf8.count),
             token.unicodeScalars.allSatisfy({ isASCIIHex($0) }),
             token.unicodeScalars.contains(where: { CharacterSet.decimalDigits.contains($0) || ("A"..."F").contains(Character($0)) })
+                || Set(token.lowercased()).count == 1
         {
             return nil
         }
 
         return token
+    }
+
+    private static func parseATXHeading(_ line: String) -> (title: String, offsetInLine: Int)? {
+        let ns = line as NSString
+        let len = ns.length
+        var pos = 0
+        var indent = 0
+        while pos < len, ns.character(at: pos) == 0x20, indent < 4 {
+            pos += 1
+            indent += 1
+        }
+        guard indent < 4 else { return nil }
+        var hashes = 0
+        while pos < len, ns.character(at: pos) == 0x23 {
+            pos += 1
+            hashes += 1
+        }
+        guard (1...6).contains(hashes), pos < len,
+            ns.character(at: pos) == 0x20 || ns.character(at: pos) == 0x09
+        else { return nil }
+        while pos < len, ns.character(at: pos) == 0x20 || ns.character(at: pos) == 0x09 {
+            pos += 1
+        }
+        var raw = ns.substring(from: pos).trimmingCharacters(in: .whitespacesAndNewlines)
+        if let closing = raw.range(of: #"\s+#+$"#, options: .regularExpression) {
+            raw = String(raw[..<closing.lowerBound]).trimmingCharacters(in: .whitespaces)
+        }
+        guard !raw.isEmpty else { return nil }
+        return (raw, pos)
+    }
+
+    private static func stripInlineHeadingFormatting(_ text: String) -> String {
+        text.replacingOccurrences(of: "`", with: "")
+            .replacingOccurrences(of: "*", with: "")
+            .replacingOccurrences(of: "_", with: "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private static func headingSlug(_ text: String) -> String {
+        var out = ""
+        var prevHyphen = false
+        for scalar in text.lowercased().unicodeScalars {
+            if CharacterSet.letters.contains(scalar) || CharacterSet.decimalDigits.contains(scalar)
+                || CharacterSet.nonBaseCharacters.contains(scalar)
+            {
+                out.unicodeScalars.append(scalar)
+                prevHyphen = false
+            } else if scalar == " " || scalar == "-" || scalar == "_" {
+                if !out.isEmpty, !prevHyphen {
+                    out.append("-")
+                    prevHyphen = true
+                }
+            }
+        }
+        if out.hasSuffix("-") { out.removeLast() }
+        return out
     }
 
     private static func isASCIIHex(_ scalar: Unicode.Scalar) -> Bool {

@@ -51,9 +51,10 @@ public enum NoteContentMatcher {
             return matches.sorted { $0.index < $1.index }
         }
 
+        let plainTerms = terms.map { $0.lowercased() }
         var matches: [(index: Int, priority: Int)] = []
         var titleMatched = Set<Int>()
-        for candidate in candidates where terms.allSatisfy({ candidate.title.contains($0) }) {
+        for candidate in candidates where plainTerms.allSatisfy({ candidate.title.contains($0) }) {
             if isCancelled() { return [] }
             matches.append((candidate.index, 4))
             titleMatched.insert(candidate.index)
@@ -64,7 +65,7 @@ public enum NoteContentMatcher {
             let body = {
                 candidate.loadedText ?? (try? Data(contentsOf: candidate.url)).flatMap(NoteText.decode) ?? ""
             }
-            guard let priority = priority(title: candidate.title, body: body, terms: terms) else { continue }
+            guard let priority = plainPriority(title: candidate.title, body: body, terms: plainTerms) else { continue }
             matches.append((candidate.index, priority))
         }
         return matches.sorted { $0.index < $1.index }
@@ -80,7 +81,7 @@ public enum NoteContentMatcher {
         if parsed.hasStructuredFilters {
             return structuredPriority(title: title, body: body, parsed: parsed)
         }
-        return plainPriority(title: title, body: body, terms: terms)
+        return plainPriority(title: title, body: body, terms: terms.map { $0.lowercased() })
     }
 
     private static func structuredPriority(title: String, body: () -> String, parsed: NoteSearchQuery) -> Int? {

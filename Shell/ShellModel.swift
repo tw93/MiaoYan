@@ -246,7 +246,6 @@ final class ShellModel {
             guard let url = selectedNoteURL, url != oldValue else { return }
             UserDefaultsManagement.lastSelectedURL = url
             if let note = storage.getBy(url: url) {
-                MacHandoffCoordinator.shared.advertise(note: note, isEditing: editorMode != .preview)
                 requestOpenedFolderAccessIfNeeded(for: note)
             }
         }
@@ -1055,12 +1054,18 @@ final class ShellModel {
     func openNote(titled title: String) {
         var searchTitle = title
         var headingFragment: String?
-        var matches = storage.noteList.filter { $0.title == title && !$0.isTrash() }
+        let matchTitled: (String) -> [Note] = { target in
+            let candidates = self.storage.noteList.filter { !$0.isTrash() && !$0.project.isExternal }
+            let exact = candidates.filter { $0.title == target }
+            if !exact.isEmpty { return exact }
+            return candidates.filter { $0.title.caseInsensitiveCompare(target) == .orderedSame }
+        }
+        var matches = matchTitled(title)
         if matches.isEmpty, let hash = title.firstIndex(of: "#"), hash != title.startIndex {
             let baseTitle = String(title[..<hash]).trimmingCharacters(in: .whitespaces)
             headingFragment = String(title[title.index(after: hash)...]).trimmingCharacters(in: .whitespaces)
             searchTitle = baseTitle
-            matches = storage.noteList.filter { $0.title == baseTitle && !$0.isTrash() }
+            matches = matchTitled(baseTitle)
         }
         guard matches.count == 1, let note = matches.first else {
             if matches.isEmpty {
@@ -1078,7 +1083,7 @@ final class ShellModel {
         refreshNow(selecting: note.url)
         if let headingFragment, !headingFragment.isEmpty {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) { [weak self] in
-                self?.editor.textView.scrollToFirstSearchMatchIfNeeded(search: headingFragment)
+                self?.editor.textView.scrollToMarkdownHeading(headingFragment, in: note)
             }
         }
     }
@@ -1790,16 +1795,17 @@ final class ShellModel {
         }
 
         let scoped = storage.noteList.filter { Self.isInScope($0, projects: projects, type: type) }
-        let terms = searchText.lowercased().split(separator: " ").map(String.init)
+        let terms = searchText.split(separator: " ").map(String.init)
 
         let ordered: [Note]
         if terms.isEmpty {
             ordered = storage.sortNotes(noteList: scoped, filter: "", project: projects.first)
         } else {
             let hasStructured = NoteSearchQuery.parse(terms: terms).hasStructuredFilters
+            let lowerTerms = terms.map { $0.lowercased() }
             let candidates = scoped.enumerated().map { index, note in
                 let title = (note.title.isEmpty ? note.url.deletingPathExtension().lastPathComponent : note.title).lowercased()
-                let needsBody = hasStructured || !terms.allSatisfy { title.contains($0) }
+                let needsBody = hasStructured || !lowerTerms.allSatisfy { title.contains($0) }
                 return NoteSearchCandidate(
                     index: index,
                     title: title,
