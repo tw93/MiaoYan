@@ -32,6 +32,10 @@ enum I18n {
         String(format: str("%@: %@"), str(key), value)
     }
 
+    static var currentLocale: Locale {
+        bundle.preferredLocalizations.first.map(Locale.init(identifier:)) ?? .current
+    }
+
     /// A counted string. English and Spanish take their singular and plural
     /// from Localizable.stringsdict (`1 note`, `2 notes`); the other
     /// languages have one form and read the .strings value.

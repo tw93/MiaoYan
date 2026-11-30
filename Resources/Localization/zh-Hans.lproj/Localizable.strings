@@ -263,6 +263,9 @@
 "Restored to version from %@" = "已恢复到 %@ 的版本";
 "No Version History" = "暂无历史版本";
 "Words" = "字数";
+"Characters" = "字符";
+"Paragraphs" = "段落";
+"Reading Time" = "阅读时间";
 "Modified" = "修改";
 "Created" = "创建";
 "Backlinks" = "反向链接";

@@ -262,6 +262,9 @@
 "Restored to version from %@" = "%@ のバージョンに復元しました";
 "No Version History" = "バージョン履歴はありません";
 "Words" = "文字数";
+"Characters" = "文字";
+"Paragraphs" = "段落";
+"Reading Time" = "読了時間";
 "Modified" = "更新";
 "Created" = "作成";
 "Backlinks" = "バックリンク";

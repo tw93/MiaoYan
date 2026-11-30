@@ -322,7 +322,16 @@ class ViewController:
     lazy var popover: NSPopover = {
         let popover = NSPopover()
         popover.behavior = .semitransient
-        popover.contentViewController = ContentViewController()
+        let content = ContentViewController()
+        content.onSelectBacklink = { [weak popover] title in
+            popover?.close()
+            if let encoded = title.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
+                let url = URL(string: "miaoyan://goto/\(encoded)")
+            {
+                (NSApp.delegate as? AppDelegate)?.RouteMiaoYanGoto(url)
+            }
+        }
+        popover.contentViewController = content
         popover.delegate = self
         return popover
     }()

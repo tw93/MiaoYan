@@ -177,4 +177,39 @@ final class WikilinkIndexTests: XCTestCase {
 
         XCTAssertEqual(converted, "See [this one](miaoyan://goto/My%20Note).")
     }
+
+    @MainActor
+    func testInfoPopoverShowsFourStatisticsAndOpensClickedBacklink() throws {
+        resetIndex()
+        let tempDir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tempDir) }
+
+        let noteURL = tempDir.appendingPathComponent("Target Note.md")
+        let markdown = "# 妙言与 Swift\n\n第一段写给双链测试。\n\n第二段继续写。"
+        try markdown.write(to: noteURL, atomically: true, encoding: .utf8)
+
+        let project = Project(url: tempDir, label: "links", isRoot: true)
+        let note = Note(url: noteURL, with: project)
+        note.load()
+
+        index.updateNote(title: "Weekly Draft", content: "See [[Target Note]] for details.")
+        index.updateNote(title: "Release Checklist", content: "Ref [[Target Note|target]].")
+
+        let popoverVC = ContentViewController()
+        popoverVC.note = note
+        var openedBacklink: String?
+        popoverVC.onSelectBacklink = { openedBacklink = $0 }
+        popoverVC.refresh()
+
+        let summary = popoverVC.renderedSummaryForTesting
+        XCTAssertEqual(summary.words, "19")
+        XCTAssertEqual(summary.paragraphs, "3")
+        XCTAssertFalse(summary.chars.isEmpty)
+        XCTAssertFalse(summary.readingTime.isEmpty)
+        XCTAssertEqual(summary.backlinks, ["Release Checklist", "Weekly Draft"])
+
+        popoverVC.selectBacklink("Weekly Draft")
+        XCTAssertEqual(openedBacklink, "Weekly Draft")
+    }
 }

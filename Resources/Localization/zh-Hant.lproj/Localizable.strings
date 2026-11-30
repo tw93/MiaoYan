@@ -239,6 +239,9 @@
 "Restored to version from %@" = "已還原到 %@ 的版本";
 "No Version History" = "暫無歷史版本";
 "Words" = "字數";
+"Characters" = "字元";
+"Paragraphs" = "段落";
+"Reading Time" = "閱讀時間";
 "Modified" = "修改";
 "Created" = "建立";
 "Backlinks" = "反向連結";

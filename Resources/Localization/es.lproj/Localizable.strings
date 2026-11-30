@@ -256,6 +256,9 @@
 "Restored to version from %@" = "Restaurado a la versión del %@";
 "No Version History" = "Sin historial de versiones";
 "Words" = "Palabras";
+"Characters" = "Caracteres";
+"Paragraphs" = "Párrafos";
+"Reading Time" = "Lectura";
 "Modified" = "Modificado";
 "Created" = "Creado";
 "Backlinks" = "Enlaces inversos";

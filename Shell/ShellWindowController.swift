@@ -440,6 +440,10 @@ final class ShellWindowController: NSWindowController, NSWindowDelegate, NSMenuI
         else { return }
         let content = ContentViewController()
         content.note = note
+        content.onSelectBacklink = { [weak self] title in
+            self?.infoPopover.close()
+            self?.model.openNote(titled: title)
+        }
         infoPopover.contentViewController = content
         // The hosting view is flipped: this is the title line at the top.
         let anchor = NSRect(x: ShellStyle.noteTextInset, y: 0, width: 1, height: ShellStyle.headerHeight - 10)
