@@ -94,6 +94,15 @@ class ClipboardManager {
         !ListContinuation.isInFencedCode(at: caret, in: text)
     }
 
+    /// Pasted HTML as Markdown, or nil when it has no block structure. A
+    /// lone heading copied from a web page comes in as its words, as a lone
+    /// heading copied in the editor does (`handleCopy`): converted whole, it
+    /// pasted "## Title" when only the title was wanted (maintainer, 2026-11-30).
+    nonisolated static func pastedMarkdown(fromHtml html: String) -> String? {
+        guard let markdown = HtmlToMarkdown.convertIfStructured(html) else { return nil }
+        return headingTitle(ofLine: markdown) ?? markdown
+    }
+
     func handlePaste(in note: Note) -> Bool {
         guard let textView = textView else { return false }
 
@@ -105,7 +114,7 @@ class ClipboardManager {
             var content = pasteboard.string(forType: NSPasteboard.PasteboardType.string)
             if Self.shouldConvertHtml(caret: textView.selectedRange().location, in: textView.string as NSString),
                 let html = pasteboard.string(forType: NSPasteboard.PasteboardType.html),
-                let markdown = HtmlToMarkdown.convertIfStructured(html)
+                let markdown = Self.pastedMarkdown(fromHtml: html)
             {
                 content = markdown
             }

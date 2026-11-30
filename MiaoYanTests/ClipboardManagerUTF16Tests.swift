@@ -25,6 +25,16 @@ final class ClipboardManagerUTF16Tests: XCTestCase {
         XCTAssertNil(ClipboardManager.headingTitle(ofLine: "# "))
     }
 
+    /// A heading copied alone from a web page pasted as "## Title"; it comes in
+    /// as its words now, while a heading with the text under it keeps its marks.
+    func testALoneHeadingFromAWebPagePastesAsItsWords() {
+        let chrome = "<meta charset='utf-8'><h2 style=\"color: rgb(0, 0, 0);\">2026 年我的常用 Mac 软件</h2>"
+        XCTAssertEqual(ClipboardManager.pastedMarkdown(fromHtml: chrome), "2026 年我的常用 Mac 软件")
+        XCTAssertEqual(ClipboardManager.pastedMarkdown(fromHtml: "<h3><a href=\"#install\">Install</a></h3>"), "Install", "a heading's own anchor link drops")
+        XCTAssertEqual(ClipboardManager.pastedMarkdown(fromHtml: "<h2>Title</h2><p>Body text</p>"), "## Title\n\nBody text")
+        XCTAssertNil(ClipboardManager.pastedMarkdown(fromHtml: "<span>plain</span>"), "no block structure keeps the plain string")
+    }
+
     @MainActor
     func testCopyStripsMarksOnlyForOneHeadingLineOutsideCode() {
         let textView = EditTextView(frame: NSRect(x: 0, y: 0, width: 400, height: 300))
