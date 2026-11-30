@@ -1162,6 +1162,35 @@ final class NoteSaveDebounceTests: XCTestCase {
         XCTAssertEqual(try String(contentsOf: tempDir.appendingPathComponent("Other.md"), encoding: .utf8), "other")
     }
 
+    /// A note file that is a symlink kept the link only until its first
+    /// write: the swap replaced the link with a plain file and the file it
+    /// pointed at stayed on the old text.
+    @MainActor
+    func testWritingASymlinkedNoteWritesThroughTheLink() throws {
+        let real = tempDir.appendingPathComponent("real.md")
+        let link = tempDir.appendingPathComponent("link.md")
+        try "old".write(to: real, atomically: true, encoding: .utf8)
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: real)
+
+        try Note.writeReplacingExistingFile(
+            FileWrapper(regularFileWithContents: Data("new".utf8)), at: link, originalContentsURL: link)
+        XCTAssertEqual(try FileManager.default.destinationOfSymbolicLink(atPath: link.path), real.path)
+        XCTAssertEqual(try String(contentsOf: real, encoding: .utf8), "new")
+
+        // A save reads the attributes it restores from the real file: read
+        // from the link, they made the note executable (the link's 0755).
+        try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: real.path)
+        let note = Note(url: link, with: Project(url: tempDir, label: "test", isRoot: true))
+        note.load()
+        note.content = NSMutableAttributedString(string: "saved")
+        note.save()
+        XCTAssertTrue(note.flushPendingSave())
+        XCTAssertEqual(try String(contentsOf: real, encoding: .utf8), "saved")
+        XCTAssertEqual(try FileManager.default.destinationOfSymbolicLink(atPath: link.path), real.path)
+        let mode = try FileManager.default.attributesOfItem(atPath: real.path)[.posixPermissions] as? Int
+        XCTAssertEqual(mode, 0o644)
+    }
+
     /// A title of spaces trimmed to an empty file name, which resolved to the
     /// folder's own path plus `.md` and moved the note out of its folder.
     @MainActor

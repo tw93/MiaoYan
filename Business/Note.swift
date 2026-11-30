@@ -751,6 +751,11 @@ public class Note: NSObject {
         at destination: URL,
         originalContentsURL: URL
     ) throws {
+        // A note file that is itself a symlink is written through: swapping
+        // the path replaced the link with a plain file and left the file it
+        // pointed at on the old text.
+        let destination = destination.resolvingSymlinksInPath()
+        let originalContentsURL = originalContentsURL.resolvingSymlinksInPath()
         let replacement =
             destination
             .deletingLastPathComponent()
@@ -841,7 +846,9 @@ public class Note: NSObject {
         modifiedLocalAt = Date()
 
         do {
-            attributes = try FileManager.default.attributesOfItem(atPath: url.path)
+            // The real file's, not a symlink's: the write goes through the
+            // link, and these are set back on what it points at.
+            attributes = try FileManager.default.attributesOfItem(atPath: url.resolvingSymlinksInPath().path)
         } catch {}
 
         attributes[.modificationDate] = modifiedLocalAt
