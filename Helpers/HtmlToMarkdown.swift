@@ -300,7 +300,10 @@ enum HtmlToMarkdown {
             let inner = normalizeInlineWhitespace(renderInlineChildren(of: element))
             let href = element.attribute(forName: "href")?.stringValue ?? ""
             if href.isEmpty || href.hasPrefix("#") { return inner }
-            return inner.isEmpty ? href : "[\(inner)](\(href))"
+            // A link with no words is an icon, like the permalink GitHub puts
+            // after each README heading; Chrome copies its href made absolute,
+            // which pasted a bare URL line under the title nobody selected.
+            return inner.isEmpty ? "" : "[\(inner)](\(href))"
         case "img":
             let src = element.attribute(forName: "src")?.stringValue ?? ""
             guard !src.isEmpty, !src.hasPrefix("data:") else { return "" }

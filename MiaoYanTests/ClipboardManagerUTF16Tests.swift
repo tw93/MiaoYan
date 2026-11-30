@@ -32,6 +32,11 @@ final class ClipboardManagerUTF16Tests: XCTestCase {
         XCTAssertEqual(ClipboardManager.pastedMarkdown(fromHtml: chrome), "2026 年我的常用 Mac 软件")
         XCTAssertEqual(ClipboardManager.pastedMarkdown(fromHtml: "<h3><a href=\"#install\">Install</a></h3>"), "Install", "a heading's own anchor link drops")
         XCTAssertEqual(ClipboardManager.pastedMarkdown(fromHtml: "<h2>Title</h2><p>Body text</p>"), "## Title\n\nBody text")
+        let github =
+            "<meta charset='utf-8'><div class=\"markdown-heading\" dir=\"auto\"><h1 align=\"center\" class=\"heading-element\">RoamRun</h1>"
+            + "<a id=\"user-content-roamrun\" class=\"anchor\" aria-label=\"Permalink: RoamRun\" href=\"https://github.com/mh-mobile/RoamRun#roamrun\">"
+            + "<svg class=\"octicon octicon-link\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" aria-hidden=\"true\"><path d=\"m7.775 3.275\"></path></svg></a></div>"
+        XCTAssertEqual(ClipboardManager.pastedMarkdown(fromHtml: github), "RoamRun", "a GitHub README heading with its permalink icon")
         XCTAssertNil(ClipboardManager.pastedMarkdown(fromHtml: "<span>plain</span>"), "no block structure keeps the plain string")
     }
 

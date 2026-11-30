@@ -81,6 +81,20 @@ final class HtmlToMarkdownTests: XCTestCase {
         XCTAssertEqual(markdown, "jump below")
     }
 
+    /// GitHub follows each README heading with a permalink that is only an
+    /// icon, and Chrome copies its href made absolute: it pasted as a bare
+    /// URL line under the heading (maintainer, 2026-11-30).
+    func testALinkWithNoWordsPastesNothing() {
+        let github =
+            "<div class=\"markdown-heading\"><h2 class=\"heading-element\">Install</h2>"
+            + "<a class=\"anchor\" aria-label=\"Permalink: Install\" href=\"https://github.com/o/r#install\">"
+            + "<svg class=\"octicon octicon-link\" width=\"16\" height=\"16\"><path d=\"m7 3\"></path></svg></a></div>"
+        XCTAssertEqual(HtmlToMarkdown.convert(github), "## Install")
+        XCTAssertEqual(
+            HtmlToMarkdown.convert("<p><a href=\"https://example.com\"><img src=\"https://example.com/a.png\" alt=\"pic\"></a></p>"),
+            "[![pic](https://example.com/a.png)](https://example.com)", "a linked image still carries its link")
+    }
+
     func testImage() {
         let markdown = HtmlToMarkdown.convert("<p><img src=\"https://example.com/a.png\" alt=\"pic\"></p>")
         XCTAssertEqual(markdown, "![pic](https://example.com/a.png)")
