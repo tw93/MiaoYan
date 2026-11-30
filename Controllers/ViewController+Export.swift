@@ -336,11 +336,7 @@ final class MacShareCardRenderer: NSObject, WKNavigationDelegate {
         let cfg = WKSnapshotConfiguration()
         cfg.rect = rect
         cfg.snapshotWidth = Self.outputPixelWidth
-        return await withCheckedContinuation { cont in
-            webView.takeSnapshot(with: cfg) { image, _ in
-                cont.resume(returning: image)
-            }
-        }
+        return try? await webView.takeSnapshot(configuration: cfg)
     }
 
     nonisolated func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
