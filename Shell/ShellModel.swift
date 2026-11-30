@@ -652,6 +652,9 @@ final class ShellModel {
             pendingPreviewEntry = entry
             editorAppearAction = nil
         } else {
+            if mode == .edit {
+                preview?.pauseAllMedia()
+            }
             let place = wasPreview ? editorPlaceBeforePreview : nil
             editorPlaceBeforePreview = nil
             pendingPreviewEntry = nil

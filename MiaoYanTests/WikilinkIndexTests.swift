@@ -400,6 +400,64 @@ final class WikilinkIndexTests: XCTestCase {
         XCTAssertEqual(index.getBacklinks(for: "Inline"), [])
         for t in ["C# Notes", "C", "Reader"] { index.removeNote(title: t) }
     }
+
+    @MainActor
+    func testWikilinkPopupHandlesHardwareArrowFlagsAndAcceptsSelection() throws {
+        let hostWindow = NSWindow(
+            contentRect: NSRect(x: 100, y: 100, width: 480, height: 320),
+            styleMask: [.titled],
+            backing: .buffered,
+            defer: false)
+        let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 480, height: 320))
+        hostWindow.contentView = editor
+        editor.string = "Link [["
+        editor.setSelectedRange(NSRange(location: 7, length: 0))
+
+        let popup = WikilinkCompletionPopup { [weak editor] chosen in
+            _ = editor?.acceptWikilinkCompletion(chosenTitle: chosen)
+        }
+        editor.wikilinkPopup = popup
+        popup.show(
+            items: ["First Note", "Second Note", "Third Note"],
+            nearScreenRect: NSRect(x: 140, y: 200, width: 2, height: 18),
+            parentWindow: hostWindow)
+        defer {
+            popup.hide()
+            hostWindow.orderOut(nil)
+        }
+
+        XCTAssertEqual(popup.selectedTitle, "First Note")
+
+        let downArrow = try XCTUnwrap(
+            NSEvent.keyEvent(
+                with: .keyDown,
+                location: .zero,
+                modifierFlags: [.numericPad, .function],
+                timestamp: 0,
+                windowNumber: hostWindow.windowNumber,
+                context: nil,
+                characters: "\u{F701}",
+                charactersIgnoringModifiers: "\u{F701}",
+                isARepeat: false,
+                keyCode: 125))
+        XCTAssertTrue(editor.handleWikilinkCompletionKeyDown(downArrow))
+        XCTAssertEqual(popup.selectedTitle, "Second Note")
+
+        let returnKey = try XCTUnwrap(
+            NSEvent.keyEvent(
+                with: .keyDown,
+                location: .zero,
+                modifierFlags: [],
+                timestamp: 0,
+                windowNumber: hostWindow.windowNumber,
+                context: nil,
+                characters: "\r",
+                charactersIgnoringModifiers: "\r",
+                isARepeat: false,
+                keyCode: 36))
+        XCTAssertTrue(editor.handleWikilinkCompletionKeyDown(returnKey))
+        XCTAssertEqual(editor.string, "Link [[Second Note]]")
+    }
 }
 
 private final class UndoHolder: NSObject, NSTextViewDelegate {

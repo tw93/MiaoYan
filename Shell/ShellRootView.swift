@@ -1094,7 +1094,6 @@ private struct ShellNoteMenu: View {
             Menu {
                 item("HTML", "chevron.left.forwardslash.chevron.right") { exportSelecting(.html) }
                 item("Image", "photo") { exportSelecting(.image) }
-                item("Share Card", "rectangle.portrait.on.rectangle.portrait") { exportSelecting(.card) }
                 item("PDF", "doc.richtext") { exportSelecting(.pdf) }
                 item("MiaoYan PPT PDF", "wand.and.stars") { exportSelecting(.ppt) }
                     // A deck needs a --- slide break; an unread note is let through.

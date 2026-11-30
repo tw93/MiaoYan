@@ -104,7 +104,9 @@ extension EditTextView {
 
     func handleWikilinkCompletionKeyDown(_ event: NSEvent) -> Bool {
         guard isWikilinkCompletionVisible, !hasMarkedText() else { return false }
-        let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        // Arrow keys on macOS hardware carry .numericPad and .function in
+        // .deviceIndependentFlagsMask; only reject user modifier keys.
+        let flags = event.modifierFlags.intersection([.command, .option, .control, .shift])
         guard flags.isEmpty else { return false }
         switch Int(event.keyCode) {
         case 125:  // kVK_DownArrow
@@ -147,7 +149,7 @@ extension EditTextView {
             titles: allTitles,
             query: query,
             excluding: currentTitle,
-            limit: 6)
+            limit: 24)
     }
 
     func refreshWikilinkCompletion() {
@@ -226,9 +228,16 @@ extension EditTextView {
 
 @MainActor
 final class WikilinkCompletionPopup {
+    private static let panelWidth: CGFloat = 280
+    private static let rowHeight: CGFloat = 28
+    private static let rowSpacing: CGFloat = 2
+    private static let innerPadding: CGFloat = 5
+    private static let maxVisibleRows = 7
+
     private let panel: NSPanel
     private let containerView = PopupContainerView()
-    private let stackView = NSStackView()
+    private let scrollView = NSScrollView()
+    private let documentView = PopupDocumentView()
     private var rowViews: [PopupRowView] = []
     private var items: [String] = []
     private var selectedIndex = 0
@@ -242,28 +251,26 @@ final class WikilinkCompletionPopup {
     init(onSelect: @escaping (String) -> Void) {
         self.onSelect = onSelect
         let p = NSPanel(
-            contentRect: NSRect(x: 0, y: 0, width: 248, height: 40),
+            contentRect: NSRect(x: 0, y: 0, width: Self.panelWidth, height: 40),
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
             defer: true)
         p.isOpaque = false
         p.backgroundColor = .clear
-        p.hasShadow = false
+        p.hasShadow = true
+        p.ignoresMouseEvents = false
         p.level = .floating
         p.hidesOnDeactivate = true
 
-        stackView.orientation = .vertical
-        stackView.alignment = .width
-        stackView.spacing = 2
-        stackView.edgeInsets = NSEdgeInsets(top: 6, left: 6, bottom: 6, right: 6)
-        stackView.translatesAutoresizingMaskIntoConstraints = false
-        containerView.addSubview(stackView)
-        NSLayoutConstraint.activate([
-            stackView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),
-            stackView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor),
-            stackView.topAnchor.constraint(equalTo: containerView.topAnchor),
-            stackView.bottomAnchor.constraint(equalTo: containerView.bottomAnchor),
-        ])
+        scrollView.drawsBackground = false
+        scrollView.borderType = .noBorder
+        scrollView.hasVerticalScroller = true
+        scrollView.hasHorizontalScroller = false
+        scrollView.autohidesScrollers = true
+        scrollView.scrollerStyle = .overlay
+        scrollView.documentView = documentView
+        containerView.addSubview(scrollView)
+
         p.contentView = containerView
         self.panel = p
     }
@@ -278,22 +285,38 @@ final class WikilinkCompletionPopup {
         }
 
         panel.appearance = parentWindow.effectiveAppearance
-        rebuildRows()
+        let width = Self.panelWidth
+        let contentHeight =
+            CGFloat(items.count) * Self.rowHeight
+            + CGFloat(max(0, items.count - 1)) * Self.rowSpacing
+            + Self.innerPadding * 2
+        let visibleCount = min(items.count, Self.maxVisibleRows)
+        let visibleHeight =
+            CGFloat(visibleCount) * Self.rowHeight
+            + CGFloat(max(0, visibleCount - 1)) * Self.rowSpacing
+            + Self.innerPadding * 2 + 2
 
-        let rowHeight: CGFloat = 28
-        let totalHeight = CGFloat(items.count) * rowHeight + CGFloat(max(0, items.count - 1)) * 2 + 12
-        let width: CGFloat = 248
-        let screenFrame = parentWindow.screen?.visibleFrame ?? NSScreen.main?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
+        let screenFrame =
+            parentWindow.screen?.visibleFrame
+            ?? NSScreen.main?.visibleFrame
+            ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
         var originX = min(max(screenFrame.minX + 8, rect.minX), screenFrame.maxX - width - 8)
-        var originY = rect.minY - totalHeight - 6
+        var originY = rect.minY - visibleHeight - 6
         if originY < screenFrame.minY + 8 {
             originY = rect.maxY + 6
         }
         originX = originX.rounded()
         originY = originY.rounded()
 
-        panel.setFrame(NSRect(x: originX, y: originY, width: width, height: totalHeight), display: true)
-        containerView.refreshTheme()
+        containerView.frame = NSRect(x: 0, y: 0, width: width, height: visibleHeight)
+        scrollView.frame = NSRect(x: 1, y: 1, width: width - 2, height: visibleHeight - 2)
+        documentView.frame = NSRect(x: 0, y: 0, width: width - 2, height: contentHeight)
+        rebuildRows(rowWidth: width - 2 - Self.innerPadding * 2)
+
+        panel.setFrame(NSRect(x: originX, y: originY, width: width, height: visibleHeight), display: true)
+        panel.invalidateShadow()
+        containerView.needsDisplay = true
+        scrollSelectedRowToVisible()
         if panel.parent !== parentWindow {
             parentWindow.addChildWindow(panel, ordered: .above)
         }
@@ -314,90 +337,100 @@ final class WikilinkCompletionPopup {
         for (idx, row) in rowViews.enumerated() {
             row.isSelected = idx == selectedIndex
         }
+        scrollSelectedRowToVisible()
     }
 
-    private func rebuildRows() {
-        rowViews.forEach {
-            stackView.removeArrangedSubview($0)
-            $0.removeFromSuperview()
-        }
+    private func scrollSelectedRowToVisible() {
+        guard rowViews.indices.contains(selectedIndex) else { return }
+        let target = rowViews[selectedIndex].frame.insetBy(dx: 0, dy: -Self.innerPadding)
+        documentView.scrollToVisible(target)
+    }
+
+    private func rebuildRows(rowWidth: CGFloat) {
+        rowViews.forEach { $0.removeFromSuperview() }
         rowViews.removeAll(keepingCapacity: true)
         for (idx, title) in items.enumerated() {
-            let row = PopupRowView(title: title, isSelected: idx == selectedIndex) { [weak self] in
-                self?.onSelect(title)
-            }
+            let y = Self.innerPadding + CGFloat(idx) * (Self.rowHeight + Self.rowSpacing)
+            let row = PopupRowView(
+                frame: NSRect(x: Self.innerPadding, y: y, width: rowWidth, height: Self.rowHeight),
+                title: title,
+                isSelected: idx == selectedIndex,
+                onHover: { [weak self] in
+                    guard let self, self.items.indices.contains(idx), self.selectedIndex != idx else { return }
+                    self.selectedIndex = idx
+                    for (i, r) in self.rowViews.enumerated() { r.isSelected = i == idx }
+                },
+                onClick: { [weak self] in
+                    self?.onSelect(title)
+                }
+            )
             rowViews.append(row)
-            stackView.addArrangedSubview(row)
+            documentView.addSubview(row)
         }
     }
 
+    private final class PopupDocumentView: NSView {
+        override var isFlipped: Bool { true }
+        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+    }
+
+    /// Paints solid backing-store pixels in `draw(_:)` so macOS WindowServer
+    /// never clicks through the non-activating panel into the editor underneath.
     private final class PopupContainerView: NSView {
-        private let surface = NSView()
-
-        override init(frame frameRect: NSRect) {
-            super.init(frame: frameRect)
-            wantsLayer = true
-            layer?.masksToBounds = false
-
-            surface.wantsLayer = true
-            surface.layer?.cornerRadius = Theme.Metrics.floatingCornerRadius
-            if #available(macOS 13.0, *) {
-                surface.layer?.cornerCurve = .continuous
-            }
-            surface.layer?.masksToBounds = true
-            surface.translatesAutoresizingMaskIntoConstraints = false
-            addSubview(surface, positioned: .below, relativeTo: nil)
-            NSLayoutConstraint.activate([
-                surface.leadingAnchor.constraint(equalTo: leadingAnchor),
-                surface.trailingAnchor.constraint(equalTo: trailingAnchor),
-                surface.topAnchor.constraint(equalTo: topAnchor),
-                surface.bottomAnchor.constraint(equalTo: bottomAnchor),
-            ])
-        }
-
-        @available(*, unavailable)
-        required init?(coder: NSCoder) { nil }
+        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
         override func viewDidChangeEffectiveAppearance() {
             super.viewDidChangeEffectiveAppearance()
-            refreshTheme()
+            needsDisplay = true
         }
 
-        func refreshTheme() {
+        override func draw(_ dirtyRect: NSRect) {
+            let radius = Theme.Metrics.floatingCornerRadius
             let appearance = effectiveAppearance
-            let isDark = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
-            surface.layer?.backgroundColor = Theme.panelBackgroundColor.resolvedColor(for: appearance).cgColor
-            surface.layer?.borderWidth = 0.5
-            surface.layer?.borderColor = Theme.panelHairlineColor.resolvedColor(for: appearance).cgColor
-            Theme.FloatingShadow.apply(to: layer, onDarkSurface: isDark)
+            let fill = Theme.panelBackgroundColor.resolvedColor(for: appearance)
+            let stroke = Theme.panelHairlineColor.resolvedColor(for: appearance)
+            let bgPath = NSBezierPath(roundedRect: bounds, xRadius: radius, yRadius: radius)
+            fill.setFill()
+            bgPath.fill()
+            let strokePath = NSBezierPath(
+                roundedRect: bounds.insetBy(dx: 0.25, dy: 0.25),
+                xRadius: max(0, radius - 0.25),
+                yRadius: max(0, radius - 0.25))
+            strokePath.lineWidth = 0.5
+            stroke.setStroke()
+            strokePath.stroke()
         }
     }
 
     private final class PopupRowView: NSView {
         private let label = NSTextField(labelWithString: "")
+        private let onHover: () -> Void
         private let onClick: () -> Void
         private var tracking: NSTrackingArea?
 
         var isSelected: Bool {
-            didSet { updateHighlight() }
+            didSet {
+                if isSelected != oldValue { needsDisplay = true }
+            }
         }
 
-        init(title: String, isSelected: Bool, onClick: @escaping () -> Void) {
+        init(
+            frame: NSRect,
+            title: String,
+            isSelected: Bool,
+            onHover: @escaping () -> Void,
+            onClick: @escaping () -> Void
+        ) {
             self.isSelected = isSelected
+            self.onHover = onHover
             self.onClick = onClick
-            super.init(frame: .zero)
-            wantsLayer = true
-            layer?.cornerRadius = 6
-            if #available(macOS 13.0, *) {
-                layer?.cornerCurve = .continuous
-            }
-            translatesAutoresizingMaskIntoConstraints = false
-            heightAnchor.constraint(equalToConstant: 28).isActive = true
+            super.init(frame: frame)
 
             label.stringValue = title
+            label.alignment = .left
             label.font = NSFont.systemFont(ofSize: 13, weight: .regular)
             label.textColor = Theme.Ink.primary
-            label.lineBreakMode = .byTruncatingMiddle
+            label.lineBreakMode = .byTruncatingTail
             label.translatesAutoresizingMaskIntoConstraints = false
             addSubview(label)
             NSLayoutConstraint.activate([
@@ -405,11 +438,17 @@ final class WikilinkCompletionPopup {
                 label.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -10),
                 label.centerYAnchor.constraint(equalTo: centerYAnchor),
             ])
-            updateHighlight()
         }
 
         @available(*, unavailable)
         required init?(coder: NSCoder) { nil }
+
+        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+        override func hitTest(_ point: NSPoint) -> NSView? {
+            let local = superview.map { convert(point, from: $0) } ?? point
+            return bounds.contains(local) ? self : nil
+        }
 
         override func updateTrackingAreas() {
             super.updateTrackingAreas()
@@ -422,20 +461,25 @@ final class WikilinkCompletionPopup {
 
         override func viewDidChangeEffectiveAppearance() {
             super.viewDidChangeEffectiveAppearance()
-            updateHighlight()
+            label.textColor = Theme.Ink.primary.resolvedColor(for: effectiveAppearance)
+            needsDisplay = true
+        }
+
+        override func mouseEntered(with event: NSEvent) {
+            onHover()
         }
 
         override func mouseDown(with event: NSEvent) {
             onClick()
         }
 
-        private func updateHighlight() {
+        override func draw(_ dirtyRect: NSRect) {
             let appearance = effectiveAppearance
             label.textColor = Theme.Ink.primary.resolvedColor(for: appearance)
-            layer?.backgroundColor =
-                isSelected
-                ? Theme.selectionBackgroundColor.resolvedColor(for: appearance).cgColor
-                : NSColor.clear.cgColor
+            guard isSelected else { return }
+            let path = NSBezierPath(roundedRect: bounds, xRadius: 6, yRadius: 6)
+            Theme.selectionBackgroundColor.resolvedColor(for: appearance).setFill()
+            path.fill()
         }
     }
 }

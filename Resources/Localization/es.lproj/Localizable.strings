@@ -384,11 +384,6 @@
 "Could not save the secret key to the Keychain" = "No se pudo guardar la clave secreta en el llavero";
 "Images go to your bucket and the note links them through the public URL. The secret key is kept in your Keychain." = "Las imágenes se suben a tu bucket y la nota las enlaza con la URL pública. La clave secreta se guarda en tu llavero.";
 "Todo" = "Tareas";
-"Share Card" = "Tarjeta para compartir";
-"Long Image" = "Imagen larga";
-"Cards" = "Tarjetas";
 "Title" = "Título";
-"Signature" = "Firma";
 "Copy" = "Copiar";
-"Copied to clipboard" = "Copiado al portapapeles";
 "MiaoYan" = "MiaoYan";

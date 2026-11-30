@@ -188,7 +188,14 @@ enum MarkdownRuleHighlighter {
                 attributedString.addAttribute(.markHighlight, value: true, range: innerRange)
                 attributedString.addAttribute(.backgroundColor, value: Theme.editorHighlightFill, range: innerRange)
             }
-            markDelimiters(of: range, length: delimiterLength)
+            // Keep the body font on `==` so closing `==text=` -> `==text==`
+            // never shifts glyph widths or line height.
+            if delimiterLength > 0, range.length >= delimiterLength * 2 {
+                let openRange = NSRange(location: range.location, length: delimiterLength)
+                let closeRange = NSRange(location: range.upperBound - delimiterLength, length: delimiterLength)
+                attributedString.addAttribute(.foregroundColor, value: NotesTextProcessor.syntaxColor, range: openRange)
+                attributedString.addAttribute(.foregroundColor, value: NotesTextProcessor.syntaxColor, range: closeRange)
+            }
         }
 
         NotesTextProcessor.codeLineRegex.matches(string, range: paragraphRange) { result in

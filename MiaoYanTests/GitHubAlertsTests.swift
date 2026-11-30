@@ -172,8 +172,12 @@ final class GitHubAlertsTests: XCTestCase {
         NotesTextProcessor.highlightFencedAndIndentCodeBlocks(attributedString: storage)
 
         let ns = storage.string as NSString
+        let openDelimRange = ns.range(of: "==")
         let innerRange = ns.range(of: "warm mark")
         let codeInnerRange = ns.range(of: "in code")
+        let plainFont = storage.attribute(.font, at: 0, effectiveRange: nil) as? NSFont
+        let delimFont = storage.attribute(.font, at: openDelimRange.location, effectiveRange: nil) as? NSFont
+        XCTAssertEqual(delimFont, plainFont, "closing == keeps the prose font so typing does not jitter")
         XCTAssertNotNil(storage.attribute(.markHighlight, at: innerRange.location, effectiveRange: nil))
         XCTAssertNotNil(storage.attribute(.backgroundColor, at: innerRange.location, effectiveRange: nil))
         XCTAssertNil(storage.attribute(.markHighlight, at: codeInnerRange.location, effectiveRange: nil))

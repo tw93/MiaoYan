@@ -688,7 +688,23 @@ class MPreviewView: WKWebView, WKUIDelegate {
         }
     }
 
+    func pauseAllMedia() {
+        evaluateJavaScript(
+            """
+            document.querySelectorAll('video, audio').forEach(function(el) {
+                try { el.pause(); } catch (_) {}
+            });
+            document.querySelectorAll('iframe').forEach(function(frame) {
+                try {
+                    frame.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*');
+                } catch (_) {}
+            });
+            """,
+            completionHandler: nil)
+    }
+
     func resetPreviewStateForReuse() {
+        pauseAllMedia()
         contentUpdateVersion &+= 1
         contentUpdateWorkItem?.cancel()
         contentUpdateWorkItem = nil

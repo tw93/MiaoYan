@@ -7,7 +7,6 @@ extension ShellModel {
     enum ExportFormat {
         case pdf
         case image
-        case card
         case html
         /// The Reveal.js deck, one slide a page.
         case ppt
@@ -28,14 +27,7 @@ extension ShellModel {
     /// preview's rendering, so an export from the editor shows the preview
     /// first and returns to the editor after, as the storyboard window does.
     func export(_ format: ExportFormat) {
-        guard !isExporting, let note = selectedNote else { return }
-        if format == .card {
-            guard let window = host?.view.window else { return }
-            MacShareCardSheet.present(for: note, in: window) { [weak self] message, ok in
-                self?.host?.toast(message: message, style: ok ? .success : .failure)
-            }
-            return
-        }
+        guard !isExporting, selectedNote != nil else { return }
         if format == .ppt {
             exportDeck()
             return
@@ -59,7 +51,7 @@ extension ShellModel {
             switch format {
             case .pdf: preview.exportPdf()
             case .image: preview.exportImage()
-            case .card, .html, .ppt: break
+            case .html, .ppt: break
             }
         }
     }

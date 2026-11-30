@@ -6,15 +6,6 @@ import Cocoa
 extension NSMenu {
     @MainActor
     func applyMenuIcons() {
-        if let imageIndex = items.firstIndex(where: { $0.action == #selector(ViewController.exportImage(_:)) }),
-            !items.contains(where: { $0.action == #selector(ViewController.exportShareCard(_:)) })
-        {
-            let cardItem = NSMenuItem(
-                title: I18n.str("Share Card"),
-                action: #selector(ViewController.exportShareCard(_:)),
-                keyEquivalent: "")
-            insertItem(cardItem, at: imageIndex + 1)
-        }
         for item in items {
             if let symbolName = MenuIconRegistry.symbol(for: item),
                 let image = NSImage(systemSymbolName: symbolName, accessibilityDescription: item.title)
@@ -94,7 +85,6 @@ enum MenuIconRegistry {
         IconMapping(symbol: "pin.circle", selectors: ["toggleAlwaysOnTop:"], identifiers: ["viewMenu.alwaysOnTop"]),
         IconMapping(symbol: "chevron.left.forwardslash.chevron.right", selectors: ["exportHtml:"], identifiers: []),
         IconMapping(symbol: "photo", selectors: ["exportImage:"], identifiers: []),
-        IconMapping(symbol: "rectangle.portrait.on.rectangle.portrait", selectors: ["exportShareCard:"], identifiers: []),
         IconMapping(symbol: "doc.richtext", selectors: ["exportPdf:"], identifiers: []),
         IconMapping(symbol: "wand.and.stars", selectors: ["exportMiaoYanPPT:"], identifiers: []),
         IconMapping(symbol: "folder.badge.plus", selectors: ["addProject:"], identifiers: []),

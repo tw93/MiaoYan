@@ -683,10 +683,6 @@ extension ViewController {
         exportFile(type: "Image")
     }
 
-    @IBAction func exportShareCard(_ sender: Any) {
-        presentShareCardSheet()
-    }
-
     @IBAction func exportHtml(_ sender: Any) {
         exportFile(type: "Html")
     }

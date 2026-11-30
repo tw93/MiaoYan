@@ -80,6 +80,7 @@ extension ViewController {
 
     /// Hide WebView - centralized method to avoid duplication
     private func hideWebView() {
+        editArea.markdownView?.pauseAllMedia()
         editArea.markdownView?.isHidden = true
         editArea.markdownView?.alphaValue = 1.0
     }

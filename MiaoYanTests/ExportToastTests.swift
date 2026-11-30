@@ -65,21 +65,6 @@ final class ExportToastTests: XCTestCase {
         XCTAssertEqual(host.finishPPTCount, 1)
         XCTAssertFalse(UserDefaultsManagement.isOnExportPPT)
     }
-
-    @MainActor
-    func testShareCardHTMLBuilderRewritesLocalAssetsAndAppliesKamiPalettes() {
-        let root = URL(fileURLWithPath: "/tmp/miaoyan-card-root")
-        let html = MacShareCardHTMLBuilder.build(
-            title: "Card Note",
-            markdown: "Check ==marked== and ![pic](/i/demo.png)",
-            assetRoot: root,
-            options: MacShareCardOptions(mode: .cards, paper: .pine, showsTitle: true, showsSignature: true))
-        XCTAssertTrue(html.contains("--bg: #1c3a29;"))
-        XCTAssertTrue(html.contains("class=\"card-doc-title\">Card Note</h1>"))
-        XCTAssertTrue(html.contains("<mark>marked</mark>"))
-        XCTAssertTrue(html.contains("file:///tmp/miaoyan-card-root/i/demo.png"))
-        XCTAssertEqual(MacShareCardPaper.allCases.count, 9)
-    }
 }
 
 @MainActor

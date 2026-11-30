@@ -467,10 +467,29 @@ extension AppDelegate {
     }
 }
 
+private final class HandoffPayloadBox: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value: HandoffPayload?
+
+    func set(_ payload: HandoffPayload?) {
+        lock.lock()
+        value = payload
+        lock.unlock()
+    }
+
+    func get() -> HandoffPayload? {
+        lock.lock()
+        defer { lock.unlock() }
+        return value
+    }
+}
+
 @MainActor
-final class MacHandoffCoordinator {
+final class MacHandoffCoordinator: NSObject, NSUserActivityDelegate {
     static let shared = MacHandoffCoordinator()
     private(set) var currentActivity: NSUserActivity?
+    private var currentNoteURL: URL?
+    private nonisolated let payloadBox = HandoffPayloadBox()
 
     func makeActivity(for note: Note, storageRoot: URL?, bodyLine: Int = 0, isEditing: Bool = false) -> NSUserActivity? {
         guard !note.isTrash() else { return nil }
@@ -490,19 +509,75 @@ final class MacHandoffCoordinator {
     }
 
     func advertise(note: Note?, bodyLine: Int = 0, isEditing: Bool = false) {
-        guard let note else {
+        guard let note, !note.isTrash() else {
+            clearActiveWindows()
             currentActivity?.invalidate()
             currentActivity = nil
+            currentNoteURL = nil
+            payloadBox.set(nil)
             return
         }
         let root = AppEnvironment.current.storage.getDefault()?.url ?? UserDefaultsManagement.storageUrl
-        guard let activity = makeActivity(for: note, storageRoot: root, bodyLine: bodyLine, isEditing: isEditing) else {
+        let relative = HandoffPayload.relativePath(of: note.url, under: root) ?? note.name
+        let payload = HandoffPayload(
+            relativePath: relative,
+            title: note.title,
+            bodyLine: bodyLine,
+            isEditing: isEditing
+        )
+        payloadBox.set(payload)
+        let standardized = note.url.standardizedFileURL
+        let activity: NSUserActivity
+        if let existing = currentActivity, currentNoteURL == standardized {
+            activity = existing
+            activity.title = note.title
+            activity.addUserInfoEntries(from: payload.userInfo)
+            activity.needsSave = true
+        } else {
             currentActivity?.invalidate()
-            currentActivity = nil
-            return
+            let fresh = NSUserActivity(activityType: HandoffPayload.activityType)
+            fresh.delegate = self
+            fresh.title = note.title
+            fresh.isEligibleForHandoff = true
+            fresh.isEligibleForSearch = false
+            fresh.userInfo = payload.userInfo
+            fresh.needsSave = true
+            currentActivity = fresh
+            currentNoteURL = standardized
+            activity = fresh
         }
-        currentActivity?.invalidate()
-        currentActivity = activity
+        attachToActiveWindow(activity)
         activity.becomeCurrent()
+    }
+
+    nonisolated func userActivityWillSave(_ userActivity: NSUserActivity) {
+        if let payload = payloadBox.get() {
+            userActivity.addUserInfoEntries(from: payload.userInfo)
+        }
+    }
+
+    private func attachToActiveWindow(_ activity: NSUserActivity) {
+        if let vcWindow = (NSApp.delegate as? AppDelegate)?.appContext.viewController?.view.window {
+            vcWindow.userActivity = activity
+        }
+        if #available(macOS 14, *),
+            let shellWindow = (NSApp.delegate as? AppDelegate)?.shellWindowController?.window
+        {
+            shellWindow.userActivity = activity
+        }
+    }
+
+    private func clearActiveWindows() {
+        if let vcWindow = (NSApp.delegate as? AppDelegate)?.appContext.viewController?.view.window,
+            vcWindow.userActivity === currentActivity
+        {
+            vcWindow.userActivity = nil
+        }
+        if #available(macOS 14, *),
+            let shellWindow = (NSApp.delegate as? AppDelegate)?.shellWindowController?.window,
+            shellWindow.userActivity === currentActivity
+        {
+            shellWindow.userActivity = nil
+        }
     }
 }

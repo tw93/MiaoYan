@@ -769,6 +769,7 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
         cachedWikilinkOpenOffset = nil
         cachedWikilinkBaseTitles = []
         MacHandoffCoordinator.shared.advertise(note: nil)
+        markdownView?.pauseAllMedia()
         markdownView?.isHidden = true
         imagePreviewManager?.hideImagePreview()
         isEditable = false
