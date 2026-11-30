@@ -518,6 +518,7 @@ final class ShellWindowController: NSWindowController, NSWindowDelegate, NSMenuI
 
     @IBAction func exportPdf(_ sender: Any?) { model.export(.pdf) }
     @IBAction func exportImage(_ sender: Any?) { model.export(.image) }
+    @IBAction func exportShareCard(_ sender: Any?) { model.export(.card) }
     @IBAction func exportHtml(_ sender: Any?) { model.export(.html) }
 
     /// File ▸ Export: the formats as a menu at the open note's row.
@@ -549,6 +550,7 @@ final class ShellWindowController: NSWindowController, NSWindowDelegate, NSMenuI
         let menu = NSMenu()
         menu.addItem(withTitle: "PDF", action: #selector(exportPdf(_:)), keyEquivalent: "")
         menu.addItem(withTitle: I18n.str("Image"), action: #selector(exportImage(_:)), keyEquivalent: "")
+        menu.addItem(withTitle: I18n.str("Share Card"), action: #selector(exportShareCard(_:)), keyEquivalent: "")
         menu.addItem(withTitle: "HTML", action: #selector(exportHtml(_:)), keyEquivalent: "")
         menu.addItem(withTitle: I18n.str("MiaoYan PPT PDF"), action: #selector(exportMiaoYanPPT(_:)), keyEquivalent: "")
         return menu
@@ -626,7 +628,8 @@ final class ShellWindowController: NSWindowController, NSWindowDelegate, NSMenuI
         case #selector(moveMenu(_:)):
             // Notes in the Trash can move back out by this menu too.
             return hasNote && !model.isPresenting && !model.isExporting
-        case #selector(exportPdf(_:)), #selector(exportImage(_:)), #selector(exportHtml(_:)), #selector(exportMenu(_:)):
+        case #selector(exportPdf(_:)), #selector(exportImage(_:)), #selector(exportShareCard(_:)),
+            #selector(exportHtml(_:)), #selector(exportMenu(_:)):
             return hasNote && !model.isExporting
         case #selector(finderMenu(_:)):
             if column(of: window?.firstResponder) == .sidebar { return sidebarFolderURL != nil && !model.isPresenting }

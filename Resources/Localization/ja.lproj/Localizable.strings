@@ -390,3 +390,10 @@
 "Could not save the secret key to the Keychain" = "シークレットキーをキーチェーンに保存できませんでした";
 "Images go to your bucket and the note links them through the public URL. The secret key is kept in your Keychain." = "画像はバケットにアップロードされ、ノートには公開 URL でリンクされます。シークレットキーはキーチェーンに保存されます。";
 "Todo" = "ToDo";
+"Share Card" = "共有カード";
+"Long Image" = "縦長画像";
+"Cards" = "カード";
+"Title" = "タイトル";
+"Signature" = "署名";
+"Copy" = "コピー";
+"Copied to clipboard" = "クリップボードにコピーしました";

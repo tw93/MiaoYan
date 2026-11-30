@@ -366,3 +366,10 @@
 "Could not save the secret key to the Keychain" = "密鑰沒能存進鑰匙圈";
 "Images go to your bucket and the note links them through the public URL. The secret key is kept in your Keychain." = "圖片會上傳到你的儲存貯體，筆記裡用存取網址引用它，密鑰存在鑰匙圈裡。";
 "Todo" = "待辦事項";
+"Share Card" = "分享卡片";
+"Long Image" = "長圖";
+"Cards" = "卡片";
+"Title" = "標題";
+"Signature" = "署名";
+"Copy" = "複製";
+"Copied to clipboard" = "已複製到剪貼簿";

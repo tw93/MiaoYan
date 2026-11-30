@@ -203,15 +203,17 @@ enum S3Uploader {
 
         /// What the writer is told, for the two refusals they can act on;
         /// nil for the rest, which keep the plain "Upload failed".
-        @MainActor var toast: String? {
-            switch self {
-            case .rejected(let status, let code):
-                return String(format: I18n.str("The bucket refused the upload (%@). The local image was kept"), code.isEmpty ? "HTTP \(status)" : code)
-            case .notPublic:
-                return I18n.str("The public URL does not show the uploaded image. The local image was kept")
-            case .incompleteSettings, .invalidEndpoint: return nil
+        #if os(macOS)
+            @MainActor var toast: String? {
+                switch self {
+                case .rejected(let status, let code):
+                    return String(format: I18n.str("The bucket refused the upload (%@). The local image was kept"), code.isEmpty ? "HTTP \(status)" : code)
+                case .notPublic:
+                    return I18n.str("The public URL does not show the uploaded image. The local image was kept")
+                case .incompleteSettings, .invalidEndpoint: return nil
+                }
             }
-        }
+        #endif
 
         var errorDescription: String? {
             switch self {

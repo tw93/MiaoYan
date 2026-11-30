@@ -392,3 +392,10 @@
 "Could not save the secret key to the Keychain" = "密钥没能存进钥匙串";
 "Images go to your bucket and the note links them through the public URL. The secret key is kept in your Keychain." = "图片会上传到你的存储桶，笔记里用访问地址引用它，密钥存在钥匙串里。";
 "Todo" = "待办";
+"Share Card" = "分享卡片";
+"Long Image" = "长图";
+"Cards" = "卡片";
+"Title" = "标题";
+"Signature" = "署名";
+"Copy" = "复制";
+"Copied to clipboard" = "已复制到剪贴板";
