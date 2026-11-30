@@ -295,6 +295,25 @@ final class EditorHotPathTests: XCTestCase {
         XCTAssertLessThan(perMove, 0.5, "a mouse move reads the lines around the pointer, not the note")
     }
 
+    /// A bare `img` at the start of a line plus Tab counted a `/` that was not
+    /// there and ate the line break before it, so the template and the caret
+    /// jumped up to the previous line. `/img` still takes its slash with it.
+    @MainActor
+    func testTemplateExpansionKeepsTheLineItWasTypedOn() throws {
+        for (typed, kept) in [("img", "intro\n"), ("/img", "intro\n"), ("a/img", "intro\na")] {
+            let body = "intro\n\(typed)\nafter\n"
+            let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 480, height: 320))
+            editor.isShellHosted = true
+            editor.publishStorage(NSAttributedString(string: body), owner: nil)
+            editor.setSelectedRange(NSRange(location: (body as NSString).range(of: typed).upperBound, length: 0))
+
+            XCTAssertTrue(editor.handleShortcutExpansion(), typed)
+            let text = editor.string as NSString
+            XCTAssertEqual(text as String, "\(kept)<img src=\"\" width=\"800\">\nafter\n", typed)
+            XCTAssertEqual(editor.selectedRange(), NSRange(location: text.range(of: "src=\"").upperBound, length: 0), typed)
+        }
+    }
+
     /// `/table` plus Tab laid out the whole note and marked links over all
     /// of it on every expansion. It lays out and marks what it inserted: a
     /// URL far below is left as it was.

@@ -227,9 +227,16 @@ extension EditTextView {
             return false
         }
 
-        // Calculate the range to replace (including the "/" + shortcut)
-        let replaceStart = range.location - shortcut.count - 1  // -1 for "/"
-        let replaceLength = shortcut.count + 1
+        // The range to replace is the shortcut plus its "/" when one is typed.
+        // A bare word at the start of a line ("img" then Tab) has no slash,
+        // and counting one anyway swallowed the line break before it, pulling
+        // the template and the caret up onto the previous line.
+        let shortcutLength = (shortcut as NSString).length
+        let shortcutStart = range.location - shortcutLength
+        guard shortcutStart >= 0 else { return false }
+        let hasSlash = shortcutStart > 0 && (textStorage.string as NSString).character(at: shortcutStart - 1) == 0x2F
+        let replaceStart = hasSlash ? shortcutStart - 1 : shortcutStart
+        let replaceLength = range.location - replaceStart
 
         // Bounds checking
         guard replaceStart >= 0,
