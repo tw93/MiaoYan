@@ -232,6 +232,7 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
         hideWikilinkCompletion(dismissedByUser: false)
         imagePreviewManager?.handleMouseClick(at: event.locationInWindow)
         guard EditTextView.note != nil else { return }
+        if toggleTaskCheckboxIfClicked(with: event) { return }
         guard let container = textContainer, let manager = layoutManager else { return }
         let point = convert(event.locationInWindow, from: nil)
         let origin = textContainerOrigin
@@ -293,6 +294,10 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
             linkTextAttributes = [
                 .foregroundColor: Theme.highlightColor
             ]
+        }
+        if isPointingAtTaskCheckbox(properPoint, index: index, manager: manager, container: container) {
+            NSCursor.pointingHand.set()
+            return
         }
         super.mouseMoved(with: event)
     }

@@ -39,6 +39,30 @@ final class MarkdownEditingTests: XCTestCase {
         XCTAssertEqual(TaskMarker.toggled("> - [X] q", bodyLine: 1), "> - [ ] q")
     }
 
+    func testSourceEditorDirectCheckboxHitTestAndCodeFenceGuard() {
+        let text = "- [ ] buy tea\n  1. [x] steeped\n```\n- [ ] code literal\n```" as NSString
+        // `-` at 0 and `b` at 6 are outside `[ ]` (2..<5).
+        XCTAssertNil(TaskMarker.toggleEdit(at: 0, in: text))
+        XCTAssertNil(TaskMarker.toggleEdit(at: 6, in: text))
+        for hit in 2..<5 {
+            let edit = TaskMarker.toggleEdit(at: hit, in: text)
+            XCTAssertEqual(
+                edit,
+                TaskMarker.ToggleEdit(
+                    stateRange: NSRange(location: 3, length: 1),
+                    boxRange: NSRange(location: 2, length: 3),
+                    replacement: "x"))
+        }
+
+        let secondBoxStart = text.range(of: "[x]").location
+        let secondEdit = TaskMarker.toggleEdit(at: secondBoxStart + 1, in: text)
+        XCTAssertEqual(secondEdit?.replacement, " ")
+        XCTAssertEqual(secondEdit?.boxRange, NSRange(location: secondBoxStart, length: 3))
+
+        let fencedBox = text.range(of: "[ ] code").location
+        XCTAssertNil(TaskMarker.toggleEdit(at: fencedBox + 1, in: text))
+    }
+
     // MARK: List continuation
 
     private func pressReturn(_ text: String, at caret: Int? = nil) -> (String, Int)? {

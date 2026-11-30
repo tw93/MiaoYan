@@ -65,4 +65,22 @@ final class CheckboxToggleTests: XCTestCase {
         XCTAssertTrue(html.contains(#"<li data-sourcepos="1:1-3:0"><p data-sourcepos="1:7-1:10"><input type="checkbox" checked="" disabled="" /> done</p>"#), html)
         XCTAssertTrue(html.contains(#"<li data-sourcepos="2:3-3:0"><input type="checkbox" disabled="" /> child</li>"#), "a tight sublist is left as it was")
     }
+
+    @MainActor
+    func testDirectSourceEditorCheckboxHitRectMatchesOnlyBracketBox() throws {
+        let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 420, height: 120))
+        editor.string = "- [ ] ship step three\n"
+        let container = try XCTUnwrap(editor.textContainer)
+        let manager = try XCTUnwrap(editor.layoutManager)
+        manager.ensureLayout(for: container)
+
+        let boxGlyphs = manager.glyphRange(forCharacterRange: NSRange(location: 2, length: 3), actualCharacterRange: nil)
+        let boxRect = manager.boundingRect(forGlyphRange: boxGlyphs, in: container)
+        let center = NSPoint(x: boxRect.midX, y: boxRect.midY)
+        XCTAssertTrue(editor.isPointingAtTaskCheckbox(center, index: 3, manager: manager, container: container))
+
+        let farRight = NSPoint(x: boxRect.maxX + 80, y: boxRect.midY)
+        let farIndex = manager.characterIndex(for: farRight, in: container, fractionOfDistanceBetweenInsertionPoints: nil)
+        XCTAssertFalse(editor.isPointingAtTaskCheckbox(farRight, index: farIndex, manager: manager, container: container))
+    }
 }

@@ -76,8 +76,40 @@ public enum SourceLines {
     }
 }
 
-/// The `[ ]` of a task item, found by the line the preview reports.
+/// The `[ ]` of a task item, found by the line the preview reports or by a
+/// character index clicked/tapped directly in the Markdown source editor.
 public enum TaskMarker {
+    public struct ToggleEdit: Equatable, Sendable {
+        /// The 1-UTF16-unit range inside `[ ]` (`" "`, `"x"`, or `"X"`).
+        public let stateRange: NSRange
+        /// The 3-UTF16-unit range of `[ ]` / `[x]` for bounding-rect hit-testing.
+        public let boxRange: NSRange
+        /// `"x"` when unchecked, `" "` when checked.
+        public let replacement: String
+    }
+
+    /// Direct click/tap toggle on a task item's `[ ]` or `[x]` bracket in the
+    /// Markdown source editor. Returns nil when `characterIndex` is outside the
+    /// three-character bracket box or inside a fenced code block.
+    public static func toggleEdit(at characterIndex: Int, in text: NSString) -> ToggleEdit? {
+        guard characterIndex >= 0, characterIndex < text.length else { return nil }
+        let line = SourceLines.range(around: characterIndex, in: text)
+        guard let match = lineBoxRegex.firstMatch(in: text as String, range: line),
+            match.range(at: 1).location != NSNotFound,
+            match.range(at: 2).location != NSNotFound
+        else { return nil }
+        let boxRange = match.range(at: 1)
+        let stateRange = match.range(at: 2)
+        guard NSLocationInRange(characterIndex, boxRange),
+            !ListContinuation.isInFencedCode(at: line.location, in: text)
+        else { return nil }
+        let current = text.substring(with: stateRange)
+        return ToggleEdit(
+            stateRange: stateRange,
+            boxRange: boxRange,
+            replacement: current == " " ? "x" : " ")
+    }
+
     /// The range of the space or x inside `[ ]` on the task item at
     /// `bodyLine` (1-based, counted after the frontmatter the preview drops).
     public static func range(in text: String, bodyLine: Int) -> NSRange? {
@@ -99,6 +131,9 @@ public enum TaskMarker {
 
     private static let itemRegex = try! NSRegularExpression(
         pattern: #"^[ \t>]*(?:[-*+]|\d+[.)])[ \t]+\[([ xX])\]"#, options: [.anchorsMatchLines])
+    private static let lineBoxRegex = try! NSRegularExpression(
+        pattern: #"^[ \t>]*(?:[-*+]|\d{1,9}[.)])[ \t]+(\[([ xX])\])"#,
+        options: [.dotMatchesLineSeparators])
 }
 
 /// What Return does at the end of a list or quote line: the next item's

@@ -427,3 +427,55 @@ final class WikilinkCompletionPopup {
         }
     }
 }
+
+extension EditTextView {
+    /// Toggles `- [ ]` / `- [x]` as a single undoable edit when the user single-clicks
+    /// directly inside the drawn `[ ]` bracket box in the Markdown source editor.
+    func toggleTaskCheckboxIfClicked(with event: NSEvent) -> Bool {
+        guard event.clickCount == 1,
+            !isPreviewModeActive,
+            storageNote.map({ !$0.loadFailed }) == true,
+            markedRange().length == 0,
+            event.modifierFlags.isDisjoint(with: [.shift, .command, .option, .control]),
+            let storage = textStorage,
+            let container = textContainer,
+            let manager = layoutManager
+        else { return false }
+
+        let point = convert(event.locationInWindow, from: nil)
+        let origin = textContainerOrigin
+        let properPoint = NSPoint(x: point.x - origin.x, y: point.y - origin.y)
+        let index = manager.characterIndex(
+            for: properPoint, in: container, fractionOfDistanceBetweenInsertionPoints: nil)
+        guard let toggle = TaskMarker.toggleEdit(at: index, in: storage.mutableString) else {
+            return false
+        }
+        let glyphRange = manager.glyphRange(forCharacterRange: toggle.boxRange, actualCharacterRange: nil)
+        let boxRect = manager.boundingRect(forGlyphRange: glyphRange, in: container).insetBy(dx: -3, dy: -2)
+        guard !boxRect.isEmpty, boxRect.contains(properPoint) else { return false }
+
+        isEditable = true
+        let previousSelection = selectedRange()
+        breakUndoCoalescing()
+        guard shouldChangeText(in: toggle.stateRange, replacementString: toggle.replacement) else {
+            return false
+        }
+        storage.replaceCharacters(in: toggle.stateRange, with: toggle.replacement)
+        didChangeText()
+        breakUndoCoalescing()
+        let restoredLocation = min(previousSelection.location, storage.length)
+        setSelectedRange(NSRange(location: restoredLocation, length: 0))
+        saveCursorPosition()
+        return true
+    }
+
+    func isPointingAtTaskCheckbox(_ properPoint: NSPoint, index: Int, manager: NSLayoutManager, container: NSTextContainer) -> Bool {
+        guard !isPreviewModeActive,
+            let storage = textStorage,
+            let toggle = TaskMarker.toggleEdit(at: index, in: storage.mutableString)
+        else { return false }
+        let glyphRange = manager.glyphRange(forCharacterRange: toggle.boxRange, actualCharacterRange: nil)
+        let boxRect = manager.boundingRect(forGlyphRange: glyphRange, in: container).insetBy(dx: -3, dy: -2)
+        return !boxRect.isEmpty && boxRect.contains(properPoint)
+    }
+}
