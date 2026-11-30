@@ -371,6 +371,7 @@ class FileSystemEventManager {
             let editorString = buffer.text
             if editorString != fsContent.string {
                 writeConflictBackup(for: note, editorContent: editorString)
+                AppEnvironment.current.versionManager.saveConflictSnapshot(for: note.url, text: editorString)
                 delegate?.fsToast(I18n.str("Changed on disk. Your version was backed up"), style: .failure)
             }
         }

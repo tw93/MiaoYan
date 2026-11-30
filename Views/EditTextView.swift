@@ -546,6 +546,7 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
         if let previous = EditTextView.note, previous !== note {
             NoteVersionManager.shared.saveVersionIfNeeded(for: previous, force: true)
         }
+        MacHandoffCoordinator.shared.advertise(note: note, isEditing: !isPreviewModeActive)
 
         // Two distinct races have to be defended against here:
         //   1. Stale-task race: an older fill task resumes from its await after a

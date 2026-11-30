@@ -330,4 +330,127 @@ extension AppDelegate {
         }
         create(name: title, content: body)
     }
+
+    // MARK: - Apple Handoff
+
+    @MainActor
+    func application(
+        _ application: NSApplication,
+        continue userActivity: NSUserActivity,
+        restorationHandler: @escaping ([any NSUserActivityRestoring]) -> Void
+    ) -> Bool {
+        guard userActivity.activityType == HandoffPayload.activityType,
+            let payload = HandoffPayload(userInfo: userActivity.userInfo)
+        else {
+            return false
+        }
+        routeHandoff(payload)
+        return true
+    }
+
+    @MainActor
+    func routeHandoff(_ payload: HandoffPayload) {
+        let storage = AppEnvironment.current.storage
+        let rootURL = storage.getDefault()?.url ?? UserDefaultsManagement.storageUrl
+        let resolvedURL = rootURL.flatMap { HandoffPayload.resolveNoteURL(relativePath: payload.relativePath, under: $0) }
+        let matchedNote: Note? =
+            resolvedURL.flatMap { url in
+                storage.getBy(url: url)
+                    ?? storage.noteList.first(where: {
+                        $0.url.resolvingSymlinksInPath().standardizedFileURL.path
+                            == url.resolvingSymlinksInPath().standardizedFileURL.path
+                    })
+            }
+            ?? storage.noteList.first(where: { !$0.isTrash() && $0.title == payload.title })
+
+        if #available(macOS 14, *), let shell = shellWindowController as? ShellWindowController {
+            if shell.window?.isVisible != true { shell.showWindow(nil) }
+            NSApp.activate(ignoringOtherApps: true)
+            if let matchedNote {
+                shell.model.openHandoffNote(matchedNote, bodyLine: payload.bodyLine)
+            } else if !payload.title.isEmpty {
+                shell.model.openNote(titled: payload.title)
+            }
+            return
+        }
+
+        guard let vc = ViewController.shared() else {
+            pendingHandoff = payload
+            return
+        }
+        mainWindowController?.makeNew()
+        NSApp.activate(ignoringOtherApps: true)
+        guard let matchedNote else {
+            if !payload.title.isEmpty,
+                let encoded = payload.title.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
+                let goto = URL(string: "miaoyan://goto/\(encoded)")
+            {
+                RouteMiaoYanGoto(goto)
+            }
+            return
+        }
+        if let items = vc.storageOutlineView.sidebarItems {
+            var sidebarIndex = 0
+            if let sidebarItem = items.first(where: { ($0 as? SidebarItem)?.project == matchedNote.project }) {
+                sidebarIndex = vc.storageOutlineView.row(forItem: sidebarItem)
+            }
+            let targetLine = payload.bodyLine
+            vc.updateTable {
+                DispatchQueue.main.async {
+                    vc.storageOutlineView.selectRowIndexes([sidebarIndex], byExtendingSelection: false)
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+                        if let index = vc.notesTableView.noteList.firstIndex(where: { $0 === matchedNote }) {
+                            vc.notesTableView.selectRowIndexes([index], byExtendingSelection: false)
+                            vc.notesTableView.scrollRowToVisible(row: index, animated: false)
+                        }
+                        if targetLine > 0 {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
+                                vc.editArea.scrollToSourceLine(targetLine, in: matchedNote)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@MainActor
+final class MacHandoffCoordinator {
+    static let shared = MacHandoffCoordinator()
+    private(set) var currentActivity: NSUserActivity?
+
+    func makeActivity(for note: Note, storageRoot: URL?, bodyLine: Int = 0, isEditing: Bool = false) -> NSUserActivity? {
+        guard !note.isTrash() else { return nil }
+        let relative = HandoffPayload.relativePath(of: note.url, under: storageRoot) ?? note.name
+        let payload = HandoffPayload(
+            relativePath: relative,
+            title: note.title,
+            bodyLine: bodyLine,
+            isEditing: isEditing
+        )
+        let activity = NSUserActivity(activityType: HandoffPayload.activityType)
+        activity.title = note.title
+        activity.isEligibleForHandoff = true
+        activity.isEligibleForSearch = false
+        activity.userInfo = payload.userInfo
+        return activity
+    }
+
+    func advertise(note: Note?, bodyLine: Int = 0, isEditing: Bool = false) {
+        guard let note else {
+            currentActivity?.invalidate()
+            currentActivity = nil
+            return
+        }
+        let root = AppEnvironment.current.storage.getDefault()?.url ?? UserDefaultsManagement.storageUrl
+        guard let activity = makeActivity(for: note, storageRoot: root, bodyLine: bodyLine, isEditing: isEditing) else {
+            currentActivity?.invalidate()
+            currentActivity = nil
+            return
+        }
+        currentActivity?.invalidate()
+        currentActivity = activity
+        activity.becomeCurrent()
+    }
 }

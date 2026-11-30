@@ -1,3 +1,4 @@
+import MiaoYanCore
 import XCTest
 
 @testable import MiaoYan
@@ -12,5 +13,60 @@ final class ConflictBackupPathTests: XCTestCase {
         XCTAssertTrue(FileSystemEventManager.isConflictBackup(root.appendingPathComponent(".miaoyan-conflicts/Work-Plan-2026-10-11T15-05-39Z.md")))
         XCTAssertFalse(FileSystemEventManager.isConflictBackup(root.appendingPathComponent("Work/Plan.md")))
         XCTAssertFalse(FileSystemEventManager.isConflictBackup(root.appendingPathComponent("Work/miaoyan-conflicts.md")))
+    }
+
+    @MainActor
+    func testConflictSnapshotRecordsVersionForVisualDiff() throws {
+        let dir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("ConflictSnapshotTests-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        let noteURL = dir.appendingPathComponent("SyncNote.md")
+        try "# Sync\nRemote line".write(to: noteURL, atomically: true, encoding: .utf8)
+        let project = Project(url: dir)
+        let note = Note(url: noteURL, with: project)
+
+        AppEnvironment.current.versionManager.saveConflictSnapshot(
+            for: noteURL, text: "# Sync\nMy unsaved typing"
+        )
+        AppEnvironment.current.versionManager.waitForPendingWork()
+
+        let versions = AppEnvironment.current.versionManager.versions(for: note)
+        XCTAssertEqual(versions.count, 1)
+        let savedText = try String(contentsOf: versions[0].url, encoding: .utf8)
+        XCTAssertEqual(savedText, "# Sync\nMy unsaved typing")
+        let diff = try XCTUnwrap(
+            VersionChanges.between(older: savedText, newer: "# Sync\nRemote line")
+        )
+        XCTAssertEqual(diff.added, 1)
+        XCTAssertEqual(diff.removed, 1)
+    }
+
+    @MainActor
+    func testMacHandoffCoordinatorEncodesRelativePathAndTitle() throws {
+        let root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("MacHandoffTests-\(UUID().uuidString)", isDirectory: true)
+        let folder = root.appendingPathComponent("Journal", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+
+        let noteURL = folder.appendingPathComponent("Morning.md")
+        try "# Morning".write(to: noteURL, atomically: true, encoding: .utf8)
+        let project = Project(url: folder)
+        let note = Note(url: noteURL, with: project)
+
+        let activity = try XCTUnwrap(
+            MacHandoffCoordinator.shared.makeActivity(
+                for: note, storageRoot: root, bodyLine: 12, isEditing: true
+            )
+        )
+        XCTAssertEqual(activity.activityType, HandoffPayload.activityType)
+        XCTAssertTrue(activity.isEligibleForHandoff)
+        let decoded = try XCTUnwrap(HandoffPayload(userInfo: activity.userInfo))
+        XCTAssertEqual(decoded.relativePath, "Journal/Morning.md")
+        XCTAssertEqual(decoded.title, "Morning")
+        XCTAssertEqual(decoded.bodyLine, 12)
+        XCTAssertTrue(decoded.isEditing)
     }
 }

@@ -491,4 +491,14 @@ extension EditTextView {
             showFindIndicator(for: matchRange)
         }
     }
+
+    func scrollToSourceLine(_ bodyLine: Int, in note: Note) {
+        guard bodyLine > 0, let storage = textStorage else { return }
+        let docLine = Frontmatter.lineCount(of: storage.string) + max(0, bodyLine - 1)
+        guard let lineRange = SourceLines.range(ofLine: docLine, in: storage.mutableString),
+            NSMaxRange(lineRange) <= storage.length
+        else { return }
+        setSelectedRange(NSRange(location: lineRange.location, length: 0))
+        scrollRangeToVisible(lineRange)
+    }
 }

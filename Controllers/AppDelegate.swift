@@ -1,5 +1,6 @@
 import Cocoa
 import KeyboardShortcuts
+import MiaoYanCore
 import Sparkle
 import os.log
 
@@ -20,6 +21,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
     /// A miaoyan://goto that arrived before the window, as the CLI's
     /// `miao open` sends when it launches the app.
     public var pendingGoto: URL?
+    public var pendingHandoff: HandoffPayload?
     let appContext = AppContext.shared
     private var updaterController: SPUStandardUpdaterController?
 
@@ -138,6 +140,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
             } else if let goto = pendingGoto {
                 pendingGoto = nil
                 RouteMiaoYanGoto(goto)
+            } else if let handoff = pendingHandoff {
+                pendingHandoff = nil
+                routeHandoff(handoff)
             }
             return
         }
@@ -167,6 +172,13 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         }
 
         mainWC.applyMiaoYanAppearance()
+
+        if let handoff = pendingHandoff {
+            pendingHandoff = nil
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
+                self?.routeHandoff(handoff)
+            }
+        }
 
         // Failsafe: Ensure window reveals after 3 seconds even if list loading hangs or fails
         DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {

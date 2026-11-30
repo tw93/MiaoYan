@@ -38,6 +38,17 @@ final class NoteVersionManager: @unchecked Sendable {
         saveVersion(key: key, text: text, force: force, exact: exact, completion: completion)
     }
 
+    @MainActor
+    func saveConflictSnapshot(
+        for url: URL, text: String, completion: (@MainActor @Sendable () -> Void)? = nil
+    ) {
+        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            completion?()
+            return
+        }
+        saveVersion(key: versionKey(for: url), text: text, force: true, exact: true, completion: completion)
+    }
+
     private func saveVersion(
         key: String, text: String, force: Bool, exact: Bool = false, completion: (@MainActor @Sendable () -> Void)? = nil
     ) {

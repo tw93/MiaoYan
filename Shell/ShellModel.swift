@@ -245,6 +245,9 @@ final class ShellModel {
             if !isExtendingSelection, selectedNoteURL != oldValue { extraSelectedURLs = [] }
             guard let url = selectedNoteURL, url != oldValue else { return }
             UserDefaultsManagement.lastSelectedURL = url
+            if let note = storage.getBy(url: url) {
+                MacHandoffCoordinator.shared.advertise(note: note, isEditing: editorMode != .preview)
+            }
         }
     }
 
