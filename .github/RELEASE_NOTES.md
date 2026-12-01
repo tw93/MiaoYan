@@ -9,9 +9,9 @@
 7. 支持 ==高亮== 语法与预览内联脚注，源码编辑区可直接点击勾选待办方框
 8. 搜索支持按 #标签 和 todo: 待办筛选，点开搜索结果自动跳到第一处匹配并高亮
 9. 支持直接将粘贴或插入的图片上传到 S3 或 Cloudflare R2 存储桶，密钥保存在系统钥匙串中
-10. 在 Mac、iPhone 和 iPad 之间可通过系统接力（Handoff）接着当前位置读或写同一篇笔记，只调整缩进或空行的修改也会记入历史版本，同步冲突时自动保存快照供对比
-11. iPhone 和 iPad：支持导出 PDF、复制富文本与 HTML，分享为图片支持自由开关底部署名，启动后自动离线同步云端笔记与附件
-12. iPhone 和 iPad：编辑器表格按列等宽对齐，列表自动悬挂缩进，iPad 支持分栏边写边看实时预览并同步滚动，支持从其他应用直接拖入图片，多窗口下打开链接落到最前面的窗口
+10. 在 Mac、iPhone 和 iPad 之间可通过系统接力（Handoff）接着当前位置读或写同一篇笔记，Mac 上遇到同步冲突或其他设备刚改过同一篇笔记时，先保存那一版供对比
+11. iPhone 和 iPad：支持导出 PDF 和复制 HTML，云端笔记自动下载供离线阅读，附件只在 Wi-Fi 等不计流量的网络下下载
+12. iPhone 和 iPad：编辑器表格按列等宽对齐，列表自动悬挂缩进，iPad 支持分栏边写边看实时预览，预览跟着编辑位置滚动，支持从其他应用直接拖入图片，多窗口下打开链接落到最前面的窗口
 
 ---
 
@@ -24,6 +24,6 @@
 7. Notes support ==highlight== marks and inline footnote previews, and task checkboxes can be ticked right in the Markdown source
 8. Search filters notes by #tag and todo: items, and opening a match jumps straight to the first hit
 9. Pasted or inserted images can upload straight to an S3 or Cloudflare R2 bucket, with the secret key kept in your Keychain
-10. Handoff lets you pick up the note you are reading or writing at the same place across Mac, iPhone and iPad, version history records indent- and blank-line-only edits, and sync conflicts save snapshots for side-by-side comparison
-11. iPhone and iPad: Export notes to PDF, copy rich text and HTML, freely show or hide the bottom signature in Share as Image, and automatically keep iCloud notes and attachments downloaded offline
-12. iPhone and iPad: Align Markdown tables and hanging list indents in the editor, and on iPad use side-by-side Split View preview with synced scrolling, drag images in from other apps, and open links in the frontmost window
+10. Handoff lets you pick up the note you are reading or writing at the same place across Mac, iPhone and iPad, and on Mac a sync conflict or an edit just made on another device is kept as a snapshot for side-by-side comparison
+11. iPhone and iPad: Export notes to PDF and copy them as HTML, with iCloud notes downloaded for offline reading and attachments following on Wi-Fi or another unmetered network
+12. iPhone and iPad: Align Markdown tables and hanging list indents in the editor, and on iPad use side-by-side Split View preview that follows your place as you write, drag images in from other apps, and open links in the frontmost window
