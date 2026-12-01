@@ -268,4 +268,60 @@ final class PdfFinisherTests: XCTestCase {
         XCTAssertEqual(links.compactMap(\.url), [other])
         XCTAssertEqual(links.filter { $0.url == nil }.count, 1)
     }
+
+    // MARK: - Chinese text reads as its ideographs
+
+    /// PingFang draws 一 and the radical ⼀ with one glyph, and the PDF
+    /// writer named the glyph by the radical: an exported note copied and
+    /// searched as ⼀⻚⻓⽤ (2026-12-01).
+    func testChineseInTheFinishedPdfCopiesAsItsIdeographs() throws {
+        let words = "一页长用文字"
+        let data = NSMutableData()
+        var box = Self.page
+        let consumer = try XCTUnwrap(CGDataConsumer(data: data))
+        let context = try XCTUnwrap(CGContext(consumer: consumer, mediaBox: &box, nil))
+        context.beginPDFPage(nil)
+        // WebKit prints glyphs alone, as here, and the writer works out
+        // their text from the font, choosing the lower code point; a line
+        // drawn from a string hands it the characters and comes out right.
+        let font = CTFontCreateWithName("PingFangSC-Regular" as CFString, 14, nil)
+        var units = Array(words.utf16)
+        var glyphs = [CGGlyph](repeating: 0, count: units.count)
+        XCTAssertTrue(CTFontGetGlyphsForCharacters(font, &units, &glyphs, units.count))
+        let positions = (0..<glyphs.count).map { CGPoint(x: 72 + CGFloat($0) * 16, y: 700) }
+        CTFontDrawGlyphs(font, glyphs, positions, glyphs.count, context)
+        context.endPDFPage()
+        context.closePDF()
+        let isRadical: (Character) -> Bool = { $0.unicodeScalars.contains { (0x2E80...0x2FDF).contains($0.value) } }
+        let printed = (PDFDocument(data: data as Data)?.page(at: 0)?.string ?? "").filter { !$0.isWhitespace }
+        XCTAssertTrue(printed.contains(where: isRadical), "the writer still names the glyphs by radicals: \(printed)")
+
+        let finished = PdfFinisher.finish(
+            pdfData: data as Data, title: "T", marks: MPreviewView.HeadingExtractResult(items: [], totalHeight: 0), page: nil, pageNumbers: false)
+        let text = (PDFDocument(data: finished)?.page(at: 0)?.string ?? "").filter { !$0.isWhitespace }
+        XCTAssertEqual(text, words)
+        XCTAssertEqual(Self.streamsWithoutLength(in: finished), 0)
+    }
+
+    func testEveryFormOfTheTextMapIsRewritten() throws {
+        let cmap = """
+            2 beginbfchar
+            <01> <2f00>
+            <02> <0041>
+            endbfchar
+            3 beginbfrange
+            <03><03><2eda>
+            <04><06><2f00>
+            <07><08>[<2f64> <4e2d>]
+            endbfrange
+            """
+        let lookup: (UInt32) -> UInt32? = { PdfTextRepair.ideograph(for: $0, font: "PingFangSC-Regular") }
+        let fixed = try XCTUnwrap(PdfTextRepair.rewrite(cmap, using: lookup))
+        XCTAssertTrue(fixed.contains("<01> <4e00>"), fixed)
+        XCTAssertTrue(fixed.contains("<02> <0041>"), fixed)
+        XCTAssertTrue(fixed.contains("<03><03><9875>"), "⻚ is 页 in PingFang SC: \(fixed)")
+        XCTAssertTrue(fixed.contains("<04><06>[<4e00> <4e28> <4e36>]"), fixed)
+        XCTAssertTrue(fixed.contains("<07><08>[<7528> <4e2d>]"), fixed)
+        XCTAssertNil(PdfTextRepair.rewrite("1 beginbfchar\n<01> <4e00>\nendbfchar", using: lookup), "a map with no radical is left alone")
+    }
 }

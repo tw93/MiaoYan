@@ -13,7 +13,8 @@ import PDFKit
 /// PDFKit wrote no outline at all, so the headings never became bookmarks;
 /// and an in-page link still pointed at the temporary HTML file the page
 /// was printed from. `drawPDFPage` keeps each page's text as text and its
-/// pictures as they were.
+/// pictures as they were. Last, `PdfTextRepair` makes the Chinese copy as
+/// the ideographs it shows, not the radicals that share their glyphs.
 enum PdfFinisher {
     /// `page` is the address the PDF was printed from: a link back to it is
     /// an in-page link.
@@ -76,7 +77,7 @@ enum PdfFinisher {
             CGPDFContextSetOutline(context, outline as CFDictionary)
         }
         context.closePDF()
-        return output.length > 0 ? output as Data : pdfData
+        return output.length > 0 ? PdfTextRepair.repair(output as Data) : pdfData
     }
 
     /// Where a heading or a link's target is: a page index and the height
