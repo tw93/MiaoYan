@@ -184,6 +184,30 @@ final class GitHubAlertsTests: XCTestCase {
         XCTAssertNil(storage.attribute(.backgroundColor, at: codeInnerRange.location, effectiveRange: nil))
     }
 
+    /// The editor pairs `==` where the preview does: not across two inline
+    /// formulas, inside a bare URL or over a table row's pipe, while a
+    /// highlight around a formula still holds it.
+    @MainActor
+    func testEditorHighlightSkipsMathURLsAndTableCellsAsThePreviewDoes() {
+        let dir = FileManager.default.temporaryDirectory
+        let note = Note(url: dir.appendingPathComponent("HighlightMasks.md"), with: Project(url: dir, label: "test", isRoot: true))
+        for (text, washed) in [
+            ("$a==b$ and $c==d$", "and"),
+            ("see https://example.com/?q==1&r==2 now", "1&r"),
+            ("| x==1 | y==2 |\n| --- | --- |", " | "),
+            (#"\(a==b\) and \(c==d\)"#, "and"),
+        ] {
+            let storage = NSTextStorage(string: text)
+            MarkdownRuleHighlighter.highlightMarkdown(attributedString: storage, note: note)
+            let at = (text as NSString).range(of: washed).location
+            XCTAssertNil(storage.attribute(.markHighlight, at: at, effectiveRange: nil), text)
+            XCTAssertFalse((renderMarkdownHTML(markdown: text, useGithubLineBreak: false) ?? "").contains("<mark>"), text)
+        }
+        let around = NSTextStorage(string: "==note $a==b$ here==")
+        MarkdownRuleHighlighter.highlightMarkdown(attributedString: around, note: note)
+        XCTAssertNotNil(around.attribute(.markHighlight, at: (around.string as NSString).range(of: "here").location, effectiveRange: nil))
+    }
+
     func testFootnotesEmitFootnoteSectionAndRefAnchors() {
         let html = renderMarkdownHTML(markdown: "Claim[^1]\n\n[^1]: Grounded source.", useGithubLineBreak: false)!
         XCTAssertTrue(html.contains("class=\"footnotes\""), html)

@@ -76,6 +76,31 @@ enum MarkdownRuleHighlighter {
         return (String(utf16CodeUnits: units, count: units.count), range.location)
     }
 
+    private static let highlightMathRegex = try? NSRegularExpression(
+        pattern: #"\$\$[\s\S]+?\$\$|(?<![\\$])\$[^$\r\n]+?(?<!\\)\$|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]"#)
+    private static let bareURLRegex = try? NSRegularExpression(pattern: #"(?:(?:https?|ftp)://|www\.)[^\s<>]+"#)
+    private static let tableRowRegex = try? NSRegularExpression(pattern: #"^[ \t]*\|.*$"#, options: [.anchorsMatchLines])
+
+    /// `text` with the `=` of math and bare URLs turned into `x` and a table
+    /// row's pipes into line breaks, the same length, so `==` pairs only
+    /// where the preview's `renderHighlightMarks` would draw a highlight.
+    static func textWithHighlightMasks(_ text: String) -> String {
+        let ns = text as NSString
+        let full = NSRange(location: 0, length: ns.length)
+        var units = [unichar](repeating: 0, count: ns.length)
+        ns.getCharacters(&units, range: full)
+        func replace(_ regex: NSRegularExpression?, _ from: unichar, with to: unichar) {
+            regex?.enumerateMatches(in: text, range: full) { result, _, _ in
+                guard let range = result?.range else { return }
+                for index in range.location..<range.upperBound where units[index] == from { units[index] = to }
+            }
+        }
+        replace(highlightMathRegex, 0x3D, with: 0x78)
+        replace(bareURLRegex, 0x3D, with: 0x78)
+        replace(tableRowRegex, 0x7C, with: 0x0A)
+        return String(utf16CodeUnits: units, count: units.count)
+    }
+
     // swiftlint:disable:next cyclomatic_complexity
     static func highlightMarkdown(attributedString: NSMutableAttributedString, paragraphRange: NSRange? = nil, note: Note) {
         let paragraphRange = paragraphRange ?? NSRange(0..<attributedString.length)
@@ -163,6 +188,20 @@ enum MarkdownRuleHighlighter {
             }
         }
 
+        // `==` pairs as the preview pairs it: an `=` in math or a bare URL is
+        // no mark, and a table row's cells end at their pipes.
+        func highlightMatches(_ body: @escaping (_ range: NSRange, _ delimiterLength: Int) -> Void) {
+            let paragraph = (emphasis.text as NSString).substring(with: emphasisRange)
+            guard paragraph.contains("==") else { return }
+            let masked = textWithHighlightMasks(paragraph)
+            NotesTextProcessor.markHighlightRegex.matches(masked, range: NSRange(location: 0, length: (masked as NSString).length)) { result in
+                guard let result else { return }
+                let range = NSRange(location: result.range.location + paragraphRange.location, length: result.range.length)
+                guard range.upperBound <= attributedString.length else { return }
+                body(range, result.range(at: 1).length)
+            }
+        }
+
         emphasisMatches(NotesTextProcessor.italicRegex) { range, delimiterLength in
             attributedString.fixAttributes(in: range)
             attributedString.addAttribute(.foregroundColor, value: NotesTextProcessor.titleColor, range: range)
@@ -181,7 +220,7 @@ enum MarkdownRuleHighlighter {
             markDelimiters(of: range, length: delimiterLength)
         }
 
-        emphasisMatches(NotesTextProcessor.markHighlightRegex) { range, delimiterLength in
+        highlightMatches { range, delimiterLength in
             attributedString.fixAttributes(in: range)
             let innerRange = NSRange(location: range.location + delimiterLength, length: range.length - delimiterLength * 2)
             if innerRange.length > 0 {

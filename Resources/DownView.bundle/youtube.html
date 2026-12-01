@@ -19,12 +19,24 @@ iframe { display: block; width: 100%; height: 100%; border: 0; }
   if (!/^[A-Za-z0-9_-]{11}$/.test(id)) return;
   var start = parseInt(query.get('start') || '', 10);
   var frame = document.createElement('iframe');
-  frame.src = 'https://www.youtube-nocookie.com/embed/' + id + (start > 0 ? '?start=' + start : '');
+  // enablejsapi lets the player take the pause the preview sends on leaving.
+  frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?enablejsapi=1' + (start > 0 ? '&start=' + start : '');
   frame.title = 'YouTube';
   frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
   frame.allowFullscreen = true;
   frame.referrerPolicy = 'strict-origin-when-cross-origin';
   document.body.appendChild(frame);
+  // The preview frames this page, not the player: pass its pause on.
+  window.addEventListener('message', function (event) {
+    if (event.source !== window.parent || typeof event.data !== 'string') return;
+    try {
+      var message = JSON.parse(event.data);
+      if (message.event !== 'command' || message.func !== 'pauseVideo') return;
+    } catch (_) {
+      return;
+    }
+    frame.contentWindow.postMessage(event.data, 'https://www.youtube-nocookie.com');
+  });
 })();
 </script>
 </body>

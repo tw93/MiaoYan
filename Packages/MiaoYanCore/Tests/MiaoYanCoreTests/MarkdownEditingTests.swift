@@ -63,6 +63,23 @@ final class MarkdownEditingTests: XCTestCase {
         XCTAssertNil(TaskMarker.toggleEdit(at: fencedBox + 1, in: text))
     }
 
+    /// A box inside code stays text however the fence is written: indented
+    /// under a list item (the preview draws it as the item's code), of
+    /// tildes, or never closed.
+    func testABoxInAnyKindOfCodeStaysText() {
+        for code in [
+            "- item\n  ```\n  - [ ] example\n  ```\n- [ ] real",
+            "~~~\n- [ ] example\n~~~\n- [ ] real",
+            "- [ ] real\n```\n- [ ] example",
+        ] {
+            let text = code as NSString
+            let example = text.range(of: "[ ] example").location
+            XCTAssertNil(TaskMarker.toggleEdit(at: example + 1, in: text), code)
+            let real = text.range(of: "[ ] real").location
+            XCTAssertEqual(TaskMarker.toggleEdit(at: real + 1, in: text)?.replacement, "x", code)
+        }
+    }
+
     // MARK: List continuation
 
     private func pressReturn(_ text: String, at caret: Int? = nil) -> (String, Int)? {

@@ -289,6 +289,10 @@ final class MediaPlaceholderTests: XCTestCase {
         let relay = try String(contentsOf: bundle.appendingPathComponent("youtube.html"), encoding: .utf8)
         XCTAssertTrue(PreviewMedia.youTubeRelay.hasSuffix("/DownView.bundle/youtube.html"))
         XCTAssertTrue(relay.contains("https://www.youtube-nocookie.com/embed/"))
+        // Leaving the preview posts `pauseVideo` to this page, which must hand
+        // it to a player that takes commands (2026-12-01: it reached neither).
+        XCTAssertTrue(relay.contains("'?enablejsapi=1'"), "the player takes commands")
+        XCTAssertTrue(relay.contains("frame.contentWindow.postMessage(event.data"), "the relay passes the pause on")
     }
 
     /// Slides render the raw markdown in the page, so their frames go through

@@ -100,9 +100,10 @@ public enum TaskMarker {
         else { return nil }
         let boxRange = match.range(at: 1)
         let stateRange = match.range(at: 2)
+        // Code is told by the scan the table commands use, so a fence of
+        // tildes, one indented under a list item and a `$$` formula count.
         guard NSLocationInRange(characterIndex, boxRange),
-            !ListContinuation.isInFencedCode(at: line.location, in: text),
-            !isInTildeFencedCode(lineStart: line.location, in: text)
+            !TableEditing.codeLineStarts(in: text, covering: line).contains(line.location)
         else { return nil }
         let current = text.substring(with: stateRange)
         return ToggleEdit(
@@ -135,53 +136,6 @@ public enum TaskMarker {
     private static let lineBoxRegex = try! NSRegularExpression(
         pattern: #"^[ \t>]*(?:[-*+]|\d{1,9}[.)])[ \t]+(\[([ xX])\])"#,
         options: [.dotMatchesLineSeparators])
-
-    private static func isInTildeFencedCode(lineStart target: Int, in text: NSString) -> Bool {
-        guard text.range(of: "~~~").location != NSNotFound else { return false }
-        var openedCount: (start: Int, count: Int)?
-        var inside = false
-        SourceLines.forEach(in: text) { _, range in
-            let start = range.location
-            if let opened = openedCount {
-                if let count = tildeFenceCount(range, in: text, closingOnly: true), count >= opened.count {
-                    inside = opened.start < target && target <= start
-                    openedCount = nil
-                    return !inside && start < target
-                }
-                return true
-            }
-            if let count = tildeFenceCount(range, in: text, closingOnly: false) {
-                openedCount = (start, count)
-            }
-            return start < target
-        }
-        return inside
-    }
-
-    private static func tildeFenceCount(_ line: NSRange, in text: NSString, closingOnly: Bool) -> Int? {
-        var index = line.location
-        let end = NSMaxRange(line)
-        var spaces = 0
-        while index < end, text.character(at: index) == 0x20, spaces < 4 {
-            index += 1
-            spaces += 1
-        }
-        guard spaces < 4, index + 3 <= end, text.character(at: index) == 0x7E else { return nil }
-        var count = 0
-        while index < end, text.character(at: index) == 0x7E {
-            count += 1
-            index += 1
-        }
-        guard count >= 3 else { return nil }
-        if closingOnly {
-            let cleanTail = (index..<end).allSatisfy {
-                let unit = text.character(at: $0)
-                return unit == 0x20 || unit == 0x09
-            }
-            guard cleanTail else { return nil }
-        }
-        return count
-    }
 }
 
 /// What Return does at the end of a list or quote line: the next item's
