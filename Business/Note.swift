@@ -23,6 +23,28 @@ public class Note: NSObject {
 
     public var isPinned: Bool = false
     public var modifiedLocalAt = Date()
+    /// The file as this app last read or wrote it. A save checks the file
+    /// against it before writing: an edit made elsewhere since then is
+    /// kept as a backup, not written over (`keepVersionWrittenElsewhere`).
+    var diskState: DiskState?
+    struct DiskState {
+        let stamp: FileStamp?
+        /// Every byte hashed; the stamp only spares the read.
+        let digest: Int
+    }
+    /// The file's inode, size and modification time. Another writer can put
+    /// the date back but not the inode a replace makes: a rename on another
+    /// Mac kept the size and the date, and iCloud brought it in as a new
+    /// file. The status change time is left out, since the caret kept in
+    /// an extended attribute moves it on every pause in typing.
+    struct FileStamp: Equatable, Sendable {
+        let inode: UInt64
+        let size: Int64
+        let modified: [Int]
+    }
+    /// The digest of the version last kept from elsewhere, so a save that
+    /// keeps failing does not back the same one up again on every retry.
+    private var keptElsewhereDigest: Int?
 
     public var imageUrl: [URL]?
     public var isParsed = false
@@ -159,7 +181,7 @@ public class Note: NSObject {
 
     func load() {
         if let read = readContent() {
-            adoptReadContent(read.text, damaged: read.damaged)
+            adoptReadContent(read.text, damaged: read.damaged, stamp: read.stamp, digest: read.digest)
             loadModifiedLocalAt()
             return
         }
@@ -168,7 +190,7 @@ public class Note: NSObject {
 
     func loadAsync() async {
         if let read = await readContentAsync() {
-            adoptReadContent(read.text, damaged: read.damaged)
+            adoptReadContent(read.text, damaged: read.damaged, stamp: read.stamp, digest: read.digest)
             loadModifiedLocalAt()
             return
         }
@@ -177,8 +199,9 @@ public class Note: NSObject {
 
     /// Every successful read goes through here, so a body changed on disk by
     /// another app or device also refreshes the backlinks it contributes.
-    private func adoptReadContent(_ attributedString: NSAttributedString, damaged: Bool) {
+    private func adoptReadContent(_ attributedString: NSAttributedString, damaged: Bool, stamp: FileStamp?, digest: Int) {
         content = NSMutableAttributedString(attributedString: attributedString)
+        diskState = DiskState(stamp: stamp, digest: digest)
         isContentLoaded = true
         readFailed = false
         hasDamagedText = damaged
@@ -206,7 +229,7 @@ public class Note: NSObject {
 
         if modifiedAt != modifiedLocalAt {
             if let read = readContent() {
-                adoptReadContent(read.text, damaged: read.damaged)
+                adoptReadContent(read.text, damaged: read.damaged, stamp: read.stamp, digest: read.digest)
             } else {
                 markLoadFailure(context: "Note.reload")
             }
@@ -219,7 +242,7 @@ public class Note: NSObject {
 
     public func forceReload() {
         if let read = readContent() {
-            adoptReadContent(read.text, damaged: read.damaged)
+            adoptReadContent(read.text, damaged: read.damaged, stamp: read.stamp, digest: read.digest)
             return
         }
         markLoadFailure(context: "Note.forceReload")
@@ -266,8 +289,10 @@ public class Note: NSObject {
 
     public func getFileModifiedDate() -> Date? {
         do {
-            let url = getURL()
-            let path = url.path
+            // The file a link points to, which saves write and reads read;
+            // the link's own date never moved, so a synced change behind it
+            // went unseen.
+            let path = getURL().resolvingSymlinksInPath().path
 
             let attr = try FileManager.default.attributesOfItem(atPath: path)
 
@@ -471,29 +496,109 @@ public class Note: NSObject {
 
     /// The file's text, and whether it is UTF-8 with invalid bytes, which
     /// `NoteText.decode` shows as U+FFFD and the note must not write back.
-    private func readContent() -> (text: NSAttributedString, damaged: Bool)? {
-        guard let url = getContentFileURL(), let data = try? Data(contentsOf: url) else { return nil }
-        if let text = try? NSAttributedString(data: data, options: getDocOptions(), documentAttributes: nil) {
-            return (text, false)
-        }
-        guard let text = NoteText.decode(data) else { return nil }
-        return (NSAttributedString(string: text), NoteText.mayBeDamagedUTF8(data))
+    /// A file read: its text, whether it was damaged UTF-8, its stamp taken
+    /// before the read (a change landing during it then shows as one) and
+    /// its digest.
+    struct FileRead {
+        let text: NSAttributedString
+        let damaged: Bool
+        let stamp: FileStamp?
+        let digest: Int
     }
 
-    private func readContentAsync() async -> (text: NSAttributedString, damaged: Bool)? {
+    /// The file's text and what it was read from, for a caller that adopts
+    /// it itself (the file watcher).
+    func readFile() -> FileRead? {
+        guard let read = readContent() else { return nil }
+        hasDamagedText = read.damaged
+        return read
+    }
+
+    private func readContent() -> FileRead? {
+        guard let url = getContentFileURL() else { return nil }
+        let stamp = Self.stamp(at: url)
+        guard let data = try? Data(contentsOf: url) else { return nil }
+        if let text = try? NSAttributedString(data: data, options: getDocOptions(), documentAttributes: nil) {
+            return FileRead(text: text, damaged: false, stamp: stamp, digest: Self.digest(data))
+        }
+        guard let text = NoteText.decode(data) else { return nil }
+        return FileRead(
+            text: NSAttributedString(string: text), damaged: NoteText.mayBeDamagedUTF8(data), stamp: stamp, digest: Self.digest(data))
+    }
+
+    /// Every byte hashed; `Data`'s own hash reads only the first 80.
+    nonisolated static func digest(_ data: Data) -> Int {
+        var hasher = Hasher()
+        data.withUnsafeBytes { hasher.combine(bytes: $0) }
+        return hasher.finalize()
+    }
+
+    /// The stamp of the file at `url`, a link followed to its file.
+    nonisolated static func stamp(at url: URL) -> FileStamp? {
+        var info = stat()
+        guard stat(url.path, &info) == 0 else { return nil }
+        return FileStamp(
+            inode: UInt64(info.st_ino), size: Int64(info.st_size),
+            modified: [Int(info.st_mtimespec.tv_sec), info.st_mtimespec.tv_nsec])
+    }
+
+    private func readContentAsync() async -> FileRead? {
         guard let url = getContentFileURL() else { return nil }
 
-        let read = await Task.detached(priority: .userInitiated) { () -> (String, Bool)? in
+        let read = await Task.detached(priority: .userInitiated) { () -> DecodedFile? in
+            let stamp = Note.stamp(at: url)
             guard let data = try? Data(contentsOf: url), let text = NoteText.decode(data) else { return nil }
-            return (text, NoteText.mayBeDamagedUTF8(data))
+            return DecodedFile(text: text, damaged: NoteText.mayBeDamagedUTF8(data), stamp: stamp, digest: Note.digest(data))
         }.value
 
-        guard let (string, damaged) = read else { return nil }
+        guard let read else { return nil }
 
         let attrs: [NSAttributedString.Key: Any] = [
             .font: UserDefaultsManagement.noteFont as Any
         ]
-        return (NSAttributedString(string: string, attributes: attrs), damaged)
+        return FileRead(
+            text: NSAttributedString(string: read.text, attributes: attrs), damaged: read.damaged, stamp: read.stamp, digest: read.digest)
+    }
+
+    private struct DecodedFile: Sendable {
+        let text: String
+        let damaged: Bool
+        let stamp: FileStamp?
+        let digest: Int
+    }
+
+    /// Notes what the file holds now, `bytes` being what was just read or
+    /// written.
+    func recordDiskState(of bytes: Data, stamp: FileStamp?? = nil) {
+        diskState = DiskState(stamp: stamp ?? Self.stamp(at: url), digest: Self.digest(bytes))
+    }
+
+    /// The file's text when it no longer is what this app last read or
+    /// wrote: another device or app changed it since.
+    private func textWrittenElsewhere(since known: DiskState, at url: URL) -> (text: String, digest: Int)? {
+        if let stamp = Self.stamp(at: url), stamp == known.stamp { return nil }
+        guard let data = try? Data(contentsOf: url) else { return nil }
+        let digest = Self.digest(data)
+        guard digest != known.digest, let text = NoteText.decode(data) ?? String(bytes: data, encoding: .isoLatin1) else { return nil }
+        return (text, digest)
+    }
+
+    /// Backs up the version another device wrote before this save replaces
+    /// it, with a snapshot to compare in version history. Saving while it
+    /// came in used to write over it with nothing kept. Said only outside a
+    /// rename's link pass, whose own write to a note opened meanwhile can
+    /// land here and is merged after.
+    /// When the backup folder cannot be written the save still goes ahead,
+    /// the typing being the one copy of its text, and says the other version
+    /// is in version history.
+    private func keepVersionWrittenElsewhere(_ text: String, digest: Int) {
+        guard digest != keptElsewhereDigest else { return }
+        NoteVersionManager.shared.saveConflictSnapshot(for: url, text: text)
+        let backedUp = FileSystemEventManager.writeConflictBackup(for: self, editorContent: text, storage: sharedStorage)
+        if backedUp { keptElsewhereDigest = digest }
+        guard sharedStorage.pendingWikilinkRewrite == nil else { return }
+        _ = Self.showFailure(
+            I18n.str(backedUp ? "This note changed elsewhere. That version was backed up" : "This note changed elsewhere. That version is in version history"))
     }
 
     func isMarkdown() -> Bool {
@@ -689,6 +794,9 @@ public class Note: NSObject {
                 return false
             }
             let dst = contentSrc ?? getURL()
+            if let contentSrc, let known = diskState, let other = textWrittenElsewhere(since: known, at: contentSrc) {
+                keepVersionWrittenElsewhere(other.text, digest: other.digest)
+            }
 
             var originalContentsURL: URL?
             if let contentSrc = contentSrc {
@@ -715,6 +823,10 @@ public class Note: NSObject {
             }
 
             modifiedLocalAt = Date()
+            if let bytes = fileWrapper.regularFileContents { recordDiskState(of: bytes) }
+            // Kept once while saves fail; after one lands, the same version
+            // coming back is news again.
+            keptElsewhereDigest = nil
             NoteVersionManager.shared.saveVersionIfNeeded(for: self)
             if !project.isExternal {
                 WikilinkIndex.shared.updateNote(title: title, content: attributedString.string)

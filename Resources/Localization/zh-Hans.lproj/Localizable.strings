@@ -135,6 +135,9 @@
 "Saved to Downloads" = "已导出到下载文件夹";
 "Saved" = "已保存";
 "Changed on disk. Your version was backed up" = "检测到外部修改，本地内容已备份";
+"This note changed elsewhere. That version was backed up" = "检测到外部修改，外部那一版已备份";
+"This note changed elsewhere. That version is in version history" = "检测到外部修改，外部那一版在版本历史里";
+"Changed on disk. Your version is in version history" = "检测到外部修改，本地内容在版本历史里";
 "Can't switch notes while exporting" = "导出过程中无法切换笔记";
 "Couldn't move %d note(s) to Trash" = "%d 篇笔记未能移到废纸篓，可能受权限或同步限制";
 "Couldn't restore %d note(s) from the Trash" = "%d 篇笔记未能从废纸篓恢复";
@@ -142,10 +145,10 @@
 "Upload failed. The local image was kept" = "图片上传失败，已保留本地路径";
 "The bucket refused the upload (%@). The local image was kept" = "存储桶拒绝了上传（%@），已保留本地路径";
 "The public URL does not show the uploaded image. The local image was kept" = "访问地址打不开刚上传的图片，已保留本地路径";
-"Install and set up %@ first" = "请先安装并配置 %@";
-"Press ⌘⇧W to leave single-file mode" = "按 ⌘⇧W 退出独立编辑模式";
 "The image upload settings are incomplete. The local image was kept" = "图片上传的设置不完整，已保留本地路径";
 "Add the bucket name at the end of the S3 API address" = "在 S3 API 地址末尾加上存储桶名称";
+"Install and set up %@ first" = "请先安装并配置 %@";
+"Press ⌘⇧W to leave single-file mode" = "按 ⌘⇧W 退出独立编辑模式";
 "No note has this title" = "没有找到这个标题的笔记";
 "Several notes share this title. Showing search results" = "有多篇同名笔记，已显示搜索结果";
 "Note link copied" = "已拷贝笔记链接";

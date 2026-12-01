@@ -847,6 +847,235 @@ final class NoteSaveDebounceTests: XCTestCase {
         XCTAssertEqual(manager.deferredRecheckRuns, 1, "five requests while saving run one re-check")
     }
 
+    /// A note opened while a rename's link pass ran differed from the file
+    /// the pass had just written, and the watcher backed it up as a conflict
+    /// with "Changed on disk"; the pass's own edit is no conflict.
+    @MainActor
+    func testARenamesLinkPassIsNotTakenForAConflict() async throws {
+        let url = tempDir.appendingPathComponent("linking.md")
+        try "Read [[Old]].".write(to: url, atomically: true, encoding: .utf8)
+        let storage = Storage(loadsLibrary: false)
+        let project = Project(url: tempDir, label: "test", isRoot: true, isDefault: true)
+        _ = storage.add(project: project)
+        defer { storage.removeBy(project: project) }
+        let note = Note(url: url, with: project)
+        note.sharedStorage = storage
+        note.load()
+        storage.add(note)
+        let previous = EditTextView.note
+        EditTextView.note = note
+        defer { EditTextView.note = previous }
+        let host = FileEventHostStub()
+        host.buffer = (note, "Read [[Old]].")
+        let manager = FileSystemEventManager(storage: storage, delegate: host)
+
+        let gate = AsyncStream<Void>.makeStream()
+        storage.pendingWikilinkRewrite = Task { for await _ in gate.stream {} }
+        storage.pendingWikilinkRenames = [.init(from: "Old", to: "New", titleKeys: [])]
+        defer {
+            gate.continuation.finish()
+            storage.pendingWikilinkRewrite = nil
+            storage.pendingWikilinkRenames = []
+        }
+        try "Read [[New]].".write(to: url, atomically: true, encoding: .utf8)
+        manager.recheckNote(note)
+        XCTAssertEqual(host.toasts, [], "the pass's edit is no conflict")
+        XCTAssertEqual(note.content.string, "Read [[Old]].", "adoptRewrittenNotes brings the edit in")
+
+        // Another device's edit during the pass is not the pass's write: it
+        // is taken at once, with the open text backed up, not left for a
+        // save to write over.
+        try "Rewritten elsewhere.".write(to: url, atomically: true, encoding: .utf8)
+        manager.recheckNote(note)
+        XCTAssertEqual(note.content.string, "Rewritten elsewhere.")
+        XCTAssertEqual(host.toasts.count, 1, "the open text was backed up")
+    }
+
+    /// The versions kept in the conflicts folder.
+    @MainActor
+    private func conflictBackups() -> [String] {
+        let folder = tempDir.appendingPathComponent(FileSystemEventManager.conflictsFolderName)
+        let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+        return files.compactMap { try? String(contentsOf: $0, encoding: .utf8) }
+    }
+
+    /// A loaded note in its own storage, with the failure toasts captured.
+    @MainActor
+    private func loadedNote(_ name: String, _ text: String) throws -> (note: Note, shown: () -> [String]) {
+        let url = tempDir.appendingPathComponent(name)
+        try text.write(to: url, atomically: true, encoding: .utf8)
+        let storage = Storage(loadsLibrary: false)
+        let project = Project(url: tempDir, label: "test", isRoot: true, isDefault: true)
+        _ = storage.add(project: project)
+        let note = Note(url: url, with: project)
+        note.sharedStorage = storage
+        note.load()
+        storage.add(note)
+        var shown: [String] = []
+        let previous = Note.showFailure
+        Note.showFailure = {
+            shown.append($0)
+            return true
+        }
+        addTeardownBlock { @MainActor in
+            Note.showFailure = previous
+            storage.removeBy(project: project)
+        }
+        return (note, { shown })
+    }
+
+    /// Another device's edit landing while a save waits was written over by
+    /// that save with nothing kept. The save keeps it as a backup first.
+    @MainActor
+    func testAnOutsideEditIsNotWrittenOverByAWaitingSave() throws {
+        let (note, shown) = try loadedNote("waiting.md", "start")
+        note.save(attributed: NSAttributedString(string: "typed here"))
+        try "written on the phone".write(to: note.url, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.modificationDate: Date().addingTimeInterval(60)], ofItemAtPath: note.url.path)
+        XCTAssertTrue(note.flushPendingSave(globalStorage: false))
+        XCTAssertEqual(try String(contentsOf: note.url, encoding: .utf8), "typed here")
+        XCTAssertEqual(conflictBackups(), ["written on the phone"])
+        XCTAssertEqual(shown().count, 1)
+    }
+
+    /// A rename on another Mac rewrites a note's links and puts its old date
+    /// back, so the date alone would miss it; this app's own earlier save is
+    /// no change made elsewhere.
+    @MainActor
+    func testAnOutsideEditKeepingItsDateIsNotWrittenOverByAWaitingSave() throws {
+        let (note, shown) = try loadedNote("dated.md", "See [[Old]].")
+        note.save(attributed: NSAttributedString(string: "See [[Old]]. More"))
+        XCTAssertTrue(note.flushPendingSave(globalStorage: false))
+        note.save(attributed: NSAttributedString(string: "See [[Old]]. More typing"))
+        XCTAssertTrue(note.flushPendingSave(globalStorage: false))
+        XCTAssertEqual(conflictBackups(), [], "this app's own writes are no conflict")
+        // The date this app's last save left, put back by the other Mac,
+        // on a file of the same size.
+        let saved = try XCTUnwrap(try FileManager.default.attributesOfItem(atPath: note.url.path)[.modificationDate] as? Date)
+
+        try "See [[New]]. More typing".write(to: note.url, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.modificationDate: saved], ofItemAtPath: note.url.path)
+        note.save(attributed: NSAttributedString(string: "See [[Old]]. More typing, then more"))
+        XCTAssertTrue(note.flushPendingSave(globalStorage: false))
+        XCTAssertEqual(conflictBackups(), ["See [[New]]. More typing"])
+        XCTAssertEqual(shown().count, 1)
+    }
+
+    /// A save that keeps failing kept the same outside version again on
+    /// every retry, a backup and a toast each time.
+    @MainActor
+    func testASaveThatKeepsFailingKeepsTheOutsideVersionOnce() throws {
+        let (note, _) = try loadedNote("locked.md", "start")
+        let conflicts = tempDir.appendingPathComponent(FileSystemEventManager.conflictsFolderName)
+        try FileManager.default.createDirectory(at: conflicts, withIntermediateDirectories: true)
+        try "written on the phone".write(to: note.url, atomically: true, encoding: .utf8)
+        // The failure is reported from a task after the save; waited for
+        // here, or the real alert opens once the test has put it back.
+        let reported = expectation(description: "the failed save is reported")
+        reported.assertForOverFulfill = false
+        let previous = Note.showWriteFailure
+        Note.showWriteFailure = { _ in reported.fulfill() }
+        defer { Note.showWriteFailure = previous }
+        // The folder refuses the save's new file, as a full disk would.
+        try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: tempDir.path)
+        for text in ["typed", "typed more", "typed even more"] {
+            note.save(attributed: NSAttributedString(string: text))
+            _ = note.flushPendingSave(globalStorage: false)
+        }
+        wait(for: [reported], timeout: 2)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: tempDir.path)
+        XCTAssertEqual(try String(contentsOf: note.url, encoding: .utf8), "written on the phone", "the saves did fail")
+        XCTAssertEqual(conflictBackups(), ["written on the phone"])
+        // Writable again, the next save lands with nothing kept twice, and no
+        // unsaved text is left for the test host to hold on to at exit.
+        note.save(attributed: NSAttributedString(string: "typed at last"))
+        XCTAssertTrue(note.flushPendingSave(globalStorage: false))
+        XCTAssertEqual(try String(contentsOf: note.url, encoding: .utf8), "typed at last")
+        XCTAssertEqual(conflictBackups().count, 1)
+    }
+
+    /// With no backup folder the typing is still saved, being the one copy
+    /// of its text, and the toast says where the other version went instead
+    /// of saying it was backed up.
+    @MainActor
+    func testAnOutsideEditThatCannotBeBackedUpIsSaidToBeInVersionHistory() throws {
+        let (note, shown) = try loadedNote("unkept.md", "start")
+        // A file where the backups folder goes, so it cannot be made.
+        let blocker = tempDir.appendingPathComponent(FileSystemEventManager.conflictsFolderName)
+        try Data().write(to: blocker)
+        defer { try? FileManager.default.removeItem(at: blocker) }
+        try "written on the phone".write(to: note.url, atomically: true, encoding: .utf8)
+        note.save(attributed: NSAttributedString(string: "typed"))
+        XCTAssertTrue(note.flushPendingSave(globalStorage: false))
+        XCTAssertEqual(try String(contentsOf: note.url, encoding: .utf8), "typed")
+        XCTAssertEqual(shown(), [I18n.str("This note changed elsewhere. That version is in version history")])
+    }
+
+    /// The same version coming back after a save landed is kept again.
+    @MainActor
+    func testTheSameOutsideVersionComingBackIsKeptAgain() throws {
+        let (note, shown) = try loadedNote("again.md", "start")
+        for typed in ["typed", "typed again"] {
+            try "written on the phone".write(to: note.url, atomically: true, encoding: .utf8)
+            note.save(attributed: NSAttributedString(string: typed))
+            XCTAssertTrue(note.flushPendingSave(globalStorage: false))
+        }
+        XCTAssertEqual(conflictBackups(), ["written on the phone", "written on the phone"])
+        XCTAssertEqual(shown().count, 2)
+    }
+
+    /// The caret kept in an extended attribute leaves the file as the note
+    /// knows it, or every save while typing read the whole note again.
+    @MainActor
+    func testKeepingTheCaretLeavesTheFileKnown() throws {
+        let (note, _) = try loadedNote("caret.md", "start")
+        XCTAssertEqual(note.diskState?.stamp, Note.stamp(at: note.url))
+        var location = 3
+        try note.url.setExtendedAttribute(data: Data(bytes: &location, count: MemoryLayout.size(ofValue: location)), forName: AppIdentifier.cursorKey)
+        XCTAssertEqual(note.diskState?.stamp, Note.stamp(at: note.url))
+    }
+
+    /// A rename's link pass writing a note opened meanwhile is no change made
+    /// elsewhere once its edit is brought in.
+    @MainActor
+    func testARenamesOwnWriteIsNotKeptAsAnotherVersion() throws {
+        let (note, shown) = try loadedNote("linker.md", "Read [[Old]].")
+        let storage = note.sharedStorage
+        try "Read [[New]].".write(to: note.url, atomically: true, encoding: .utf8)
+        storage.adoptRewrittenNotes([(note.url, "Read [[New]].")], from: "Old", to: "New", titleKeys: [], editors: [])
+        XCTAssertEqual(note.content.string, "Read [[New]].")
+        note.save(attributed: NSAttributedString(string: "Read [[New]]. More"))
+        XCTAssertTrue(note.flushPendingSave(globalStorage: false))
+        XCTAssertEqual(conflictBackups(), [])
+        XCTAssertEqual(shown(), [])
+    }
+
+    /// A change from another device moves the note's backlinks with it; the
+    /// watcher replaced the text and left the index on the old links.
+    @MainActor
+    func testAnOutsideEditMovesTheBacklinks() throws {
+        let url = tempDir.appendingPathComponent("Linker.md")
+        try "See [[Before]].".write(to: url, atomically: true, encoding: .utf8)
+        let storage = Storage(loadsLibrary: false)
+        let project = Project(url: tempDir, label: "test", isRoot: true, isDefault: true)
+        _ = storage.add(project: project)
+        defer { storage.removeBy(project: project) }
+        let note = Note(url: url, with: project)
+        note.sharedStorage = storage
+        note.load()
+        storage.add(note)
+        let index = WikilinkIndex.shared
+        defer { index.removeNote(title: note.title) }
+        XCTAssertEqual(index.getBacklinks(for: "Before"), ["Linker"])
+        let manager = FileSystemEventManager(storage: storage, delegate: FileEventHostStub())
+
+        try "See [[After]].".write(to: url, atomically: true, encoding: .utf8)
+        manager.recheckNote(note)
+        XCTAssertEqual(note.content.string, "See [[After]].")
+        XCTAssertEqual(index.getBacklinks(for: "After"), ["Linker"])
+        XCTAssertEqual(index.getBacklinks(for: "Before"), [])
+    }
+
     @MainActor
     func testTrashReconciliationRetiresAFileMissingFromDisk() throws {
         let url = tempDir.appendingPathComponent("missing-trash-note.md")
@@ -1272,8 +1501,10 @@ private final class FileEventHostStub: FileSystemEventHost {
     func fsRemove(_ notes: [Note]) { onRemove?(notes) }
     func fsReload(_ note: Note) {}
     func fsRefillEditor() {}
-    var fsEditorBuffer: (owner: Note?, text: String)? { nil }
-    func fsToast(_ message: String, style: ToastStyle) {}
+    var buffer: (owner: Note?, text: String)?
+    var toasts: [String] = []
+    var fsEditorBuffer: (owner: Note?, text: String)? { buffer }
+    func fsToast(_ message: String, style: ToastStyle) { toasts.append(message) }
 }
 
 /// Holds what a replaced `Note.showFailure` saw; a class, so the main-actor

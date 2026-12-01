@@ -297,6 +297,7 @@ extension Storage {
         let previous = pendingWikilinkRewrite
         wikilinkRewriteGeneration += 1
         let generation = wikilinkRewriteGeneration
+        pendingWikilinkRenames.append(PendingRename(from: oldClean, to: newClean, titleKeys: titleKeys))
         pendingWikilinkRewrite = Task { [weak self] in
             if let previous {
                 await previous.value
@@ -323,6 +324,7 @@ extension Storage {
                 outcome.rewritten, from: oldClean, to: newClean, titleKeys: titleKeys, editors: Self.activeEditors())
             if self.wikilinkRewriteGeneration == generation {
                 self.pendingWikilinkRewrite = nil
+                self.pendingWikilinkRenames = []
             }
         }
         return true
@@ -336,9 +338,9 @@ extension Storage {
         editors: [EditTextView]
     ) -> Set<String> {
         var handled: Set<String> = []
-        for note in noteList where !note.isTrash() && !note.project.isExternal {
+        for note in noteList where note.isContentLoaded && !note.isTrash() && !note.project.isExternal {
             let resolved = note.url.resolvingSymlinksInPath().path
-            guard resolved != excludedPath, note.isContentLoaded else { continue }
+            guard resolved != excludedPath else { continue }
             handled.insert(resolved)
             guard !note.loadFailed else { continue }
             applyRenamedLinks(to: note, from: oldTitle, to: newTitle, titleKeys: titleKeys, editors: editors)
@@ -359,6 +361,13 @@ extension Storage {
         let index = AppEnvironment.current.wikilinkIndex
         for (url, text) in rewritten {
             guard let listed = getBy(url: url) else { continue }
+            // The pass's own write is what the note now knows of its file, or
+            // the save below would keep it as a version written elsewhere.
+            // A save that came in after it has noted its own write already.
+            let stamp = Note.stamp(at: url)
+            if listed.isContentLoaded, let bytes = try? Data(contentsOf: url), bytes == Data(text.utf8) {
+                listed.recordDiskState(of: bytes, stamp: stamp)
+            }
             if listed.isContentLoaded, !listed.loadFailed {
                 applyRenamedLinks(to: listed, from: oldTitle, to: newTitle, titleKeys: titleKeys, editors: editors)
             }
@@ -424,6 +433,22 @@ extension Storage {
             $0.isPreviewModeActive || $0.isPresentationModeActive || $0.isMagicPPTModeActive
         }
         editors.first { readOnly($0) && EditTextView.note === note }?.fill(note: note, options: .forced)
+    }
+
+    /// Whether `disk` is `memory` with the links of the renames under way
+    /// rewritten: the background pass's own write to a note opened since it
+    /// began, which `adoptRewrittenNotes` brings in, not an outside edit.
+    @MainActor
+    func isPendingRenameWrite(of memory: String, disk: String) -> Bool {
+        var text = memory
+        for rename in pendingWikilinkRenames {
+            let rewritten = WikilinkEditing.rewriteRenamedTarget(
+                in: text, from: rename.from, to: rename.to, titleExists: { rename.titleKeys.contains($0.lowercased()) })
+            guard let rewritten else { continue }
+            if rewritten == disk { return true }
+            text = rewritten
+        }
+        return false
     }
 
     /// Lets quitting wait for the link rewrite of a rename, at most `cap`
@@ -509,8 +534,10 @@ extension Storage {
                 WikilinkEditing.rewriteRenamedTarget(in: probeText, from: oldTitle, to: newTitle, titleExists: exists) != nil
             else { continue }
 
-            // Re-read and swap under one coordinated write so a save landing
-            // in between wins.
+            // Re-read and swap under one coordinated write, which keeps other
+            // coordinated writers (iCloud) out. MiaoYan's own saves are not
+            // coordinated: one landing in between is backed up by the watcher
+            // as a conflict rather than merged.
             var coordinatorError: NSError?
             NSFileCoordinator().coordinate(writingItemAt: url, options: .forReplacing, error: &coordinatorError) { dst in
                 let real = dst.resolvingSymlinksInPath()

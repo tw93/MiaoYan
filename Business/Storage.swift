@@ -44,6 +44,8 @@ class Storage {
     var pendingWikilinkRewrite: Task<Void, Never>?
     /// Which rename `pendingWikilinkRewrite` belongs to; the last one clears it.
     var wikilinkRewriteGeneration = 0
+    /// The renames that rewrite is carrying out, in order.
+    var pendingWikilinkRenames: [PendingRename] = []
 
     var allowedExtensions = [
         "md", "markdown",

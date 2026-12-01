@@ -14,6 +14,9 @@
 "Saved to Downloads" = "已輸出到下載項目檔案夾";
 "Saved" = "已儲存";
 "Changed on disk. Your version was backed up" = "檢測到外部修改，本地內容已備份";
+"This note changed elsewhere. That version was backed up" = "檢測到外部修改，外部那一版已備份";
+"This note changed elsewhere. That version is in version history" = "檢測到外部修改，外部那一版在版本歷史裡";
+"Changed on disk. Your version is in version history" = "檢測到外部修改，本地內容在版本歷史裡";
 "Can't switch notes while exporting" = "匯出過程中無法切換筆記";
 "Couldn't move %d note(s) to Trash" = "%d 篇筆記未能移到垃圾桶，可能受權限或同步限制";
 "Couldn't restore %d note(s) from the Trash" = "%d 篇筆記未能從垃圾桶還原";
@@ -21,10 +24,10 @@
 "Upload failed. The local image was kept" = "圖片上傳失敗，已保留本機路徑";
 "The bucket refused the upload (%@). The local image was kept" = "儲存貯體拒絕了上傳（%@），已保留本機路徑";
 "The public URL does not show the uploaded image. The local image was kept" = "存取網址打不開剛上傳的圖片，已保留本機路徑";
-"Install and set up %@ first" = "請先安裝並設定 %@";
-"Press ⌘⇧W to leave single-file mode" = "按 ⌘⇧W 結束單獨編輯模式";
 "The image upload settings are incomplete. The local image was kept" = "圖片上傳的設定不完整，已保留本機路徑";
 "Add the bucket name at the end of the S3 API address" = "在 S3 API 位址末尾加上儲存貯體名稱";
+"Install and set up %@ first" = "請先安裝並設定 %@";
+"Press ⌘⇧W to leave single-file mode" = "按 ⌘⇧W 結束單獨編輯模式";
 "No note has this title" = "沒有找到這個標題的筆記";
 "Several notes share this title. Showing search results" = "有多篇同名筆記，已顯示搜尋結果";
 "Note link copied" = "已拷貝筆記連結";

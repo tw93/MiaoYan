@@ -160,6 +160,9 @@
 "Saved to Downloads" = "ダウンロードフォルダに保存されました。";
 "Saved" = "保存しました。";
 "Changed on disk. Your version was backed up" = "外部からの変更を検出しました。ローカルの内容をバックアップしました。";
+"This note changed elsewhere. That version was backed up" = "外部からの変更を検出しました。その内容をバックアップしました。";
+"This note changed elsewhere. That version is in version history" = "外部からの変更を検出しました。その内容はバージョン履歴にあります。";
+"Changed on disk. Your version is in version history" = "外部からの変更を検出しました。ローカルの内容はバージョン履歴にあります。";
 "Can't switch notes while exporting" = "書き出し中はノートを切り替えできません。";
 "Couldn't move %d note(s) to Trash" = "%d 件のノートをゴミ箱に移動できませんでした。";
 "Couldn't restore %d note(s) from the Trash" = "%d 件のノートをゴミ箱から戻せませんでした。";
@@ -167,10 +170,10 @@
 "Upload failed. The local image was kept" = "画像のアップロードに失敗しました。ローカルの画像はそのまま残っています";
 "The bucket refused the upload (%@). The local image was kept" = "バケットがアップロードを拒否しました（%@）。ローカルの画像はそのまま残っています";
 "The public URL does not show the uploaded image. The local image was kept" = "公開 URL でアップロードした画像を開けません。ローカルの画像はそのまま残っています";
-"Install and set up %@ first" = "先に %@ をインストールして設定してください";
-"Press ⌘⇧W to leave single-file mode" = "単独モードは ⌘⇧W で終了します";
 "The image upload settings are incomplete. The local image was kept" = "画像アップロードの設定が完了していません。ローカルの画像はそのまま残っています";
 "Add the bucket name at the end of the S3 API address" = "S3 API のアドレスの末尾にバケット名を付けてください";
+"Install and set up %@ first" = "先に %@ をインストールして設定してください";
+"Press ⌘⇧W to leave single-file mode" = "単独モードは ⌘⇧W で終了します";
 "No note has this title" = "このタイトルのノートはありません";
 "Several notes share this title. Showing search results" = "同じタイトルのノートが複数あります。検索結果を表示します";
 "Note link copied" = "ノートのリンクをコピーしました";

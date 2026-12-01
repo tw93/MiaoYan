@@ -331,7 +331,9 @@ class FileSystemEventManager {
         if storage.deferDuringFolderMove(at: note.url, handler: { [weak self] url in self?.recheckMovedPath(url) }) { return }
         // Skip reload while a debounced save is pending: the disk content
         // we'd read might be from before our save lands. Re-check shortly
-        // after the save fires so a real external change is not lost.
+        // after the save fires so a real external change is not lost; a
+        // change made elsewhere meanwhile is backed up by that save
+        // (`Note.keepVersionWrittenElsewhere`), not written over.
         if note.hasPendingSave {
             scheduleRecheck(of: note)
             return
@@ -349,12 +351,29 @@ class FileSystemEventManager {
         }
 
         let wasLoadFailed = note.loadFailed
-        guard let fsContent = note.getContent() else { return }
+        guard let read = note.readFile() else { return }
+        let fsContent = read.text
 
         let memoryContent = note.content.attributedSubstring(from: NSRange(0..<note.content.length))
         let contentChanged = fsContent.string != memoryContent.string
 
-        guard contentChanged else { return }
+        // The same text in other bytes (a byte-order mark added elsewhere)
+        // is what the note now knows of its file, or its next save would
+        // keep it as a version written elsewhere.
+        guard contentChanged else {
+            note.diskState = Note.DiskState(stamp: read.stamp, digest: read.digest)
+            return
+        }
+
+        // A rename's link pass may have written this file under a note
+        // opened since it began: when the difference is exactly its link
+        // edit, adoptRewrittenNotes brings it in, so it is no conflict to
+        // back up; checked again once the pass is done. Any other change is
+        // an outside edit and takes the conflict path at once.
+        if storage.pendingWikilinkRewrite != nil, storage.isPendingRenameWrite(of: memoryContent.string, disk: fsContent.string) {
+            scheduleRecheck(of: note)
+            return
+        }
 
         // Conflict-aware path for the active editor:
         // If this note is open and its editor body diverges from what we are
@@ -373,13 +392,21 @@ class FileSystemEventManager {
         {
             let editorString = buffer.text
             if editorString != fsContent.string {
-                writeConflictBackup(for: note, editorContent: editorString)
                 AppEnvironment.current.versionManager.saveConflictSnapshot(for: note.url, text: editorString)
-                delegate?.fsToast(I18n.str("Changed on disk. Your version was backed up"), style: .failure)
+                let backedUp = Self.writeConflictBackup(for: note, editorContent: editorString, storage: storage)
+                delegate?.fsToast(
+                    I18n.str(backedUp ? "Changed on disk. Your version was backed up" : "Changed on disk. Your version is in version history"),
+                    style: .failure)
             }
         }
 
         note.content = NSMutableAttributedString(attributedString: fsContent)
+        note.diskState = Note.DiskState(stamp: read.stamp, digest: read.digest)
+        // Backlinks follow the text another device wrote, as a read does
+        // (`Note.adoptReadContent`); they kept the links from before.
+        if !note.isTrash(), !note.project.isExternal {
+            AppEnvironment.current.wikilinkIndex.updateNote(title: note.title, content: fsContent.string)
+        }
         // The text just read is the file's: without the date, the refill
         // below took the note for stale, read it again after an await and
         // applied it after the editor's place had been put back.
@@ -407,7 +434,9 @@ class FileSystemEventManager {
         url.pathComponents.contains(conflictsFolderName)
     }
 
-    private func writeConflictBackup(for note: Note, editorContent: String) {
+    /// Whether the backup was written.
+    @discardableResult
+    static func writeConflictBackup(for note: Note, editorContent: String, storage: Storage) -> Bool {
         // Conflicts must NOT live in a note's folder, or they would be listed
         // as notes. They go to one hidden folder inside the storage root:
         // storage scanning skips hidden folders, and the watcher, which does
@@ -415,24 +444,34 @@ class FileSystemEventManager {
         // parent is not used because a sandboxed app may not write there.
         // The root loaded at launch, not the folder Settings may already
         // point at for the next start.
-        guard let storageRoot = storage.getDefault()?.url ?? UserDefaultsManagement.storageUrl else {
+        // A file opened on its own sits in the user's folder, not a
+        // library, so its backups go to the app's own support folder.
+        let conflictsRoot: URL
+        if UserDefaultsManagement.isSingleMode {
+            conflictsRoot = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+                .appendingPathComponent("com.tw93.miaoyan", isDirectory: true)
+                .appendingPathComponent(Self.conflictsFolderName, isDirectory: true)
+        } else if let storageRoot = storage.getDefault()?.url ?? UserDefaultsManagement.storageUrl {
+            conflictsRoot = storageRoot.appendingPathComponent(Self.conflictsFolderName, isDirectory: true)
+        } else {
             let err = NSError(
                 domain: "com.tw93.miaoyan.conflict",
                 code: 1,
                 userInfo: [NSLocalizedDescriptionKey: "storageUrl unavailable, conflict backup skipped"])
             AppDelegate.trackError(err, context: "FileSystemEventManager.writeConflictBackup")
-            return
+            return false
         }
-
-        let conflictsRoot = storageRoot.appendingPathComponent(Self.conflictsFolderName, isDirectory: true)
         do {
             try FileManager.default.createDirectory(at: conflictsRoot, withIntermediateDirectories: true)
         } catch {
             AppDelegate.trackError(error, context: "FileSystemEventManager.writeConflictBackup.createDir")
-            return
+            return false
         }
 
-        let timestamp = ISO8601DateFormatter().string(from: Date())
+        // To the millisecond: two backups in one second wrote over each other.
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let timestamp = formatter.string(from: Date())
             .replacingOccurrences(of: ":", with: "-")
         let projectName = note.project.url.lastPathComponent
         let safeProject = projectName.replacingOccurrences(of: "/", with: "_")
@@ -443,8 +482,10 @@ class FileSystemEventManager {
         do {
             try editorContent.write(to: backupURL, atomically: true, encoding: .utf8)
             pruneOldConflictBackups(in: conflictsRoot)
+            return true
         } catch {
             AppDelegate.trackError(error, context: "FileSystemEventManager.writeConflictBackup")
+            return false
         }
     }
 
@@ -452,7 +493,7 @@ class FileSystemEventManager {
     /// conflicts a day) don't grow the folder unboundedly. Retain the most
     /// recent N entries unconditionally, plus anything younger than `maxAge`.
     /// All other entries are removed best-effort.
-    private func pruneOldConflictBackups(in directory: URL) {
+    private static func pruneOldConflictBackups(in directory: URL) {
         let keepCount = 100
         let maxAge: TimeInterval = 30 * 24 * 60 * 60  // 30 days
 
