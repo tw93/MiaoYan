@@ -23,21 +23,11 @@ public enum UnusedAttachments {
     }
 
     /// The files in the library at `root`'s `i/` and `files/` folders that
-    /// no note links, or nil when a note or a folder could not be read and
-    /// nothing may be cleaned: a note there could link any of them. A file
-    /// changed since `cutoff` is never offered, as one just inserted may not
-    /// have its link saved yet. `read` gives a note's text (the iPhone reads
-    /// through a file coordinator).
-    public static func find(
-        in root: URL, changedBefore cutoff: Date,
-        read: (URL) throws -> String = defaultRead
-    ) -> [URL]? {
-        if case .found(let files) = scan(in: root, changedBefore: cutoff, read: read) { return files }
-        return nil
-    }
-
-    /// `find`, saying why nothing was found when nothing may be cleaned, so
-    /// the iPhone can tell a note still downloading from one it cannot read.
+    /// no note links, or why nothing may be cleaned: a note or a folder that
+    /// could not be read (a note there could link any of them), or a note
+    /// still downloading. A file changed since `cutoff` is never offered, as
+    /// one just inserted may not have its link saved yet. `read` gives a
+    /// note's text (the iPhone reads through a file coordinator).
     public static func scan(
         in root: URL, changedBefore cutoff: Date,
         read: (URL) throws -> String = defaultRead

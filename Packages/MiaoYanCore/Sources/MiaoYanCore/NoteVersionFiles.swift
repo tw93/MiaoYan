@@ -70,7 +70,7 @@ public enum NoteVersionFiles {
 
     /// Two texts that differ only in blank lines and the spaces around each
     /// line are one version.
-    public static func sameText(_ first: String, _ second: String) -> Bool {
+    static func sameText(_ first: String, _ second: String) -> Bool {
         normalized(first) == normalized(second)
     }
 

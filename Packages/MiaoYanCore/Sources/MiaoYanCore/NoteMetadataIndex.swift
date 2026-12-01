@@ -66,7 +66,7 @@ public struct NoteSearchQuery: Equatable, Sendable {
 /// Pure-Foundation extraction of `#tags`, YAML frontmatter `tags`, open tasks
 /// (`- [ ]`), and first-match positions for search jump and smart filtering.
 public enum NoteMetadataIndex {
-    public struct OpenTask: Equatable, Sendable {
+    struct OpenTask: Equatable, Sendable {
         /// 0-based line index in the full Markdown file.
         public let line: Int
         /// 1-based line index after YAML frontmatter (matching preview `data-l`).
@@ -94,7 +94,7 @@ public enum NoteMetadataIndex {
     /// Extracts deduplicated tags from YAML frontmatter (`tags:`) and inline
     /// `#tag` / `#parent/child` tokens outside fenced/inline code, headings,
     /// URLs, pure numbers, and CSS hex colours.
-    public static func extractTags(from markdown: String) -> [String] {
+    static func extractTags(from markdown: String) -> [String] {
         guard !markdown.isEmpty else { return [] }
         var ordered: [String] = []
         var seen = Set<String>()
@@ -135,7 +135,7 @@ public enum NoteMetadataIndex {
     }
 
     /// True when `markdown` carries `queryTag` or a child tag under `queryTag/`.
-    public static func hasTag(_ queryTag: String, in markdown: String) -> Bool {
+    static func hasTag(_ queryTag: String, in markdown: String) -> Bool {
         guard let needle = normalizeTagToken(queryTag)?.lowercased() else { return false }
         let prefix = needle + "/"
         for tag in extractTags(from: markdown) {
@@ -170,7 +170,7 @@ public enum NoteMetadataIndex {
     }
 
     /// Extracts all open (`- [ ]`) task items outside fenced code blocks.
-    public static func extractOpenTasks(from markdown: String) -> [OpenTask] {
+    static func extractOpenTasks(from markdown: String) -> [OpenTask] {
         guard markdown.contains("[ ]"), let openTaskRegex else { return [] }
         let ns = markdown as NSString
         let fmLines = Frontmatter.lineCount(of: markdown)

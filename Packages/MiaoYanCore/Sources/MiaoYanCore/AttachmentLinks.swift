@@ -41,7 +41,7 @@ public enum AttachmentLinks {
     /// decoded, with Markdown's backslash escapes removed (`i/a\_b.png`),
     /// and cut at the first `#` or `?`, since a query or fragment
     /// (`files/spec.pdf#page=3`, `i/a.png?v=2`) is no part of the name.
-    public static func variants(_ raw: String) -> Set<String> {
+    static func variants(_ raw: String) -> Set<String> {
         var variants: Set<String> = [raw]
         if let decoded = raw.removingPercentEncoding { variants.insert(decoded) }
         for variant in variants where variant.contains("\\") {
@@ -100,7 +100,7 @@ public enum AttachmentLinks {
     /// Every absolute path the links in `text` name, for a note in
     /// `noteDirectory` whose folder is that same directory, as every folder
     /// keeps its own `i/` and `files/`.
-    public static func paths(in text: String, noteDirectory: String, library: String) -> Set<String> {
+    static func paths(in text: String, noteDirectory: String, library: String) -> Set<String> {
         Set(links(in: text).compactMap { resolve($0, folder: noteDirectory, noteDirectory: noteDirectory, library: library) })
     }
 

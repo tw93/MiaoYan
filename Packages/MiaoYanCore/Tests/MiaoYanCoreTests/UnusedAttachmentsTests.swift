@@ -26,8 +26,8 @@ final class UnusedAttachmentsTests: XCTestCase {
 
     private func unused(in library: URL? = nil, before cutoff: Date = .distantFuture) -> [String]? {
         let library = library ?? root!
-        return UnusedAttachments.find(in: library, changedBefore: cutoff)?
-            .map { String($0.resolvingSymlinksInPath().path.dropFirst(root.path.count + 1)) }.sorted()
+        guard case .found(let files) = UnusedAttachments.scan(in: library, changedBefore: cutoff) else { return nil }
+        return files.map { String($0.resolvingSymlinksInPath().path.dropFirst(root.path.count + 1)) }.sorted()
     }
 
     func testOnlyFilesNoNoteLinksAreOffered() throws {
@@ -82,7 +82,7 @@ final class UnusedAttachmentsTests: XCTestCase {
         XCTAssertNil(unused(), "a folder link whose target is gone")
         try FileManager.default.removeItem(at: root.appendingPathComponent("Gone"))
 
-        XCTAssertNil(UnusedAttachments.find(in: root, changedBefore: .distantFuture) { _ in throw CocoaError(.fileReadNoPermission) })
+        XCTAssertEqual(UnusedAttachments.scan(in: root, changedBefore: .distantFuture) { _ in throw CocoaError(.fileReadNoPermission) }, .unreadable)
     }
 
     func testWithNoAttachmentFoldersAnUnreadableNoteIsNoFailure() throws {
