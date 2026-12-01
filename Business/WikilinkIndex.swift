@@ -165,14 +165,15 @@ final class WikilinkIndex: ObservableObject {
         titleKeys.remove(title.lowercased())
     }
 
-    /// Moves both outlinks and incoming backlinks from `old` to `new` when a
-    /// note is renamed and referencing notes are rewritten to point at `new`.
+    /// Moves the renamed note's own links from `old` to `new`. The notes that
+    /// link to it move their links when the rewrite saves them (`updateNote`
+    /// on save, `adoptRewrittenNotes` for the pass from disk); moving them
+    /// here too claimed links in files the pass skipped, such as a note iCloud
+    /// had not downloaded, which still say `[[old]]`.
     func renameNote(from old: String, to new: String) {
         guard old != new else { return }
-        let oldKey = old.lowercased()
-        let newKey = new.lowercased()
-        titleKeys.remove(oldKey)
-        titleKeys.insert(newKey)
+        titleKeys.remove(old.lowercased())
+        titleKeys.insert(new.lowercased())
         if let links = outlinks.removeValue(forKey: old) {
             for target in links {
                 let targetKey = target.lowercased()
@@ -180,19 +181,6 @@ final class WikilinkIndex: ObservableObject {
                 inlinks[targetKey, default: []].insert(new)
             }
             outlinks[new] = links
-        }
-        if let callers = inlinks.removeValue(forKey: oldKey) {
-            var mergedCallers = inlinks[newKey] ?? []
-            for caller in callers {
-                let effectiveCaller = caller == old ? new : caller
-                mergedCallers.insert(effectiveCaller)
-                if var callerLinks = outlinks[effectiveCaller] {
-                    callerLinks = Set(callerLinks.filter { $0.lowercased() != oldKey })
-                    callerLinks.insert(new)
-                    outlinks[effectiveCaller] = callerLinks
-                }
-            }
-            inlinks[newKey] = mergedCallers
         }
     }
 }
@@ -211,8 +199,10 @@ extension Storage {
     /// Rewrites `[[oldTitle]]` and `[[oldTitle|alias]]` across every loaded and
     /// unloaded note in this library when a note is renamed, preserving aliases,
     /// fenced and inline code, creation/modification dates and extended attributes.
-    /// Returns false without rewriting when another note in the library still
-    /// owns `oldTitle`, so links to that sibling are not hijacked.
+    /// Returns false without rewriting when another listed note still owns
+    /// `oldTitle`, so links to that sibling are not hijacked. Listed notes
+    /// alone decide, as a link click opens only those: deciding again in the
+    /// background pass rewrote the loaded notes and then left the rest.
     @MainActor
     @discardableResult
     func rewriteIncomingWikilinks(from oldTitle: String, to newTitle: String, excluding renamedURL: URL) -> Bool {
@@ -444,14 +434,8 @@ extension Storage {
         _ scan: UnloadedWikilinkScan, from oldTitle: String, to newTitle: String, titleKeys: Set<String> = []
     ) -> UnloadedWikilinkOutcome {
         var outcome = UnloadedWikilinkOutcome()
-        let candidates = unloadedWikilinkCandidates(scan)
-        let unloadedSiblingHasOldTitle = candidates.contains { url in
-            let title = url.deletingPathExtension().lastPathComponent.replacingOccurrences(of: ":", with: "/")
-            return title.caseInsensitiveCompare(oldTitle) == .orderedSame
-        }
-        guard !unloadedSiblingHasOldTitle else { return outcome }
         let exists: (String) -> Bool = { titleKeys.contains($0.lowercased()) }
-        for url in candidates {
+        for url in unloadedWikilinkCandidates(scan) {
             if (try? url.resourceValues(forKeys: [.ubiquitousItemDownloadingStatusKey]))?.ubiquitousItemDownloadingStatus == .notDownloaded {
                 continue
             }

@@ -316,6 +316,22 @@ final class WikilinkIndexTests: XCTestCase {
         }
     }
 
+    /// A caller the rename pass did not rewrite (iCloud had not downloaded
+    /// it) still says `[[Old]]`, so its backlink stays with Old until its own
+    /// text says otherwise.
+    func testARenameMovesOnlyTheRenamedNotesOwnLinks() {
+        resetIndex()
+        index.updateNote(title: "Caller", content: "See [[Old]].")
+        index.updateNote(title: "Old", content: "Points at [[Other]].")
+        index.renameNote(from: "Old", to: "New")
+        XCTAssertEqual(index.getBacklinks(for: "Old"), ["Caller"])
+        XCTAssertEqual(index.getBacklinks(for: "New"), [])
+        XCTAssertEqual(index.getBacklinks(for: "Other"), ["New"])
+        index.updateNote(title: "Caller", content: "See [[New]].")
+        XCTAssertEqual(index.getBacklinks(for: "New"), ["Caller"])
+        for t in ["Caller", "Old", "New", "Other"] { index.removeNote(title: t) }
+    }
+
     private func scratchFolder() throws -> URL {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("MiaoYanLinkPass-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -496,6 +512,24 @@ final class WikilinkIndexTests: XCTestCase {
         XCTAssertEqual(caller.content.string, "Read [[Weekly]].", "sibling still owns Weekly so links stay")
         XCTAssertEqual(index.getBacklinks(for: "Weekly"), ["Index"])
         for t in ["Weekly", "Archived Weekly", "Index"] { index.removeNote(title: t) }
+    }
+
+    /// A file of the old title that no list holds is not the link's target,
+    /// as a click opens only listed notes: the pass from disk rewrites the
+    /// unloaded callers as the loaded ones were, instead of stopping there.
+    func testAnUnlistedFileOfTheOldTitleDoesNotStopTheDiskPass() throws {
+        let root = try scratchFolder()
+        let other = root.appendingPathComponent("Other", isDirectory: true)
+        try FileManager.default.createDirectory(at: other, withIntermediateDirectories: true)
+        let callerURL = root.appendingPathComponent("Index.md")
+        try "Read [[Weekly]].".write(to: callerURL, atomically: true, encoding: .utf8)
+        try "Stray copy".write(to: other.appendingPathComponent("Weekly.md"), atomically: true, encoding: .utf8)
+
+        let scan = Storage.UnloadedWikilinkScan(
+            listedURLs: [], roots: [root], trashPaths: [], extensions: ["md"], seen: [])
+        let outcome = Storage.rewriteUnloadedWikilinks(scan, from: "Weekly", to: "Archived Weekly")
+        XCTAssertEqual(outcome.rewritten.map(\.1), ["Read [[Archived Weekly]]."])
+        XCTAssertEqual(try String(contentsOf: callerURL, encoding: .utf8), "Read [[Archived Weekly]].")
     }
 
     @MainActor
