@@ -82,6 +82,37 @@ final class EditorHotPathTests: XCTestCase {
         _ = note.flushPendingSave(globalStorage: false)
     }
 
+    /// A right-click on a note selects its row, so the sand plate marks what
+    /// the menu acts on; NSTableView's own `menu(for:)` outlined the clicked
+    /// row in white over the plate instead (I-119).
+    @MainActor
+    func testARightClickSelectsItsRowForTheMenu() throws {
+        final class Rows: NSObject, NSTableViewDataSource {
+            func numberOfRows(in tableView: NSTableView) -> Int { 3 }
+        }
+        let table = NotesTableView(frame: NSRect(x: 0, y: 0, width: 240, height: 300))
+        table.addTableColumn(NSTableColumn(identifier: NSUserInterfaceItemIdentifier("note")))
+        table.rowHeight = 50
+        let rows = Rows()
+        table.dataSource = rows
+        let dir = FileManager.default.temporaryDirectory
+        let project = Project(url: dir, label: "rows", isRoot: true)
+        table.noteList = (0..<3).map { Note(url: dir.appendingPathComponent("row-\($0).md"), with: project) }
+        table.menu = NSMenu()
+        let window = NSWindow(contentRect: table.frame, styleMask: [.titled], backing: .buffered, defer: true)
+        window.contentView = table
+        table.reloadData()
+
+        let point = table.convert(NSPoint(x: 20, y: table.rect(ofRow: 1).midY), to: nil)
+        let event = try XCTUnwrap(
+            NSEvent.mouseEvent(
+                with: .rightMouseDown, location: point, modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber,
+                context: nil, eventNumber: 0, clickCount: 1, pressure: 1))
+        XCTAssertNotNil(table.menu(for: event))
+        XCTAssertEqual(table.selectedRow, 1, "the clicked row is the selection the menu acts on")
+        withExtendedLifetime(rows) {}
+    }
+
     /// A draw restyles the list cell only when something it is styled from
     /// changed; a redraw of an unchanged cell used to rebuild both labels'
     /// attributed strings every time.
