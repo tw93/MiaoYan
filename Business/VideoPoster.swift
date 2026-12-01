@@ -87,16 +87,23 @@ enum VideoPoster {
     /// Swaps every video and YouTube player on the page for its picture and
     /// returns how many it swapped. `localFile` turns the page's address for
     /// a note's own file (`miaoyan-file://` on the Mac, `miaoyan-asset://`
-    /// on the iPhone) into the file. A video whose picture cannot be had in
-    /// `timeout` seconds stays as it was.
+    /// on the iPhone) into the file, and answers nil for one the page may
+    /// not read, so the platform's own rule on which files a note can reach
+    /// holds here too; a `file://` address goes through it as well. A video
+    /// whose picture cannot be had in `timeout` seconds stays as it was.
     @MainActor
-    static func swap(in webView: WKWebView, timeout: TimeInterval = 6, localFile: @escaping @Sendable (URL) -> URL?) async -> Int {
+    static func swap(in webView: WKWebView, timeout: TimeInterval = 6, localFile: (URL) -> URL?) async -> Int {
         guard let json = (try? await webView.evaluateJavaScript(collectScript)) as? String,
             let items = try? JSONDecoder().decode([Item].self, from: Data(json.utf8)), !items.isEmpty
         else { return 0 }
+        let jobs = items.map { item -> (Item, URL?) in
+            guard item.kind == "video", item.poster.isEmpty, let url = URL(string: item.src) else { return (item, nil) }
+            let scheme = url.scheme?.lowercased() ?? ""
+            return (item, scheme == "http" || scheme == "https" ? url : localFile(url))
+        }
         let pictures = await withTaskGroup(of: (String, String?).self) { group in
-            for item in items {
-                group.addTask { (item.key, await picture(for: item, timeout: timeout, localFile: localFile)) }
+            for (item, file) in jobs {
+                group.addTask { (item.key, await picture(for: item, file: file, timeout: timeout)) }
             }
             var found: [String: String] = [:]
             for await (key, picture) in group {
@@ -108,12 +115,9 @@ enum VideoPoster {
         return (try? await webView.evaluateJavaScript(swapScript(pictures))) as? Int ?? 0
     }
 
-    private static func picture(for item: Item, timeout: TimeInterval, localFile: @Sendable (URL) -> URL?) async -> String? {
+    private static func picture(for item: Item, file: URL?, timeout: TimeInterval) async -> String? {
         if item.kind == "video" {
             if !item.poster.isEmpty { return item.poster }
-            guard let url = URL(string: item.src) else { return nil }
-            let scheme = url.scheme?.lowercased() ?? ""
-            let file = scheme == "http" || scheme == "https" || scheme == "file" ? url : localFile(url)
             guard let file, let data = await firstFrame(of: file, timeout: timeout) else { return nil }
             return "data:image/jpeg;base64," + data.base64EncodedString()
         }

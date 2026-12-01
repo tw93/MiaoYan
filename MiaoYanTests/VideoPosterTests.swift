@@ -80,6 +80,8 @@ final class VideoPosterTests: XCTestCase {
     @MainActor
     func testAPreviewVideoGoesOutAsItsFirstFrameAndComesBack() async throws {
         let video = try await Self.makeVideo(in: directory, red: 224, green: 48, blue: 48)
+        let refused = directory.appendingPathComponent("refused.mp4")
+        try FileManager.default.copyItem(at: video, to: refused)
         let config = WKWebViewConfiguration()
         LocalMediaSchemeHandler.install(on: config)
         let frame = NSRect(x: 0, y: 0, width: 400, height: 300)
@@ -93,6 +95,8 @@ final class VideoPosterTests: XCTestCase {
         <!doctype html><html><body style="margin:0;background:#fff"><div id="write">
         <video id="clip" src="\(HtmlManager.localMediaURL(forPath: video.path))" style="width:320px" controls preload="none"></video>
         <video id="dead" src="\(HtmlManager.localMediaURL(forPath: directory.appendingPathComponent("none.mp4").path))"></video>
+        <video id="refused" src="\(HtmlManager.localMediaURL(forPath: refused.path))"></video>
+        <video id="plain" src="\(video.absoluteString)"></video>
         </div></body></html>
         """.write(to: page, atomically: true, encoding: .utf8)
         webView.loadFileURL(page, allowingReadAccessTo: directory)
@@ -101,7 +105,11 @@ final class VideoPosterTests: XCTestCase {
             try await Task.sleep(nanoseconds: 25_000_000)
         }
 
-        let swapped = await VideoPoster.swap(in: webView) { LocalMediaSchemeHandler.file(for: $0) }
+        // A file the platform will not let the page read stays unread, even
+        // though it is there, and a `file://` address asks the platform too.
+        let swapped = await VideoPoster.swap(in: webView) { url in
+            LocalMediaSchemeHandler.file(for: url).flatMap { $0.lastPathComponent == "refused.mp4" ? nil : $0 }
+        }
         XCTAssertEqual(swapped, 1)
         let state =
             try await webView.evaluateJavaScript(
@@ -112,7 +120,7 @@ final class VideoPosterTests: XCTestCase {
                            complete: img.complete && img.naturalWidth > 0 };
                 })();
                 """) as? [String: Any]
-        XCTAssertEqual(state?["videos"] as? Int, 1, "the video with no file stays as it was")
+        XCTAssertEqual(state?["videos"] as? Int, 3, "the video with no file, the refused one and the file:// one stay")
         XCTAssertEqual(state?["src"] as? String, "data:image/jpeg;base64,")
         XCTAssertEqual(state?["style"] as? String, "width:320px")
         let snapshot = try await webView.takeSnapshot(configuration: nil)
@@ -127,7 +135,7 @@ final class VideoPosterTests: XCTestCase {
             try await webView.evaluateJavaScript(
                 "[document.querySelectorAll('video').length, document.querySelectorAll('img').length, document.querySelectorAll('[data-poster-key]').length]"
             ) as? [Int]
-        XCTAssertEqual(restored, [2, 0, 0])
+        XCTAssertEqual(restored, [4, 0, 0])
         let controls = try await webView.evaluateJavaScript("document.getElementById('clip').hasAttribute('controls')") as? Bool
         XCTAssertEqual(controls, true)
     }
