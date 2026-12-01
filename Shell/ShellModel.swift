@@ -1054,12 +1054,7 @@ final class ShellModel {
     func openNote(titled title: String) {
         var searchTitle = title
         var headingFragment: String?
-        let matchTitled: (String) -> [Note] = { target in
-            let candidates = self.storage.noteList.filter { !$0.isTrash() && !$0.project.isExternal }
-            let exact = candidates.filter { $0.title == target }
-            if !exact.isEmpty { return exact }
-            return candidates.filter { $0.title.caseInsensitiveCompare(target) == .orderedSame }
-        }
+        let matchTitled: (String) -> [Note] = { AppEnvironment.current.wikilinkIndex.notes(titled: $0, in: self.storage) }
         var matches = matchTitled(title)
         if matches.isEmpty, let hash = title.firstIndex(of: "#"), hash != title.startIndex {
             let baseTitle = String(title[..<hash]).trimmingCharacters(in: .whitespaces)

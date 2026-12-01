@@ -49,6 +49,19 @@ final class WikilinkEditingTests: XCTestCase {
             ["MiaoYan Plan"])
     }
 
+    /// `[`, `]` and `|` cannot sit in a link target: completion offered
+    /// "Plan [v2]" and wrote `[[Plan [v2]]]`, and a rename to it wrote the
+    /// same into other notes. A heading after a new title holding `#` read as
+    /// another note (`[[C# X#H]]` is "C").
+    func testTitlesALinkCannotNameAreNeitherOfferedNorWritten() {
+        XCTAssertEqual(WikilinkEditing.rankCandidates(titles: ["Plan [v2]", "A|B", "Plan"], query: "plan"), ["Plan"])
+        XCTAssertNil(WikilinkEditing.rewriteRenamedTarget(in: "See [[Plan]].", from: "Plan", to: "Plan [v2]"))
+        XCTAssertNil(WikilinkEditing.rewriteRenamedTarget(in: "See [[Plan]].", from: "Plan", to: "A|B"))
+        XCTAssertEqual(
+            WikilinkEditing.rewriteRenamedTarget(in: "[[C]] and [[C#Setup]]", from: "C", to: "C# X"),
+            "[[C# X]] and [[C#Setup]]")
+    }
+
     func testRewriteRenamedTargetPreservesAliasesCRLFAndSkipsCode() {
         let source =
             "Read [[Old Plan]], [[Old Plan#Milestones]], [[Old Plan#Milestones|Q4]] and [[Old Plan|roadmap]], keep `[[Old Plan]]`.\r\n"

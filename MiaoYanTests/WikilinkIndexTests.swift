@@ -135,6 +135,13 @@ final class WikilinkIndexTests: XCTestCase {
         }
 
         XCTAssertEqual(index.getBacklinks(for: "Root"), ["Deep"])
+        // The backlink and `[[` completion offer "Deep", so a click on it
+        // opens it, though storage had not listed its folder; it answered
+        // that no note had the title. The stray note stays out.
+        let opened = index.notes(titled: "deep", in: storage)
+        XCTAssertEqual(opened.map(\.url.lastPathComponent), ["Deep.md"])
+        XCTAssertEqual(opened.first?.project.url.standardizedFileURL.path, deep.standardizedFileURL.path)
+        XCTAssertTrue(index.notes(titled: "Stray", in: storage).isEmpty)
         index.rebuild(entries: [])
     }
 

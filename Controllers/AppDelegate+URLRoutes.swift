@@ -175,12 +175,14 @@ extension AppDelegate {
         // include `/` in the title (`S3 / R2`) or a `#Heading` fragment.
         // Read `url.path` rather than `url.lastPathComponent`, which splits on
         // a decoded `%2F` and drops everything before the slash.
-        let rawPath = url.path.hasPrefix("/") ? String(url.path.dropFirst()) : url.path
-        var rawTarget = wikilinkParts(rawPath).target
-        if let urlFrag = url.fragment?.removingPercentEncoding, !urlFrag.isEmpty, !rawTarget.contains("#") {
-            rawTarget += "#\(urlFrag)"
+        // The fragment joins the path before the label is split off: an
+        // editor Cmd-click on `[[Note#Section|shown]]` arrives as the path
+        // `Note` and the fragment `Section|shown`.
+        var rawPath = url.path.hasPrefix("/") ? String(url.path.dropFirst()) : url.path
+        if let urlFrag = url.fragment?.removingPercentEncoding, !urlFrag.isEmpty, !rawPath.contains("#") {
+            rawPath += "#\(urlFrag)"
         }
-        openGotoTarget(rawTarget, fallbackURL: url)
+        openGotoTarget(wikilinkParts(rawPath).target, fallbackURL: url)
     }
 
     @MainActor
@@ -200,12 +202,7 @@ extension AppDelegate {
             return
         }
         var headingFragment: String?
-        let matchTitled: (String) -> [Note] = { target in
-            let candidates = vc.storage.noteList.filter { !$0.isTrash() && !$0.project.isExternal }
-            let exact = candidates.filter { $0.title == target }
-            if !exact.isEmpty { return exact }
-            return candidates.filter { $0.title.caseInsensitiveCompare(target) == .orderedSame }
-        }
+        let matchTitled: (String) -> [Note] = { AppEnvironment.current.wikilinkIndex.notes(titled: $0, in: vc.storage) }
         var baseTarget = rawTarget
         var notes = matchTitled(rawTarget)
         if notes.isEmpty, let hash = rawTarget.firstIndex(of: "#"), hash != rawTarget.startIndex {

@@ -12,6 +12,9 @@ final class WikilinkIndex: ObservableObject {
     /// Every indexed note's title, lowercased, so `[[C# Notes]]` is read as
     /// the note "C# Notes" when there is one, the way opening it reads it.
     private var titleKeys: Set<String> = []
+    /// Each indexed title's files, keyed lowercased, so a link to a note in
+    /// a folder storage has not listed yet can still be opened.
+    private var titleURLs: [String: [URL]] = [:]
 
     private init() {}
 
@@ -59,18 +62,18 @@ final class WikilinkIndex: ObservableObject {
 
     nonisolated private static func readEntries(
         listed: [ListedNote], roots: [URL], trashPaths: Set<String>, allowedExtensions: [String]
-    ) -> [(title: String, links: Set<String>)] {
+    ) -> [Entry] {
         func links(_ text: String) -> Set<String> {
             rawTargets(in: text)
         }
         func read(_ url: URL) -> String {
             (try? Data(contentsOf: url)).flatMap(NoteText.decode) ?? ""
         }
-        var entries: [(title: String, links: Set<String>)] = []
+        var entries: [Entry] = []
         var seen = Set<String>()
         for note in listed {
             seen.insert(note.url.resolvingSymlinksInPath().path)
-            entries.append((note.title, links(note.text ?? read(note.url))))
+            entries.append(Entry(title: note.title, url: note.url, links: links(note.text ?? read(note.url))))
         }
         let diskURLs = Storage.walkLibraryNoteURLs(
             roots: roots,
@@ -82,25 +85,36 @@ final class WikilinkIndex: ObservableObject {
         for url in diskURLs {
             if Task.isCancelled { return entries }
             let title = url.deletingPathExtension().lastPathComponent.replacingOccurrences(of: ":", with: "/")
-            entries.append((title, links(read(url))))
+            entries.append(Entry(title: title, url: url, links: links(read(url))))
         }
         return entries
     }
 
     /// Titles with their text, for callers that read bodies from disk.
     func rebuild(entries: [(title: String, text: String)]) {
-        apply(entries.map { ($0.title, Self.rawTargets(in: $0.text)) })
+        apply(entries.map { Entry(title: $0.title, url: nil, links: Self.rawTargets(in: $0.text)) })
+    }
+
+    private struct Entry: Sendable {
+        let title: String
+        let url: URL?
+        let links: Set<String>
     }
 
     /// Entries hold each note's raw link targets; they are resolved once all
     /// titles are known.
-    private func apply(_ entries: [(title: String, links: Set<String>)]) {
+    private func apply(_ entries: [Entry]) {
         outlinks.removeAll()
         inlinks.removeAll()
         titleKeys = Set(entries.map { $0.title.lowercased() })
+        titleURLs = [:]
+        for entry in entries {
+            if let url = entry.url { titleURLs[entry.title.lowercased(), default: []].append(url) }
+        }
 
-        for (title, raw) in entries {
-            let links = resolve(raw)
+        for entry in entries {
+            let title = entry.title
+            let links = resolve(entry.links)
             outlinks[title] = links
 
             for target in links {
@@ -119,6 +133,27 @@ final class WikilinkIndex: ObservableObject {
 
     var allIndexedTitles: [String] {
         Array(outlinks.keys)
+    }
+
+    /// Every indexed title, lowercased: listed notes and those in folders
+    /// storage has not opened.
+    var indexedTitleKeys: Set<String> { titleKeys }
+
+    /// The listed notes titled `target`, exact case first. When none is
+    /// listed, the indexed files with that title are registered first:
+    /// storage lists a deeper folder only once it is opened, while `[[`
+    /// completion and backlinks offer every note in the library, and a click
+    /// on one of those answered that no note had the title.
+    func notes(titled target: String, in storage: Storage) -> [Note] {
+        func listed() -> [Note] {
+            let candidates = storage.noteList.filter { !$0.isTrash() && !$0.project.isExternal }
+            let exact = candidates.filter { $0.title == target }
+            return exact.isEmpty ? candidates.filter { $0.title.caseInsensitiveCompare(target) == .orderedSame } : exact
+        }
+        let found = listed()
+        guard found.isEmpty, let urls = titleURLs[target.lowercased()] else { return found }
+        for url in urls { _ = storage.addLibraryNote(at: url) }
+        return listed()
     }
 
     /// The left part of each `[[...]]` outside fenced and inline code, whole:
@@ -196,6 +231,30 @@ nonisolated func wikilinkParts(_ inner: String) -> (target: String, label: Strin
 }
 
 extension Storage {
+    /// One rename `pendingWikilinkRewrite` is carrying out.
+    struct PendingRename {
+        let from: String
+        let to: String
+        let titleKeys: Set<String>
+    }
+
+    /// The note at `url` in a library folder storage has not listed yet,
+    /// added with the folders down to it the way expanding them in the
+    /// sidebar adds them. Nil for a file outside the library, in the Trash or
+    /// in a folder the sidebar never lists.
+    func addLibraryNote(at url: URL) -> Note? {
+        if let note = getBy(url: url) { return note }
+        guard FileManager.default.fileExists(atPath: url.path),
+            let project = registeredFolder(atPath: url.deletingLastPathComponent().path),
+            !project.isTrash, !project.isExternal
+        else { return nil }
+        let note = Note(url: url, with: project)
+        note.load()
+        note.loadModifiedLocalAt()
+        add(note)
+        return note
+    }
+
     /// Rewrites `[[oldTitle]]` and `[[oldTitle|alias]]` across every loaded and
     /// unloaded note in this library when a note is renamed, preserving aliases,
     /// fenced and inline code, creation/modification dates and extended attributes.
@@ -211,10 +270,12 @@ extension Storage {
         guard !oldClean.isEmpty, !newClean.isEmpty, oldClean != newClean else { return false }
 
         let excludedPath = renamedURL.resolvingSymlinksInPath().path
+        // The title first: resolving every listed note's links before
+        // comparing titles cost a large library a noticeable pause.
         let siblingStillHasOldTitle = noteList.contains {
-            !$0.isTrash() && !$0.project.isExternal
+            $0.title.caseInsensitiveCompare(oldClean) == .orderedSame
+                && !$0.isTrash() && !$0.project.isExternal
                 && $0.url.resolvingSymlinksInPath().path != excludedPath
-                && $0.title.caseInsensitiveCompare(oldClean) == .orderedSame
         }
         guard !siblingStillHasOldTitle else { return false }
         var handledPaths: Set<String> = [excludedPath]
@@ -222,8 +283,9 @@ extension Storage {
         let activeEditors = Self.activeEditors()
 
         // Titles as they are now, so `[[C# Notes]]` stays with the note
-        // "C# Notes" when "C" is renamed.
-        let titleKeys = Set(noteList.map { $0.title.lowercased() })
+        // "C# Notes" when "C" is renamed, including notes in folders storage
+        // has not listed, which the index has read.
+        let titleKeys = Set(noteList.map { $0.title.lowercased() }).union(AppEnvironment.current.wikilinkIndex.indexedTitleKeys)
 
         handledPaths.formUnion(
             rewriteLoadedNotes(
@@ -246,7 +308,8 @@ extension Storage {
                 if let self, !self.noteList.contains(where: { $0.title.lowercased() == oldClean.lowercased() }) {
                     self.rewriteLoadedNotes(
                         from: oldClean, to: newClean, excluding: excludedPath,
-                        titleKeys: Set(self.noteList.map { $0.title.lowercased() }), editors: Self.activeEditors())
+                        titleKeys: Set(self.noteList.map { $0.title.lowercased() }).union(AppEnvironment.current.wikilinkIndex.indexedTitleKeys),
+                        editors: Self.activeEditors())
                 }
             }
             let outcome = await Task.detached(priority: .userInitiated) {

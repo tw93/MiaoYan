@@ -1152,6 +1152,15 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
                 saveCursorPosition()
                 return
             }
+            // A wikilink carries its text as written (`miaoyan://goto/My
+            // Note#Setup|shown`), which macOS 12 and 13 cannot make a URL of
+            // when it has a space, so the click did nothing there; it opens
+            // in this app directly.
+            let gotoPrefix = "miaoyan://goto/"
+            if let text = link as? String, text.hasPrefix(gotoPrefix), let app = NSApp.delegate as? AppDelegate {
+                app.openGotoTarget(wikilinkParts(String(text.dropFirst(gotoPrefix.count))).target)
+                return
+            }
             if let url = (link as? URL) ?? (link as? String).flatMap({ URL(string: $0) }) {
                 if AppDelegate.openGuideLinkInProcess(url) { return }
                 let config = NSWorkspace.OpenConfiguration()

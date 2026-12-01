@@ -102,7 +102,9 @@ public enum WikilinkEditing {
         unique.reserveCapacity(titles.count)
         for raw in titles {
             let title = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !title.isEmpty, seen.insert(title).inserted else { continue }
+            // `[`, `]` and `|` cannot sit in a link's target: `[[Plan [v2]]]`
+            // reads as no link, so such a title is not offered.
+            guard !title.isEmpty, !cannotBeLinked(title), seen.insert(title).inserted else { continue }
             if let currentTitle, title == currentTitle, trimmedQuery.caseInsensitiveCompare(title) != .orderedSame {
                 continue
             }
@@ -145,6 +147,12 @@ public enum WikilinkEditing {
         let length: Int
         let order: Int
         let title: String
+    }
+
+    /// A title a link cannot name: `]` ends the link, `[` makes it unreadable
+    /// and `|` starts its label.
+    static func cannotBeLinked(_ title: String) -> Bool {
+        title.contains { $0 == "[" || $0 == "]" || $0 == "|" }
     }
 
     /// Replacement edit that inserts `[[title]]` and places the caret right after `]]`.
@@ -195,7 +203,7 @@ public enum WikilinkEditing {
     ) -> [RenameEdit] {
         let oldClean = oldTitle.trimmingCharacters(in: .whitespacesAndNewlines)
         let newClean = newTitle.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !oldClean.isEmpty, !newClean.isEmpty, oldClean != newClean, markdown.contains("[[") else {
+        guard !oldClean.isEmpty, !newClean.isEmpty, oldClean != newClean, !cannotBeLinked(newClean), markdown.contains("[[") else {
             return []
         }
         // The renamed note no longer has its old title on disk, but its old
@@ -209,6 +217,10 @@ public enum WikilinkEditing {
             // `Storage.getBy(title:)`): `[[foo]]` opens Foo, so renaming Foo
             // rewrites it too.
             guard target.title.lowercased() == oldKey else { return }
+            // `[[C# X#H]]` would read as the note "C" with a heading, so a
+            // link with a heading keeps its old target when the new title
+            // holds a `#`.
+            guard target.heading.isEmpty || !newClean.contains("#") else { return }
             let rewrittenTarget = newClean + target.heading
             let replacementInner = parts.count > 1 ? "\(rewrittenTarget)|\(parts[1])" : rewrittenTarget
             if replacementInner != inner {

@@ -1755,7 +1755,7 @@ class Storage {
     /// way the sidebar does when they are expanded. Nil when the path is one
     /// the sidebar never lists (attachments, hidden folders); such a file is
     /// opened as an outside file rather than given an ancestor's folder.
-    private func registeredFolder(atPath path: String) -> Project? {
+    func registeredFolder(atPath path: String) -> Project? {
         guard var project = getProjectBy(url: URL(fileURLWithPath: path).appendingPathComponent("x.md")) else { return nil }
         while project.url.path != path {
             guard
