@@ -12,7 +12,6 @@
 "Cancel" = "Cancelar";
 
 /* No comment provided by engineer. */
-"Copy HTML" = "Copiar HTML";
 
 /* No comment provided by engineer. */
 "Copy Link" = "Copiar enlace";
@@ -38,9 +37,6 @@
 "Export" = "Exportar";
 
 /* 設定 - セクション */
-"Appearance & Language" = "Apariencia e idioma";
-"Interface & Upload" = "Interfaz y subida";
-"Storage Location" = "Ubicación de almacenamiento";
 "Note Location" = "Ubicación de las notas";
 "Typography" = "Tipografía";
 
@@ -50,7 +46,6 @@
 "General" = "General";
 "Editor" = "Editor";
 "Fonts" = "Fuentes";
-"Editor Behavior" = "Comportamiento del editor";
 "Preview" = "Vista previa";
 "Yes" = "Sí";
 "No" = "No";
@@ -191,7 +186,6 @@
 "Hold ⌘ Command key to preview images" = "Mantén la tecla ⌘ Command para previsualizar imágenes";
 
 /* Missing translations */
-"Preview Settings" = "Configuración de vista previa";
 "Code Background:" = "Fondo de código:";
 
 /* Preview Search Bar */
@@ -384,4 +378,3 @@
 "Could not save the secret key to the Keychain" = "No se pudo guardar la clave secreta en el llavero";
 "Images go to your bucket and the note links them through the public URL. The secret key is kept in your Keychain." = "Las imágenes se suben a tu bucket y la nota las enlaza con la URL pública. La clave secreta se guarda en tu llavero.";
 "Todo" = "Tareas";
-"MiaoYan" = "MiaoYan";

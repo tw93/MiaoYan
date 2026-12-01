@@ -196,11 +196,7 @@ class ContentViewController: NSViewController, NSPopoverDelegate {
             onSelectBacklink(title)
             return
         }
-        if let encoded = title.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
-            let url = URL(string: "miaoyan://goto/\(encoded)")
-        {
-            (NSApp.delegate as? AppDelegate)?.RouteMiaoYanGoto(url)
-        }
+        (NSApp.delegate as? AppDelegate)?.openGotoTarget(title)
     }
 
     struct RenderedSummary: Equatable {

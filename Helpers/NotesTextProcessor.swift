@@ -222,7 +222,7 @@ public class NotesTextProcessor {
                 .replacingOccurrences(of: "]]", with: "")
                 .trim()
 
-            guard let tag = substring.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) else { return }
+            guard let tag = substring.addingPercentEncoding(withAllowedCharacters: .urlHostAllowed) else { return }
             attributedString.addAttribute(.link, value: "\(tagQuery)\(tag)", range: innerRange)
             // The bar and label stay in the link value, so the conversion below
             // can show the label; a click goes to the target (wikilinkParts).
@@ -251,7 +251,7 @@ public class NotesTextProcessor {
                     !codeRanges.contains(where: { $0.intersection(effectiveRange) != nil })
                 {
                     let parts = wikilinkParts(tag)
-                    let target = parts.target.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? parts.target
+                    let target = parts.target.addingPercentEncoding(withAllowedCharacters: .urlHostAllowed) ?? parts.target
                     let markdownLink = "[\(parts.label)](\(tagQuery)\(target))"
                     replacements.append((effectiveRange, markdownLink))
                 }

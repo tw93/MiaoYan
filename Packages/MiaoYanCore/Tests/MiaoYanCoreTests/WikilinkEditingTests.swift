@@ -106,5 +106,11 @@ final class WikilinkEditingTests: XCTestCase {
 
         let tildeTask = "~~~\n- [ ] inside tilde fence\n~~~" as NSString
         XCTAssertNil(TaskMarker.toggleEdit(at: 8, in: tildeTask))
+
+        let indentedFence = "- item\n    ```\n    [[Target]]\n    ```\nSee [[Target|label]] and `[[CodeSpan]]` and [[Other#Sec]]."
+        XCTAssertEqual(WikilinkEditing.linkedTitles(in: indentedFence), ["Target", "Other"])
+        XCTAssertEqual(
+            WikilinkEditing.flattenForExport(in: indentedFence),
+            "- item\n    ```\n    [[Target]]\n    ```\nSee label and `[[CodeSpan]]` and Other.")
     }
 }

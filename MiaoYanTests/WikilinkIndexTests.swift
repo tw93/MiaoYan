@@ -563,6 +563,41 @@ final class WikilinkIndexTests: XCTestCase {
         let extNote = Note(url: outsideNote, with: extProj)
         XCTAssertNil(MacHandoffCoordinator.shared.makeActivity(for: extNote, storageRoot: root))
     }
+
+    @MainActor
+    func testWhenHoldingResolvesInStandalonePreviewAndSlashTitlesKeepFullPath() throws {
+        let root = try scratchFolder()
+        let noteURL = root.appendingPathComponent("S3 : R2.md")
+        try "Body".write(to: noteURL, atomically: true, encoding: .utf8)
+        let proj = Project(url: root, label: "lib", isRoot: true)
+        let note = Note(url: noteURL, with: proj)
+        note.load()
+        XCTAssertEqual(note.title, "S3 / R2")
+
+        let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 400, height: 240))
+        let savedPreview = UserDefaultsManagement.preview
+        let savedSplit = UserDefaultsManagement.splitViewMode
+        let savedNote = EditTextView.note
+        UserDefaultsManagement.preview = true
+        UserDefaultsManagement.splitViewMode = false
+        EditTextView.note = note
+        defer {
+            UserDefaultsManagement.preview = savedPreview
+            UserDefaultsManagement.splitViewMode = savedSplit
+            EditTextView.note = savedNote
+        }
+
+        XCTAssertNil(editor.storageNote)
+        var didRun = false
+        editor.whenHolding(note) { didRun = true }
+        XCTAssertTrue(didRun, "whenHolding must resolve immediately for the note shown in standalone preview")
+
+        let rawTarget = "S3 / R2#Setup"
+        let encoded = try XCTUnwrap(rawTarget.addingPercentEncoding(withAllowedCharacters: .urlHostAllowed))
+        let gotoURL = try XCTUnwrap(URL(string: "miaoyan://goto/\(encoded)"))
+        let decodedPath = gotoURL.path.hasPrefix("/") ? String(gotoURL.path.dropFirst()) : gotoURL.path
+        XCTAssertEqual(decodedPath, rawTarget)
+    }
 }
 
 private final class UndoHolder: NSObject, NSTextViewDelegate {

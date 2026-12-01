@@ -13,7 +13,6 @@
 "Cancel" = "キャンセル";
 
 /* No comment provided by engineer. */
-"Copy HTML" = "HTMLをコピー";
 
 /* No comment provided by engineer. */
 "Copy Link" = "リンクをコピー";
@@ -39,9 +38,6 @@
 "Export" = "書き出す";
 
 /* 設定 - セクション */
-"Appearance & Language" = "外観と言語";
-"Interface & Upload" = "インターフェースとアップロード";
-"Storage Location" = "保存場所";
 "Note Location" = "ノート保存先";
 "Typography" = "タイポグラフィ";
 
@@ -51,7 +47,6 @@
 "General" = "一般";
 "Editor" = "エディタ";
 "Fonts" = "フォント";
-"Editor Behavior" = "エディタの動作";
 "Preview" = "プレビュー";
 "Yes" = "はい";
 "No" = "いいえ";
@@ -196,7 +191,6 @@
 "Hold ⌘ Command key to preview images" = "⌘ Command キーを押しながら画像をプレビュー";
 
 /* Missing translations */
-"Preview Settings" = "プレビュー設定";
 "Code Background:" = "コード背景：";
 
 /* Preview Search Bar */
@@ -390,4 +384,3 @@
 "Could not save the secret key to the Keychain" = "シークレットキーをキーチェーンに保存できませんでした";
 "Images go to your bucket and the note links them through the public URL. The secret key is kept in your Keychain." = "画像はバケットにアップロードされ、ノートには公開 URL でリンクされます。シークレットキーはキーチェーンに保存されます。";
 "Todo" = "ToDo";
-"MiaoYan" = "MiaoYan";

@@ -179,9 +179,13 @@ extension ShellModel {
         if !notes.contains(where: { $0 === note }) { scope = .all }
         refreshNow(selecting: note.url)
         if bodyLine > 0 {
-            editor.textView.whenHolding(note) { [weak self] in
-                guard let self, self.selectedNote === note else { return }
-                self.editor.textView.scrollToSourceLine(bodyLine, in: note)
+            if editorMode == .preview {
+                scrollPreviewWhenReady(toBodyLine: bodyLine, in: note)
+            } else {
+                editor.textView.whenHolding(note) { [weak self] in
+                    guard let self, self.selectedNote === note else { return }
+                    self.editor.textView.scrollToSourceLine(bodyLine, in: note)
+                }
             }
         }
     }

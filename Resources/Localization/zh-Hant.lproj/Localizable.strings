@@ -47,7 +47,6 @@
 /* No comment provided by engineer. */
 
 /* No comment provided by engineer. */
-"Copy HTML" = "拷貝 HTML";
 
 /* No comment provided by engineer. */
 "Copy Link" = "拷貝連結";
@@ -78,9 +77,6 @@
 "Preferences" = "設定";
 
 /* 偏好設定 - 分組標題 */
-"Appearance & Language" = "外觀與語言";
-"Interface & Upload" = "介面與上傳";
-"Storage Location" = "儲存位置";
 "Note Location" = "筆記位置";
 "Typography" = "編輯";
 
@@ -90,7 +86,6 @@
 "General" = "通用";
 "Editor" = "編輯器";
 "Fonts" = "字體";
-"Editor Behavior" = "編輯器行為";
 "Preview" = "預覽";
 "Yes" = "是";
 "No" = "否";
@@ -173,7 +168,6 @@
 "Toggle Preview" = "切換預覽";
 "Underline" = "底線";
 "URL has been copied to clipboard" = "連結已拷貝到剪貼簿";
-"Preview Settings" = "預覽設定";
 "Code Background:" = "程式碼背景：";
 
 /* Preview Search Bar */
@@ -366,4 +360,3 @@
 "Could not save the secret key to the Keychain" = "密鑰沒能存進鑰匙圈";
 "Images go to your bucket and the note links them through the public URL. The secret key is kept in your Keychain." = "圖片會上傳到你的儲存貯體，筆記裡用存取網址引用它，密鑰存在鑰匙圈裡。";
 "Todo" = "待辦事項";
-"MiaoYan" = "妙言";

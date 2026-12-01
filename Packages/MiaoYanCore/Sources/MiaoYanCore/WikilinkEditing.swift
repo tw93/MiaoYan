@@ -63,8 +63,10 @@ public enum WikilinkEditing {
         }
 
         guard let open = foundOpen else { return nil }
-        guard !isInsideInlineCode(in: text, lineRange: lineRange, offset: open),
-            !isInsideFencedCode(in: text, beforeLineContaining: open)
+        let lineLead = text.substring(with: lineRange).drop { $0 == " " || $0 == "\t" }
+        guard !lineLead.hasPrefix("```"), !lineLead.hasPrefix("~~~"),
+            !isInsideInlineCode(in: text, lineRange: lineRange, offset: open),
+            !TableEditing.codeLineStarts(in: text, covering: lineRange).contains(lineRange.location)
         else { return nil }
 
         let queryRange = NSRange(location: open + 2, length: caret - (open + 2))
@@ -143,12 +145,6 @@ public enum WikilinkEditing {
         let length: Int
         let order: Int
         let title: String
-    }
-
-    private struct FenceMarker {
-        let char: unichar
-        let count: Int
-        let isClosingCandidate: Bool
     }
 
     /// Replacement edit that inserts `[[title]]` and places the caret right after `]]`.
@@ -247,41 +243,53 @@ public enum WikilinkEditing {
         return (String(left[..<hash]).trimmingCharacters(in: .whitespaces), String(left[hash...]))
     }
 
+    /// Replaces `[[Target]]`, `[[Target#Heading]]` and `[[Target|Alias]]`
+    /// outside fenced/inline code and `$$` math with their plain display text
+    /// for standalone HTML export, leaving code spans and blocks untouched.
+    public static func flattenForExport(in markdown: String) -> String {
+        guard markdown.contains("[[") else { return markdown }
+        var replacements: [(range: NSRange, display: String)] = []
+        forEachLink(in: markdown) { innerRange, inner in
+            let display: String
+            if let pipe = inner.firstIndex(of: "|") {
+                display = String(inner[inner.index(after: pipe)...]).trimmingCharacters(in: .whitespaces)
+            } else if let hash = inner.firstIndex(of: "#"), hash != inner.startIndex {
+                display = String(inner[..<hash]).trimmingCharacters(in: .whitespaces)
+            } else {
+                display = inner.trimmingCharacters(in: .whitespaces)
+            }
+            guard !display.isEmpty else { return }
+            let fullRange = NSRange(location: innerRange.location - 2, length: innerRange.length + 4)
+            replacements.append((fullRange, display))
+        }
+        guard !replacements.isEmpty else { return markdown }
+        let mutable = NSMutableString(string: markdown)
+        for item in replacements.reversed() {
+            mutable.replaceCharacters(in: item.range, with: item.display)
+        }
+        return mutable as String
+    }
+
     // MARK: - Helpers
 
-    /// Calls `body` with each `[[...]]` outside fenced and inline code: the
-    /// range of its inner text in `markdown` (UTF-16) and that text.
+    /// Calls `body` with each `[[...]]` outside fenced/inline code and `$$`
+    /// formulas: the range of its inner text in `markdown` (UTF-16) and that text.
     private static func forEachLink(in markdown: String, _ body: (NSRange, String) -> Void) {
         let ns = markdown as NSString
-        var activeFence: (char: unichar, count: Int)?
-        var cursor = 0
-        while cursor < ns.length {
-            let (lineEnd, nextLine) = lineBounds(from: cursor, in: ns)
-            let lineRange = NSRange(location: cursor, length: lineEnd - cursor)
-
-            if let fence = parseFenceMarker(in: ns, range: lineRange) {
-                if let current = activeFence {
-                    if fence.char == current.char, fence.count >= current.count, fence.isClosingCandidate {
-                        activeFence = nil
-                    }
-                } else {
-                    activeFence = (fence.char, fence.count)
-                }
-                cursor = nextLine
-                continue
+        let codeStarts = TableEditing.codeLineStarts(in: ns, covering: NSRange(location: 0, length: ns.length))
+        SourceLines.forEach(in: ns) { _, lineRange in
+            guard !codeStarts.contains(lineRange.location), lineRange.length >= 5 else { return true }
+            let rawLine = ns.substring(with: lineRange)
+            let lead = rawLine.drop { $0 == " " || $0 == "\t" }
+            guard !lead.hasPrefix("```"), !lead.hasPrefix("~~~") else { return true }
+            let line = rawLine as NSString
+            guard line.range(of: "[[").location != NSNotFound else { return true }
+            let masked = maskInlineCode(in: line)
+            for match in linkRegex.matches(in: masked, range: NSRange(location: 0, length: line.length)) {
+                let inner = match.range(at: 1)
+                body(NSRange(location: lineRange.location + inner.location, length: inner.length), line.substring(with: inner))
             }
-
-            if activeFence == nil {
-                let line = ns.substring(with: lineRange) as NSString
-                if line.range(of: "[[").location != NSNotFound {
-                    let masked = maskInlineCode(in: line)
-                    for match in linkRegex.matches(in: masked, range: NSRange(location: 0, length: line.length)) {
-                        let inner = match.range(at: 1)
-                        body(NSRange(location: cursor + inner.location, length: inner.length), line.substring(with: inner))
-                    }
-                }
-            }
-            cursor = nextLine
+            return true
         }
     }
 
@@ -360,78 +368,6 @@ public enum WikilinkEditing {
             }
         }
         return false
-    }
-
-    private static func isInsideFencedCode(in text: NSString, beforeLineContaining offset: Int) -> Bool {
-        let prefixRange = NSRange(location: 0, length: min(offset, text.length))
-        guard
-            text.range(of: "```", options: [], range: prefixRange).location != NSNotFound
-                || text.range(of: "~~~", options: [], range: prefixRange).location != NSNotFound
-        else {
-            return false
-        }
-        var activeFence: (char: unichar, count: Int)?
-        var cursor = 0
-        while cursor < text.length {
-            let (lineEnd, nextLine) = lineBounds(from: cursor, in: text)
-            if offset >= cursor && offset <= lineEnd {
-                return activeFence != nil
-            }
-            let lineRange = NSRange(location: cursor, length: lineEnd - cursor)
-            if let fence = parseFenceMarker(in: text, range: lineRange) {
-                if let current = activeFence {
-                    if fence.char == current.char, fence.count >= current.count, fence.isClosingCandidate {
-                        activeFence = nil
-                    }
-                } else {
-                    activeFence = (fence.char, fence.count)
-                }
-            }
-            if nextLine <= cursor { break }
-            cursor = nextLine
-        }
-        return activeFence != nil
-    }
-
-    private static func parseFenceMarker(in text: NSString, range: NSRange) -> FenceMarker? {
-        var idx = range.location
-        let end = NSMaxRange(range)
-        var spaces = 0
-        while idx < end, text.character(at: idx) == 0x20, spaces < 4 {
-            idx += 1
-            spaces += 1
-        }
-        guard spaces < 4, idx + 3 <= end else { return nil }
-        let ch = text.character(at: idx)
-        guard ch == 0x60 || ch == 0x7E else { return nil }
-        var count = 0
-        while idx < end, text.character(at: idx) == ch {
-            count += 1
-            idx += 1
-        }
-        guard count >= 3 else { return nil }
-        var onlyTrailingSpaces = true
-        while idx < end {
-            let rest = text.character(at: idx)
-            if ch == 0x60 && rest == 0x60 { return nil }
-            if rest != 0x20 && rest != 0x09 { onlyTrailingSpaces = false }
-            idx += 1
-        }
-        return FenceMarker(char: ch, count: count, isClosingCandidate: onlyTrailingSpaces)
-    }
-
-    private static func lineBounds(from start: Int, in text: NSString) -> (end: Int, next: Int) {
-        var index = start
-        while index < text.length {
-            let unit = text.character(at: index)
-            if unit == 0x0A { return (index, index + 1) }
-            if unit == 0x0D {
-                let crlf = index + 1 < text.length && text.character(at: index + 1) == 0x0A
-                return (index, index + (crlf ? 2 : 1))
-            }
-            index += 1
-        }
-        return (text.length, text.length)
     }
 
     private static func isEscapedUnit(_ units: [unichar], at index: Int) -> Bool {

@@ -126,4 +126,36 @@ final class NoteMetadataIndexTests: XCTestCase {
         }
         XCTAssertEqual(NoteMetadataIndex.headingMatchBodyLine(for: "overview", in: markdown), 7)
     }
+
+    func testHexColorsAndListIndentedFencesBehaveSymmetrically() {
+        let noteBody = """
+            Theme colours: #FAFAFA and #abcdef, tags #DAD and #Facade.
+            - List item:
+                ```
+                #inside-list-fence
+                - [ ] fenced todo
+                ## Fenced Heading
+                ```
+            """
+        XCTAssertEqual(NoteMetadataIndex.extractTags(from: noteBody), ["DAD", "Facade"])
+        XCTAssertFalse(NoteMetadataIndex.hasOpenTask(in: noteBody))
+        XCTAssertNil(NoteMetadataIndex.headingMatchRange(for: "Fenced Heading", in: noteBody))
+
+        let candidates = [
+            NoteSearchCandidate(
+                index: 0, title: "palette", url: URL(fileURLWithPath: "/tmp/palette.md"), loadedText: noteBody)
+        ]
+        XCTAssertEqual(
+            NoteContentMatcher.match(candidates, terms: ["#fafafa"], limit: 10, isCancelled: { false }).map(\.index),
+            [0])
+        XCTAssertEqual(
+            NoteContentMatcher.match(candidates, terms: ["#ABCDEF"], limit: 10, isCancelled: { false }).map(\.index),
+            [0])
+        XCTAssertEqual(
+            NoteContentMatcher.match(candidates, terms: ["#dad"], limit: 10, isCancelled: { false }).map(\.index),
+            [0])
+        XCTAssertEqual(
+            NoteContentMatcher.match(candidates, terms: ["#facade"], limit: 10, isCancelled: { false }).map(\.index),
+            [0])
+    }
 }

@@ -1067,6 +1067,13 @@ final class ShellModel {
             searchTitle = baseTitle
             matches = matchTitled(baseTitle)
         }
+        if matches.isEmpty, searchTitle.contains("/") {
+            let leaf = (searchTitle as NSString).lastPathComponent.trimmingCharacters(in: .whitespaces)
+            if !leaf.isEmpty {
+                searchTitle = leaf
+                matches = matchTitled(leaf)
+            }
+        }
         guard matches.count == 1, let note = matches.first else {
             if matches.isEmpty {
                 host?.toast(message: I18n.str("No note has this title"), style: .failure)
@@ -1082,9 +1089,35 @@ final class ShellModel {
         if !notes.contains(where: { $0 === note }) { scope = .all }
         refreshNow(selecting: note.url)
         if let headingFragment, !headingFragment.isEmpty {
-            editor.textView.whenHolding(note) { [weak self] in
-                self?.editor.textView.scrollToMarkdownHeading(headingFragment, in: note)
+            if editorMode == .preview {
+                note.ensureContentLoaded()
+                let markdown = note.content.string
+                if let bodyLine =
+                    NoteMetadataIndex.headingMatchBodyLine(for: headingFragment, in: markdown)
+                    ?? NoteMetadataIndex.firstMatchBodyLine(for: headingFragment, in: markdown),
+                    bodyLine > 0
+                {
+                    scrollPreviewWhenReady(toBodyLine: bodyLine, in: note)
+                }
+            } else {
+                editor.textView.whenHolding(note) { [weak self] in
+                    self?.editor.textView.scrollToMarkdownHeading(headingFragment, in: note)
+                }
             }
+        }
+    }
+
+    func scrollPreviewWhenReady(toBodyLine bodyLine: Int, in note: Note, attempt: Int = 0) {
+        guard bodyLine > 0, selectedNote === note else { return }
+        if let preview {
+            preview.runWhenShowing(note) { [weak preview] in
+                preview?.scrollToLine(CGFloat(bodyLine))
+            }
+            return
+        }
+        guard attempt < 20 else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
+            self?.scrollPreviewWhenReady(toBodyLine: bodyLine, in: note, attempt: attempt + 1)
         }
     }
 
@@ -1834,6 +1867,9 @@ final class ShellModel {
         }
         let content = ListContent(scope: listedScope, isSearch: !terms.isEmpty)
         if listContent != content { listContent = content }
+        if editorMode == .preview {
+            preview?.syncActiveListSearch(for: selectedNote)
+        }
     }
 
     /// Notes' grouping: pinned first, then Today, Yesterday, the months of

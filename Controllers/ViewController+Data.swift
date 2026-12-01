@@ -324,6 +324,9 @@ extension ViewController {
     private func updateTableViewWithResults(notes: [Note], orderedNotesList: [Note], context: UpdateContext) {
         // Check if results have changed
         if filteredNoteList == notes, orderedNotesList == notesTableView.noteList {
+            if editArea.isPreviewModeActive {
+                editArea.markdownView?.syncActiveListSearch()
+            }
             context.completion()
             return
         }
@@ -378,6 +381,8 @@ extension ViewController {
 
             if isSearch {
                 self.handleSearchResults(searchParams: searchParams)
+            } else if self.editArea.isPreviewModeActive {
+                self.editArea.markdownView?.syncActiveListSearch()
             }
 
             let didRestoreScroll: Bool

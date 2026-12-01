@@ -292,10 +292,15 @@ extension ViewController {
             if UserDataService.instance.pendingTitleChange?.note === note {
                 UserDataService.instance.pendingTitleChange = nil
             }
-            updateTitleAndFinishImport(note: note, title: value)
+            let settledTitle = note.getTitleWithoutLabel().isEmpty ? value : note.getTitleWithoutLabel()
+            updateTitleAndFinishImport(note: note, title: settledTitle)
             if !note.project.isTrash, !note.project.isExternal {
-                storage.rewriteIncomingWikilinks(from: oldTitle, to: value, excluding: newUrl)
-                AppEnvironment.current.wikilinkIndex.renameNote(from: oldTitle, to: value)
+                let rewrote = storage.rewriteIncomingWikilinks(from: oldTitle, to: settledTitle, excluding: newUrl)
+                if rewrote {
+                    AppEnvironment.current.wikilinkIndex.renameNote(from: oldTitle, to: settledTitle)
+                } else if note.isContentLoaded {
+                    AppEnvironment.current.wikilinkIndex.updateNote(title: settledTitle, content: note.content.string)
+                }
             }
         } catch {
             AppDelegate.trackError(error, context: "Note.rename.moveItem")

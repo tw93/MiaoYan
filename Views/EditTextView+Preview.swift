@@ -146,11 +146,11 @@ extension EditTextView {
         return !boxRect.isEmpty && boxRect.contains(properPoint)
     }
 
-    /// Runs `block` once this editor holds `note`'s text, looking every 50ms
-    /// for a second, so a jump lands in the note it was meant for rather than
-    /// in the one still shown; a fill that never comes runs nothing.
+    /// Runs `block` once this editor or its standalone preview holds `note`,
+    /// looking every 50ms for a second, so a jump lands in the note it was
+    /// meant for rather than in the one still shown.
     func whenHolding(_ note: Note, attempt: Int = 0, _ block: @escaping @MainActor () -> Void) {
-        if storageNote === note {
+        if storageNote === note || (isPreviewModeActive && EditTextView.note === note) {
             block()
             return
         }
@@ -218,6 +218,9 @@ extension EditTextView {
     }
 
     func currentBodyLine(in note: Note) -> Int {
+        if isPreviewModeActive, EditTextView.note === note {
+            return markdownView?.currentPreviewLine ?? 0
+        }
         guard let storage = textStorage, storageNote === note, storage.length > 0 else { return 0 }
         let offset: Int
         if let scrollView = enclosingScrollView,

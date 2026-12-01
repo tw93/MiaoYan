@@ -325,11 +325,7 @@ class ViewController:
         let content = ContentViewController()
         content.onSelectBacklink = { [weak popover] title in
             popover?.close()
-            if let encoded = title.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
-                let url = URL(string: "miaoyan://goto/\(encoded)")
-            {
-                (NSApp.delegate as? AppDelegate)?.RouteMiaoYanGoto(url)
-            }
+            (NSApp.delegate as? AppDelegate)?.openGotoTarget(title)
         }
         popover.contentViewController = content
         popover.delegate = self

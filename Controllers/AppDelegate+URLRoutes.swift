@@ -172,18 +172,31 @@ extension AppDelegate {
     @MainActor
     func RouteMiaoYanGoto(_ url: URL) {
         // An editor wikilink carries its label too (`Title|shown text`), and may
-        // include a `#Heading` fragment (`[[Title#Heading]]`).
-        let rawComponent = url.lastPathComponent.removingPercentEncoding ?? url.lastPathComponent
-        var rawTarget = wikilinkParts(rawComponent).target
+        // include `/` in the title (`S3 / R2`) or a `#Heading` fragment.
+        // Read `url.path` rather than `url.lastPathComponent`, which splits on
+        // a decoded `%2F` and drops everything before the slash.
+        let rawPath = url.path.hasPrefix("/") ? String(url.path.dropFirst()) : url.path
+        var rawTarget = wikilinkParts(rawPath).target
         if let urlFrag = url.fragment?.removingPercentEncoding, !urlFrag.isEmpty, !rawTarget.contains("#") {
             rawTarget += "#\(urlFrag)"
         }
+        openGotoTarget(rawTarget, fallbackURL: url)
+    }
+
+    @MainActor
+    func openGotoTarget(_ rawTarget: String, fallbackURL: URL? = nil) {
         if #available(macOS 14, *), let shell = shellWindowController as? ShellWindowController {
             shell.model.openNote(titled: rawTarget)
             return
         }
         guard let vc = ViewController.shared() else {
-            pendingGoto = url
+            if let fallbackURL {
+                pendingGoto = fallbackURL
+            } else if let enc = rawTarget.addingPercentEncoding(withAllowedCharacters: .urlHostAllowed),
+                let goto = URL(string: "miaoyan://goto/\(enc)")
+            {
+                pendingGoto = goto
+            }
             return
         }
         var headingFragment: String?
@@ -193,17 +206,22 @@ extension AppDelegate {
             if !exact.isEmpty { return exact }
             return candidates.filter { $0.title.caseInsensitiveCompare(target) == .orderedSame }
         }
+        var baseTarget = rawTarget
         var notes = matchTitled(rawTarget)
         if notes.isEmpty, let hash = rawTarget.firstIndex(of: "#"), hash != rawTarget.startIndex {
-            let baseTitle = String(rawTarget[..<hash]).trimmingCharacters(in: .whitespaces)
+            baseTarget = String(rawTarget[..<hash]).trimmingCharacters(in: .whitespaces)
             headingFragment = String(rawTarget[rawTarget.index(after: hash)...]).trimmingCharacters(in: .whitespaces)
-            notes = matchTitled(baseTitle)
+            notes = matchTitled(baseTarget)
+        }
+        if notes.isEmpty, baseTarget.contains("/") {
+            let leaf = (baseTarget as NSString).lastPathComponent.trimmingCharacters(in: .whitespaces)
+            if !leaf.isEmpty { notes = matchTitled(leaf) }
         }
         if notes.count > 1 {
             vc.updateTable {
                 DispatchQueue.main.async {
                     vc.storageOutlineView.selectRowIndexes([0], byExtendingSelection: false)
-                    self.RouteMiaoYanFind(url)
+                    self.search(query: baseTarget)
                     vc.toastMoreTitle()
                 }
             }
@@ -413,11 +431,8 @@ extension AppDelegate {
         mainWindowController?.makeNew()
         NSApp.activate(ignoringOtherApps: true)
         guard let matchedNote else {
-            if !payload.title.isEmpty,
-                let encoded = payload.title.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
-                let goto = URL(string: "miaoyan://goto/\(encoded)")
-            {
-                RouteMiaoYanGoto(goto)
+            if !payload.title.isEmpty {
+                openGotoTarget(payload.title)
             }
             return
         }
@@ -436,7 +451,9 @@ extension AppDelegate {
                             vc.disablePreview()
                         }
                         if targetLine > 0 {
-                            vc.editArea.scrollToSourceLine(targetLine, in: matchedNote)
+                            vc.editArea.whenHolding(matchedNote) {
+                                vc.editArea.scrollToSourceLine(targetLine, in: matchedNote)
+                            }
                         }
                     }
                 }

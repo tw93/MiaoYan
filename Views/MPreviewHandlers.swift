@@ -120,7 +120,7 @@ class HandlerPreviewScroll: NSObject, WKScriptMessageHandler {
             let lineNum = (dict["line"] as? NSNumber)?.doubleValue
         else { return }
         Task { @MainActor in
-            previewView.scrollDelegate?.previewDidScroll(line: CGFloat(lineNum))
+            previewView.recordPreviewScroll(line: CGFloat(lineNum))
         }
     }
 }

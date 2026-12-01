@@ -77,11 +77,6 @@ public enum NoteMetadataIndex {
         public let text: String
     }
 
-    private struct FenceState {
-        let marker: unichar
-        let count: Int
-    }
-
     private static let openTaskRegex = try? NSRegularExpression(
         pattern: #"^[ \t>]*(?:[-*+]|\d{1,9}[.)])[ \t]+(\[ \])(?:[ \t]+(.*)|$)"#,
         options: [.dotMatchesLineSeparators])
@@ -89,8 +84,12 @@ public enum NoteMetadataIndex {
     private static let inlineCodeRegex = try? NSRegularExpression(pattern: #"`+[^`\r\n]+`+"#)
     private static let markdownLinkDestRegex = try? NSRegularExpression(pattern: #"\]\([^\)\r\n]*\)"#)
     private static let bareURLRegex = try? NSRegularExpression(pattern: #"https?://[^\s\)\]>]+"#, options: [.caseInsensitive])
+    private static let fullWidthTagDelimiters = "\u{FF0C}。\u{FF1B}\u{FF1A}\u{FF01}\u{FF1F}「」『』【】"
     private static let inlineTagRegex = try? NSRegularExpression(
-        pattern: #"(?:^|(?<=[\s\(\[\{,;:，。；：！？「」『』【】]))#([\p{L}\p{M}\p{N}_-]+(?:/[\p{L}\p{M}\p{N}_-]+)*)"#)
+        pattern: #"(?:^|(?<=[\s\(\[\{,;:\#(fullWidthTagDelimiters)]))#([\p{L}\p{M}\p{N}_-]+(?:/[\p{L}\p{M}\p{N}_-]+)*)"#)
+    private static let sixLetterHexWords: Set<String> = [
+        "accede", "beaded", "bedded", "decade", "deface", "efface", "facade",
+    ]
 
     /// Extracts deduplicated tags from YAML frontmatter (`tags:`) and inline
     /// `#tag` / `#parent/child` tokens outside fenced/inline code, headings,
@@ -114,12 +113,12 @@ public enum NoteMetadataIndex {
 
         let ns = markdown as NSString
         let fmLines = Frontmatter.lineCount(of: markdown)
-        var fence: FenceState?
+        let codeStarts = TableEditing.codeLineStarts(in: ns, covering: NSRange(location: 0, length: ns.length))
         SourceLines.forEach(in: ns) { lineIndex, lineRange in
-            if lineIndex < fmLines { return true }
-            if updateFenceState(&fence, lineRange: lineRange, in: ns) { return true }
-            guard fence == nil, lineRange.length >= 2 else { return true }
+            if lineIndex < fmLines || codeStarts.contains(lineRange.location) || lineRange.length < 2 { return true }
             let rawLine = ns.substring(with: lineRange)
+            let trimmedLead = rawLine.drop { $0 == " " || $0 == "\t" }
+            if trimmedLead.hasPrefix("```") || trimmedLead.hasPrefix("~~~") { return true }
             guard rawLine.contains("#") else { return true }
             let masked = maskCodeAndLinks(in: rawLine)
             inlineTagRegex?.enumerateMatches(
@@ -175,14 +174,12 @@ public enum NoteMetadataIndex {
         guard markdown.contains("[ ]"), let openTaskRegex else { return [] }
         let ns = markdown as NSString
         let fmLines = Frontmatter.lineCount(of: markdown)
-        var fence: FenceState?
+        let codeStarts = TableEditing.codeLineStarts(in: ns, covering: NSRange(location: 0, length: ns.length))
         var tasks: [OpenTask] = []
 
         SourceLines.forEach(in: ns) { lineIndex, lineRange in
-            if lineIndex < fmLines { return true }
-            if updateFenceState(&fence, lineRange: lineRange, in: ns) { return true }
-            guard fence == nil, lineRange.length >= 5,
-                let match = openTaskRegex.firstMatch(in: markdown, options: [], range: lineRange),
+            if lineIndex < fmLines || codeStarts.contains(lineRange.location) || lineRange.length < 5 { return true }
+            guard let match = openTaskRegex.firstMatch(in: markdown, options: [], range: lineRange),
                 match.range(at: 1).location != NSNotFound
             else { return true }
             let boxRange = match.range(at: 1)
@@ -207,13 +204,12 @@ public enum NoteMetadataIndex {
         guard markdown.contains("[ ]"), let openTaskRegex else { return false }
         let ns = markdown as NSString
         let fmLines = Frontmatter.lineCount(of: markdown)
-        var fence: FenceState?
+        let codeStarts = TableEditing.codeLineStarts(in: ns, covering: NSRange(location: 0, length: ns.length))
         var found = false
 
         SourceLines.forEach(in: ns) { lineIndex, lineRange in
-            if lineIndex < fmLines { return true }
-            if updateFenceState(&fence, lineRange: lineRange, in: ns) { return true }
-            if fence == nil, lineRange.length >= 5,
+            if lineIndex < fmLines || codeStarts.contains(lineRange.location) { return true }
+            if lineRange.length >= 5,
                 openTaskRegex.firstMatch(in: markdown, options: [], range: lineRange) != nil
             {
                 found = true
@@ -314,13 +310,12 @@ public enum NoteMetadataIndex {
         let needleSlug = headingSlug(needle)
         let ns = markdown as NSString
         let fmLines = Frontmatter.lineCount(of: markdown)
-        var fence: FenceState?
+        let codeStarts = TableEditing.codeLineStarts(in: ns, covering: NSRange(location: 0, length: ns.length))
         var exactRange: NSRange?
         var fallbackRange: NSRange?
 
         SourceLines.forEach(in: ns) { lineIndex, lineRange in
-            if lineIndex < fmLines { return true }
-            if updateFenceState(&fence, lineRange: lineRange, in: ns) || fence != nil { return true }
+            if lineIndex < fmLines || codeStarts.contains(lineRange.location) { return true }
             let line = ns.substring(with: lineRange)
             guard let (rawTitle, titleOffsetInLine) = parseATXHeading(line) else { return true }
             let plainTitle = stripInlineHeadingFormatting(rawTitle)
@@ -408,16 +403,26 @@ public enum NoteMetadataIndex {
             return nil
         }
 
-        // 3, 6, or 8 ASCII hex characters containing a digit, uppercase hex, or
-        // a single repeated hex letter (`#333`, `#1C5D33`, `#FFFFFF`, `#ffffff`,
-        // `#fff`) are CSS hex colours, while lowercase English words (`#coffee`,
-        // `#facade`) remain valid tags.
+        // Case-insensitive CSS hex colour check (`#333`, `#fff`, `#1C5D33`,
+        // `#FFFFFF`, `#ffffff`, `#fafafa`, `#aabbccdd`), keeping English words
+        // whose letters happen to be a-f (`#dad`, `#ace`, `#facade`, `#decade`)
+        // as valid tags regardless of upper or lower case.
         if [3, 6, 8].contains(token.utf8.count),
-            token.unicodeScalars.allSatisfy({ isASCIIHex($0) }),
-            token.unicodeScalars.contains(where: { CharacterSet.decimalDigits.contains($0) || ("A"..."F").contains(Character($0)) })
-                || Set(token.lowercased()).count == 1
+            token.unicodeScalars.allSatisfy({ isASCIIHex($0) })
         {
-            return nil
+            let lower = token.lowercased()
+            switch lower.utf8.count {
+            case 8:
+                return nil
+            case 6 where !sixLetterHexWords.contains(lower):
+                return nil
+            case 3
+            where lower.unicodeScalars.contains(where: { CharacterSet.decimalDigits.contains($0) })
+                || Set(lower).count == 1:
+                return nil
+            default:
+                break
+            }
         }
 
         return token
@@ -546,39 +551,5 @@ public enum NoteMetadataIndex {
             }
         }
         return String(utf16CodeUnits: units, count: units.count)
-    }
-
-    private static func updateFenceState(_ fence: inout FenceState?, lineRange: NSRange, in text: NSString) -> Bool {
-        var pos = lineRange.location
-        let end = NSMaxRange(lineRange)
-        var indent = 0
-        while pos < end, text.character(at: pos) == 0x20, indent < 4 {
-            pos += 1
-            indent += 1
-        }
-        guard indent < 4, pos + 3 <= end else { return false }
-        let ch = text.character(at: pos)
-        guard ch == 0x60 || ch == 0x7E else { return false }
-        var count = 0
-        while pos < end, text.character(at: pos) == ch {
-            pos += 1
-            count += 1
-        }
-        guard count >= 3 else { return false }
-        if let active = fence {
-            if active.marker == ch, count >= active.count,
-                (pos..<end).allSatisfy({ text.character(at: $0) == 0x20 || text.character(at: $0) == 0x09 })
-            {
-                fence = nil
-                return true
-            }
-            return false
-        } else {
-            if ch == 0x60, (pos..<end).contains(where: { text.character(at: $0) == 0x60 }) {
-                return false
-            }
-            fence = FenceState(marker: ch, count: count)
-            return true
-        }
     }
 }

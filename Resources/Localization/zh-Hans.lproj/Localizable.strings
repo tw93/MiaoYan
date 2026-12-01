@@ -13,7 +13,6 @@
 "Cancel" = "取消";
 
 /* No comment provided by engineer. */
-"Copy HTML" = "拷贝 HTML";
 
 /* No comment provided by engineer. */
 "Copy Link" = "拷贝链接";
@@ -167,8 +166,6 @@
 
 /* Preferences Settings */
 "Fonts" = "字体";
-"Editor Behavior" = "编辑器行为";
-"Preview Settings" = "预览设置";
 "Preview" = "预览";
 "Code Background:" = "代码背景：";
 
@@ -184,11 +181,8 @@
 /* General Settings Labels */
 "Yes" = "是";
 "No" = "否";
-"Appearance & Language" = "外观与语言";
-"Interface & Upload" = "界面与上传";
 "Note Location" = "笔记位置";
 "Typography" = "编辑";
-"Storage Location" = "存储位置";
 "System" = "跟随系统";
 "Light" = "浅色";
 "Dark" = "深色";
@@ -392,4 +386,3 @@
 "Could not save the secret key to the Keychain" = "密钥没能存进钥匙串";
 "Images go to your bucket and the note links them through the public URL. The secret key is kept in your Keychain." = "图片会上传到你的存储桶，笔记里用访问地址引用它，密钥存在钥匙串里。";
 "Todo" = "待办";
-"MiaoYan" = "妙言";

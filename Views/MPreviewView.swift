@@ -41,7 +41,10 @@ class MPreviewView: WKWebView, WKUIDelegate {
     /// while it renders (the blank preload, on a Command-3 right after
     /// launch) keeps the closures waiting for it.
     private var loadingNote: Note?
-    private var searchScrolledNoteID: ObjectIdentifier?
+    private var lastAutoFocusedSearch: (noteID: ObjectIdentifier, query: String)?
+    /// The 1-based body line currently at the top of the standalone preview,
+    /// reported by `scrollSyncScript` so Handoff advertises reading progress.
+    private(set) var currentPreviewLine = 1
     /// Whether this preview is currently rendered as the right pane of
     /// MiaoYan's split editor. Tracked locally so we can re-apply the
     /// `body.miaoyan-split-mode` class on every webView(_:didFinish:),
@@ -644,18 +647,46 @@ class MPreviewView: WKWebView, WKUIDelegate {
             return
         }
         loadingNote = nil
+        currentPreviewLine = 1
         for entry in waiting where entry.note === note {
             entry.block()
         }
         if !splitChromeEnabled, !UserDefaultsManagement.magicPPT, !UserDefaultsManagement.presentation,
             let currentNote = note
         {
-            let currentID = ObjectIdentifier(currentNote)
-            if searchScrolledNoteID != currentID {
-                searchScrolledNoteID = currentID
-                scrollToActiveListSearchIfNeeded(for: currentNote)
-            }
+            syncActiveListSearch(for: currentNote)
+            MacHandoffCoordinator.shared.advertise(note: currentNote, bodyLine: currentPreviewLine, isEditing: false)
         }
+    }
+
+    func recordPreviewScroll(line: CGFloat) {
+        let wholeLine = max(1, Int(line))
+        let changed = wholeLine != currentPreviewLine
+        currentPreviewLine = wholeLine
+        scrollDelegate?.previewDidScroll(line: line)
+        if changed, !splitChromeEnabled, !UserDefaultsManagement.magicPPT, !UserDefaultsManagement.presentation,
+            let currentNote = displayedNote
+        {
+            MacHandoffCoordinator.shared.advertise(note: currentNote, bodyLine: wholeLine, isEditing: false)
+        }
+    }
+
+    func syncActiveListSearch(for targetNote: Note? = nil) {
+        guard !splitChromeEnabled, !UserDefaultsManagement.magicPPT, !UserDefaultsManagement.presentation,
+            let currentNote = targetNote ?? displayedNote
+        else { return }
+        let query = activeListSearchText() ?? ""
+        let currentID = ObjectIdentifier(currentNote)
+        guard lastAutoFocusedSearch?.noteID != currentID || lastAutoFocusedSearch?.query != query else { return }
+        if query.isEmpty {
+            if lastAutoFocusedSearch?.query.isEmpty == false {
+                clearActiveListSearchSelection()
+            }
+            lastAutoFocusedSearch = (currentID, "")
+            return
+        }
+        lastAutoFocusedSearch = (currentID, query)
+        scrollToActiveListSearchIfNeeded(for: currentNote, query: query)
     }
 
     /// Toggle the `body.miaoyan-split-mode` class so base.css can hide the
@@ -712,7 +743,8 @@ class MPreviewView: WKWebView, WKUIDelegate {
 
     func resetPreviewStateForReuse() {
         pauseAllMedia()
-        searchScrolledNoteID = nil
+        lastAutoFocusedSearch = nil
+        currentPreviewLine = 1
         contentUpdateVersion &+= 1
         contentUpdateWorkItem?.cancel()
         contentUpdateWorkItem = nil

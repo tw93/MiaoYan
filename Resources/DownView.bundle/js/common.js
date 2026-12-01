@@ -538,6 +538,11 @@ const MiaoYanCommon = {
     const clone = item.cloneNode(true);
     clone.removeAttribute('id');
     clone.querySelectorAll('.footnote-backref, a[data-footnote-backref], a[href^="#fnref"]').forEach(el => el.remove());
+    clone.querySelectorAll('img[data-src]').forEach(img => {
+      img.src = img.dataset.src;
+      img.removeAttribute('data-src');
+      img.classList.remove('lazy-image');
+    });
     this._fnPopover.innerHTML = clone.innerHTML;
     this._fnAnchor = anchor;
     this._fnScrollY = window.scrollY;

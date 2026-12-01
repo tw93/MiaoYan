@@ -10,6 +10,10 @@ extension EditTextView {
 
     func handleWikilinkCompletionKeyDown(_ event: NSEvent) -> Bool {
         guard isWikilinkCompletionVisible, !hasMarkedText() else { return false }
+        guard WikilinkEditing.activeQuery(in: string as NSString, caret: selectedRange().location) != nil else {
+            hideWikilinkCompletion(dismissedByUser: false)
+            return false
+        }
         // Arrow keys on macOS hardware carry .numericPad and .function in
         // .deviceIndependentFlagsMask; only reject user modifier keys.
         let flags = event.modifierFlags.intersection([.command, .option, .control, .shift])

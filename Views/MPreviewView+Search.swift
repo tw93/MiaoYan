@@ -379,25 +379,25 @@ extension MPreviewView {
     private func focusFirstPreviewMatch(with text: String) {
         guard !text.isEmpty else { return }
 
-        let escapedText =
-            text
-            .replacingOccurrences(of: "\\", with: "\\\\")
-            .replacingOccurrences(of: "'", with: "\\'")
-            .replacingOccurrences(of: "\n", with: "\\n")
-            .replacingOccurrences(of: "\r", with: "")
-
+        let queryLiteral = HtmlManager.jsStringLiteral(text)
         let script = """
             (function() {
-                const query = '\(escapedText)';
+                const query = \(queryLiteral);
                 if (!query) { return false; }
                 const lowerQuery = query.toLowerCase();
-                const walker = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT, null);
+                const root = document.getElementById('write') || document.body || document.documentElement;
+                if (!root) { return false; }
+                const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
                 if (!walker) { return false; }
                 const selection = window.getSelection();
                 if (!selection) { return false; }
                 while (walker.nextNode()) {
                     const node = walker.currentNode;
                     if (!node || !node.textContent) { continue; }
+                    const parent = node.parentElement;
+                    if (parent && parent.closest && parent.closest('script, style, nav.toc-nav, .footnote-popover')) {
+                        continue;
+                    }
                     const textContent = node.textContent;
                     const index = textContent.toLowerCase().indexOf(lowerQuery);
                     if (index !== -1) {
@@ -406,9 +406,8 @@ extension MPreviewView {
                         range.setEnd(node, index + query.length);
                         selection.removeAllRanges();
                         selection.addRange(range);
-                        const element = node.parentElement || node.parentNode;
-                        if (element && element.scrollIntoView) {
-                            element.scrollIntoView({ block: 'center', behavior: 'auto' });
+                        if (parent && parent.scrollIntoView) {
+                            parent.scrollIntoView({ block: 'center', behavior: 'auto' });
                         }
                         return true;
                     }
@@ -418,6 +417,10 @@ extension MPreviewView {
             """
 
         evaluateJavaScript(script, completionHandler: nil)
+    }
+
+    func clearActiveListSearchSelection() {
+        clearSearchHighlights()
     }
 
     private func clearSearchHighlights() {
@@ -447,10 +450,10 @@ extension MPreviewView {
 
     /// Scrolls the standalone preview to the first match of the active sidebar /
     /// list search when opening a note from search results.
-    func scrollToActiveListSearchIfNeeded(for note: Note?) {
+    func scrollToActiveListSearchIfNeeded(for note: Note?, query: String? = nil) {
         guard !isSearchBarVisible,
             let note,
-            let rawQuery = activeListSearchText(),
+            let rawQuery = query ?? activeListSearchText(),
             !rawQuery.isEmpty
         else { return }
         let markdown = note.content.string
@@ -476,7 +479,7 @@ extension MPreviewView {
         }
     }
 
-    private func activeListSearchText() -> String? {
+    func activeListSearchText() -> String? {
         if #available(macOS 14, *), let shell = window?.windowController as? ShellWindowController {
             let trimmed = shell.model.searchText.trimmingCharacters(in: .whitespacesAndNewlines)
             return trimmed.isEmpty ? nil : trimmed

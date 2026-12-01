@@ -93,13 +93,10 @@ final class PrefsRowView: NSView {
                 return shortest
             }(),
         ]
-        // Unhovered dropdowns have 8pt internal hover padding, so nudging +6pt
-        // aligns their chevron ink with switches and pill buttons on the right.
-        let trailingOffset: CGFloat = controls.last is PrefsDropdown ? 6 : 0
         NSLayoutConstraint.activate([
             titleLabel.leadingAnchor.constraint(equalTo: leadingAnchor),
             detailLabel.leadingAnchor.constraint(equalTo: leadingAnchor),
-            controlStack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: trailingOffset),
+            controlStack.trailingAnchor.constraint(equalTo: trailingAnchor),
             controlStack.centerYAnchor.constraint(equalTo: centerYAnchor),
             controlStack.leadingAnchor.constraint(greaterThanOrEqualTo: titleLabel.trailingAnchor, constant: PrefsMetrics.rowControlGap),
             controlStack.leadingAnchor.constraint(greaterThanOrEqualTo: detailLabel.trailingAnchor, constant: PrefsMetrics.rowControlGap),

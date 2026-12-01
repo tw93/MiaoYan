@@ -868,7 +868,9 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
     override func didChangeText() {
         super.didChangeText()
         editorJustReplacedRanges = []
-        if !hasMarkedText() {
+        if hasMarkedText() {
+            hideWikilinkCompletion(dismissedByUser: false)
+        } else {
             refreshWikilinkCompletion()
         }
         if editorSearchBar != nil, !editorLastSearchText.isEmpty {
@@ -908,6 +910,29 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
         }
 
         splitPreviewUpdateDelay = 0.15
+    }
+
+    override func setMarkedText(_ string: Any, selectedRange: NSRange, replacementRange: NSRange) {
+        super.setMarkedText(string, selectedRange: selectedRange, replacementRange: replacementRange)
+        if hasMarkedText() {
+            hideWikilinkCompletion(dismissedByUser: false)
+        }
+    }
+
+    override func setSelectedRanges(
+        _ ranges: [NSValue], affinity: NSSelectionAffinity, stillSelecting stillSelectingFlag: Bool
+    ) {
+        super.setSelectedRanges(ranges, affinity: affinity, stillSelecting: stillSelectingFlag)
+        if !stillSelectingFlag, isWikilinkCompletionVisible {
+            refreshWikilinkCompletion()
+        }
+    }
+
+    override func scrollWheel(with event: NSEvent) {
+        if isWikilinkCompletionVisible {
+            hideWikilinkCompletion(dismissedByUser: false)
+        }
+        super.scrollWheel(with: event)
     }
 
     override func insertCompletion(_ word: String, forPartialWordRange charRange: NSRange, movement: Int, isFinal flag: Bool) {

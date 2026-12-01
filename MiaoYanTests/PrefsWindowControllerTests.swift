@@ -361,4 +361,22 @@ final class PrefsWindowControllerTests: XCTestCase {
             XCTAssertFalse(shown(path).contains("tw93"))
         }
     }
+
+    @MainActor
+    func testDropdownRowsAlignFlushWithSwitchAndButtonRows() {
+        let dropdown = PrefsDropdown()
+        dropdown.addOption("System", value: "system")
+        let dropdownRow = PrefsRowView(title: "Theme", detail: "Appearance mode", controls: [dropdown])
+        let buttonRow = PrefsRowView(
+            title: "Storage", detail: "Notes folder", controls: [PrefsPillButton(title: "Change", target: nil, action: nil)])
+        let container = NSView(frame: NSRect(x: 0, y: 0, width: 480, height: 140))
+        dropdownRow.frame = NSRect(x: 0, y: 70, width: 480, height: 64)
+        buttonRow.frame = NSRect(x: 0, y: 0, width: 480, height: 64)
+        container.addSubview(dropdownRow)
+        container.addSubview(buttonRow)
+        container.layoutSubtreeIfNeeded()
+
+        let dropdownControlRight = dropdown.convert(dropdown.bounds, to: dropdownRow).maxX
+        XCTAssertEqual(dropdownControlRight, dropdownRow.bounds.maxX, accuracy: 0.5)
+    }
 }
