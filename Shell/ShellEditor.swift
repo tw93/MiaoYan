@@ -234,13 +234,17 @@ final class ShellEditorController: NSObject, NSTextViewDelegate {
         textView.fill(note: note, options: .silent)
         textView.updateTextContainerInset()
         let activeSearch = (searchQuery?() ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        if activeSearch.isEmpty {
-            // Another note starts at its top. The scroll offset of a longer note
-            // read before left a short one scrolled past its end, a blank pane.
-            scrollView.contentView.scroll(to: .zero)
-            scrollView.reflectScrolledClipView(scrollView.contentView)
-        } else {
-            textView.scrollToFirstSearchMatchIfNeeded(search: activeSearch)
+        // Another note starts at its top unless a search match is shown. The
+        // scroll offset of a longer note read before left a short one scrolled
+        // past its end, a blank pane; a title-only match has none in the body.
+        // A note not read yet is filled a moment later, so the match waits
+        // for it rather than moving the note before it; the top comes first,
+        // which also holds when the fill takes longer than the wait.
+        scrollView.contentView.scroll(to: .zero)
+        scrollView.reflectScrolledClipView(scrollView.contentView)
+        textView.whenHolding(note) { [weak self] in
+            guard let self, self.textView.storageNote === note else { return }
+            self.textView.scrollToFirstSearchMatchIfNeeded(search: activeSearch)
         }
         invalidateLineStarts()
     }

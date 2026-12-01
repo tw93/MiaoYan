@@ -680,7 +680,7 @@ class MPreviewView: WKWebView, WKUIDelegate {
         guard lastAutoFocusedSearch?.noteID != currentID || lastAutoFocusedSearch?.query != query else { return }
         if query.isEmpty {
             if lastAutoFocusedSearch?.query.isEmpty == false {
-                clearActiveListSearchSelection()
+                clearSearchHighlights()
             }
             lastAutoFocusedSearch = (currentID, "")
             return
@@ -743,7 +743,9 @@ class MPreviewView: WKWebView, WKUIDelegate {
 
     func resetPreviewStateForReuse() {
         pauseAllMedia()
-        lastAutoFocusedSearch = nil
+        // lastAutoFocusedSearch stays: coming back to preview on the same
+        // note and search keeps the reading place instead of jumping to the
+        // first match again on every switch.
         currentPreviewLine = 1
         contentUpdateVersion &+= 1
         contentUpdateWorkItem?.cancel()

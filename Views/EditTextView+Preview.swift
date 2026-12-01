@@ -160,17 +160,24 @@ extension EditTextView {
         }
     }
 
-    func scrollToFirstSearchMatchIfNeeded(search: String) {
+    /// Moves the caret to the first match of a list search and shows it;
+    /// false when the body holds no match (a title-only hit). The caret goes
+    /// too, or typing landed at the old caret off screen and the view jumped
+    /// back there.
+    @discardableResult
+    func scrollToFirstSearchMatchIfNeeded(search: String) -> Bool {
         let trimmed = search.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty,
             let storage = textStorage,
             let matchRange = NoteMetadataIndex.firstMatchRange(for: trimmed, in: storage.string),
             NSMaxRange(matchRange) <= storage.length
-        else { return }
+        else { return false }
+        setSelectedRange(NSRange(location: matchRange.location, length: 0))
         scrollRangeToVisible(matchRange)
         if window?.isVisible == true {
             showFindIndicator(for: matchRange)
         }
+        return true
     }
 
     func scrollToMarkdownHeading(_ heading: String, in note: Note) {

@@ -354,21 +354,20 @@ public enum NoteMetadataIndex {
         guard !trimmed.isEmpty else { return nil }
         let parsed = NoteSearchQuery.parse(trimmed)
         let ns = markdown as NSString
+        // Matched as list search matches, ignoring case and accents, and
+        // answered as the note writes it, so a find for "cafe" selects
+        // "Café". A term the note does not hold is no answer: it opened Find
+        // on a word that was not there.
+        func written(_ term: String) -> String? {
+            let range = ns.range(of: term, options: [.caseInsensitive, .diacriticInsensitive])
+            return range.location == NSNotFound ? nil : ns.substring(with: range)
+        }
         if !parsed.textTerms.isEmpty {
-            let phrase = parsed.textTerms.joined(separator: " ")
-            if ns.range(of: phrase, options: [.caseInsensitive]).location != NSNotFound {
-                return phrase
-            }
-            if let hit = parsed.textTerms.first(where: { ns.range(of: $0, options: [.caseInsensitive]).location != NSNotFound }) {
-                return hit
-            }
-            return parsed.textTerms.first
+            if let phrase = written(parsed.textTerms.joined(separator: " ")) { return phrase }
+            return parsed.textTerms.lazy.compactMap(written).first
         }
         if let tag = parsed.tags.first {
-            let hashTag = "#\(tag)"
-            if ns.range(of: hashTag, options: [.caseInsensitive]).location != NSNotFound {
-                return hashTag
-            }
+            return written("#\(tag)")
         }
         return nil
     }

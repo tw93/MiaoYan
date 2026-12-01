@@ -63,6 +63,16 @@ final class NoteMetadataIndexTests: XCTestCase {
         XCTAssertEqual(NoteMetadataIndex.firstPresentHighlightTerm(for: "todo: highlight", in: md), "highlight")
     }
 
+    /// The term to find is matched as list search matches, ignoring accents,
+    /// and given as the note writes it; a term the note lacks opened Find on
+    /// a word that was not there.
+    func testTheHighlightTermIsOneTheNoteHolds() {
+        let md = "Notes from the Café on Tuesday"
+        XCTAssertEqual(NoteMetadataIndex.firstPresentHighlightTerm(for: "cafe", in: md), "Café")
+        XCTAssertEqual(NoteMetadataIndex.firstPresentHighlightTerm(for: "missing cafe", in: md), "Café")
+        XCTAssertNil(NoteMetadataIndex.firstPresentHighlightTerm(for: "absent", in: md))
+    }
+
     func testStructuredSearchMatchesTagsAndOpenTodos() {
         let candidates = [
             NoteSearchCandidate(index: 0, title: "todo list", url: URL(fileURLWithPath: "/a"), loadedText: "- [x] all done #work"),

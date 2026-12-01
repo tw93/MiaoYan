@@ -46,6 +46,20 @@ final class PrintExportScriptTests: XCTestCase {
         return webView
     }
 
+    /// The first preview match is selected on the letters that match:
+    /// lowercasing `İ` adds a character, and the index into the lowered copy
+    /// selected "ity " for "city". A query with regex characters is literal.
+    @MainActor
+    func testThePreviewSelectsTheMatchingLetters() async throws {
+        let webView = try await loadPage("<p>İstanbul city (a+b)</p>")
+        for (query, expected) in [("CITY", "city"), ("(a+b)", "(a+b)")] {
+            let found = try await webView.evaluateJavaScript(MPreviewView.firstMatchScript(for: query)) as? Bool
+            XCTAssertEqual(found, true, query)
+            let selected = try await webView.evaluateJavaScript("window.getSelection().toString()") as? String
+            XCTAssertEqual(selected, expected, query)
+        }
+    }
+
     @MainActor
     func testPrintSetupRunsWithTheRealSheetAndUnlazesImages() async throws {
         let real = directory.appendingPathComponent("p2.png").absoluteString

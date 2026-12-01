@@ -1099,7 +1099,7 @@ extension ViewController {
 
     /// Moves the split preview to the editor's place even when the editor has
     /// not moved since the last sync.
-    private func syncPreviewToEditor() {
+    func syncPreviewToEditor() {
         guard sessionSplitMode else { return }
         lastSyncedEditorOffset = -1
         activeSplitScrollSource = .editor

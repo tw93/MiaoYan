@@ -378,13 +378,21 @@ extension MPreviewView {
 
     private func focusFirstPreviewMatch(with text: String) {
         guard !text.isEmpty else { return }
+        evaluateJavaScript(Self.firstMatchScript(for: text), completionHandler: nil)
+    }
 
+    /// Selects and centres the first match of `text` in the page; answers
+    /// whether there was one.
+    static func firstMatchScript(for text: String) -> String {
         let queryLiteral = HtmlManager.jsStringLiteral(text)
-        let script = """
+        return """
             (function() {
                 const query = \(queryLiteral);
                 if (!query) { return false; }
-                const lowerQuery = query.toLowerCase();
+                // Matched case-insensitively on the text itself: lowercasing
+                // can change a string's length (`İ`), and an index into the
+                // lowered copy then selected the wrong letters.
+                const pattern = new RegExp(query.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&'), 'iu');
                 const root = document.getElementById('write') || document.body || document.documentElement;
                 if (!root) { return false; }
                 const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
@@ -399,11 +407,11 @@ extension MPreviewView {
                         continue;
                     }
                     const textContent = node.textContent;
-                    const index = textContent.toLowerCase().indexOf(lowerQuery);
-                    if (index !== -1) {
+                    const match = pattern.exec(textContent);
+                    if (match) {
                         const range = document.createRange();
-                        range.setStart(node, index);
-                        range.setEnd(node, index + query.length);
+                        range.setStart(node, match.index);
+                        range.setEnd(node, match.index + match[0].length);
                         selection.removeAllRanges();
                         selection.addRange(range);
                         if (parent && parent.scrollIntoView) {
@@ -415,15 +423,9 @@ extension MPreviewView {
                 return false;
             })();
             """
-
-        evaluateJavaScript(script, completionHandler: nil)
     }
 
-    func clearActiveListSearchSelection() {
-        clearSearchHighlights()
-    }
-
-    private func clearSearchHighlights() {
+    func clearSearchHighlights() {
         let script = "window.getSelection().removeAllRanges();"
         evaluateJavaScript(script, completionHandler: nil)
     }
@@ -463,10 +465,6 @@ extension MPreviewView {
             let script = """
                 (function() {
                     const targetLine = \(bodyLine);
-                    if (window.__miaoyanSync && typeof window.__miaoyanSync.scrollForLine === 'function') {
-                        window.scrollTo(0, Math.max(0, window.__miaoyanSync.scrollForLine(targetLine) - 80));
-                        return true;
-                    }
                     const el = document.querySelector('[data-sourcepos^="' + targetLine + ':"]');
                     if (el && el.scrollIntoView) {
                         el.scrollIntoView({ block: 'center', behavior: 'auto' });

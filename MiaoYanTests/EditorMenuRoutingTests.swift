@@ -666,4 +666,18 @@ final class EditorMenuRoutingTests: XCTestCase {
         }
         withExtendedLifetime(container) {}
     }
+
+    /// A list search opens a note at its first match: the caret goes there
+    /// (typing landed at the old caret off screen) and the answer says
+    /// whether the body had one, so the shell scrolls a title-only hit to
+    /// the top instead.
+    @MainActor
+    func testASearchOpensTheNoteAtItsFirstMatch() {
+        let (editor, container) = makeSearchEditor(String(repeating: "filler line\n", count: 400) + "the Zebra here\n")
+        XCTAssertTrue(editor.scrollToFirstSearchMatchIfNeeded(search: "  zebra "))
+        XCTAssertEqual(editor.selectedRange(), NSRange(location: (editor.string as NSString).range(of: "Zebra").location, length: 0))
+        XCTAssertFalse(editor.scrollToFirstSearchMatchIfNeeded(search: "absent"))
+        XCTAssertFalse(editor.scrollToFirstSearchMatchIfNeeded(search: "  "))
+        withExtendedLifetime(container) {}
+    }
 }

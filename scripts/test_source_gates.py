@@ -125,7 +125,7 @@ class PreviewShowsTheNoteGateTests(unittest.TestCase):
         self.assertRegex(enable[:at], r"editArea\.markdownView\?\.runWhenShowing\(note\) \{ \[weak self\] in\s*\Z")
         split = function_body(text, "private func enableSplitViewMode()")
         self.assertRegex(split, r"startSplitScrollSync\(\)[\s\S]*?editArea\.markdownView\?\.runWhenShowing\(note\) \{ \[weak self\] in\s*self\?\.syncPreviewToEditor\(\)")
-        sync = code_lines(function_body(text, "private func syncPreviewToEditor()"))
+        sync = code_lines(function_body(text, "func syncPreviewToEditor()"))
         self.assertIn("lastSyncedEditorOffset = -1", sync)
 
 class SingleModeGateTests(unittest.TestCase):

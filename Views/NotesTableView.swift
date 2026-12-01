@@ -319,6 +319,24 @@ class NotesTableView: NSTableView {
 
             if !UserDataService.instance.shouldBlockEditAreaUpdate() {
                 vc.editArea.fill(note: note, options: .silent)
+                // A search result opens at its first match, as the shell's
+                // list does; the preview jumps through
+                // MPreviewView.syncActiveListSearch. The mode flags can read
+                // preview while split is on screen at launch, so the pane
+                // the window shows decides. A note not read yet fills after a
+                // load, so the jump waits until the editor holds it.
+                if vc.editorContentSplitView?.displayMode != .previewOnly {
+                    let editor = vc.editArea!
+                    editor.whenHolding(note) {
+                        guard editor.storageNote === note,
+                            editor.scrollToFirstSearchMatchIfNeeded(search: editor.getSearchText())
+                        else { return }
+                        // The split preview drops an editor scroll while it
+                        // loads the note, so it follows once it shows it.
+                        guard vc.editorContentSplitView?.displayMode == .sideBySide else { return }
+                        editor.markdownView?.runWhenShowing(note) { vc.syncPreviewToEditor() }
+                    }
+                }
             }
         } else {
             // UX: Auto-select first note to avoid empty editor (unified behavior).
