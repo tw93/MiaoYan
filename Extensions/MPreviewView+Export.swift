@@ -678,10 +678,15 @@ extension MPreviewView {
 
     // (obsolete) previously used helper methods removed after direct HTML export refactor
 
+    /// How many half-second checks PNG export gives images and diagrams: 10s,
+    /// as PDF export waits. At 3s a CDN image still loading went out as its
+    /// grey box and turning arc.
+    static let imageExportChecks = 20
+
     private func waitForImagesLoaded(progressUpdate: ((String) -> Void)? = nil, completion: @escaping () -> Void) {
         let checkImagesScript = HtmlManager.checkImagesScript
         var checkCount = 0
-        let maxChecks = 6  // 3 seconds max (6 * 0.5s)
+        let maxChecks = Self.imageExportChecks
 
         func checkImages() {
             checkCount += 1
@@ -693,8 +698,10 @@ extension MPreviewView {
             }
 
             if checkCount >= maxChecks {
-                print("[Export] Image loading timeout after \(checkCount) checks, proceeding anyway")
-                completion()
+                // What has not loaded goes out bare rather than as loading.
+                evaluateJavaScript("(function() { \(HtmlManager.clearLoadingLookScript) return true; })()") { _, _ in
+                    completion()
+                }
                 return
             }
 

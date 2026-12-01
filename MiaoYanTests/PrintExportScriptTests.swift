@@ -136,6 +136,18 @@ final class PrintExportScriptTests: XCTestCase {
         XCTAssertEqual(state as? String, "false:8")
     }
 
+    /// PNG export gave pictures 3s, then captured a CDN picture still
+    /// loading as its grey box and turning arc. It now waits as long as PDF
+    /// export, and what has not arrived by then loses the loading look.
+    @MainActor
+    func testImageExportWaitsAsLongAsPDFAndDropsTheLoadingLook() async throws {
+        XCTAssertGreaterThanOrEqual(Double(MPreviewView.imageExportChecks) * 0.5, 9.6)
+        let webView = try await loadPage(#"<p><img class="media-pending media-reserve" src="http://127.0.0.1:9/slow.png"></p>"#)
+        _ = try await webView.evaluateJavaScript("(function() { \(HtmlManager.clearLoadingLookScript) return true; })()")
+        let state = try await webView.evaluateJavaScript("document.querySelector('img').className") as? String
+        XCTAssertEqual(state, "media-reserve", "the tint and arc go; the reserved box keeps the layout")
+    }
+
     /// Text carried into a script goes in as `HtmlManager.jsStringLiteral`,
     /// never inside a template literal, where a backtick or `${` in it ends
     /// the string or runs as code, the preview's live update included.

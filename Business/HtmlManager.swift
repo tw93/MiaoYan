@@ -1095,6 +1095,21 @@ class HtmlManager {
         "document.querySelectorAll('code.language-mermaid:not([data-processed])').length"
         + " + document.querySelectorAll('code.language-markmap:not([data-markmap-shown]):not([data-markmap-failed])').length"
 
+    /// Takes the loading look off before a PNG capture. The capture can come
+    /// before the load events that take the tint off, which a transparent
+    /// image would keep, and an image still loading when the wait runs out
+    /// went out as its grey box and turning arc. A video the page never
+    /// loaded has no frame to show; it goes out as a bare player, not a grey
+    /// box. Print does the same through base.css's `@media print`.
+    static let clearLoadingLookScript = """
+        document.querySelectorAll('img.media-pending').forEach(function(img) {
+            img.classList.remove('media-pending');
+        });
+        document.querySelectorAll('#write video').forEach(function(video) {
+            if (video.readyState < 2) video.style.backgroundColor = 'transparent';
+        });
+        """
+
     /// PNG export's readiness check on the live preview: false until every
     /// image has loaded and every diagram is drawn.
     static let checkImagesScript = """
@@ -1103,21 +1118,10 @@ class HtmlManager {
             if (\(pendingDiagramsExpression) > 0) return false;
 
             var images = document.getElementsByTagName('img');
-            if (images.length === 0) return true;
-
             for (var i = 0; i < images.length; i++) {
                 if (!images[i].complete) return false;
             }
-            // The capture can come before the load events that take the
-            // loading tint off, which a transparent image would keep.
-            for (var j = 0; j < images.length; j++) {
-                images[j].classList.remove('media-pending');
-            }
-            // A video the page never loaded has no frame to show; it goes out
-            // as a bare player, not a grey box.
-            document.querySelectorAll('#write video').forEach(function(video) {
-                if (video.readyState < 2) video.style.backgroundColor = 'transparent';
-            });
+            \(clearLoadingLookScript)
             return true;
         })();
         """
