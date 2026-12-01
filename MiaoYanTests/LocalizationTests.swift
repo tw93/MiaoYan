@@ -1,3 +1,4 @@
+import MiaoYanCore
 import XCTest
 
 @testable import MiaoYan
@@ -39,6 +40,23 @@ final class LocalizationTests: XCTestCase {
             try withLanguage(code) {
                 let label = I18n.labeled("Words", "5")
                 XCTAssertTrue(label.hasSuffix("\u{FF1A}5"), "\(code): \(label)")
+            }
+        }
+    }
+
+    /// Show Info formats its counts and reading time in the interface
+    /// language: a bundle made from an `.lproj` answers `["en"]` for its own
+    /// localizations, and every language read "3 min".
+    @MainActor
+    func testShowInfoFormatsInTheInterfaceLanguage() throws {
+        let stats = NoteStatistics.measure(String(repeating: "word ", count: 900))
+        for (code, language) in [("zh-Hans", "zh"), ("ja", "ja"), ("es", "es"), ("en", "en")] {
+            try withLanguage(code) {
+                let locale = I18n.currentLocale
+                XCTAssertTrue(locale.identifier.hasPrefix(language), "\(code): \(locale.identifier)")
+                if language == "zh" || language == "ja" {
+                    XCTAssertFalse(stats.formattedReadingTime(locale: locale).contains("min"), "\(code)")
+                }
             }
         }
     }

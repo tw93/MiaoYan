@@ -1,4 +1,5 @@
 import Foundation
+import MiaoYanCore
 
 @MainActor
 enum I18n {
@@ -45,8 +46,15 @@ enum I18n {
         String(format: str("%@: %@"), str(key), value)
     }
 
+    /// The interface language with the system's region, for numbers and
+    /// durations. Read from the `.lproj` folder the strings come from: a
+    /// bundle made from that folder answers `["en"]` for its own
+    /// `preferredLocalizations`, so Show Info read "3 min" and `1,234` in
+    /// every language.
     static var currentLocale: Locale {
-        bundle.preferredLocalizations.first.map(Locale.init(identifier:)) ?? .current
+        let url = bundle.bundleURL
+        let language = url.pathExtension == "lproj" ? url.deletingPathExtension().lastPathComponent : Bundle.main.preferredLocalizations.first ?? "en"
+        return NoteListDate.displayLocale(language: language)
     }
 
     /// A counted string. English and Spanish take their singular and plural
