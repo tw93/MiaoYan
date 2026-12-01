@@ -100,7 +100,14 @@ class ClipboardManager {
     /// pasted "## Title" when only the title was wanted (maintainer, 2026-11-30).
     nonisolated static func pastedMarkdown(fromHtml html: String) -> String? {
         guard let markdown = HtmlToMarkdown.convertIfStructured(html) else { return nil }
-        return headingTitle(ofLine: markdown) ?? markdown
+        guard let title = headingTitle(ofLine: markdown) else { return markdown }
+        // Words that would start a block stay words: the heading "1. Install"
+        // pasted as a numbered list item.
+        guard let regex = try? NSRegularExpression(pattern: #"^(\d{1,9})([.)])(?=[ \t]|$)|^([-+*>])(?=[ \t]|$)"#),
+            let match = regex.firstMatch(in: title, range: NSRange(location: 0, length: (title as NSString).length))
+        else { return title }
+        let marker = match.range(at: 2).location != NSNotFound ? match.range(at: 2) : match.range(at: 3)
+        return (title as NSString).replacingCharacters(in: NSRange(location: marker.location, length: 0), with: "\\")
     }
 
     func handlePaste(in note: Note) -> Bool {
