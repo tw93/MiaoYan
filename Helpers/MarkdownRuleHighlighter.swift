@@ -81,7 +81,7 @@ enum MarkdownRuleHighlighter {
     private static let bareURLRegex = try? NSRegularExpression(pattern: #"(?:(?:https?|ftp)://|www\.)[^\s<>]+"#)
     private static let tableRowRegex = try? NSRegularExpression(pattern: #"^[ \t]*\|.*$"#, options: [.anchorsMatchLines])
 
-    /// `text` with the `=` of math and bare URLs turned into `x` and a table
+    /// `text` with the `=` of math, bare URLs and `\=` turned into `x` and a table
     /// row's pipes into line breaks, the same length, so `==` pairs only
     /// where the preview's `renderHighlightMarks` would draw a highlight.
     static func textWithHighlightMasks(_ text: String) -> String {
@@ -98,6 +98,17 @@ enum MarkdownRuleHighlighter {
         replace(highlightMathRegex, 0x3D, with: 0x78)
         replace(bareURLRegex, 0x3D, with: 0x78)
         replace(tableRowRegex, 0x7C, with: 0x0A)
+        // `\=` is an escaped `=`, which the preview keeps literal
+        // (`protectEscapedHighlight`): `\==x==` is no highlight there either.
+        var backslashes = 0
+        for index in units.indices {
+            if units[index] == 0x5C {
+                backslashes += 1
+                continue
+            }
+            if units[index] == 0x3D, backslashes % 2 == 1 { units[index] = 0x78 }
+            backslashes = 0
+        }
         return String(utf16CodeUnits: units, count: units.count)
     }
 

@@ -208,6 +208,27 @@ final class GitHubAlertsTests: XCTestCase {
         XCTAssertNotNil(around.attribute(.markHighlight, at: (around.string as NSString).range(of: "here").location, effectiveRange: nil))
     }
 
+    /// A highlight around inline code closes in the preview as in the editor,
+    /// and `\==x==` is literal in the editor as in the preview: the preview
+    /// read the code span as a line break and left `==` on screen, while the
+    /// editor painted the escaped span.
+    @MainActor
+    func testHighlightAroundCodeAndEscapedEqualsMatchTheEditor() {
+        let html = renderMarkdownHTML(markdown: "==run `npm i` now== and <kbd>==k==</kbd>", useGithubLineBreak: false)!
+        XCTAssertTrue(html.contains("<mark>run <code>npm i</code> now</mark>"), html)
+        XCTAssertFalse(html.contains("<kbd><mark>"), html)
+        // A `$` inside code does not pair with a later one as math.
+        let money = renderMarkdownHTML(markdown: "`$HOME` is ==key== for $5", useGithubLineBreak: false)!
+        XCTAssertTrue(money.contains("<mark>key</mark>"), money)
+        let dir = FileManager.default.temporaryDirectory
+        let note = Note(url: dir.appendingPathComponent("HighlightEscape.md"), with: Project(url: dir, label: "test", isRoot: true))
+        let storage = NSTextStorage(string: #"keep \==plain== and ==warm=="#)
+        MarkdownRuleHighlighter.highlightMarkdown(attributedString: storage, note: note)
+        let ns = storage.string as NSString
+        XCTAssertNil(storage.attribute(.markHighlight, at: ns.range(of: "plain").location, effectiveRange: nil))
+        XCTAssertNotNil(storage.attribute(.markHighlight, at: ns.range(of: "warm").location, effectiveRange: nil))
+    }
+
     func testFootnotesEmitFootnoteSectionAndRefAnchors() {
         let html = renderMarkdownHTML(markdown: "Claim[^1]\n\n[^1]: Grounded source.", useGithubLineBreak: false)!
         XCTAssertTrue(html.contains("class=\"footnotes\""), html)

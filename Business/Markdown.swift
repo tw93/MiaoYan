@@ -583,13 +583,21 @@ func renderHighlightMarks(in html: String) -> String {
     var units = [unichar](repeating: 0, count: ns.length)
     ns.getCharacters(&units, range: fullRange)
 
+    // Blocks become line breaks, which a highlight cannot cross; inline
+    // code, kbd, samp and mark become opaque text, so `==run `npm i` now==`
+    // still closes around them as it does in the editor.
     for match in skipRegex.matches(in: html, range: fullRange) {
+        let name = ns.substring(with: match.range(at: 1)).lowercased()
+        let fill: unichar = ["pre", "script", "style"].contains(name) ? 0x0A : 0xFFFC
         for idx in match.range.location..<NSMaxRange(match.range) {
-            units[idx] = 0x0A
+            units[idx] = fill
         }
     }
+    // Later passes read the text with code already filled, or a `$` in
+    // `$HOME` paired with a later one as math and hid a highlight between.
+    let withoutCode = String(utf16CodeUnits: units, count: units.count)
     if let autolinkRegex = highlightAutolinkElementRegex {
-        for match in autolinkRegex.matches(in: html, range: fullRange) {
+        for match in autolinkRegex.matches(in: withoutCode, range: fullRange) {
             guard units[match.range.location] != 0x0A else { continue }
             for idx in match.range.location..<NSMaxRange(match.range) {
                 units[idx] = 0xFFFC
@@ -599,7 +607,7 @@ func renderHighlightMarks(in html: String) -> String {
     // Math keeps its `==` as an operator; masked as text so a highlight
     // around a whole formula still closes.
     if let mathRegex = highlightMathRegex {
-        for match in mathRegex.matches(in: html, range: fullRange) {
+        for match in mathRegex.matches(in: withoutCode, range: fullRange) {
             guard units[match.range.location] != 0x0A else { continue }
             for idx in match.range.location..<NSMaxRange(match.range) where units[idx] != 0x0A {
                 units[idx] = 0xFFFC
