@@ -14,6 +14,7 @@ import XCTest
 final class PdfFinisherTests: XCTestCase {
     private static let page = CGRect(x: 0, y: 0, width: 595, height: 842)
     private static let internalLink = URL(string: "file:///tmp/miaoyan-pdf-export.html#%E7%AC%AC%E4%BA%8C%E8%8A%82")!
+    private static let printedFrom = URL(fileURLWithPath: "/tmp/miaoyan-pdf-export.html")
 
     /// Two printed pages as WebKit hands them over: text, an outside link,
     /// and an in-page link to the file the page was printed from. Page 2
@@ -78,7 +79,7 @@ final class PdfFinisherTests: XCTestCase {
     func testTheFinishedPdfIsWellFormedAndCarriesItsPageNumbersAsText() throws {
         let source = try printedPDF()
         XCTAssertEqual(Self.streamsWithoutLength(in: source), 0, "the fixture itself is well formed")
-        let finished = PdfFinisher.finish(pdfData: source, title: "导出标题", marks: marks, pageNumbers: true)
+        let finished = PdfFinisher.finish(pdfData: source, title: "导出标题", marks: marks, page: Self.printedFrom, pageNumbers: true)
         XCTAssertEqual(Self.streamsWithoutLength(in: finished), 0)
         let doc = try XCTUnwrap(PDFDocument(data: finished))
         XCTAssertEqual(doc.pageCount, 2)
@@ -90,12 +91,12 @@ final class PdfFinisherTests: XCTestCase {
         }
         XCTAssertEqual(doc.documentAttributes?[PDFDocumentAttribute.titleAttribute] as? String, "导出标题")
         XCTAssertEqual(doc.documentAttributes?[PDFDocumentAttribute.creatorAttribute] as? String, "MiaoYan")
-        let plain = PdfFinisher.finish(pdfData: source, title: "导出标题", marks: marks, pageNumbers: false)
+        let plain = PdfFinisher.finish(pdfData: source, title: "导出标题", marks: marks, page: Self.printedFrom, pageNumbers: false)
         XCTAssertFalse((PDFDocument(data: plain)?.page(at: 0)?.string ?? "").filter { !$0.isWhitespace }.hasSuffix("1/2"))
     }
 
     func testHeadingsBecomeBookmarksOnTheirOwnLine() throws {
-        let doc = try XCTUnwrap(PDFDocument(data: PdfFinisher.finish(pdfData: try printedPDF(), title: "T", marks: marks, pageNumbers: true)))
+        let doc = try XCTUnwrap(PDFDocument(data: PdfFinisher.finish(pdfData: try printedPDF(), title: "T", marks: marks, page: Self.printedFrom, pageNumbers: true)))
         let root = try XCTUnwrap(doc.outlineRoot, "PDFKit writes no outline, so the headings were never bookmarks")
         XCTAssertEqual(root.numberOfChildren, 2)
         let first = try XCTUnwrap(root.child(at: 0)), second = try XCTUnwrap(root.child(at: 1))
@@ -118,7 +119,7 @@ final class PdfFinisherTests: XCTestCase {
     }
 
     func testLinksKeepTheirTargetsAndAnInPageLinkJumpsWithinThePdf() throws {
-        let doc = try XCTUnwrap(PDFDocument(data: PdfFinisher.finish(pdfData: try printedPDF(), title: "T", marks: marks, pageNumbers: true)))
+        let doc = try XCTUnwrap(PDFDocument(data: PdfFinisher.finish(pdfData: try printedPDF(), title: "T", marks: marks, page: Self.printedFrom, pageNumbers: true)))
         let links = try XCTUnwrap(doc.page(at: 0)).annotations.filter { $0.type == "Link" }
         XCTAssertEqual(links.count, 3, "the link to an id the note does not have is left out")
         XCTAssertEqual(links.compactMap(\.url).map(\.absoluteString), ["https://miaoyan.app/"])
@@ -137,5 +138,134 @@ final class PdfFinisherTests: XCTestCase {
         XCTAssertEqual(PdfFinisher.match("小节 3.1", in: "前文\n\u{2F29}节\n3.1"), NSRange(location: 3, length: 6))
         XCTAssertEqual(PdfFinisher.match("小结", in: "小结 小结", from: 1), NSRange(location: 3, length: 2))
         XCTAssertNil(PdfFinisher.match("大结", in: "小结"))
+    }
+
+    // MARK: - Headings among look-alikes (independent review, 2026-12-01)
+
+    private struct Line {
+        let text: String
+        let size: CGFloat
+        let y: CGFloat
+        var link: URL?
+    }
+
+    /// A PDF of the given pages of lines, each line drawn at its own height.
+    private func pdf(_ pages: [[Line]]) throws -> Data {
+        let data = NSMutableData()
+        var box = Self.page
+        let consumer = try XCTUnwrap(CGDataConsumer(data: data))
+        let context = try XCTUnwrap(CGContext(consumer: consumer, mediaBox: &box, nil))
+        for lines in pages {
+            context.beginPDFPage(nil)
+            for line in lines {
+                let font = NSFont.systemFont(ofSize: line.size, weight: line.size > 14 ? .bold : .regular)
+                let drawn = CTLineCreateWithAttributedString(NSAttributedString(string: line.text, attributes: [.font: font]))
+                context.textPosition = CGPoint(x: 72, y: line.y)
+                CTLineDraw(drawn, context)
+                if let link = line.link {
+                    let width = CTLineGetTypographicBounds(drawn, nil, nil, nil)
+                    context.setURL(link as CFURL, for: CGRect(x: 72, y: line.y - 3, width: width, height: line.size + 4))
+                }
+            }
+            context.endPDFPage()
+        }
+        context.closePDF()
+        return data as Data
+    }
+
+    private func places(_ data: Data, _ headings: [(String, Double)], total: Double) throws -> [PdfFinisher.Place] {
+        let reader = try XCTUnwrap(PDFDocument(data: data))
+        return PdfFinisher.locate(headings.map { (text: $0.0, y: $0.1) }, totalHeight: total, in: reader)
+    }
+
+    /// A sentence that names the heading and wraps through it spans two
+    /// lines, so its selection is taller than the one-line heading; and a
+    /// wrong pick used to carry the next heading off its line too.
+    func testABodySentenceWrappingThroughAHeadingsWordsIsNotTheHeading() throws {
+        let data = try pdf([
+            [Line(text: "开头", size: 22, y: 780)],
+            [
+                Line(text: "这一段正文最后讲性", size: 11, y: 760),
+                Line(text: "能优化的思路和做法。", size: 11, y: 744),
+                Line(text: "性能优化", size: 22, y: 600),
+                Line(text: "缓存策略", size: 22, y: 300),
+            ],
+        ])
+        let found = try places(data, [("开头", 30), ("性能优化", 1240), ("缓存策略", 1540)], total: 2000)
+        XCTAssertEqual(found.map(\.page), [0, 1, 1])
+        XCTAssertTrue((600...640).contains(found[1].y), "\(found[1].y)")
+        XCTAssertTrue((300...340).contains(found[2].y), "\(found[2].y)")
+    }
+
+    /// `### 总结` is not the later, larger `## 总结与展望`.
+    func testAHeadingIsNotTheStartOfALongerLargerOne() throws {
+        let data = try pdf([
+            [
+                Line(text: "总结", size: 16, y: 700),
+                Line(text: "正文。", size: 11, y: 670),
+                Line(text: "总结与展望", size: 24, y: 400),
+            ]
+        ])
+        let found = try places(data, [("总结", 140), ("总结与展望", 440)], total: 1000)
+        XCTAssertTrue((700...730).contains(found[0].y), "\(found[0].y)")
+        XCTAssertTrue((400...440).contains(found[1].y), "\(found[1].y)")
+    }
+
+    /// A changelog: every page repeats the heading's word at the start of
+    /// forty lines before the heading itself, which used to fill the
+    /// candidates before the heading was ever reached.
+    func testARepeatedHeadingIsFoundPastManyLinesThatStartTheSame() throws {
+        var pages: [[Line]] = []
+        var headings: [(String, Double)] = []
+        for number in 0..<12 {
+            var lines = (0..<40).map { Line(text: "Fixed item \(number)-\($0)", size: 9, y: 800 - CGFloat($0) * 15) }
+            lines.append(Line(text: "Fixed", size: 20, y: 150))
+            pages.append(lines)
+            headings.append(("Fixed", Double(number) * 1000 + 700))
+        }
+        let found = try places(try pdf(pages), headings, total: 12000)
+        XCTAssertEqual(found.map(\.page), Array(0..<12))
+        XCTAssertTrue(found.allSatisfy { (150...190).contains($0.y) }, "\(found.map(\.y))")
+    }
+
+    /// A target too short to look for goes between the headings around it,
+    /// not to the top of a page estimated from the whole note's height.
+    func testATargetTooShortToFindLiesBetweenTheHeadingsFoundAroundIt() throws {
+        let data = try pdf([
+            [Line(text: "第一章", size: 22, y: 780)],
+            [Line(text: "第二章", size: 22, y: 780)],
+            [Line(text: "第三章", size: 22, y: 780), Line(text: "1", size: 9, y: 420), Line(text: "第四章", size: 22, y: 100)],
+        ])
+        let reader = try XCTUnwrap(PDFDocument(data: data))
+        // The printed page ran longer than the PDF's three: the estimate
+        // alone would put the target on page 1.
+        let headings = PdfFinisher.locate(
+            [(text: "第一章", y: 0), (text: "第二章", y: 3000), (text: "第三章", y: 6000), (text: "第四章", y: 6800)], totalHeight: 9000, in: reader)
+        XCTAssertEqual(headings.map(\.page), [0, 1, 2, 2])
+        let target = PdfFinisher.locate(
+            [(text: "1", y: 6400)], totalHeight: 9000, in: reader, headings: false,
+            known: zip([0.0, 3000, 6000, 6800], headings).map { (y: $0, place: $1) })
+        XCTAssertEqual(target.first?.page, 2)
+        XCTAssertTrue((380...480).contains(target.first?.y ?? 0), "\(String(describing: target.first?.y))")
+    }
+
+    /// Only a link back to the printed page is in-page; `other.md#x` keeps
+    /// its own address.
+    func testALinkToAnotherLocalFileKeepsItsAddress() throws {
+        let other = URL(string: "file:///tmp/notes/other.md#part")!
+        let data = try pdf([
+            [
+                Line(text: "标题", size: 22, y: 780),
+                Line(text: "别的笔记", size: 11, y: 700, link: other),
+                Line(text: "回到标题", size: 11, y: 670, link: URL(string: "file:///tmp/miaoyan-pdf-export.html#%E6%A0%87%E9%A2%98")!),
+            ]
+        ])
+        let marks = MPreviewView.HeadingExtractResult(
+            items: [MPreviewView.PdfHeading(level: 1, text: "标题", y: 40)], totalHeight: 1000,
+            anchors: [MPreviewView.PdfAnchor(id: "标题", text: "标题", y: 40), MPreviewView.PdfAnchor(id: "part", text: "别的笔记", y: 140)])
+        let doc = try XCTUnwrap(PDFDocument(data: PdfFinisher.finish(pdfData: data, title: "T", marks: marks, page: Self.printedFrom, pageNumbers: false)))
+        let links = try XCTUnwrap(doc.page(at: 0)).annotations.filter { $0.type == "Link" }
+        XCTAssertEqual(links.compactMap(\.url), [other])
+        XCTAssertEqual(links.filter { $0.url == nil }.count, 1)
     }
 }

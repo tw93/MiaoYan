@@ -15,7 +15,9 @@ import PDFKit
 /// was printed from. `drawPDFPage` keeps each page's text as text and its
 /// pictures as they were.
 enum PdfFinisher {
-    static func finish(pdfData: Data, title: String, marks: MPreviewView.HeadingExtractResult, pageNumbers: Bool) -> Data {
+    /// `page` is the address the PDF was printed from: a link back to it is
+    /// an in-page link.
+    static func finish(pdfData: Data, title: String, marks: MPreviewView.HeadingExtractResult, page: URL?, pageNumbers: Bool) -> Data {
         guard let provider = CGDataProvider(data: pdfData as CFData), let source = CGPDFDocument(provider),
             source.numberOfPages > 0, let reader = PDFDocument(data: pdfData)
         else { return pdfData }
@@ -33,14 +35,16 @@ enum PdfFinisher {
                 others.append(anchor)
             }
         }
-        let found = locate(others.map { (text: $0.text, y: $0.y) }, totalHeight: marks.totalHeight, in: reader)
+        let found = locate(
+            others.map { (text: $0.text, y: $0.y) }, totalHeight: marks.totalHeight, in: reader, headings: false,
+            known: zip(marks.items, headings).map { (y: $0.y, place: $1) })
         for (anchor, place) in zip(others, found) { anchorPlaces[anchor.id] = place }
         // Every named place in the PDF: headings, the targets of in-page
         // links, and the pages a link already in the PDF jumps to.
         var names: [String: Place] = [:]
         for (number, place) in headings.enumerated() { names[headingName(number)] = place }
         for (id, place) in anchorPlaces { names[anchorName(id)] = place }
-        let links = (0..<pageCount).map { pageLinks(on: reader.page(at: $0), in: reader, names: &names) }
+        let links = (0..<pageCount).map { pageLinks(on: reader.page(at: $0), in: reader, printedFrom: page, names: &names) }
 
         let output = NSMutableData()
         var box = source.page(at: 1)?.getBoxRect(.mediaBox) ?? .zero
@@ -94,13 +98,16 @@ enum PdfFinisher {
     /// prints `href="#id"` as the printed HTML file plus the fragment: it
     /// leads to that id's place in this PDF, or it is left out, since the
     /// file is gone once the export ends.
-    private static func pageLinks(on page: PDFPage?, in reader: PDFDocument, names: inout [String: Place]) -> [(bounds: CGRect, target: Target)] {
+    private static func pageLinks(
+        on page: PDFPage?, in reader: PDFDocument, printedFrom source: URL?, names: inout [String: Place]
+    ) -> [(bounds: CGRect, target: Target)] {
         guard let page else { return [] }
         let pageIndex = reader.index(for: page)
         var result: [(bounds: CGRect, target: Target)] = []
         for (number, link) in page.annotations.enumerated() where link.type == "Link" {
             if let url = link.url {
-                if url.isFileURL, let id = url.fragment?.removingPercentEncoding, !id.isEmpty {
+                if isLink(url, backTo: source) {
+                    let id = url.fragment?.removingPercentEncoding ?? ""
                     if names[anchorName(id)] != nil { result.append((link.bounds, .name(anchorName(id)))) }
                 } else {
                     result.append((link.bounds, .url(url)))
@@ -112,6 +119,14 @@ enum PdfFinisher {
             }
         }
         return result
+    }
+
+    /// A link back to the file the PDF was printed from, which WebKit
+    /// writes for `href="#id"`; a link to another local file, `other.md#x`,
+    /// keeps its own address.
+    static func isLink(_ url: URL, backTo source: URL?) -> Bool {
+        guard let source, url.isFileURL, source.isFileURL else { return false }
+        return url.standardizedFileURL.resolvingSymlinksInPath().path == source.standardizedFileURL.resolvingSymlinksInPath().path
     }
 
     /// The page number at the foot of the page, centred, as real text.
@@ -169,59 +184,134 @@ extension PdfFinisher {
     /// Places each mark (a heading or a link's target, with its offset `y`
     /// in the page that was printed) on its printed page. The offset alone
     /// only estimates the page: pictures, tables and blocks kept whole break
-    /// pages unevenly. So each mark's text is looked for in document order,
-    /// on the estimated page and its neighbours, and among the matches the
-    /// tallest wins, which is the heading rather than the same words in a
-    /// paragraph before it. A mark whose text is not found keeps the
-    /// estimate, at the top of its page.
-    static func locate(_ marks: [(text: String, y: Double)], totalHeight: Double, in reader: PDFDocument) -> [Place] {
+    /// pages unevenly, so the estimate runs on from the last mark found, and
+    /// each mark's text is looked for in document order on that page and
+    /// its neighbours. A heading (`headings`) starts a line, and ends it
+    /// when its text is short enough to be matched whole, so `总结` is not
+    /// found in `总结与展望` or in a sentence that wraps through it. Among the
+    /// matches left, the one whose first letter is tallest wins: the heading
+    /// rather than the same words in a paragraph; the first letter alone, so
+    /// a match broken over two lines does not count as tall. A mark whose
+    /// text is not found is placed between the marks around it that were.
+    static func locate(
+        _ marks: [(text: String, y: Double)], totalHeight: Double, in reader: PDFDocument, headings: Bool = true,
+        known: [(y: Double, place: Place)] = []
+    ) -> [Place] {
         let pageCount = reader.pageCount
-        guard pageCount > 0 else { return [] }
+        guard pageCount > 0, !marks.isEmpty else { return [] }
         let pages = (0..<pageCount).map { reader.page(at: $0) }
-        let texts = pages.map { $0?.string ?? "" }
+        let texts = pages.map { Array(($0?.string ?? "").utf16) }
+        let heights = pages.map { $0?.bounds(for: .mediaBox).height ?? 842 }
+        let tops = pages.map { $0?.bounds(for: .mediaBox).maxY ?? 842 }
+        let pagesPerPoint = totalHeight > 0 ? Double(pageCount) / totalHeight : 0
+        // A place as pages from the top of the first: 2.5 is half way down page 3.
+        func position(_ place: Place) -> Double {
+            Double(place.page) + Double((tops[place.page] - place.y) / max(1, heights[place.page]))
+        }
+        func place(at position: Double) -> Place {
+            let clamped = max(0, min(Double(pageCount) - 0.001, position))
+            let page = Int(clamped)
+            return Place(page: page, y: tops[page] - CGFloat(clamped - Double(page)) * heights[page])
+        }
+
         let order = marks.indices.sorted { marks[$0].y < marks[$1].y }
         var result = [Place?](repeating: nil, count: marks.count)
         var cursor = (page: 0, offset: 0)
+        var last: (y: Double, position: Double)?
 
         for index in order {
             let mark = marks[index]
-            let ratio = totalHeight > 0 ? max(0, min(1, mark.y / totalHeight)) : 0
-            let estimate = min(pageCount - 1, Int(floor(ratio * Double(pageCount))))
+            let guess =
+                last.map { $0.position + (mark.y - $0.y) * pagesPerPoint }
+                ?? (totalHeight > 0 ? max(0, min(1, mark.y / totalHeight)) * Double(pageCount) : 0)
+            let estimate = max(0, min(pageCount - 1, Int(guess.rounded(.down))))
             var lower = max(cursor.page, estimate - 1)
             var upper = min(pageCount - 1, max(estimate + 1, cursor.page + 1))
             if lower > upper { (lower, upper) = (cursor.page, min(pageCount - 1, cursor.page + 1)) }
 
-            var candidates: [Candidate] = []
-            if needle(mark.text).count >= 2 {
+            let wanted = needle(mark.text)
+            let whole = wanted.count == fullLength(mark.text)
+            var strict: [Candidate] = []
+            var loose: [Candidate] = []
+            if wanted.count >= 2 {
                 for pageIndex in lower...upper {
                     guard let page = pages[pageIndex] else { continue }
+                    let units = texts[pageIndex]
                     var from = pageIndex == cursor.page ? cursor.offset : 0
-                    while candidates.count < 24, let range = match(mark.text, in: texts[pageIndex], from: from) {
-                        if let bounds = page.selection(for: range)?.bounds(for: page), !bounds.isEmpty {
-                            candidates.append(Candidate(page: pageIndex, range: range, bounds: bounds))
-                        }
+                    while let range = match(wanted, in: units, from: from) {
                         from = range.location + 1
+                        let ownLine = headings && startsLine(range, in: units) && (!whole || endsLine(range, in: units))
+                        // Text is cheap to scan, a selection is not: measure at most 64 of each kind.
+                        if ownLine ? strict.count >= 64 : loose.count >= 64 {
+                            if ownLine || !headings { break }
+                            continue
+                        }
+                        guard let glyph = page.selection(for: NSRange(location: range.location, length: 1))?.bounds(for: page),
+                            !glyph.isEmpty, let bounds = page.selection(for: range)?.bounds(for: page)
+                        else { continue }
+                        let candidate = Candidate(page: pageIndex, range: range, top: bounds.maxY, size: glyph.height)
+                        if ownLine { strict.append(candidate) } else { loose.append(candidate) }
                     }
                 }
             }
-            if let tallest = candidates.map(\.bounds.height).max(),
-                let chosen = candidates.first(where: { $0.bounds.height >= tallest * 0.85 })
+            let candidates = strict.isEmpty ? loose : strict
+            if let tallest = candidates.map(\.size).max(),
+                let chosen = candidates.first(where: { $0.size >= tallest * 0.85 })
             {
-                let top = pages[chosen.page]?.bounds(for: .mediaBox).maxY ?? chosen.bounds.maxY
-                result[index] = Place(page: chosen.page, y: min(top, chosen.bounds.maxY + 6))
+                let found = Place(page: chosen.page, y: min(tops[chosen.page], chosen.top + 6))
+                result[index] = found
                 cursor = (chosen.page, chosen.range.location + 1)
-            } else {
-                let top = pages[estimate]?.bounds(for: .mediaBox).maxY ?? 0
-                result[index] = Place(page: estimate, y: top)
+                last = (mark.y, position(found))
             }
         }
-        return result.map { $0 ?? Place(page: 0, y: 0) }
+
+        // The marks not found go between the found ones around them, by
+        // their offsets, or on from the nearest one at the printed scale.
+        var anchors = known.map { (y: $0.y, position: position($0.place)) }
+        for index in marks.indices { if let found = result[index] { anchors.append((marks[index].y, position(found))) } }
+        anchors.sort { $0.y < $1.y }
+        for index in marks.indices where result[index] == nil {
+            let y = marks[index].y
+            let before = anchors.last { $0.y <= y }
+            let after = anchors.first { $0.y > y }
+            let guess: Double
+            switch (before, after) {
+            case let (.some(a), .some(b)) where b.y > a.y:
+                guess = a.position + (b.position - a.position) * (y - a.y) / (b.y - a.y)
+            case let (.some(a), _): guess = a.position + (y - a.y) * pagesPerPoint
+            case let (nil, .some(b)): guess = b.position - (b.y - y) * pagesPerPoint
+            default: guess = y * pagesPerPoint
+            }
+            result[index] = place(at: guess)
+        }
+        return result.map { $0 ?? Place(page: 0, y: tops[0]) }
     }
 
     private struct Candidate {
         let page: Int
         let range: NSRange
-        let bounds: CGRect
+        let top: CGFloat
+        let size: CGFloat
+    }
+
+    /// Nothing but spaces between the line's start and the match.
+    private static func startsLine(_ range: NSRange, in units: [UInt16]) -> Bool {
+        var index = range.location - 1
+        while index >= 0, units[index] == 0x20 || units[index] == 0x09 || units[index] == 0xA0 || units[index] == 0x3000 { index -= 1 }
+        return index < 0 || units[index] == 0x0A || units[index] == 0x0D
+    }
+
+    /// Nothing but spaces between the match and the line's end.
+    private static func endsLine(_ range: NSRange, in units: [UInt16]) -> Bool {
+        var index = range.location + range.length
+        while index < units.count, units[index] == 0x20 || units[index] == 0x09 || units[index] == 0xA0 || units[index] == 0x3000 { index += 1 }
+        return index >= units.count || units[index] == 0x0A || units[index] == 0x0D
+    }
+
+    /// How many letters the mark's first line has, spaces left out.
+    private static func fullLength(_ text: String) -> Int {
+        let line = text.split(whereSeparator: \.isNewline).first.map(String.init) ?? text
+        return line.utf16.lazy.filter { !isSpace($0) }.count
     }
 
     /// The first characters of a mark, without spaces, folded as the page
@@ -237,8 +327,10 @@ extension PdfFinisher {
     /// puts its own breaks; the radicals PDFKit reads for some of
     /// PingFang's ideographs match the ideograph.
     static func match(_ needle: String, in text: String, from start: Int = 0) -> NSRange? {
-        let wanted = Self.needle(needle)
-        let units = Array(text.utf16)
+        match(Self.needle(needle), in: Array(text.utf16), from: start)
+    }
+
+    private static func match(_ wanted: [UInt16], in units: [UInt16], from start: Int) -> NSRange? {
         guard !wanted.isEmpty, start < units.count else { return nil }
         var first = max(0, start)
         while first < units.count {

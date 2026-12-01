@@ -201,6 +201,12 @@ class MPreviewView: WKWebView, WKUIDelegate {
     }
 
     @objc private func overlayScrollersDidChange() {
+        // The document-start script carries the value it was made with, so
+        // it is made again, or the next reload opens with the old scroll bar
+        // for a frame. It is the only user script this view adds.
+        let controller = configuration.userContentController
+        controller.removeAllUserScripts()
+        controller.addUserScript(WKUserScript(source: Self.thinScrollersScript, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         evaluateJavaScript(Self.thinScrollersScript, completionHandler: nil)
     }
     @available(*, unavailable)

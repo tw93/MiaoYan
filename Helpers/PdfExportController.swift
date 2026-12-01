@@ -388,7 +388,7 @@ final class PdfExportController: NSObject {
             return
         }
 
-        let finalData = PdfFinisher.finish(pdfData: data, title: note.getExportTitle(), marks: headings, pageNumbers: true)
+        let finalData = PdfFinisher.finish(pdfData: data, title: note.getExportTitle(), marks: headings, page: indexURL, pageNumbers: true)
 
         MPreviewView.saveToDownloadsWithFilename(
             data: finalData,

@@ -58,37 +58,41 @@ extension MPreviewView {
     private static var exportStartTime: Date?
     private static let exportTimeout: TimeInterval = 30.0
 
+    /// Takes the one export slot, or says the export failed while another
+    /// holds it. Every export takes it the same way: the PDF one used to set
+    /// the flag without looking, so a PDF finishing in the middle of a PNG
+    /// let a third export start over the PNG's altered page. A slot held
+    /// past the timeout is taken as stuck.
+    private static func claimExport(_ vc: ExportHost) -> Bool {
+        if isExporting, let start = exportStartTime, Date().timeIntervalSince(start) <= exportTimeout {
+            vc.toastExport(status: false)
+            return false
+        }
+        isExporting = true
+        exportStartTime = Date()
+        return true
+    }
+
     // MARK: - Image Export Preparation
     func performExport(
         viewController: ExportHost,
         exportAction: @escaping (@escaping () -> Void) -> Void
     ) {
-        // Check if already exporting
-        if Self.isExporting {
-            // Check if previous export is stuck (timeout exceeded)
-            if let startTime = Self.exportStartTime,
-                Date().timeIntervalSince(startTime) > Self.exportTimeout
-            {
-                Self.isExporting = false
-                Self.exportStartTime = nil
-                // Continue to perform export after reset
-            } else {
-                viewController.toastExport(status: false)
-                return
-            }
-        }
-
-        Self.isExporting = true
-        Self.exportStartTime = Date()
+        guard Self.claimExport(viewController) else { return }
 
         // Show progress toast immediately
         viewController.toastPersistent(message: "\(I18n.str("Exporting...")) 0%")
 
         // Setup timeout protection
-        let timeoutWorkItem = DispatchWorkItem { [weak viewController] in
+        // An export that never calls back still gives the preview back:
+        // its print styles off and its videos in place.
+        let timeoutWorkItem = DispatchWorkItem { [weak self, weak viewController] in
             if Self.isExporting {
                 Self.isExporting = false
                 Self.exportStartTime = nil
+                self?.removePrintStyles()
+                self?.evaluateJavaScript(VideoPoster.restoreScript, completionHandler: nil)
+                self?.hasPreparedPPTExport = false
                 viewController?.toastExport(status: false)
             }
         }
@@ -320,7 +324,7 @@ extension MPreviewView {
     }
     // MARK: - Export Methods
     public func exportPdf() {
-        guard let (vc, note) = ExportHosts.target() else { return }
+        guard let (vc, note) = ExportHosts.target(), Self.claimExport(vc) else { return }
 
         // Reveal.js-backed PPT export stays on createPDF: slide pagination is provided by reveal,
         // and the snapshot API is exactly what captures each slide page.
@@ -335,7 +339,6 @@ extension MPreviewView {
     }
 
     private func exportPdfViaPrintOperation(note: Note, viewController vc: ExportHost) {
-        Self.isExporting = true
         vc.toastUpdate(message: "\(I18n.str("Exporting...")) 20%")
 
         self.evaluateJavaScript("document.documentElement.outerHTML") { [weak self] html, _ in
@@ -466,6 +469,7 @@ extension MPreviewView {
                                 return
                             }
                             let extracted = Self.parseHeadingExtractResult(extractResult)
+                            let printedFrom = self.url
 
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                                 let pdfConfig = WKPDFConfiguration()
@@ -485,7 +489,7 @@ extension MPreviewView {
                                     switch result {
                                     case .success(let data):
                                         let finalData = PdfFinisher.finish(
-                                            pdfData: data, title: note.getExportTitle(), marks: extracted, pageNumbers: false)
+                                            pdfData: data, title: note.getExportTitle(), marks: extracted, page: printedFrom, pageNumbers: false)
                                         Self.saveToDownloadsWithFilename(data: finalData, extension: "pdf", filename: note.getExportTitle(), viewController: vc)
                                     case .failure:
                                         vc.toastExport(status: false)
@@ -628,20 +632,7 @@ extension MPreviewView {
     public static func exportHtml() {
         guard let (vc, note) = ExportHosts.target() else { return }
 
-        if isExporting {
-            // Check if previous export is stuck
-            if let startTime = exportStartTime,
-                Date().timeIntervalSince(startTime) > exportTimeout
-            {
-                isExporting = false
-                exportStartTime = nil
-            } else {
-                vc.toastExport(status: false)
-                return
-            }
-        }
-        isExporting = true
-        exportStartTime = Date()
+        guard claimExport(vc) else { return }
 
         // The export flag must be on before the stylesheet is built, or the
         // export layout (fixed width, padding, export CSS) is never chosen.
@@ -1013,7 +1004,10 @@ extension MPreviewView {
                 var id = a.getAttribute('href').slice(1);
                 try { id = decodeURIComponent(id); } catch (e) {}
                 if (!id || seen[id]) return;
-                var target = document.getElementById(id) || document.getElementsByName(id)[0];
+                // As a click in the preview finds it: an id, a name, or the
+                // GitHub-style slug of a heading (#getting-started).
+                var target = document.getElementById(id) || document.getElementsByName(id)[0] ||
+                    (window.MiaoYanCommon && MiaoYanCommon._slugTargets && MiaoYanCommon._slugTargets.get(id.toLowerCase()));
                 if (!target) return;
                 seen[id] = true;
                 var line = (target.innerText || target.textContent || '').trim().split('\\n')[0].trim();
