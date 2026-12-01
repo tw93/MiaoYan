@@ -123,6 +123,10 @@ class MPreviewView: WKWebView, WKUIDelegate {
         userContentController.add(HandlerTOCTip(), name: "tocTipClicked")
         userContentController.add(HandlerImageSize(), name: "imageSize")
         userContentController.add(HandlerImageProbe(), name: "imageProbe")
+        // Set before the page draws, so a fresh page never shows the legacy
+        // track for a frame; didFinish and a later change keep it current.
+        userContentController.addUserScript(
+            WKUserScript(source: Self.thinScrollersScript, injectionTime: .atDocumentStart, forMainFrameOnly: true))
 
         let configuration = WKWebViewConfiguration()
         configuration.userContentController = userContentController
@@ -182,8 +186,22 @@ class MPreviewView: WKWebView, WKUIDelegate {
             }
         }
 
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(overlayScrollersDidChange), name: OverlayScrollers.didChange, object: nil)
+
         Self.ensureBundlePreinitialized()
         load(note: note)
+    }
+
+    /// The page's scroll bars are WebKit's, which follow the system, so
+    /// where it would draw the legacy track the page draws a thin thumb
+    /// instead (`html.thin-scrollers` in base.css).
+    static var thinScrollersScript: String {
+        "document.documentElement.classList.toggle('thin-scrollers', \(OverlayScrollers.replacesLegacy));"
+    }
+
+    @objc private func overlayScrollersDidChange() {
+        evaluateJavaScript(Self.thinScrollersScript, completionHandler: nil)
     }
     @available(*, unavailable)
     required init?(coder: NSCoder) {
@@ -577,6 +595,7 @@ class MPreviewView: WKWebView, WKUIDelegate {
         loadCompletion?()
         loadCompletion = nil
 
+        evaluateJavaScript(Self.thinScrollersScript, completionHandler: nil)
         // Re-apply split-mode chrome on every fresh template. load(note:)
         // rebuilds the page from index.html so the body class set by an
         // earlier setSplitChrome call gets reset. Inject again here while

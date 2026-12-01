@@ -106,6 +106,54 @@ final class VisualRulesGateTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(UserDefaultsManagement.dateFontSize, 12)
     }
 
+    /// macOS turns every scroll view to the legacy track when a mouse is
+    /// attached while the app runs; a style set once at launch left thick
+    /// tracks beside the note list (maintainer 2026-12-01). Each goes back to
+    /// overlay after the change, and one made later at the next window pass.
+    @MainActor
+    func testAScrollViewTheSystemTurnsLegacyGoesBackToOverlay() throws {
+        try XCTSkipIf(OverlayScrollers.alwaysShown, "this Mac shows scroll bars Always")
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 300, height: 200), styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        defer { window.close() }
+        let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 300, height: 200))
+        scroll.hasVerticalScroller = true
+        window.contentView?.addSubview(scroll)
+        window.orderBack(nil)
+
+        scroll.scrollerStyle = .legacy
+        NotificationCenter.default.post(name: NSScroller.preferredScrollerStyleDidChangeNotification, object: nil)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+        XCTAssertEqual(scroll.scrollerStyle, .overlay, "the change left the legacy track")
+
+        let later = NSScrollView(frame: NSRect(x: 0, y: 0, width: 100, height: 100))
+        later.hasVerticalScroller = true
+        later.scrollerStyle = .legacy
+        window.contentView?.addSubview(later)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+        NotificationCenter.default.post(name: NSWindow.didUpdateNotification, object: window)
+        XCTAssertEqual(later.scrollerStyle, .overlay, "a scroll view made later kept the legacy track")
+    }
+
+    /// The preview's scroll bars are WebKit's: where the system would draw
+    /// the legacy track, the page draws a thin thumb on no track, for the page
+    /// and every inner scroller, set before the page draws.
+    @MainActor
+    func testThePreviewDrawsAThinThumbWhereTheSystemWouldDrawATrack() throws {
+        let text = try css("base.css")
+        for selector in ["html.thin-scrollers::-webkit-scrollbar,", "html.thin-scrollers ::-webkit-scrollbar {"] {
+            XCTAssertTrue(text.contains(selector), selector)
+        }
+        let thumb = try XCTUnwrap(text.range(of: #"html\.thin-scrollers ::-webkit-scrollbar-thumb \{[^}]*\}"#, options: .regularExpression))
+        XCTAssertTrue(text[thumb].contains("border-radius"))
+        XCTAssertTrue(text.contains("html.thin-scrollers ::-webkit-scrollbar-corner {\n  background: transparent;"))
+        XCTAssertEqual(
+            MPreviewView.thinScrollersScript,
+            "document.documentElement.classList.toggle('thin-scrollers', \(OverlayScrollers.replacesLegacy));")
+        let preview = try source("Views/MPreviewView.swift")
+        XCTAssertTrue(preview.contains("WKUserScript(source: Self.thinScrollersScript, injectionTime: .atDocumentStart"))
+    }
+
     /// Floating layers share one radius, and none of them uses a translucent
     /// `.hudWindow` material any more.
     func testFloatingLayersShareOneRadiusAndNoFrost() throws {

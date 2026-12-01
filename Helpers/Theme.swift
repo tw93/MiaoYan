@@ -513,6 +513,71 @@ extension NSView {
     }
 }
 
+/// Thin scroll bars everywhere, never the legacy track. With a mouse attached
+/// macOS asks for the legacy style, and it resets every scroll view to it
+/// when the pointing device or the setting changes while the app runs, so a
+/// style set once at launch turned into thick tracks beside the note list and
+/// the preview later (maintainer 2026-12-01). The scroll views are put back
+/// on overlay after each such change, and every window is looked over as it
+/// updates for ones made since. The preview's page draws its own scroll bars,
+/// so `replacesLegacy` tells it to draw thin ones. A Mac set to show scroll
+/// bars Always keeps them, since that is someone's own choice, as in Pake.
+@MainActor
+enum OverlayScrollers {
+    static let didChange = Notification.Name("MiaoYanOverlayScrollersDidChange")
+    private static var observers: [NSObjectProtocol] = []
+    private static var lastPass: CFAbsoluteTime = 0
+
+    /// The Show scroll bars setting of System Settings, Appearance.
+    static var alwaysShown: Bool {
+        UserDefaults.standard.string(forKey: "AppleShowScrollBars") == "Always"
+    }
+
+    /// The system would draw the legacy track here and the app does not.
+    static var replacesLegacy: Bool {
+        NSScroller.preferredScrollerStyle == .legacy && !alwaysShown
+    }
+
+    static func start() {
+        guard observers.isEmpty else { return }
+        let center = NotificationCenter.default
+        observers.append(
+            center.addObserver(forName: NSScroller.preferredScrollerStyleDidChangeNotification, object: nil, queue: .main) { _ in
+                // AppKit applies its own style after posting, so ours goes on the next turn.
+                DispatchQueue.main.async {
+                    MainActor.assumeIsolated {
+                        applyToAllWindows()
+                        NotificationCenter.default.post(name: didChange, object: nil)
+                    }
+                }
+            })
+        observers.append(
+            center.addObserver(forName: NSWindow.didUpdateNotification, object: nil, queue: .main) { _ in
+                MainActor.assumeIsolated {
+                    let now = CFAbsoluteTimeGetCurrent()
+                    guard now - lastPass > 0.25 else { return }
+                    lastPass = now
+                    applyToAllWindows()
+                }
+            })
+        applyToAllWindows()
+    }
+
+    static func applyToAllWindows() {
+        guard !alwaysShown else { return }
+        for window in NSApp.windows {
+            if let root = window.contentView { apply(in: root) }
+        }
+    }
+
+    static func apply(in view: NSView) {
+        if let scrollView = view as? NSScrollView, scrollView.scrollerStyle != .overlay {
+            scrollView.scrollerStyle = .overlay
+        }
+        for child in view.subviews { apply(in: child) }
+    }
+}
+
 @MainActor
 enum MiaoYanAlert {
     /// A note title quoted in an alert, cut short so a long one cannot grow

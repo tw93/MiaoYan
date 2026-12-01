@@ -110,6 +110,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         #endif
 
         applyAppearance()
+        OverlayScrollers.start()
 
         addGlobalKeyboardMonitor()
         if UserDefaultsManagement.storagePath == nil {

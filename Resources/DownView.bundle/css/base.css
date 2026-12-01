@@ -699,6 +699,36 @@ body.miaoyan-split-mode {
   scrollbar-width: none;
 }
 
+/* Where macOS would draw the legacy track (a mouse attached, scroll bars not
+ * set to Always), the page draws a thin thumb with no track instead, the
+ * page's and every inner one's (tables, code). MPreviewView sets the class
+ * from OverlayScrollers.replacesLegacy. WebKit does not repaint a custom
+ * thumb when an ancestor's class changes, so it stays shown rather than
+ * fading after a scroll. */
+html.thin-scrollers::-webkit-scrollbar,
+html.thin-scrollers ::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+  background: transparent;
+}
+html.thin-scrollers::-webkit-scrollbar-track,
+html.thin-scrollers ::-webkit-scrollbar-track,
+html.thin-scrollers::-webkit-scrollbar-corner,
+html.thin-scrollers ::-webkit-scrollbar-corner {
+  background: transparent;
+}
+html.thin-scrollers::-webkit-scrollbar-thumb,
+html.thin-scrollers ::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 6px;
+  background-clip: padding-box;
+  background-color: rgba(64, 62, 60, 0.32);
+}
+html.thin-scrollers body.darkmode::-webkit-scrollbar-thumb,
+html.thin-scrollers body.darkmode ::-webkit-scrollbar-thumb {
+  background-color: rgba(214, 209, 198, 0.32);
+}
+
 /*
  * A display formula ($$) starts 1.5em in from the text, where a bulleted
  * list's text starts, rather than in the middle. The body is set from the
