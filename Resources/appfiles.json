@@ -11,6 +11,8 @@
       { "path": "~/Library/HTTPStorages/com.tw93.miaoyan.binarycookies", "kind": "cache" },
       { "path": "~/Library/WebKit/com.tw93.miaoyan", "kind": "data" },
       { "path": "~/Library/Logs/MiaoYan", "kind": "log" },
+      { "path": "~/Library/Logs/DiagnosticReports/MiaoYan*", "kind": "log" },
+      { "path": "~/Library/Application Support/CrashReporter/MiaoYan_*.plist", "kind": "log" },
       { "path": "~/Library/Preferences/com.tw93.miaoyan.plist", "kind": "config" },
       { "path": "~/Library/Saved Application State/com.tw93.miaoyan.savedState", "kind": "state" },
       { "path": "~/.local/bin/miao", "kind": "component" },
