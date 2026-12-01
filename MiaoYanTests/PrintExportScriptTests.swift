@@ -459,6 +459,54 @@ final class PrintExportScriptTests: XCTestCase {
         XCTAssertLessThan(channels.reduce(0, +), 3 * 128, "diagram text must be dark on the light panel")
     }
 
+    /// A dark preview's first page called `ThemeConfig.applyDarkModeStyles`,
+    /// removed as unused in 7ed9c7c2, so the load handler threw before
+    /// `renderPage`: no code colours, math or diagrams on the note shown at
+    /// launch or after a reload, in dark mode only (V4.12.0).
+    @MainActor
+    func testADarkPreviewDrawsItsFirstPage() async throws {
+        let wasDark = UserDataService.instance.isDark
+        UserDataService.instance.isDark = true
+        defer { UserDataService.instance.isDark = wasDark }
+        let body = try XCTUnwrap(renderMarkdownHTML(markdown: "```swift\nlet a = 1\n```\n", useGithubLineBreak: true))
+        let page = try HtmlManager.htmlFromTemplate(body, css: HtmlManager.previewStyle(), currentName: "dark")
+        let index = try XCTUnwrap(HtmlManager.createTemporaryBundle(pageHTMLString: page))
+        let webView = WKWebView(frame: NSRect(x: 0, y: 0, width: 800, height: 600))
+        webView.loadFileURL(index, allowingReadAccessTo: index.deletingLastPathComponent())
+        let drawn = "!!document.querySelector('#write.darkmode') && !!document.querySelector('pre code.hljs')"
+        let deadline = Date().addingTimeInterval(10)
+        while Date() < deadline, (try? await webView.evaluateJavaScript(drawn) as? Bool) != true {
+            try await Task.sleep(nanoseconds: 25_000_000)
+        }
+        let isDrawn = try await webView.evaluateJavaScript(drawn) as? Bool
+        XCTAssertEqual(isDrawn, true, "the dark page ran renderPage on load")
+    }
+
+    /// Every page script call the bundle's HTML makes has a definition in its
+    /// scripts: 7ed9c7c2 removed one as dead while index.html still called it.
+    func testTheBundlesPagesCallOnlyFunctionsItsScriptsDefine() throws {
+        let bundle = try XCTUnwrap(Bundle.main.url(forResource: "DownView", withExtension: "bundle"))
+        let scripts = try FileManager.default.contentsOfDirectory(at: bundle.appendingPathComponent("js"), includingPropertiesForKeys: nil)
+            .filter { $0.pathExtension == "js" }
+            .map { try String(contentsOf: $0, encoding: .utf8) }
+            .joined(separator: "\n")
+        let call = try NSRegularExpression(pattern: #"\b(?:ThemeConfig|MiaoYanCommon|DiagramHandler)\.([A-Za-z_]\w*)\("#)
+        var checked = 0
+        for page in ["index.html", "ppt.html"] {
+            let html = try String(contentsOf: bundle.appendingPathComponent(page), encoding: .utf8)
+            for match in call.matches(in: html, range: NSRange(html.startIndex..., in: html)) {
+                guard let range = Range(match.range(at: 1), in: html) else { continue }
+                let name = NSRegularExpression.escapedPattern(for: String(html[range]))
+                let definition = try NSRegularExpression(pattern: #"(?m)^\s*(?:async\s+)?\#(name)\s*\([^)]*\)\s*\{|\b\#(name)\s*[:=]\s*(?:async\s*)?(?:function|\()"#)
+                XCTAssertNotNil(
+                    definition.firstMatch(in: scripts, range: NSRange(scripts.startIndex..., in: scripts)),
+                    "\(page) calls \(html[range]), which no script defines")
+                checked += 1
+            }
+        }
+        XCTAssertGreaterThan(checked, 2)
+    }
+
     /// The print copy of a dark preview holding a drawn PlantUML diagram, with
     /// the server stood in for by local files: `light` is what the light theme
     /// asks for, missing when `lightLoads` is false, as offline.

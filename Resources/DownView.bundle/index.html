@@ -128,11 +128,6 @@
     // so wrapping here ensures MiaoYanCommon and ThemeConfig are defined before use.
     document.addEventListener('DOMContentLoaded', function () {
       MiaoYanCommon.setupTextSelection();
-
-      if ('CUSTOM_CSS' === 'darkmode') {
-        ThemeConfig.applyDarkModeStyles();
-      }
-
       MiaoYanCommon.renderPage();
     });
   </script>
