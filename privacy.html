@@ -185,6 +185,14 @@ html[lang="ko"] .foot-name { font-family: Charter, Georgia, serif; }
 html[lang="ko"] body { word-break: keep-all; overflow-wrap: break-word; }
 
 * { box-sizing: border-box; }
+
+/* Inner scroll boxes (code, tables, panels): with a mouse attached, browsers draw a thick bar on a
+   standing track; a thin thumb on no track instead. Overlay scroll bars stay as they are, and the
+   page's own scroll bar is not matched. Zero specificity, so a box that hides its bar keeps it hidden. */
+:where(body *) {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(120, 113, 108, 0.45) transparent;
+}
 /* Below a short page's footer the canvas shows the footer's night, not parchment. */
 html { min-height: 100%; background: linear-gradient(var(--parchment) 50%, var(--night) 50%); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
