@@ -179,7 +179,7 @@ extension ShellModel {
         if !notes.contains(where: { $0 === note }) { scope = .all }
         refreshNow(selecting: note.url)
         if bodyLine > 0 {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { [weak self] in
+            editor.textView.whenHolding(note) { [weak self] in
                 guard let self, self.selectedNote === note else { return }
                 self.editor.textView.scrollToSourceLine(bodyLine, in: note)
             }

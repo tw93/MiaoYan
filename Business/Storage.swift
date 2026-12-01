@@ -1824,6 +1824,34 @@ class Storage {
         UserDefaultsManagement.openedFolderBookmarks = Array((UserDefaultsManagement.openedFolderBookmarks + [bookmark]).suffix(20))
     }
 
+    /// Asks in a sheet on `window` to read the folder of an opened note whose
+    /// images the app cannot reach (`folderNeedingAccess`), for both windows.
+    /// A folder in `declined` is not asked about again this run; `declinedFolder`
+    /// gets the one the user turned down, `granted` runs once it is kept.
+    @MainActor
+    func askToReadFolder(
+        of note: Note, in window: NSWindow?, declined: Set<String>,
+        declinedFolder: @escaping (String) -> Void, granted: @escaping () -> Void
+    ) {
+        guard let folder = folderNeedingAccess(for: note), let window, !declined.contains(folder.path) else { return }
+        let panel = NSOpenPanel()
+        panel.directoryURL = folder
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
+        panel.canCreateDirectories = false
+        panel.message = I18n.str("Allow MiaoYan to read this folder to show the note's images")
+        panel.prompt = I18n.str("Allow")
+        panel.beginSheetModal(for: window) { [weak self] response in
+            guard response == .OK, let url = panel.url else {
+                declinedFolder(folder.path)
+                return
+            }
+            self?.rememberOpenedFolder(url)
+            granted()
+        }
+    }
+
     public func initNote(url: URL) -> Note? {
         guard let project = getProjectBy(url: url) else {
             return nil

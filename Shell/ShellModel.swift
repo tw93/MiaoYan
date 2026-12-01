@@ -1082,7 +1082,7 @@ final class ShellModel {
         if !notes.contains(where: { $0 === note }) { scope = .all }
         refreshNow(selecting: note.url)
         if let headingFragment, !headingFragment.isEmpty {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) { [weak self] in
+            editor.textView.whenHolding(note) { [weak self] in
                 self?.editor.textView.scrollToMarkdownHeading(headingFragment, in: note)
             }
         }

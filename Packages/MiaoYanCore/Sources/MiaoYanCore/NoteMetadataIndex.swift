@@ -1,7 +1,7 @@
 import Foundation
 
-/// Parsed representation of a search bar query supporting `#tag`, `tag:name`,
-/// and `todo:` / `is:todo` structured filters alongside plain text terms.
+/// Parsed representation of a search bar query supporting the `#tag` and
+/// `todo:` structured filters alongside plain text terms.
 public struct NoteSearchQuery: Equatable, Sendable {
     public let tags: [String]
     public let requiresOpenTask: Bool
@@ -41,19 +41,12 @@ public struct NoteSearchQuery: Equatable, Sendable {
             guard !trimmed.isEmpty else { continue }
             let lower = trimmed.lowercased()
 
-            if lower == "todo:" || lower == "is:todo" {
+            if lower == "todo:" {
                 requiresOpenTask = true
             } else if lower.hasPrefix("todo:") {
                 requiresOpenTask = true
                 let remainder = String(lower.dropFirst(5)).trimmingCharacters(in: .whitespacesAndNewlines)
                 if !remainder.isEmpty { textTerms.append(remainder) }
-            } else if lower.hasPrefix("tag:") {
-                let value = String(trimmed.dropFirst(4))
-                if NoteMetadataIndex.normalizeTagToken(value) != nil {
-                    appendTag(value)
-                } else {
-                    textTerms.append(lower)
-                }
             } else if trimmed.hasPrefix("#"), trimmed.count > 1 {
                 let value = String(trimmed.dropFirst())
                 if NoteMetadataIndex.normalizeTagToken(value) != nil {

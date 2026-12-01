@@ -158,32 +158,17 @@ extension ShellModel {
         }
     }
 
-    /// Moves notes into `project` with their attachments, the storyboard
-    /// window's Move command and drag onto a folder.
+    /// Asks to read the folder of a note opened from Finder whose images
+    /// the app cannot reach, as the storyboard window does.
     func requestOpenedFolderAccessIfNeeded(for note: Note) {
-        guard let folder = storage.folderNeedingAccess(for: note),
-            let window = host?.view.window,
-            !declinedOpenedFolders.contains(folder.path)
-        else { return }
-        let panel = NSOpenPanel()
-        panel.directoryURL = folder
-        panel.canChooseDirectories = true
-        panel.canChooseFiles = false
-        panel.allowsMultipleSelection = false
-        panel.canCreateDirectories = false
-        panel.message = I18n.str("Allow MiaoYan to read this folder to show the note's images")
-        panel.prompt = I18n.str("Allow")
-        panel.beginSheetModal(for: window) { [weak self] response in
-            guard let self else { return }
-            guard response == .OK, let url = panel.url else {
-                self.declinedOpenedFolders.insert(folder.path)
-                return
-            }
-            self.storage.rememberOpenedFolder(url)
-            self.previewStyleRevision &+= 1
-        }
+        storage.askToReadFolder(
+            of: note, in: host?.view.window, declined: declinedOpenedFolders,
+            declinedFolder: { [weak self] in self?.declinedOpenedFolders.insert($0) },
+            granted: { [weak self] in self?.previewStyleRevision &+= 1 })
     }
 
+    /// Moves notes into `project` with their attachments, the storyboard
+    /// window's Move command and drag onto a folder.
     /// Notes that leave the list open their neighbour, as the storyboard's
     /// `move(notes:project:)` reselects the row at the same index.
     func move(_ moving: [Note], to project: Project) {

@@ -464,20 +464,7 @@ extension AppDelegate {
         }
         vc.notesTableView.selectRowIndexes([index], byExtendingSelection: false)
         vc.notesTableView.scrollRowToVisible(row: index, animated: false)
-        whenEditorHolds(note, in: vc, attempt: 0, opened: opened)
-    }
-
-    private static func whenEditorHolds(
-        _ note: Note, in vc: ViewController, attempt: Int, opened: @escaping @MainActor () -> Void
-    ) {
-        if vc.editArea.storageNote === note {
-            opened()
-            return
-        }
-        guard attempt < 20 else { return }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
-            whenEditorHolds(note, in: vc, attempt: attempt + 1, opened: opened)
-        }
+        vc.editArea.whenHolding(note, opened)
     }
 }
 
