@@ -9,7 +9,7 @@ python3 scripts/ui_script.py run build/dd-ui/Build/Products/Debug/MiaoYan.app sc
 python3 scripts/ui_script.py compare <old MiaoYan.app> <new MiaoYan.app> scripts/ui_scripts/smoke.txt
 ```
 
-- The commands are listed at the top of `Helpers/UIScript.swift`: `open <title>`, `type`, `key`, `select`, `caret`, `menu <selector>`, `resize`, `scroll`, `shot <name>`, `bench <n> <command>`, `wait`, `quit`.
+- The commands are listed at the top of `Helpers/UIScript.swift`: `open <title>`, `type`, `key`, `select`, `caret`, `menu <selector>`, `resize`, `scroll`, `shot <name>`, `bench <n> <command>`, `search <text>`, `row <n>`, `state`, `wait`, `quit`.
 - `shot` draws the window into a PNG and lays each preview web view's own snapshot over its spot, since a web view draws in another process and a cached bitmap holds it blank.
 - `compare` runs one script on two builds and compares every capture pixel by pixel. A change that should not alter the look, such as a refactor or moving the storyboard window's code, must report every capture `identical`. Diffs go to `diff-<name>.png`. Until 2026-11-25 it reported every pair identical whatever had changed, because Pillow's `getbbox()` reads only the alpha band of an RGBA difference; a comparison from before that date proves nothing, and `scripts/test_ui_script.py` now holds it. A capture that shows the note list's times can still differ when the clock passes a minute between the two runs.
 - A run never opens the maintainer's library: it copies `scripts/ui_scripts/library` (or `--library`) into a temporary folder and passes it as `-storageUrl`. Version history goes to a temporary folder as in unit tests, since a Debug build otherwise shares the release app's `Application Support/com.tw93.miaoyan/Versions`.

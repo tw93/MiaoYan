@@ -24,6 +24,9 @@
     ///   scroll <points>           scroll the editor down (or up, negative)
     ///   shot <name>               <shots>/<name>.png, the preview's web view included
     ///   bench <n> <command>       run a command n times, drawing after each, and log p50/p95/max
+    ///   search <text>             search the storyboard window's list, as miaoyan://find does
+    ///   row <n>                   select the note list's row n, as a click does
+    ///   state                     log the caret, the editor's scroll and the preview's scroll
     ///   quit
     @MainActor
     enum UIScript {
@@ -139,9 +142,33 @@
                     await shot(argument)
                 case "bench":
                     await bench(argument)
+                case "search":
+                    (NSApp.delegate as? AppDelegate)?.search(query: argument)
+                    await pause(600)
+                case "row":
+                    guard let table = AppContext.shared.viewController?.notesTableView, let row = Int(argument), row < table.numberOfRows else {
+                        return record("error row needs a listed row")
+                    }
+                    table.selectRowIndexes([row], byExtendingSelection: false)
+                    await pause(600)
+                case "state":
+                    await state()
                 default:
                     record("error unknown command \(command)")
                 }
+            }
+
+            private func state() async {
+                guard let editor else { return record("error no editor") }
+                let scroll = editor.enclosingScrollView?.contentView.bounds.origin.y ?? 0
+                let mode = AppContext.shared.viewController?.editorContentSplitView.map { "\($0.displayMode)" } ?? "shell"
+                var line = "state \(mode) caret \(editor.selectedRange().location) scroll \(Int(scroll))"
+                if let preview = editor.markdownView, !preview.isHiddenOrHasHiddenAncestor,
+                    let y = try? await preview.evaluateJavaScript("Math.round(window.scrollY)") as? Int
+                {
+                    line += " preview \(y)"
+                }
+                record(line)
             }
 
             private func key(_ name: String) {

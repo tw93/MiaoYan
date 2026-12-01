@@ -119,6 +119,9 @@ final class EditorHotPathTests: XCTestCase {
     @MainActor
     func testNoteCellDrawRestylesOnlyWhenItsStateChanges() {
         let cell = NoteCellView(frame: NSRect(x: 0, y: 0, width: 240, height: 60))
+        // Light to start, so the switch to dark below is a change whatever
+        // appearance the test host's settings name.
+        cell.appearance = NSAppearance(named: .aqua)
         cell.name = NSTextField(labelWithString: "Title")
         cell.date = NSTextField(labelWithString: "Today")
         cell.pin = NSImageView()

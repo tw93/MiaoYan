@@ -735,6 +735,10 @@ final class ShellEditorParityTests: XCTestCase {
     @available(macOS 14, *)
     @MainActor
     func testANoteIsNotMovedWhileAFileIsBeingCopiedIntoIt() async throws {
+        // The failure is compared in English, whatever language the test
+        // host's settings name.
+        I18n.overrideBundle = Bundle.main.path(forResource: "en", ofType: "lproj").flatMap(Bundle.init(path:))
+        defer { I18n.overrideBundle = nil }
         let previousNote = EditTextView.note
         defer { EditTextView.note = previousNote }
         EditTextView.note = nil
