@@ -1,4 +1,4 @@
-To draw a class diagram in Markdown, open a fenced code block tagged `mermaid`, start it with `classDiagram`, declare classes with `class Name`, and connect them with arrows such as `<|--` for inheritance and `*--` for composition. A Mermaid-aware preview turns the text into an SVG. MiaoYan V4.11.0 bundles Mermaid 11.14.0 and runs it offline, so everything below works without a network connection. Two newer features, namespace labels and nested namespaces, arrived in Mermaid 11.15.0 and are left out here.
+To draw a class diagram in Markdown, open a fenced code block tagged `mermaid`, start it with `classDiagram`, declare classes with `class Name`, and connect them with arrows such as `<|--` for inheritance and `*--` for composition. A Mermaid-aware preview turns the text into an SVG. MiaoYan bundles Mermaid 11.14.0 and runs it offline, so everything below works without a network connection (and can also be tested in the browser [Mermaid live editor](/tools/mermaid-editor/)). Two newer features, namespace labels and nested namespaces, arrived in Mermaid 11.15.0 and are left out here.
 
 ## Declare a class
 

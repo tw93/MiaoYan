@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fbfaf6">
+<meta name="robots" content="max-image-preview:large">
 <meta name="apple-itunes-app" content="app-id=6759252269">
 <script>document.documentElement.classList.add('js')</script>
 <title>网页转 Markdown：把网页、Word 和 Google 文档转成 Markdown</title>
@@ -24,8 +25,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f" crossorigin fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=f1a19f91cf58" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=67ab73f855e4" crossorigin fetchpriority="high">
 <style id="site-css">
 /* MiaoYan site. Tokens and type follow mole.fit so the two read as one family;
    the accent is MiaoYan's own green and the footer its dark paper. */
@@ -108,28 +109,28 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=f1a19f91cf58") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=67ab73f855e4") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=0ee5f8bad681") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=5f7d86c10076") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=092964b5f52e") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=7fc91bb6817c") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1373,7 +1374,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "Markdown 在线工具", "item": "https://miaoyan.app/zh/tools/"}, {"@type": "ListItem", "position": 3, "name": "网页和 Word 转 Markdown", "item": "https://miaoyan.app/zh/tools/html-to-markdown/"}]}, {"@type": "WebApplication", "@id": "https://miaoyan.app/zh/tools/html-to-markdown/#app", "name": "网页和 Word 转 Markdown", "description": "免费的在线 HTML 转 Markdown 工具，把粘贴的网页、Word、Google 文档和 .docx、.html 文件在浏览器里转成 Markdown，规则和妙言 Mac 版粘贴时的转换一样，标题、列表、表格、链接和代码块连语言都保留。", "url": "https://miaoyan.app/zh/tools/html-to-markdown/", "inLanguage": "zh-CN", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/"}, "publisher": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "和妙言里粘贴的效果一样吗？", "acceptedAnswer": {"@type": "Answer", "text": "一样，这里用的是妙言 Mac 版粘贴网页内容时的同一套转换，逐行照着它的源码写成网页版，同一段网页两边转出来一字不差。妙言只在内容里有标题、列表、表格、引用或代码块时才转，普通的一句话照原文粘贴，这个页面每次都转，另外还多认了 Google 文档的整段加粗、Word 的列表和图片下面的图注。"}}, {"@type": "Question", "name": "能转 PDF 吗？", "acceptedAnswer": {"@type": "Answer", "text": "不能直接打开 PDF，PDF 里只有排好的文字，没有标题和列表的结构，在 PDF 阅读器里选中文字复制过来，得到的是一段段的正文，标题和列表要自己补上。"}}, {"@type": "Question", "name": "粘贴的内容会上传吗？", "acceptedAnswer": {"@type": "Answer", "text": "不会，转换在浏览器里完成，粘贴的内容和打开的文件都不会发到服务器，只有左边显示的网页图片会从它原来的网站加载，公司文档也可以放心贴。"}}, {"@type": "Question", "name": "转出来的 Markdown 怎么用？", "acceptedAnswer": {"@type": "Answer", "text": "复制以后贴进妙言、GitHub、Obsidian 这类支持 Markdown 的地方就行，也可以下载成 .md 文件，文件名取自打开的文件或者第一个标题，想先看看排出来的样子，可以贴到 Markdown 在线预览里。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "Markdown 在线工具", "item": "https://miaoyan.app/zh/tools/"}, {"@type": "ListItem", "position": 3, "name": "网页和 Word 转 Markdown", "item": "https://miaoyan.app/zh/tools/html-to-markdown/"}]}, {"@type": "WebApplication", "@id": "https://miaoyan.app/zh/tools/html-to-markdown/#app", "name": "网页和 Word 转 Markdown", "description": "免费的在线 HTML 转 Markdown 工具，把粘贴的网页、Word、Google 文档和 .docx、.html 文件在浏览器里转成 Markdown，规则和妙言 Mac 版粘贴时的转换一样，标题、列表、表格、链接和代码块连语言都保留。", "url": "https://miaoyan.app/zh/tools/html-to-markdown/", "inLanguage": "zh-CN", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "publisher": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "和妙言里粘贴的效果一样吗？", "acceptedAnswer": {"@type": "Answer", "text": "一样，这里用的是妙言 Mac 版粘贴网页内容时的同一套转换，逐行照着它的源码写成网页版，同一段网页两边转出来一字不差。妙言只在内容里有标题、列表、表格、引用或代码块时才转，普通的一句话照原文粘贴，这个页面每次都转，另外还多认了 Google 文档的整段加粗、Word 的列表和图片下面的图注。"}}, {"@type": "Question", "name": "能转 PDF 吗？", "acceptedAnswer": {"@type": "Answer", "text": "不能直接打开 PDF，PDF 里只有排好的文字，没有标题和列表的结构，在 PDF 阅读器里选中文字复制过来，得到的是一段段的正文，标题和列表要自己补上。"}}, {"@type": "Question", "name": "粘贴的内容会上传吗？", "acceptedAnswer": {"@type": "Answer", "text": "不会，转换在浏览器里完成，粘贴的内容和打开的文件都不会发到服务器，只有左边显示的网页图片会从它原来的网站加载，公司文档也可以放心贴。"}}, {"@type": "Question", "name": "转出来的 Markdown 怎么用？", "acceptedAnswer": {"@type": "Answer", "text": "复制以后贴进妙言、GitHub、Obsidian 这类支持 Markdown 的地方就行，也可以下载成 .md 文件，文件名取自打开的文件或者第一个标题，想先看看排出来的样子，可以贴到 Markdown 在线预览里。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">

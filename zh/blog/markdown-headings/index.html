@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fbfaf6">
+<meta name="robots" content="max-image-preview:large">
 <meta name="apple-itunes-app" content="app-id=6759252269">
 <script>document.documentElement.classList.add('js')</script>
 <title>Markdown 标题怎么写：# 语法、层级和锚点 · 妙言博客</title>
@@ -28,8 +29,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f" crossorigin fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=f1a19f91cf58" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=67ab73f855e4" crossorigin fetchpriority="high">
 <style id="site-css">
 /* MiaoYan site. Tokens and type follow mole.fit so the two read as one family;
    the accent is MiaoYan's own green and the footer its dark paper. */
@@ -112,28 +113,28 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=f1a19f91cf58") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=67ab73f855e4") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=0ee5f8bad681") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=5f7d86c10076") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=092964b5f52e") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=7fc91bb6817c") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1377,7 +1378,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown 标题怎么写：# 语法、层级和锚点", "item": "https://miaoyan.app/zh/blog/markdown-headings/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/markdown-headings/#article", "headline": "Markdown 标题怎么写：# 语法、层级和锚点", "description": "讲清 Markdown 标题的 # 写法、下划线写法和 --- 陷阱，以及层级、锚点和妙言的大纲面板。", "url": "https://miaoyan.app/zh/blog/markdown-headings/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/markdown-headings/", "datePublished": "2026-10-27", "dateModified": "2026-11-21", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/markdown-headings.webp", "timeRequired": "PT7M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/"}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "一个 Markdown 文件该有几个一级标题？", "acceptedAnswer": {"@type": "Answer", "text": "一个最稳，作为笔记标题。CommonMark 允许多个，W3C 的标题教程也没有要求只能一个，但只留一个 # 大纲更好读。"}}, {"@type": "Question", "name": "为什么 #标题 没有变成标题？", "acceptedAnswer": {"@type": "Answer", "text": "# 后面没有空格。CommonMark 要求空格或制表符，#标题 是段落，写成 # 标题。"}}, {"@type": "Question", "name": "为什么我的段落变成了大标题？", "acceptedAnswer": {"@type": "Answer", "text": "段落正下方写了 --- 或 ===，被当成了 setext 下划线，在短横线上面加一个空行就好。"}}, {"@type": "Question", "name": "能在 Markdown 里自定义标题 ID 吗？", "acceptedAnswer": {"@type": "Answer", "text": "CommonMark 不行，{#id} 在 Pandoc 和 PHP Markdown Extra 里有效。要让笔记通用，就在标题上面放 <a id=\"name\" name=\"name\"></a>。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown 标题怎么写：# 语法、层级和锚点", "item": "https://miaoyan.app/zh/blog/markdown-headings/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/markdown-headings/#article", "headline": "Markdown 标题怎么写：# 语法、层级和锚点", "description": "讲清 Markdown 标题的 # 写法、下划线写法和 --- 陷阱，以及层级、锚点和妙言的大纲面板。", "url": "https://miaoyan.app/zh/blog/markdown-headings/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/markdown-headings/", "datePublished": "2026-10-27", "dateModified": "2026-11-21", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/markdown-headings.webp", "timeRequired": "PT7M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "一个 Markdown 文件该有几个一级标题？", "acceptedAnswer": {"@type": "Answer", "text": "一个最稳，作为笔记标题。CommonMark 允许多个，W3C 的标题教程也没有要求只能一个，但只留一个 # 大纲更好读。"}}, {"@type": "Question", "name": "为什么 #标题 没有变成标题？", "acceptedAnswer": {"@type": "Answer", "text": "# 后面没有空格。CommonMark 要求空格或制表符，#标题 是段落，写成 # 标题。"}}, {"@type": "Question", "name": "为什么我的段落变成了大标题？", "acceptedAnswer": {"@type": "Answer", "text": "段落正下方写了 --- 或 ===，被当成了 setext 下划线，在短横线上面加一个空行就好。"}}, {"@type": "Question", "name": "能在 Markdown 里自定义标题 ID 吗？", "acceptedAnswer": {"@type": "Answer", "text": "CommonMark 不行，{#id} 在 Pandoc 和 PHP Markdown Extra 里有效。要让笔记通用，就在标题上面放 <a id=\"name\" name=\"name\"></a>。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">

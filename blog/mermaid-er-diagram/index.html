@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fbfaf6">
+<meta name="robots" content="max-image-preview:large">
 <meta name="apple-itunes-app" content="app-id=6759252269">
 <script>document.documentElement.classList.add('js')</script>
 <title>Mermaid ER diagram syntax: entities, crow&#x27;s foot and keys · MiaoYan Blog</title>
@@ -20,7 +21,7 @@
 <meta property="og:description" content="Write a Mermaid erDiagram in Markdown: read crow&#x27;s foot markers, set identifying lines, add PK, FK and UK attributes, and fix common errors with a blog schema.">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/mermaid-er-diagram.webp">
 <meta property="article:published_time" content="2026-11-04">
-<meta property="article:modified_time" content="2026-11-21">
+<meta property="article:modified_time" content="2026-12-01">
 <meta property="article:section" content="Writing in Markdown">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -110,28 +111,28 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=f1a19f91cf58") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=67ab73f855e4") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=0ee5f8bad681") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=5f7d86c10076") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=092964b5f52e") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=7fc91bb6817c") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1375,7 +1376,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MiaoYan", "item": "https://miaoyan.app/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://miaoyan.app/blog/"}, {"@type": "ListItem", "position": 3, "name": "Mermaid ER diagram syntax: entities, crow's foot and keys", "item": "https://miaoyan.app/blog/mermaid-er-diagram/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/blog/mermaid-er-diagram/#article", "headline": "Mermaid ER diagram syntax: entities, crow's foot and keys", "description": "Write a Mermaid erDiagram in Markdown: read crow's foot markers, set identifying lines, add PK, FK and UK attributes, and fix common errors with a blog schema.", "url": "https://miaoyan.app/blog/mermaid-er-diagram/", "mainEntityOfPage": "https://miaoyan.app/blog/mermaid-er-diagram/", "datePublished": "2026-11-04", "dateModified": "2026-11-21", "inLanguage": "en", "image": "https://miaoyan.app/img/blog/cards/mermaid-er-diagram.webp", "timeRequired": "PT8M", "articleSection": "Writing in Markdown", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/"}, "isPartOf": {"@id": "https://miaoyan.app/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What does ||--o{ mean in a Mermaid ER diagram?", "acceptedAnswer": {"@type": "Answer", "text": "Exactly one on the left, zero or more on the right, joined by a solid identifying line. USER ||--o{ POST is one user with any number of posts."}}, {"@type": "Question", "name": "How do I show a many-to-many relationship?", "acceptedAnswer": {"@type": "Answer", "text": "Draw both sides as zero or more with }o--o{ for a conceptual view, or add a join table with a one-to-many relationship from each side for a physical schema, as the blog example does."}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MiaoYan", "item": "https://miaoyan.app/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://miaoyan.app/blog/"}, {"@type": "ListItem", "position": 3, "name": "Mermaid ER diagram syntax: entities, crow's foot and keys", "item": "https://miaoyan.app/blog/mermaid-er-diagram/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/blog/mermaid-er-diagram/#article", "headline": "Mermaid ER diagram syntax: entities, crow's foot and keys", "description": "Write a Mermaid erDiagram in Markdown: read crow's foot markers, set identifying lines, add PK, FK and UK attributes, and fix common errors with a blog schema.", "url": "https://miaoyan.app/blog/mermaid-er-diagram/", "mainEntityOfPage": "https://miaoyan.app/blog/mermaid-er-diagram/", "datePublished": "2026-11-04", "dateModified": "2026-12-01", "inLanguage": "en", "image": "https://miaoyan.app/img/blog/cards/mermaid-er-diagram.webp", "timeRequired": "PT8M", "articleSection": "Writing in Markdown", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What does ||--o{ mean in a Mermaid ER diagram?", "acceptedAnswer": {"@type": "Answer", "text": "Exactly one on the left, zero or more on the right, joined by a solid identifying line. USER ||--o{ POST is one user with any number of posts."}}, {"@type": "Question", "name": "How do I show a many-to-many relationship?", "acceptedAnswer": {"@type": "Answer", "text": "Draw both sides as zero or more with }o--o{ for a conceptual view, or add a join table with a one-to-many relationship from each side for a physical schema, as the blog example does."}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1399,7 +1400,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
     <p class="blog-meta"><span><a href="/blog/#topic-writing">Writing in Markdown</a></span><span><time datetime="2026-11-04">Nov 4, 2026</time></span><span>8 min read</span></p>
     <figure class="blog-cover" aria-hidden="true"><img src="/img/blog/cards/mermaid-er-diagram.webp" width="1600" height="900" alt="" fetchpriority="high"></figure>
     <div class="blog-body">
-<p>A Mermaid ER diagram is a fenced code block tagged <code>mermaid</code> that starts with <code>erDiagram</code>, then one line per relationship such as <code>USER ||--o{ POST : writes</code>. The two markers beside the entity names are crow's foot cardinalities (<code>||</code> exactly one, <code>o{</code> zero or more), <code>--</code> or <code>..</code> sets a solid or dashed line, and a block in curly braces under an entity lists its attributes with type, name, an optional <code>PK</code>, <code>FK</code> or <code>UK</code> key and a quoted comment. This post covers the ER syntax that Mermaid 11.14.0 understands with one worked blog schema; the other diagram types are in <a href="/blog/mermaid-diagrams-in-markdown/">Mermaid in Markdown</a>.</p>
+<p>A Mermaid ER diagram is a fenced code block tagged <code>mermaid</code> that starts with <code>erDiagram</code>, then one line per relationship such as <code>USER ||--o{ POST : writes</code>. The two markers beside the entity names are crow's foot cardinalities (<code>||</code> exactly one, <code>o{</code> zero or more), <code>--</code> or <code>..</code> sets a solid or dashed line, and a block in curly braces under an entity lists its attributes with type, name, an optional <code>PK</code>, <code>FK</code> or <code>UK</code> key and a quoted comment. This post covers the ER syntax that Mermaid 11.14.0 understands with one worked blog schema; the other diagram types are in <a href="/blog/mermaid-diagrams-in-markdown/">Mermaid in Markdown</a>, and every snippet below runs in the browser <a href="/tools/mermaid-editor/">Mermaid live editor</a>.</p>
 <h2 id="the-smallest-er-diagram">The smallest ER diagram</h2>
 <pre><code class="language-markdown">```mermaid
 erDiagram
@@ -1559,7 +1560,7 @@ erDiagram
   </article>
   <nav class="blog-related" aria-labelledby="blog-related-title">
     <h2 class="blog-related-title" id="blog-related-title">Keep reading</h2>
-    <ul class="blog-related-list"><li><a href="/blog/markdown-editor-for-mac/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Choosing a Markdown editor for Mac</span><span class="blog-related-meta">7 min read</span></a></li><li><a href="/blog/how-to-write-a-readme/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">How to write a README: sections, links and previews</span><span class="blog-related-meta">8 min read</span></a></li><li><a href="/blog/markdown-highlight-text/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Markdown highlight text: ==mark== syntax and the mark tag</span><span class="blog-related-meta">7 min read</span></a></li></ul>
+    <ul class="blog-related-list"><li><a href="/blog/markdown-editor-for-mac/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Choosing a Markdown editor for Mac</span><span class="blog-related-meta">8 min read</span></a></li><li><a href="/blog/how-to-write-a-readme/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">How to write a README: sections, links and previews</span><span class="blog-related-meta">8 min read</span></a></li><li><a href="/blog/markdown-highlight-text/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Markdown highlight text: ==mark== syntax and the mark tag</span><span class="blog-related-meta">7 min read</span></a></li></ul>
   </nav>
 </main>
 </div>

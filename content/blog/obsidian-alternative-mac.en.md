@@ -1,4 +1,4 @@
-If Obsidian feels like more tool than your notes need, MiaoYan is a lighter Mac app that opens the same format, a folder of Markdown files. It provides a three-column library, split editor and preview, wikilinks with backlinks, version history and PPT mode, and it deliberately leaves out plugins, a graph view and the extra link syntax Obsidian adds. Plain notes, ordinary `[[Title]]` links and `[[Title|alias]]` links move across without conversion, while heading links, block links and embeds need a small cleanup.
+If Obsidian feels like more tool than your notes need, MiaoYan is a lighter Mac app that opens the same format, a folder of Markdown files. It provides a three-column library, split editor and preview, wikilinks with live completion and backlinks, `#tag` and `todo:` search filters, version history and PPT mode, and it deliberately leaves out plugins, a graph view and block embeds. Plain notes, ordinary `[[Title]]` links, `[[Title|alias]]` aliases and `[[Title#Heading]]` heading links move across without conversion, while block references and embeds need a small cleanup.
 
 ## Why people look for something lighter
 
@@ -10,12 +10,13 @@ MiaoYan takes the opposite position. It has no plugin system, and its site compa
 
 - **A folder of files.** Notes are `.md`, `.markdown` or `.txt` files in a folder you choose. See [Local-first Markdown notes](/blog/local-first-markdown-notes/).
 - **Split editor and preview.** Press Command Backslash to toggle it. MiaoYan keeps Markdown source and preview separate and does not use a WYSIWYG editor.
-- **Wikilinks and backlinks.** `[[Title]]` links with a backlinks list in the document properties panel. See [Wikilinks and backlinks](/blog/wikilinks-and-backlinks/).
-- **Built-in rendering.** LaTeX math, Mermaid, PlantUML and Markmap diagrams, GitHub-style alerts such as `> [!NOTE]`, task lists, footnotes and tables.
+- **Wikilinks and backlinks.** `[[Title]]` links with live `[[` completion, automatic link updates when you rename a note inside MiaoYan, and a clickable backlinks list in the document info popover (`⌘⌥I`). See [Wikilinks and backlinks](/blog/wikilinks-and-backlinks/).
+- **Search filters.** Full-text search plus `#tag` (matching both inline `#tag` tokens and YAML front matter `tags`) and `todo:` for notes with open tasks.
+- **Built-in rendering.** LaTeX math (KaTeX 0.16.47 with `\ce` chemistry), Mermaid, PlantUML and Markmap diagrams, `==highlight==`, GitHub-style alerts such as `> [!NOTE]`, clickable task lists, inline footnote popovers and tables.
 - **Version history.** Snapshots per note, covered in [Markdown note version history](/blog/markdown-note-version-history/).
 - **PPT mode.** Turn a note into slides with `---` separators.
 - **A command line tool.** `miao` supports list, search, cat, open and new, covered in [Markdown notes from the terminal](/blog/markdown-notes-from-terminal/).
-- **iPhone and iPad.** The App Store purchase covers Mac, iPhone and iPad, all opening the same iCloud Drive folder.
+- **iPhone and iPad.** The App Store purchase covers Mac, iPhone and iPad, all opening the same iCloud Drive folder with Handoff across devices.
 
 ## What MiaoYan does not have
 
@@ -23,7 +24,7 @@ Consider these limitations before you migrate.
 
 - **No plugins.** There is no plugin or theme marketplace. Features either ship in the app or do not exist.
 - **No graph view.** The Mac app does not include graph visualization. Connections appear as backlinks in a list.
-- **Title-only wikilinks.** `[[Note|alias]]` works since V4.10.0, but `[[Note#Heading]]` and block references are not implemented.
+- **No block references.** `[[Note]]`, `[[Note|alias]]` and `[[Note#Heading]]` work, while Obsidian's `[[Note#^block-id]]` block links are not implemented.
 - **No embeds.** Obsidian's `![[Note]]` and `![[image.png]]` embeds are not supported in MiaoYan.
 - **No Obsidian-specific features that live in plugins or in `.obsidian`.** Anything stored in hotkey, theme or plugin settings stays behind.
 
@@ -34,26 +35,26 @@ If you rely on one of these, MiaoYan is not a drop-in replacement, and staying w
 An Obsidian vault is a folder, so migration mostly means pointing MiaoYan at it. Obsidian's documentation says notes are plain text Markdown files in the vault and settings live in `.obsidian`.
 
 1. **Copy first.** Duplicate the vault folder in Finder. Work on the copy until you are satisfied. Notes are files, so this is the whole backup.
-2. **Point MiaoYan at it.** Open Preferences with Command comma, click "Change" next to "Note Location", choose the copy, then click "Restart" in that row.
+2. **Point MiaoYan at it.** Open Settings with Command comma, click "Change" next to "Note Location", choose the copy, then click "Restart" in that row.
 3. **Check the library.** Folders become sidebar folders and `.md` files become notes. The hidden `.obsidian` folder is ignored, because MiaoYan skips hidden folders.
 
 ### What carries over
 
-- Note text, headings, lists, tables, code, task lists and footnotes.
-- Plain wikilinks such as `[[Project plan]]`, because MiaoYan links by file name, which is also how Obsidian resolves simple links.
-- Leading YAML front matter. MiaoYan hides a leading block between two `---` lines in the rendered output and keeps it in the file. Obsidian stores properties in YAML at the top of the file, so these stay intact.
+- Note text, headings, lists, tables, code, task lists, `==highlight==` and footnotes.
+- Wikilinks written as `[[Project plan]]`, `[[Project plan|plan]]` or `[[Project plan#Goals]]`.
+- Leading YAML front matter and inline `#tags`. MiaoYan hides a leading block between two `---` lines in the rendered output, keeps it in the file, and indexes both `tags:` in YAML and inline `#tag` tokens for `#tag` search.
 - Standard Markdown links and images.
 - Callouts in the `> [!note]` form. MiaoYan recognizes five markers (`NOTE`, `TIP`, `IMPORTANT`, `WARNING`, `CAUTION`) in upper or lower case. Other Obsidian types such as `[!faq]` are not recognized and render as a plain quote.
 
 ### What does not carry over
 
-- **Heading and block links.** In MiaoYan everything before a `|` becomes the title to look up, so `[[Note#Heading]]` points at a note that does not exist, while an alias written as `[[Note|alias]]` is fine. Find the others with:
+- **Block links.** `[[Note|alias]]` and `[[Note#Heading]]` resolve, while block references written with `#^` do not. Find them with:
 
 ```bash
-rg -n --glob '*.md' '\[\[[^]|]*[#^]' .
+rg -n --glob '*.md' '\[\[[^]|]*#\^' .
 ```
 
-  Replace each with a plain title link or a normal Markdown link.
+  Replace each with a heading link or a plain title link.
 - **Embeds.** Find `![[...]]` with `rg -n --glob '*.md' '!\[\[' .` and replace them with a link or a standard image.
 - **Images.** MiaoYan expects images as `![name](/i/name.png)` with the files in an `i/` folder inside the note's folder. Obsidian-style image references need to be converted and the files moved.
 - **Plugin content.** Blocks written for community plugins render as ordinary code or text.
@@ -71,7 +72,7 @@ Because both apps use the same files, you can keep Obsidian for the notes that n
 | Storage | Folder of Markdown files (vault) | Folder of Markdown files |
 | Plugins | Community plugins | None |
 | Graph view | Core plugin | Not in the Mac app |
-| Link syntax | Wikilinks with aliases, headings, blocks | Wikilinks by title, with aliases |
+| Link syntax | Wikilinks with aliases, headings, blocks | Wikilinks with aliases and `#Heading` |
 | Embeds | `![[note]]`, `![[image.png]]` | Not available |
 | Editing | Not compared here | Source editor with split preview |
 
@@ -87,15 +88,15 @@ The Mac app is open source on [GitHub](https://github.com/tw93/MiaoYan), and the
 
 ### Can I open my Obsidian vault in MiaoYan without converting it?
 
-Yes, for the notes themselves. The folder opens as is, and the `.obsidian` folder is ignored. Heading links, block links and embeds will not resolve.
+Yes, for the notes themselves. The folder opens as is, and the `.obsidian` folder is ignored. `[[Note]]`, `[[Note|alias]]` and `[[Note#Heading]]` work directly, while `#^block` links and `![[...]]` embeds do not resolve.
 
 ### Will MiaoYan change my vault files?
 
-It saves an opened note when you switch to another note, even without edits. This updates its modification date and stores a non-UTF-8 note as UTF-8, so test on a copy first. It does not touch `.obsidian`, and if a conflict backup is ever needed it writes a hidden `.miaoyan-conflicts` folder in the library root.
+Reading a note and switching to another note does not write to disk or change modification dates; MiaoYan only writes files you actually edit (saving as UTF-8). Even so, test on a copy first. It does not touch `.obsidian`, and if an external sync change collides with unsaved editor text it backs up your copy in a hidden `.miaoyan-conflicts` folder at the library root.
 
 ### Does MiaoYan have tags or a graph?
 
-Neither feature is present in the app. Notes are organized by folders and found with search, and links are shown as backlinks.
+There is no tag sidebar or graph view, but the search bar filters notes by `#tag` (matching both inline `#tag` tokens and YAML front matter `tags`) and `todo:` for open tasks. Connections between notes appear as clickable backlinks in Note Info (`⌘⌥I`).
 
 ### Can I switch back?
 

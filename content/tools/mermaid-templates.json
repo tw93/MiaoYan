@@ -32,7 +32,7 @@
   },
   {
    "id": "state",
-   "post": null,
+   "post": "mermaid-state-diagram",
    "en": {"label": "State", "code": "stateDiagram-v2\n    [*] --> Draft\n    Draft --> Review : submit\n    Review --> Draft : changes requested\n    Review --> Published : approve\n    Published --> [*]"},
    "zh": {"label": "状态图", "code": "stateDiagram-v2\n    state \"草稿\" as Draft\n    state \"审阅\" as Review\n    state \"已发布\" as Published\n    [*] --> Draft\n    Draft --> Review : 提交\n    Review --> Draft : 要求修改\n    Review --> Published : 通过\n    Published --> [*]"}
   },
@@ -44,13 +44,13 @@
   },
   {
    "id": "pie",
-   "post": null,
+   "post": "mermaid-mindmap-and-pie-chart",
    "en": {"label": "Pie", "code": "pie title Where the writing time goes\n    \"Writing\" : 45\n    \"Editing\" : 30\n    \"Research\" : 25"},
    "zh": {"label": "饼图", "code": "pie title 写作时间都花在哪\n    \"写作\" : 45\n    \"修改\" : 30\n    \"查资料\" : 25"}
   },
   {
    "id": "mindmap",
-   "post": null,
+   "post": "mermaid-mindmap-and-pie-chart",
    "en": {"label": "Mindmap", "code": "mindmap\n  root((Notes))\n    Writing\n      Drafts\n      Ideas\n    Reading\n      Books\n      Articles\n    Work\n      Meetings"},
    "zh": {"label": "思维导图", "code": "mindmap\n  root((笔记))\n    写作\n      草稿\n      想法\n    阅读\n      书\n      文章\n    工作\n      会议"}
   },

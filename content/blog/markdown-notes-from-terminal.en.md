@@ -102,7 +102,7 @@ Editing is a file operation. If an agent changes a note that is open in MiaoYan,
 
 ## What goes wrong
 
-- **"Notes directory not found."** Set `MIAOYAN_PATH`, or open MiaoYan once and choose a folder in Preferences.
+- **"Notes directory not found."** Set `MIAOYAN_PATH`, or open MiaoYan once and choose a folder in Settings.
 - **Two notes with the same title.** `miao cat` and `miao open` resolve an exact title to the first match, so use a path such as `Projects/Plan` when titles repeat.
 - **`miao search` finds too much or too little.** With ripgrep, it uses a fixed-string match. Without it, `grep` treats the query as a pattern.
 - **`miao new` seems to do nothing.** It hands off to the app, so check that MiaoYan is installed and allowed to open.

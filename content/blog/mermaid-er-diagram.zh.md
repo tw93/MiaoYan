@@ -1,4 +1,4 @@
-Mermaid 的 ER 图就是一个语言名为 `mermaid` 的围栏代码块，第一行写 `erDiagram`，后面每行描述一个关系，比如 `USER ||--o{ POST : writes`。实体名两侧的符号是鸭脚（crow's foot）基数标记，`||` 是恰好一个，`o{` 是零个或多个，`--` 和 `..` 决定画实线还是虚线，实体名后面用花括号列出属性，每行是类型、名称，可以再跟 `PK`、`FK`、`UK` 键和一段加引号的注释。这篇讲 Mermaid 11.14.0 能认的 ER 语法，并用一个博客数据库做完整例子，其他图类型在 [Markdown 里画 Mermaid 图](/zh/blog/mermaid-diagrams-in-markdown/) 里。
+Mermaid 的 ER 图就是一个语言名为 `mermaid` 的围栏代码块，第一行写 `erDiagram`，后面每行描述一个关系，比如 `USER ||--o{ POST : writes`。实体名两侧的符号是鸭脚（crow's foot）基数标记，`||` 是恰好一个，`o{` 是零个或多个，`--` 和 `..` 决定画实线还是虚线，实体名后面用花括号列出属性，每行是类型、名称，可以再跟 `PK`、`FK`、`UK` 键和一段加引号的注释。这篇讲 Mermaid 11.14.0 能认的 ER 语法，并用一个博客数据库做完整例子，其他图类型在 [Markdown 里画 Mermaid 图](/zh/blog/mermaid-diagrams-in-markdown/) 里，下面的示例都可以在 [Mermaid 在线编辑器](/zh/tools/mermaid-editor/) 里打开。
 
 ## 最小的 ER 图
 

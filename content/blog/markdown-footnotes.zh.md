@@ -41,9 +41,9 @@ Markdown 没有官方的图片尺寸语法。[^size] 多数软件会接受 HTML�
 
 ## 妙言的做法
 
-妙言用 cmark-gfm 的 Swift 包渲染 Markdown。`Business/Markdown.swift` 里，解析器创建时打开了脚注选项，然后按名字挂上四个语法扩展，`table`、`footnotes`、`strikethrough` 和 `tasklist`，所以脚注是默认开启的，没有设置项。解析结果以允许原始 HTML 的方式转成 HTML，再交给网页视图显示，HTML 导出和 PDF 导出也建立在同一套渲染上，预览里能用的脚注在导出里同样能用。cmark-gfm 会把每个标记变成指向脚注的上标数字，把定义收进文末 `footnotes` 区块里的编号列表，每条后面带一个返回正文的链接。在预览里点标记会滚动到对应的脚注。
+妙言用 cmark-gfm 的 Swift 包渲染 Markdown。`Business/Markdown.swift` 里，解析器创建时打开了脚注选项，然后按名字挂上五个语法扩展，`table`、`footnotes`、`strikethrough`、`tasklist` 和 `autolink`，所以脚注是默认开启的，没有设置项。解析结果以允许原始 HTML 的方式转成 HTML，再交给网页视图显示，HTML 导出和 PDF 导出也建立在同一套渲染上，预览里能用的脚注在导出里同样能用。cmark-gfm 会把每个标记变成指向脚注的上标数字，把定义收进文末 `footnotes` 区块里的编号列表，每条后面带一个返回正文的链接。在 Mac、iPhone 和 iPad 的预览里点一下上标标记，会就地弹出一条行内脚注卡片，不用离开当前阅读位置；按住 Option 点击则会跳到文末的脚注列表。
 
-应用自带的语法指南里也有「Footnotes」一节，带五条定义，可以照着复制。预览资源包里没有脚注专用的样式，外观就是页面的默认样式。
+应用自带的语法指南里也有「Footnotes」一节，带五条定义，可以照着复制；想先在网页里核对脚注效果，也可以贴进 [Markdown 在线预览](/zh/tools/markdown-viewer/) 再一键存进妙言。
 
 幻灯片模式是例外。这时妙言把笔记交给 reveal.js 的 Markdown 插件，插件用的是 `marked` 而不是 cmark-gfm，插件源码里没有脚注处理，所以不要指望脚注在幻灯片里渲染。要在幻灯片里放出处，可以把来源写成观点下面的小字，做法见 [Markdown 转幻灯片](/zh/blog/markdown-to-slides/)。
 

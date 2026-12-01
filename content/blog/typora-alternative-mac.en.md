@@ -14,17 +14,17 @@ If none of those apply to you, staying with Typora is reasonable.
 
 ## WYSIWYG versus split preview
 
-In Typora you type and the formatting appears in place. The pane is also the document, so there is one place to look. In MiaoYan you write Markdown in the editor and read the rendered note beside it, with scroll sync between the two. Press `⌘\` to toggle split mode, or open Preferences (`⌘,`), and in Editor set Default Mode to Split. `⌘3` switches to a full preview.
+In Typora you type and the formatting appears in place. The pane is also the document, so there is one place to look. In MiaoYan you write Markdown in the editor and read the rendered note beside it, with scroll sync between the two. Press `⌘\` to toggle split mode, or open Settings (`⌘,`), and in Editor set Default Mode to Split. `⌘3` switches to a full preview, and iPad supports the same `⌘\` split view alongside Handoff across Mac, iPhone and iPad.
 
 The MiaoYan README explains the choice directly: native WYSIWYG in Swift is heavy and fragile, so the app keeps pure Markdown editing and gives you synchronized visual feedback instead. That is a product decision, not a limitation to be fixed later, so decide whether it suits how you write.
 
 | | Typora | MiaoYan |
 |---|---|---|
 | Editing surface | Rendered text in place | Markdown source, preview beside it |
-| Math | MathJax, with most extensions per its page | KaTeX 0.16.0, bundled |
+| Math | MathJax, with most extensions per its page | KaTeX 0.16.47 + `mhchem`, bundled |
 | Diagrams | Mermaid, flowchart.js, sequence | Mermaid, PlantUML (public server), Markmap |
-| Platforms | macOS, Windows, Linux | Mac, iPhone, iPad |
-| Export | PDF, DOCX, EPUB, LaTeX and more per its page | HTML, PDF, image, PPT PDF |
+| Platforms | macOS, Windows, Linux | Mac, iPhone, iPad (with Handoff) |
+| Export | PDF, DOCX, EPUB, LaTeX and more per its page | HTML, PDF, image, PPT PDF; browser [Markdown to Word](/tools/markdown-to-word/) |
 | Extensions | Custom CSS themes | No plugin system |
 
 The Typora column comes from typora.io and the MiaoYan column from the app's source and README, both checked on 2026-10-18. Details on math engines are in [LaTeX math in Markdown](/blog/latex-math-in-markdown/), and diagram behavior is in [Mermaid diagrams in Markdown](/blog/mermaid-diagrams-in-markdown/).
@@ -33,9 +33,9 @@ The Typora column comes from typora.io and the MiaoYan column from the app's sou
 
 Both apps work with files, so most of the move is pointing a new app at your folder.
 
-1. **Notes.** MiaoYan reads `.md`, `.markdown` and `.txt` files in the folder you choose. Open Preferences (`⌘,`) and set the storage path to your existing Typora folder, or a copy of it.
-2. **Images.** MiaoYan resolves relative image paths from the note's folder, so `images/photo.png` next to the note works. Its own convention is an `i/` folder and links written `/i/photo.png`, which it uses when you paste or drop images. Both forms can live in one folder.
-3. **Math.** `$...$` and `$$...$$` carry over. KaTeX supports a subset of what MathJax does, so open any note with unusual macros and check it.
+1. **Notes.** MiaoYan reads `.md`, `.markdown` and `.txt` files in the folder you choose. Open Settings (`⌘,`) and set Note Location to your existing Typora folder, or a copy of it.
+2. **Images.** MiaoYan resolves relative image paths from the note's folder, so `images/photo.png` next to the note works. Its own convention is an `i/` folder and links written `/i/photo.png`, which it uses when you paste or drop images, and it can also upload pasted images directly to an S3-compatible bucket or Cloudflare R2. Both local forms can live in one folder.
+3. **Math and highlights.** `$...$`, `$$...$$`, `\ce{...}` chemistry formulas and `==highlighted text==` carry over. KaTeX supports a subset of what MathJax does, so open any note with unusual macros and check it.
 4. **Diagrams.** Fenced `mermaid` blocks carry over. Typora's flowchart.js blocks are not Mermaid and will not render in MiaoYan.
 5. **Themes.** Typora CSS themes do not carry over. MiaoYan has its own appearance settings: system, light or dark, fonts and preview width.
 
@@ -53,7 +53,7 @@ Different renderers can disagree on edge cases, so test your own notes. The core
 - **Images are missing.** The relative path no longer matches the note's folder, usually because the notes moved without the image folder.
 - **A formula fails.** It uses a MathJax-only feature. Rewrite it with KaTeX-supported syntax.
 - **You miss typing into rendered text.** That is the real cost of this swap. Try split mode for a week before deciding, and keep Typora until you are sure.
-- **You need DOCX or EPUB output.** MiaoYan does not offer them.
+- **You need DOCX or EPUB output.** The app itself exports HTML, PDF, image and PPT PDF; for a `.docx` file with real Word headings, tables and editable OMML equations, run Pandoc on the `.md` file or drop the note into MiaoYan's browser [Markdown to Word converter](/tools/markdown-to-word/).
 
 ## Where to get it
 

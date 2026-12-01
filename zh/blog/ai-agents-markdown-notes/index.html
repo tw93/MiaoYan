@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fbfaf6">
+<meta name="robots" content="max-image-preview:large">
 <meta name="apple-itunes-app" content="app-id=6759252269">
 <script>document.documentElement.classList.add('js')</script>
 <title>让 AI Agent 读写 Markdown 笔记，怎么安全做 · 妙言博客</title>
@@ -20,7 +21,7 @@
 <meta property="og:description" content="纯 Markdown 文件为什么适合 Claude Code 和 Codex，怎样配合 git 和只读任务开放笔记，妙言 Skill 与 miao 命令管什么。">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/ai-agents-markdown-notes.webp">
 <meta property="article:published_time" content="2026-11-07">
-<meta property="article:modified_time" content="2026-11-21">
+<meta property="article:modified_time" content="2026-12-01">
 <meta property="article:section" content="笔记管理">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -28,8 +29,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f" crossorigin fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=f1a19f91cf58" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=67ab73f855e4" crossorigin fetchpriority="high">
 <style id="site-css">
 /* MiaoYan site. Tokens and type follow mole.fit so the two read as one family;
    the accent is MiaoYan's own green and the footer its dark paper. */
@@ -112,28 +113,28 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=f1a19f91cf58") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=67ab73f855e4") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=0ee5f8bad681") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=5f7d86c10076") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=092964b5f52e") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=7fc91bb6817c") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1377,7 +1378,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "让 AI Agent 读写 Markdown 笔记，怎么安全做", "item": "https://miaoyan.app/zh/blog/ai-agents-markdown-notes/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/ai-agents-markdown-notes/#article", "headline": "让 AI Agent 读写 Markdown 笔记，怎么安全做", "description": "纯 Markdown 文件为什么适合 Claude Code 和 Codex，怎样配合 git 和只读任务开放笔记，妙言 Skill 与 miao 命令管什么。", "url": "https://miaoyan.app/zh/blog/ai-agents-markdown-notes/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/ai-agents-markdown-notes/", "datePublished": "2026-11-07", "dateModified": "2026-11-21", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/ai-agents-markdown-notes.webp", "timeRequired": "PT7M", "articleSection": "笔记管理", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/"}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "不装插件，Claude Code 或 Codex 能读我的笔记吗？", "acceptedAnswer": {"@type": "Answer", "text": "能，只要它们能打开这个文件夹。Markdown 笔记就是普通文件，文件工具加 grep 就够了，妙言的 Skill 只是让它们多懂一些应用的语法和命令行。"}}, {"@type": "Question", "name": "要把整个笔记文件夹都交给 Agent 吗？", "acceptedAnswer": {"@type": "Answer", "text": "一开始不要，先从副本或 git 仓库、只读任务、一次一个文件夹开始。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "让 AI Agent 读写 Markdown 笔记，怎么安全做", "item": "https://miaoyan.app/zh/blog/ai-agents-markdown-notes/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/ai-agents-markdown-notes/#article", "headline": "让 AI Agent 读写 Markdown 笔记，怎么安全做", "description": "纯 Markdown 文件为什么适合 Claude Code 和 Codex，怎样配合 git 和只读任务开放笔记，妙言 Skill 与 miao 命令管什么。", "url": "https://miaoyan.app/zh/blog/ai-agents-markdown-notes/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/ai-agents-markdown-notes/", "datePublished": "2026-11-07", "dateModified": "2026-12-01", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/ai-agents-markdown-notes.webp", "timeRequired": "PT7M", "articleSection": "笔记管理", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "不装插件，Claude Code 或 Codex 能读我的笔记吗？", "acceptedAnswer": {"@type": "Answer", "text": "能，只要它们能打开这个文件夹。Markdown 笔记就是普通文件，文件工具加 grep 就够了，妙言的 Skill 只是让它们多懂一些应用的语法和命令行。"}}, {"@type": "Question", "name": "要把整个笔记文件夹都交给 Agent 吗？", "acceptedAnswer": {"@type": "Answer", "text": "一开始不要，先从副本或 git 仓库、只读任务、一次一个文件夹开始。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1437,7 +1438,7 @@ git commit -m &quot;notes before agent session&quot;
 <li><strong>附件。</strong> 只挪笔记不挪图片，图片路径就断了。</li>
 <li><strong>一次改太多。</strong> 「把我的笔记都整理一下」是一次很难审的批量修改，一次给一个文件夹更好。</li>
 </ul>
-<h2 id="妙言-v4110-能给-agent-什么">妙言 V4.11.0 能给 Agent 什么</h2>
+<h2 id="妙言能给-agent-什么">妙言能给 Agent 什么</h2>
 <p>妙言把每篇笔记存成你选的文件夹里的一个 <code>.md</code> 文件，所以上面说的文件夹就是你的笔记库，开源仓库里另有两样东西能帮上 Agent。</p>
 <h3 id="miao-命令">miao 命令</h3>
 <p><code>miao</code> 是一个 Bash 脚本，可以列出、搜索、打印、打开和新建笔记，除了 <code>help</code>，命令有 <code>list [folder]</code>、<code>search &lt;query&gt;</code>、<code>open &lt;title|path&gt;</code>、<code>cat &lt;title|path&gt;</code>、<code>new &lt;title&gt; [text]</code> 和 <code>update</code>。其中没有修改已有笔记的命令，所以 Agent 直接改文件。命令行怎么找到你的笔记库、有哪些例子，见<a href="/zh/blog/markdown-notes-from-terminal/">在终端里使用 Markdown 笔记</a>。</p>
@@ -1445,14 +1446,14 @@ git commit -m &quot;notes before agent session&quot;
 <p>仓库在 <code>skills/miaoyan</code> 里带了一个 Skill，主体是 <code>SKILL.md</code>，README 说它用来教 Agent 妙言的语法、附件、PPT 写法和命令行用法，安装命令是：</p>
 <pre><code class="language-bash">npx skills add tw93/MiaoYan/skills/miaoyan -g
 </code></pre>
-<p>这个 Skill 是一套说明，不是连到应用上的插件，按 V4.11.0 里的内容，它要求 Agent：</p>
+<p>这个 Skill 是一套说明，不是连到应用上的插件，它要求 Agent：</p>
 <ul>
 <li>先判断你要的是写笔记、做 PPT、整理笔记还是命令行操作，并沿用你的语言，不擅自翻译；</li>
 <li>修改时保留已有的 front matter、围栏代码、行内代码、公式、链接、wikilink 和附件路径；</li>
-<li>用不到妙言特有功能时退回标准的 GitHub Flavored Markdown，表格、任务列表、删除线和脚注是支持的扩展；</li>
-<li>用 <code>[[准确的标题]]</code> 链接笔记，不带 <code>.md</code> 后缀，想换显示的字就写 <code>[[准确的标题|显示文字]]</code>，但不发明标题或块引用的写法；</li>
-<li>本地图片放在笔记所在文件夹下的 <code>i/</code> 里，写成 <code>/i/&lt;filename&gt;</code>，不用 <code>file://</code> 地址或绝对路径；</li>
-<li>图用 <code>mermaid</code>、<code>plantuml</code>、<code>markmap</code> 围栏，公式用 <code>$...$</code> 和 <code>$$...$$</code>，提示框用 <code>&gt; [!NOTE]</code> 这类 GitHub 标记，折叠用 <code>&lt;details&gt;</code>；</li>
+<li>用不到妙言特有功能时退回标准的 GitHub Flavored Markdown，表格、任务列表、删除线、<code>==高亮==</code> 和脚注是支持的扩展；</li>
+<li>用 <code>[[准确的标题]]</code>（不带 <code>.md</code>）、<code>[[准确的标题|显示文字]]</code> 或 <code>[[准确的标题#小节]]</code> 链接笔记，但不编造块引用（<code>#^id</code>）或嵌入（<code>![[笔记]]</code>）写法；</li>
+<li>本地图片放在笔记所在文件夹下的 <code>i/</code> 里写成 <code>/i/&lt;filename&gt;</code>，视频和其他附件放在 <code>files/</code> 里写成 <code>/files/&lt;filename&gt;</code>，不用 <code>file://</code> 地址或绝对路径；</li>
+<li>图用 <code>mermaid</code>、<code>plantuml</code>、<code>markmap</code> 围栏，公式用 <code>$...$</code> 和 <code>$$...$$</code>（含 <code>\ce{...}</code> 化学式），提示框用 <code>&gt; [!NOTE]</code> 这类 GitHub 标记，折叠用 <code>&lt;details&gt;</code>；</li>
 <li>幻灯片之间用单独一行的 <code>---</code> 分隔，不在一页里把 <code>---</code> 当普通分割线；</li>
 <li>只用真实存在的 <code>miao</code> 命令，不编造 <code>miao edit</code> 或 <code>miao append</code>，只有你要求时才跑 <code>miao update</code>，命令行找不到笔记库就设置 <code>MIAOYAN_PATH</code>，不猜私人文件夹，也不往你认可的笔记库之外写东西；</li>
 <li>最后检查围栏是否闭合、路径是否有效、wikilink 目标是否准确、PPT 分隔符是否单独成行。</li>
@@ -1478,7 +1479,7 @@ git commit -m &quot;notes before agent session&quot;
   </article>
   <nav class="blog-related" aria-labelledby="blog-related-title">
     <h2 class="blog-related-title" id="blog-related-title">继续阅读</h2>
-    <ul class="blog-related-list"><li><a href="/zh/blog/local-first-markdown-notes/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">本地优先的 Markdown 笔记怎么管</span><span class="blog-related-meta">约 7 分钟</span></a></li><li><a href="/zh/blog/markdown-keyboard-shortcuts-mac/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">Mac 上的 Markdown 键盘快捷键：macOS 与妙言</span><span class="blog-related-meta">约 6 分钟</span></a></li><li><a href="/zh/blog/daily-notes-markdown/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">用 Markdown 写每日笔记：一天一个文件加一个脚本</span><span class="blog-related-meta">约 8 分钟</span></a></li></ul>
+    <ul class="blog-related-list"><li><a href="/zh/blog/local-first-markdown-notes/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">本地优先的 Markdown 笔记怎么管</span><span class="blog-related-meta">约 8 分钟</span></a></li><li><a href="/zh/blog/markdown-keyboard-shortcuts-mac/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">Mac 上的 Markdown 键盘快捷键：macOS 与妙言</span><span class="blog-related-meta">约 6 分钟</span></a></li><li><a href="/zh/blog/open-source-markdown-editor-mac/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">Mac 开源 Markdown 编辑器怎么选</span><span class="blog-related-meta">约 11 分钟</span></a></li></ul>
   </nav>
 </main>
 </div>

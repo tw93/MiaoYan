@@ -75,7 +75,7 @@ created: 2024-03-02
 ---
 ```
 
-MiaoYan hides a block like this in the preview and in exports when the file starts with `---`. MiaoYan V4.11.0 does not turn those tags into a sidebar or filter, so treat the block as data that stays in the file for other tools. [Markdown front matter](/blog/markdown-front-matter/) has the syntax and quoting rules.
+MiaoYan hides a block like this in the preview and in exports when the file starts with `---`, and indexes `tags:` (alongside inline `#tag` tokens) so searching `#work` or `#planning` finds the note directly. [Markdown front matter](/blog/markdown-front-matter/) has the syntax and quoting rules. If you also have web pages or rich-text documents to convert one by one, paste them into MiaoYan's browser [HTML and Word to Markdown converter](/tools/html-to-markdown/).
 
 ## Open the folder in MiaoYan
 

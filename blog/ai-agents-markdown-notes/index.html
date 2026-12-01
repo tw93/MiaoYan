@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fbfaf6">
+<meta name="robots" content="max-image-preview:large">
 <meta name="apple-itunes-app" content="app-id=6759252269">
 <script>document.documentElement.classList.add('js')</script>
 <title>AI agent Markdown notes: let Claude Code read them safely · MiaoYan Blog</title>
@@ -20,7 +21,7 @@
 <meta property="og:description" content="Why plain Markdown files suit Claude Code and Codex, how to give an agent your notes folder with git and read-only tasks, and what MiaoYan&#x27;s skill covers.">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/ai-agents-markdown-notes.webp">
 <meta property="article:published_time" content="2026-11-07">
-<meta property="article:modified_time" content="2026-11-21">
+<meta property="article:modified_time" content="2026-12-01">
 <meta property="article:section" content="Managing notes">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -110,28 +111,28 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=f1a19f91cf58") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=67ab73f855e4") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=0ee5f8bad681") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=5f7d86c10076") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=092964b5f52e") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=7fc91bb6817c") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1375,7 +1376,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MiaoYan", "item": "https://miaoyan.app/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://miaoyan.app/blog/"}, {"@type": "ListItem", "position": 3, "name": "AI agent Markdown notes: let Claude Code read them safely", "item": "https://miaoyan.app/blog/ai-agents-markdown-notes/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/blog/ai-agents-markdown-notes/#article", "headline": "AI agent Markdown notes: let Claude Code read them safely", "description": "Why plain Markdown files suit Claude Code and Codex, how to give an agent your notes folder with git and read-only tasks, and what MiaoYan's skill covers.", "url": "https://miaoyan.app/blog/ai-agents-markdown-notes/", "mainEntityOfPage": "https://miaoyan.app/blog/ai-agents-markdown-notes/", "datePublished": "2026-11-07", "dateModified": "2026-11-21", "inLanguage": "en", "image": "https://miaoyan.app/img/blog/cards/ai-agents-markdown-notes.webp", "timeRequired": "PT7M", "articleSection": "Managing notes", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/"}, "isPartOf": {"@id": "https://miaoyan.app/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can Claude Code or Codex read my notes without any plugin?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, if they can open the folder. Markdown notes are ordinary files, so file tools and grep are enough. The MiaoYan skill only adds knowledge of the app's syntax and CLI."}}, {"@type": "Question", "name": "Should I give an agent my whole notes folder?", "acceptedAnswer": {"@type": "Answer", "text": "Not at first. Start with a copy or a git repository, read-only tasks and one folder at a time."}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MiaoYan", "item": "https://miaoyan.app/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://miaoyan.app/blog/"}, {"@type": "ListItem", "position": 3, "name": "AI agent Markdown notes: let Claude Code read them safely", "item": "https://miaoyan.app/blog/ai-agents-markdown-notes/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/blog/ai-agents-markdown-notes/#article", "headline": "AI agent Markdown notes: let Claude Code read them safely", "description": "Why plain Markdown files suit Claude Code and Codex, how to give an agent your notes folder with git and read-only tasks, and what MiaoYan's skill covers.", "url": "https://miaoyan.app/blog/ai-agents-markdown-notes/", "mainEntityOfPage": "https://miaoyan.app/blog/ai-agents-markdown-notes/", "datePublished": "2026-11-07", "dateModified": "2026-12-01", "inLanguage": "en", "image": "https://miaoyan.app/img/blog/cards/ai-agents-markdown-notes.webp", "timeRequired": "PT7M", "articleSection": "Managing notes", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can Claude Code or Codex read my notes without any plugin?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, if they can open the folder. Markdown notes are ordinary files, so file tools and grep are enough. The MiaoYan skill only adds knowledge of the app's syntax and CLI."}}, {"@type": "Question", "name": "Should I give an agent my whole notes folder?", "acceptedAnswer": {"@type": "Answer", "text": "Not at first. Start with a copy or a git repository, read-only tasks and one folder at a time."}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1435,7 +1436,7 @@ git commit -m &quot;notes before agent session&quot;
 <li><strong>Attachments.</strong> Moving a note without its images leaves broken image paths.</li>
 <li><strong>Many files at once.</strong> A "tidy up all my notes" request is a bulk edit that is hard to review, so ask for one folder at a time.</li>
 </ul>
-<h2 id="what-miaoyan-gives-an-agent-at-v4110">What MiaoYan gives an agent at V4.11.0</h2>
+<h2 id="what-miaoyan-gives-an-agent">What MiaoYan gives an agent</h2>
 <p>MiaoYan stores each note as a <code>.md</code> file in the folder you choose, so the folder above is simply your library. Two pieces in the open-source repository help an agent.</p>
 <h3 id="the-miao-command">The <code>miao</code> command</h3>
 <p><code>miao</code> is a Bash script that lists, searches, prints, opens and creates notes. Besides <code>help</code>, its commands are <code>list [folder]</code>, <code>search &lt;query&gt;</code>, <code>open &lt;title|path&gt;</code>, <code>cat &lt;title|path&gt;</code>, <code>new &lt;title&gt; [text]</code> and <code>update</code>. None of them edits an existing note, so an agent edits the file directly. How the CLI finds your library, with examples, is in <a href="/blog/markdown-notes-from-terminal/">Markdown notes from the terminal with the miao CLI</a>.</p>
@@ -1443,14 +1444,14 @@ git commit -m &quot;notes before agent session&quot;
 <p>The repository ships a skill in <code>skills/miaoyan</code>, with a <code>SKILL.md</code>. The README describes it as a way to teach your agent MiaoYan syntax, attachments, PPT patterns and CLI workflows, and gives this install command:</p>
 <pre><code class="language-bash">npx skills add tw93/MiaoYan/skills/miaoyan -g
 </code></pre>
-<p>The skill is a set of instructions, not a plugin that connects to the app. Read at that tag, it tells an agent to:</p>
+<p>The skill is a set of instructions, not a plugin that connects to the app. It tells an agent to:</p>
 <ul>
 <li>identify whether you want a note, a PPT presentation, note organization or a CLI operation, and keep your language without translating;</li>
 <li>preserve existing front matter, fenced code, inline code, math, links, wikilinks and attachment paths when editing;</li>
-<li>fall back to standard GitHub Flavored Markdown when no MiaoYan-specific feature is needed, with tables, task lists, strikethrough and footnotes as supported extensions;</li>
-<li>link notes with <code>[[Exact title]]</code>, without the <code>.md</code> suffix, and use <code>[[Exact title|label]]</code> when it should read differently, but not invent heading or block-reference syntax;</li>
-<li>keep local images in an <code>i/</code> folder under the note's folder and reference them as <code>/i/&lt;filename&gt;</code>, not as <code>file://</code> URLs or absolute paths;</li>
-<li>use fenced <code>mermaid</code>, <code>plantuml</code> and <code>markmap</code> blocks for diagrams, <code>$...$</code> and <code>$$...$$</code> for math, GitHub alert markers such as <code>&gt; [!NOTE]</code> for callouts, and <code>&lt;details&gt;</code> for collapsible sections;</li>
+<li>fall back to standard GitHub Flavored Markdown when no MiaoYan-specific feature is needed, with tables, task lists, strikethrough, <code>==highlight==</code> and footnotes as supported extensions;</li>
+<li>link notes with <code>[[Exact title]]</code> (without <code>.md</code>), <code>[[Exact title|label]]</code> or <code>[[Exact title#Heading]]</code>, while avoiding block-reference (<code>#^id</code>) or embed (<code>![[Note]]</code>) syntax;</li>
+<li>keep local images in an <code>i/</code> folder under the note's folder as <code>/i/&lt;filename&gt;</code> and videos or other files in <code>files/</code> as <code>/files/&lt;filename&gt;</code>, not as <code>file://</code> URLs or absolute paths;</li>
+<li>use fenced <code>mermaid</code>, <code>plantuml</code> and <code>markmap</code> blocks for diagrams, <code>$...$</code> and <code>$$...$$</code> (including <code>\ce{...}</code> chemistry) for math, GitHub alert markers such as <code>&gt; [!NOTE]</code> for callouts, and <code>&lt;details&gt;</code> for collapsible sections;</li>
 <li>separate slides with a standalone <code>---</code> line, and never use <code>---</code> as a plain rule inside a slide;</li>
 <li>use only the real <code>miao</code> commands, not invent <code>miao edit</code> or <code>miao append</code>, run <code>miao update</code> only when you ask for it, set <code>MIAOYAN_PATH</code> if the CLI cannot find the library, and never guess a private folder or write outside the library you approved;</li>
 <li>finish by checking for closed fences, valid paths, exact wikilink targets and standalone PPT separators.</li>
@@ -1476,7 +1477,7 @@ git commit -m &quot;notes before agent session&quot;
   </article>
   <nav class="blog-related" aria-labelledby="blog-related-title">
     <h2 class="blog-related-title" id="blog-related-title">Keep reading</h2>
-    <ul class="blog-related-list"><li><a href="/blog/local-first-markdown-notes/"><span class="blog-related-cat">Managing notes</span><span class="blog-related-name">Local-first Markdown notes: keep them as plain files</span><span class="blog-related-meta">7 min read</span></a></li><li><a href="/blog/markdown-keyboard-shortcuts-mac/"><span class="blog-related-cat">Managing notes</span><span class="blog-related-name">Markdown keyboard shortcuts on Mac: macOS and MiaoYan</span><span class="blog-related-meta">5 min read</span></a></li><li><a href="/blog/daily-notes-markdown/"><span class="blog-related-cat">Managing notes</span><span class="blog-related-name">Daily notes in Markdown: one file per day, plus a script</span><span class="blog-related-meta">7 min read</span></a></li></ul>
+    <ul class="blog-related-list"><li><a href="/blog/local-first-markdown-notes/"><span class="blog-related-cat">Managing notes</span><span class="blog-related-name">Local-first Markdown notes: keep them as plain files</span><span class="blog-related-meta">7 min read</span></a></li><li><a href="/blog/markdown-keyboard-shortcuts-mac/"><span class="blog-related-cat">Managing notes</span><span class="blog-related-name">Markdown keyboard shortcuts on Mac: macOS and MiaoYan</span><span class="blog-related-meta">5 min read</span></a></li><li><a href="/blog/open-source-markdown-editor-mac/"><span class="blog-related-cat">Managing notes</span><span class="blog-related-name">Choosing an open-source Markdown editor for Mac</span><span class="blog-related-meta">7 min read</span></a></li></ul>
   </nav>
 </main>
 </div>

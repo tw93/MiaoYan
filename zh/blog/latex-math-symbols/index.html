@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fbfaf6">
+<meta name="robots" content="max-image-preview:large">
 <meta name="apple-itunes-app" content="app-id=6759252269">
 <script>document.documentElement.classList.add('js')</script>
 <title>LaTeX 数学符号速查：希腊字母、箭头、运算符 · 妙言博客</title>
@@ -20,7 +21,7 @@
 <meta property="og:description" content="按类别列出 KaTeX 支持的 LaTeX 数学符号命令，包括上下限、括号和间距，并说明妙言里公式的常见问题，复制命令就能直接用。">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/latex-math-symbols.webp">
 <meta property="article:published_time" content="2026-11-14">
-<meta property="article:modified_time" content="2026-11-21">
+<meta property="article:modified_time" content="2026-12-01">
 <meta property="article:section" content="Markdown 写作">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -28,8 +29,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f" crossorigin fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=f1a19f91cf58" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=67ab73f855e4" crossorigin fetchpriority="high">
 <style id="site-css">
 /* MiaoYan site. Tokens and type follow mole.fit so the two read as one family;
    the accent is MiaoYan's own green and the footer its dark paper. */
@@ -112,28 +113,28 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=f1a19f91cf58") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=67ab73f855e4") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=0ee5f8bad681") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=5f7d86c10076") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=092964b5f52e") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=7fc91bb6817c") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1377,7 +1378,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "LaTeX 数学符号速查：希腊字母、箭头、运算符", "item": "https://miaoyan.app/zh/blog/latex-math-symbols/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/latex-math-symbols/#article", "headline": "LaTeX 数学符号速查：希腊字母、箭头、运算符", "description": "按类别列出 KaTeX 支持的 LaTeX 数学符号命令，包括上下限、括号和间距，并说明妙言里公式的常见问题，复制命令就能直接用。", "url": "https://miaoyan.app/zh/blog/latex-math-symbols/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/latex-math-symbols/", "datePublished": "2026-11-14", "dateModified": "2026-11-21", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/latex-math-symbols.webp", "timeRequired": "PT9M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/"}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "为什么求和的上下限在符号旁边，不在上下方？", "acceptedAnswer": {"@type": "Answer", "text": "行内公式里上下限默认在符号旁边，改用 $$ 块，或者在行内加 \\displaystyle 或 \\limits。"}}, {"@type": "Question", "name": "向量和粗体字母怎么写？", "acceptedAnswer": {"@type": "Answer", "text": "\\vec{v} 在单个字母上画箭头，\\mathbf{v} 是粗体，希腊字母要粗体用 \\boldsymbol{\\alpha}，因为 \\mathbf 对希腊字母没有效果。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "LaTeX 数学符号速查：希腊字母、箭头、运算符", "item": "https://miaoyan.app/zh/blog/latex-math-symbols/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/latex-math-symbols/#article", "headline": "LaTeX 数学符号速查：希腊字母、箭头、运算符", "description": "按类别列出 KaTeX 支持的 LaTeX 数学符号命令，包括上下限、括号和间距，并说明妙言里公式的常见问题，复制命令就能直接用。", "url": "https://miaoyan.app/zh/blog/latex-math-symbols/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/latex-math-symbols/", "datePublished": "2026-11-14", "dateModified": "2026-12-01", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/latex-math-symbols.webp", "timeRequired": "PT9M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "为什么求和的上下限在符号旁边，不在上下方？", "acceptedAnswer": {"@type": "Answer", "text": "行内公式里上下限默认在符号旁边，改用 $$ 块，或者在行内加 \\displaystyle 或 \\limits。"}}, {"@type": "Question", "name": "向量和粗体字母怎么写？", "acceptedAnswer": {"@type": "Answer", "text": "\\vec{v} 在单个字母上画箭头，\\mathbf{v} 是粗体，希腊字母要粗体用 \\boldsymbol{\\alpha}，因为 \\mathbf 对希腊字母没有效果。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1401,10 +1402,10 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
     <p class="blog-meta"><span><a href="/zh/blog/#topic-writing">Markdown 写作</a></span><span><time datetime="2026-11-14">2026年11月14日</time></span><span>约 9 分钟</span></p>
     <figure class="blog-cover" aria-hidden="true"><img src="/img/blog/cards/latex-math-symbols.webp" width="1600" height="900" alt="" fetchpriority="high"></figure>
     <div class="blog-body">
-<p>LaTeX 里每个数学符号都是一条反斜杠命令，<code>\alpha</code> 是 α，<code>\leq</code> 是 ≤，<code>\sum</code> 是 ∑，把命令放在 <code>$...$</code> 里是行内公式，放在 <code>$$...$$</code> 里是块级公式。下面的表格按类别整理了最常查的命令，每一条都能在 KaTeX 0.16.0 里渲染，这也是妙言 V4.11.0 内置的引擎版本。定界符、矩阵这类环境的写法见 <a href="/zh/blog/latex-math-in-markdown/">Markdown 里写 LaTeX 公式</a>。</p>
+<p>LaTeX 里每个数学符号都是一条反斜杠命令，<code>\alpha</code> 是 α，<code>\leq</code> 是 ≤，<code>\sum</code> 是 ∑，把命令放在 <code>$...$</code> 里是行内公式，放在 <code>$$...$$</code> 里是块级公式。下面的表格按类别整理了最常查的命令，每一条都能在 KaTeX 里渲染（妙言内置 KaTeX 0.16.47 与 <code>mhchem</code> 扩展）。定界符、矩阵这类环境的写法见 <a href="/zh/blog/latex-math-in-markdown/">Markdown 里写 LaTeX 公式</a>，想随手测一条命令也可以贴进网页端的 <a href="/zh/tools/markdown-viewer/">Markdown 在线预览</a>。</p>
 <h2 id="表格怎么看">表格怎么看</h2>
 <p>每一行把命令和它生成的符号放在一起，符号写成普通字符，在本页也能直接看到。把命令放进笔记的美元符号里，KaTeX 会画出它自己的字形，个别符号的形状会有细微差别，比如 <code>\epsilon</code> 和 <code>\varepsilon</code>。</p>
-<p>妙言的预览使用 KaTeX 的 auto-render 扩展，识别四对定界符，<code>$$...$$</code> 和 <code>\[...\]</code> 是块级，<code>$...$</code> 和 <code>\(...\)</code> 是行内，KaTeX 文件随应用打包，不需要联网。</p>
+<p>妙言的预览使用 KaTeX 的 auto-render 扩展识别 <code>$$...$$</code> 和 <code>$...$</code>（没有美元符号公式的笔记里也识别 <code>\[...\]</code> 和 <code>\(...\)</code>），KaTeX 文件随应用打包，不需要联网。</p>
 <h2 id="希腊字母">希腊字母</h2>
 <table>
 <thead>
@@ -2362,7 +2363,7 @@ $$
   </article>
   <nav class="blog-related" aria-labelledby="blog-related-title">
     <h2 class="blog-related-title" id="blog-related-title">继续阅读</h2>
-    <ul class="blog-related-list"><li><a href="/zh/blog/markdown-editor-for-mac/"><span class="blog-related-cat">Markdown 写作</span><span class="blog-related-name">Mac 上怎么选 Markdown 编辑器</span><span class="blog-related-meta">约 8 分钟</span></a></li><li><a href="/zh/blog/mermaid-class-diagram/"><span class="blog-related-cat">Markdown 写作</span><span class="blog-related-name">Mermaid 类图语法：类、成员、关系和泛型怎么写</span><span class="blog-related-meta">约 7 分钟</span></a></li><li><a href="/zh/blog/markdown-to-image/"><span class="blog-related-cat">Markdown 写作</span><span class="blog-related-name">Markdown 转图片：把笔记导出成一张长图</span><span class="blog-related-meta">约 7 分钟</span></a></li></ul>
+    <ul class="blog-related-list"><li><a href="/zh/blog/markdown-editor-for-mac/"><span class="blog-related-cat">Markdown 写作</span><span class="blog-related-name">Mac 上怎么选 Markdown 编辑器</span><span class="blog-related-meta">约 8 分钟</span></a></li><li><a href="/zh/blog/mermaid-class-diagram/"><span class="blog-related-cat">Markdown 写作</span><span class="blog-related-name">Mermaid 类图语法：类、成员、关系和泛型怎么写</span><span class="blog-related-meta">约 7 分钟</span></a></li><li><a href="/zh/blog/markdown-to-wechat/"><span class="blog-related-cat">Markdown 写作</span><span class="blog-related-name">微信公众号 Markdown 排版与一键复制</span><span class="blog-related-meta">约 10 分钟</span></a></li></ul>
   </nav>
 </main>
 </div>

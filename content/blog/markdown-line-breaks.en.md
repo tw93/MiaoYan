@@ -30,7 +30,7 @@ Other editors choose their own side. Some preview panes follow the strict rule, 
 
 ## MiaoYan's Line Breaks setting
 
-MiaoYan exposes the switch. Open Preferences, choose the Editor tab, and find the row labeled `Line Breaks` (in Chinese, 「偏好设置」 then 「编辑器」 and the row 「换行方式」). It is a pop-up with two values, `Every Newline` and `GitHub Style`, and a line under the row says what the chosen one does. In the Chinese interface they read 「每次换行」 and 「GitHub 风格」. The default is `Every Newline`.
+MiaoYan exposes the switch. Open Settings (`⌘,`), choose the Editor tab, and find the row labeled `Line Breaks` (in Chinese, 「设置」 then 「编辑器」 and the row 「换行方式」). It is a pop-up with two values, `Every Newline` and `GitHub Style`, and a line under the row says what the chosen one does. In the Chinese interface they read 「每次换行」 and 「GitHub 风格」. The default is `Every Newline`.
 
 The values map to two cmark-gfm render flags in the source. `Every Newline` renders every newline as a `<br>`, so lines typed one under the other stay on separate lines and a blank line still starts a new paragraph. `GitHub Style` renders a soft break as a space, which is the `.md` file rule from the previous section. In both modes a trailing backslash, two trailing spaces and a raw `<br>` still produce a break, because those are hard breaks or inline HTML rather than soft breaks.
 
@@ -60,7 +60,7 @@ two
 three
 ```
 
-If the preview shows three lines, the renderer breaks at every newline. If it shows `one two three`, it follows the strict rule. In MiaoYan, switch `Line Breaks` between the two values and compare the preview. To test a break marker, add a backslash after `one` and see whether `one` and `two` split in strict mode.
+If the preview shows three lines, the renderer breaks at every newline. If it shows `one two three`, it follows the strict rule. In MiaoYan, switch `Line Breaks` between the two values and compare the preview, or paste the snippet into the browser [Markdown viewer](/tools/markdown-viewer/) to see strict CommonMark/GFM behavior side by side. To test a break marker, add a backslash after `one` and see whether `one` and `two` split in strict mode.
 
 If a shared file looks wrong, check for these causes in order: the viewer's newline rule, trailing spaces removed by a formatter or a save hook, and a backslash typed with a space after it, which is a literal backslash and not a break. For other syntax differences between GFM and CommonMark, the [Markdown cheat sheet](/blog/markdown-cheat-sheet/) covers the extensions MiaoYan renders, and [Markdown to PDF on Mac](/blog/markdown-to-pdf-mac/) shows what the export includes.
 

@@ -7,6 +7,125 @@
     <description>Guides to writing in Markdown and keeping Markdown notes as local files on Mac, iPhone and iPad.</description>
     <language>en</language>
     <item>
+      <title>Automate Markdown notes with Apple Shortcuts, Siri and URLs</title>
+      <link>https://miaoyan.app/blog/apple-shortcuts-and-siri-markdown-notes/</link>
+      <guid isPermaLink="true">https://miaoyan.app/blog/apple-shortcuts-and-siri-markdown-notes/</guid>
+      <pubDate>Tue, 01 Dec 2026 01:00:00 +0000</pubDate>
+      <description>Capture, append, open and search plain .md notes on iPhone, iPad and Mac using MiaoYan&#x27;s Shortcuts actions, Siri phrases, Control Center buttons and miaoyan:// URLs.</description>
+    </item>
+    <item>
+      <title>Markdown for academic writing: citations, math and Pandoc</title>
+      <link>https://miaoyan.app/blog/markdown-for-academic-writing/</link>
+      <guid isPermaLink="true">https://miaoyan.app/blog/markdown-for-academic-writing/</guid>
+      <pubDate>Mon, 30 Nov 2026 01:00:00 +0000</pubDate>
+      <description>Draft papers in plain Markdown with KaTeX math, mhchem chemistry and footnote popovers in MiaoYan, then compile BibTeX citations to Word or PDF with Pandoc --citeproc.</description>
+    </item>
+    <item>
+      <title>Meeting notes in Markdown: dated files, backlinks and tasks</title>
+      <link>https://miaoyan.app/blog/meeting-notes-in-markdown/</link>
+      <guid isPermaLink="true">https://miaoyan.app/blog/meeting-notes-in-markdown/</guid>
+      <pubDate>Sun, 29 Nov 2026 01:00:00 +0000</pubDate>
+      <description>Take and track meeting notes in plain .md files: YYYY-MM-DD file names, four-line templates, [[Project]] backlinks, todo: filters in MiaoYan, and PDF or Word exports.</description>
+    </item>
+    <item>
+      <title>Search Markdown notes fast with ripgrep, fzf and MiaoYan</title>
+      <link>https://miaoyan.app/blog/search-markdown-notes-ripgrep/</link>
+      <guid isPermaLink="true">https://miaoyan.app/blog/search-markdown-notes-ripgrep/</guid>
+      <pubDate>Sat, 28 Nov 2026 01:00:00 +0000</pubDate>
+      <description>Search thousands of plain .md notes from the terminal and GUI: practical ripgrep commands for tasks, tags, wikilinks and front matter, plus MiaoYan&#x27;s #tag and todo: filters.</description>
+    </item>
+    <item>
+      <title>Git for Markdown notes: setup, .gitignore and cloud-sync traps</title>
+      <link>https://miaoyan.app/blog/git-for-markdown-notes/</link>
+      <guid isPermaLink="true">https://miaoyan.app/blog/git-for-markdown-notes/</guid>
+      <pubDate>Fri, 27 Nov 2026 01:00:00 +0000</pubDate>
+      <description>Manage a plain Markdown notes folder with Git: fix Chinese filename escaping, use word-diff, ignore MiaoYan temp folders, and keep .git out of iCloud Drive.</description>
+    </item>
+    <item>
+      <title>A Ulysses alternative for Mac, iPhone and iPad: plain .md files</title>
+      <link>https://miaoyan.app/blog/ulysses-alternative-mac/</link>
+      <guid isPermaLink="true">https://miaoyan.app/blog/ulysses-alternative-mac/</guid>
+      <pubDate>Thu, 26 Nov 2026 01:00:00 +0000</pubDate>
+      <description>Export Ulysses sheets to standard .md files, clean Markdown XL syntax, and open your library in MiaoYan across Mac, iPhone and iPad without a subscription.</description>
+    </item>
+    <item>
+      <title>Chemical formulas in Markdown with KaTeX mhchem: \ce and \pu</title>
+      <link>https://miaoyan.app/blog/chemical-formulas-in-markdown-mhchem/</link>
+      <guid isPermaLink="true">https://miaoyan.app/blog/chemical-formulas-in-markdown-mhchem/</guid>
+      <pubDate>Wed, 25 Nov 2026 01:00:00 +0000</pubDate>
+      <description>Write upright chemical formulas, ion charges, isotopes, reaction arrows, precipitates and physical units in Markdown with KaTeX mhchem, offline in MiaoYan.</description>
+    </item>
+    <item>
+      <title>LaTeX matrices, cases and aligned equations in Markdown</title>
+      <link>https://miaoyan.app/blog/latex-matrices-and-cases-in-markdown/</link>
+      <guid isPermaLink="true">https://miaoyan.app/blog/latex-matrices-and-cases-in-markdown/</guid>
+      <pubDate>Tue, 24 Nov 2026 01:00:00 +0000</pubDate>
+      <description>Write pmatrix, bmatrix, augmented arrays, piecewise cases and dcases, and multi-line aligned equations in Markdown with KaTeX, without losing double backslashes.</description>
+    </item>
+    <item>
+      <title>Markdown image hosting: local i/ folder vs Cloudflare R2 and S3</title>
+      <link>https://miaoyan.app/blog/markdown-image-hosting-s3-r2/</link>
+      <guid isPermaLink="true">https://miaoyan.app/blog/markdown-image-hosting-s3-r2/</guid>
+      <pubDate>Mon, 23 Nov 2026 01:00:00 +0000</pubDate>
+      <description>Compare keeping Markdown images in a local i/ folder with uploading to Cloudflare R2 or Amazon S3, and set up MiaoYan&#x27;s Keychain S3 / R2 uploader on Mac, iPhone and iPad.</description>
+    </item>
+    <item>
+      <title>Markdown tags and folders: #tags, YAML and plain files</title>
+      <link>https://miaoyan.app/blog/markdown-tags-and-folders/</link>
+      <guid isPermaLink="true">https://miaoyan.app/blog/markdown-tags-and-folders/</guid>
+      <pubDate>Sun, 22 Nov 2026 01:00:00 +0000</pubDate>
+      <description>Organize Markdown notes with real folders, inline #tags and YAML frontmatter without lock-in, avoid #123 and hex color traps, and filter with #tag and todo: in MiaoYan.</description>
+    </item>
+    <item>
+      <title>Mermaid mindmap and pie chart: shapes, indent and Markmap</title>
+      <link>https://miaoyan.app/blog/mermaid-mindmap-and-pie-chart/</link>
+      <guid isPermaLink="true">https://miaoyan.app/blog/mermaid-mindmap-and-pie-chart/</guid>
+      <pubDate>Sat, 21 Nov 2026 01:00:00 +0000</pubDate>
+      <description>Draw Mermaid mindmap and pie charts in Markdown, avoid tab-and-space indentation errors, format node shapes and showData slices, and see when Markmap fits better.</description>
+    </item>
+    <item>
+      <title>Mermaid state diagram syntax: stateDiagram-v2 and examples</title>
+      <link>https://miaoyan.app/blog/mermaid-state-diagram/</link>
+      <guid isPermaLink="true">https://miaoyan.app/blog/mermaid-state-diagram/</guid>
+      <pubDate>Fri, 20 Nov 2026 01:00:00 +0000</pubDate>
+      <description>Write Mermaid stateDiagram-v2 blocks in Markdown with [*] transitions, composite states, choice diamonds, fork and join bars, concurrent regions and syntax fixes.</description>
+    </item>
+    <item>
+      <title>An iA Writer alternative for Mac, iPhone and iPad</title>
+      <link>https://miaoyan.app/blog/ia-writer-alternative-mac/</link>
+      <guid isPermaLink="true">https://miaoyan.app/blog/ia-writer-alternative-mac/</guid>
+      <pubDate>Thu, 19 Nov 2026 01:00:00 +0000</pubDate>
+      <description>What iA Writer excels at versus why technical writers switch to MiaoYan for three-column folders, split Mermaid and KaTeX preview, wikilinks and slides on the same files.</description>
+    </item>
+    <item>
+      <title>Convert Word, Google Docs and web pages to clean Markdown</title>
+      <link>https://miaoyan.app/blog/word-and-html-to-markdown/</link>
+      <guid isPermaLink="true">https://miaoyan.app/blog/word-and-html-to-markdown/</guid>
+      <pubDate>Wed, 18 Nov 2026 01:00:00 +0000</pubDate>
+      <description>Why Google Docs bolds whole pastes and Word flattens lists, plus three clean routes: MiaoYan&#x27;s local browser converter, Pandoc with --extract-media, and Mac paste.</description>
+    </item>
+    <item>
+      <title>Markdown to WeChat Official Accounts: styles, code and links</title>
+      <link>https://miaoyan.app/blog/markdown-to-wechat/</link>
+      <guid isPermaLink="true">https://miaoyan.app/blog/markdown-to-wechat/</guid>
+      <pubDate>Tue, 17 Nov 2026 01:00:00 +0000</pubDate>
+      <description>Why WeChat strips stylesheets, code spaces and links, and how MiaoYan&#x27;s Markdown viewer inlines CSS, turns Mermaid into 2x PNGs and formats reference links.</description>
+    </item>
+    <item>
+      <title>Markdown app for iPhone: plain files, iCloud sync and reading</title>
+      <link>https://miaoyan.app/blog/markdown-app-for-iphone/</link>
+      <guid isPermaLink="true">https://miaoyan.app/blog/markdown-app-for-iphone/</guid>
+      <pubDate>Mon, 16 Nov 2026 01:00:00 +0000</pubDate>
+      <description>How plain .md files and iCloud placeholders behave on iOS, how MiaoYan keeps notes offline and edits on double tap, and how iA Writer, Taio, Obsidian and Bear compare.</description>
+    </item>
+    <item>
+      <title>Choosing an open-source Markdown editor for Mac</title>
+      <link>https://miaoyan.app/blog/open-source-markdown-editor-mac/</link>
+      <guid isPermaLink="true">https://miaoyan.app/blog/open-source-markdown-editor-mac/</guid>
+      <pubDate>Sun, 15 Nov 2026 01:00:00 +0000</pubDate>
+      <description>Compare active MIT, Apache and GPL Markdown editors for Mac: MiaoYan, MarkText, Zettlr, MacDown, CotEditor and VS Code, plus how to check licenses, runtimes and file lock-in.</description>
+    </item>
+    <item>
       <title>LaTeX math symbols: Greek letters, arrows, operators and more</title>
       <link>https://miaoyan.app/blog/latex-math-symbols/</link>
       <guid isPermaLink="true">https://miaoyan.app/blog/latex-math-symbols/</guid>

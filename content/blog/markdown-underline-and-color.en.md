@@ -66,7 +66,7 @@ Several editors define their own short syntax. They work only where the renderer
 
 | Feature | Syntax | Where |
 |---|---|---|
-| Highlight | `==text==` | Pandoc `mark` extension, Typora (turn on in Preferences) |
+| Highlight | `==text==` | MiaoYan (on by default), Pandoc `mark` extension, Typora (turn on in Preferences) |
 | Superscript | `x^2^` | Pandoc, Typora (turn on in Preferences) |
 | Subscript | `H~2~O` | Pandoc, Typora (turn on in Preferences) |
 | Underline | `[text]{.underline}` | Pandoc, with the bracketed spans extension |
@@ -97,4 +97,4 @@ GitHub's sanitizer removes `style` attributes, so the span stays but its color i
 
 ### Can I write H2O with a real subscript in MiaoYan?
 
-Yes, with `H<sub>2</sub>O`, or with `$\mathrm{H_2O}$` if you are already in math mode. The `H~2~O` form is read as strikethrough in MiaoYan.
+Yes, with `H<sub>2</sub>O`, with `$\ce{H2O}$` (through bundled `mhchem`), or with `$\mathrm{H_2O}$` in math mode. The `H~2~O` form is read as strikethrough in MiaoYan.

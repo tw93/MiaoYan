@@ -55,7 +55,7 @@ A few rules keep it working:
 
 This mechanism explains most surprises.
 
-You choose the folder in Preferences (⌘,) under "Note Location" with the "Change" button. MiaoYan checks that the folder is a writable directory before switching and keeps the old location if the check fails. The new folder takes effect after a restart. A "Restart" button appears in the row, and the old folder stays in use until you restart.
+You choose the folder in Settings (⌘,) under "Note Location" with the "Change" button. MiaoYan checks that the folder is a writable directory before switching and keeps the old location if the check fails. The new folder takes effect after a restart. A "Restart" button appears in the row, and the old folder stays in use until you restart.
 
 Once the folder is open, MiaoYan lists each subfolder as a folder in the sidebar and each `.md`, `.markdown` or `.txt` file as a note. It skips hidden folders (names starting with a dot), the attachment folders `i` and `files`, `assets` folders that hold no notes, and folders that contain only attachments. Deleted notes go to a `Trash` folder inside the library, the same one the iPhone and iPad app uses, so a note deleted on any device shows in every device's Trash, and deleting it from that Trash hands the file to the system Trash.
 
@@ -94,4 +94,4 @@ The notes themselves are files in your folder. The app keeps separate version sn
 
 ### Is it safe to rename or move files in Finder?
 
-Yes, the watcher picks up the change. Remember that the file name is the note title, so wikilinks that used the old name will no longer resolve.
+Yes, the watcher picks up the change. Renaming inside MiaoYan rewrites incoming `[[wikilinks]]` automatically across the library, whereas renaming a file directly in Finder leaves links pointing at the old title until updated.

@@ -1,4 +1,4 @@
-MiaoYan does not sync anything itself. It reads and writes one folder of Markdown files, and whatever keeps that folder identical on your devices does the syncing: iCloud Drive, a Nutstore (坚果云) folder, Dropbox, or a git repository. Pick one tool per folder, set the folder as the Note Location in Preferences, and let the file sync run. The only real risk is editing the same note on two devices before changes sync, which produces a conflict copy.
+MiaoYan does not sync anything itself. It reads and writes one folder of Markdown files, and whatever keeps that folder identical on your devices does the syncing: iCloud Drive, a Nutstore (坚果云) folder, Dropbox, or a git repository. Pick one tool per folder, set the folder as Note Location in Settings, and let the file sync run. When all your Apple devices share iCloud Drive, Apple Handoff also lets you pick up the exact note you were reading or editing on Mac, iPhone or iPad from the Dock or App Switcher. The only real risk is editing the same note on two devices before changes sync, which produces a conflict.
 
 ## Choosing a sync method
 
@@ -22,7 +22,7 @@ One situation looks like a conflict but is not. A file that is still downloading
 ## Set the storage path in MiaoYan
 
 1. Create a folder named `MiaoYan` (any name works) inside the synced location: iCloud Drive, the local folder your Nutstore desktop client syncs, your Dropbox folder, or the working copy of a git repository.
-2. Open Preferences with ⌘, and find "Note Location".
+2. Open Settings with ⌘, and find "Note Location".
 3. Click "Change" and choose the folder.
 4. Click "Restart" in the row when it appears. MiaoYan loads its library at launch, so the new folder takes effect on the next start.
 
@@ -44,9 +44,9 @@ On iPhone, pick the same cloud-drive folder in the system Files app. The README 
 
 **You get two copies of a note.** Open both, copy what you need into the one you want to keep, and delete the other. A sync service names the extra file, for example with "conflicted copy" for Dropbox, so searching for that text finds them.
 
-**MiaoYan says an external change was detected.** If a sync brings in a newer version of a note you have open, MiaoYan reloads it from disk. When your unsaved editor text differs, it first saves your text into a hidden `.miaoyan-conflicts` folder at the root of the library and shows "Changed on disk. Your version was backed up". The backups keep at least the 100 most recent files and anything younger than 30 days. Check that folder before assuming text was lost.
+**MiaoYan says an external change was detected.** On Mac, if a sync brings in a newer version of a note you have open, MiaoYan reloads it from disk; when your unsaved editor text differs, it first saves your text into a hidden `.miaoyan-conflicts` folder at the root of the library and shows "Changed on disk. Your version was backed up" (keeping at least the 100 most recent files and anything younger than 30 days). On iPhone and iPad, a conflict opens a diff sheet comparing your edits with the incoming version so you can choose Reload, Keep Mine or Keep Both (which saves your copy as a separate conflict note).
 
-**A note looks empty.** The file may not have downloaded yet. Open the folder in Finder, make the files available offline, and let the sync finish.
+**A note looks empty.** MiaoYan proactively asks iCloud Drive to download note files and local image attachments for offline access, so on a fresh device wait a moment for the initial sync to finish, or mark the folder Keep Downloaded in Finder or Files.
 
 **Version history is not in the cloud.** MiaoYan keeps its snapshots in its own support folder rather than in your notes folder, so they do not sync. See [Markdown note version history](/blog/markdown-note-version-history/).
 

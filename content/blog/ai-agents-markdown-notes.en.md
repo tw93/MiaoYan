@@ -51,7 +51,7 @@ Start with tasks that should not write anything: "summarize the notes tagged `pr
 - **Attachments.** Moving a note without its images leaves broken image paths.
 - **Many files at once.** A "tidy up all my notes" request is a bulk edit that is hard to review, so ask for one folder at a time.
 
-## What MiaoYan gives an agent at V4.11.0
+## What MiaoYan gives an agent
 
 MiaoYan stores each note as a `.md` file in the folder you choose, so the folder above is simply your library. Two pieces in the open-source repository help an agent.
 
@@ -67,14 +67,14 @@ The repository ships a skill in `skills/miaoyan`, with a `SKILL.md`. The README 
 npx skills add tw93/MiaoYan/skills/miaoyan -g
 ```
 
-The skill is a set of instructions, not a plugin that connects to the app. Read at that tag, it tells an agent to:
+The skill is a set of instructions, not a plugin that connects to the app. It tells an agent to:
 
 - identify whether you want a note, a PPT presentation, note organization or a CLI operation, and keep your language without translating;
 - preserve existing front matter, fenced code, inline code, math, links, wikilinks and attachment paths when editing;
-- fall back to standard GitHub Flavored Markdown when no MiaoYan-specific feature is needed, with tables, task lists, strikethrough and footnotes as supported extensions;
-- link notes with `[[Exact title]]`, without the `.md` suffix, and use `[[Exact title|label]]` when it should read differently, but not invent heading or block-reference syntax;
-- keep local images in an `i/` folder under the note's folder and reference them as `/i/<filename>`, not as `file://` URLs or absolute paths;
-- use fenced `mermaid`, `plantuml` and `markmap` blocks for diagrams, `$...$` and `$$...$$` for math, GitHub alert markers such as `> [!NOTE]` for callouts, and `<details>` for collapsible sections;
+- fall back to standard GitHub Flavored Markdown when no MiaoYan-specific feature is needed, with tables, task lists, strikethrough, `==highlight==` and footnotes as supported extensions;
+- link notes with `[[Exact title]]` (without `.md`), `[[Exact title|label]]` or `[[Exact title#Heading]]`, while avoiding block-reference (`#^id`) or embed (`![[Note]]`) syntax;
+- keep local images in an `i/` folder under the note's folder as `/i/<filename>` and videos or other files in `files/` as `/files/<filename>`, not as `file://` URLs or absolute paths;
+- use fenced `mermaid`, `plantuml` and `markmap` blocks for diagrams, `$...$` and `$$...$$` (including `\ce{...}` chemistry) for math, GitHub alert markers such as `> [!NOTE]` for callouts, and `<details>` for collapsible sections;
 - separate slides with a standalone `---` line, and never use `---` as a plain rule inside a slide;
 - use only the real `miao` commands, not invent `miao edit` or `miao append`, run `miao update` only when you ask for it, set `MIAOYAN_PATH` if the CLI cannot find the library, and never guess a private folder or write outside the library you approved;
 - finish by checking for closed fences, valid paths, exact wikilink targets and standalone PPT separators.

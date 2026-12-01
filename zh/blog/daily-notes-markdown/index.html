@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fbfaf6">
+<meta name="robots" content="max-image-preview:large">
 <meta name="apple-itunes-app" content="app-id=6759252269">
 <script>document.documentElement.classList.add('js')</script>
 <title>用 Markdown 写每日笔记：一天一个文件加一个脚本 · 妙言博客</title>
@@ -20,7 +21,7 @@
 <meta property="og:description" content="用 YYYY-MM-DD.md 一天一个文件做日记，配简短模板、创建今天文件的脚本、日期间的 wikilink 和搜索。">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/daily-notes-markdown.webp">
 <meta property="article:published_time" content="2026-11-01">
-<meta property="article:modified_time" content="2026-11-21">
+<meta property="article:modified_time" content="2026-12-01">
 <meta property="article:section" content="笔记管理">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -28,8 +29,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f" crossorigin fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=f1a19f91cf58" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=67ab73f855e4" crossorigin fetchpriority="high">
 <style id="site-css">
 /* MiaoYan site. Tokens and type follow mole.fit so the two read as one family;
    the accent is MiaoYan's own green and the footer its dark paper. */
@@ -112,28 +113,28 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=f1a19f91cf58") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=67ab73f855e4") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=0ee5f8bad681") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=5f7d86c10076") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=092964b5f52e") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=7fc91bb6817c") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1377,7 +1378,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "用 Markdown 写每日笔记：一天一个文件加一个脚本", "item": "https://miaoyan.app/zh/blog/daily-notes-markdown/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/daily-notes-markdown/#article", "headline": "用 Markdown 写每日笔记：一天一个文件加一个脚本", "description": "用 YYYY-MM-DD.md 一天一个文件做日记，配简短模板、创建今天文件的脚本、日期间的 wikilink 和搜索。", "url": "https://miaoyan.app/zh/blog/daily-notes-markdown/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/daily-notes-markdown/", "datePublished": "2026-11-01", "dateModified": "2026-11-21", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/daily-notes-markdown.webp", "timeRequired": "PT8M", "articleSection": "笔记管理", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/"}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "妙言有每日笔记功能吗？", "acceptedAnswer": {"@type": "Answer", "text": "没有，V4.11.0 里既没有打开今天笔记的命令，也没有模板设置，上面的命名约定加脚本多一步就能达到同样的效果。"}}, {"@type": "Question", "name": "按新建时能自动套上模板吗？", "acceptedAnswer": {"@type": "Answer", "text": "不能直接做到。手动的办法是留一篇叫「Template」的笔记，按 Command D 制作副本得到「Template Copy」，再用 Command R 重命名，不过脚本更快。"}}, {"@type": "Question", "name": "周记或月记怎么做？", "acceptedAnswer": {"@type": "Answer", "text": "用同样的写法，比如 2026-W46.md 或 2026-11.md，在汇总里链接到具体的日子，date +%G-W%V 会输出 ISO 周数。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "用 Markdown 写每日笔记：一天一个文件加一个脚本", "item": "https://miaoyan.app/zh/blog/daily-notes-markdown/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/daily-notes-markdown/#article", "headline": "用 Markdown 写每日笔记：一天一个文件加一个脚本", "description": "用 YYYY-MM-DD.md 一天一个文件做日记，配简短模板、创建今天文件的脚本、日期间的 wikilink 和搜索。", "url": "https://miaoyan.app/zh/blog/daily-notes-markdown/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/daily-notes-markdown/", "datePublished": "2026-11-01", "dateModified": "2026-12-01", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/daily-notes-markdown.webp", "timeRequired": "PT8M", "articleSection": "笔记管理", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "妙言有每日笔记功能吗？", "acceptedAnswer": {"@type": "Answer", "text": "没有，V4.11.0 里既没有打开今天笔记的命令，也没有模板设置，上面的命名约定加脚本多一步就能达到同样的效果。"}}, {"@type": "Question", "name": "按新建时能自动套上模板吗？", "acceptedAnswer": {"@type": "Answer", "text": "不能直接做到。手动的办法是留一篇叫「Template」的笔记，按 Command D 制作副本得到「Template Copy」，再用 Command R 重命名，不过脚本更快。"}}, {"@type": "Question", "name": "周记或月记怎么做？", "acceptedAnswer": {"@type": "Answer", "text": "用同样的写法，比如 2026-W46.md 或 2026-11.md，在汇总里链接到具体的日子，date +%G-W%V 会输出 ISO 周数。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1448,7 +1449,7 @@ echo &quot;$file&quot;
 <p>有两点要知道。<code>miao new</code> 是通过 <code>miaoyan://new/</code> 地址把标题和正文交给应用，文件会建在应用侧栏当前选中的文件夹里，命令本身没有指定文件夹的参数，只有侧栏里正好选中 <code>Journal/2026</code> 时才会建在那里。另外同名文件已经存在时，妙言不会打开它，而是新建 <code>2026-11-14 1.md</code>，再下一次是 <code>2026-11-14 2.md</code>，一天里运行两次就有两个文件。第二个参数整个成为正文，不会自动加标题。</p>
 <p>所以创建当天的文件用上面的脚本更合适，<code>miao</code> 适合做其余的事，<code>miao open 2026-11-14</code> 按标题打开某天，<code>miao cat 2026-11-14</code> 打印内容，<code>miao list Journal/2026</code> 列出一年的文件，命令的细节见<a href="/zh/blog/markdown-notes-from-terminal/">在终端里使用 Markdown 笔记</a>。</p>
 <h2 id="把每天串起来">把每天串起来</h2>
-<p>在「链接」里写 <code>[[2026-11-13]]</code> 指向昨天，或者写 <code>[[项目计划]]</code> 指向当天碰到的事。wikilink 按标题精确匹配，匹配范围是整个笔记库，所以 <code>[[2026-11-13]]</code> 在任何文件夹里都有效，年份文件夹不会出现在链接里。反向链接是反过来的视角，用 Command Option I 打开文档属性面板，「反向链接」一行会列出所有链接到当前笔记的笔记，项目笔记因此能看到哪几天提过它。写法和限制见 <a href="/zh/blog/wikilinks-and-backlinks/">Wikilink 与反向链接</a>，反复出现的想法值得单独成一篇笔记的话，下一步可以看<a href="/zh/blog/zettelkasten-markdown-notes/">用 Markdown 笔记做卡片盒</a>。</p>
+<p>在「链接」里写 <code>[[2026-11-13]]</code> 指向昨天，或者写 <code>[[项目计划]]</code> 指向当天碰到的事，输入 <code>[[</code> 时会实时弹出标题补全。wikilink 在整个笔记库范围内按标题匹配，所以年份文件夹不会出现在链接里。反向链接是反过来的视角，用 Command Option I 打开信息浮层，「反向链接」下列出所有链接到当前笔记的日期并可点击跳转；在搜索框输入 <code>todo:</code> 还能筛出所有还留着未勾选项的每日笔记。写法和限制见 <a href="/zh/blog/wikilinks-and-backlinks/">Wikilink 与反向链接</a>，反复出现的想法值得单独成一篇笔记的话，下一步可以看<a href="/zh/blog/zettelkasten-markdown-notes/">用 Markdown 笔记做卡片盒</a>。</p>
 <h2 id="之后怎么找">之后怎么找</h2>
 <p>日期名只能回答「14 号我做了什么」，其余的靠搜索。</p>
 <p><strong>在妙言里。</strong> Command / 跳到搜索框，输入的每个词都要出现在标题或正文里，可以分在两处。输入 <code>2026-11</code> 能通过标题找出十一月的每一天，输入 <code>roadmap</code> 能找出提到它的日子，最多列出 100 条结果。</p>
@@ -1483,7 +1484,7 @@ rg -l -F 'date: 2026-11' Journal      # 按 front matter 找出十一月的每�
   </article>
   <nav class="blog-related" aria-labelledby="blog-related-title">
     <h2 class="blog-related-title" id="blog-related-title">继续阅读</h2>
-    <ul class="blog-related-list"><li><a href="/zh/blog/local-first-markdown-notes/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">本地优先的 Markdown 笔记怎么管</span><span class="blog-related-meta">约 7 分钟</span></a></li><li><a href="/zh/blog/migrate-notes-to-markdown/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">把 Notion 和 Evernote 笔记导出为 Markdown</span><span class="blog-related-meta">约 8 分钟</span></a></li><li><a href="/zh/blog/markdown-keyboard-shortcuts-mac/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">Mac 上的 Markdown 键盘快捷键：macOS 与妙言</span><span class="blog-related-meta">约 6 分钟</span></a></li></ul>
+    <ul class="blog-related-list"><li><a href="/zh/blog/local-first-markdown-notes/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">本地优先的 Markdown 笔记怎么管</span><span class="blog-related-meta">约 8 分钟</span></a></li><li><a href="/zh/blog/migrate-notes-to-markdown/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">把 Notion 和 Evernote 笔记导出为 Markdown</span><span class="blog-related-meta">约 8 分钟</span></a></li><li><a href="/zh/blog/markdown-keyboard-shortcuts-mac/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">Mac 上的 Markdown 键盘快捷键：macOS 与妙言</span><span class="blog-related-meta">约 6 分钟</span></a></li></ul>
   </nav>
 </main>
 </div>

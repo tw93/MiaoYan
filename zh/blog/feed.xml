@@ -7,6 +7,125 @@
     <description>在 Mac、iPhone 和 iPad 上用 Markdown 写作，把笔记存成本地文件的指南。</description>
     <language>zh-CN</language>
     <item>
+      <title>用快捷指令、Siri 和 URL 自动化管理 Markdown 笔记</title>
+      <link>https://miaoyan.app/zh/blog/apple-shortcuts-and-siri-markdown-notes/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/apple-shortcuts-and-siri-markdown-notes/</guid>
+      <pubDate>Tue, 01 Dec 2026 01:00:00 +0000</pubDate>
+      <description>在 iPhone、iPad 和 Mac 上配合妙言快捷指令动作、Siri 语音、控制中心按钮与 miaoyan:// 链接，快速新建、追加和搜索 .md 笔记。</description>
+    </item>
+    <item>
+      <title>用 Markdown 做学术写作：引用、公式与投稿导出</title>
+      <link>https://miaoyan.app/zh/blog/markdown-for-academic-writing/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-for-academic-writing/</guid>
+      <pubDate>Mon, 30 Nov 2026 01:00:00 +0000</pubDate>
+      <description>在妙言里用纯文本写论文初稿、实时预览 KaTeX 公式与 mhchem 化学式、点开脚注气泡，再用 Pandoc --citeproc 编译出 Word 或 PDF。</description>
+    </item>
+    <item>
+      <title>用 Markdown 记会议纪要：命名、双链与待办跟进</title>
+      <link>https://miaoyan.app/zh/blog/meeting-notes-in-markdown/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/meeting-notes-in-markdown/</guid>
+      <pubDate>Sun, 29 Nov 2026 01:00:00 +0000</pubDate>
+      <description>把每场会议存成按日期排序的 .md 文件，配合精简四段式模板、[[项目]] 自动反向链接、妙言 todo: 过滤与 PDF 或 Word 导出。</description>
+    </item>
+    <item>
+      <title>用 ripgrep、fzf 和妙言快速搜索 Markdown 笔记</title>
+      <link>https://miaoyan.app/zh/blog/search-markdown-notes-ripgrep/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/search-markdown-notes-ripgrep/</guid>
+      <pubDate>Sat, 28 Nov 2026 01:00:00 +0000</pubDate>
+      <description>对同一个纯文本文件夹同时用终端和图形界面搜笔记，整理查待办、标签、双链与 front matter 的 ripgrep 命令及妙言筛选语法。</description>
+    </item>
+    <item>
+      <title>用 Git 管理 Markdown 笔记：配置与云盘避坑</title>
+      <link>https://miaoyan.app/zh/blog/git-for-markdown-notes/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/git-for-markdown-notes/</guid>
+      <pubDate>Fri, 27 Nov 2026 01:00:00 +0000</pubDate>
+      <description>给本地 Markdown 笔记文件夹配上 Git，解决中文文件名转义与长段对比，配好 .gitignore，并避开把 .git 放进云盘的损坏陷阱。</description>
+    </item>
+    <item>
+      <title>Mac、iPhone 与 iPad 上的 Ulysses 替代品</title>
+      <link>https://miaoyan.app/zh/blog/ulysses-alternative-mac/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/ulysses-alternative-mac/</guid>
+      <pubDate>Thu, 26 Nov 2026 01:00:00 +0000</pubDate>
+      <description>把 Ulysses 文稿导出成标准 .md 文件，清理 Markdown XL 标记，用妙言在三端直接读写纯文本文件夹，无需按年订阅。</description>
+    </item>
+    <item>
+      <title>Markdown 化学式写法：KaTeX mhchem 的 \ce 与 \pu</title>
+      <link>https://miaoyan.app/zh/blog/chemical-formulas-in-markdown-mhchem/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/chemical-formulas-in-markdown-mhchem/</guid>
+      <pubDate>Wed, 25 Nov 2026 01:00:00 +0000</pubDate>
+      <description>用 KaTeX 的 mhchem 扩展写出正体分子式、离子电荷、结晶水、可逆反应箭头与物理单位，并说明妙言与网页工具的支持细节。</description>
+    </item>
+    <item>
+      <title>Markdown 里的 LaTeX 矩阵、分段函数与多行对齐公式</title>
+      <link>https://miaoyan.app/zh/blog/latex-matrices-and-cases-in-markdown/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/latex-matrices-and-cases-in-markdown/</guid>
+      <pubDate>Tue, 24 Nov 2026 01:00:00 +0000</pubDate>
+      <description>用 KaTeX 在 Markdown 里写 pmatrix、bmatrix、array 增广矩阵、cases 与 dcases 分段函数和 aligned 多行公式，并讲清双反斜杠失效的原因。</description>
+    </item>
+    <item>
+      <title>Markdown 图片放本地 i/ 还是配 R2 与 S3 图床</title>
+      <link>https://miaoyan.app/zh/blog/markdown-image-hosting-s3-r2/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-image-hosting-s3-r2/</guid>
+      <pubDate>Mon, 23 Nov 2026 01:00:00 +0000</pubDate>
+      <description>对比笔记图片存本地 i/ 目录与上传 Cloudflare R2、Amazon S3 的取舍，详解妙言三端原生直传、钥匙串存密钥与断网回退。</description>
+    </item>
+    <item>
+      <title>Markdown 笔记怎么用文件夹和 #标签管理</title>
+      <link>https://miaoyan.app/zh/blog/markdown-tags-and-folders/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-tags-and-folders/</guid>
+      <pubDate>Sun, 22 Nov 2026 01:00:00 +0000</pubDate>
+      <description>对比纯文件夹、标签树与混合索引，讲清行内 #标签、YAML tags 与标题、色值、代码块井号的边界，以及妙言的 #tag 和 todo: 筛选。</description>
+    </item>
+    <item>
+      <title>Mermaid 思维导图与饼图写法及 Markmap 对比</title>
+      <link>https://miaoyan.app/zh/blog/mermaid-mindmap-and-pie-chart/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/mermaid-mindmap-and-pie-chart/</guid>
+      <pubDate>Sat, 21 Nov 2026 01:00:00 +0000</pubDate>
+      <description>在 Markdown 里写 Mermaid mindmap 与 pie 饼图，避开空格与 Tab 混用报错，掌握七种节点形状、showData 与 Markmap 取舍。</description>
+    </item>
+    <item>
+      <title>Mermaid 状态图写法：嵌套、分支与并发示例</title>
+      <link>https://miaoyan.app/zh/blog/mermaid-state-diagram/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/mermaid-state-diagram/</guid>
+      <pubDate>Fri, 20 Nov 2026 01:00:00 +0000</pubDate>
+      <description>在 Markdown 里用 stateDiagram-v2 画状态机，掌握起止标记、别名、嵌套状态、choice 分支、fork/join 与并发分区写法。</description>
+    </item>
+    <item>
+      <title>Mac、iPhone 与 iPad 上的 iA Writer 替代品</title>
+      <link>https://miaoyan.app/zh/blog/ia-writer-alternative-mac/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/ia-writer-alternative-mac/</guid>
+      <pubDate>Thu, 19 Nov 2026 01:00:00 +0000</pubDate>
+      <description>对比 iA Writer 的专注长文优势与妙言的三栏目录、分栏公式图表预览、双链和幻灯片能力，附直接打开现有笔记文件夹的迁移步骤。</description>
+    </item>
+    <item>
+      <title>把 Word、Google 文档和网页转成干净的 Markdown</title>
+      <link>https://miaoyan.app/zh/blog/word-and-html-to-markdown/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/word-and-html-to-markdown/</guid>
+      <pubDate>Wed, 18 Nov 2026 01:00:00 +0000</pubDate>
+      <description>解释 Google 文档全文变粗和 Word 列表拍平的原因，给出浏览器本地转换、Pandoc 提取内嵌图片与妙言直接粘贴三种做法。</description>
+    </item>
+    <item>
+      <title>微信公众号 Markdown 排版与一键复制</title>
+      <link>https://miaoyan.app/zh/blog/markdown-to-wechat/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-to-wechat/</guid>
+      <pubDate>Tue, 17 Nov 2026 01:00:00 +0000</pubDate>
+      <description>拆解公众号剥离样式表、吞代码空格与屏蔽外链的原因，用妙言在线预览一键复制内联样式、Mermaid 高清图与文末参考链接。</description>
+    </item>
+    <item>
+      <title>iPhone 上的 Markdown 笔记应用怎么选</title>
+      <link>https://miaoyan.app/zh/blog/markdown-app-for-iphone/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-app-for-iphone/</guid>
+      <pubDate>Mon, 16 Nov 2026 01:00:00 +0000</pubDate>
+      <description>拆解 iOS 沙盒与 iCloud 占位文件机制，介绍妙言离线预下载、双击编辑与长图分享，并对比 iA Writer、Taio、Obsidian 与 Bear。</description>
+    </item>
+    <item>
+      <title>Mac 开源 Markdown 编辑器怎么选</title>
+      <link>https://miaoyan.app/zh/blog/open-source-markdown-editor-mac/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/open-source-markdown-editor-mac/</guid>
+      <pubDate>Sun, 15 Nov 2026 01:00:00 +0000</pubDate>
+      <description>对比妙言、MarkText、Zettlr、MacDown、CotEditor 与 VS Code 的开源协议、原生或 Electron 底座、维护状态与纯文本迁移细节。</description>
+    </item>
+    <item>
       <title>LaTeX 数学符号速查：希腊字母、箭头、运算符</title>
       <link>https://miaoyan.app/zh/blog/latex-math-symbols/</link>
       <guid isPermaLink="true">https://miaoyan.app/zh/blog/latex-math-symbols/</guid>

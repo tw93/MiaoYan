@@ -91,6 +91,7 @@ let b = 2
 | 工具 | 怎么写 | 输出 | 需要什么 |
 |---|---|---|---|
 | 妙言 PPT 模式 | 带 `---` 分隔符的笔记 | 屏幕演示、PDF | Mac 上的妙言 |
+| [妙言 Markdown 在线幻灯片](/zh/tools/markdown-slides/) | 在浏览器里写带 `---` 的 Markdown | 实时分栏、全屏演示、打印导出 PDF | 任意浏览器，本地运行 |
 | reveal.js | Markdown 或 HTML | 浏览器里的幻灯片，通过打印导出 PDF | 浏览器，页面要自己搭 |
 | Marp | 带 `---` 的 Markdown，基于 CommonMark | HTML、PDF、PowerPoint | Marp for VS Code 或 Marp CLI，PDF 和 PowerPoint 导出要用 Chrome 或 Chromium |
 | Slidev | 带 `---` 和每页 YAML frontmatter 的 Markdown | 格式见 sli.dev | 安装步骤在它的 Getting Started 指南里 |

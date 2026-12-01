@@ -44,7 +44,7 @@ import mermaid_assets  # noqa: E402
 SITE = site.SITE
 esc = site.esc
 LANGS = ("en", "zh")
-AUTHOR = {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/"}
+AUTHOR = {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}
 
 UI = {
     "en": {
@@ -599,6 +599,7 @@ def head(lang, *, title, desc, canonical, en_url, zh_url, jsonld):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fbfaf6">
+<meta name="robots" content="max-image-preview:large">
 <meta name="apple-itunes-app" content="app-id=6759252269">
 <script>document.documentElement.classList.add('js')</script>
 <title>{esc(title)}</title>
@@ -1053,7 +1054,7 @@ def viewer_page(tool, lang):
     data = {
         "lang": lang,
         "parser": [versioned("assets/vendor/markdown-it-14.1.0.min.js"), versioned("assets/vendor/highlight-11.5.1.min.js")],
-        "katex": [versioned("assets/vendor/katex-0.16.47.min.js")],
+        "katex": [versioned("assets/vendor/katex-0.16.47.min.js"), versioned("assets/vendor/katex/mhchem.min.js")],
         "katexCss": versioned("assets/vendor/katex/katex.min.css"),
         "mermaid": [versioned(p) for p in sorted(mermaid_assets.VENDOR, key=lambda p: "mermaid-" in p)],
         "mermaidConfig": mermaid_assets.CONFIG,
@@ -1235,7 +1236,7 @@ def markmap_page(tool, lang):
     sample = (SRC / f"markmap-editor-sample.{lang}.md").read_text(encoding="utf-8").rstrip("\n")
     data = {
         "vendor": [versioned(p) for p in ("assets/vendor/d3-6.7.0.min.js", "assets/vendor/markmap-0.14.min.js", "assets/vendor/miaoyan-theme-config.js")],
-        "katex": [versioned("assets/vendor/katex-0.16.47.min.js")],
+        "katex": [versioned("assets/vendor/katex-0.16.47.min.js"), versioned("assets/vendor/katex/mhchem.min.js")],
         "katexCss": versioned("assets/vendor/katex/katex.min.css"),
         # MiaoYan's preview text, code and link colours and font stacks (theme-light.css).
         "font": APP_TEXT_FONT,

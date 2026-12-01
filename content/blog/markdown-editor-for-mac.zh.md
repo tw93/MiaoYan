@@ -41,18 +41,18 @@ Mac 上多数 Markdown 编辑器自己不做同步，只读一个文件夹，文
 
 ## 妙言适合什么
 
-妙言是原生的 Mac 本地 Markdown 笔记应用，界面是文件夹、笔记列表和编辑器三栏，在偏好设置（`⌘,`）里指定存储位置，笔记就是这个文件夹里的 `.md`、`.markdown` 或 `.txt` 文件。分栏模式把编辑区和预览区并排放，按 `⌘\` 切换，也可以在偏好设置的「编辑器」里把「默认模式」设成「分栏」。README 解释过为什么不做所见即所得，原生 Swift 做这个很重也难保证稳定，分栏模式能让你一直对着 Markdown 原文写。
+妙言是原生的 Mac 本地 Markdown 笔记应用，界面是文件夹、笔记列表和编辑器三栏，在设置（`⌘,`）里指定存储位置，笔记就是这个文件夹里的 `.md`、`.markdown` 或 `.txt` 文件。分栏模式把编辑区和预览区并排放，按 `⌘\` 切换，也可以在设置的「编辑器」里把「默认模式」设成「分栏」。README 解释过为什么不做所见即所得，原生 Swift 做这个很重也难保证稳定，分栏模式能让你一直对着 Markdown 原文写。
 
-内置的有 KaTeX 公式、Mermaid、PlantUML 和 Markmap 图表、带反链的 `[[双链]]`、每篇笔记的版本历史、自动排版（`⌘⇧L`）、HTML、PDF 和图片导出、`miao` 命令行工具，还有把带 `---` 分隔符的笔记变成幻灯片的演示模式（见 [Markdown 转幻灯片](/zh/blog/markdown-to-slides/)）。没有插件系统，没有的功能没办法自己加。
+内置的有 KaTeX 数学与 `\ce` 化学公式、Mermaid、PlantUML 和 Markmap 图表、带实时补全与重命名自动改链的 `[[双链]]`、`#标签` 和 `todo:` 搜索筛选、`==高亮==`、行内脚注浮层、原生 S3 与 Cloudflare R2 图床上传、每篇笔记的版本历史、自动排版（`⌘⇧L`）、HTML、PDF 和图片导出、`miao` 命令行工具，还有把带 `---` 分隔符的笔记变成幻灯片的演示模式（见 [Markdown 转幻灯片](/zh/blog/markdown-to-slides/)）。没有插件系统，没有的功能没办法自己加。
 
-App Store 买一次就覆盖 Mac、iPhone 和 iPad，三端打开同一个笔记文件夹，比如放在 iCloud 云盘里的那个。Mac 版是 MIT 协议，源码在 GitHub 公开，可以从 [App Store 页面](https://apps.apple.com/app/id6759252269) 获取，也可以直接看 [github.com/tw93/MiaoYan](https://github.com/tw93/MiaoYan) 上的代码。
+App Store 买一次就覆盖 Mac、iPhone 和 iPad，iPad 支持 `⌘\` 分栏，三端打开同一个 iCloud 云盘文件夹并支持接力（Handoff）。Mac 版是 MIT 协议，源码在 GitHub 公开，可以从 [App Store 页面](https://apps.apple.com/app/id6759252269) 获取，直接看 [github.com/tw93/MiaoYan](https://github.com/tw93/MiaoYan) 上的代码，或者先在网页端 [Markdown 在线预览](/zh/tools/markdown-viewer/) 里试写一段。
 
 ## 妙言不适合什么
 
 - 你想要所见即所得，妙言给不了，Typora 可以。
 - 你想要插件生态、图谱定制或者看板，这是 Obsidian 的地盘。
 - 你需要 Windows 或 Linux，妙言只有 Mac、iPhone 和 iPad，Mac 上要求 macOS 12 及以上。
-- 你需要 DOCX 这类文字处理格式，Typora 官网列了 DOCX 和 EPUB，妙言的导出菜单是 HTML、PDF 和图片，另外还有演示文稿用的 PPT PDF，PDF 能改什么、不能改什么见[在 Mac 上把 Markdown 转成 PDF](/zh/blog/markdown-to-pdf-mac/)。
+- 你需要应用内直接导出 DOCX 或 EPUB，Typora 官网列了 DOCX 和 EPUB，妙言的导出菜单是 HTML、PDF、图片和演示文稿用的 PPT PDF（PDF 能改什么见[在 Mac 上把 Markdown 转成 PDF](/zh/blog/markdown-to-pdf-mac/)；需要 `.docx` 可以用网页端 [Markdown 转 Word 工具](/zh/tools/markdown-to-word/) 或 Pandoc）。
 - 你需要完全离线的 PlantUML，妙言会把 PlantUML 文本发到公共的 plantuml.com 服务器去渲染，这点在图表那篇里有展开。
 
 ## 选之前怎么验证

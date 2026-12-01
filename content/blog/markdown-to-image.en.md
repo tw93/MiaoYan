@@ -28,6 +28,10 @@ The readiness check does not mention math. KaTeX is loaded with the preview page
 
 Since 4.11.0 the iPhone and iPad app makes the image itself. Choose Share as Image from a note's menu, or from the menu that appears when you select a passage, then pick a paper and a font and either Long Image or Cards, which splits the note into 3:4 cards. The page is laid out 360 points wide and captured at three times that, so the image is 1080 pixels wide on every device, and the preview you see is the file you save or share.
 
+### Browser Markdown to image
+
+If you are not at your Mac or only have a snippet on the clipboard, open MiaoYan's browser [Markdown to image tool](/tools/markdown-to-image/). It renders Markdown, KaTeX math and Mermaid diagrams locally in your browser and downloads a clean PNG at either phone width (375px at 3x) or desktop width (840px at 2x), with a button to save the source note into MiaoYan afterward.
+
 ### A browser full-page screenshot
 
 Export the note to HTML, open it in Chrome, and use DevTools device mode. Open DevTools, click Toggle device toolbar, then in the More options menu choose Capture a full size screenshot. Chrome's documentation lists it next to Capture screenshot, which saves only the visible viewport. The width is whatever device width you set in the toolbar, which makes this route good for a phone-shaped image.
@@ -64,7 +68,7 @@ To the Downloads folder, named after the note title.
 
 ### Can I export only part of a note?
 
-Not from the Export menu, which takes the whole note. Copy the part into a new note and export that.
+On iPhone and iPad, select any passage in the note and choose Share as Image to export just that selection as a long image or 3:4 cards. On Mac, File > Export > Image takes the whole note, so paste the passage into the browser [Markdown to image tool](/tools/markdown-to-image/) or a temporary note first.
 
 ### Image or PDF for sharing?
 

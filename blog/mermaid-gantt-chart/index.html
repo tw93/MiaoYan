@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fbfaf6">
+<meta name="robots" content="max-image-preview:large">
 <meta name="apple-itunes-app" content="app-id=6759252269">
 <script>document.documentElement.classList.add('js')</script>
 <title>Mermaid gantt chart: dateFormat, sections and tasks · MiaoYan Blog</title>
@@ -20,7 +21,7 @@
 <meta property="og:description" content="Write a Mermaid gantt chart in Markdown: dateFormat vs axisFormat, task ids and after, excludes weekends, todayMarker, tickInterval and a full release plan.">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/mermaid-gantt-chart.webp">
 <meta property="article:published_time" content="2026-10-26">
-<meta property="article:modified_time" content="2026-11-21">
+<meta property="article:modified_time" content="2026-12-01">
 <meta property="article:section" content="Writing in Markdown">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -110,28 +111,28 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=f1a19f91cf58") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=67ab73f855e4") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=0ee5f8bad681") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=5f7d86c10076") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=092964b5f52e") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=7fc91bb6817c") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1375,7 +1376,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MiaoYan", "item": "https://miaoyan.app/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://miaoyan.app/blog/"}, {"@type": "ListItem", "position": 3, "name": "Mermaid gantt chart: dateFormat, sections and tasks", "item": "https://miaoyan.app/blog/mermaid-gantt-chart/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/blog/mermaid-gantt-chart/#article", "headline": "Mermaid gantt chart: dateFormat, sections and tasks", "description": "Write a Mermaid gantt chart in Markdown: dateFormat vs axisFormat, task ids and after, excludes weekends, todayMarker, tickInterval and a full release plan.", "url": "https://miaoyan.app/blog/mermaid-gantt-chart/", "mainEntityOfPage": "https://miaoyan.app/blog/mermaid-gantt-chart/", "datePublished": "2026-10-26", "dateModified": "2026-11-21", "inLanguage": "en", "image": "https://miaoyan.app/img/blog/cards/mermaid-gantt-chart.webp", "timeRequired": "PT8M", "articleSection": "Writing in Markdown", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/"}, "isPartOf": {"@id": "https://miaoyan.app/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the difference between dateFormat and axisFormat?", "acceptedAnswer": {"@type": "Answer", "text": "dateFormat is how you write dates in task lines. axisFormat is how the timeline prints them."}}, {"@type": "Question", "name": "How do I make a task start after another one?", "acceptedAnswer": {"@type": "Answer", "text": "Give the first task an id and write after <id> as the second task's start. Several ids work, and the task starts after the last of them ends."}}, {"@type": "Question", "name": "How do I skip weekends in a Mermaid Gantt chart?", "acceptedAnswer": {"@type": "Answer", "text": "Add excludes weekends under dateFormat. Bars stretch across the days they skip."}}, {"@type": "Question", "name": "Can a Gantt chart show hours?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Use a dateFormat with time tokens such as YYYY-MM-DD HH:mm, durations in h or m, and an axisFormat such as %H:%M."}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MiaoYan", "item": "https://miaoyan.app/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://miaoyan.app/blog/"}, {"@type": "ListItem", "position": 3, "name": "Mermaid gantt chart: dateFormat, sections and tasks", "item": "https://miaoyan.app/blog/mermaid-gantt-chart/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/blog/mermaid-gantt-chart/#article", "headline": "Mermaid gantt chart: dateFormat, sections and tasks", "description": "Write a Mermaid gantt chart in Markdown: dateFormat vs axisFormat, task ids and after, excludes weekends, todayMarker, tickInterval and a full release plan.", "url": "https://miaoyan.app/blog/mermaid-gantt-chart/", "mainEntityOfPage": "https://miaoyan.app/blog/mermaid-gantt-chart/", "datePublished": "2026-10-26", "dateModified": "2026-12-01", "inLanguage": "en", "image": "https://miaoyan.app/img/blog/cards/mermaid-gantt-chart.webp", "timeRequired": "PT8M", "articleSection": "Writing in Markdown", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the difference between dateFormat and axisFormat?", "acceptedAnswer": {"@type": "Answer", "text": "dateFormat is how you write dates in task lines. axisFormat is how the timeline prints them."}}, {"@type": "Question", "name": "How do I make a task start after another one?", "acceptedAnswer": {"@type": "Answer", "text": "Give the first task an id and write after <id> as the second task's start. Several ids work, and the task starts after the last of them ends."}}, {"@type": "Question", "name": "How do I skip weekends in a Mermaid Gantt chart?", "acceptedAnswer": {"@type": "Answer", "text": "Add excludes weekends under dateFormat. Bars stretch across the days they skip."}}, {"@type": "Question", "name": "Can a Gantt chart show hours?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Use a dateFormat with time tokens such as YYYY-MM-DD HH:mm, durations in h or m, and an axisFormat such as %H:%M."}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1399,7 +1400,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
     <p class="blog-meta"><span><a href="/blog/#topic-writing">Writing in Markdown</a></span><span><time datetime="2026-10-26">Oct 26, 2026</time></span><span>8 min read</span></p>
     <figure class="blog-cover" aria-hidden="true"><img src="/img/blog/cards/mermaid-gantt-chart.webp" width="1600" height="900" alt="" fetchpriority="high"></figure>
     <div class="blog-body">
-<p>A Mermaid Gantt chart is a fenced code block tagged <code>mermaid</code> that starts with the word <code>gantt</code>. Set <code>dateFormat</code> to match the dates you type in task lines, add a <code>section</code> per phase, and write each task as <code>Title :tags, id, start, length</code>. <code>dateFormat</code> describes the input and <code>axisFormat</code> describes what the time axis prints, and mixing the two up is the most common reason a chart fails to render or comes out shifted. This post covers the full syntax of the Gantt type; for the other diagram types see <a href="/blog/mermaid-diagrams-in-markdown/">Mermaid diagrams in Markdown</a>.</p>
+<p>A Mermaid Gantt chart is a fenced code block tagged <code>mermaid</code> that starts with the word <code>gantt</code>. Set <code>dateFormat</code> to match the dates you type in task lines, add a <code>section</code> per phase, and write each task as <code>Title :tags, id, start, length</code>. <code>dateFormat</code> describes the input and <code>axisFormat</code> describes what the time axis prints, and mixing the two up is the most common reason a chart fails to render or comes out shifted. This post covers the full syntax of the Gantt type; for the other diagram types see <a href="/blog/mermaid-diagrams-in-markdown/">Mermaid diagrams in Markdown</a>, or open any example below in the browser <a href="/tools/mermaid-editor/">Mermaid live editor</a>.</p>
 <h2 id="a-minimal-chart">A minimal chart</h2>
 <pre><code class="language-markdown">```mermaid
 gantt
@@ -1501,7 +1502,7 @@ gantt
   </article>
   <nav class="blog-related" aria-labelledby="blog-related-title">
     <h2 class="blog-related-title" id="blog-related-title">Keep reading</h2>
-    <ul class="blog-related-list"><li><a href="/blog/markdown-editor-for-mac/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Choosing a Markdown editor for Mac</span><span class="blog-related-meta">7 min read</span></a></li><li><a href="/blog/markdown-superscript-subscript/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Markdown superscript and subscript: what works</span><span class="blog-related-meta">8 min read</span></a></li><li><a href="/blog/markdown-headings/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Markdown headings: ATX, setext, levels and anchors</span><span class="blog-related-meta">7 min read</span></a></li></ul>
+    <ul class="blog-related-list"><li><a href="/blog/markdown-editor-for-mac/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Choosing a Markdown editor for Mac</span><span class="blog-related-meta">8 min read</span></a></li><li><a href="/blog/markdown-superscript-subscript/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Markdown superscript and subscript: what works</span><span class="blog-related-meta">8 min read</span></a></li><li><a href="/blog/markdown-headings/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Markdown headings: ATX, setext, levels and anchors</span><span class="blog-related-meta">7 min read</span></a></li></ul>
   </nav>
 </main>
 </div>

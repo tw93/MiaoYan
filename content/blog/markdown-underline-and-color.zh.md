@@ -64,7 +64,7 @@ GitHub 自己提供的颜色功能只有一个，在 issue、PR 和讨论里，�
 
 | 效果 | 写法 | 哪里支持 |
 |---|---|---|
-| 高亮 | `==文字==` | Pandoc 的 `mark` 扩展，Typora（在偏好设置里开启） |
+| 高亮 | `==文字==` | 妙言（默认开启），Pandoc 的 `mark` 扩展，Typora（在偏好设置里开启） |
 | 上标 | `x^2^` | Pandoc，Typora（在偏好设置里开启） |
 | 下标 | `H~2~O` | Pandoc，Typora（在偏好设置里开启） |
 | 下划线 | `[文字]{.underline}` | Pandoc，需要 bracketed spans 扩展 |
@@ -95,4 +95,4 @@ GitHub 的过滤器会移除 `style` 属性，span 还在，颜色没了。改�
 
 ### 在妙言里能写真正的 H₂O 下标吗？
 
-可以，写 `H<sub>2</sub>O`，已经在公式里的话写 `$\mathrm{H_2O}$`。`H~2~O` 在妙言里会被读成删除线。
+可以，写 `H<sub>2</sub>O`，也可以写 `$\ce{H2O}$`（内置 `mhchem` 化学扩展）或 `$\mathrm{H_2O}$`。`H~2~O` 在妙言里会被读成删除线。

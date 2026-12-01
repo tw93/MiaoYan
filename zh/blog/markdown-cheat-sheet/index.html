@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fbfaf6">
+<meta name="robots" content="max-image-preview:large">
 <meta name="apple-itunes-app" content="app-id=6759252269">
 <script>document.documentElement.classList.add('js')</script>
 <title>Markdown 语法速查与 GFM 差异 · 妙言博客</title>
@@ -20,7 +21,7 @@
 <meta property="og:description" content="常用 Markdown 语法加示例，区分 CommonMark、GFM 与应用扩展，并说明妙言实际能渲染什么。">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/markdown-cheat-sheet.webp">
 <meta property="article:published_time" content="2026-10-19">
-<meta property="article:modified_time" content="2026-11-21">
+<meta property="article:modified_time" content="2026-12-01">
 <meta property="article:section" content="Markdown 写作">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -28,8 +29,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f" crossorigin fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=f1a19f91cf58" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=67ab73f855e4" crossorigin fetchpriority="high">
 <style id="site-css">
 /* MiaoYan site. Tokens and type follow mole.fit so the two read as one family;
    the accent is MiaoYan's own green and the footer its dark paper. */
@@ -112,28 +113,28 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=f1a19f91cf58") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=67ab73f855e4") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=0ee5f8bad681") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=5f7d86c10076") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=092964b5f52e") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=7fc91bb6817c") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1377,7 +1378,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown 语法速查与 GFM 差异", "item": "https://miaoyan.app/zh/blog/markdown-cheat-sheet/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/markdown-cheat-sheet/#article", "headline": "Markdown 语法速查与 GFM 差异", "description": "常用 Markdown 语法加示例，区分 CommonMark、GFM 与应用扩展，并说明妙言实际能渲染什么。", "url": "https://miaoyan.app/zh/blog/markdown-cheat-sheet/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/markdown-cheat-sheet/", "datePublished": "2026-10-19", "dateModified": "2026-11-21", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/markdown-cheat-sheet.webp", "timeRequired": "PT9M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/"}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "CommonMark 和 GFM 有什么区别", "acceptedAnswer": {"@type": "Answer", "text": "CommonMark 是对核心语法的精确规范，GFM 是它的超集，加了表格、任务列表、删除线、自动链接，以及对原生 HTML 的一条限制规则。"}}, {"@type": "Question", "name": "行尾一定要加两个空格吗", "acceptedAnswer": {"@type": "Answer", "text": "只有应用严格遵循 CommonMark、而你又想换行不分段的时候才需要。妙言默认的换行方式是每次换行都另起一行。"}}, {"@type": "Question", "name": "能把这份速查贴进妙言试一下吗", "acceptedAnswer": {"@type": "Answer", "text": "可以，应用自带的 Examples 文件夹里有一份妙言 Markdown 语法指南，覆盖了上面每一种写法，完整应用可以在 App Store 和 GitHub 找到。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown 语法速查与 GFM 差异", "item": "https://miaoyan.app/zh/blog/markdown-cheat-sheet/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/markdown-cheat-sheet/#article", "headline": "Markdown 语法速查与 GFM 差异", "description": "常用 Markdown 语法加示例，区分 CommonMark、GFM 与应用扩展，并说明妙言实际能渲染什么。", "url": "https://miaoyan.app/zh/blog/markdown-cheat-sheet/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/markdown-cheat-sheet/", "datePublished": "2026-10-19", "dateModified": "2026-12-01", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/markdown-cheat-sheet.webp", "timeRequired": "PT10M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "CommonMark 和 GFM 有什么区别", "acceptedAnswer": {"@type": "Answer", "text": "CommonMark 是对核心语法的精确规范，GFM 是它的超集，加了表格、任务列表、删除线、自动链接，以及对原生 HTML 的一条限制规则。"}}, {"@type": "Question", "name": "行尾一定要加两个空格吗", "acceptedAnswer": {"@type": "Answer", "text": "只有应用严格遵循 CommonMark、而你又想换行不分段的时候才需要。妙言默认的换行方式是每次换行都另起一行。"}}, {"@type": "Question", "name": "能把这份速查贴进妙言试一下吗", "acceptedAnswer": {"@type": "Answer", "text": "可以，应用自带的 Examples 文件夹里有一份妙言 Markdown 语法指南，覆盖了上面每一种写法，完整应用可以在 App Store 和 GitHub 找到。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1398,7 +1399,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
   <article class="blog-article">
     <nav class="blog-crumb" aria-label="Breadcrumb"><a href="/zh/blog/">博客</a></nav>
     <h1 class="blog-title">Markdown 语法速查与 GFM 差异</h1>
-    <p class="blog-meta"><span><a href="/zh/blog/#topic-writing">Markdown 写作</a></span><span><time datetime="2026-10-19">2026年10月19日</time></span><span>约 9 分钟</span></p>
+    <p class="blog-meta"><span><a href="/zh/blog/#topic-writing">Markdown 写作</a></span><span><time datetime="2026-10-19">2026年10月19日</time></span><span>约 10 分钟</span></p>
     <figure class="blog-cover" aria-hidden="true"><img src="/img/blog/cards/markdown-cheat-sheet.webp" width="1600" height="900" alt="" fetchpriority="high"></figure>
     <div class="blog-body">
 <p>日常写 Markdown 用到的语法一屏就放得下，用 <code>#</code> 写标题，用 <code>*</code> 和 <code>**</code> 写强调，再加上列表、链接、图片、代码块、引用和表格。容易让人踩坑的是 Markdown 并不是单一标准，CommonMark 定义了核心部分，GitHub Flavored Markdown（GFM）在上面加了表格、任务列表、删除线和自动链接，脚注、公式、图表这些就要看各个应用自己怎么实现。这份速查按核心语法和扩展语法分开写，每条带示例，并标出妙言实际能渲染什么。</p>
@@ -1474,10 +1475,12 @@ print(&quot;hello&quot;)
   - [ ] 裁一下第二张
 </code></pre>
 <p>任务项就是文字以 <code>[ ]</code>（未完成）或 <code>[x]</code>（已完成）开头、后面再跟一个空格的列表项，方括号里那个空格不能省，写成 <code>[]</code> 会原样显示，<code>-[ ]</code> 这种短横线后面没空格的也一样，任务项也能像普通列表一样嵌套。</p>
-<p>妙言的预览模式里可以直接点复选框切换状态，改动会以 <code>- [x]</code> 或 <code>- [ ]</code> 写回文件，笔记还是普通的 Markdown。妙言是按任务项自己所在的行来找到要改哪一行的，所以用短横线、<code>*</code>、<code>+</code> 或数字序号写，用小写 <code>x</code> 或大写 <code>X</code> 标记，点下去改的都是对的那一行。</p>
-<h3 id="删除线">删除线</h3>
+<p>妙言的预览模式和源码编辑区都能直接点击 <code>[ ]</code> / <code>[x]</code> 复选框切换状态，改动会以 <code>- [x]</code> 或 <code>- [ ]</code> 写回文件，笔记还是普通的 Markdown。妙言是按任务项自己所在的行来找到要改哪一行的，所以用短横线、<code>*</code>、<code>+</code> 或数字序号写，用小写 <code>x</code> 或大写 <code>X</code> 标记，点下去改的都是对的那一行。</p>
+<h3 id="删除线和高亮">删除线和高亮</h3>
 <pre><code class="language-markdown">~~删掉的文字~~
+==高亮的文字==
 </code></pre>
+<p><code>~~文字~~</code> 属于 GFM；<code>==文字==</code> 是编辑器扩展，妙言会渲染成 <code>&lt;mark&gt;</code> 高亮。</p>
 <h3 id="自动链接">自动链接</h3>
 <p>GFM 会把纯文本网址变成链接，妙言的解析器从 V4.10.0 起也打开了 autolink 扩展，<code>https://example.com</code> 和 <code>www.example.com</code> 在预览里都是链接，笔记还要放到只认 CommonMark 的查看器里读的话，重要的网址写成 <code>&lt;https://example.com&gt;</code> 或普通链接更稳妥。</p>
 <h2 id="gfm-之外">GFM 之外</h2>
@@ -1486,7 +1489,7 @@ print(&quot;hello&quot;)
 
 [^1]: 出处在这里。
 </code></pre>
-<p>GFM 规范里没有脚注，所以把它当作应用自己的功能，妙言开启了脚注解析。</p>
+<p>GFM 规范里没有脚注，所以把它当作应用自己的功能；妙言开启了脚注解析，在预览里点 <code>[^1]</code> 会就地弹出脚注内容。</p>
 <h3 id="公式和图表">公式和图表</h3>
 <p>行内公式写 <code>$E = mc^2$</code>，块级公式写 <code>$$ ... $$</code>，图表用 <code>mermaid</code> 围栏代码块。这两样都属于渲染器的功能，见 <a href="/zh/blog/latex-math-in-markdown/">Markdown 里写 LaTeX 公式</a> 和 <a href="/zh/blog/mermaid-diagrams-in-markdown/">Markdown 里画 Mermaid 图</a>。</p>
 <h3 id="提示块">提示块</h3>
@@ -1504,11 +1507,11 @@ print(&quot;hello&quot;)
 </code></pre>
 <p>妙言的预览会渲染原生 HTML，输入 <code>/fold</code> 再按 <code>Tab</code> 就能插入这段结构。</p>
 <h3 id="双链和-frontmatter">双链和 frontmatter</h3>
-<p><code>[[项目计划]]</code> 按标题原文链接到另一篇笔记，不带 <code>.md</code> 后缀，妙言会据此生成反链。笔记最开头夹在两行 <code>---</code> 之间的 YAML 块会当作 frontmatter，在渲染预览里隐藏。</p>
+<p><code>[[项目计划]]</code> 按标题原文链接到另一篇笔记，不带 <code>.md</code> 后缀（<code>[[项目计划|计划]]</code> 自定义显示文字，<code>[[项目计划#目标]]</code> 定位小节），输入 <code>[[</code> 会弹出标题补全，并自动生成可点击的反向链接。笔记最开头夹在两行 <code>---</code> 之间的 YAML 块会当作 frontmatter 在预览里隐藏，写了 <code>tags:</code> 也会进入 <code>#标签</code> 搜索索引。</p>
 <h3 id="上下标">上下标</h3>
 <p>妙言自带的语法指南里写的是 <code>H&lt;sub&gt;2&lt;/sub&gt;O</code> 和 <code>16&lt;sup&gt;世纪&lt;/sup&gt;</code>，因为妙言会把 <code>~2~</code> 当成删除线，<code>^世纪^</code> 原样显示，需要上下标的话用 <code>&lt;sub&gt;</code> 和 <code>&lt;sup&gt;</code> 这两个 HTML 标签。</p>
 <h2 id="这些东西怎么拼在一起">这些东西怎么拼在一起</h2>
-<p>Markdown 源码先经过解析器变成 HTML，CommonMark 规定核心语法怎么对应到 HTML，GFM 在上面再加一些规则。妙言的预览用的是 cmark-gfm 的 Swift 移植版，挂了 table、footnotes、strikethrough 和 tasklist 四个扩展，生成的 HTML 再装进网页视图，由 KaTeX 完成公式排版，由图表库把围栏代码块变成 SVG。大多数意外都能这样拆开看，在解析器这一步出问题说明语法写错或者不被支持，在后面出问题就是渲染器的事，比如公式有错误或者图表拼写有误。</p>
+<p>Markdown 源码先经过解析器变成 HTML，CommonMark 规定核心语法怎么对应到 HTML，GFM 在上面再加一些规则。妙言的预览用的是 cmark-gfm 的 Swift 移植版，挂了 table、footnotes、strikethrough、tasklist 和 autolink 五个扩展，生成的 HTML 再装进网页视图，由 KaTeX 完成公式排版，由图表库把围栏代码块变成 SVG。大多数意外都能这样拆开看，在解析器这一步出问题说明语法写错或者不被支持，在后面出问题就是渲染器的事，比如公式有错误或者图表拼写有误。</p>
 <h2 id="常见错误">常见错误</h2>
 <ul>
 <li><code>#</code> 或 <code>-</code> 后面没有空格，这一行会保持纯文本。</li>
@@ -1517,7 +1520,7 @@ print(&quot;hello&quot;)
 <li>代码围栏没有成对，会把后面整篇笔记都吞进去，数一数反引号行有几行。</li>
 <li>紧贴在文字下面的单独一个 <code>---</code>，有些解析器会把它当成标题下划线。</li>
 </ul>
-<p>检查一篇笔记时切到预览，看页面上有没有残留的语法字符，它们就是解析器没读懂的那几行。</p>
+<p>检查一篇笔记时切到预览（或贴进网页端 <a href="/zh/tools/markdown-viewer/">Markdown 在线预览</a>），看页面上有没有残留的语法字符；想边敲边练每一条规则，可以直接刷一遍 26 关交互式的 <a href="/zh/learn/">Markdown 教程</a>。</p>
 <h2 id="常见问题">常见问题</h2>
 <h3 id="commonmark-和-gfm-有什么区别">CommonMark 和 GFM 有什么区别</h3>
 <p>CommonMark 是对核心语法的精确规范，GFM 是它的超集，加了表格、任务列表、删除线、自动链接，以及对原生 HTML 的一条限制规则。</p>

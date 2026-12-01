@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fbfaf6">
+<meta name="robots" content="max-image-preview:large">
 <meta name="apple-itunes-app" content="app-id=6759252269">
 <script>document.documentElement.classList.add('js')</script>
 <title>把备忘录导出为 Markdown 再交给妙言 · 妙言博客</title>
@@ -20,7 +21,7 @@
 <meta property="og:description" content="Tahoe 可把备忘录导出为 Markdown，Sequoia 只能导出 PDF。核对文件后放进妙言打开的文件夹。">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/apple-notes-to-markdown.webp">
 <meta property="article:published_time" content="2026-10-19">
-<meta property="article:modified_time" content="2026-11-21">
+<meta property="article:modified_time" content="2026-12-01">
 <meta property="article:section" content="笔记管理">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -28,8 +29,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f" crossorigin fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=f1a19f91cf58" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=67ab73f855e4" crossorigin fetchpriority="high">
 <style id="site-css">
 /* MiaoYan site. Tokens and type follow mole.fit so the two read as one family;
    the accent is MiaoYan's own green and the footer its dark paper. */
@@ -112,28 +113,28 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=f1a19f91cf58") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=67ab73f855e4") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=0ee5f8bad681") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=5f7d86c10076") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=092964b5f52e") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=7fc91bb6817c") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1377,7 +1378,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "把备忘录导出为 Markdown 再交给妙言", "item": "https://miaoyan.app/zh/blog/apple-notes-to-markdown/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/apple-notes-to-markdown/#article", "headline": "把备忘录导出为 Markdown 再交给妙言", "description": "Tahoe 可把备忘录导出为 Markdown，Sequoia 只能导出 PDF。核对文件后放进妙言打开的文件夹。", "url": "https://miaoyan.app/zh/blog/apple-notes-to-markdown/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/apple-notes-to-markdown/", "datePublished": "2026-10-19", "dateModified": "2026-11-21", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/apple-notes-to-markdown.webp", "timeRequired": "PT12M", "articleSection": "笔记管理", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/"}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "有没有一条命令能导出整个备忘录文件夹？", "acceptedAnswer": {"@type": "Answer", "text": "Mac 使用手册写的是点一条备忘录，再选「文件」里的「导出为」。能选文件夹并保留结构的是导入。要在 Mac 上转换整个资料库，Obsidian 的 Importer 写的是去读「备忘录」的数据文件夹。"}}, {"@type": "Question", "name": "打过勾的项目还会保持勾选吗？", "acceptedAnswer": {"@type": "Answer", "text": "导出来的那一行如果是 - [x]，勾还在，未完成则是 - [ ]。如果文件里是一个圆圈字符或一句普通文字，预览就显示这句文字。在妙言预览里点复选框之后如何写回文件，语法速查里有说明。"}}, {"@type": "Question", "name": "同一条图片链接为什么在一个应用里能显示，在另一个里不行？", "acceptedAnswer": {"@type": "Answer", "text": "/i/photo.png 在妙言里指向笔记旁边的 i 文件夹。在 GitHub 上，以 / 开头的链接指向仓库根目录，除非笔记文件夹本身就是仓库根，否则这是两个位置。i/photo.png 或 attachments/photo.png 这种相对路径，图片确实放在笔记旁边的对应位置时，两边指向同一个文件。"}}, {"@type": "Question", "name": "把文件拷进去之后要重启吗？", "acceptedAnswer": {"@type": "Answer", "text": "拷进已经设为笔记位置的文件夹不用重启，文件监听会把新笔记加进列表。重启发生在更改「笔记位置」的时候。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "把备忘录导出为 Markdown 再交给妙言", "item": "https://miaoyan.app/zh/blog/apple-notes-to-markdown/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/apple-notes-to-markdown/#article", "headline": "把备忘录导出为 Markdown 再交给妙言", "description": "Tahoe 可把备忘录导出为 Markdown，Sequoia 只能导出 PDF。核对文件后放进妙言打开的文件夹。", "url": "https://miaoyan.app/zh/blog/apple-notes-to-markdown/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/apple-notes-to-markdown/", "datePublished": "2026-10-19", "dateModified": "2026-12-01", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/apple-notes-to-markdown.webp", "timeRequired": "PT12M", "articleSection": "笔记管理", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "有没有一条命令能导出整个备忘录文件夹？", "acceptedAnswer": {"@type": "Answer", "text": "Mac 使用手册写的是点一条备忘录，再选「文件」里的「导出为」。能选文件夹并保留结构的是导入。要在 Mac 上转换整个资料库，Obsidian 的 Importer 写的是去读「备忘录」的数据文件夹。"}}, {"@type": "Question", "name": "打过勾的项目还会保持勾选吗？", "acceptedAnswer": {"@type": "Answer", "text": "导出来的那一行如果是 - [x]，勾还在，未完成则是 - [ ]。如果文件里是一个圆圈字符或一句普通文字，预览就显示这句文字。在妙言预览里点复选框之后如何写回文件，语法速查里有说明。"}}, {"@type": "Question", "name": "同一条图片链接为什么在一个应用里能显示，在另一个里不行？", "acceptedAnswer": {"@type": "Answer", "text": "/i/photo.png 在妙言里指向笔记旁边的 i 文件夹。在 GitHub 上，以 / 开头的链接指向仓库根目录，除非笔记文件夹本身就是仓库根，否则这是两个位置。i/photo.png 或 attachments/photo.png 这种相对路径，图片确实放在笔记旁边的对应位置时，两边指向同一个文件。"}}, {"@type": "Question", "name": "把文件拷进去之后要重启吗？", "acceptedAnswer": {"@type": "Answer", "text": "拷进已经设为笔记位置的文件夹不用重启，文件监听会把新笔记加进列表。重启发生在更改「笔记位置」的时候。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1426,7 +1427,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <p>GitHub 对同一串字符的读法不一样。它的文档说，链接相对当前文件，以 <code>/</code> 开头的链接相对仓库根目录。<code>/i/photo.png</code> 在妙言里指向笔记旁边的图片，在 GitHub 上则去仓库根目录找 <code>i/photo.png</code>。这些笔记如果还要在 GitHub 上看，用 <code>i/photo.png</code> 或 <code>attachments/photo.png</code> 这种相对路径，两边会指向同一个文件，前提是图片就放在笔记旁边、路径所写的那个位置。</p>
 <h2 id="把文件放进妙言打开的文件夹">把文件放进妙言打开的文件夹</h2>
 <p>如果笔记本来就在一个文件夹里，做法见 <a href="/zh/blog/local-first-markdown-notes/">本地优先的 Markdown 笔记怎么管</a>，把导出的 <code>.md</code> 拷进这个文件夹，图片也按链接所指的位置一起拷过去。妙言用 macOS 的文件系统事件监听这个文件夹，新的 <code>.md</code>、<code>.markdown</code> 或 <code>.txt</code> 会出现在列表里，这种拷贝不需要重启。</p>
-<p>如果这次导出的文件夹就要当成笔记库，把它设成笔记位置。打开「妙言」菜单里的「偏好设置…」（Command-,），停在「通用」，点「笔记位置」旁边的「更改」，选中文件夹。妙言会先确认它是可写目录，检查失败时提示标题是「无法使用这个文件夹」，原来的位置保持不变。提示正文会说明是读不到还是写不进，读不到时是「妙言无法读取这个文件夹，如果它在云盘里，打开云盘应用并确认它在 Finder 中可见。」写不进去时是「妙言无法写入这个文件夹。请选择可写文件夹，或在云盘应用中开启离线访问。」检查通过之后，位置会马上保存，这一行里出现「重新启动」按钮，新文件夹要到下次启动才会用上。这个文件夹要不要再用 iCloud 云盘或其他服务同步，是另一件事，写在 <a href="/zh/blog/sync-markdown-notes-across-devices/">跨设备同步 Markdown 笔记的几种做法</a>。</p>
+<p>如果这次导出的文件夹就要当成笔记库，把它设成笔记位置。打开「妙言」菜单里的「设置…」（Command-,），停在「通用」，点「笔记位置」旁边的「更改」，选中文件夹。妙言会先确认它是可写目录，检查失败时提示标题是「无法使用这个文件夹」，原来的位置保持不变。提示正文会说明是读不到还是写不进，读不到时是「妙言无法读取这个文件夹，如果它在云盘里，打开云盘应用并确认它在 Finder 中可见。」写不进去时是「妙言无法写入这个文件夹。请选择可写文件夹，或在云盘应用中开启离线访问。」检查通过之后，位置会马上保存，这一行里出现「重启」按钮，新文件夹要到下次启动才会用上。如果旧版系统没有原生 Markdown 导出，也可以把备忘录复制粘贴进网页端的 <a href="/zh/tools/html-to-markdown/">HTML / Word 转 Markdown 工具</a>。这个文件夹要不要再用 iCloud 云盘或其他服务同步，是另一件事，写在 <a href="/zh/blog/sync-markdown-notes-across-devices/">跨设备同步 Markdown 笔记的几种做法</a>。</p>
 <p>和妙言自己保存图片时一致的目录大致是这样。</p>
 <pre><code class="language-text">Inbox/
   Meeting notes.md
@@ -1454,7 +1455,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
   </article>
   <nav class="blog-related" aria-labelledby="blog-related-title">
     <h2 class="blog-related-title" id="blog-related-title">继续阅读</h2>
-    <ul class="blog-related-list"><li><a href="/zh/blog/local-first-markdown-notes/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">本地优先的 Markdown 笔记怎么管</span><span class="blog-related-meta">约 7 分钟</span></a></li><li><a href="/zh/blog/markdown-note-version-history/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">Markdown 笔记的版本历史怎么用</span><span class="blog-related-meta">约 7 分钟</span></a></li><li><a href="/zh/blog/bear-alternative-mac/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">Mac 上的 Bear 替代品：纯 Markdown 文件</span><span class="blog-related-meta">约 7 分钟</span></a></li></ul>
+    <ul class="blog-related-list"><li><a href="/zh/blog/local-first-markdown-notes/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">本地优先的 Markdown 笔记怎么管</span><span class="blog-related-meta">约 8 分钟</span></a></li><li><a href="/zh/blog/markdown-note-version-history/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">Markdown 笔记的版本历史怎么用</span><span class="blog-related-meta">约 7 分钟</span></a></li><li><a href="/zh/blog/bear-alternative-mac/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">Mac 上的 Bear 替代品：纯 Markdown 文件</span><span class="blog-related-meta">约 7 分钟</span></a></li></ul>
   </nav>
 </main>
 </div>

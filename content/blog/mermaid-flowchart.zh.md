@@ -1,4 +1,4 @@
-Mermaid 流程图就是一个语言名为 `mermaid` 的围栏代码块，第一行写 `flowchart` 加方向，`TD` 是从上到下，`LR` 是从左到右，后面每行像 `A[写笔记] --> B{完成了吗?}` 这样描述节点和连线，方括号是方框，花括号是菱形，`-->|是|` 给箭头加标签，`subgraph ... end` 把节点分组。出错多半集中在三处，小写的 `end`，标签里需要加引号的特殊字符，以及紧跟在连线后面、以 `o` 或 `x` 开头的节点名。这篇只讲流程图，其他图类型在 [Markdown 里画 Mermaid 图](/zh/blog/mermaid-diagrams-in-markdown/) 里。
+Mermaid 流程图就是一个语言名为 `mermaid` 的围栏代码块，第一行写 `flowchart` 加方向，`TD` 是从上到下，`LR` 是从左到右，后面每行像 `A[写笔记] --> B{完成了吗?}` 这样描述节点和连线，方括号是方框，花括号是菱形，`-->|是|` 给箭头加标签，`subgraph ... end` 把节点分组。出错多半集中在三处，小写的 `end`，标签里需要加引号的特殊字符，以及紧跟在连线后面、以 `o` 或 `x` 开头的节点名。这篇只讲流程图，其他图类型在 [Markdown 里画 Mermaid 图](/zh/blog/mermaid-diagrams-in-markdown/) 里，文中示例都能直接贴进网页端的 [Mermaid 在线编辑器](/zh/tools/mermaid-editor/) 预览并导出 SVG。
 
 ## 最小的流程图
 

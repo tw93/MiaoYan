@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fbfaf6">
+<meta name="robots" content="max-image-preview:large">
 <meta name="apple-itunes-app" content="app-id=6759252269">
 <script>document.documentElement.classList.add('js')</script>
 <title>Mac 上的 Typora 替代品 · 妙言博客</title>
@@ -20,7 +21,7 @@
 <meta property="og:description" content="为什么有人离开 Typora，所见即所得与分栏预览的取舍，笔记、公式和图片能带走什么，以及两者各自强在哪里。">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/typora-alternative-mac.webp">
 <meta property="article:published_time" content="2026-10-19">
-<meta property="article:modified_time" content="2026-11-06">
+<meta property="article:modified_time" content="2026-12-01">
 <meta property="article:section" content="Markdown 写作">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -28,8 +29,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f" crossorigin fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=f1a19f91cf58" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=67ab73f855e4" crossorigin fetchpriority="high">
 <style id="site-css">
 /* MiaoYan site. Tokens and type follow mole.fit so the two read as one family;
    the accent is MiaoYan's own green and the footer its dark paper. */
@@ -112,28 +113,28 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=f1a19f91cf58") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=67ab73f855e4") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=0ee5f8bad681") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=5f7d86c10076") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=092964b5f52e") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=7fc91bb6817c") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1377,7 +1378,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Mac 上的 Typora 替代品", "item": "https://miaoyan.app/zh/blog/typora-alternative-mac/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/typora-alternative-mac/#article", "headline": "Mac 上的 Typora 替代品", "description": "为什么有人离开 Typora，所见即所得与分栏预览的取舍，笔记、公式和图片能带走什么，以及两者各自强在哪里。", "url": "https://miaoyan.app/zh/blog/typora-alternative-mac/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/typora-alternative-mac/", "datePublished": "2026-10-19", "dateModified": "2026-11-06", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/typora-alternative-mac.webp", "timeRequired": "PT6M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/"}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Typora 的笔记能在妙言里打开吗", "acceptedAnswer": {"@type": "Answer", "text": "可以，只要它们是文件夹里的 .md、.markdown 或 .txt 文件，把妙言的存储位置指向这个文件夹或它的拷贝就行。"}}, {"@type": "Question", "name": "妙言有所见即所得模式吗", "acceptedAnswer": {"@type": "Answer", "text": "没有，只有纯编辑、分栏和纯预览三种视图。"}}, {"@type": "Question", "name": "妙言比 Typora 好吗", "acceptedAnswer": {"@type": "Answer", "text": "取决于你想不想看到源码，两者对应的是不同的偏好，拿一份笔记拷贝把两个都跑一遍最直接。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Mac 上的 Typora 替代品", "item": "https://miaoyan.app/zh/blog/typora-alternative-mac/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/typora-alternative-mac/#article", "headline": "Mac 上的 Typora 替代品", "description": "为什么有人离开 Typora，所见即所得与分栏预览的取舍，笔记、公式和图片能带走什么，以及两者各自强在哪里。", "url": "https://miaoyan.app/zh/blog/typora-alternative-mac/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/typora-alternative-mac/", "datePublished": "2026-10-19", "dateModified": "2026-12-01", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/typora-alternative-mac.webp", "timeRequired": "PT7M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Typora 的笔记能在妙言里打开吗", "acceptedAnswer": {"@type": "Answer", "text": "可以，只要它们是文件夹里的 .md、.markdown 或 .txt 文件，把妙言的存储位置指向这个文件夹或它的拷贝就行。"}}, {"@type": "Question", "name": "妙言有所见即所得模式吗", "acceptedAnswer": {"@type": "Answer", "text": "没有，只有纯编辑、分栏和纯预览三种视图。"}}, {"@type": "Question", "name": "妙言比 Typora 好吗", "acceptedAnswer": {"@type": "Answer", "text": "取决于你想不想看到源码，两者对应的是不同的偏好，拿一份笔记拷贝把两个都跑一遍最直接。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1398,7 +1399,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
   <article class="blog-article">
     <nav class="blog-crumb" aria-label="Breadcrumb"><a href="/zh/blog/">博客</a></nav>
     <h1 class="blog-title">Mac 上的 Typora 替代品</h1>
-    <p class="blog-meta"><span><a href="/zh/blog/#topic-writing">Markdown 写作</a></span><span><time datetime="2026-10-19">2026年10月19日</time></span><span>约 6 分钟</span></p>
+    <p class="blog-meta"><span><a href="/zh/blog/#topic-writing">Markdown 写作</a></span><span><time datetime="2026-10-19">2026年10月19日</time></span><span>约 7 分钟</span></p>
     <figure class="blog-cover" aria-hidden="true"><img src="/img/blog/cards/typora-alternative-mac.webp" width="1600" height="900" alt="" fetchpriority="high"></figure>
     <div class="blog-body">
 <p>在 Mac 上找 Typora 的替代品，先想清楚自己想改的是什么。想继续在同一个窗格里所见即所得地写，就去看别的所见即所得编辑器。想一边看 Markdown 源码、一边在旁边看实时预览，妙言这类分栏编辑器是最接近的替换，笔记本身就是普通的 <code>.md</code> 文件，所以可以直接带过去。主要的取舍是放弃在渲染后的文字上直接敲字，换来随时看到文件里到底写了什么。</p>
@@ -1413,7 +1414,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </ul>
 <p>如果这些都不是你的需求，继续用 Typora 完全合理。</p>
 <h2 id="所见即所得和分栏预览">所见即所得和分栏预览</h2>
-<p>在 Typora 里你敲字，格式就地出现，窗格同时就是文档，只有一个地方可看。在妙言里你在编辑区写 Markdown，旁边是渲染后的笔记，两边滚动同步。按 <code>⌘\</code> 切换分栏，或者打开偏好设置（<code>⌘,</code>），在「编辑器」里把「默认模式」设成「分栏」，<code>⌘3</code> 会切到整页预览。</p>
+<p>在 Typora 里你敲字，格式就地出现，窗格同时就是文档，只有一个地方可看。在妙言里你在编辑区写 Markdown，旁边是渲染后的笔记，两边滚动同步。按 <code>⌘\</code> 切换分栏，或者打开设置（<code>⌘,</code>），在「编辑器」里把「默认模式」设成「分栏」，<code>⌘3</code> 会切到整页预览；iPad 版同样支持 <code>⌘\</code> 分栏，并可通过接力在 Mac、iPhone 和 iPad 之间接着写同一篇笔记。</p>
 <p>妙言的 README 直接解释过这个选择，用原生 Swift 做所见即所得很重也难保证稳定，所以应用保留纯 Markdown 编辑，用同步的视觉反馈来补。这是产品上的决定，而不是以后要修的缺陷，要看它合不合你的写作习惯。</p>
 <table>
 <thead>
@@ -1432,7 +1433,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <tr>
 <td>公式</td>
 <td>MathJax，官网称支持大部分扩展</td>
-<td>KaTeX 0.16.0，随应用打包</td>
+<td>KaTeX 0.16.47 与 <code>mhchem</code>，随应用打包</td>
 </tr>
 <tr>
 <td>图表</td>
@@ -1442,12 +1443,12 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <tr>
 <td>平台</td>
 <td>macOS、Windows、Linux</td>
-<td>Mac、iPhone、iPad</td>
+<td>Mac、iPhone、iPad（支持接力）</td>
 </tr>
 <tr>
 <td>导出</td>
 <td>官网列出 PDF、DOCX、EPUB、LaTeX 等</td>
-<td>HTML、PDF、图片、PPT PDF</td>
+<td>HTML、PDF、图片、PPT PDF；网页端提供 <a href="/zh/tools/markdown-to-word/">Markdown 转 Word</a></td>
 </tr>
 <tr>
 <td>扩展</td>
@@ -1460,9 +1461,9 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <h2 id="哪些东西能带过去">哪些东西能带过去</h2>
 <p>两个应用都围着文件转，所以迁移的大半工作就是让新应用指向你的文件夹。</p>
 <ol>
-<li><strong>笔记。</strong> 妙言读取你所选文件夹里的 <code>.md</code>、<code>.markdown</code> 和 <code>.txt</code> 文件，打开偏好设置（<code>⌘,</code>），把存储位置设成原来的 Typora 文件夹，或者它的一份拷贝。</li>
-<li><strong>图片。</strong> 妙言会按笔记所在的文件夹解析相对路径，所以笔记旁边的 <code>images/photo.png</code> 能用。它自己的约定是 <code>i/</code> 文件夹和写成 <code>/i/photo.png</code> 的链接，粘贴或拖入图片时用的就是这个，两种写法可以放在同一个文件夹里。</li>
-<li><strong>公式。</strong> <code>$...$</code> 和 <code>$$...$$</code> 可以直接带过去。KaTeX 支持的是 MathJax 的一个子集，有特殊宏的笔记要打开确认一下。</li>
+<li><strong>笔记。</strong> 妙言读取你所选文件夹里的 <code>.md</code>、<code>.markdown</code> 和 <code>.txt</code> 文件，打开设置（<code>⌘,</code>），把「笔记位置」设成原来的 Typora 文件夹，或者它的一份拷贝。</li>
+<li><strong>图片。</strong> 妙言会按笔记所在的文件夹解析相对路径，所以笔记旁边的 <code>images/photo.png</code> 能用。它自己的约定是 <code>i/</code> 文件夹和写成 <code>/i/photo.png</code> 的链接，粘贴或拖入图片时默认用这个，也可以在设置里配置 S3 兼容存储或 Cloudflare R2，把粘贴的图片直接上传成外链。</li>
+<li><strong>公式与高亮。</strong> <code>$...$</code>、<code>$$...$$</code>、<code>\ce{...}</code> 化学式和 <code>==高亮文字==</code> 可以直接带过去。KaTeX 支持的是 MathJax 的一个子集，有特殊宏的笔记要打开确认一下。</li>
 <li><strong>图表。</strong> 围栏的 <code>mermaid</code> 块可以带过去，Typora 的 flowchart.js 块不是 Mermaid，在妙言里不会渲染。</li>
 <li><strong>主题。</strong> Typora 的 CSS 主题带不过去。妙言有自己的外观设置，包括跟随系统、浅色、深色，以及字体和预览宽度。</li>
 </ol>
@@ -1476,7 +1477,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <li><strong>图片不见了。</strong> 相对路径和笔记所在的文件夹对不上了，通常是笔记搬了家，图片文件夹没跟着走。</li>
 <li><strong>某个公式失败。</strong> 它用了只有 MathJax 才有的功能，改成 KaTeX 支持的写法。</li>
 <li><strong>怀念在渲染文字上直接敲字。</strong> 这是这次替换的真实代价，先用一个星期分栏模式再决定，确定之前保留 Typora。</li>
-<li><strong>需要 DOCX 或 EPUB 输出。</strong> 妙言没有提供。</li>
+<li><strong>需要 DOCX 或 EPUB 输出。</strong> 应用内提供 HTML、PDF、图片和 PPT PDF；需要保留各级标题样式、表格与可编辑公式的 <code>.docx</code> 时，可以对 <code>.md</code> 文件运行 Pandoc，或直接拖进网页端的 <a href="/zh/tools/markdown-to-word/">Markdown 转 Word 工具</a>。</li>
 </ul>
 <h2 id="在哪里获取">在哪里获取</h2>
 <p>妙言在 <a href="https://apps.apple.com/app/id6759252269" target="_blank" rel="noopener">App Store</a> 上，买一次就覆盖 Mac、iPhone 和 iPad 三个应用，Mac 版源码在 <a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">github.com/tw93/MiaoYan</a>。更全面的编辑器对比见 <a href="/zh/blog/markdown-editor-for-mac/">Mac 上怎么选 Markdown 编辑器</a>。</p>

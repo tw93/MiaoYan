@@ -1,10 +1,10 @@
-Every math symbol in LaTeX is a backslash command: `\alpha` gives α, `\leq` gives ≤, `\sum` gives ∑. Put the command between `$...$` for inline math or `$$...$$` for a block. The tables below group the commands people look up most, and each one was run through KaTeX 0.16.0, the engine bundled in MiaoYan V4.11.0. Setup, delimiters and environments such as matrices are in [LaTeX math in Markdown](/blog/latex-math-in-markdown/).
+Every math symbol in LaTeX is a backslash command: `\alpha` gives α, `\leq` gives ≤, `\sum` gives ∑. Put the command between `$...$` for inline math or `$$...$$` for a block. The tables below group the commands people look up most, and each one renders in KaTeX (MiaoYan bundles KaTeX 0.16.47 with `mhchem`). Setup, delimiters and environments such as matrices are in [LaTeX math in Markdown](/blog/latex-math-in-markdown/), and you can test any symbol directly in the browser [Markdown viewer](/tools/markdown-viewer/).
 
 ## How to read the tables
 
 Each row pairs a command with the symbol it produces, written as a plain character so it shows up on this page. Wrap the command in dollar signs in your note and KaTeX draws its own glyph, which can differ a little in shape (compare `\epsilon` and `\varepsilon`).
 
-MiaoYan's preview runs KaTeX's auto-render extension with four delimiter pairs: `$$...$$` and `\[...\]` for display math, `$...$` and `\(...\)` for inline math. The KaTeX files ship inside the app, so no network is needed.
+MiaoYan's preview runs KaTeX's auto-render extension on `$$...$$` and `$...$` (plus `\[...\]` and `\(...\)` in notes that use no `$` math). The KaTeX files ship inside the app, so no network is needed.
 
 ## Greek letters
 

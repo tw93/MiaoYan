@@ -1,4 +1,4 @@
-Mermaid 甘特图就是一个语言名为 `mermaid`、第一行写 `gantt` 的围栏代码块，用 `dateFormat` 声明任务行里日期的写法，每个阶段一个 `section`，每个任务写成 `标题 :标签, id, 开始, 时长`。`dateFormat` 管输入，`axisFormat` 管时间轴上显示什么，两个搞混是图画不出来或者日期错位最常见的原因。这篇只讲甘特图本身的语法，其他图类型见 [Markdown 里画 Mermaid 图](/zh/blog/mermaid-diagrams-in-markdown/)。
+Mermaid 甘特图就是一个语言名为 `mermaid`、第一行写 `gantt` 的围栏代码块，用 `dateFormat` 声明任务行里日期的写法，每个阶段一个 `section`，每个任务写成 `标题 :标签, id, 开始, 时长`。`dateFormat` 管输入，`axisFormat` 管时间轴上显示什么，两个搞混是图画不出来或者日期错位最常见的原因。这篇只讲甘特图本身的语法，其他图类型见 [Markdown 里画 Mermaid 图](/zh/blog/mermaid-diagrams-in-markdown/)，下面的示例也都能直接在 [Mermaid 在线编辑器](/zh/tools/mermaid-editor/) 里试改。
 
 ## 最小的一张图
 

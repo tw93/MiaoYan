@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fbfaf6">
+<meta name="robots" content="max-image-preview:large">
 <meta name="apple-itunes-app" content="app-id=6759252269">
 <script>document.documentElement.classList.add('js')</script>
 <title>Markdown links and anchors: inline, reference, headings · MiaoYan Blog</title>
@@ -110,28 +111,28 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=f1a19f91cf58") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=67ab73f855e4") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=0ee5f8bad681") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=5f7d86c10076") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=092964b5f52e") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=7fc91bb6817c") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1375,7 +1376,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MiaoYan", "item": "https://miaoyan.app/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://miaoyan.app/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown links and anchors: inline, reference, headings", "item": "https://miaoyan.app/blog/markdown-links-and-anchors/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/blog/markdown-links-and-anchors/#article", "headline": "Markdown links and anchors: inline, reference, headings", "description": "Inline, reference and autolinks, spaces in URLs, heading anchors on GitHub, and how MiaoYan's preview handles fragments and relative links.", "url": "https://miaoyan.app/blog/markdown-links-and-anchors/", "mainEntityOfPage": "https://miaoyan.app/blog/markdown-links-and-anchors/", "datePublished": "2026-10-19", "dateModified": "2026-11-25", "inLanguage": "en", "image": "https://miaoyan.app/img/blog/cards/markdown-links-and-anchors.webp", "timeRequired": "PT7M", "articleSection": "Writing in Markdown", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/"}, "isPartOf": {"@id": "https://miaoyan.app/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I link to a heading in Markdown?", "acceptedAnswer": {"@type": "Answer", "text": "Use [text](#heading-slug). On GitHub the slug is the heading in lower case with hyphens for spaces and punctuation removed. Other tools differ, so check where the note is read."}}, {"@type": "Question", "name": "Why does my anchor link not work in MiaoYan?", "acceptedAnswer": {"@type": "Answer", "text": "Since V4.12.0 the preview takes GitHub's slug, such as #install-on-mac, as well as the heading's own text with spaces percent-encoded. When a link still does nothing, the fragment matches neither: check for punctuation that GitHub's rule drops, or a repeated heading that needs -1. Earlier versions matched the heading text only, so a GitHub slug did nothing there."}}, {"@type": "Question", "name": "How do I put spaces in a Markdown link?", "acceptedAnswer": {"@type": "Answer", "text": "Wrap the destination in angle brackets, [text](<my file.md>), or write %20 for each space."}}, {"@type": "Question", "name": "Do bare URLs become links?", "acceptedAnswer": {"@type": "Answer", "text": "On GitHub yes, and in MiaoYan's preview since V4.10.0. A viewer without GFM's autolink extension leaves them as text, so wrap them in angle brackets when that matters."}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MiaoYan", "item": "https://miaoyan.app/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://miaoyan.app/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown links and anchors: inline, reference, headings", "item": "https://miaoyan.app/blog/markdown-links-and-anchors/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/blog/markdown-links-and-anchors/#article", "headline": "Markdown links and anchors: inline, reference, headings", "description": "Inline, reference and autolinks, spaces in URLs, heading anchors on GitHub, and how MiaoYan's preview handles fragments and relative links.", "url": "https://miaoyan.app/blog/markdown-links-and-anchors/", "mainEntityOfPage": "https://miaoyan.app/blog/markdown-links-and-anchors/", "datePublished": "2026-10-19", "dateModified": "2026-11-25", "inLanguage": "en", "image": "https://miaoyan.app/img/blog/cards/markdown-links-and-anchors.webp", "timeRequired": "PT7M", "articleSection": "Writing in Markdown", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I link to a heading in Markdown?", "acceptedAnswer": {"@type": "Answer", "text": "Use [text](#heading-slug). On GitHub the slug is the heading in lower case with hyphens for spaces and punctuation removed. Other tools differ, so check where the note is read."}}, {"@type": "Question", "name": "Why does my anchor link not work in MiaoYan?", "acceptedAnswer": {"@type": "Answer", "text": "Since V4.12.0 the preview takes GitHub's slug, such as #install-on-mac, as well as the heading's own text with spaces percent-encoded. When a link still does nothing, the fragment matches neither: check for punctuation that GitHub's rule drops, or a repeated heading that needs -1. Earlier versions matched the heading text only, so a GitHub slug did nothing there."}}, {"@type": "Question", "name": "How do I put spaces in a Markdown link?", "acceptedAnswer": {"@type": "Answer", "text": "Wrap the destination in angle brackets, [text](<my file.md>), or write %20 for each space."}}, {"@type": "Question", "name": "Do bare URLs become links?", "acceptedAnswer": {"@type": "Answer", "text": "On GitHub yes, and in MiaoYan's preview since V4.10.0. A viewer without GFM's autolink extension leaves them as text, so wrap them in angle brackets when that matters."}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1451,7 +1452,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
   </article>
   <nav class="blog-related" aria-labelledby="blog-related-title">
     <h2 class="blog-related-title" id="blog-related-title">Keep reading</h2>
-    <ul class="blog-related-list"><li><a href="/blog/markdown-editor-for-mac/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Choosing a Markdown editor for Mac</span><span class="blog-related-meta">7 min read</span></a></li><li><a href="/blog/markdown-line-breaks/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Markdown line break and new line: soft, hard and &lt;br&gt;</span><span class="blog-related-meta">7 min read</span></a></li><li><a href="/blog/markdown-tables/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Markdown tables: alignment, pipes and line breaks</span><span class="blog-related-meta">7 min read</span></a></li></ul>
+    <ul class="blog-related-list"><li><a href="/blog/markdown-editor-for-mac/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Choosing a Markdown editor for Mac</span><span class="blog-related-meta">8 min read</span></a></li><li><a href="/blog/markdown-line-breaks/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Markdown line break and new line: soft, hard and &lt;br&gt;</span><span class="blog-related-meta">7 min read</span></a></li><li><a href="/blog/markdown-tables/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Markdown tables: alignment, pipes and line breaks</span><span class="blog-related-meta">7 min read</span></a></li></ul>
   </nav>
 </main>
 </div>

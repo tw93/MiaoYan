@@ -28,6 +28,10 @@
 
 4.11.0 起 iPhone 和 iPad 版自己就能出图，在笔记的菜单里选分享为图片，或者选中一段文字后在弹出的菜单里选它，再挑纸色和字体，选长图或卡片，卡片会把笔记切成一张张 3:4 的图。页面按 360 点宽排版、按三倍截取，所以不管在哪台设备上做，图都是 1080 像素宽，看到的预览就是保存或分享出去的那张。
 
+### 网页端 Markdown 转长图
+
+手头只有一段草稿或不在 Mac 旁时，可以直接打开妙言网页端的 [Markdown 转长图工具](/zh/tools/markdown-to-image/)，在浏览器本地渲染 Markdown、KaTeX 公式和 Mermaid 图表，可选手机宽（375px 三倍图）或桌面宽（840px 二倍图）导出 PNG，也能一键存回妙言。
+
 ### 浏览器整页截图
 
 先把笔记导出成 HTML，用 Chrome 打开，再用开发者工具的设备模式。打开开发者工具，点 Toggle device toolbar，在 More options 菜单里选 Capture a full size screenshot，Chrome 文档把它和只截可视区域的 Capture screenshot 放在一起。宽度就是你在工具栏里设的设备宽度，所以适合做手机比例的图。
@@ -61,7 +65,7 @@ pandoc -s --embed-resources --css=style.css note.md -o note.html
 下载文件夹，用笔记标题命名。
 
 ### 能只导出一部分吗？
-导出菜单只处理整篇笔记，想导一部分，就把那部分复制到新笔记里再导出。
+在 iPhone 和 iPad 上选中任意一段文字，点弹出菜单里的「分享为图片」，就能只把选中段落做成 1080 像素宽长图或 3:4 卡片；Mac 端的导出菜单处理整篇笔记，想单截一段可以贴进网页端 [Markdown 转长图工具](/zh/tools/markdown-to-image/) 或新建一篇临时笔记再导。
 
 ### 分享用图片还是 PDF？
 

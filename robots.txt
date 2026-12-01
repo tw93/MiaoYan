@@ -2,3 +2,9 @@ User-agent: *
 Allow: /
 
 Sitemap: https://miaoyan.app/sitemap.xml
+
+# For LLMs and agents
+# Site index: https://miaoyan.app/llms.txt
+# Tools hub:  https://miaoyan.app/tools/ and https://miaoyan.app/zh/tools/
+# Tutorial:   https://miaoyan.app/learn/ and https://miaoyan.app/zh/learn/
+# Blog feeds: https://miaoyan.app/blog/feed.xml and https://miaoyan.app/zh/blog/feed.xml

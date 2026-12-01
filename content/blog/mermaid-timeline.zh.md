@@ -1,4 +1,4 @@
-Mermaid 时间线以 `timeline` 开头，之后每行写一个时间段，后面跟冒号和一个或多个事件，放进语言名为 `mermaid` 的围栏代码块，支持 Mermaid 的预览就会把它画成一串时间段，事件叠在各自下方。它适合产品历史、版本记录、路线图这类只关心先后顺序的内容，需要真实日期和时长的时候改用甘特图。这篇只讲时间线的语法，其他图类型在 [Markdown 里画 Mermaid 图](/zh/blog/mermaid-diagrams-in-markdown/)里。
+Mermaid 时间线以 `timeline` 开头，之后每行写一个时间段，后面跟冒号和一个或多个事件，放进语言名为 `mermaid` 的围栏代码块，支持 Mermaid 的预览就会把它画成一串时间段，事件叠在各自下方。它适合产品历史、版本记录、路线图这类只关心先后顺序的内容，需要真实日期和时长的时候改用甘特图。这篇只讲时间线的语法，其他图类型在 [Markdown 里画 Mermaid 图](/zh/blog/mermaid-diagrams-in-markdown/)里，所有示例也都能在 [Mermaid 在线编辑器](/zh/tools/mermaid-editor/) 里打开。
 
 ## 最小的时间线
 

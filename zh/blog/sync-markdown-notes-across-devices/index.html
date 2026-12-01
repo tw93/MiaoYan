@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fbfaf6">
+<meta name="robots" content="max-image-preview:large">
 <meta name="apple-itunes-app" content="app-id=6759252269">
 <script>document.documentElement.classList.add('js')</script>
 <title>跨设备同步 Markdown 笔记的几种做法 · 妙言博客</title>
@@ -20,7 +21,7 @@
 <meta property="og:description" content="用 iCloud 云盘、坚果云、Dropbox 或 git 同步笔记文件夹，在妙言里设置笔记位置，并避开冲突副本。">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/sync-markdown-notes-across-devices.webp">
 <meta property="article:published_time" content="2026-10-19">
-<meta property="article:modified_time" content="2026-11-21">
+<meta property="article:modified_time" content="2026-12-01">
 <meta property="article:section" content="笔记管理">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -28,8 +29,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f" crossorigin fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=f1a19f91cf58" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=67ab73f855e4" crossorigin fetchpriority="high">
 <style id="site-css">
 /* MiaoYan site. Tokens and type follow mole.fit so the two read as one family;
    the accent is MiaoYan's own green and the footer its dark paper. */
@@ -112,28 +113,28 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=f1a19f91cf58") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=67ab73f855e4") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=0ee5f8bad681") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=5f7d86c10076") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=092964b5f52e") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=7fc91bb6817c") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1377,7 +1378,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "跨设备同步 Markdown 笔记的几种做法", "item": "https://miaoyan.app/zh/blog/sync-markdown-notes-across-devices/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/sync-markdown-notes-across-devices/#article", "headline": "跨设备同步 Markdown 笔记的几种做法", "description": "用 iCloud 云盘、坚果云、Dropbox 或 git 同步笔记文件夹，在妙言里设置笔记位置，并避开冲突副本。", "url": "https://miaoyan.app/zh/blog/sync-markdown-notes-across-devices/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/sync-markdown-notes-across-devices/", "datePublished": "2026-10-19", "dateModified": "2026-11-21", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/sync-markdown-notes-across-devices.webp", "timeRequired": "PT7M", "articleSection": "笔记管理", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/"}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "妙言有自己的同步服务吗？", "acceptedAnswer": {"@type": "Answer", "text": "没有，它读写你选的文件夹，由 iCloud 云盘、坚果云、Dropbox 或别的客户端去同步这个文件夹。"}}, {"@type": "Question", "name": "可以配合坚果云使用吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以，在坚果云桌面客户端同步的本地文件夹里新建一个文件夹，设为笔记位置即可，妙言不直接连接坚果云或 WebDAV。"}}, {"@type": "Question", "name": "哪种方式最适合 iPhone？", "acceptedAnswer": {"@type": "Answer", "text": "iCloud 云盘，因为 README 写明了第三方网盘可能没有在系统的「文件」App 里提供可写的文件夹。"}}, {"@type": "Question", "name": "为什么改了文件夹没有生效？", "acceptedAnswer": {"@type": "Answer", "text": "笔记库是在启动时打开的，选了新的笔记位置之后需要重新启动妙言才会生效。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "跨设备同步 Markdown 笔记的几种做法", "item": "https://miaoyan.app/zh/blog/sync-markdown-notes-across-devices/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/sync-markdown-notes-across-devices/#article", "headline": "跨设备同步 Markdown 笔记的几种做法", "description": "用 iCloud 云盘、坚果云、Dropbox 或 git 同步笔记文件夹，在妙言里设置笔记位置，并避开冲突副本。", "url": "https://miaoyan.app/zh/blog/sync-markdown-notes-across-devices/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/sync-markdown-notes-across-devices/", "datePublished": "2026-10-19", "dateModified": "2026-12-01", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/sync-markdown-notes-across-devices.webp", "timeRequired": "PT8M", "articleSection": "笔记管理", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "妙言有自己的同步服务吗？", "acceptedAnswer": {"@type": "Answer", "text": "没有，它读写你选的文件夹，由 iCloud 云盘、坚果云、Dropbox 或别的客户端去同步这个文件夹。"}}, {"@type": "Question", "name": "可以配合坚果云使用吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以，在坚果云桌面客户端同步的本地文件夹里新建一个文件夹，设为笔记位置即可，妙言不直接连接坚果云或 WebDAV。"}}, {"@type": "Question", "name": "哪种方式最适合 iPhone？", "acceptedAnswer": {"@type": "Answer", "text": "iCloud 云盘，因为 README 写明了第三方网盘可能没有在系统的「文件」App 里提供可写的文件夹。"}}, {"@type": "Question", "name": "为什么改了文件夹没有生效？", "acceptedAnswer": {"@type": "Answer", "text": "笔记库是在启动时打开的，选了新的笔记位置之后需要重新启动妙言才会生效。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1398,10 +1399,10 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
   <article class="blog-article">
     <nav class="blog-crumb" aria-label="Breadcrumb"><a href="/zh/blog/">博客</a></nav>
     <h1 class="blog-title">跨设备同步 Markdown 笔记的几种做法</h1>
-    <p class="blog-meta"><span><a href="/zh/blog/#topic-notes">笔记管理</a></span><span><time datetime="2026-10-19">2026年10月19日</time></span><span>约 7 分钟</span></p>
+    <p class="blog-meta"><span><a href="/zh/blog/#topic-notes">笔记管理</a></span><span><time datetime="2026-10-19">2026年10月19日</time></span><span>约 8 分钟</span></p>
     <figure class="blog-cover" aria-hidden="true"><img src="/img/blog/cards/sync-markdown-notes-across-devices.webp" width="1600" height="900" alt="" fetchpriority="high"></figure>
     <div class="blog-body">
-<p>妙言自己不做同步，只读写你指定的 Markdown 文件夹，让这个文件夹在各台设备上保持一致的是 iCloud 云盘、坚果云、Dropbox 或者 git 仓库。每个文件夹只选一种同步方式，把它设为偏好设置里的「笔记位置」，剩下的交给文件同步，唯一的风险是两台设备在没同步完时改了同一篇笔记，结果会多出一份冲突副本。</p>
+<p>妙言自己不做同步，只读写你指定的 Markdown 文件夹，让这个文件夹在各台设备上保持一致的是 iCloud 云盘、坚果云、Dropbox 或者 git 仓库。每个文件夹只选一种同步方式，把它设为设置里的「笔记位置」，剩下的交给文件同步；苹果设备共用同一个 iCloud 云盘文件夹时，还能通过系统接力（Handoff）在程序坞或多任务切换器里接着打开另一台设备正在读写的同一篇笔记。唯一的风险是两台设备在没同步完时改了同一篇笔记，产生版本冲突。</p>
 <h2 id="怎么选同步方式">怎么选同步方式</h2>
 <table>
 <thead>
@@ -1442,9 +1443,9 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <h2 id="在妙言里设置存储路径">在妙言里设置存储路径</h2>
 <ol>
 <li>在同步位置里新建一个文件夹，叫 <code>MiaoYan</code> 或别的名字都行，位置可以是 iCloud 云盘、坚果云桌面客户端同步的本地文件夹、Dropbox 文件夹，或者 git 仓库的工作目录。</li>
-<li>按 ⌘, 打开偏好设置，找到「笔记位置」。</li>
+<li>按 ⌘, 打开设置，找到「笔记位置」。</li>
 <li>点「更改」，选择这个文件夹。</li>
-<li>点这一行里出现的「重新启动」，因为妙言在启动时打开笔记库，新文件夹要到下次启动才会用上。</li>
+<li>点这一行里出现的「重启」，因为妙言在启动时打开笔记库，新文件夹要到下次启动才会用上。</li>
 </ol>
 <p>接受文件夹之前，妙言会检查能不能读写，检查不通过就保留当前位置，并提示「妙言无法读取这个文件夹，如果它在云盘里，打开云盘应用并确认它在 Finder 中可见。」README 还补充说，这种情况不会被当作妙言的同步故障，问题出在文件夹或网盘，不在应用。</p>
 <p>妙言不会登录 WebDAV 或网盘账号，它能看到的只有这个文件夹。</p>
@@ -1458,8 +1459,8 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </ul>
 <h2 id="出问题时怎么查怎么恢复">出问题时怎么查、怎么恢复</h2>
 <p><strong>出现了一篇笔记的两份副本。</strong> 两份都打开，把需要的内容复制到要保留的那份，删掉另一份。同步服务会给多出来的文件加标记，比如 Dropbox 的「conflicted copy」，搜这几个字就能找到。</p>
-<p><strong>妙言提示检测到外部修改。</strong> 同步服务拉下了你正打开的笔记的新版本时，妙言会从磁盘重新加载，如果你没保存的编辑内容和磁盘上的不同，它会先把你的文字存进笔记库顶层隐藏的 <code>.miaoyan-conflicts</code> 文件夹，并提示「检测到外部修改，本地内容已备份」，备份至少保留最近的 100 份，以及 30 天以内的所有文件。怀疑文字丢了的时候，先看一下这个文件夹。</p>
-<p><strong>某篇笔记是空的。</strong> 文件可能还没下载完，在访达里打开文件夹，把文件设为离线可用，等同步结束。</p>
+<p><strong>妙言提示检测到外部修改。</strong> Mac 上如果同步服务拉下了正打开笔记的新版本，妙言会从磁盘重新加载；未保存的编辑内容和磁盘不同时，会先把你的文字存进笔记库顶层隐藏的 <code>.miaoyan-conflicts</code> 文件夹（至少保留最近 100 份及 30 天内的所有文件），提示「检测到外部修改，本地内容已备份」。iPhone 和 iPad 上遇到同一篇笔记被外部修改时，则会弹出版本对比抽屉，可选「重新加载」「保留我的修改」或「同时保留两份」。</p>
+<p><strong>某篇笔记是空的。</strong> 妙言会主动向 iCloud 云盘请求下载笔记正文与本地图片附件供离线读取；刚装完应用时等首次同步拉完，或者在访达与「文件」App 里把文件夹设为「保留下载」。</p>
 <p><strong>版本历史不在云端。</strong> 妙言把快照存在自己的支持目录里，不在笔记文件夹中，所以不会同步，见 <a href="/zh/blog/markdown-note-version-history/">Markdown 笔记的版本历史</a>。</p>
 <p><strong>用 git 配合妙言。</strong> 在笔记库文件夹里提交，把 <code>.miaoyan-conflicts/</code> 加进 <code>.gitignore</code>，避免备份文件被提交，另外除非你清楚后果，不要在同一个文件夹上同时跑 git 和网盘同步。</p>
 <h2 id="能避免大多数冲突的习惯">能避免大多数冲突的习惯</h2>
@@ -1484,7 +1485,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
   </article>
   <nav class="blog-related" aria-labelledby="blog-related-title">
     <h2 class="blog-related-title" id="blog-related-title">继续阅读</h2>
-    <ul class="blog-related-list"><li><a href="/zh/blog/local-first-markdown-notes/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">本地优先的 Markdown 笔记怎么管</span><span class="blog-related-meta">约 7 分钟</span></a></li><li><a href="/zh/blog/wikilinks-and-backlinks/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">Markdown 笔记里的 Wikilink 与反向链接</span><span class="blog-related-meta">约 7 分钟</span></a></li><li><a href="/zh/blog/markdown-notes-from-terminal/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">在终端里使用 Markdown 笔记：miao 命令行</span><span class="blog-related-meta">约 6 分钟</span></a></li></ul>
+    <ul class="blog-related-list"><li><a href="/zh/blog/local-first-markdown-notes/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">本地优先的 Markdown 笔记怎么管</span><span class="blog-related-meta">约 8 分钟</span></a></li><li><a href="/zh/blog/wikilinks-and-backlinks/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">Markdown 笔记里的 Wikilink 与反向链接</span><span class="blog-related-meta">约 7 分钟</span></a></li><li><a href="/zh/blog/markdown-notes-from-terminal/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">在终端里使用 Markdown 笔记：miao 命令行</span><span class="blog-related-meta">约 6 分钟</span></a></li></ul>
   </nav>
 </main>
 </div>

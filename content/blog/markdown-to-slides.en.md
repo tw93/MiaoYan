@@ -91,6 +91,7 @@ Because it is reveal.js, speaker notes also follow reveal's convention: a line s
 | Tool | How you write | Output | Needs |
 |---|---|---|---|
 | MiaoYan PPT mode | A note with `---` separators | Slideshow, PDF | MiaoYan on Mac |
+| [MiaoYan Markdown slides](/tools/markdown-slides/) | Markdown with `---` in the browser | Live preview, full-screen presentation, print PDF | Any browser, runs locally |
 | reveal.js | Markdown or HTML | Browser slides, PDF through print | A browser; you set up the page |
 | Marp | Markdown with `---`, based on CommonMark | HTML, PDF, PowerPoint | Marp for VS Code or Marp CLI; PDF and PowerPoint export use Chrome or Chromium |
 | Slidev | Markdown with `---` and per-slide YAML frontmatter | See sli.dev for formats | Install steps are in its Getting Started guide |

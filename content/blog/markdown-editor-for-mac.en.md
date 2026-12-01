@@ -41,18 +41,18 @@ Pick Typora if you want the cleanest WYSIWYG writing surface and work across mac
 
 ## Where MiaoYan fits
 
-MiaoYan is a native Mac app for local Markdown notes. It uses three columns: folders, a note list, and the editor. You set a storage folder in Preferences (`⌘,`), and the notes are `.md`, `.markdown` or `.txt` files inside it. Split mode puts the editor and preview side by side, toggled with `⌘\`, or you can set Default Mode to Split in the Editor tab of Preferences. The project README explains why there is no WYSIWYG: native WYSIWYG in Swift is heavy and fragile, and split mode keeps you writing against the Markdown source.
+MiaoYan is a native Mac app for local Markdown notes. It uses three columns: folders, a note list, and the editor. You set a storage folder in Settings (`⌘,`), and the notes are `.md`, `.markdown` or `.txt` files inside it. Split mode puts the editor and preview side by side, toggled with `⌘\`, or you can set Default Mode to Split in the Editor tab of Settings. The project README explains why there is no WYSIWYG: native WYSIWYG in Swift is heavy and fragile, and split mode keeps you writing against the Markdown source.
 
-Built-in features include KaTeX math, Mermaid, PlantUML and Markmap diagrams, `[[wikilinks]]` with backlinks, per-note version history, auto-format (`⌘⇧L`), HTML, PDF and image export, a `miao` command-line tool, and a presentation mode that turns a note with `---` separators into slides (see [Markdown to slides](/blog/markdown-to-slides/)). There is no plugin system, so you cannot add features that are not built in.
+Built-in features include KaTeX math and `\ce` chemistry, Mermaid, PlantUML and Markmap diagrams, `[[wikilinks]]` with live completion, backlinks and automatic link updates on rename, `#tag` and `todo:` search filters, `==highlights==`, inline footnote popovers, native S3 and Cloudflare R2 image upload, per-note version history, auto-format (`⌘⇧L`), HTML, PDF and image export, a `miao` command-line tool, and a presentation mode that turns a note with `---` separators into slides (see [Markdown to slides](/blog/markdown-to-slides/)). There is no plugin system, so you cannot add features that are not built in.
 
-One App Store purchase covers Mac, iPhone and iPad, and all three open the same notes folder, such as one in iCloud Drive. The Mac app is MIT-licensed and its source is public on GitHub. Get it from the [App Store page](https://apps.apple.com/app/id6759252269) or read the code at [github.com/tw93/MiaoYan](https://github.com/tw93/MiaoYan).
+One App Store purchase covers Mac, iPhone and iPad, with iPad Split View (`⌘\`) and Apple Handoff across all three devices opening the same notes folder in iCloud Drive. The Mac app is MIT-licensed and its source is public on GitHub. Get it from the [App Store page](https://apps.apple.com/app/id6759252269), read the code at [github.com/tw93/MiaoYan](https://github.com/tw93/MiaoYan), or try the browser [Markdown viewer](/tools/markdown-viewer/) first.
 
 ## Where MiaoYan does not fit
 
 - You want WYSIWYG. MiaoYan does not offer it, whereas Typora does.
 - You want a plugin ecosystem, graph view customization or Kanban boards. That is Obsidian's territory.
 - You need Windows or Linux. MiaoYan is Mac, iPhone and iPad only, and requires macOS 12 or later on the Mac.
-- You need word-processor export such as DOCX. Typora lists DOCX and EPUB, whereas MiaoYan's export menu offers HTML, PDF and image, plus a PPT PDF for decks ([Markdown to PDF on Mac](/blog/markdown-to-pdf-mac/) covers what the PDF can and cannot change).
+- You need in-app DOCX or EPUB export. Typora lists DOCX and EPUB, whereas MiaoYan's export menu offers HTML, PDF, image and PPT PDF ([Markdown to PDF on Mac](/blog/markdown-to-pdf-mac/) covers what the PDF can and cannot change; for `.docx`, use MiaoYan's browser [Markdown to Word converter](/tools/markdown-to-word/) or Pandoc).
 - You need offline PlantUML. MiaoYan sends PlantUML text to the public plantuml.com server to render it, covered in the diagrams post.
 
 ## How to check an editor before committing

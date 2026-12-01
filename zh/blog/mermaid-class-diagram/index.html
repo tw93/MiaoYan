@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fbfaf6">
+<meta name="robots" content="max-image-preview:large">
 <meta name="apple-itunes-app" content="app-id=6759252269">
 <script>document.documentElement.classList.add('js')</script>
 <title>Mermaid 类图语法：类、成员、关系和泛型怎么写 · 妙言博客</title>
@@ -20,7 +21,7 @@
 <meta property="og:description" content="在 Markdown 里写 Mermaid classDiagram，成员可见性、泛型、八种关系箭头、数量关系、注解和命名空间，附一个笔记应用例子。">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/mermaid-class-diagram.webp">
 <meta property="article:published_time" content="2026-11-13">
-<meta property="article:modified_time" content="2026-11-21">
+<meta property="article:modified_time" content="2026-12-01">
 <meta property="article:section" content="Markdown 写作">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -28,8 +29,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f" crossorigin fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=f1a19f91cf58" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=67ab73f855e4" crossorigin fetchpriority="high">
 <style id="site-css">
 /* MiaoYan site. Tokens and type follow mole.fit so the two read as one family;
    the accent is MiaoYan's own green and the footer its dark paper. */
@@ -112,28 +113,28 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=f1a19f91cf58") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=67ab73f855e4") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=0ee5f8bad681") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=5f7d86c10076") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=092964b5f52e") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=7fc91bb6817c") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1377,7 +1378,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Mermaid 类图语法：类、成员、关系和泛型怎么写", "item": "https://miaoyan.app/zh/blog/mermaid-class-diagram/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/mermaid-class-diagram/#article", "headline": "Mermaid 类图语法：类、成员、关系和泛型怎么写", "description": "在 Markdown 里写 Mermaid classDiagram，成员可见性、泛型、八种关系箭头、数量关系、注解和命名空间，附一个笔记应用例子。", "url": "https://miaoyan.app/zh/blog/mermaid-class-diagram/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/mermaid-class-diagram/", "datePublished": "2026-11-13", "dateModified": "2026-11-21", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/mermaid-class-diagram.webp", "timeRequired": "PT7M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/"}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "组合和聚合有什么区别？", "acceptedAnswer": {"@type": "Answer", "text": "两个都是「拥有」，组合（*--）里部分离开整体就不存在，比如笔记的版本，聚合（o--）里部分可以独立存在，比如标签，Mermaid 只是一个画实心菱形、一个画空心菱形。"}}, {"@type": "Question", "name": "接口怎么画？", "acceptedAnswer": {"@type": "Answer", "text": "用 <<interface>> 注解，再用 ..|> 连接实现它的类，也有 bar ()-- foo 这种棒棒糖写法，用来画一个简短的接口标记。"}}, {"@type": "Question", "name": "枚举能画吗？", "acceptedAnswer": {"@type": "Answer", "text": "能，用 <<enumeration>> 注解，在类块里一行写一个取值，见上面的 ExportFormat。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Mermaid 类图语法：类、成员、关系和泛型怎么写", "item": "https://miaoyan.app/zh/blog/mermaid-class-diagram/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/mermaid-class-diagram/#article", "headline": "Mermaid 类图语法：类、成员、关系和泛型怎么写", "description": "在 Markdown 里写 Mermaid classDiagram，成员可见性、泛型、八种关系箭头、数量关系、注解和命名空间，附一个笔记应用例子。", "url": "https://miaoyan.app/zh/blog/mermaid-class-diagram/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/mermaid-class-diagram/", "datePublished": "2026-11-13", "dateModified": "2026-12-01", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/mermaid-class-diagram.webp", "timeRequired": "PT7M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "组合和聚合有什么区别？", "acceptedAnswer": {"@type": "Answer", "text": "两个都是「拥有」，组合（*--）里部分离开整体就不存在，比如笔记的版本，聚合（o--）里部分可以独立存在，比如标签，Mermaid 只是一个画实心菱形、一个画空心菱形。"}}, {"@type": "Question", "name": "接口怎么画？", "acceptedAnswer": {"@type": "Answer", "text": "用 <<interface>> 注解，再用 ..|> 连接实现它的类，也有 bar ()-- foo 这种棒棒糖写法，用来画一个简短的接口标记。"}}, {"@type": "Question", "name": "枚举能画吗？", "acceptedAnswer": {"@type": "Answer", "text": "能，用 <<enumeration>> 注解，在类块里一行写一个取值，见上面的 ExportFormat。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1401,7 +1402,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
     <p class="blog-meta"><span><a href="/zh/blog/#topic-writing">Markdown 写作</a></span><span><time datetime="2026-11-13">2026年11月13日</time></span><span>约 7 分钟</span></p>
     <figure class="blog-cover" aria-hidden="true"><img src="/img/blog/cards/mermaid-class-diagram.webp" width="1600" height="900" alt="" fetchpriority="high"></figure>
     <div class="blog-body">
-<p>在 Markdown 里画类图，做法是开一个语言名为 <code>mermaid</code> 的围栏代码块，第一行写 <code>classDiagram</code>，用 <code>class 类名</code> 声明类，再用 <code>&lt;|--</code> 表示继承、<code>*--</code> 表示组合这类箭头把它们连起来，支持 Mermaid 的预览会把文字渲染成 SVG。妙言 V4.11.0 自带 Mermaid 11.14.0 并且离线运行，所以下面的写法都不需要联网。命名空间的显示标签和嵌套命名空间是 Mermaid 11.15.0 才有的，这篇不涉及。</p>
+<p>在 Markdown 里画类图，做法是开一个语言名为 <code>mermaid</code> 的围栏代码块，第一行写 <code>classDiagram</code>，用 <code>class 类名</code> 声明类，再用 <code>&lt;|--</code> 表示继承、<code>*--</code> 表示组合这类箭头把它们连起来，支持 Mermaid 的预览会把文字渲染成 SVG。妙言自带 Mermaid 11.14.0 并且离线运行，所以下面的写法都不需要联网，也可以直接贴进网页端的 <a href="/zh/tools/mermaid-editor/">Mermaid 在线编辑器</a> 预览。命名空间的显示标签和嵌套命名空间是 Mermaid 11.15.0 才有的，这篇不涉及。</p>
 <h2 id="声明一个类">声明一个类</h2>
 <pre><code class="language-markdown">```mermaid
 classDiagram

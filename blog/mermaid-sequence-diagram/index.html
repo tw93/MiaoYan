@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fbfaf6">
+<meta name="robots" content="max-image-preview:large">
 <meta name="apple-itunes-app" content="app-id=6759252269">
 <script>document.documentElement.classList.add('js')</script>
 <title>Mermaid sequence diagram: syntax, arrows and a login example · MiaoYan Blog</title>
@@ -20,7 +21,7 @@
 <meta property="og:description" content="Write a Mermaid sequence diagram in Markdown: participants, arrow types, activation, notes, loop and alt blocks, autonumber, plus a login flow and fixes.">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/mermaid-sequence-diagram.webp">
 <meta property="article:published_time" content="2026-10-24">
-<meta property="article:modified_time" content="2026-11-21">
+<meta property="article:modified_time" content="2026-12-01">
 <meta property="article:section" content="Writing in Markdown">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -110,28 +111,28 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=f1a19f91cf58") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=67ab73f855e4") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=0ee5f8bad681") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=5f7d86c10076") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=092964b5f52e") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=7fc91bb6817c") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1375,7 +1376,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MiaoYan", "item": "https://miaoyan.app/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://miaoyan.app/blog/"}, {"@type": "ListItem", "position": 3, "name": "Mermaid sequence diagram: syntax, arrows and a login example", "item": "https://miaoyan.app/blog/mermaid-sequence-diagram/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/blog/mermaid-sequence-diagram/#article", "headline": "Mermaid sequence diagram: syntax, arrows and a login example", "description": "Write a Mermaid sequence diagram in Markdown: participants, arrow types, activation, notes, loop and alt blocks, autonumber, plus a login flow and fixes.", "url": "https://miaoyan.app/blog/mermaid-sequence-diagram/", "mainEntityOfPage": "https://miaoyan.app/blog/mermaid-sequence-diagram/", "datePublished": "2026-10-24", "dateModified": "2026-11-21", "inLanguage": "en", "image": "https://miaoyan.app/img/blog/cards/mermaid-sequence-diagram.webp", "timeRequired": "PT7M", "articleSection": "Writing in Markdown", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/"}, "isPartOf": {"@id": "https://miaoyan.app/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the difference between participant and actor?", "acceptedAnswer": {"@type": "Answer", "text": "Only the symbol: a box for participant, a stick figure for actor. Use actor for a person."}}, {"@type": "Question", "name": "How do I draw a reply?", "acceptedAnswer": {"@type": "Answer", "text": "Draw a dotted arrow, -->>, in the opposite direction. That is a convention, not a separate message type."}}, {"@type": "Question", "name": "Can I put a diagram inside a note without a network?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. In MiaoYan, Mermaid is bundled and renders offline."}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MiaoYan", "item": "https://miaoyan.app/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://miaoyan.app/blog/"}, {"@type": "ListItem", "position": 3, "name": "Mermaid sequence diagram: syntax, arrows and a login example", "item": "https://miaoyan.app/blog/mermaid-sequence-diagram/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/blog/mermaid-sequence-diagram/#article", "headline": "Mermaid sequence diagram: syntax, arrows and a login example", "description": "Write a Mermaid sequence diagram in Markdown: participants, arrow types, activation, notes, loop and alt blocks, autonumber, plus a login flow and fixes.", "url": "https://miaoyan.app/blog/mermaid-sequence-diagram/", "mainEntityOfPage": "https://miaoyan.app/blog/mermaid-sequence-diagram/", "datePublished": "2026-10-24", "dateModified": "2026-12-01", "inLanguage": "en", "image": "https://miaoyan.app/img/blog/cards/mermaid-sequence-diagram.webp", "timeRequired": "PT7M", "articleSection": "Writing in Markdown", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the difference between participant and actor?", "acceptedAnswer": {"@type": "Answer", "text": "Only the symbol: a box for participant, a stick figure for actor. Use actor for a person."}}, {"@type": "Question", "name": "How do I draw a reply?", "acceptedAnswer": {"@type": "Answer", "text": "Draw a dotted arrow, -->>, in the opposite direction. That is a convention, not a separate message type."}}, {"@type": "Question", "name": "Can I put a diagram inside a note without a network?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. In MiaoYan, Mermaid is bundled and renders offline."}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1399,7 +1400,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
     <p class="blog-meta"><span><a href="/blog/#topic-writing">Writing in Markdown</a></span><span><time datetime="2026-10-24">Oct 24, 2026</time></span><span>7 min read</span></p>
     <figure class="blog-cover" aria-hidden="true"><img src="/img/blog/cards/mermaid-sequence-diagram.webp" width="1600" height="900" alt="" fetchpriority="high"></figure>
     <div class="blog-body">
-<p>A Mermaid sequence diagram starts with the line <code>sequenceDiagram</code> inside a fenced block tagged <code>mermaid</code>, followed by one line per message in the form <code>Sender-&gt;&gt;Receiver: text</code>. Participants appear in the order they are first mentioned, so for a small diagram you can skip declaring them. Declare them when you want readable labels, a fixed order or a stick figure. This post covers the syntax up to Mermaid 11.14.0, which is the version MiaoYan V4.11.0 bundles; the <a href="/blog/mermaid-diagrams-in-markdown/">overview of Mermaid in Markdown</a> covers the other diagram types.</p>
+<p>A Mermaid sequence diagram starts with the line <code>sequenceDiagram</code> inside a fenced block tagged <code>mermaid</code>, followed by one line per message in the form <code>Sender-&gt;&gt;Receiver: text</code>. Participants appear in the order they are first mentioned, so for a small diagram you can skip declaring them. Declare them when you want readable labels, a fixed order or a stick figure. This post covers the syntax up to Mermaid 11.14.0, which is the version MiaoYan bundles; the <a href="/blog/mermaid-diagrams-in-markdown/">overview of Mermaid in Markdown</a> covers the other diagram types, and you can test any snippet below in the browser <a href="/tools/mermaid-editor/">Mermaid live editor</a>.</p>
 <h2 id="the-smallest-diagram">The smallest diagram</h2>
 <pre><code class="language-markdown">```mermaid
 sequenceDiagram
@@ -1585,7 +1586,7 @@ sequenceDiagram
   </article>
   <nav class="blog-related" aria-labelledby="blog-related-title">
     <h2 class="blog-related-title" id="blog-related-title">Keep reading</h2>
-    <ul class="blog-related-list"><li><a href="/blog/markdown-editor-for-mac/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Choosing a Markdown editor for Mac</span><span class="blog-related-meta">7 min read</span></a></li><li><a href="/blog/markdown-indent/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Markdown indent: why spaces vanish and what works instead</span><span class="blog-related-meta">7 min read</span></a></li><li><a href="/blog/markdown-superscript-subscript/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Markdown superscript and subscript: what works</span><span class="blog-related-meta">8 min read</span></a></li></ul>
+    <ul class="blog-related-list"><li><a href="/blog/markdown-editor-for-mac/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Choosing a Markdown editor for Mac</span><span class="blog-related-meta">8 min read</span></a></li><li><a href="/blog/markdown-indent/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Markdown indent: why spaces vanish and what works instead</span><span class="blog-related-meta">7 min read</span></a></li><li><a href="/blog/markdown-superscript-subscript/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Markdown superscript and subscript: what works</span><span class="blog-related-meta">8 min read</span></a></li></ul>
   </nav>
 </main>
 </div>

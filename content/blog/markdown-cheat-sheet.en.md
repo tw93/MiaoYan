@@ -119,13 +119,16 @@ In MiaoYan's preview, a table spans the width of the note, and a table too wide 
 
 A task item is a list item whose text starts with `[ ]` for an open task or `[x]` for a done one, followed by a space. The space inside the brackets matters: `[]` stays literal text, and so does `-[ ]` with no space after the hyphen. Task items nest like any other list item.
 
-In MiaoYan, you can click the checkbox in preview mode to toggle it, and the change is written back to the file as `- [x]` or `- [ ]`, so the note stays plain Markdown. To find the line to change, MiaoYan uses the item's own line in the note, so items written with a hyphen, `*`, `+` or a number, and with a lowercase `x` or a capital `X`, all toggle the right line.
+In MiaoYan, you can click the checkbox either in preview mode or directly on the `[ ]` / `[x]` marker in the source editor to toggle it, and the change is written back to the file as `- [x]` or `- [ ]`, so the note stays plain Markdown. To find the line to change, MiaoYan uses the item's own line in the note, so items written with a hyphen, `*`, `+` or a number, and with a lowercase `x` or a capital `X`, all toggle the right line.
 
-### Strikethrough
+### Strikethrough and highlight
 
 ```markdown
 ~~removed text~~
+==highlighted text==
 ```
+
+`~~text~~` is part of GFM; `==text==` is an editor extension that MiaoYan renders as `<mark>`.
 
 ### Autolinks
 
@@ -141,7 +144,7 @@ The claim needs a source.[^1]
 [^1]: Here is the source.
 ```
 
-Footnotes are not part of the GFM specification, so treat them as an app feature. MiaoYan enables footnote parsing.
+Footnotes are not part of the GFM specification, so treat them as an app feature. MiaoYan enables footnote parsing and opens an inline popover when you click `[^1]` in the preview.
 
 ### Math and diagrams
 
@@ -171,7 +174,7 @@ MiaoYan renders raw HTML in the preview, and `/fold` followed by `Tab` inserts t
 
 ### Wikilinks and frontmatter
 
-`[[Project plan]]` links to another note by its exact title, without the `.md` suffix, and MiaoYan builds backlinks from them. A YAML block at the very start of the note between two `---` lines is treated as frontmatter and hidden in the rendered preview.
+`[[Project plan]]` links to another note by its exact title, without the `.md` suffix (`[[Project plan|plan]]` sets display text and `[[Project plan#Goals]]` jumps to a heading); typing `[[` offers live title completion and MiaoYan builds clickable backlinks from them. A YAML block at the very start of the note between two `---` lines is treated as frontmatter, hidden in the rendered preview, and indexed for `#tag` search when it includes `tags:`.
 
 ### Subscript and superscript
 
@@ -179,7 +182,7 @@ MiaoYan's bundled syntax guide writes `H<sub>2</sub>O` and `26<sup>th</sup>`, be
 
 ## How the pieces fit
 
-Markdown source passes through a parser that produces HTML. CommonMark specifies how the core syntax maps to HTML, and GFM adds extra rules on top. MiaoYan's preview uses a Swift port of cmark-gfm with four extensions attached: table, footnotes, strikethrough and tasklist. The HTML then loads into a web view, where KaTeX turns math into typeset output and the diagram libraries turn fenced blocks into SVG. That split explains most surprises. If it fails in the parser, the syntax is wrong or unsupported. If it fails later, it is a renderer problem such as a math error or a diagram typo.
+Markdown source passes through a parser that produces HTML. CommonMark specifies how the core syntax maps to HTML, and GFM adds extra rules on top. MiaoYan's preview uses a Swift port of cmark-gfm with five extensions attached: table, footnotes, strikethrough, tasklist and autolink. The HTML then loads into a web view, where KaTeX turns math into typeset output and the diagram libraries turn fenced blocks into SVG. That split explains most surprises. If it fails in the parser, the syntax is wrong or unsupported. If it fails later, it is a renderer problem such as a math error or a diagram typo.
 
 ## Common mistakes
 
@@ -189,7 +192,7 @@ Markdown source passes through a parser that produces HTML. CommonMark specifies
 - Unbalanced code fences, which swallow the rest of the note. Count the backtick lines.
 - A single `---` directly under a line of text, which some parsers read as a heading underline.
 
-To check a note, open it in preview and look for literal syntax characters left on the page. They mark the lines the parser did not understand.
+To check a note, open it in preview (or paste it into the browser [Markdown viewer](/tools/markdown-viewer/)) and look for literal syntax characters left on the page; to practice each rule hands-on, step through the 26 interactive exercises in [Learn Markdown](/learn/).
 
 ## FAQ
 

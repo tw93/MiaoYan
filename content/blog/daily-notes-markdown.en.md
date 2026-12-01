@@ -72,7 +72,7 @@ So the script is the better tool for creating the day, and `miao` is better for 
 
 ## Link days together
 
-In the `Links` section, write `[[2026-11-13]]` for yesterday or `[[Project plan]]` for something the day touched. A wikilink matches a note title exactly, and the match searches the whole library, so `[[2026-11-13]]` works from any folder and the year folder never appears in the link. Backlinks give the reverse view: open the document properties panel with Command Option I, and the "Backlinks" line lists every note that links to the current one, so a project note shows each day that mentioned it. Syntax and limits are in [Wikilinks and backlinks](/blog/wikilinks-and-backlinks/). If recurring ideas deserve their own notes, [Zettelkasten with Markdown notes](/blog/zettelkasten-markdown-notes/) covers that step.
+In the `Links` section, write `[[2026-11-13]]` for yesterday or `[[Project plan]]` for something the day touched; typing `[[` brings up live title completion across the library. A wikilink matches a note title from any folder, so the year folder never appears in the link. Backlinks give the reverse view: open the info popover with Command Option I, and clicking any entry under "Backlinks" jumps straight to that day's note, while typing `todo:` in the search bar lists every daily note that still has unchecked tasks. Syntax and limits are in [Wikilinks and backlinks](/blog/wikilinks-and-backlinks/). If recurring ideas deserve their own notes, [Zettelkasten with Markdown notes](/blog/zettelkasten-markdown-notes/) covers that step.
 
 ## Find things later
 

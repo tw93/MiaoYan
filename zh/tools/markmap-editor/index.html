@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fbfaf6">
+<meta name="robots" content="max-image-preview:large">
 <meta name="apple-itunes-app" content="app-id=6759252269">
 <script>document.documentElement.classList.add('js')</script>
 <title>Markmap 在线编辑：Markdown 大纲生成思维导图，下载 PNG 和 SVG</title>
@@ -24,8 +25,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f" crossorigin fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=f1a19f91cf58" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=67ab73f855e4" crossorigin fetchpriority="high">
 <style id="site-css">
 /* MiaoYan site. Tokens and type follow mole.fit so the two read as one family;
    the accent is MiaoYan's own green and the footer its dark paper. */
@@ -108,28 +109,28 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=f1a19f91cf58") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=67ab73f855e4") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=0ee5f8bad681") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=5f7d86c10076") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=092964b5f52e") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=7fc91bb6817c") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1373,7 +1374,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "Markdown 在线工具", "item": "https://miaoyan.app/zh/tools/"}, {"@type": "ListItem", "position": 3, "name": "Markmap 思维导图", "item": "https://miaoyan.app/zh/tools/markmap-editor/"}]}, {"@type": "WebApplication", "@id": "https://miaoyan.app/zh/tools/markmap-editor/#app", "name": "Markmap 思维导图", "description": "免费的 Markmap 在线编辑器，Markdown 标题和列表边写边变成思维导图，用妙言的配色，可以收起、缩放，下载 PNG 和 SVG。", "url": "https://miaoyan.app/zh/tools/markmap-editor/", "inLanguage": "zh-CN", "applicationCategory": "DesignApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/"}, "publisher": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "和 Mermaid 的思维导图有什么不同？", "acceptedAnswer": {"@type": "Answer", "text": "Markmap 直接读 Markdown 的标题和列表，平时写的大纲不用改就能画，分支还能点开收起，Mermaid 的 mindmap 要按缩进写它自己的一套写法，节点形状用括号标出来，好处是能和流程图、时序图写在同一个地方。手上已经有一份大纲就用 Markmap，想和别的图放在一起就用 Mermaid 在线编辑。"}}, {"@type": "Question", "name": "导出的图片和网页上看到的一样吗？", "acceptedAnswer": {"@type": "Answer", "text": "一样的布局和颜色，导出的是当前展开的样子，收起的分支不会出现在图里。PNG 按两倍大小导出，SVG 里的节点文字是普通的 SVG 文本，放进别的软件里也能正常显示和改字。"}}, {"@type": "Question", "name": "和妙言里的导图有什么不同？", "acceptedAnswer": {"@type": "Answer", "text": "用的是妙言同一版本的 Markmap 和配色，妙言的预览里导图大小固定、不能点击收起，这里可以收起、缩放和拖动，方便看一份很长的大纲。"}}, {"@type": "Question", "name": "大纲会保存吗？", "acceptedAnswer": {"@type": "Answer", "text": "最后一次的大纲存在这个浏览器里，下次打开还在，换了浏览器或者清掉网站数据就没了，大纲只在浏览器里画，不会发到服务器。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "Markdown 在线工具", "item": "https://miaoyan.app/zh/tools/"}, {"@type": "ListItem", "position": 3, "name": "Markmap 思维导图", "item": "https://miaoyan.app/zh/tools/markmap-editor/"}]}, {"@type": "WebApplication", "@id": "https://miaoyan.app/zh/tools/markmap-editor/#app", "name": "Markmap 思维导图", "description": "免费的 Markmap 在线编辑器，Markdown 标题和列表边写边变成思维导图，用妙言的配色，可以收起、缩放，下载 PNG 和 SVG。", "url": "https://miaoyan.app/zh/tools/markmap-editor/", "inLanguage": "zh-CN", "applicationCategory": "DesignApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "publisher": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "和 Mermaid 的思维导图有什么不同？", "acceptedAnswer": {"@type": "Answer", "text": "Markmap 直接读 Markdown 的标题和列表，平时写的大纲不用改就能画，分支还能点开收起，Mermaid 的 mindmap 要按缩进写它自己的一套写法，节点形状用括号标出来，好处是能和流程图、时序图写在同一个地方。手上已经有一份大纲就用 Markmap，想和别的图放在一起就用 Mermaid 在线编辑。"}}, {"@type": "Question", "name": "导出的图片和网页上看到的一样吗？", "acceptedAnswer": {"@type": "Answer", "text": "一样的布局和颜色，导出的是当前展开的样子，收起的分支不会出现在图里。PNG 按两倍大小导出，SVG 里的节点文字是普通的 SVG 文本，放进别的软件里也能正常显示和改字。"}}, {"@type": "Question", "name": "和妙言里的导图有什么不同？", "acceptedAnswer": {"@type": "Answer", "text": "用的是妙言同一版本的 Markmap 和配色，妙言的预览里导图大小固定、不能点击收起，这里可以收起、缩放和拖动，方便看一份很长的大纲。"}}, {"@type": "Question", "name": "大纲会保存吗？", "acceptedAnswer": {"@type": "Answer", "text": "最后一次的大纲存在这个浏览器里，下次打开还在，换了浏览器或者清掉网站数据就没了，大纲只在浏览器里画，不会发到服务器。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1466,7 +1467,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
     </div>
   </div>
 </footer>
-<script type="application/json" id="markmap-data">{"vendor":["/assets/vendor/d3-6.7.0.min.js?v=fbb8da602a76","/assets/vendor/markmap-0.14.min.js?v=40ba3d1e3c2c","/assets/vendor/miaoyan-theme-config.js?v=6fd8cd13a7a7"],"katex":["/assets/vendor/katex-0.16.47.min.js?v=a29d2961d314"],"katexCss":"/assets/vendor/katex/katex.min.css?v=0289a02cf451","font":"-apple-system, BlinkMacSystemFont, Helvetica Neue, PingFang SC, Hiragino Sans GB, Microsoft YaHei UI, Microsoft YaHei, Arial, sans-serif","codeFont":"SFMono-Regular, Menlo, Consolas, \"Liberation Mono\", \"Courier New\", monospace","ink":"#262626","link":"#1C5D33","strings":{"loadFailed":"Markmap 没加载上，检查网络后刷新页面。","copiedMarkdown":"已复制成 Markdown 代码块。","copiedImage":"图片已复制，可以直接粘贴。","copyFailed":"这个浏览器不允许复制。","exportFailed":"这个浏览器存不了这张图。","empty":"写一份大纲就能画出导图。","oldBrowser":"这个浏览器打不开导图链接，更新一下或者换个浏览器打开。"}}</script>
+<script type="application/json" id="markmap-data">{"vendor":["/assets/vendor/d3-6.7.0.min.js?v=fbb8da602a76","/assets/vendor/markmap-0.14.min.js?v=40ba3d1e3c2c","/assets/vendor/miaoyan-theme-config.js?v=6fd8cd13a7a7"],"katex":["/assets/vendor/katex-0.16.47.min.js?v=a29d2961d314","/assets/vendor/katex/mhchem.min.js?v=aaf20145c0b8"],"katexCss":"/assets/vendor/katex/katex.min.css?v=0289a02cf451","font":"-apple-system, BlinkMacSystemFont, Helvetica Neue, PingFang SC, Hiragino Sans GB, Microsoft YaHei UI, Microsoft YaHei, Arial, sans-serif","codeFont":"SFMono-Regular, Menlo, Consolas, \"Liberation Mono\", \"Courier New\", monospace","ink":"#262626","link":"#1C5D33","strings":{"loadFailed":"Markmap 没加载上，检查网络后刷新页面。","copiedMarkdown":"已复制成 Markdown 代码块。","copiedImage":"图片已复制，可以直接粘贴。","copyFailed":"这个浏览器不允许复制。","exportFailed":"这个浏览器存不了这张图。","empty":"写一份大纲就能画出导图。","oldBrowser":"这个浏览器打不开导图链接，更新一下或者换个浏览器打开。"}}</script>
 <script src="/assets/tools/tool-shell.js?v=d6d7f614e4e0" defer></script>
 <script src="/assets/tools/save-to-miaoyan.js?v=a189c8ac6217" defer></script>
 <script src="/assets/tools/md-highlight.js?v=fe9f44b7f773" defer></script>

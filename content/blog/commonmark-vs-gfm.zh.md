@@ -1,4 +1,4 @@
-CommonMark 是对 Markdown 核心语法的一份精确规范，GitHub Flavored Markdown（GFM）是它的严格超集，多出了表格、任务列表、删除线、扩展自动链接，以及对几个危险 HTML 标签的过滤。再往外的脚注、公式、提示框、图表这些都是各个应用自己的功能，不在任何标准里。想让一篇笔记到哪都渲染一致，就只用 CommonMark 加上你实测过的 GFM 扩展。妙言用的是 cmark-gfm 解析器，打开了五个扩展，然后在预览里另外加上公式、提示框和图表。
+CommonMark 是对 Markdown 核心语法的一份精确规范，GitHub Flavored Markdown（GFM）是它的严格超集，多出了表格、任务列表、删除线、扩展自动链接，以及对几个危险 HTML 标签的过滤。再往外的脚注、高亮、公式、提示框、图表这些都是各个应用自己的功能，不在任何标准里。想让一篇笔记到哪都渲染一致，就只用 CommonMark 加上你实测过的 GFM 扩展。妙言用的是 cmark-gfm 解析器，打开了五个扩展，然后在预览里另外加上公式、高亮、提示框和图表；想逐条练习这两层语法可以打开 [Markdown 教程](/zh/learn/)，也可以贴进 [Markdown 在线预览](/zh/tools/markdown-viewer/) 直接对比。
 
 ## 为什么会有这么多方言
 

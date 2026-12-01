@@ -34,9 +34,9 @@ MiaoYan's preview uses a Swift build of cmark-gfm with five extensions turned on
 
 In the preview, the page script (`common.js`) enables every checkbox and records the source line of its list item. A click sends that line to the app, and the app (`HandlerCheckbox` in `MPreviewHandlers.swift`) finds the box on that line, swaps the space or `x` between the brackets for the other one and saves the note.
 
-This mechanism explains the edge cases. The app works from the source line, so the box you click is the one that changes, whichever marker the note uses: `-`, `*`, `+`, `1.` or `1)`, a lowercase or capital `X`, and a task on a quoted line all count. Text such as `- [ ] ` inside a fenced code block draws no checkbox, so it is never clicked and never changed. If a click changes nothing, check that the line really renders as a task. The iPhone and iPad app has done the same in its reading view since V4.9.0: tap a box and that line is rewritten and saved, without opening the editor.
+This mechanism explains the edge cases. The app works from the source line, so the box you click is the one that changes, whichever marker the note uses: `-`, `*`, `+`, `1.` or `1)`, a lowercase or capital `X`, and a task on a quoted line all count. Text such as `- [ ] ` inside a fenced code block draws no checkbox, so it is never clicked and never changed. If a click changes nothing, check that the line really renders as a task. The iPhone and iPad app does the same in its reading view: tap a box and that line is rewritten and saved, without opening the editor.
 
-In the editor, the Format menu has a "Todo" item (`⌘T`, labeled 「待办」 in the Chinese interface). On a line that is not a task it inserts `- [ ] `, and on a task it switches between `- [ ] ` and `- [x] `. It changes only the character between the brackets, so indented and numbered tasks work too, and pressing Return on a task line starts the next one unticked. Typing `/task` and pressing `Tab` inserts a three-line template, two open tasks and one done, with Chinese placeholder text; the Tab Quick Input menu lists it as "/task - Task List".
+You do not have to switch to preview to check items off. Clicking or tapping the `[ ]` or `[x]` marker directly in the Markdown source editor on Mac, iPhone or iPad toggles it in place while keeping your cursor where you were typing. In the Format menu, "Todo" (`⌘T`, labeled 「待办」 in the Chinese interface) inserts `- [ ] ` on an ordinary line and toggles between `- [ ] ` and `- [x] ` on a task line, preserving indentation and numbered prefixes; pressing Return on a task line starts the next one unticked. Typing `/task` and pressing `Tab` inserts a three-line starter checklist.
 
 ## Tasks inside blockquotes
 
@@ -49,7 +49,9 @@ MiaoYan's cmark-gfm does not turn these into checkboxes. The quote holds a norma
 
 ## Finding open tasks across notes
 
-Because a task is plain text, a search tool can list what is left. In a folder of Markdown notes, ripgrep shows every open item with its file and line:
+Inside MiaoYan on Mac, iPhone or iPad, type `todo:` in the search bar (alone or combined with keywords and `#tags`, such as `todo: #release`) to filter down to notes that still have at least one unchecked `- [ ]` item.
+
+Because a task is plain text, a command-line search tool can also list what is left. In a folder of Markdown notes, ripgrep shows every open item with its file and line:
 
 ````bash
 rg -n -F -- '- [ ]' ~/Notes

@@ -1,4 +1,4 @@
-The reliable way to turn Markdown into a Word file is Pandoc: `pandoc note.md -o note.docx` converts headings, lists, tables, code and math into real Word structures, and `--reference-doc` lets you set the fonts and styles of the result. MiaoYan does not write `.docx`. Its exports are HTML, PNG image and PDF, so inside MiaoYan the choices are to export something Word can read or paste, or to run Pandoc on the same note file. Diagrams, callouts and wikilinks need a manual step in either case.
+The reliable way to turn Markdown into a Word file on the command line is Pandoc: `pandoc note.md -o note.docx` converts headings, lists, tables, code and math into real Word structures, and `--reference-doc` lets you set the fonts and styles of the result. For a quick one-off conversion without installing anything, MiaoYan's browser [Markdown to Word converter](/tools/markdown-to-word/) generates a `.docx` locally in your browser with editable Word equations and rendered Mermaid diagrams. Inside the MiaoYan app itself, File > Export offers HTML, PNG image and PDF, so you either run the browser tool or Pandoc on the `.md` file, or export PDF/HTML when the recipient only reads.
 
 ## The Pandoc route
 
@@ -50,6 +50,7 @@ MiaoYan's File > Export submenu has HTML, Image, PDF and MiaoYan PPT PDF. None i
 - **PDF.** File > Export > PDF prints the preview onto a fixed A4 page and saves it in Downloads. Use it when the recipient only reads, or when diagrams must stay exactly as drawn. [Markdown to PDF on Mac](/blog/markdown-to-pdf-mac/) covers what it contains.
 - **HTML.** File > Export > HTML writes `Title.html`. Its styles and scripts load from MiaoYan's CDN and local images are embedded in the file, as described in [Markdown to HTML](/blog/markdown-to-html/). You can open it in a browser, select the content and paste it into Word, but what Word keeps from pasted HTML varies, so try it with your own note and check the result.
 - **Image.** Writes a PNG of the whole preview, which suits a single figure more than a document.
+- **Browser Markdown to Word.** When you need an editable `.docx` without setting up Pandoc, paste the note into MiaoYan's [Markdown to Word tool](/tools/markdown-to-word/). Everything runs locally in your browser: headings, tables, blockquotes and code become native Word styles, `$...$` and `$$...$$` formulas convert into editable Word OMML equations, and Mermaid fenced blocks render into high-resolution images inside the document.
 
 ## What survives and what breaks
 
@@ -80,9 +81,9 @@ Pandoc's raw blocks can insert Word-specific XML, such as a page break, into a d
 
 ## FAQ
 
-### Can MiaoYan save a .docx directly?
+### Can MiaoYan save a `.docx` directly?
 
-No. MiaoYan exports HTML, Image, PDF and MiaoYan PPT PDF. Use Pandoc on the note file for a docx.
+The Mac and iOS apps export HTML, Image, PDF and MiaoYan PPT PDF rather than `.docx`. For an editable `.docx`, paste the note into the browser [Markdown to Word converter](/tools/markdown-to-word/) or run Pandoc on the `.md` file.
 
 ### Why do my Chinese characters look different from the English ones?
 

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fbfaf6">
+<meta name="robots" content="max-image-preview:large">
 <meta name="apple-itunes-app" content="app-id=6759252269">
 <script>document.documentElement.classList.add('js')</script>
 <title>Markdown to HTML: Pandoc, markdown-it and MiaoYan export · MiaoYan Blog</title>
@@ -110,28 +111,28 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=f1a19f91cf58") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=67ab73f855e4") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=0ee5f8bad681") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=5f7d86c10076") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=092964b5f52e") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=7fc91bb6817c") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1375,7 +1376,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MiaoYan", "item": "https://miaoyan.app/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://miaoyan.app/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown to HTML: Pandoc, markdown-it and MiaoYan export", "item": "https://miaoyan.app/blog/markdown-to-html/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/blog/markdown-to-html/#article", "headline": "Markdown to HTML: Pandoc, markdown-it and MiaoYan export", "description": "Convert Markdown to HTML with Pandoc, cmark-gfm or markdown-it, fragment vs full page, raw HTML safety, and what MiaoYan's HTML export includes.", "url": "https://miaoyan.app/blog/markdown-to-html/", "mainEntityOfPage": "https://miaoyan.app/blog/markdown-to-html/", "datePublished": "2026-10-19", "dateModified": "2026-11-21", "inLanguage": "en", "image": "https://miaoyan.app/img/blog/cards/markdown-to-html.webp", "timeRequired": "PT7M", "articleSection": "Writing in Markdown", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/"}, "isPartOf": {"@id": "https://miaoyan.app/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do I need to host the HTML?", "acceptedAnswer": {"@type": "Answer", "text": "No. It opens from disk in any browser, though a MiaoYan export needs a network connection for its styles and scripts."}}, {"@type": "Question", "name": "Which tool gives the cleanest HTML?", "acceptedAnswer": {"@type": "Answer", "text": "cmark-gfm and markdown-it give plain fragments. Pandoc with -s gives a full page, and its output depends on the extensions you enable."}}, {"@type": "Question", "name": "Can MiaoYan convert a whole folder?", "acceptedAnswer": {"@type": "Answer", "text": "The export menu works on the selected note only."}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MiaoYan", "item": "https://miaoyan.app/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://miaoyan.app/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown to HTML: Pandoc, markdown-it and MiaoYan export", "item": "https://miaoyan.app/blog/markdown-to-html/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/blog/markdown-to-html/#article", "headline": "Markdown to HTML: Pandoc, markdown-it and MiaoYan export", "description": "Convert Markdown to HTML with Pandoc, cmark-gfm or markdown-it, fragment vs full page, raw HTML safety, and what MiaoYan's HTML export includes.", "url": "https://miaoyan.app/blog/markdown-to-html/", "mainEntityOfPage": "https://miaoyan.app/blog/markdown-to-html/", "datePublished": "2026-10-19", "dateModified": "2026-11-21", "inLanguage": "en", "image": "https://miaoyan.app/img/blog/cards/markdown-to-html.webp", "timeRequired": "PT7M", "articleSection": "Writing in Markdown", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do I need to host the HTML?", "acceptedAnswer": {"@type": "Answer", "text": "No. It opens from disk in any browser, though a MiaoYan export needs a network connection for its styles and scripts."}}, {"@type": "Question", "name": "Which tool gives the cleanest HTML?", "acceptedAnswer": {"@type": "Answer", "text": "cmark-gfm and markdown-it give plain fragments. Pandoc with -s gives a full page, and its output depends on the extensions you enable."}}, {"@type": "Question", "name": "Can MiaoYan convert a whole folder?", "acceptedAnswer": {"@type": "Answer", "text": "The export menu works on the selected note only."}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1456,7 +1457,7 @@ npx markdown-it note.md -o note.html
   </article>
   <nav class="blog-related" aria-labelledby="blog-related-title">
     <h2 class="blog-related-title" id="blog-related-title">Keep reading</h2>
-    <ul class="blog-related-list"><li><a href="/blog/markdown-editor-for-mac/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Choosing a Markdown editor for Mac</span><span class="blog-related-meta">7 min read</span></a></li><li><a href="/blog/markdown-blockquotes-and-nested-lists/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Markdown blockquotes and nested lists: indent rules</span><span class="blog-related-meta">7 min read</span></a></li><li><a href="/blog/markdown-to-word/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Markdown to Word: Pandoc, reference.docx and MiaoYan exports</span><span class="blog-related-meta">7 min read</span></a></li></ul>
+    <ul class="blog-related-list"><li><a href="/blog/markdown-editor-for-mac/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Choosing a Markdown editor for Mac</span><span class="blog-related-meta">8 min read</span></a></li><li><a href="/blog/markdown-blockquotes-and-nested-lists/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Markdown blockquotes and nested lists: indent rules</span><span class="blog-related-meta">7 min read</span></a></li><li><a href="/blog/markdown-to-word/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Markdown to Word: Pandoc, reference.docx and MiaoYan exports</span><span class="blog-related-meta">8 min read</span></a></li></ul>
   </nav>
 </main>
 </div>

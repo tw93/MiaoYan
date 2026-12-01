@@ -1,4 +1,4 @@
-Mermaid 时序图的写法，是在语言名为 `mermaid` 的围栏代码块里先写一行 `sequenceDiagram`，后面每条消息一行，格式是 `发送方->>接收方: 文字`。参与者按第一次出现的顺序排列，图很小的时候可以不声明，想要好读的标签、固定的顺序或者火柴人，再单独声明。本文讲到 Mermaid 11.14.0 为止的语法，这是妙言 V4.11.0 随应用打包的版本，其他图类型放在 [Markdown 里画 Mermaid 图](/zh/blog/mermaid-diagrams-in-markdown/) 那篇里。
+Mermaid 时序图的写法，是在语言名为 `mermaid` 的围栏代码块里先写一行 `sequenceDiagram`，后面每条消息一行，格式是 `发送方->>接收方: 文字`。参与者按第一次出现的顺序排列，图很小的时候可以不声明，想要好读的标签、固定的顺序或者火柴人，再单独声明。本文讲到 Mermaid 11.14.0 为止的语法，这是妙言随应用打包的版本，其他图类型放在 [Markdown 里画 Mermaid 图](/zh/blog/mermaid-diagrams-in-markdown/) 那篇里，文中示例都可以直接贴进 [Mermaid 在线编辑器](/zh/tools/mermaid-editor/) 调试。
 
 ## 最小的时序图
 

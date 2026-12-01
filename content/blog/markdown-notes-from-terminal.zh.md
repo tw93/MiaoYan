@@ -102,7 +102,7 @@ npx skills add tw93/MiaoYan/skills/miaoyan -g
 
 ## 常见故障
 
-- **「Notes directory not found.」** 设置环境变量 `MIAOYAN_PATH`，或者先打开一次妙言，在偏好设置里选好文件夹。
+- **「Notes directory not found.」** 设置环境变量 `MIAOYAN_PATH`，或者先打开一次妙言，在设置里选好文件夹。
 - **两篇笔记同名。** `miao cat` 和 `miao open` 会把完全一致的标题解析到最先匹配的文件，遇到标题重复时改用 `Projects/Plan` 这样的相对路径即可。
 - **`miao search` 结果太多或太少。** 有 ripgrep 时是字面字符串匹配，没有时 `grep` 会把查询当成模式。
 - **`miao new` 好像没反应。** 它是交给应用处理的，检查是否装了妙言并允许它打开。

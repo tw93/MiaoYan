@@ -101,7 +101,7 @@ UI = {
     },
 }
 
-AUTHOR = {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/"}
+AUTHOR = {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 FIGURE_RE = re.compile(r"^\[\[figure:([a-z0-9-]+)\|([^|\]]+)\|([^\]]+)\]\]$", re.M)
 # The site links to the App Store and GitHub only, never to a Mac download.
@@ -341,6 +341,7 @@ def head(lang, *, title, desc, canonical, en_url, zh_url, og_type, image, jsonld
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fbfaf6">
+<meta name="robots" content="max-image-preview:large">
 <meta name="apple-itunes-app" content="app-id=6759252269">
 <script>document.documentElement.classList.add('js')</script>
 <title>{esc(title)}</title>

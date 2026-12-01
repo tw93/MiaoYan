@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fbfaf6">
+<meta name="robots" content="max-image-preview:large">
 <meta name="apple-itunes-app" content="app-id=6759252269">
 <script>document.documentElement.classList.add('js')</script>
 <title>Markdown table of contents: manual, [TOC] and generators · MiaoYan Blog</title>
@@ -110,28 +111,28 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=f1a19f91cf58") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=67ab73f855e4") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=0ee5f8bad681") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=5f7d86c10076") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=092964b5f52e") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=7fc91bb6817c") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1375,7 +1376,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MiaoYan", "item": "https://miaoyan.app/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://miaoyan.app/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown table of contents: manual, [TOC] and generators", "item": "https://miaoyan.app/blog/markdown-table-of-contents/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/blog/markdown-table-of-contents/#article", "headline": "Markdown table of contents: manual, [TOC] and generators", "description": "Markdown has no TOC syntax. Write anchor links by hand, use [TOC] where it works, or generate one with doctoc, VS Code or Pandoc, and fix links that do not jump.", "url": "https://miaoyan.app/blog/markdown-table-of-contents/", "mainEntityOfPage": "https://miaoyan.app/blog/markdown-table-of-contents/", "datePublished": "2026-10-28", "dateModified": "2026-11-21", "inLanguage": "en", "image": "https://miaoyan.app/img/blog/cards/markdown-table-of-contents.webp", "timeRequired": "PT8M", "articleSection": "Writing in Markdown", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/"}, "isPartOf": {"@id": "https://miaoyan.app/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I add a table of contents in Markdown?", "acceptedAnswer": {"@type": "Answer", "text": "Write a nested list of [text](#anchor) links by hand, or generate it with doctoc or the VS Code extension Markdown All in One. A [TOC] marker works only in tools that support it."}}, {"@type": "Question", "name": "Does GitHub support [TOC]?", "acceptedAnswer": {"@type": "Answer", "text": "GitHub's syntax documentation does not list it. GitHub instead shows an Outline menu in the file header when a file has two or more headings."}}, {"@type": "Question", "name": "Why does my table of contents link not jump?", "acceptedAnswer": {"@type": "Answer", "text": "The anchor does not match the heading id your renderer generates. On GitHub it is lowercase with hyphens and punctuation removed; other tools differ."}}, {"@type": "Question", "name": "Can I get a table of contents in an exported PDF?", "acceptedAnswer": {"@type": "Answer", "text": "MiaoYan's PDF export does not print the TOC panel, but it adds h1 to h3 as PDF bookmarks. For a printed contents page, Pandoc with -s --toc can produce one in its own output formats."}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MiaoYan", "item": "https://miaoyan.app/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://miaoyan.app/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown table of contents: manual, [TOC] and generators", "item": "https://miaoyan.app/blog/markdown-table-of-contents/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/blog/markdown-table-of-contents/#article", "headline": "Markdown table of contents: manual, [TOC] and generators", "description": "Markdown has no TOC syntax. Write anchor links by hand, use [TOC] where it works, or generate one with doctoc, VS Code or Pandoc, and fix links that do not jump.", "url": "https://miaoyan.app/blog/markdown-table-of-contents/", "mainEntityOfPage": "https://miaoyan.app/blog/markdown-table-of-contents/", "datePublished": "2026-10-28", "dateModified": "2026-11-21", "inLanguage": "en", "image": "https://miaoyan.app/img/blog/cards/markdown-table-of-contents.webp", "timeRequired": "PT8M", "articleSection": "Writing in Markdown", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I add a table of contents in Markdown?", "acceptedAnswer": {"@type": "Answer", "text": "Write a nested list of [text](#anchor) links by hand, or generate it with doctoc or the VS Code extension Markdown All in One. A [TOC] marker works only in tools that support it."}}, {"@type": "Question", "name": "Does GitHub support [TOC]?", "acceptedAnswer": {"@type": "Answer", "text": "GitHub's syntax documentation does not list it. GitHub instead shows an Outline menu in the file header when a file has two or more headings."}}, {"@type": "Question", "name": "Why does my table of contents link not jump?", "acceptedAnswer": {"@type": "Answer", "text": "The anchor does not match the heading id your renderer generates. On GitHub it is lowercase with hyphens and punctuation removed; other tools differ."}}, {"@type": "Question", "name": "Can I get a table of contents in an exported PDF?", "acceptedAnswer": {"@type": "Answer", "text": "MiaoYan's PDF export does not print the TOC panel, but it adds h1 to h3 as PDF bookmarks. For a printed contents page, Pandoc with -s --toc can produce one in its own output formats."}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1470,7 +1471,7 @@ doctoc .
   </article>
   <nav class="blog-related" aria-labelledby="blog-related-title">
     <h2 class="blog-related-title" id="blog-related-title">Keep reading</h2>
-    <ul class="blog-related-list"><li><a href="/blog/markdown-editor-for-mac/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Choosing a Markdown editor for Mac</span><span class="blog-related-meta">7 min read</span></a></li><li><a href="/blog/markdown-headings/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Markdown headings: ATX, setext, levels and anchors</span><span class="blog-related-meta">7 min read</span></a></li><li><a href="/blog/excel-to-markdown-table/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Excel to Markdown table: paste, convert and check</span><span class="blog-related-meta">7 min read</span></a></li></ul>
+    <ul class="blog-related-list"><li><a href="/blog/markdown-editor-for-mac/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Choosing a Markdown editor for Mac</span><span class="blog-related-meta">8 min read</span></a></li><li><a href="/blog/markdown-headings/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Markdown headings: ATX, setext, levels and anchors</span><span class="blog-related-meta">7 min read</span></a></li><li><a href="/blog/excel-to-markdown-table/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Excel to Markdown table: paste, convert and check</span><span class="blog-related-meta">7 min read</span></a></li></ul>
   </nav>
 </main>
 </div>

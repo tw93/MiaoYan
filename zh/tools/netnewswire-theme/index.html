@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fbfaf6">
+<meta name="robots" content="max-image-preview:large">
 <meta name="apple-itunes-app" content="app-id=6759252269">
 <script>document.documentElement.classList.add('js')</script>
 <title>NetNewsWire 妙言主题：给 RSS 阅读器换一套舒服的中文排版</title>
@@ -24,8 +25,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f" crossorigin fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=f1a19f91cf58" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=67ab73f855e4" crossorigin fetchpriority="high">
 <style id="site-css">
 /* MiaoYan site. Tokens and type follow mole.fit so the two read as one family;
    the accent is MiaoYan's own green and the footer its dark paper. */
@@ -108,28 +109,28 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=f1a19f91cf58") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=67ab73f855e4") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=0ee5f8bad681") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=5f7d86c10076") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=092964b5f52e") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=7fc91bb6817c") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1373,7 +1374,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "Markdown 在线工具", "item": "https://miaoyan.app/zh/tools/"}, {"@type": "ListItem", "position": 3, "name": "NetNewsWire 妙言主题", "item": "https://miaoyan.app/zh/tools/netnewswire-theme/"}]}, {"@type": "WebApplication", "@id": "https://miaoyan.app/zh/tools/netnewswire-theme/#app", "name": "NetNewsWire 妙言主题", "description": "免费开源的 NetNewsWire 主题，Mac、iPhone 和 iPad 上都能用，正文行高 1.7、字距 0.5px，中文文章读起来不挤，链接蓝色、点缀绿色，跟着系统切换浅色和深色，一键安装。", "url": "https://miaoyan.app/zh/tools/netnewswire-theme/", "inLanguage": "zh-CN", "applicationCategory": "UtilitiesApplication", "operatingSystem": "macOS, iOS, iPadOS", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/"}, "publisher": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "点了安装没反应怎么办？", "acceptedAnswer": {"@type": "Answer", "text": "多半是这台设备还没装 NetNewsWire，装好以后再点一次，也可以下载 MiaoYan.nnwtheme.zip，解压后双击 MiaoYan.nnwtheme 安装。"}}, {"@type": "Question", "name": "iPhone 和 iPad 能用吗？", "acceptedAnswer": {"@type": "Answer", "text": "能，NetNewsWire 的 iPhone 和 iPad 版也认这套主题和同一个安装链接，在手机上点“在 NetNewsWire 里安装”就会装进去。"}}, {"@type": "Question", "name": "正文是什么字体？", "acceptedAnswer": {"@type": "Answer", "text": "主题里写的是先用仓耳今楷，但 NetNewsWire 加载文章时只认文章自己的网址，主题包里带的字体文件读不到，所以只有在系统里装了仓耳今楷才会用上，没装时用苹方，预览里就是苹方的样子。"}}, {"@type": "Question", "name": "能改成自己喜欢的样子吗？", "acceptedAnswer": {"@type": "Answer", "text": "能，主题在 GitHub 上开源，免费，样式表和模板用 MIT 协议，解压下载的 zip，颜色、字号和行距都在 MiaoYan.nnwtheme 里的 stylesheet.css，改完再双击 MiaoYan.nnwtheme 装一次就行。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "Markdown 在线工具", "item": "https://miaoyan.app/zh/tools/"}, {"@type": "ListItem", "position": 3, "name": "NetNewsWire 妙言主题", "item": "https://miaoyan.app/zh/tools/netnewswire-theme/"}]}, {"@type": "WebApplication", "@id": "https://miaoyan.app/zh/tools/netnewswire-theme/#app", "name": "NetNewsWire 妙言主题", "description": "免费开源的 NetNewsWire 主题，Mac、iPhone 和 iPad 上都能用，正文行高 1.7、字距 0.5px，中文文章读起来不挤，链接蓝色、点缀绿色，跟着系统切换浅色和深色，一键安装。", "url": "https://miaoyan.app/zh/tools/netnewswire-theme/", "inLanguage": "zh-CN", "applicationCategory": "UtilitiesApplication", "operatingSystem": "macOS, iOS, iPadOS", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "publisher": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "点了安装没反应怎么办？", "acceptedAnswer": {"@type": "Answer", "text": "多半是这台设备还没装 NetNewsWire，装好以后再点一次，也可以下载 MiaoYan.nnwtheme.zip，解压后双击 MiaoYan.nnwtheme 安装。"}}, {"@type": "Question", "name": "iPhone 和 iPad 能用吗？", "acceptedAnswer": {"@type": "Answer", "text": "能，NetNewsWire 的 iPhone 和 iPad 版也认这套主题和同一个安装链接，在手机上点“在 NetNewsWire 里安装”就会装进去。"}}, {"@type": "Question", "name": "正文是什么字体？", "acceptedAnswer": {"@type": "Answer", "text": "主题里写的是先用仓耳今楷，但 NetNewsWire 加载文章时只认文章自己的网址，主题包里带的字体文件读不到，所以只有在系统里装了仓耳今楷才会用上，没装时用苹方，预览里就是苹方的样子。"}}, {"@type": "Question", "name": "能改成自己喜欢的样子吗？", "acceptedAnswer": {"@type": "Answer", "text": "能，主题在 GitHub 上开源，免费，样式表和模板用 MIT 协议，解压下载的 zip，颜色、字号和行距都在 MiaoYan.nnwtheme 里的 stylesheet.css，改完再双击 MiaoYan.nnwtheme 装一次就行。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">

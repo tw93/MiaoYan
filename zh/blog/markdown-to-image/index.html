@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fbfaf6">
+<meta name="robots" content="max-image-preview:large">
 <meta name="apple-itunes-app" content="app-id=6759252269">
 <script>document.documentElement.classList.add('js')</script>
 <title>Markdown 转图片：把笔记导出成一张长图 · 妙言博客</title>
@@ -20,7 +21,7 @@
 <meta property="og:description" content="用妙言、Chrome 整页截图或 Pandoc 加开发者工具，把 Markdown 笔记做成一张长 PNG，发到聊天或社交平台。">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/markdown-to-image.webp">
 <meta property="article:published_time" content="2026-11-12">
-<meta property="article:modified_time" content="2026-11-30">
+<meta property="article:modified_time" content="2026-12-01">
 <meta property="article:section" content="Markdown 写作">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -28,8 +29,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f" crossorigin fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=f1a19f91cf58" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=67ab73f855e4" crossorigin fetchpriority="high">
 <style id="site-css">
 /* MiaoYan site. Tokens and type follow mole.fit so the two read as one family;
    the accent is MiaoYan's own green and the footer its dark paper. */
@@ -112,28 +113,28 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=f1a19f91cf58") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=67ab73f855e4") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=0ee5f8bad681") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=5f7d86c10076") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=092964b5f52e") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=7fc91bb6817c") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1377,7 +1378,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown 转图片：把笔记导出成一张长图", "item": "https://miaoyan.app/zh/blog/markdown-to-image/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/markdown-to-image/#article", "headline": "Markdown 转图片：把笔记导出成一张长图", "description": "用妙言、Chrome 整页截图或 Pandoc 加开发者工具，把 Markdown 笔记做成一张长 PNG，发到聊天或社交平台。", "url": "https://miaoyan.app/zh/blog/markdown-to-image/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/markdown-to-image/", "datePublished": "2026-11-12", "dateModified": "2026-11-30", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/markdown-to-image.webp", "timeRequired": "PT7M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/"}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "放大能看清楚吗？", "acceptedAnswer": {"@type": "Answer", "text": "快照按预览区点数的两倍绘制，在 Retina 屏上相当于每个点四个像素，放大后文字依然清楚，但对方应用之后怎么处理它就不好说了。"}}, {"@type": "Question", "name": "文件存在哪里？", "acceptedAnswer": {"@type": "Answer", "text": "下载文件夹，用笔记标题命名。"}}, {"@type": "Question", "name": "能只导出一部分吗？", "acceptedAnswer": {"@type": "Answer", "text": "导出菜单只处理整篇笔记，想导一部分，就把那部分复制到新笔记里再导出。"}}, {"@type": "Question", "name": "分享用图片还是 PDF？", "acceptedAnswer": {"@type": "Answer", "text": "图片更容易发，在手机上也好读。PDF 有分页和可选中的文字，打印时更合适，见 Mac 上把 Markdown 导出成 PDF。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown 转图片：把笔记导出成一张长图", "item": "https://miaoyan.app/zh/blog/markdown-to-image/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/markdown-to-image/#article", "headline": "Markdown 转图片：把笔记导出成一张长图", "description": "用妙言、Chrome 整页截图或 Pandoc 加开发者工具，把 Markdown 笔记做成一张长 PNG，发到聊天或社交平台。", "url": "https://miaoyan.app/zh/blog/markdown-to-image/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/markdown-to-image/", "datePublished": "2026-11-12", "dateModified": "2026-12-01", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/markdown-to-image.webp", "timeRequired": "PT7M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "放大能看清楚吗？", "acceptedAnswer": {"@type": "Answer", "text": "快照按预览区点数的两倍绘制，在 Retina 屏上相当于每个点四个像素，放大后文字依然清楚，但对方应用之后怎么处理它就不好说了。"}}, {"@type": "Question", "name": "文件存在哪里？", "acceptedAnswer": {"@type": "Answer", "text": "下载文件夹，用笔记标题命名。"}}, {"@type": "Question", "name": "能只导出一部分吗？", "acceptedAnswer": {"@type": "Answer", "text": "在 iPhone 和 iPad 上选中任意一段文字，点弹出菜单里的「分享为图片」，就能只把选中段落做成 1080 像素宽长图或 3:4 卡片；Mac 端的导出菜单处理整篇笔记，想单截一段可以贴进网页端 Markdown 转长图工具 或新建一篇临时笔记再导。"}}, {"@type": "Question", "name": "分享用图片还是 PDF？", "acceptedAnswer": {"@type": "Answer", "text": "图片更容易发，在手机上也好读。PDF 有分页和可选中的文字，打印时更合适，见 Mac 上把 Markdown 导出成 PDF。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1416,6 +1417,8 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <h2 id="其他做长图的办法">其他做长图的办法</h2>
 <h3 id="iphone-和-ipad-上的分享为图片">iPhone 和 iPad 上的分享为图片</h3>
 <p>4.11.0 起 iPhone 和 iPad 版自己就能出图，在笔记的菜单里选分享为图片，或者选中一段文字后在弹出的菜单里选它，再挑纸色和字体，选长图或卡片，卡片会把笔记切成一张张 3:4 的图。页面按 360 点宽排版、按三倍截取，所以不管在哪台设备上做，图都是 1080 像素宽，看到的预览就是保存或分享出去的那张。</p>
+<h3 id="网页端-markdown-转长图">网页端 Markdown 转长图</h3>
+<p>手头只有一段草稿或不在 Mac 旁时，可以直接打开妙言网页端的 <a href="/zh/tools/markdown-to-image/">Markdown 转长图工具</a>，在浏览器本地渲染 Markdown、KaTeX 公式和 Mermaid 图表，可选手机宽（375px 三倍图）或桌面宽（840px 二倍图）导出 PNG，也能一键存回妙言。</p>
 <h3 id="浏览器整页截图">浏览器整页截图</h3>
 <p>先把笔记导出成 HTML，用 Chrome 打开，再用开发者工具的设备模式。打开开发者工具，点 Toggle device toolbar，在 More options 菜单里选 Capture a full size screenshot，Chrome 文档把它和只截可视区域的 Capture screenshot 放在一起。宽度就是你在工具栏里设的设备宽度，所以适合做手机比例的图。</p>
 <p>问题出在 HTML 本身。妙言导出的 HTML 样式和脚本从 CDN 加载，截图时页面要联网，细节见 <a href="/zh/blog/markdown-to-html/">Markdown 转 HTML</a>。</p>
@@ -1434,7 +1437,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <h3 id="文件存在哪里">文件存在哪里？</h3>
 <p>下载文件夹，用笔记标题命名。</p>
 <h3 id="能只导出一部分吗">能只导出一部分吗？</h3>
-<p>导出菜单只处理整篇笔记，想导一部分，就把那部分复制到新笔记里再导出。</p>
+<p>在 iPhone 和 iPad 上选中任意一段文字，点弹出菜单里的「分享为图片」，就能只把选中段落做成 1080 像素宽长图或 3:4 卡片；Mac 端的导出菜单处理整篇笔记，想单截一段可以贴进网页端 <a href="/zh/tools/markdown-to-image/">Markdown 转长图工具</a> 或新建一篇临时笔记再导。</p>
 <h3 id="分享用图片还是-pdf">分享用图片还是 PDF？</h3>
 <p>图片更容易发，在手机上也好读。PDF 有分页和可选中的文字，打印时更合适，见 <a href="/zh/blog/markdown-to-pdf-mac/">Mac 上把 Markdown 导出成 PDF</a>。</p>
     </div>

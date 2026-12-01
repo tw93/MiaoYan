@@ -74,7 +74,7 @@ created: 2024-03-02
 ---
 ```
 
-文件以 `---` 开头时，妙言会在预览和导出里隐藏这样的块。妙言 V4.11.0 不会把这些标签变成侧栏或筛选，所以把它当成留在文件里、给其他工具用的数据。语法和引号规则见 [Markdown front matter](/zh/blog/markdown-front-matter/)。
+文件以 `---` 开头时，妙言会在预览和导出里隐藏这样的块，并把 `tags:`（连同正文里的 `#标签`）编入搜索索引，搜 `#work` 或 `#planning` 就能直接筛出这篇笔记。语法和引号规则见 [Markdown front matter](/zh/blog/markdown-front-matter/)。手头还有单篇网页或富文本文档要转时，可以直接贴进妙言网页端的 [HTML / Word 转 Markdown 工具](/zh/tools/html-to-markdown/)。
 
 ## 在妙言里打开
 

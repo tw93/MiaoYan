@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fbfaf6">
+<meta name="robots" content="max-image-preview:large">
 <meta name="apple-itunes-app" content="app-id=6759252269">
 <script>document.documentElement.classList.add('js')</script>
 <title>Mermaid 时序图写法：箭头、激活、分支块和登录示例 · 妙言博客</title>
@@ -20,7 +21,7 @@
 <meta property="og:description" content="在 Markdown 里写 Mermaid 时序图，覆盖参与者、箭头类型、激活条、注释、分支块、自动编号和登录流程示例。">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/mermaid-sequence-diagram.webp">
 <meta property="article:published_time" content="2026-10-24">
-<meta property="article:modified_time" content="2026-11-21">
+<meta property="article:modified_time" content="2026-12-01">
 <meta property="article:section" content="Markdown 写作">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -28,8 +29,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f" crossorigin fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=f1a19f91cf58" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=67ab73f855e4" crossorigin fetchpriority="high">
 <style id="site-css">
 /* MiaoYan site. Tokens and type follow mole.fit so the two read as one family;
    the accent is MiaoYan's own green and the footer its dark paper. */
@@ -112,28 +113,28 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=f1a19f91cf58") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=67ab73f855e4") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=0ee5f8bad681") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=5f7d86c10076") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=092964b5f52e") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=7fc91bb6817c") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1377,7 +1378,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Mermaid 时序图写法：箭头、激活、分支块和登录示例", "item": "https://miaoyan.app/zh/blog/mermaid-sequence-diagram/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/mermaid-sequence-diagram/#article", "headline": "Mermaid 时序图写法：箭头、激活、分支块和登录示例", "description": "在 Markdown 里写 Mermaid 时序图，覆盖参与者、箭头类型、激活条、注释、分支块、自动编号和登录流程示例。", "url": "https://miaoyan.app/zh/blog/mermaid-sequence-diagram/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/mermaid-sequence-diagram/", "datePublished": "2026-10-24", "dateModified": "2026-11-21", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/mermaid-sequence-diagram.webp", "timeRequired": "PT7M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/"}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "participant 和 actor 有什么区别？", "acceptedAnswer": {"@type": "Answer", "text": "只有图形，participant 是方框，actor 是火柴人，代表人的时候用 actor。"}}, {"@type": "Question", "name": "回复怎么画？", "acceptedAnswer": {"@type": "Answer", "text": "反方向画一根虚线箭头 -->>，这是一种约定，不是单独的消息类型。"}}, {"@type": "Question", "name": "离线能在笔记里画时序图吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以，妙言里的 Mermaid 随应用打包，离线也能渲染。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Mermaid 时序图写法：箭头、激活、分支块和登录示例", "item": "https://miaoyan.app/zh/blog/mermaid-sequence-diagram/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/mermaid-sequence-diagram/#article", "headline": "Mermaid 时序图写法：箭头、激活、分支块和登录示例", "description": "在 Markdown 里写 Mermaid 时序图，覆盖参与者、箭头类型、激活条、注释、分支块、自动编号和登录流程示例。", "url": "https://miaoyan.app/zh/blog/mermaid-sequence-diagram/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/mermaid-sequence-diagram/", "datePublished": "2026-10-24", "dateModified": "2026-12-01", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/mermaid-sequence-diagram.webp", "timeRequired": "PT7M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "participant 和 actor 有什么区别？", "acceptedAnswer": {"@type": "Answer", "text": "只有图形，participant 是方框，actor 是火柴人，代表人的时候用 actor。"}}, {"@type": "Question", "name": "回复怎么画？", "acceptedAnswer": {"@type": "Answer", "text": "反方向画一根虚线箭头 -->>，这是一种约定，不是单独的消息类型。"}}, {"@type": "Question", "name": "离线能在笔记里画时序图吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以，妙言里的 Mermaid 随应用打包，离线也能渲染。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1401,7 +1402,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
     <p class="blog-meta"><span><a href="/zh/blog/#topic-writing">Markdown 写作</a></span><span><time datetime="2026-10-24">2026年10月24日</time></span><span>约 7 分钟</span></p>
     <figure class="blog-cover" aria-hidden="true"><img src="/img/blog/cards/mermaid-sequence-diagram.webp" width="1600" height="900" alt="" fetchpriority="high"></figure>
     <div class="blog-body">
-<p>Mermaid 时序图的写法，是在语言名为 <code>mermaid</code> 的围栏代码块里先写一行 <code>sequenceDiagram</code>，后面每条消息一行，格式是 <code>发送方-&gt;&gt;接收方: 文字</code>。参与者按第一次出现的顺序排列，图很小的时候可以不声明，想要好读的标签、固定的顺序或者火柴人，再单独声明。本文讲到 Mermaid 11.14.0 为止的语法，这是妙言 V4.11.0 随应用打包的版本，其他图类型放在 <a href="/zh/blog/mermaid-diagrams-in-markdown/">Markdown 里画 Mermaid 图</a> 那篇里。</p>
+<p>Mermaid 时序图的写法，是在语言名为 <code>mermaid</code> 的围栏代码块里先写一行 <code>sequenceDiagram</code>，后面每条消息一行，格式是 <code>发送方-&gt;&gt;接收方: 文字</code>。参与者按第一次出现的顺序排列，图很小的时候可以不声明，想要好读的标签、固定的顺序或者火柴人，再单独声明。本文讲到 Mermaid 11.14.0 为止的语法，这是妙言随应用打包的版本，其他图类型放在 <a href="/zh/blog/mermaid-diagrams-in-markdown/">Markdown 里画 Mermaid 图</a> 那篇里，文中示例都可以直接贴进 <a href="/zh/tools/mermaid-editor/">Mermaid 在线编辑器</a> 调试。</p>
 <h2 id="最小的时序图">最小的时序图</h2>
 <pre><code class="language-markdown">```mermaid
 sequenceDiagram

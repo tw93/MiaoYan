@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fbfaf6">
+<meta name="robots" content="max-image-preview:large">
 <meta name="apple-itunes-app" content="app-id=6759252269">
 <script>document.documentElement.classList.add('js')</script>
 <title>Markdown headings: ATX, setext, levels and anchors · MiaoYan Blog</title>
@@ -110,28 +111,28 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=f1a19f91cf58") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=67ab73f855e4") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=0ee5f8bad681") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=5f7d86c10076") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=092964b5f52e") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=7fc91bb6817c") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1375,7 +1376,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MiaoYan", "item": "https://miaoyan.app/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://miaoyan.app/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown headings: ATX, setext, levels and anchors", "item": "https://miaoyan.app/blog/markdown-headings/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/blog/markdown-headings/#article", "headline": "Markdown headings: ATX, setext, levels and anchors", "description": "Write Markdown headings correctly: the # syntax and its required space, setext underlines and the --- trap, heading levels, anchors, and how MiaoYan's outline works.", "url": "https://miaoyan.app/blog/markdown-headings/", "mainEntityOfPage": "https://miaoyan.app/blog/markdown-headings/", "datePublished": "2026-10-27", "dateModified": "2026-11-21", "inLanguage": "en", "image": "https://miaoyan.app/img/blog/cards/markdown-headings.webp", "timeRequired": "PT7M", "articleSection": "Writing in Markdown", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/"}, "isPartOf": {"@id": "https://miaoyan.app/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How many H1 headings should a Markdown file have?", "acceptedAnswer": {"@type": "Answer", "text": "One is the safe convention, as the title of the note. CommonMark allows several, and the W3C headings tutorial does not require just one, but a single # keeps the outline readable."}}, {"@type": "Question", "name": "Why is my #Heading not rendering as a heading?", "acceptedAnswer": {"@type": "Answer", "text": "There is no space after the #. CommonMark requires a space or tab, so #Heading is a paragraph. Write # Heading."}}, {"@type": "Question", "name": "Why did my paragraph turn into a big heading?", "acceptedAnswer": {"@type": "Answer", "text": "You put --- or === directly under it, and it was read as a setext underline. Add a blank line above the dashes."}}, {"@type": "Question", "name": "Can I set a custom heading ID in Markdown?", "acceptedAnswer": {"@type": "Answer", "text": "Not in CommonMark. {#id} works in Pandoc and PHP Markdown Extra. For portable notes, put <a id=\"name\" name=\"name\"></a> above the heading."}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MiaoYan", "item": "https://miaoyan.app/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://miaoyan.app/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown headings: ATX, setext, levels and anchors", "item": "https://miaoyan.app/blog/markdown-headings/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/blog/markdown-headings/#article", "headline": "Markdown headings: ATX, setext, levels and anchors", "description": "Write Markdown headings correctly: the # syntax and its required space, setext underlines and the --- trap, heading levels, anchors, and how MiaoYan's outline works.", "url": "https://miaoyan.app/blog/markdown-headings/", "mainEntityOfPage": "https://miaoyan.app/blog/markdown-headings/", "datePublished": "2026-10-27", "dateModified": "2026-11-21", "inLanguage": "en", "image": "https://miaoyan.app/img/blog/cards/markdown-headings.webp", "timeRequired": "PT7M", "articleSection": "Writing in Markdown", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How many H1 headings should a Markdown file have?", "acceptedAnswer": {"@type": "Answer", "text": "One is the safe convention, as the title of the note. CommonMark allows several, and the W3C headings tutorial does not require just one, but a single # keeps the outline readable."}}, {"@type": "Question", "name": "Why is my #Heading not rendering as a heading?", "acceptedAnswer": {"@type": "Answer", "text": "There is no space after the #. CommonMark requires a space or tab, so #Heading is a paragraph. Write # Heading."}}, {"@type": "Question", "name": "Why did my paragraph turn into a big heading?", "acceptedAnswer": {"@type": "Answer", "text": "You put --- or === directly under it, and it was read as a setext underline. Add a blank line above the dashes."}}, {"@type": "Question", "name": "Can I set a custom heading ID in Markdown?", "acceptedAnswer": {"@type": "Answer", "text": "Not in CommonMark. {#id} works in Pandoc and PHP Markdown Extra. For portable notes, put <a id=\"name\" name=\"name\"></a> above the heading."}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1466,7 +1467,7 @@ Heading level 2
   </article>
   <nav class="blog-related" aria-labelledby="blog-related-title">
     <h2 class="blog-related-title" id="blog-related-title">Keep reading</h2>
-    <ul class="blog-related-list"><li><a href="/blog/markdown-editor-for-mac/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Choosing a Markdown editor for Mac</span><span class="blog-related-meta">7 min read</span></a></li><li><a href="/blog/mermaid-gantt-chart/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Mermaid gantt chart: dateFormat, sections and tasks</span><span class="blog-related-meta">8 min read</span></a></li><li><a href="/blog/markdown-table-of-contents/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Markdown table of contents: manual, [TOC] and generators</span><span class="blog-related-meta">8 min read</span></a></li></ul>
+    <ul class="blog-related-list"><li><a href="/blog/markdown-editor-for-mac/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Choosing a Markdown editor for Mac</span><span class="blog-related-meta">8 min read</span></a></li><li><a href="/blog/mermaid-gantt-chart/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Mermaid gantt chart: dateFormat, sections and tasks</span><span class="blog-related-meta">8 min read</span></a></li><li><a href="/blog/markdown-table-of-contents/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Markdown table of contents: manual, [TOC] and generators</span><span class="blog-related-meta">8 min read</span></a></li></ul>
   </nav>
 </main>
 </div>

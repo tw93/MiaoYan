@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fbfaf6">
+<meta name="robots" content="max-image-preview:large">
 <meta name="apple-itunes-app" content="app-id=6759252269">
 <script>document.documentElement.classList.add('js')</script>
 <title>Markdown 表格生成器：Excel、CSV、Google Sheets 转 Markdown 表格</title>
@@ -24,8 +25,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f" crossorigin fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=f1a19f91cf58" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=67ab73f855e4" crossorigin fetchpriority="high">
 <style id="site-css">
 /* MiaoYan site. Tokens and type follow mole.fit so the two read as one family;
    the accent is MiaoYan's own green and the footer its dark paper. */
@@ -108,28 +109,28 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=7ea07ebbb83f") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=f1a19f91cf58") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=4b7127c69a8e") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=67ab73f855e4") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=0ee5f8bad681") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=5f7d86c10076") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=092964b5f52e") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=7fc91bb6817c") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1373,7 +1374,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "Markdown 在线工具", "item": "https://miaoyan.app/zh/tools/"}, {"@type": "ListItem", "position": 3, "name": "Markdown 表格生成器", "item": "https://miaoyan.app/zh/tools/markdown-table-generator/"}]}, {"@type": "WebApplication", "@id": "https://miaoyan.app/zh/tools/markdown-table-generator/#app", "name": "Markdown 表格生成器", "description": "免费的 Markdown 表格生成器，在浏览器里把 Excel、Google Sheets、CSV 或 TSV 转成 Markdown 表格，可以按列设置对齐，中文按两个字符宽对齐各列。", "url": "https://miaoyan.app/zh/tools/markdown-table-generator/", "inLanguage": "zh-CN", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/"}, "publisher": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "表格最多能放多大？", "acceptedAnswer": {"@type": "Answer", "text": "网格最多 500 行、30 列，从 Excel 或 CSV 粘贴的内容超出时，多出的行和列不会放进来，状态栏会说明。"}}, {"@type": "Question", "name": "中文为什么按两个字符宽对齐？", "acceptedAnswer": {"@type": "Answer", "text": "终端和 Prettier 都把一个汉字算成两个字符宽，这里也这样补空格，在中英文等宽的字体里打开，各列的竖线就能对齐，不需要对齐时把对齐各列关掉，输出就不再补空格。"}}, {"@type": "Question", "name": "能合并单元格吗？", "acceptedAnswer": {"@type": "Answer", "text": "Markdown 表格不能合并单元格，粘贴进来的合并单元格会拆开，内容留在第一格，确实需要合并，只能在笔记里写 HTML 的 <table>，用 colspan 和 rowspan 合并。"}}, {"@type": "Question", "name": "表格会保存吗？", "acceptedAnswer": {"@type": "Answer", "text": "最后编辑的表格存在这个浏览器里，下次打开还在，换了浏览器或者清掉网站数据就没了。粘贴的数据只在浏览器里转换，不会发到服务器。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "Markdown 在线工具", "item": "https://miaoyan.app/zh/tools/"}, {"@type": "ListItem", "position": 3, "name": "Markdown 表格生成器", "item": "https://miaoyan.app/zh/tools/markdown-table-generator/"}]}, {"@type": "WebApplication", "@id": "https://miaoyan.app/zh/tools/markdown-table-generator/#app", "name": "Markdown 表格生成器", "description": "免费的 Markdown 表格生成器，在浏览器里把 Excel、Google Sheets、CSV 或 TSV 转成 Markdown 表格，可以按列设置对齐，中文按两个字符宽对齐各列。", "url": "https://miaoyan.app/zh/tools/markdown-table-generator/", "inLanguage": "zh-CN", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "publisher": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "表格最多能放多大？", "acceptedAnswer": {"@type": "Answer", "text": "网格最多 500 行、30 列，从 Excel 或 CSV 粘贴的内容超出时，多出的行和列不会放进来，状态栏会说明。"}}, {"@type": "Question", "name": "中文为什么按两个字符宽对齐？", "acceptedAnswer": {"@type": "Answer", "text": "终端和 Prettier 都把一个汉字算成两个字符宽，这里也这样补空格，在中英文等宽的字体里打开，各列的竖线就能对齐，不需要对齐时把对齐各列关掉，输出就不再补空格。"}}, {"@type": "Question", "name": "能合并单元格吗？", "acceptedAnswer": {"@type": "Answer", "text": "Markdown 表格不能合并单元格，粘贴进来的合并单元格会拆开，内容留在第一格，确实需要合并，只能在笔记里写 HTML 的 <table>，用 colspan 和 rowspan 合并。"}}, {"@type": "Question", "name": "表格会保存吗？", "acceptedAnswer": {"@type": "Answer", "text": "最后编辑的表格存在这个浏览器里，下次打开还在，换了浏览器或者清掉网站数据就没了。粘贴的数据只在浏览器里转换，不会发到服务器。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">

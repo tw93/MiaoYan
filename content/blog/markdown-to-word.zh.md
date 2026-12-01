@@ -1,4 +1,4 @@
-把 Markdown 转成 Word，最稳的办法是 Pandoc，`pandoc note.md -o note.docx` 会把标题、列表、表格、代码和公式转成真正的 Word 结构，再用 `--reference-doc` 指定字体和样式。妙言不直接写 `.docx`，它的导出是 HTML、图片和 PDF，所以在妙言里要么导出 Word 能读或能粘贴的东西，要么对同一个笔记文件跑 Pandoc。图表、提示块和双链，两条路都需要手动处理一步。
+在命令行里把 Markdown 转成 Word，最稳的办法是 Pandoc，`pandoc note.md -o note.docx` 会把标题、列表、表格、代码和公式转成真正的 Word 结构，再用 `--reference-doc` 指定字体和样式。如果只是临时转一份文档、不想装命令行工具，直接打开妙言网页端的 [Markdown 转 Word 工具](/zh/tools/markdown-to-word/)，浏览器本地就能生成带可编辑公式和 Mermaid 图表的 `.docx`。妙言应用内的导出菜单提供 HTML、图片和 PDF，所以需要可编辑的 `.docx` 就对 `.md` 文件用网页工具或 Pandoc，对方只读就导 PDF。
 
 ## Pandoc 这条路
 
@@ -50,6 +50,7 @@ pandoc note.md -o note.docx --reference-doc=custom-reference.docx
 - **PDF。** 文件 > 导出 > PDF 把预览打印到固定的 A4 页面，保存在下载目录，对方只读，或者图表必须保持原样时用它，内容见 [Mac 上把 Markdown 导出 PDF](/zh/blog/markdown-to-pdf-mac/)。
 - **HTML。** 文件 > 导出 > HTML 写出 `标题.html`，样式和脚本从妙言的 CDN 加载，本地图片则嵌在文件里，见 [Markdown 转 HTML](/zh/blog/markdown-to-html/)。可以用浏览器打开，选中内容再粘贴进 Word，但 Word 对粘贴进来的 HTML 保留多少并不固定，拿自己的笔记试一次再检查结果。
 - **图片。** 写出整个预览的 PNG，更适合单张插图，不适合当文档。
+- **网页端 Markdown 转 Word。** 不想折腾命令行时，把笔记贴进妙言的 [Markdown 转 Word 在线工具](/zh/tools/markdown-to-word/)，全程在浏览器本地完成，不会上传文本；各级标题、表格、引用和代码会映射为原生 Word 样式，`$...$` 与 `$$...$$` 公式会转成 Word 可直接点击编辑的 OMML 公式，Mermaid 代码块也会自动渲染成高清图片嵌进文档。
 
 ## 哪些能保留，哪些会丢
 
@@ -80,9 +81,9 @@ Pandoc 的 raw 块可以往 docx 里插入 Word 专用的 XML，比如分页符�
 
 ## 常见问题
 
-### 妙言能直接存成 .docx 吗？
+### 妙言能直接存成 `.docx` 吗？
 
-不能，妙言导出 HTML、图片、PDF 和妙言 PPT PDF，要 docx 就对笔记文件跑 Pandoc。
+应用内导出的是 HTML、图片、PDF 和妙言 PPT PDF；需要可编辑的 `.docx` 时，可以用妙言网页端的 [Markdown 转 Word 工具](/zh/tools/markdown-to-word/)，或者对笔记文件跑 Pandoc。
 
 ### 为什么中文和英文看起来不是一个字体？
 
