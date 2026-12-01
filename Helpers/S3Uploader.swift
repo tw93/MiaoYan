@@ -68,10 +68,11 @@ struct S3UploadConfig: Equatable, Sendable {
     private var hostLabels: [String] { parts?.host?.lowercased().split(separator: ".").map(String.init) ?? [] }
 
     /// Where `s3` starts an Amazon host: the labels before it are the
-    /// bucket of a virtual-hosted address (`photos.s3.eu-west-1.…`).
+    /// bucket of a virtual-hosted address (`photos.s3.eu-west-1.…`). The
+    /// last such label, since a bucket may itself be named `s3-photos`.
     private var amazonS3Label: Int? {
         guard parts?.host?.lowercased().hasSuffix(".amazonaws.com") == true else { return nil }
-        return hostLabels.firstIndex { $0 == "s3" || $0.hasPrefix("s3-") }
+        return hostLabels.lastIndex { $0 == "s3" || $0.hasPrefix("s3-") }
     }
 
     /// The first path segment, else the labels before `s3` in an Amazon host.
@@ -94,7 +95,7 @@ struct S3UploadConfig: Equatable, Sendable {
         // Only a label shaped like a region counts, so a MinIO host such as
         // `s3-proxy.corp.com` or `s3.files.corp.com` keeps `us-east-1`.
         let isRegion = { (label: String) in label.range(of: #"^[a-z]{2}(-[a-z]+)+-\d+$"#, options: .regularExpression) != nil }
-        if let s3 = labels.firstIndex(where: { $0 == "s3" || $0.hasPrefix("s3-") }) {
+        if let s3 = labels.lastIndex(where: { $0 == "s3" || $0.hasPrefix("s3-") }) {
             let next = labels[s3].hasPrefix("s3-") ? String(labels[s3].dropFirst(3)) : (s3 + 1 < labels.count ? labels[s3 + 1] : "")
             if isRegion(next) { return next }
         }

@@ -106,11 +106,24 @@ enum LanguageType: Int {
     }
 
     nonisolated static var systemDefault: LanguageType {
-        guard let lang = Locale.preferredLanguages.first else { return .English }
-        if lang.hasPrefix("zh-Hans") { return .Chinese }
-        if lang.hasPrefix("zh-Hant") { return .ChineseTC }
-        if lang.hasPrefix("ja") { return .Japanese }
-        return .English
+        switch systemLocalization() {
+        case "zh-Hans": return .Chinese
+        case "zh-Hant": return .ChineseTC
+        case "ja": return .Japanese
+        default: return .English
+        }
+    }
+
+    /// The interface language macOS picks for this app from the whole list of
+    /// preferred languages, as it does for the storyboard's menus, so toasts
+    /// and settings agree with them: `["ca-ES", "es-ES"]` is Spanish and
+    /// `["fr", "ja"]` Japanese, where reading only the first gave English.
+    /// English when none of the list is one the app has.
+    nonisolated static func systemLocalization(
+        preferredLanguages: [String] = Locale.preferredLanguages, in bundle: Bundle = .main
+    ) -> String {
+        let others = bundle.localizations.filter { $0 != "Base" && $0 != "en" }.sorted()
+        return Bundle.preferredLocalizations(from: ["en"] + others, forPreferences: preferredLanguages).first ?? "en"
     }
 
     /// The preview's `<html lang>`. WebKit picks CJK glyph forms by it, so

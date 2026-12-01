@@ -52,6 +52,17 @@ final class LocalizationTests: XCTestCase {
         }
     }
 
+    /// The whole preferred list decides, as AppKit decides the menus: a
+    /// language the app lacks hands over to the next one, not to English.
+    func testTheSystemLanguageIsReadFromTheWholePreferredList() {
+        for (preferred, expected) in [
+            (["ca-ES", "es-ES"], "es"), (["fr", "ja"], "ja"), (["zh-HK"], "zh-Hant"), (["en-CN", "zh-Hans-CN"], "en"),
+            (["zh-Hans-CN"], "zh-Hans"), (["fr"], "en"), (["pt-BR", "de"], "en"),
+        ] {
+            XCTAssertEqual(LanguageType.systemLocalization(preferredLanguages: preferred), expected, "\(preferred)")
+        }
+    }
+
     @MainActor
     func testSystemSpanishResolvesSpanishBundleWhenDefaultLanguageUnset() throws {
         let esBundle = I18n.resolvedBundle(storedLanguage: nil, preferredLanguages: ["es-ES", "en"])

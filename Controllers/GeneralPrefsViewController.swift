@@ -100,13 +100,21 @@ final class GeneralPrefsViewController: BasePrefsViewController {
         let realHome = getpwuid(getuid()).map { String(cString: $0.pointee.pw_dir) } ?? home
         // Finder names a container by its app's NSUbiquitousContainerName,
         // which is MiaoYan in every language; the localized app name (妙言)
-        // was a folder Finder does not show.
+        // was a folder Finder does not show. Only MiaoYan's own container is
+        // named so when the system gives no name: another app's keeps its id.
         storageRow.detail = Self.displayPath(
             path, homes: [realHome, home], iCloudDrive: I18n.str("iCloud Drive"),
             containerName: { container in
                 let name = FileManager.default.displayName(atPath: (realHome as NSString).appendingPathComponent("Library/Mobile Documents/" + container))
-                return name.hasPrefix("iCloud~") ? "MiaoYan" : name
+                return Self.containerTitle(container, systemName: name)
             })
+    }
+
+    /// The name of an iCloud app container: the one the system gives, or
+    /// MiaoYan for MiaoYan's own container when the system gives back its id.
+    nonisolated static func containerTitle(_ container: String, systemName: String) -> String {
+        guard systemName.hasPrefix("iCloud~") else { return systemName }
+        return container.lowercased() == "icloud~com~tw93~miaoyan" ? "MiaoYan" : systemName
     }
 
     /// A path as Finder names it. The iCloud library lives in the app's

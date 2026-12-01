@@ -20,24 +20,9 @@ enum I18n {
         {
             return b
         }
-        if let first = preferredLanguages.first {
-            let code: String
-            if first.hasPrefix("zh-Hans") {
-                code = "zh-Hans"
-            } else if first.hasPrefix("zh-Hant") || first.hasPrefix("zh-HK") || first.hasPrefix("zh-TW") {
-                code = "zh-Hant"
-            } else if first.hasPrefix("ja") {
-                code = "ja"
-            } else if first.hasPrefix("es") {
-                code = "es"
-            } else {
-                code = "en"
-            }
-            if let path = hostBundle.path(forResource: code, ofType: "lproj"),
-                let b = Bundle(path: path)
-            {
-                return b
-            }
+        let code = LanguageType.systemLocalization(preferredLanguages: preferredLanguages, in: hostBundle)
+        if let path = hostBundle.path(forResource: code, ofType: "lproj"), let b = Bundle(path: path) {
+            return b
         }
         return hostBundle
     }

@@ -105,6 +105,10 @@ final class S3UploaderTests: XCTestCase {
         XCTAssertEqual(parsed("https://s3.eu-west-1.amazonaws.com/photos").bucket, "photos")
         XCTAssertNil(parsed("https://abc.r2.cloudflarestorage.com").bucket)
         XCTAssertNil(parsed("https://s3.amazonaws.com").bucket)
+        // A bucket may itself start with `s3-`: the Amazon `s3` label is the last one.
+        XCTAssertEqual(parsed("s3-photos.s3.us-west-2.amazonaws.com").bucket, "s3-photos")
+        XCTAssertEqual(parsed("s3-photos.s3.us-west-2.amazonaws.com").base, "https://s3.us-west-2.amazonaws.com")
+        XCTAssertEqual(parsed("my.s3-backup.s3.eu-west-1.amazonaws.com").bucket, "my.s3-backup")
 
         let request = try S3Uploader.putRequest(
             config: S3UploadConfig(endpoint: "photos.s3.eu-west-1.amazonaws.com", accessKeyID: "k", secretAccessKey: "s", publicURL: "img.example.com"),
@@ -126,6 +130,8 @@ final class S3UploaderTests: XCTestCase {
         XCTAssertEqual(region("https://s3-proxy.corp.com/photos"), "us-east-1")
         XCTAssertEqual(region("https://s3.files.corp.com/photos"), "us-east-1")
         XCTAssertEqual(region("https://s3.us-gov-west-1.amazonaws.com/photos"), "us-gov-west-1")
+        XCTAssertEqual(region("s3-photos.s3.us-west-2.amazonaws.com"), "us-west-2")
+        XCTAssertEqual(region("my.s3-backup.s3.eu-west-1.amazonaws.com"), "eu-west-1")
     }
 
     /// A port the scheme implies is not sent as Host, so it is not signed either.

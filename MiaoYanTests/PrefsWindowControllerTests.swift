@@ -332,6 +332,14 @@ final class PrefsWindowControllerTests: XCTestCase {
     /// The iCloud library sits in a folder named after the bundle id, and a
     /// reader took `iCloud~com~tw93~miaoyan` in Settings for the developer's
     /// own iCloud account (2026-11-26). Settings names it as Finder does.
+    /// With no name from the system, only MiaoYan's own container reads as
+    /// MiaoYan; another app's container in the path keeps its id.
+    func testOnlyMiaoYansOwnContainerIsCalledMiaoYan() {
+        XCTAssertEqual(GeneralPrefsViewController.containerTitle("iCloud~com~tw93~miaoyan", systemName: "iCloud~com~tw93~miaoyan"), "MiaoYan")
+        XCTAssertEqual(GeneralPrefsViewController.containerTitle("iCloud~md~obsidian", systemName: "iCloud~md~obsidian"), "iCloud~md~obsidian")
+        XCTAssertEqual(GeneralPrefsViewController.containerTitle("iCloud~md~obsidian", systemName: "Obsidian"), "Obsidian")
+    }
+
     func testNoteLocationNamesICloudFoldersAsFinderDoes() {
         let homes = ["/Users/me"]
         func shown(_ path: String) -> String {

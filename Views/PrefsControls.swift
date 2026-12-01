@@ -263,9 +263,7 @@ final class PrefsDropdown: NSPopUpButton {
 
     override func draw(_ dirtyRect: NSRect) {
         let rect = NSRect(x: 0, y: (bounds.height - PrefsMetrics.controlHeight) / 2, width: bounds.width, height: PrefsMetrics.controlHeight)
-        if isHovered {
-            drawCapsule(in: rect, color: Theme.Settings.controlFill)
-        }
+        drawCapsule(in: rect, color: isHovered ? Theme.Settings.controlHoverFill : Theme.Settings.controlFill)
 
         let padding = PrefsMetrics.controlHorizontalPadding
         let chevron = chevronSize
