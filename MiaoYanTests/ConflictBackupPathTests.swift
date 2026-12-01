@@ -68,5 +68,14 @@ final class ConflictBackupPathTests: XCTestCase {
         XCTAssertEqual(decoded.title, "Morning")
         XCTAssertEqual(decoded.bodyLine, 12)
         XCTAssertTrue(decoded.isEditing)
+
+        // A note in another library folder has no path the other device can
+        // follow; the bare file name opened whichever `Morning.md` sat at
+        // the other device's library root.
+        let elsewhere = FileManager.default.temporaryDirectory.appendingPathComponent("HandoffElsewhere-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: elsewhere, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: elsewhere) }
+        let other = Note(url: elsewhere.appendingPathComponent("Morning.md"), with: Project(url: elsewhere, isRoot: true))
+        XCTAssertNil(MacHandoffCoordinator.shared.makeActivity(for: other, storageRoot: root))
     }
 }

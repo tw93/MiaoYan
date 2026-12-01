@@ -506,15 +506,19 @@ final class MacHandoffCoordinator: NSObject, NSUserActivityDelegate {
     private var currentNoteURL: URL?
     private nonisolated let payloadBox = HandoffPayloadBox()
 
+    /// The payload for `note`, nil when the other device could not find it:
+    /// in the Trash, opened from outside, or outside the default library,
+    /// where the bare file name made the other device open whichever note of
+    /// that name sat at its library's root.
+    private func payload(for note: Note, storageRoot: URL?, bodyLine: Int, isEditing: Bool) -> HandoffPayload? {
+        guard !note.isTrash(), !note.project.isExternal,
+            let relative = HandoffPayload.relativePath(of: note.url, under: storageRoot)
+        else { return nil }
+        return HandoffPayload(relativePath: relative, title: note.title, bodyLine: bodyLine, isEditing: isEditing)
+    }
+
     func makeActivity(for note: Note, storageRoot: URL?, bodyLine: Int = 0, isEditing: Bool = false) -> NSUserActivity? {
-        guard !note.isTrash(), !note.project.isExternal else { return nil }
-        let relative = HandoffPayload.relativePath(of: note.url, under: storageRoot) ?? note.name
-        let payload = HandoffPayload(
-            relativePath: relative,
-            title: note.title,
-            bodyLine: bodyLine,
-            isEditing: isEditing
-        )
+        guard let payload = payload(for: note, storageRoot: storageRoot, bodyLine: bodyLine, isEditing: isEditing) else { return nil }
         payloadBox.set(payload)
         let activity = NSUserActivity(activityType: HandoffPayload.activityType)
         activity.delegate = self
@@ -527,7 +531,8 @@ final class MacHandoffCoordinator: NSObject, NSUserActivityDelegate {
     }
 
     func advertise(note: Note?, bodyLine: Int = 0, isEditing: Bool = false) {
-        guard let note, !note.isTrash(), !note.project.isExternal else {
+        let root = AppEnvironment.current.storage.getDefault()?.url ?? UserDefaultsManagement.storageUrl
+        guard let note, let payload = payload(for: note, storageRoot: root, bodyLine: bodyLine, isEditing: isEditing) else {
             clearActiveWindows()
             currentActivity?.invalidate()
             currentActivity = nil
@@ -535,21 +540,21 @@ final class MacHandoffCoordinator: NSObject, NSUserActivityDelegate {
             payloadBox.set(nil)
             return
         }
-        let root = AppEnvironment.current.storage.getDefault()?.url ?? UserDefaultsManagement.storageUrl
         let standardized = note.url.standardizedFileURL
         let activity: NSUserActivity
         if let existing = currentActivity, currentNoteURL == standardized {
-            let relative = HandoffPayload.relativePath(of: note.url, under: root) ?? note.name
-            let payload = HandoffPayload(
-                relativePath: relative,
-                title: note.title,
-                bodyLine: bodyLine,
-                isEditing: isEditing
-            )
+            // Every preview line change and caret save lands here; the same
+            // place needs no new save or becomeCurrent, only the window it
+            // may not have had yet (the first fill runs before the window).
+            guard payloadBox.get() != payload else {
+                attachToActiveWindow(existing)
+                return
+            }
+            // needsSave has the system ask userActivityWillSave, which writes
+            // the payload from the box.
             payloadBox.set(payload)
             activity = existing
             activity.title = note.title
-            activity.addUserInfoEntries(from: payload.userInfo)
             activity.needsSave = true
         } else {
             currentActivity?.invalidate()
