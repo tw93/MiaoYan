@@ -99,6 +99,7 @@ extension MPreviewView {
             Self.exportStartTime = nil
             timeoutWorkItem.cancel()
             self?.removePrintStyles()
+            self?.evaluateJavaScript(VideoPoster.restoreScript, completionHandler: nil)
             self?.hasPreparedPPTExport = false
         }
 
@@ -126,44 +127,53 @@ extension MPreviewView {
                 }
 
                 viewController.toastUpdate(message: "\(I18n.str("Exporting...")) 30%")
-                self.waitForImagesLoaded(
-                    progressUpdate: { message in
-                        viewController.toastUpdate(message: message)
-                    },
-                    completion: { [weak self] in
-                        guard let self else {
-                            resetExportFlag()
-                            viewController.toastDismiss()
-                            viewController.toastExport(status: false)
-                            return
-                        }
-
-                        viewController.toastUpdate(message: "\(I18n.str("Exporting...")) 85%")
-                        self.evaluateJavaScript("document.documentElement.outerHTML.toString()") { htmlResult, _ in
-                            let renderedHTML = htmlResult as? String ?? ""
-
-                            if renderedHTML.count < 50 {
-                                print("Export Error: Rendered HTML is too short/invalid")
+                // A snapshot leaves the preview's videos blank: each goes
+                // out as its poster or first frame, and is put back after.
+                Task { @MainActor [weak self] in
+                    guard let self else {
+                        resetExportFlag()
+                        return
+                    }
+                    _ = await VideoPoster.swap(in: self) { LocalMediaSchemeHandler.file(for: $0) }
+                    self.waitForImagesLoaded(
+                        progressUpdate: { message in
+                            viewController.toastUpdate(message: message)
+                        },
+                        completion: { [weak self] in
+                            guard let self else {
                                 resetExportFlag()
                                 viewController.toastDismiss()
                                 viewController.toastExport(status: false)
                                 return
                             }
-                            viewController.toastUpdate(message: "\(I18n.str("Exporting...")) 95%")
 
-                            self.getContentDimensions { height, width in
-                                guard height > 0 && width > 0 else {
-                                    print("Export Error: Invalid dimensions h:\(height) w:\(width)")
+                            viewController.toastUpdate(message: "\(I18n.str("Exporting...")) 85%")
+                            self.evaluateJavaScript("document.documentElement.outerHTML.toString()") { htmlResult, _ in
+                                let renderedHTML = htmlResult as? String ?? ""
+
+                                if renderedHTML.count < 50 {
+                                    print("Export Error: Rendered HTML is too short/invalid")
                                     resetExportFlag()
+                                    viewController.toastDismiss()
                                     viewController.toastExport(status: false)
                                     return
                                 }
+                                viewController.toastUpdate(message: "\(I18n.str("Exporting...")) 95%")
 
-                                exportAction(resetExportFlag)
+                                self.getContentDimensions { height, width in
+                                    guard height > 0 && width > 0 else {
+                                        print("Export Error: Invalid dimensions h:\(height) w:\(width)")
+                                        resetExportFlag()
+                                        viewController.toastExport(status: false)
+                                        return
+                                    }
+
+                                    exportAction(resetExportFlag)
+                                }
                             }
                         }
-                    }
-                )
+                    )
+                }
             }
         }
     }

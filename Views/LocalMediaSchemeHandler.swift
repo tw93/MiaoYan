@@ -64,12 +64,21 @@ final class LocalMediaSchemeHandler: NSObject, WKURLSchemeHandler {
 
     /// Reads the file `url` names, off the main thread: the whole file, or
     /// the part a `Range: bytes=…` header asks for.
-    nonisolated static func reply(to url: URL?, range: String?) async -> Reply {
-        guard let url, url.scheme == HtmlManager.localMediaScheme else { return .failure(.unsupportedURL) }
+    /// The image or audiovisual file a `miaoyan-file://` address names, or
+    /// nil for any other address or kind of file.
+    nonisolated static func file(for url: URL) -> URL? {
+        guard url.scheme == HtmlManager.localMediaScheme else { return nil }
         let fileURL = URL(fileURLWithPath: url.path)
         guard let type = UTType(filenameExtension: fileURL.pathExtension),
             type.conforms(to: .image) || type.conforms(to: .audiovisualContent)
-        else { return .failure(.noPermissionsToReadFile) }
+        else { return nil }
+        return fileURL
+    }
+
+    nonisolated static func reply(to url: URL?, range: String?) async -> Reply {
+        guard let url, url.scheme == HtmlManager.localMediaScheme else { return .failure(.unsupportedURL) }
+        guard let fileURL = file(for: url) else { return .failure(.noPermissionsToReadFile) }
+        guard let type = UTType(filenameExtension: fileURL.pathExtension) else { return .failure(.noPermissionsToReadFile) }
         guard let handle = try? FileHandle(forReadingFrom: fileURL) else { return .failure(.fileDoesNotExist) }
         defer { try? handle.close() }
         guard let size = try? handle.seekToEnd() else { return .failure(.cannotOpenFile) }

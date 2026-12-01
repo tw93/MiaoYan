@@ -118,8 +118,14 @@ final class PdfExportController: NSObject {
     // MARK: - Post-load pipeline
 
     fileprivate func didFinishNavigation() {
-        injectPrintStylesAndTitle { [weak self] in
-            self?.waitForMedia()
+        // Each video prints as its poster or first frame: in print it came
+        // out as an empty box, or hidden when it had not drawn.
+        Task { @MainActor [weak self] in
+            guard let web = self?.webView else { return }
+            _ = await VideoPoster.swap(in: web) { LocalMediaSchemeHandler.file(for: $0) }
+            self?.injectPrintStylesAndTitle { [weak self] in
+                self?.waitForMedia()
+            }
         }
     }
 
