@@ -388,13 +388,7 @@ final class PdfExportController: NSObject {
             return
         }
 
-        let outlinedData = MPreviewView.buildPdfOutline(
-            pdfData: data,
-            headings: headings.items,
-            totalHeight: headings.totalHeight)
-        let finalData = MPreviewView.decoratePdfForExport(
-            pdfData: outlinedData,
-            title: note.getExportTitle())
+        let finalData = PdfFinisher.finish(pdfData: data, title: note.getExportTitle(), marks: headings, pageNumbers: true)
 
         MPreviewView.saveToDownloadsWithFilename(
             data: finalData,

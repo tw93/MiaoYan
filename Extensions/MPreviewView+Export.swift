@@ -484,10 +484,8 @@ extension MPreviewView {
 
                                     switch result {
                                     case .success(let data):
-                                        let finalData = Self.buildPdfOutline(
-                                            pdfData: data,
-                                            headings: extracted.items,
-                                            totalHeight: extracted.totalHeight)
+                                        let finalData = PdfFinisher.finish(
+                                            pdfData: data, title: note.getExportTitle(), marks: extracted, pageNumbers: false)
                                         Self.saveToDownloadsWithFilename(data: finalData, extension: "pdf", filename: note.getExportTitle(), viewController: vc)
                                     case .failure:
                                         vc.toastExport(status: false)
@@ -977,9 +975,18 @@ extension MPreviewView {
         let y: Double
     }
 
+    /// Where an in-page link (`href="#id"`) leads: the element with that
+    /// id, by the first line of its text and its offset in the page.
+    struct PdfAnchor {
+        let id: String
+        let text: String
+        let y: Double
+    }
+
     struct HeadingExtractResult {
         let items: [PdfHeading]
         let totalHeight: Double
+        var anchors: [PdfAnchor] = []
     }
 
     static let pdfHeadingExtractionScript = """
@@ -1000,7 +1007,19 @@ extension MPreviewView {
                     y: rect.top + window.scrollY
                 });
             });
-            return { total: total, items: list };
+            // Where each in-page link leads, so the PDF can jump there.
+            var anchors = [], seen = {};
+            root.querySelectorAll('a[href^="#"]').forEach(function(a) {
+                var id = a.getAttribute('href').slice(1);
+                try { id = decodeURIComponent(id); } catch (e) {}
+                if (!id || seen[id]) return;
+                var target = document.getElementById(id) || document.getElementsByName(id)[0];
+                if (!target) return;
+                seen[id] = true;
+                var line = (target.innerText || target.textContent || '').trim().split('\\n')[0].trim();
+                anchors.push({ id: id, text: line, y: target.getBoundingClientRect().top + window.scrollY });
+            });
+            return { total: total, items: list, anchors: anchors };
         })();
         """
 
@@ -1018,7 +1037,11 @@ extension MPreviewView {
             else { return nil }
             return PdfHeading(level: level, text: text, y: doubleValue(item["y"]))
         }
-        return HeadingExtractResult(items: items, totalHeight: total)
+        let anchors: [PdfAnchor] = (dict["anchors"] as? [[String: Any]] ?? []).compactMap { item in
+            guard let id = item["id"] as? String, !id.isEmpty else { return nil }
+            return PdfAnchor(id: id, text: item["text"] as? String ?? "", y: doubleValue(item["y"]))
+        }
+        return HeadingExtractResult(items: items, totalHeight: total, anchors: anchors)
     }
 
     private static func doubleValue(_ any: Any?) -> Double {
@@ -1027,87 +1050,6 @@ extension MPreviewView {
         if let v = any as? CGFloat { return Double(v) }
         if let v = any as? NSNumber { return v.doubleValue }
         return 0
-    }
-
-    // Page mapping is a linear approximation: heading.y is its offset in the
-    // continuous, unpaginated page where the headings were measured (the live
-    // preview on the snapshot path, the hidden copy of the page that
-    // PdfExportController prints on the print path), divided by totalHeight
-    // to get a [0,1] ratio, multiplied by page count. This skews when the
-    // printed PDF has images, tables, or page-break-inside: avoid blocks that
-    // force non-uniform page breaks. Bookmarks may land one page off in those cases. Acceptable v1
-    // tradeoff; a future pass could reverse-search PDFPage.string(for:) to
-    // locate the heading text on its real page.
-    static func buildPdfOutline(pdfData: Data, headings: [PdfHeading], totalHeight: Double) -> Data {
-        guard !headings.isEmpty, totalHeight > 0 else { return pdfData }
-        guard let doc = PDFDocument(data: pdfData), doc.pageCount > 0 else { return pdfData }
-        guard doc.outlineRoot == nil else { return pdfData }
-
-        let root = PDFOutline()
-        // Stack of (level, node). Sentinel (0, root) keeps the top level non-empty.
-        var stack: [(level: Int, node: PDFOutline)] = [(0, root)]
-        let pageCount = doc.pageCount
-
-        for heading in headings {
-            let ratio = max(0.0, min(1.0, heading.y / totalHeight))
-            var pageIndex = Int(floor(ratio * Double(pageCount)))
-            if pageIndex >= pageCount { pageIndex = pageCount - 1 }
-            if pageIndex < 0 { pageIndex = 0 }
-            guard let page = doc.page(at: pageIndex) else { continue }
-
-            let item = PDFOutline()
-            item.label = heading.text
-            let topY = page.bounds(for: .mediaBox).height
-            item.destination = PDFDestination(page: page, at: CGPoint(x: 0, y: topY))
-
-            while stack.count > 1, let last = stack.last, last.level >= heading.level {
-                stack.removeLast()
-            }
-            let parent = stack.last?.node ?? root
-            parent.insertChild(item, at: parent.numberOfChildren)
-            stack.append((heading.level, item))
-        }
-
-        if root.numberOfChildren == 0 { return pdfData }
-        doc.outlineRoot = root
-        return doc.dataRepresentation() ?? pdfData
-    }
-
-    static func decoratePdfForExport(pdfData: Data, title: String) -> Data {
-        guard let doc = PDFDocument(data: pdfData), doc.pageCount > 0 else { return pdfData }
-
-        var attributes = doc.documentAttributes ?? [:]
-        attributes[PDFDocumentAttribute.titleAttribute] = title
-        attributes[PDFDocumentAttribute.creatorAttribute] = "MiaoYan"
-        doc.documentAttributes = attributes
-
-        let pageCount = doc.pageCount
-        let border = PDFBorder()
-        border.lineWidth = 0
-
-        for index in 0..<pageCount {
-            guard let page = doc.page(at: index) else { continue }
-            let bounds = page.bounds(for: .mediaBox)
-            let footerWidth: CGFloat = 90
-            let footerRect = CGRect(
-                x: bounds.midX - footerWidth / 2,
-                y: 18,
-                width: footerWidth,
-                height: 14
-            )
-            let footer = PDFAnnotation(bounds: footerRect, forType: .freeText, withProperties: nil)
-            footer.contents = "\(index + 1) / \(pageCount)"
-            footer.font = .systemFont(ofSize: 8.5, weight: .regular)
-            footer.fontColor = NSColor(calibratedWhite: 0.48, alpha: 1)
-            footer.alignment = .center
-            footer.color = .clear
-            footer.border = border
-            footer.shouldDisplay = true
-            footer.shouldPrint = true
-            page.addAnnotation(footer)
-        }
-
-        return doc.dataRepresentation() ?? pdfData
     }
 
     // Stored property emulation for extensions
