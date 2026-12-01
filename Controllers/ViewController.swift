@@ -492,9 +492,10 @@ class ViewController:
         // Presentation
         applyToolbarButtonState(presentationButton, isActive: sessionPresentationMode || sessionMagicPPTMode, activeTint: accent, inactiveTint: inactive)
 
-        // Split View
+        // Split View: one mode lit at a time, as in the shell, so a preview
+        // opened from split lights the eye and not both.
         toggleSplitButton?.image?.isTemplate = true
-        applyToolbarButtonState(toggleSplitButton, isActive: sessionSplitMode, activeTint: accent, inactiveTint: inactive)
+        applyToolbarButtonState(toggleSplitButton, isActive: sessionSplitMode && !sessionPreviewMode, activeTint: accent, inactiveTint: inactive)
 
         // Sidebar Toggle (Active when sidebar is hidden)
         let isSidebarHidden = sidebarWidth == 0
@@ -867,6 +868,10 @@ class ViewController:
         // Unify button sizes and let newer systems render their own chrome.
         let toolbarButtons = [formatButton, previewButton, presentationButton, toggleListButton, toggleSplitButton].compactMap { $0 }
         for btn in toolbarButtons {
+            // The storyboard gives Preview and Presentation a cell that draws
+            // its image by state (changeContents, lightByContents), which
+            // ignores contentTintColor: the eye stayed grey in preview.
+            btn.setButtonType(.momentaryPushIn)
             btn.contentTintColor = .secondaryLabelColor
             Theme.configureChromeIconButton(btn)
 

@@ -631,6 +631,83 @@ final class EditorMenuRoutingTests: XCTestCase {
         XCTAssertTrue(vc.isNotelistVisible)
     }
 
+    /// The storyboard's Preview and Presentation cells drew their image by
+    /// state and ignored contentTintColor, so the eye stayed grey in preview
+    /// however it was entered. Drawn, a lit button must differ from an unlit one.
+    @MainActor
+    func testTheModeButtonsDrawTheirAccent() throws {
+        let vc = try XCTUnwrap(ViewController.shared(), "the test host opened no storyboard window")
+        defer { vc.updateToolbarButtonTints() }
+        for button in [vc.previewButton, vc.presentationButton].compactMap({ $0 }) {
+            func drawn(active: Bool) throws -> Data {
+                vc.applyToolbarButtonState(button, isActive: active, activeTint: Theme.accentColor, inactiveTint: Theme.inactiveIconColor)
+                let rep = try XCTUnwrap(button.bitmapImageRepForCachingDisplay(in: button.bounds))
+                button.cacheDisplay(in: button.bounds, to: rep)
+                return try XCTUnwrap(rep.tiffRepresentation)
+            }
+            XCTAssertNotEqual(try drawn(active: true), try drawn(active: false), button.toolTip ?? "")
+        }
+    }
+
+    /// One mode lit at a time, as in the shell: a preview opened from split
+    /// lit the split button and left the eye looking off.
+    @MainActor
+    func testAPreviewFromSplitLightsOnlyTheEye() throws {
+        let vc = try XCTUnwrap(ViewController.shared(), "the test host opened no storyboard window")
+        let wasPreview = vc.sessionPreviewMode
+        let wasSplit = vc.sessionSplitMode
+        defer {
+            vc.sessionPreviewMode = wasPreview
+            vc.sessionSplitMode = wasSplit
+            vc.updateToolbarButtonTints()
+        }
+        vc.sessionSplitMode = true
+        vc.sessionPreviewMode = true
+        vc.updateToolbarButtonTints()
+        XCTAssertEqual(vc.previewButton.contentTintColor, Theme.accentColor)
+        XCTAssertEqual(vc.toggleSplitButton?.contentTintColor, Theme.inactiveIconColor)
+        vc.sessionPreviewMode = false
+        vc.updateToolbarButtonTints()
+        XCTAssertEqual(vc.toggleSplitButton?.contentTintColor, Theme.accentColor)
+    }
+
+    /// Command-4 from the editor left the title editable over the slides.
+    @MainActor
+    func testThePresentationTitleCannotBeEdited() throws {
+        let vc = try XCTUnwrap(ViewController.shared(), "the test host opened no storyboard window")
+        let wasFullScreen = vc.sessionFullScreenMode
+        let wasExporting = vc.sessionIsExportingPPT
+        let sidebarWasVisible = vc.isSidebarVisible
+        let listWasVisible = vc.isNotelistVisible
+        defer {
+            vc.sessionFullScreenMode = wasFullScreen
+            vc.sessionIsExportingPPT = wasExporting
+            vc.resumeColumnAutosave()
+            if sidebarWasVisible { vc.showSidebar("") } else { vc.hideSidebar("") }
+            if listWasVisible { vc.showNoteList("") } else { vc.hideNoteList("") }
+        }
+        XCTAssertFalse(vc.sessionPresentationMode)
+        // Marked full screen so the test host's window is not moved into it,
+        // and exporting so no toast is queued.
+        vc.sessionFullScreenMode = true
+        vc.sessionIsExportingPPT = true
+        vc.titleLabel.isEditable = true
+        vc.enablePresentation()
+        XCTAssertTrue(vc.sessionPresentationMode)
+        XCTAssertFalse(vc.titleLabel.isEditable, "the title stayed editable in a presentation")
+
+        vc.sessionFullScreenMode = false
+        vc.disablePresentation()
+        // With a page loaded, leaving waits for its scroll position from
+        // JavaScript before it gives the title back.
+        let deadline = Date().addingTimeInterval(3)
+        while !vc.titleLabel.isEditable, Date() < deadline {
+            RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+        }
+        XCTAssertFalse(vc.sessionPresentationMode)
+        XCTAssertTrue(vc.titleLabel.isEditable, "leaving the presentation did not give the title back")
+    }
+
     @MainActor
     private func isHighlighted(_ editor: EditTextView, at index: Int) -> Bool {
         editor.layoutManager?.temporaryAttribute(.backgroundColor, atCharacterIndex: index, effectiveRange: nil) != nil

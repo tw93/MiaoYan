@@ -597,6 +597,10 @@ extension ViewController {
         // Load content in presentation mode
         refillEditArea(previewOnly: true, force: true)
         updateToolbarButtonTints()
+        // As in preview: the title above a presentation is not for typing.
+        // From edit or split it stayed editable; disablePreview, which
+        // leaving runs, gives it back.
+        titleLabel.isEditable = false
         // Disable editor's find bar to prevent Cmd+F from being intercepted by NSTextView
         editArea.usesFindBar = false
         // Hide editor scrollbar to prevent overlap with preview scrollbar
