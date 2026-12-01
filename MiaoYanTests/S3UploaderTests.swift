@@ -141,6 +141,33 @@ final class S3UploaderTests: XCTestCase {
         XCTAssertNil(S3UploadConfig(endpoint: "https://").endpointBase)
     }
 
+    /// The request goes out to the host lowercased and an IPv6 host in
+    /// brackets, so both are signed that way: an endpoint typed with a
+    /// capital letter or as `[::1]` failed every upload with
+    /// SignatureDoesNotMatch.
+    func testTheHostIsSignedAsTheRequestSendsIt() throws {
+        let date = Date(timeIntervalSince1970: 1_764_115_200)
+        var typed = r2
+        typed.endpoint = typed.endpoint.replacingOccurrences(of: "r2.cloudflarestorage", with: "R2.CloudflareStorage")
+        XCTAssertNotEqual(typed.endpoint, r2.endpoint)
+        XCTAssertEqual(
+            try S3Uploader.putRequest(config: typed, key: "a.png", body: Data(), contentType: "image/png", date: date).value(forHTTPHeaderField: "Authorization"),
+            try S3Uploader.putRequest(config: r2, key: "a.png", body: Data(), contentType: "image/png", date: date).value(forHTTPHeaderField: "Authorization"))
+
+        var local = r2
+        local.endpoint = "http://[::1]:9000/photos"
+        local.publicURL = "http://[::1]:9000/photos"
+        let request = try S3Uploader.putRequest(config: local, key: "a.png", body: Data(), contentType: "image/png", date: date)
+        XCTAssertEqual(request.url?.absoluteString, "http://[::1]:9000/photos/a.png")
+        let hash = S3Signer.sha256Hex(Data())
+        let expected = S3Signer.authorization(
+            method: "PUT", path: "/photos/a.png",
+            headers: ["host": "[::1]:9000", "x-amz-content-sha256": hash, "x-amz-date": S3Signer.amzDate(date)],
+            payloadHash: hash,
+            credentials: S3Signer.Credentials(accessKeyID: exampleKeyID, secret: exampleSecret, region: "us-east-1"))
+        XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), expected)
+    }
+
     func testAKeyPastedWithItsNewlineStillSigns() throws {
         var pasted = r2
         pasted.accessKeyID = exampleKeyID + "\n"
@@ -202,7 +229,9 @@ final class S3UploaderTests: XCTestCase {
         XCTAssertTrue(S3Uploader.UploadError.rejected(status: 500, code: "").toast?.contains("HTTP 500") == true)
         XCTAssertNotNil(S3Uploader.UploadError.notPublic(status: 404).toast)
         XCTAssertNotEqual(S3Uploader.UploadError.notPublic(status: 404).toast, S3Uploader.UploadError.rejected(status: 403, code: "AccessDenied").toast)
-        XCTAssertNil(S3Uploader.UploadError.incompleteSettings.toast)
+        // Also a secret the Keychain no longer gives: the plain "Upload
+        // failed" said nothing while the row read as set up.
+        XCTAssertNotNil(S3Uploader.UploadError.incompleteSettings.toast)
     }
 
     /// macOS 26 lays an alert's accessory out 6pt left of its text, and the

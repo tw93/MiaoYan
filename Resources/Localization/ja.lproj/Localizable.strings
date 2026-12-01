@@ -169,6 +169,8 @@
 "The public URL does not show the uploaded image. The local image was kept" = "公開 URL でアップロードした画像を開けません。ローカルの画像はそのまま残っています";
 "Install and set up %@ first" = "先に %@ をインストールして設定してください";
 "Press ⌘⇧W to leave single-file mode" = "単独モードは ⌘⇧W で終了します";
+"The image upload settings are incomplete. The local image was kept" = "画像アップロードの設定が完了していません。ローカルの画像はそのまま残っています";
+"Add the bucket name at the end of the S3 API address" = "S3 API のアドレスの末尾にバケット名を付けてください";
 "No note has this title" = "このタイトルのノートはありません";
 "Several notes share this title. Showing search results" = "同じタイトルのノートが複数あります。検索結果を表示します";
 "Note link copied" = "ノートのリンクをコピーしました";

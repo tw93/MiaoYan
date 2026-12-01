@@ -144,6 +144,8 @@
 "The public URL does not show the uploaded image. The local image was kept" = "访问地址打不开刚上传的图片，已保留本地路径";
 "Install and set up %@ first" = "请先安装并配置 %@";
 "Press ⌘⇧W to leave single-file mode" = "按 ⌘⇧W 退出独立编辑模式";
+"The image upload settings are incomplete. The local image was kept" = "图片上传的设置不完整，已保留本地路径";
+"Add the bucket name at the end of the S3 API address" = "在 S3 API 地址末尾加上存储桶名称";
 "No note has this title" = "没有找到这个标题的笔记";
 "Several notes share this title. Showing search results" = "有多篇同名笔记，已显示搜索结果";
 "Note link copied" = "已拷贝笔记链接";

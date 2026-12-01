@@ -224,6 +224,7 @@ private final class S3SettingsForm: NSObject, NSTextFieldDelegate {
     private(set) var firstField: NSTextField?
     var onChange: () -> Void = {}
     private var fields: [WritableKeyPath<S3UploadConfig, String>: NSTextField] = [:]
+    private var endpointLabel: NSTextField?
     private(set) var config: S3UploadConfig
 
     init(config: S3UploadConfig) {
@@ -258,13 +259,24 @@ private final class S3SettingsForm: NSObject, NSTextFieldDelegate {
             field.translatesAutoresizingMaskIntoConstraints = false
             field.widthAnchor.constraint(equalToConstant: 340).isActive = true
             fields[row.keyPath] = field
-            if index == 0 { firstField = field }
+            if index == 0 {
+                firstField = field
+                endpointLabel = label
+            }
             stack.addArrangedSubview(label)
             stack.addArrangedSubview(field)
             stack.setCustomSpacing(10, after: field)
         }
+        updateEndpointLabel()
         stack.layoutSubtreeIfNeeded()
         stack.frame.size = stack.fittingSize
+    }
+
+    /// An address with no bucket kept Save off with nothing said, and R2's
+    /// token page shows it that way, so the label asks for the bucket.
+    private func updateEndpointLabel() {
+        let wantsBucket = config.endpointBase != nil && config.bucket == nil
+        endpointLabel?.stringValue = wantsBucket ? I18n.str("Add the bucket name at the end of the S3 API address") : "S3 API"
     }
 
     /// The alert lays its accessory out 6pt left of its text (macOS 26), so
@@ -302,6 +314,7 @@ private final class S3SettingsForm: NSObject, NSTextFieldDelegate {
         for (keyPath, field) in fields {
             config[keyPath: keyPath] = field.stringValue
         }
+        updateEndpointLabel()
         onChange()
     }
 }

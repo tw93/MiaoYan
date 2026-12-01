@@ -113,7 +113,9 @@ struct S3UploadConfig: Equatable, Sendable {
         }
         var base = URLComponents()
         base.scheme = parts.scheme
-        base.host = host
+        // Lowercased, as the request sends it: a signature over the host as
+        // typed (`R2.example.com`) failed every upload.
+        base.host = host.lowercased()
         let defaultPort = parts.scheme?.lowercased() == "http" ? 80 : 443
         base.port = parts.port == defaultPort ? nil : parts.port
         return base.url
@@ -197,15 +199,14 @@ enum S3Signer {
 enum S3Uploader {
     enum UploadError: LocalizedError {
         case incompleteSettings
-        case invalidEndpoint
         /// The S3 error code only (`SignatureDoesNotMatch`): the body can
         /// carry the access key id, and this text reaches the diagnostics log.
         case rejected(status: Int, code: String)
         /// Uploaded, but the public URL does not serve it.
         case notPublic(status: Int)
 
-        /// What the writer is told, for the two refusals they can act on;
-        /// nil for the rest, which keep the plain "Upload failed".
+        /// What the writer is told, for the failures they can act on; nil
+        /// for the rest, which keep the plain "Upload failed".
         #if os(macOS)
             @MainActor var toast: String? {
                 switch self {
@@ -213,7 +214,10 @@ enum S3Uploader {
                     return String(format: I18n.str("The bucket refused the upload (%@). The local image was kept"), code.isEmpty ? "HTTP \(status)" : code)
                 case .notPublic:
                     return I18n.str("The public URL does not show the uploaded image. The local image was kept")
-                case .incompleteSettings, .invalidEndpoint: return nil
+                // Also a secret the Keychain no longer gives, while the row
+                // still reads as set up.
+                case .incompleteSettings:
+                    return I18n.str("The image upload settings are incomplete. The local image was kept")
                 }
             }
         #endif
@@ -221,7 +225,6 @@ enum S3Uploader {
         var errorDescription: String? {
             switch self {
             case .incompleteSettings: return "S3 upload settings are incomplete"
-            case .invalidEndpoint: return "S3 endpoint is not a valid address"
             case .rejected(let status, let code): return "S3 upload failed with HTTP \(status) \(code)"
             case .notPublic(let status): return "The public URL answered HTTP \(status) for the uploaded image"
             }
@@ -268,11 +271,14 @@ enum S3Uploader {
     /// The signed PUT that writes `body` under `key`, addressed path-style
     /// (`endpoint/bucket/key`), which R2 and MinIO need and S3 accepts.
     static func putRequest(config: S3UploadConfig, key: String, body: Data, contentType: String, date: Date) throws -> URLRequest {
-        guard config.isComplete else { throw UploadError.incompleteSettings }
-        guard let base = config.endpointBase, let host = base.host, let bucket = config.bucket else { throw UploadError.invalidEndpoint }
+        // A complete config names a base, a host and a bucket.
+        guard config.isComplete, let base = config.endpointBase, let host = base.host, let bucket = config.bucket,
+            let url = URL(string: base.absoluteString + S3Signer.encodePath("/" + bucket + "/" + key))
+        else { throw UploadError.incompleteSettings }
         let path = S3Signer.encodePath("/" + bucket + "/" + key)
-        guard let url = URL(string: base.absoluteString + path) else { throw UploadError.invalidEndpoint }
-        let hostHeader = base.port.map { "\(host):\($0)" } ?? host
+        // An IPv6 host goes out in brackets (`[::1]:9000`) and is signed so.
+        let signedHost = host.contains(":") ? "[\(host)]" : host
+        let hostHeader = base.port.map { "\(signedHost):\($0)" } ?? signedHost
         let payloadHash = S3Signer.sha256Hex(body)
         let amzDate = S3Signer.amzDate(date)
         let signed = ["host": hostHeader, "x-amz-content-sha256": payloadHash, "x-amz-date": amzDate]
@@ -401,11 +407,8 @@ enum S3UploadSettings {
         return String(data: data, encoding: .utf8)
     }
 
+    /// Only a complete config is saved, so the secret is never empty.
     private static func writeSecret(_ secret: String) -> Bool {
-        if secret.isEmpty {
-            let status = SecItemDelete(baseQuery as CFDictionary)
-            return status == errSecSuccess || status == errSecItemNotFound
-        }
         let data = Data(secret.utf8)
         let update = SecItemUpdate(baseQuery as CFDictionary, [kSecValueData as String: data] as CFDictionary)
         if update == errSecSuccess { return true }

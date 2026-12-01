@@ -165,6 +165,8 @@
 "The public URL does not show the uploaded image. The local image was kept" = "La URL pública no muestra la imagen subida. Se conservó la imagen local";
 "Install and set up %@ first" = "Instala y configura %@ primero";
 "Press ⌘⇧W to leave single-file mode" = "Pulsa ⌘⇧W para salir del modo de archivo único";
+"The image upload settings are incomplete. The local image was kept" = "La configuración de subida de imágenes está incompleta. Se conservó la imagen local";
+"Add the bucket name at the end of the S3 API address" = "Añade el bucket al final de la dirección S3 API";
 "No note has this title" = "No hay ninguna nota con este título";
 "Several notes share this title. Showing search results" = "Varias notas tienen este título. Se muestran los resultados de búsqueda";
 "Note link copied" = "Enlace de la nota copiado";
