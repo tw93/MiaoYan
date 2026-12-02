@@ -83,4 +83,28 @@ final class CheckboxToggleTests: XCTestCase {
         let farIndex = manager.characterIndex(for: farRight, in: container, fractionOfDistanceBetweenInsertionPoints: nil)
         XCTAssertFalse(editor.isPointingAtTaskCheckbox(farRight, index: farIndex, manager: manager, container: container))
     }
+
+    /// The hover remembers the box it last read, and forgets it once the
+    /// text changes: a fence typed above turns the box into code.
+    @MainActor
+    func testTheHoveredBoxIsReadAgainAfterAnEdit() throws {
+        let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 420, height: 160))
+        editor.string = "abc\n- [ ] ship\n"
+        editor.textStorage?.delegate = editor.textStorage
+        let container = try XCTUnwrap(editor.textContainer)
+        let manager = try XCTUnwrap(editor.layoutManager)
+        func pointsAtBox(at location: Int) -> Bool {
+            manager.ensureLayout(for: container)
+            let glyphs = manager.glyphRange(forCharacterRange: NSRange(location: location, length: 3), actualCharacterRange: nil)
+            let rect = manager.boundingRect(forGlyphRange: glyphs, in: container)
+            return editor.isPointingAtTaskCheckbox(NSPoint(x: rect.midX, y: rect.midY), index: location + 1, manager: manager, container: container)
+        }
+        XCTAssertTrue(pointsAtBox(at: 6))
+        XCTAssertTrue(pointsAtBox(at: 6), "the remembered box")
+        // Same length, same offset: only the edit tells the box is now code.
+        editor.textStorage?.replaceCharacters(in: NSRange(location: 0, length: 3), with: "```")
+        XCTAssertFalse(pointsAtBox(at: 6), "a box inside a fence is code")
+        editor.textStorage?.replaceCharacters(in: NSRange(location: 0, length: 3), with: "abc")
+        XCTAssertTrue(pointsAtBox(at: 6))
+    }
 }

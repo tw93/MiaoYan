@@ -1862,8 +1862,11 @@ final class ShellModel {
         }
         let content = ListContent(scope: listedScope, isSearch: !terms.isEmpty)
         if listContent != content { listContent = content }
+        // The note the preview shows, as the storyboard window does: a new
+        // selection's page may not be up yet, and marking it handled now
+        // made the jump skip when it lands (`drainNoteShownCallbacks`).
         if editorMode == .preview {
-            preview?.syncActiveListSearch(for: selectedNote)
+            preview?.syncActiveListSearch()
         }
     }
 

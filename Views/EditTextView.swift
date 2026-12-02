@@ -18,6 +18,9 @@ struct FillOptions {
     /// split preview patches its page in place, as typing does, instead of
     /// loading it again at the top.
     let keepPlace: Bool
+    /// Moves the caret to the list search's first match, only for the note a search just selected: a refill
+    /// (split toggle, reload from disk, appearance change) with a query in the field moved it under the typing.
+    let jumpsToSearchMatch: Bool
 
     init(
         highlight: Bool,
@@ -28,7 +31,8 @@ struct FillOptions {
         animatePreview: Bool = true,
         preserveUndo: Bool = false,
         keepPreviewPage: Bool = false,
-        keepPlace: Bool = false
+        keepPlace: Bool = false,
+        jumpsToSearchMatch: Bool = false
     ) {
         self.highlight = highlight
         self.saveTyping = saveTyping
@@ -39,12 +43,15 @@ struct FillOptions {
         self.preserveUndo = preserveUndo
         self.keepPreviewPage = keepPreviewPage
         self.keepPlace = keepPlace
+        self.jumpsToSearchMatch = jumpsToSearchMatch
     }
 
     // Common presets
     static let `default` = FillOptions(highlight: false, saveTyping: false, force: false, needScrollToCursor: true)
     static let forced = FillOptions(highlight: true, saveTyping: false, force: true, needScrollToCursor: true)
     static let silent = FillOptions(highlight: true, saveTyping: false, force: true, needScrollToCursor: false)
+    static let searchHit = FillOptions(
+        highlight: true, saveTyping: false, force: true, needScrollToCursor: true, jumpsToSearchMatch: true)
 }
 
 @MainActor
@@ -85,6 +92,12 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
     var dismissedWikilinkOpenOffset: Int?
     var cachedWikilinkOpenOffset: Int?
     var cachedWikilinkBaseTitles: [String] = []
+    /// Character edits in the editors' storage (their delegate counts them).
+    static var textEdits = 0
+    /// The last task box the pointer was over: telling a box in code from
+    /// one in prose reads the note from the top, too much for every move.
+    var taskBoxHover: TaskBoxHover?
+    var taskBoxHoverToggle: TaskMarker.ToggleEdit?
     nonisolated(unsafe) private var splitViewUpdateTimer: Timer?
     private var splitPreviewUpdateDelay: TimeInterval = 0.15
     private var clipboardManager: ClipboardManager?
@@ -755,7 +768,7 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
             ListHangingIndent.drawStructure(of: storage)
         }
         restoreCursorPosition(needScrollToCursor: options.needScrollToCursor)
-        if options.highlight, !options.keepPlace, options.needScrollToCursor {
+        if options.jumpsToSearchMatch {
             scrollToFirstSearchMatchIfNeeded(search: getSearchText())
         }
         MacHandoffCoordinator.shared.advertise(

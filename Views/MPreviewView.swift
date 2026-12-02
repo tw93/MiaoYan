@@ -700,6 +700,9 @@ class MPreviewView: WKWebView, WKUIDelegate {
         guard !splitChromeEnabled, !UserDefaultsManagement.magicPPT, !UserDefaultsManagement.presentation,
             let currentNote = targetNote ?? displayedNote
         else { return }
+        // A page still on its way is synced when it lands; marking it
+        // handled now would skip the jump then.
+        guard loadingNote !== currentNote, inPlaceNote !== currentNote else { return }
         let query = activeListSearchText() ?? ""
         let currentID = ObjectIdentifier(currentNote)
         guard lastAutoFocusedSearch?.noteID != currentID || lastAutoFocusedSearch?.query != query else { return }

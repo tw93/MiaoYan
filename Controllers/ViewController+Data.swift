@@ -598,7 +598,7 @@ extension ViewController {
             let note = notesTableView.noteList[0]
             // Avoid filling during note creation to prevent content flashing
             if !UserDataService.instance.shouldBlockEditAreaUpdate() {
-                editArea.fill(note: note, options: .forced)
+                editArea.fill(note: note, options: .searchHit)
             }
         }
     }

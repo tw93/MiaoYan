@@ -480,6 +480,65 @@ final class ShellEditorParityTests: XCTestCase {
         try? FileManager.default.removeItem(atPath: local)
     }
 
+    /// The local file goes once the upload is linked, so a copy of the
+    /// link pasted meanwhile must point at the upload too, not at nothing.
+    @available(macOS 14, *)
+    @MainActor
+    func testEveryCopyOfTheLocalLinkGetsTheUpload() async throws {
+        let previousNote = EditTextView.note
+        let previousHost = UserDefaultsManagement.defaultPicUpload
+        let previousExecutable = ClipboardManager.appUploaderExecutable
+        defer {
+            EditTextView.note = previousNote
+            UserDefaultsManagement.defaultPicUpload = previousHost
+            ClipboardManager.appUploaderExecutable = previousExecutable
+        }
+        EditTextView.note = nil
+        let note = makeLoadedNote("upload-copies.md", body: "")
+        defer { note.discardPendingSave() }
+        let controller = ShellEditorController()
+        controller.show(note)
+        let editor = controller.textView
+
+        let source = FileManager.default.temporaryDirectory.appendingPathComponent("MiaoYanUploadCopies-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: source, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: source) }
+        let uploader = source.appendingPathComponent("uPic")
+        try "#!/bin/sh\nsleep 0.3\necho https://img.example.com/copy.png\n".write(to: uploader, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: uploader.path)
+        ClipboardManager.appUploaderExecutable = { _ in uploader.path }
+        UserDefaultsManagement.defaultPicUpload = "uPic"
+
+        let picture = source.appendingPathComponent("copy.png")
+        let image = NSImage(size: NSSize(width: 2, height: 2))
+        image.lockFocus()
+        NSColor.blue.setFill()
+        NSRect(x: 0, y: 0, width: 2, height: 2).fill()
+        image.unlockFocus()
+        let png = try XCTUnwrap(NSBitmapImageRep(data: try XCTUnwrap(image.tiffRepresentation))?.representation(using: .png, properties: [:]))
+        try png.write(to: picture)
+        let board = NSPasteboard(name: NSPasteboard.Name("miaoyan-upload-copies-\(UUID().uuidString)"))
+        defer { board.releaseGlobally() }
+        board.clearContents()
+        board.writeObjects([picture as NSURL])
+
+        let manager = ClipboardManager(textView: editor)
+        XCTAssertEqual(manager.dropFiles(from: board, at: 0), true)
+        let inserted = editor.string
+        let link = try XCTUnwrap(inserted.range(of: #"!\[\]\(/i/[^)]+\)"#, options: .regularExpression).map { String(inserted[$0]) }, inserted)
+        let local = note.project.url.path + String(link.dropFirst(4).dropLast())
+        defer { try? FileManager.default.removeItem(atPath: local) }
+
+        // The same link pasted again while the upload runs.
+        editor.insertText("\n\n" + link, replacementRange: NSRange(location: (editor.string as NSString).length, length: 0))
+        try await Task.sleep(nanoseconds: 1_500_000_000)
+        withExtendedLifetime(manager) {}
+
+        XCTAssertFalse(editor.string.contains("](/i/"), editor.string)
+        XCTAssertEqual(editor.string.components(separatedBy: "![](https://img.example.com/copy.png)").count - 1, 2, editor.string)
+        XCTAssertFalse(note.content.string.contains("](/i/"), note.content.string)
+    }
+
     /// A file dropped inside a table became a row of it, and one dropped in a
     /// code block a line of the code; it goes after the whole block.
     @available(macOS 14, *)

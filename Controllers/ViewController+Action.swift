@@ -428,8 +428,24 @@ extension ViewController {
         return newChars.count - suffixLen
     }
 
+    /// Whether `sender` was clicked in the note list's own menu or one of
+    /// its submenus. Command-Delete typed in another window (Settings) must
+    /// not trash the selected note, but a right-click in the list works
+    /// without making the main window key.
+    static func isClickInListMenu(_ sender: Any, listMenu: NSMenu?, event: NSEvent.EventType?) -> Bool {
+        guard let listMenu, event != .keyDown, var menu = (sender as? NSMenuItem)?.menu else { return false }
+        while menu !== listMenu {
+            guard let parent = menu.supermenu else { return false }
+            menu = parent
+        }
+        return true
+    }
+
     @IBAction func deleteNote(_ sender: Any) {
-        guard let vc = ViewController.shared(), vc.view.window?.isKeyWindow == true else {
+        guard let vc = ViewController.shared(),
+            vc.view.window?.isKeyWindow == true
+                || Self.isClickInListMenu(sender, listMenu: vc.noteMenu, event: NSApp.currentEvent?.type)
+        else {
             return
         }
 

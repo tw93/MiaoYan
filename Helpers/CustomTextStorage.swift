@@ -8,6 +8,7 @@ extension NSTextStorage: @retroactive @preconcurrency NSTextStorageDelegate {
         changeInLength delta: Int
     ) {
         guard editedMask != .editedAttributes else { return }
+        EditTextView.textEdits &+= 1
         process(textStorage: textStorage, range: editedRange, changeInLength: delta)
     }
 

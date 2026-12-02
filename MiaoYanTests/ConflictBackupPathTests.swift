@@ -78,4 +78,30 @@ final class ConflictBackupPathTests: XCTestCase {
         let other = Note(url: elsewhere.appendingPathComponent("Morning.md"), with: Project(url: elsewhere, isRoot: true))
         XCTAssertNil(MacHandoffCoordinator.shared.makeActivity(for: other, storageRoot: root))
     }
+
+    /// A Handoff for a file the list has not loaded opened the first listed
+    /// note of the same title, which can be another note; it opens the file,
+    /// and a title alone picks a note only when one note has it.
+    @MainActor
+    func testAHandoffOpensItsOwnFileAndAnAmbiguousTitleNone() throws {
+        let root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("HandoffMatch-\(UUID().uuidString)", isDirectory: true)
+        let folderA = root.appendingPathComponent("A", isDirectory: true)
+        let folderB = root.appendingPathComponent("B", isDirectory: true)
+        try FileManager.default.createDirectory(at: folderA, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: folderB, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let urlA = folderA.appendingPathComponent("Weekly.md")
+        let urlB = folderB.appendingPathComponent("Weekly.md")
+        try "First".write(to: urlA, atomically: true, encoding: .utf8)
+        try "Second".write(to: urlB, atomically: true, encoding: .utf8)
+        let listed = Note(url: urlA, with: Project(url: folderA))
+        let unlisted = Note(url: urlB, with: Project(url: folderB))
+
+        let opened = AppDelegate.handoffNote(title: "Weekly", at: urlB, in: [listed]) { $0 == urlB ? unlisted : nil }
+        XCTAssertTrue(opened === unlisted, "the file itself, not the listed note of its title")
+        XCTAssertTrue(AppDelegate.handoffNote(title: "Weekly", at: urlA, in: [listed]) { _ in nil } === listed)
+        XCTAssertTrue(AppDelegate.handoffNote(title: "weekly", at: nil, in: [listed]) { _ in nil } === listed, "one note has the title")
+        XCTAssertNil(AppDelegate.handoffNote(title: "Weekly", at: nil, in: [listed, unlisted]) { _ in nil }, "two notes share it")
+    }
 }

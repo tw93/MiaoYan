@@ -747,18 +747,22 @@ class ClipboardManager {
         // NSRegularExpression works in UTF-16 space, so the search range must use
         // the NSString length, not String.count, or a non-ASCII prefix (emoji,
         // CJK surrogate pairs) would shrink the range and miss the placeholder.
+        // Every copy is swapped: the local file goes once the note links the
+        // upload, so a copy pasted during the upload would be left broken.
         let storageContent = storage.string
-        if textView.storageNote === note,
-            let match = regex.firstMatch(in: storageContent, range: NSRange(location: 0, length: (storageContent as NSString).length))
-        {
-            // Going through shouldChangeText registers the swap with undo, so
-            // Command-Z afterwards does not undo a stale range over the URL.
-            if textView.shouldChangeText(in: match.range, replacementString: replacement) {
-                storage.replaceCharacters(in: match.range, with: replacement)
-                textView.didChangeText()
-            } else {
-                storage.replaceCharacters(in: match.range, with: replacement)
-                textView.undoManager?.removeAllActions()
+        let storageMatches = regex.matches(in: storageContent, range: NSRange(location: 0, length: (storageContent as NSString).length))
+        if textView.storageNote === note, !storageMatches.isEmpty {
+            // Last first, so the earlier ranges still hold. Going through
+            // shouldChangeText registers the swap with undo, so Command-Z
+            // afterwards does not undo a stale range over the URL.
+            for match in storageMatches.reversed() {
+                if textView.shouldChangeText(in: match.range, replacementString: replacement) {
+                    storage.replaceCharacters(in: match.range, with: replacement)
+                    textView.didChangeText()
+                } else {
+                    storage.replaceCharacters(in: match.range, with: replacement)
+                    textView.undoManager?.removeAllActions()
+                }
             }
             textView.saveTextStorageContent(to: note)
             note.save()
@@ -769,8 +773,11 @@ class ClipboardManager {
         // storage.string no longer contains the literal text. Search note.content (the raw
         // string synced from disk) instead, update it directly, then reload the editor.
         let rawContent = note.content.string
-        if let match = regex.firstMatch(in: rawContent, range: NSRange(location: 0, length: (rawContent as NSString).length)) {
-            note.content.replaceCharacters(in: match.range, with: replacement)
+        let rawMatches = regex.matches(in: rawContent, range: NSRange(location: 0, length: (rawContent as NSString).length))
+        if !rawMatches.isEmpty {
+            for match in rawMatches.reversed() {
+                note.content.replaceCharacters(in: match.range, with: replacement)
+            }
             note.save()
             if let vc = textView.window?.contentViewController as? ViewController {
                 vc.refillEditArea(suppressSave: true)

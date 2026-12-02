@@ -137,10 +137,13 @@ extension EditTextView {
     }
 
     func isPointingAtTaskCheckbox(_ properPoint: NSPoint, index: Int, manager: NSLayoutManager, container: NSTextContainer) -> Bool {
-        guard !isPreviewModeActive,
-            let storage = textStorage,
-            let toggle = TaskMarker.toggleEdit(at: index, in: storage.mutableString)
-        else { return false }
+        guard !isPreviewModeActive, let storage = textStorage else { return false }
+        let key = TaskBoxHover(edits: EditTextView.textEdits, storage: ObjectIdentifier(storage), length: storage.length, index: index)
+        if taskBoxHover != key {
+            taskBoxHoverToggle = TaskMarker.toggleEdit(at: index, in: storage.mutableString)
+            taskBoxHover = key
+        }
+        guard let toggle = taskBoxHoverToggle else { return false }
         let glyphRange = manager.glyphRange(forCharacterRange: toggle.boxRange, actualCharacterRange: nil)
         let boxRect = manager.boundingRect(forGlyphRange: glyphRange, in: container).insetBy(dx: -3, dy: -2)
         return !boxRect.isEmpty && boxRect.contains(properPoint)
@@ -244,5 +247,15 @@ extension EditTextView {
         }
         let docLine = SourceLines.line(atOffset: offset, in: storage.mutableString)
         return max(1, docLine + 1 - Frontmatter.lineCount(of: storage.string))
+    }
+}
+
+extension EditTextView {
+    /// The task box `taskBoxHover` last read, for one text as edited so far.
+    struct TaskBoxHover: Equatable {
+        let edits: Int
+        let storage: ObjectIdentifier
+        let length: Int
+        let index: Int
     }
 }

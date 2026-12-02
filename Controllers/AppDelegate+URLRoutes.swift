@@ -396,19 +396,9 @@ extension AppDelegate {
         let storage = AppEnvironment.current.storage
         let rootURL = storage.getDefault()?.url ?? UserDefaultsManagement.storageUrl
         let resolvedURL = rootURL.flatMap { HandoffPayload.resolveNoteURL(relativePath: payload.relativePath, under: $0) }
-        let matchedNote: Note? =
-            resolvedURL.flatMap { url in
-                storage.getBy(url: url)
-                    ?? storage.noteList.first(where: {
-                        $0.url.resolvingSymlinksInPath().standardizedFileURL.path
-                            == url.resolvingSymlinksInPath().standardizedFileURL.path
-                    })
-            }
-            ?? {
-                let candidates = storage.noteList.filter { !$0.isTrash() && !$0.project.isExternal }
-                return candidates.first(where: { $0.title == payload.title })
-                    ?? candidates.first(where: { $0.title.caseInsensitiveCompare(payload.title) == .orderedSame })
-            }()
+        let matchedNote = Self.handoffNote(title: payload.title, at: resolvedURL, in: storage.noteList) {
+            storage.getBy(url: $0) ?? storage.addLibraryNote(at: $0)
+        }
 
         if #available(macOS 14, *), let shell = shellWindowController as? ShellWindowController {
             if shell.window?.isVisible != true { shell.showWindow(nil) }
@@ -460,6 +450,23 @@ extension AppDelegate {
 }
 
 extension AppDelegate {
+    /// The note a Handoff names: the file itself, added from a folder the
+    /// sidebar has not opened if need be (`note(at:)`), else the one listed
+    /// note of that title. A title several notes share names none of them,
+    /// since the first of them could be a different note.
+    static func handoffNote(title: String, at url: URL?, in notes: [Note], note: (URL) -> Note?) -> Note? {
+        if let url {
+            let path = url.resolvingSymlinksInPath().standardizedFileURL.path
+            if let found = notes.first(where: { $0.url.resolvingSymlinksInPath().standardizedFileURL.path == path }) ?? note(url) {
+                return found
+            }
+        }
+        let candidates = notes.filter { !$0.isTrash() && !$0.project.isExternal }
+        let exact = candidates.filter { $0.title == title }
+        let matches = exact.isEmpty ? candidates.filter { $0.title.caseInsensitiveCompare(title) == .orderedSame } : exact
+        return matches.count == 1 ? matches.first : nil
+    }
+
     /// Selects `note` once the folder just chosen has listed it, then runs
     /// `opened` once the editor holds it. Both wait on the state itself, for
     /// at most a second: fixed delays of 40 to 120 ms missed on a slow Mac

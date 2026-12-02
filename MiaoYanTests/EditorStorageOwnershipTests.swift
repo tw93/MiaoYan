@@ -220,6 +220,27 @@ final class EditorStorageOwnershipTests: XCTestCase {
         XCTAssertNotNil(storage.attribute(.link, at: at, effectiveRange: nil))
     }
 
+    /// A refill of the open note while the list search still holds a query
+    /// (split toggle, reload from disk, appearance change) leaves the caret
+    /// where the user is typing; only a search hit opens at the first match.
+    @MainActor
+    func testARefillWithAQueryInTheSearchFieldKeepsTheCaret() async throws {
+        let body = String(repeating: "filler line\n", count: 200) + "the Zebra here\n"
+        let note = makeNote("refill-search.md", body: body)
+        await note.ensureContentLoadedAsync()
+        let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 480, height: 320))
+        editor.isShellHosted = true
+        editor.shellSearchText = { "zebra" }
+        editor.fill(note: note, options: .silent)
+        editor.setSelectedRange(NSRange(location: 5, length: 0))
+
+        editor.fill(note: note, options: FillOptions(highlight: true, saveTyping: false, force: true, needScrollToCursor: true))
+        XCTAssertNotEqual(editor.selectedRange().location, (body as NSString).range(of: "Zebra").location)
+
+        editor.fill(note: note, options: .searchHit)
+        XCTAssertEqual(editor.selectedRange().location, (body as NSString).range(of: "Zebra").location)
+    }
+
     @MainActor
     func testRefusesCrossNoteWholeBufferSave() {
         let noteA = makeNote("a.md", body: "AAA original")

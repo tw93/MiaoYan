@@ -757,4 +757,47 @@ final class EditorMenuRoutingTests: XCTestCase {
         XCTAssertFalse(editor.scrollToFirstSearchMatchIfNeeded(search: "  "))
         withExtendedLifetime(container) {}
     }
+
+    /// A second export started while one runs is refused, and reset the
+    /// running one's preview restore first, so the editor stayed in preview.
+    @MainActor
+    func testASecondExportLeavesTheRunningOneAlone() throws {
+        let vc = try XCTUnwrap(ViewController.shared(), "the test host opened no storyboard window")
+        let wasExporting = vc.sessionIsExporting
+        let wasRestoring = vc.shouldRestorePreviewAfterExport
+        let wasPreview = UserDefaultsManagement.preview
+        defer {
+            vc.sessionIsExporting = wasExporting
+            vc.shouldRestorePreviewAfterExport = wasRestoring
+            UserDefaultsManagement.preview = wasPreview
+        }
+        // The first export switched the preview on and will switch it off.
+        UserDefaultsManagement.preview = true
+        vc.sessionIsExporting = true
+        vc.shouldRestorePreviewAfterExport = true
+
+        vc.exportFile(type: "Image")
+        XCTAssertTrue(vc.shouldRestorePreviewAfterExport)
+        XCTAssertTrue(vc.sessionIsExporting)
+    }
+
+    /// The note list's own menu trashes its note without the main window
+    /// being key; Command-Delete typed elsewhere does not.
+    @MainActor
+    func testTheListMenuTrashesWithoutTheKeyWindow() {
+        let list = NSMenu()
+        let move = NSMenuItem(title: "Move", action: nil, keyEquivalent: "")
+        list.addItem(move)
+        let submenu = NSMenu()
+        list.setSubmenu(submenu, for: move)
+        let trash = submenu.addItem(withTitle: "Trash", action: nil, keyEquivalent: "")
+        let fileMenu = NSMenu()
+        let other = fileMenu.addItem(withTitle: "Move to Trash", action: nil, keyEquivalent: "")
+
+        XCTAssertTrue(ViewController.isClickInListMenu(trash, listMenu: list, event: .rightMouseUp))
+        XCTAssertTrue(ViewController.isClickInListMenu(move, listMenu: list, event: .leftMouseUp))
+        XCTAssertFalse(ViewController.isClickInListMenu(trash, listMenu: list, event: .keyDown), "a key equivalent")
+        XCTAssertFalse(ViewController.isClickInListMenu(other, listMenu: list, event: .leftMouseUp), "the File menu")
+        XCTAssertFalse(ViewController.isClickInListMenu("", listMenu: list, event: .leftMouseUp))
+    }
 }
