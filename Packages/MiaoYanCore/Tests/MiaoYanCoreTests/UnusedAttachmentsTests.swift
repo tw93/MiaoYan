@@ -40,6 +40,50 @@ final class UnusedAttachmentsTests: XCTestCase {
         XCTAssertEqual(unused(), ["Work/files/unused.pdf", "Work/i/unused.png"])
     }
 
+    /// A note kept in an attachment folder was never read and was itself
+    /// offered, along with the files it links beside it.
+    func testANoteInAnAttachmentFolderIsReadAndKept() throws {
+        try write("# Kept\n\n![](pic.png)\n", "Work/files/kept.md")
+        try write("x", "Work/files/pic.png")
+        try write("x", "Work/files/i/stray.png")
+        XCTAssertEqual(unused(), ["Work/files/i/stray.png"])
+    }
+
+    /// What lies in an attachment folder is attachments: a broken link or a
+    /// .txt that does not decode there no longer stops the whole clean, and
+    /// a package is one file, never offered piece by piece.
+    func testAnAttachmentFolderNeitherStopsTheCleanNorSplitsAPackage() throws {
+        try write("# Note\n\n[d](files/Report.rtfd)\n", "note.md")
+        try write("x", "files/Report.rtfd/TXT.rtf")
+        try write("x", "files/stray.png")
+        let undecodable = root.appendingPathComponent("files/latin.txt")
+        try Data([0xFF, 0xFE, 0xFF, 0x00, 0xD8]).write(to: undecodable)
+        try FileManager.default.createSymbolicLink(
+            at: root.appendingPathComponent("files/LICENSE"), withDestinationURL: root.appendingPathComponent("gone"))
+        let read: (URL) throws -> String = { url in
+            if url.lastPathComponent == "latin.txt" { throw CocoaError(.fileReadInapplicableStringEncoding) }
+            return try UnusedAttachments.defaultRead(url)
+        }
+        guard case .found(let files) = UnusedAttachments.scan(in: root, changedBefore: .distantFuture, read: read) else {
+            return XCTFail("the scan stopped")
+        }
+        // The broken link is itself an unused file, offered as before.
+        XCTAssertEqual(files.map(\.lastPathComponent).sorted(), ["LICENSE", "stray.png"])
+    }
+
+    /// On a disk that ignores case the preview shows photo.png for a link to
+    /// `i/Photo.PNG`; resolving the link gives the name as stored, so that
+    /// file stays in use.
+    func testALinkInAnotherCaseKeepsItsFileWhereTheDiskIgnoresCase() throws {
+        let caseless =
+            (try root.resourceValues(forKeys: [.volumeSupportsCaseSensitiveNamesKey]))
+            .volumeSupportsCaseSensitiveNames == false
+        try XCTSkipUnless(caseless, "the scratch volume is case-sensitive")
+        try write("# Note\n\n![](i/Photo.PNG)\n", "note.md")
+        try write("x", "i/photo.png")
+        XCTAssertEqual(unused(), [])
+    }
+
     /// macOS 27 refuses to list a linked folder by its URL, so a library
     /// holding one could not be read at all.
     func testALinkedFolderIsReadThroughItsLink() throws {

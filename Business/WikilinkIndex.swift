@@ -290,6 +290,18 @@ extension Storage {
         handledPaths.formUnion(
             rewriteLoadedNotes(
                 from: oldClean, to: newClean, excluding: excludedPath, titleKeys: titleKeys, editors: activeEditors))
+        // The renamed note's own links to itself (`[[Old#Setup]]`) follow it
+        // too; left out, they pointed at a title no note had any more. One
+        // not loaded is left to the pass from disk.
+        if let renamed = getBy(url: renamedURL), !renamed.isTrash() {
+            if renamed.isContentLoaded {
+                if !renamed.loadFailed {
+                    applyRenamedLinks(to: renamed, from: oldClean, to: newClean, titleKeys: titleKeys, editors: activeEditors)
+                }
+            } else {
+                handledPaths.remove(excludedPath)
+            }
+        }
 
         // Notes not loaded are found and read from disk off the main thread: a
         // large library, or iCloud bringing a note down, held the rename there.
@@ -519,12 +531,16 @@ extension Storage {
     }
 
     nonisolated static func rewriteUnloadedWikilinks(
-        _ scan: UnloadedWikilinkScan, from oldTitle: String, to newTitle: String, titleKeys: Set<String> = []
+        _ scan: UnloadedWikilinkScan, from oldTitle: String, to newTitle: String, titleKeys: Set<String> = [],
+        cloudStatus: (URL) -> URLUbiquitousItemDownloadingStatus? = { Storage.cloudStatus($0) }
     ) -> UnloadedWikilinkOutcome {
         var outcome = UnloadedWikilinkOutcome()
         let exists: (String) -> Bool = { titleKeys.contains($0.lowercased()) }
         for url in unloadedWikilinkCandidates(scan) {
-            if (try? url.resourceValues(forKeys: [.ubiquitousItemDownloadingStatusKey]))?.ubiquitousItemDownloadingStatus == .notDownloaded {
+            // A copy iCloud has not brought up to date is skipped like one never
+            // downloaded: rewriting it wrote the old text over an edit made on
+            // another device, which then sat in a conflict version nobody reads.
+            if let status = cloudStatus(url), status != .current {
                 continue
             }
             // Fast pre-check before acquiring a file-coordinator write lock:
@@ -560,6 +576,18 @@ extension Storage {
             }
         }
         return outcome
+    }
+
+    /// Whether `url` lies inside an `i/` or `files/` folder, where what
+    /// Clean Unused Attachments finds is an attachment: a broken link or a
+    /// note that does not decode there no longer fails the whole scan.
+    nonisolated static func isInAttachmentFolder(_ url: URL) -> Bool {
+        url.deletingLastPathComponent().pathComponents.contains { $0 == "i" || $0 == "files" }
+    }
+
+    /// Nil for a file outside iCloud, which is always up to date.
+    nonisolated static func cloudStatus(_ url: URL) -> URLUbiquitousItemDownloadingStatus? {
+        (try? url.resourceValues(forKeys: [.ubiquitousItemDownloadingStatusKey]))?.ubiquitousItemDownloadingStatus
     }
 
     nonisolated private static func unloadedWikilinkCandidates(_ scan: UnloadedWikilinkScan) -> [URL] {

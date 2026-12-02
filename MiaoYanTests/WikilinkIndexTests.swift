@@ -277,6 +277,25 @@ final class WikilinkIndexTests: XCTestCase {
         }
     }
 
+    /// A note's links to itself follow its rename: left out, `[[Old#Setup]]`
+    /// pointed at a title no note had any more.
+    @MainActor
+    func testARenamedNotesLinksToItselfFollowIt() throws {
+        resetIndex()
+        let root = try scratchFolder()
+        let url = root.appendingPathComponent("Old Guide.md")
+        try "See [[Old Guide#Setup]].\n\n## Setup\n".write(to: url, atomically: true, encoding: .utf8)
+        let storage = Storage(loadsLibrary: false)
+        let note = Note(url: url, with: Project(url: root, label: "root", isRoot: true))
+        note.load()
+        storage.add(note)
+        index.updateNote(title: "Old Guide", content: note.content.string)
+
+        XCTAssertTrue(note.renameFile(to: "New Guide", in: storage))
+        XCTAssertEqual(note.content.string, "See [[New Guide#Setup]].\n\n## Setup\n")
+        for t in ["Old Guide", "New Guide"] { index.removeNote(title: t) }
+    }
+
     /// A note open in the editor while another is renamed keeps its undo
     /// history and caret: it used to be reloaded from a rewritten string.
     @MainActor
@@ -537,6 +556,24 @@ final class WikilinkIndexTests: XCTestCase {
         let outcome = Storage.rewriteUnloadedWikilinks(scan, from: "Weekly", to: "Archived Weekly")
         XCTAssertEqual(outcome.rewritten.map(\.1), ["Read [[Archived Weekly]]."])
         XCTAssertEqual(try String(contentsOf: callerURL, encoding: .utf8), "Read [[Archived Weekly]].")
+    }
+
+    /// A caller iCloud has downloaded but not brought up to date keeps its
+    /// file: the pass rewrote the stale copy and wrote it over the newer text.
+    func testTheDiskPassLeavesACopyICloudHasNotUpdated() throws {
+        let root = try scratchFolder()
+        let staleURL = root.appendingPathComponent("Stale.md")
+        let currentURL = root.appendingPathComponent("Current.md")
+        try "Old [[Weekly]].".write(to: staleURL, atomically: true, encoding: .utf8)
+        try "Read [[Weekly]].".write(to: currentURL, atomically: true, encoding: .utf8)
+
+        let scan = Storage.UnloadedWikilinkScan(
+            listedURLs: [], roots: [root], trashPaths: [], extensions: ["md"], seen: [])
+        let outcome = Storage.rewriteUnloadedWikilinks(
+            scan, from: "Weekly", to: "Archived Weekly",
+            cloudStatus: { $0.lastPathComponent == "Stale.md" ? .downloaded : .current })
+        XCTAssertEqual(outcome.rewritten.map(\.1), ["Read [[Archived Weekly]]."])
+        XCTAssertEqual(try String(contentsOf: staleURL, encoding: .utf8), "Old [[Weekly]].")
     }
 
     @MainActor

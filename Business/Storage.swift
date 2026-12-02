@@ -1487,7 +1487,8 @@ class Storage {
                 }
             }.value
             for (note, read) in zip(unloaded, reads) {
-                guard let read else {
+                guard let read else {  // one in an attachment folder is taken for an attachment
+                    if Self.isInAttachmentFolder(note.url) { continue }
                     let error = CocoaError(.fileReadUnknown, userInfo: [NSFilePathErrorKey: note.url.path])
                     AppDelegate.trackError(error, context: "Storage.findOrphanAttachments.read")
                     completion(nil)
@@ -1503,8 +1504,9 @@ class Storage {
             let names = trashNames
             let busy = ImagesProcessor.foldersWithCopiesUnderWay
             let orphaned = await Task.detached(priority: .userInitiated) {
+                // A note kept in an attachment folder is read for its links, never offered.
                 Storage.scanOrphanAttachments(folders: attachmentFolders, referenced: paths, changedBefore: cutoff, copyingInto: busy)
-                    .filter { !names.contains($0.lastPathComponent) }
+                    .filter { !names.contains($0.lastPathComponent) && !extensions.contains($0.pathExtension.lowercased()) }
             }.value
             completion(orphaned)
         }
@@ -1544,9 +1546,8 @@ class Storage {
     }
 
     /// Every note file below `folder`, at any depth, matching the extension
-    /// in any case so README.MD counts. Hidden, attachment and package
-    /// folders are not entered, and a directory in `walked` (the Trash, or one
-    /// already walked from another folder or through a symlink) is entered
+    /// in any case so README.MD counts. Hidden and package folders are not entered, and
+    /// a directory in `walked` (the Trash, or one already walked from another folder or through a symlink) is entered
     /// once. Throws when a folder below it cannot be listed or a note is only
     /// in iCloud, since the notes there would go uncounted. A `folder` that is
     /// not there holds no notes: the library's Trash is registered before the
@@ -1590,15 +1591,13 @@ class Storage {
                     if target.path == item.path {
                         // A broken link to an image or other file is no folder.
                         let ext = item.pathExtension.lowercased()
-                        if !ext.isEmpty, !extensions.contains(ext) { continue }
+                        if (!ext.isEmpty && !extensions.contains(ext)) || isInAttachmentFolder(item) { continue }
                         throw CocoaError(.fileReadNoSuchFile, userInfo: [NSFilePathErrorKey: item.path])
                     }
                     values = try target.resourceValues(forKeys: Set(keys))
                 }
                 if values.isDirectory == true {
-                    if values.isPackage != true, !attachmentDirectoryNames.contains(name) {
-                        pending.append(item)
-                    }
+                    if values.isPackage != true { pending.append(item) }  // attachment folders too: a note in `files/` links files beside it
                 } else if extensions.contains(item.pathExtension.lowercased()) {
                     // A note iCloud has downloaded but not brought up to date
                     // may lack a link another device just added; nothing is
@@ -1632,7 +1631,7 @@ class Storage {
 
         for folderURL in folders {
             let keys: [URLResourceKey] = [.isDirectoryKey, .creationDateKey, .contentModificationDateKey]
-            guard let enumerator = manager.enumerator(at: folderURL, includingPropertiesForKeys: keys, options: [.skipsHiddenFiles]) else {
+            guard let enumerator = manager.enumerator(at: folderURL, includingPropertiesForKeys: keys, options: [.skipsHiddenFiles, .skipsPackageDescendants]) else {
                 continue
             }
 

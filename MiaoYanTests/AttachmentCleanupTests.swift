@@ -55,6 +55,52 @@ final class AttachmentCleanupTests: XCTestCase {
         XCTAssertTrue(names.contains("unused.png"), "an image nothing references is still found")
     }
 
+    /// A note kept in `files/` was never read and was offered for the Trash
+    /// itself, with the file it links beside it.
+    @MainActor
+    func testANoteKeptInAnAttachmentFolderIsReadAndNotOffered() async throws {
+        let files = tempDir.appendingPathComponent("files", isDirectory: true)
+        try FileManager.default.createDirectory(at: files, withIntermediateDirectories: true)
+        try "# Kept\n\n![](pic.png)\n".write(to: files.appendingPathComponent("kept.md"), atomically: true, encoding: .utf8)
+        try Data([0x89]).write(to: files.appendingPathComponent("pic.png"))
+        try Data([0x89]).write(to: files.appendingPathComponent("stray.png"))
+
+        let storage = Storage(loadsLibrary: false)
+        _ = storage.add(project: Project(url: tempDir, label: "root"))
+        let done = expectation(description: "orphan scan")
+        var result: [URL]?
+        storage.findOrphanAttachments(changedBefore: .distantFuture) { urls in
+            result = urls
+            done.fulfill()
+        }
+        await fulfillment(of: [done], timeout: 10)
+        XCTAssertEqual((result ?? []).map(\.lastPathComponent), ["stray.png"])
+    }
+
+    /// A broken link kept among the attachments no longer fails the scan,
+    /// and a package there is one file, never offered piece by piece.
+    @MainActor
+    func testAnAttachmentFolderNeitherFailsTheScanNorSplitsAPackage() async throws {
+        let files = tempDir.appendingPathComponent("files", isDirectory: true)
+        let package = files.appendingPathComponent("Report.rtfd", isDirectory: true)
+        try FileManager.default.createDirectory(at: package, withIntermediateDirectories: true)
+        try Data([0x7B]).write(to: package.appendingPathComponent("TXT.rtf"))
+        try "# Note\n\n[d](files/Report.rtfd)\n".write(to: tempDir.appendingPathComponent("note.md"), atomically: true, encoding: .utf8)
+        try FileManager.default.createSymbolicLink(
+            at: files.appendingPathComponent("gone.md"), withDestinationURL: tempDir.appendingPathComponent("missing.md"))
+
+        let storage = Storage(loadsLibrary: false)
+        _ = storage.add(project: Project(url: tempDir, label: "root"))
+        let done = expectation(description: "orphan scan")
+        var result: [URL]?
+        storage.findOrphanAttachments(changedBefore: .distantFuture) { urls in
+            result = urls
+            done.fulfill()
+        }
+        await fulfillment(of: [done], timeout: 10)
+        XCTAssertEqual(result.map { $0.map(\.lastPathComponent) }, [])
+    }
+
     /// A subfolder note reaching its parent's `i/` and `files/` through `../`
     /// resolved outside its own folder, so those files were called unused and
     /// moved to the Trash. Paths are bounded by the library instead.

@@ -44,8 +44,15 @@ public enum UnusedAttachments {
         // A note in the Trash resolves its links against the Trash, so its
         // files are kept by name: a restore puts it back beside them.
         var trashNames = Set<String>()
-        for (note, inTrash) in listing.notes {
-            guard let text = try? read(note) else { return .unreadable }
+        // A note that cannot be read could link any file, so nothing is
+        // cleaned; one kept in an attachment folder that cannot be read
+        // (an attached .txt in another encoding) is taken for an attachment.
+        let notes = listing.notes.map { ($0, $1, false) } + listing.attachmentNotes.map { ($0, $1, true) }
+        for (note, inTrash, attached) in notes {
+            guard let text = try? read(note) else {
+                if attached { continue }
+                return .unreadable
+            }
             let directory = note.deletingLastPathComponent().path
             let paths = AttachmentLinks.paths(in: text, noteDirectory: directory, library: library)
             if inTrash {
@@ -65,11 +72,16 @@ public enum UnusedAttachments {
         for folder in listing.attachmentFolders {
             guard
                 let enumerator = FileManager.default.enumerator(
-                    at: folder, includingPropertiesForKeys: keys, options: [.skipsHiddenFiles])
+                    // A package (an .rtfd, a .pages) is one attachment: its
+                    // inner files offered one by one broke the document.
+                    at: folder, includingPropertiesForKeys: keys, options: [.skipsHiddenFiles, .skipsPackageDescendants])
             else { continue }
             for case let file as URL in enumerator {
                 let values = try? file.resourceValues(forKeys: Set(keys))
                 if values?.isDirectory == true || file.lastPathComponent.hasSuffix(".icloud") { continue }
+                // A note kept in an attachment folder is a note, read for its
+                // links by the walk, never a file to clean.
+                if noteExtensions.contains(file.pathExtension.lowercased()) { continue }
                 let lastChange = [values?.creationDate, values?.contentModificationDate].compactMap { $0 }.max()
                 guard let lastChange, lastChange < cutoff else { continue }
                 let path = file.path
@@ -90,34 +102,47 @@ public enum UnusedAttachments {
         return text
     }
 
+    private struct Folder {
+        let url: URL
+        let inTrash: Bool
+        let inAttachments: Bool
+    }
+
     private struct Listing {
         var notes: [(url: URL, inTrash: Bool)] = []
+        /// Notes kept inside an `i/` or `files/` folder.
+        var attachmentNotes: [(url: URL, inTrash: Bool)] = []
         var attachmentFolders: [URL] = []
         /// A note iCloud keeps only online, or has not brought up to date.
         var onlyInICloud: URL?
     }
 
     /// Every note below `root` at any depth, the Trash's included, and every
-    /// `i/` and `files/` folder outside the Trash. Hidden, attachment and
-    /// package folders are not entered for notes, and each real directory is
+    /// `i/` and `files/` folder outside the Trash. Hidden and package folders
+    /// are not entered for notes; an attachment folder is, since a note kept
+    /// there links files beside it. Each real directory is
     /// entered once, so a linked folder is read through its target and a
     /// link back up the tree ends. Throws when a folder cannot be listed or
     /// a link's target is gone, since the notes there would go uncounted.
     private static func walk(_ root: URL) throws -> Listing {
         var listing = Listing()
         var walked = Set<String>()
-        var pending: [(url: URL, inTrash: Bool)] = [(root, false)]
+        var listedFolders = Set<String>()
+        // `inAttachments`: below an `i/` or `files/` already listed, whose
+        // scan covers every folder inside it.
+        var pending = [Folder(url: root, inTrash: false, inAttachments: false)]
         // The Trash is walked first, as the Trash, so a link to it elsewhere
         // in the library finds it walked: reached through the link first,
         // its notes counted as live and its files lost their keep by name.
         let topLevel = try FileManager.default.contentsOfDirectory(atPath: root.path).map { root.appendingPathComponent($0) }
         for item in topLevel where item.lastPathComponent.caseInsensitiveCompare("Trash") == .orderedSame {
-            if (try? item.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true { pending.append((item, true)) }
+            if (try? item.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true { pending.append(Folder(url: item, inTrash: true, inAttachments: false)) }
         }
         let keys: [URLResourceKey] = [
             .isDirectoryKey, .isPackageKey, .isSymbolicLinkKey, .ubiquitousItemDownloadingStatusKey,
         ]
-        while let (directory, inTrash) = pending.popLast() {
+        while let folder = pending.popLast() {
+            let (directory, inTrash, inAttachments) = (folder.url, folder.inTrash, folder.inAttachments)
             guard walked.insert(directory.resolvingSymlinksInPath().path).inserted else { continue }
             // By path: macOS 27 refuses to list the URL of a linked folder
             // (ENOTDIR), which made a library holding one unreadable here.
@@ -142,20 +167,28 @@ public enum UnusedAttachments {
                 if values.isSymbolicLink == true {
                     let target = item.resolvingSymlinksInPath()
                     if target.path == item.path {
-                        // A broken link to an image or other file is no folder.
+                        // A broken link to an image or other file is no folder,
+                        // nor is any broken link among the attachments.
                         let ext = item.pathExtension.lowercased()
-                        if !ext.isEmpty, !noteExtensions.contains(ext) { continue }
+                        if inAttachments || (!ext.isEmpty && !noteExtensions.contains(ext)) { continue }
                         throw CocoaError(.fileReadNoSuchFile, userInfo: [NSFilePathErrorKey: item.path])
                     }
                     values = try target.resourceValues(forKeys: Set(keys))
+                    // The scan of an attachment folder does not follow a
+                    // linked folder, so the walk does not either: reached
+                    // from here first, the folder's own `i/` went unlisted.
+                    if inAttachments, values.isDirectory == true { continue }
                 }
                 if values.isDirectory == true {
                     guard values.isPackage != true else { continue }
                     if attachmentFolderNames.contains(name) {
-                        if !inTrash { listing.attachmentFolders.append(item) }
+                        if !inTrash, !inAttachments, listedFolders.insert(item.resolvingSymlinksInPath().path).inserted {
+                            listing.attachmentFolders.append(item)
+                        }
+                        pending.append(Folder(url: item, inTrash: inTrash, inAttachments: true))
                     } else {
                         let isTrash = directory == root && name.caseInsensitiveCompare("Trash") == .orderedSame
-                        pending.append((item, inTrash || isTrash))
+                        pending.append(Folder(url: item, inTrash: inTrash || isTrash, inAttachments: inAttachments))
                     }
                 } else if noteExtensions.contains(item.pathExtension.lowercased()) {
                     // A note iCloud has downloaded but not brought up to
@@ -165,7 +198,11 @@ public enum UnusedAttachments {
                         try? FileManager.default.startDownloadingUbiquitousItem(at: item)
                         listing.onlyInICloud = listing.onlyInICloud ?? item
                     }
-                    listing.notes.append((item, inTrash))
+                    if inAttachments {
+                        listing.attachmentNotes.append((item, inTrash))
+                    } else {
+                        listing.notes.append((item, inTrash))
+                    }
                 }
             }
         }
