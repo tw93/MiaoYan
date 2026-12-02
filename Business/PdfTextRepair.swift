@@ -28,8 +28,10 @@ enum PdfTextRepair {
                 let cmap = String(bytes: stream, encoding: .isoLatin1)
             else { continue }
             let font = baseFont(around: match.range.location, in: text)
-            guard let fixed = rewrite(cmap, using: { ideograph(for: $0, font: font) }) else { continue }
-            replaced.append((number, Data(fixed.utf8)))
+            guard let fixed = rewrite(cmap, using: { ideograph(for: $0, font: font) }),
+                let encoded = fixed.data(using: .isoLatin1)
+            else { continue }
+            replaced.append((number, encoded))
         }
         guard !replaced.isEmpty, let update = update(replaced, after: bytes, text: text) else { return data }
         return data + update
@@ -91,13 +93,14 @@ enum PdfTextRepair {
 
     /// The ideograph `font` draws with the glyph of `value`, when `value` is
     /// a radical or a stroke. The font's own map decides, since fonts differ
-    /// (Hiragino's ⿊ is 黒, PingFang's 黑); a font that cannot be found falls
-    /// back on PingFang SC, the system's Chinese face, then on Unicode's
-    /// compatibility mapping, which covers the Kangxi block only.
+    /// (Hiragino's ⿊ is 黒, PingFang's 黑), and a radical it draws with its
+    /// own glyph is already named right; only a font that cannot be found
+    /// falls back on PingFang SC, the system's Chinese face, then on
+    /// Unicode's compatibility mapping, which covers the Kangxi block only.
     static func ideograph(for value: UInt32, font name: String?) -> UInt32? {
         guard radicals.contains(where: { $0.contains(value) }) else { return nil }
-        if let name, let found = shared(in: name)[value] { return found }
-        if let found = shared(in: "PingFangSC-Regular")[value] { return found }
+        if let name, let map = shared(in: name) { return map[value] }
+        if let found = shared(in: "PingFangSC-Regular")?[value] { return found }
         guard (0x2F00...0x2FD5).contains(value), let scalar = Unicode.Scalar(value) else { return nil }
         let folded = String(scalar).precomposedStringWithCompatibilityMapping.unicodeScalars
         return folded.count == 1 ? folded.first.map(\.value) : nil
@@ -106,35 +109,37 @@ enum PdfTextRepair {
     /// Each font's map is read once; exports run off the main thread too.
     private final class Maps: @unchecked Sendable {
         let lock = NSLock()
-        var byFont: [String: [UInt32: UInt32]] = [:]
+        var byFont: [String: [UInt32: UInt32]?] = [:]
     }
     private static let maps = Maps()
 
     /// Radical to ideograph, for each radical `name` draws with an
-    /// ideograph's glyph.
-    private static func shared(in name: String) -> [UInt32: UInt32] {
+    /// ideograph's glyph; nil when the font cannot be found.
+    private static func shared(in name: String) -> [UInt32: UInt32]? {
         maps.lock.lock()
         defer { maps.lock.unlock() }
         if let known = maps.byFont[name] { return known }
+        guard let font = font(named: name) else {
+            maps.byFont[name] = .some(nil)
+            return nil
+        }
         var result: [UInt32: UInt32] = [:]
-        if let font = font(named: name) {
-            var byGlyph: [CGGlyph: UInt32] = [:]
-            for block in [0x4E00...0x9FFF, 0x3400...0x4DBF, 0xF900...0xFAFF] as [ClosedRange<UInt32>] {
-                for value in block {
-                    var unit = [UniChar(value)]
-                    var glyph: [CGGlyph] = [0]
-                    if CTFontGetGlyphsForCharacters(font, &unit, &glyph, 1), glyph[0] != 0, byGlyph[glyph[0]] == nil {
-                        byGlyph[glyph[0]] = value
-                    }
+        var byGlyph: [CGGlyph: UInt32] = [:]
+        for block in [0x4E00...0x9FFF, 0x3400...0x4DBF, 0xF900...0xFAFF] as [ClosedRange<UInt32>] {
+            for value in block {
+                var unit = [UniChar(value)]
+                var glyph: [CGGlyph] = [0]
+                if CTFontGetGlyphsForCharacters(font, &unit, &glyph, 1), glyph[0] != 0, byGlyph[glyph[0]] == nil {
+                    byGlyph[glyph[0]] = value
                 }
             }
-            for block in radicals {
-                for value in block {
-                    var unit = [UniChar(value)]
-                    var glyph: [CGGlyph] = [0]
-                    if CTFontGetGlyphsForCharacters(font, &unit, &glyph, 1), glyph[0] != 0, let ideograph = byGlyph[glyph[0]] {
-                        result[value] = ideograph
-                    }
+        }
+        for block in radicals {
+            for value in block {
+                var unit = [UniChar(value)]
+                var glyph: [CGGlyph] = [0]
+                if CTFontGetGlyphsForCharacters(font, &unit, &glyph, 1), glyph[0] != 0, let ideograph = byGlyph[glyph[0]] {
+                    result[value] = ideograph
                 }
             }
         }

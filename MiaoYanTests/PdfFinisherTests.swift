@@ -323,5 +323,8 @@ final class PdfFinisherTests: XCTestCase {
         XCTAssertTrue(fixed.contains("<04><06>[<4e00> <4e28> <4e36>]"), fixed)
         XCTAssertTrue(fixed.contains("<07><08>[<7528> <4e2d>]"), fixed)
         XCTAssertNil(PdfTextRepair.rewrite("1 beginbfchar\n<01> <4e00>\nendbfchar", using: lookup), "a map with no radical is left alone")
+        // A radical the font draws with its own glyph is already named right: PingFang SC's ⼇ is not 亠.
+        XCTAssertNil(PdfTextRepair.ideograph(for: 0x2F07, font: "PingFangSC-Regular"))
+        XCTAssertEqual(PdfTextRepair.ideograph(for: 0x2F07, font: "NoSuchFont-Regular"), 0x4EA0, "a font not found falls back")
     }
 }
