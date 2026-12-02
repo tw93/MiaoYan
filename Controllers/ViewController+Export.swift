@@ -1,8 +1,20 @@
 import Cocoa
 
+/// When `exportFile` last started an export.
+@MainActor private var exportFileStartedAt: Date?
+
 // MARK: - Export and Toast Surface
 extension ViewController {
     func exportFile(type: String) {
+        // A second export while one runs is refused here, before it resets
+        // the running one's state: `toastExport` would end that export too
+        // and lose its preview restore. After 30s, as `claimExport` allows,
+        // a path that never ended cannot refuse every export until relaunch.
+        if sessionIsExporting, Date().timeIntervalSince(exportFileStartedAt ?? Date()) < 30 {
+            toast(message: I18n.str("Export failed"), style: .failure)
+            return
+        }
+        exportFileStartedAt = Date()
         sessionIsExporting = true
         shouldRestorePreviewAfterExport = false
 
@@ -22,11 +34,17 @@ extension ViewController {
         }
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+            // With no preview nothing would end the export, and every later
+            // one would be refused above.
+            guard let preview = self.editArea.markdownView else {
+                self.toastExport(status: false)
+                return
+            }
             switch type {
             case "Image":
-                self.editArea.markdownView?.exportImage()
+                preview.exportImage()
             case "PDF":
-                self.editArea.markdownView?.exportPdf()
+                preview.exportPdf()
             default:
                 break
             }

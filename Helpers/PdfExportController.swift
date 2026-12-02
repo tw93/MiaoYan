@@ -382,25 +382,33 @@ final class PdfExportController: NSObject {
 
     /// `completion(true)` means the PDF was handed to the Downloads save,
     /// which reports the result itself once the write finishes.
+    /// The file is read and finished off the main thread; the controller is
+    /// held until then, and torn down after, since `indexURL` is compared
+    /// with the PDF's links while it is finished.
     private func handlePrintCompletion(success: Bool) {
-        guard success, let vc = viewController, let url = tempURL, let data = try? Data(contentsOf: url), data.count > 1024 else {
+        guard success, viewController != nil, let url = tempURL else {
             fail()
             return
         }
-
-        let finalData = PdfFinisher.finish(pdfData: data, title: note.getExportTitle(), marks: headings, page: indexURL, pageNumbers: true)
-
-        MPreviewView.saveToDownloadsWithFilename(
-            data: finalData,
-            extension: "pdf",
-            filename: note.getExportTitle(),
-            viewController: vc)
-
-        try? FileManager.default.removeItem(at: url)
-        tempURL = nil
-        teardown()
-        completion?(true)
-        completion = nil
+        let title = note.getExportTitle()
+        let marks = headings
+        let page = indexURL
+        Task { @MainActor in
+            let finalData: Data? = await Task.detached(priority: .userInitiated) {
+                guard let data = try? Data(contentsOf: url), data.count > 1024 else { return nil }
+                return PdfFinisher.finish(pdfData: data, title: title, marks: marks, page: page, pageNumbers: true)
+            }.value
+            guard let finalData, let vc = self.viewController else {
+                self.fail()
+                return
+            }
+            MPreviewView.saveToDownloadsWithFilename(data: finalData, extension: "pdf", filename: title, viewController: vc)
+            try? FileManager.default.removeItem(at: url)
+            self.tempURL = nil
+            self.teardown()
+            self.completion?(true)
+            self.completion = nil
+        }
     }
 
     private func fail() {

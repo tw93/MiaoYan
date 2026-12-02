@@ -326,6 +326,32 @@ final class MermaidExportTests: XCTestCase {
         XCTAssertEqual(rethemes as? Int, 1)
     }
 
+    /// Dark HTML exported by 4.11 and earlier loads theme-manager.js from the
+    /// CDN and calls `ThemeConfig.applyDarkModeStyles()` before rendering;
+    /// removing it as dead code broke every one of those saved pages.
+    @MainActor
+    func testOldDarkExportsStillFindTheirThemeCall() async throws {
+        let webView = makeWebView()
+        let js = downViewBundleURL.appendingPathComponent("js", isDirectory: true)
+        let scripts = ["theme-config.js", "theme-manager.js"]
+            .map { "<script src=\"\(js.appendingPathComponent($0).absoluteString)\"></script>" }.joined()
+        let page = """
+            <!doctype html><html><head><meta charset="utf-8">\(scripts)</head><body>
+            <div class="markdown-body" id="write">Text</div><script>window.__ready = true;</script>
+            </body></html>
+            """
+        let pageURL = tempDirectory.appendingPathComponent("old-dark-export.html")
+        try page.write(to: pageURL, atomically: true, encoding: .utf8)
+        webView.loadFileURL(pageURL, allowingReadAccessTo: URL(fileURLWithPath: "/"))
+        try await waitFor(webView, "window.__ready === true")
+        let dark = try await webView.evaluateJavaScript(
+            """
+            typeof ThemeConfig.applyDarkModeStyles === 'function'
+                && (ThemeConfig.applyDarkModeStyles(), document.querySelector('.markdown-body').classList.contains('darkmode'))
+            """)
+        XCTAssertEqual(dark as? Bool, true)
+    }
+
     /// A light or dark switch asked the PlantUML server for every diagram
     /// again and took the drawn image down while it did; offline, or when
     /// the request failed, the diagram turned back into source text.

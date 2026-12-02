@@ -148,16 +148,25 @@ enum PdfTextRepair {
     }
 
     /// The font a PDF names, without its subset tag (`AAAAAC+`). The system
-    /// UI's private names (`.PingFangUITextSC-Bold`) stand for PingFang in
-    /// the same region; every PingFang weight maps the same characters.
+    /// UI's private names, which CoreText will not open by name, stand for
+    /// the public face they share a file with: `.PingFangUITextSC-Bold` for
+    /// PingFang in the same region (every weight maps the same characters),
+    /// `.HiraKakuInterface-W4` for Hiragino Sans and
+    /// `.HiraginoSansGBInterface-W3` for Hiragino Sans GB at that weight.
     private static func font(named base: String) -> CTFont? {
         var name = base
         if let plus = name.firstIndex(of: "+"), name.distance(from: name.startIndex, to: plus) == 6 {
             name = String(name[name.index(after: plus)...])
         }
         if name.hasPrefix(".") {
-            guard let region = matches(#"^\.PingFangUI(?:Text|Display)?([A-Z]{2})"#, in: name).first else { return nil }
-            name = "PingFang\((name as NSString).substring(with: region.range(at: 1)))-Regular"
+            if let region = matches(#"^\.PingFangUI(?:Text|Display)?([A-Z]{2})"#, in: name).first {
+                name = "PingFang\((name as NSString).substring(with: region.range(at: 1)))-Regular"
+            } else if let face = matches(#"^\.(HiraKaku|HiraginoSansGB)Interface-(W\d)$"#, in: name).first {
+                let family = (name as NSString).substring(with: face.range(at: 1)) == "HiraKaku" ? "HiraginoSans" : "HiraginoSansGB"
+                name = "\(family)-\((name as NSString).substring(with: face.range(at: 2)))"
+            } else {
+                return nil
+            }
         }
         let font = CTFontCreateWithName(name as CFString, 12, nil)
         return CTFontCopyPostScriptName(font) as String == name ? font : nil

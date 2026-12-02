@@ -105,6 +105,7 @@ final class VideoPosterTests: XCTestCase {
             try await Task.sleep(nanoseconds: 25_000_000)
         }
 
+        _ = try await webView.evaluateJavaScript("window.clip = document.getElementById('clip'); true")
         // A file the platform will not let the page read stays unread, even
         // though it is there, and a `file://` address asks the platform too.
         let swapped = await VideoPoster.swap(in: webView) { url in
@@ -116,13 +117,17 @@ final class VideoPosterTests: XCTestCase {
                 """
                 (function () {
                   var img = document.querySelector('img[data-video-poster]');
-                  return { videos: document.querySelectorAll('video').length, src: img.src.slice(0, 23), style: img.getAttribute('style'),
-                           complete: img.complete && img.naturalWidth > 0 };
+                  var shown = Array.prototype.filter.call(document.querySelectorAll('video'), function (v) { return getComputedStyle(v).display !== 'none'; });
+                  return { videos: shown.length, src: img.src.slice(0, 23), style: img.getAttribute('style'),
+                           complete: img.complete && img.naturalWidth > 0, kept: window.clip.isConnected && img.nextElementSibling === window.clip };
                 })();
                 """) as? [String: Any]
         XCTAssertEqual(state?["videos"] as? Int, 3, "the video with no file, the refused one and the file:// one stay")
         XCTAssertEqual(state?["src"] as? String, "data:image/jpeg;base64,")
         XCTAssertEqual(state?["style"] as? String, "width:320px")
+        // Hidden in place, not taken out: a YouTube player taken out and put
+        // back loaded again after every export.
+        XCTAssertEqual(state?["kept"] as? Bool, true)
         let snapshot = try await webView.takeSnapshot(configuration: nil)
         let rep = try XCTUnwrap(snapshot.tiffRepresentation.flatMap(NSBitmapImageRep.init(data:)))
         let scale = CGFloat(rep.pixelsWide) / frame.width
@@ -136,8 +141,14 @@ final class VideoPosterTests: XCTestCase {
                 "[document.querySelectorAll('video').length, document.querySelectorAll('img').length, document.querySelectorAll('[data-poster-key]').length]"
             ) as? [Int]
         XCTAssertEqual(restored, [4, 0, 0])
-        let controls = try await webView.evaluateJavaScript("document.getElementById('clip').hasAttribute('controls')") as? Bool
-        XCTAssertEqual(controls, true)
+        let clip =
+            try await webView.evaluateJavaScript(
+                "[document.getElementById('clip') === window.clip, window.clip.hasAttribute('controls'), window.clip.style.width + '|' + window.clip.style.display, document.getElementById('dead').hasAttribute('style')]"
+            ) as? [Any]
+        XCTAssertEqual(clip?[0] as? Bool, true)
+        XCTAssertEqual(clip?[1] as? Bool, true)
+        XCTAssertEqual(clip?[2] as? String, "320px|", "the video's own style comes back as it was")
+        XCTAssertEqual(clip?[3] as? Bool, false)
     }
 
     func testAYouTubeFrameIsFoundThroughTheRelayOrYouTubeItself() {

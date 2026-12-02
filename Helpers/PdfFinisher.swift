@@ -16,6 +16,15 @@ import PDFKit
 /// pictures as they were. Last, `PdfTextRepair` makes the Chinese copy as
 /// the ideographs it shows, not the radicals that share their glyphs.
 enum PdfFinisher {
+    /// `finish` off the main thread: a 150 MB PDF takes about 1.5s.
+    static func finishInBackground(
+        pdfData: Data, title: String, marks: MPreviewView.HeadingExtractResult, page: URL?, pageNumbers: Bool
+    ) async -> Data {
+        await Task.detached(priority: .userInitiated) {
+            finish(pdfData: pdfData, title: title, marks: marks, page: page, pageNumbers: pageNumbers)
+        }.value
+    }
+
     /// `page` is the address the PDF was printed from: a link back to it is
     /// an in-page link.
     static func finish(pdfData: Data, title: String, marks: MPreviewView.HeadingExtractResult, page: URL?, pageNumbers: Bool) -> Data {

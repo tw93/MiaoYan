@@ -38,8 +38,9 @@ enum VideoPoster {
         })();
         """
 
-    /// Puts each picture where its video was, with the video's own size
-    /// attributes and style, and keeps the video to put back.
+    /// Puts each picture beside its video, with the video's own size
+    /// attributes and style, and hides the video: taking a YouTube player
+    /// out of the page and back reloaded it after every export.
     static func swapScript(_ pictures: [String: String]) -> String {
         let json = (try? JSONSerialization.data(withJSONObject: pictures)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
         return """
@@ -56,7 +57,9 @@ enum VideoPoster {
                 img.alt = '';
                 img.src = pictures[key];
                 img.__miaoyanMedia = element;
-                element.replaceWith(img);
+                element.__miaoyanDisplay = [element.style.getPropertyValue('display'), element.style.getPropertyPriority('display')];
+                element.parentNode.insertBefore(img, element);
+                element.style.setProperty('display', 'none', 'important');
                 swapped += 1;
               });
               return swapped;
@@ -64,11 +67,17 @@ enum VideoPoster {
             """
     }
 
-    /// Puts the videos back, for a page that stays on screen.
+    /// Shows the videos again, for a page that stays on screen.
     static let restoreScript = """
         (function () {
           document.querySelectorAll('img[data-video-poster]').forEach(function (img) {
-            if (img.__miaoyanMedia) img.replaceWith(img.__miaoyanMedia);
+            var element = img.__miaoyanMedia;
+            if (element && element.__miaoyanDisplay) {
+              element.style.setProperty('display', element.__miaoyanDisplay[0], element.__miaoyanDisplay[1]);
+              if (!element.getAttribute('style')) element.removeAttribute('style');
+              delete element.__miaoyanDisplay;
+            }
+            img.remove();
           });
           document.querySelectorAll('[data-poster-key]').forEach(function (element) {
             element.removeAttribute('data-poster-key');

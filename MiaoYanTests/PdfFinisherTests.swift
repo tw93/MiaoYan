@@ -326,5 +326,11 @@ final class PdfFinisherTests: XCTestCase {
         // A radical the font draws with its own glyph is already named right: PingFang SC's ⼇ is not 亠.
         XCTAssertNil(PdfTextRepair.ideograph(for: 0x2F07, font: "PingFangSC-Regular"))
         XCTAssertEqual(PdfTextRepair.ideograph(for: 0x2F07, font: "NoSuchFont-Regular"), 0x4EA0, "a font not found falls back")
+        // Hiragino's UI faces are read as Hiragino, whose ⿊ is 黒, not PingFang's 黑.
+        XCTAssertEqual(PdfTextRepair.ideograph(for: 0x2FCA, font: "HiraginoSans-W4"), 0x9ED2)
+        XCTAssertEqual(PdfTextRepair.ideograph(for: 0x2FCA, font: "ABCDEF+.HiraKakuInterface-W4"), 0x9ED2)
+        XCTAssertEqual(PdfTextRepair.ideograph(for: 0x2FCA, font: ".HiraKakuInterface-W6"), 0x9ED2)
+        XCTAssertEqual(PdfTextRepair.ideograph(for: 0x2FCA, font: ".HiraginoSansGBInterface-W3"), PdfTextRepair.ideograph(for: 0x2FCA, font: "HiraginoSansGB-W3"))
+        XCTAssertEqual(PdfTextRepair.ideograph(for: 0x2FCA, font: ".NoSuchInterface-W3"), 0x9ED1, "an unknown UI face falls back on PingFang SC")
     }
 }

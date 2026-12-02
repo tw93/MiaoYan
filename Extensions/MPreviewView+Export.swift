@@ -222,11 +222,14 @@ extension MPreviewView {
         // A snapshot cannot scroll, so the preview's table wrapper gives way here
         // the same way it does on paper: the table goes back to fitting the
         // column, which is what the PNG captured before the wrapper existed.
+        // An open footnote popover is fixed over the page; print hides it
+        // and so does a snapshot.
         let exportLayoutCSS = """
                \(layoutCSS)
                .toc-hover-trigger,
                .toc-pin-btn,
                #toc-red-dot-hint,
+               .footnote-popover,
                .toc-nav {
                    display: none !important;
                    pointer-events: none !important;
@@ -286,6 +289,23 @@ extension MPreviewView {
         })();
         """
     }
+
+    /// Keeps the page's selection aside and clears it, for a snapshot.
+    static let selectionClearScript = """
+        var s = window.getSelection(); window.__miaoyanExportRanges = [];
+        for (var i = 0; i < s.rangeCount; i++) window.__miaoyanExportRanges.push(s.getRangeAt(i));
+        s.removeAllRanges();
+        """
+
+    /// Gives back the selection `selectionClearScript` kept aside.
+    static let selectionRestoreScript = """
+        (function() {
+            var kept = window.__miaoyanExportRanges; delete window.__miaoyanExportRanges;
+            if (!kept || !kept.length) return;
+            var s = window.getSelection(); s.removeAllRanges();
+            kept.forEach(function(r) { s.addRange(r); });
+        })();
+        """
 
     private func hideTOCTriggersForExport() {
         let script = """
@@ -488,9 +508,12 @@ extension MPreviewView {
 
                                     switch result {
                                     case .success(let data):
-                                        let finalData = PdfFinisher.finish(
-                                            pdfData: data, title: note.getExportTitle(), marks: extracted, page: printedFrom, pageNumbers: false)
-                                        Self.saveToDownloadsWithFilename(data: finalData, extension: "pdf", filename: note.getExportTitle(), viewController: vc)
+                                        let title = note.getExportTitle()
+                                        Task { @MainActor in
+                                            let finalData = await PdfFinisher.finishInBackground(
+                                                pdfData: data, title: title, marks: extracted, page: printedFrom, pageNumbers: false)
+                                            Self.saveToDownloadsWithFilename(data: finalData, extension: "pdf", filename: title, viewController: vc)
+                                        }
                                     case .failure:
                                         vc.toastExport(status: false)
                                     }
@@ -526,9 +549,12 @@ extension MPreviewView {
                     let originalFrame = self.frame
                     self.frame.size.height = height
 
-                    // Scroll to top and force layout recalculation before snapshot
+                    // Scroll to top and force layout recalculation before snapshot.
+                    // The list search's selected match would be drawn into the
+                    // image; it is put back after (`selectionRestoreScript`).
                     let scrollScript = """
                             (function() {
+                                \(Self.selectionClearScript)
                                 window.scrollTo(0, 0);
                                 document.documentElement.scrollTop = 0;
                                 document.body.scrollTop = 0;
@@ -544,7 +570,8 @@ extension MPreviewView {
 
                                 // Cleanup: remove injected title
                                 self.evaluateJavaScript(
-                                    "var t = document.getElementById('export-generated-title'); if(t) t.remove();",
+                                    "var t = document.getElementById('export-generated-title'); if(t) t.remove();"
+                                        + Self.selectionRestoreScript,
                                     completionHandler: nil)
                                 cleanup()
                                 vc.toastDismiss()

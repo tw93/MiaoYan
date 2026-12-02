@@ -79,6 +79,16 @@ const ThemeConfig = {
     });
     this.applyCSSVariables(isDark);
     window.DiagramHandler?.retheme?.();
+  },
+
+  // Dark HTML exported by 4.11 and earlier loads this file from
+  // cdn.miaoyan.app and calls this before rendering; without it those saved
+  // pages threw and lost code colours, math and diagrams.
+  applyDarkModeStyles() {
+    [document.documentElement, document.body, document.querySelector('.markdown-body')].forEach((el) => {
+      if (el) el.classList.add('darkmode');
+    });
+    this.applyCSSVariables(true);
   }
 };
 

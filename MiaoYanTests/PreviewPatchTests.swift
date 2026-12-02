@@ -239,6 +239,23 @@ final class PreviewPatchTests: XCTestCase {
         XCTAssertEqual(tricky, "It's \"R&D\" </script>")
     }
 
+    /// The list search selects its first match in the preview; a PNG drew
+    /// that selection, so the snapshot clears it and gives it back after.
+    @MainActor
+    func testASnapshotLeavesTheSelectionOutAndGivesItBack() async throws {
+        let page = try await loadRenderedPage("Body text.")
+        let select = """
+            var r = document.createRange(); var t = document.querySelector('#write p').firstChild;
+            r.setStart(t, 0); r.setEnd(t, 4); getSelection().removeAllRanges(); getSelection().addRange(r); getSelection().toString()
+            """
+        let selected = try await page.evaluateJavaScript(select) as? String
+        XCTAssertEqual(selected, "Body")
+        let cleared = try await page.evaluateJavaScript("(function() { \(MPreviewView.selectionClearScript) })(); getSelection().rangeCount") as? Int
+        XCTAssertEqual(cleared, 0)
+        let restored = try await page.evaluateJavaScript("\(MPreviewView.selectionRestoreScript) getSelection().toString()") as? String
+        XCTAssertEqual(restored, "Body")
+    }
+
     /// `\$x and \$y` is two dollar signs, not a formula.
     @MainActor
     func testEscapedDollarsStayTextUnderKaTeX() async throws {
