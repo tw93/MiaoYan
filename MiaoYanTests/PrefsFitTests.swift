@@ -53,6 +53,33 @@ final class PrefsFitTests: XCTestCase {
         }
     }
 
+    /// The iPhone and iPad app is offered in Settings beside the note
+    /// location, where people decide where their notes live, and its button
+    /// opens the App Store page; nothing else in the app brings it up unasked.
+    @MainActor
+    func testGeneralSettingsOfferTheIPhoneAndIPadApp() throws {
+        let page = GeneralPrefsViewController()
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: PrefsMetrics.windowWidth, height: 600),
+            styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentViewController = page
+        defer { window.orderOut(nil) }
+        let rows = Self.rows(in: page.view)
+        let index = try XCTUnwrap(rows.firstIndex { $0.titleLabel.stringValue == I18n.str("MiaoYan for iPhone and iPad") })
+        XCTAssertEqual(rows.first?.titleLabel.stringValue, I18n.str("Note Location"))
+        XCTAssertEqual(index, 1, "right under the note location")
+        let buttons = Self.buttons(in: rows[index])
+        XCTAssertEqual(buttons.map(\.action), [#selector(AppDelegate.openMobileApp(_:))])
+    }
+
+    @MainActor
+    private static func buttons(in view: NSView) -> [NSButton] {
+        view.subviews.flatMap { subview -> [NSButton] in
+            (subview as? NSButton).map { [$0] } ?? buttons(in: subview)
+        }
+    }
+
     @MainActor
     private static func rows(in view: NSView) -> [PrefsRowView] {
         view.subviews.flatMap { subview -> [PrefsRowView] in

@@ -63,8 +63,15 @@ final class GeneralPrefsViewController: BasePrefsViewController {
         alwaysOnTopSwitch.setAccessibilityLabel(I18n.str("Always On Top"))
         shortcutRecorder = PrefsShortcutRecorder(for: .activateWindow)
 
+        // Where the notes live decides whether the phone can read them, so the
+        // iPhone and iPad app sits beside the note location, opened on purpose.
+        let mobileRow = PrefsRowView(
+            title: I18n.str("MiaoYan for iPhone and iPad"),
+            detail: I18n.str("Pick up your iCloud Drive notes on iPhone and iPad"),
+            controls: [PrefsPillButton(title: I18n.str("View in App Store"), target: NSApp.delegate, action: #selector(AppDelegate.openMobileApp(_:)))])
+
         addSections([
-            [storageRow],
+            [storageRow, mobileRow],
             [
                 PrefsRowView(title: I18n.str("Appearance"), detail: I18n.str("Follow the system, or stay light or dark"), controls: [appearanceDropdown]),
                 PrefsRowView(title: I18n.str("Language"), detail: I18n.str("Takes effect after MiaoYan restarts"), controls: [languageRestartButton, languageDropdown]),

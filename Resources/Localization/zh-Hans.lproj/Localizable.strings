@@ -355,6 +355,8 @@
 "No results" = "无结果";
 "%@: %@" = "%@：%@";
 "MiaoYan for iPhone and iPad" = "iPhone 和 iPad 版";
+"Pick up your iCloud Drive notes on iPhone and iPad" = "笔记放在 iCloud 云盘时，在手机和平板上也能接着看和写";
+"View in App Store" = "在 App Store 查看";
 "Opened Files" = "临时打开";
 
 /* Window title of MiaoYan > Open Source Licenses */
