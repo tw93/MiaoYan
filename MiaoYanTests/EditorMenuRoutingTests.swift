@@ -800,4 +800,36 @@ final class EditorMenuRoutingTests: XCTestCase {
         XCTAssertFalse(ViewController.isClickInListMenu(other, listMenu: list, event: .leftMouseUp), "the File menu")
         XCTAssertFalse(ViewController.isClickInListMenu("", listMenu: list, event: .leftMouseUp))
     }
+
+    /// Alfred and Shortcuts form-encode a space as `+` for a new note's
+    /// title or a search; a goto keeps its `+`, so `[[C++]]` still opens C++.
+    @MainActor
+    func testAPlusIsASpaceOnlyInATitleOrAQuery() throws {
+        let new = AppDelegate.routedMiaoYanURL(try XCTUnwrap(URL(string: "miaoyan://new?title=Hello+World")))
+        XCTAssertEqual(URLComponents(url: new, resolvingAgainstBaseURL: false)?.queryItems?.first?.value, "Hello World")
+        let find = AppDelegate.routedMiaoYanURL(try XCTUnwrap(URL(string: "miaoyan://find/foo+bar")))
+        XCTAssertEqual(find.lastPathComponent, "foo bar")
+        let goto = AppDelegate.routedMiaoYanURL(try XCTUnwrap(URL(string: "miaoyan://goto/C++")))
+        XCTAssertEqual(goto.path, "/C++")
+    }
+
+    /// Any page can send `miaoyan://attachment`, so a script or an app in
+    /// `files/` is shown in Finder instead of started; a document opens.
+    @MainActor
+    func testAnAttachmentThatRunsCodeIsNotStarted() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("MiaoYanAttach-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let script = folder.appendingPathComponent("run.command")
+        try "#!/bin/sh\necho hi\n".write(to: script, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: script.path)
+        let app = folder.appendingPathComponent("Tool.app/Contents/MacOS", isDirectory: true)
+        try FileManager.default.createDirectory(at: app, withIntermediateDirectories: true)
+        let pdf = folder.appendingPathComponent("report.pdf")
+        try Data("%PDF-1.4".utf8).write(to: pdf)
+
+        XCTAssertTrue(AppDelegate.attachmentRunsCode(script))
+        XCTAssertTrue(AppDelegate.attachmentRunsCode(folder.appendingPathComponent("Tool.app")))
+        XCTAssertFalse(AppDelegate.attachmentRunsCode(pdf))
+    }
 }

@@ -80,7 +80,8 @@ struct S3UploadConfig: Equatable, Sendable {
         guard let lowerHost = parts?.host?.lowercased() else { return nil }
         let labels = hostLabels
         guard let s3 = labels.lastIndex(where: { $0 == "s3" || $0.hasPrefix("s3-") }), s3 > 0 else { return nil }
-        if lowerHost.hasSuffix(".amazonaws.com") || lowerHost.hasSuffix(".amazonaws.com.cn") {
+        // Wasabi's us-east-1 address carries no region (`photos.s3.wasabisys.com`).
+        if lowerHost.hasSuffix(".amazonaws.com") || lowerHost.hasSuffix(".amazonaws.com.cn") || lowerHost.hasSuffix(".wasabisys.com") {
             return s3
         }
         let nonDualstack = Array(labels.dropFirst(s3)).filter { $0 != "dualstack" }

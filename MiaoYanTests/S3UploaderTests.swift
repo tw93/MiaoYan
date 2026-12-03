@@ -113,6 +113,9 @@ final class S3UploaderTests: XCTestCase {
         // and virtual-hosted addresses typed with `/bucket` or capital letters.
         XCTAssertEqual(parsed("photos.s3.us-west-004.backblazeb2.com").bucket, "photos")
         XCTAssertEqual(parsed("photos.s3.us-west-004.backblazeb2.com").base, "https://s3.us-west-004.backblazeb2.com")
+        XCTAssertEqual(parsed("https://photos.s3.wasabisys.com/photos").bucket, "photos")
+        XCTAssertEqual(parsed("https://photos.s3.wasabisys.com/photos").base, "https://s3.wasabisys.com")
+        XCTAssertEqual(parsed("photos.s3.eu-central-1.wasabisys.com").bucket, "photos")
         XCTAssertEqual(parsed("photos.s3.cn-north-1.amazonaws.com.cn").bucket, "photos")
         XCTAssertEqual(parsed("photos.s3.cn-north-1.amazonaws.com.cn").base, "https://s3.cn-north-1.amazonaws.com.cn")
         XCTAssertEqual(parsed("Photos.s3.eu-west-1.amazonaws.com").bucket, "photos")

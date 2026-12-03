@@ -1,5 +1,6 @@
 import Cocoa
 import Foundation
+import UniformTypeIdentifiers
 import MiaoYanCore
 
 extension AppDelegate {
@@ -42,7 +43,7 @@ extension AppDelegate {
                 self.urls = urls
             }
         case HandledSchemes.miaoyan.rawValue:
-            MiaoYanRouter(url)
+            MiaoYanRouter(Self.routedMiaoYanURL(url))
         case HandledSchemes.nv.rawValue,
             HandledSchemes.nvALT.rawValue:
             let escaped = URL(string: url.absoluteString.escapePlus()) ?? url
@@ -191,7 +192,32 @@ extension AppDelegate {
         guard let activeNote,
             let file = HtmlManager.noteAttachmentURL(forAttachmentLink: url, noteFolder: activeNote.project.url)
         else { return }
-        NSWorkspace.shared.open(file)
+        // Any page or app can send this address, so something that would run
+        // (an app, a script) is shown in Finder rather than started.
+        if Self.attachmentRunsCode(file) {
+            NSWorkspace.shared.activateFileViewerSelecting([file])
+        } else {
+            NSWorkspace.shared.open(file)
+        }
+    }
+
+    /// A title or a query from Alfred or Shortcuts may be form-encoded
+    /// (`Hello+World`), so `new` and `find` read `+` as a space; a goto keeps
+    /// its `+`, so `[[C++]]` opens C++.
+    static func routedMiaoYanURL(_ url: URL) -> URL {
+        guard url.host == MiaoYanRoutes.new.rawValue || url.host == MiaoYanRoutes.find.rawValue else { return url }
+        return URL(string: url.absoluteString.escapePlus()) ?? url
+    }
+
+    static func attachmentRunsCode(_ file: URL) -> Bool {
+        let values = try? file.resourceValues(forKeys: [.contentTypeKey, .isExecutableKey, .isDirectoryKey, .isPackageKey])
+        if let type = values?.contentType,
+            type.conforms(to: .application) || type.conforms(to: .executable) || type.conforms(to: .script)
+                || type.conforms(to: .applicationBundle) || type.conforms(to: .unixExecutable)
+        {
+            return true
+        }
+        return values?.isExecutable == true && values?.isDirectory != true
     }
 
     @MainActor
