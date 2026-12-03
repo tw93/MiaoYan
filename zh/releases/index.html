@@ -26,8 +26,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=f1a19f91cf58" crossorigin fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=67ab73f855e4" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=03709643de83" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=a6483accaa56" crossorigin fetchpriority="high">
 <style id="site-css">
 /* MiaoYan site. Tokens and type follow mole.fit so the two read as one family;
    the accent is MiaoYan's own green and the footer its dark paper. */
@@ -110,14 +110,14 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=f1a19f91cf58") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=03709643de83") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=67ab73f855e4") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=a6483accaa56") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1403,6 +1403,10 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <main class="blog-index releases">
   <h1 class="section-title">更新日志</h1>
   <p class="section-lede">妙言 2020 年开源，持续维护至今，issue 和 PR 及时处理，iPhone 和 iPad 版最近在密集打磨书写和阅读体验</p>
+  <section class="release" id="v4-13-0">
+    <h2 class="release-title">V4.13.0 <span class="release-name">Teostra</span> <time class="release-date" datetime="2026-12-03">2026-12-03</time></h2>
+    <div class="release-notes"><ol><li>双向链接支持输入 [[ 时实时弹出候选补全并上下滚动选择，重命名笔记后其他笔记里的对应链接自动跟着改名，并保留别名、小标题锚点和正在编辑笔记的撤销记录</li><li>信息面板展示字数、字符、段落和预计阅读时长四项统计，并列出所有链向当前笔记的反向链接，点击即可跳转</li><li>支持 ==高亮== 语法与预览内联脚注，源码编辑区可直接点击勾选待办方框</li><li>搜索支持按 #标签 和 todo: 待办筛选，点开搜索结果自动跳到第一处匹配并高亮</li><li>支持直接将粘贴或插入的图片上传到 S3 或 Cloudflare R2 存储桶，密钥保存在系统钥匙串中</li><li>在 Mac、iPhone 和 iPad 之间可以用接力接着当前位置读或写同一篇笔记，Mac 上遇到同步冲突或其他设备刚改过同一篇笔记时，先把那一版存进版本历史</li></ol><h3 class="release-device">Mac</h3><ol><li>从网页复制单行标题粘贴时只保留文字，不再多带井号和空白锚点链接，行首不带斜杠输入 img 或 video 按 Tab 也在当前行展开</li><li>设置窗口改为分组卡片排布，云盘目录统一显示为 iCloud 云盘，西班牙语系统下默认直接显示西语界面</li><li>从访达双击打开笔记时恢复上次保存的预览状态，预览时预览按钮会亮起，从预览切回编辑时自动暂停正在播放的音视频</li><li>右键笔记列表不再出现白色方框，连着鼠标时滚动条也保持纤细，uPic 或 Picsee 上传期间改了图片链接也不会误删本地原图</li><li>导出的 PDF 带上标题书签和页码，从中复制出来的中文是正常文字，导出 PNG 和 PDF 时视频显示为封面或第一帧画面</li><li>预览中点击 /files/ 附件链接直接打开对应文件，妙言 PPT 跟随演示字号设置，较长的幻灯片也能上下滚动</li></ol><h3 class="release-device">iPhone 和 iPad</h3><ol><li>支持导出 PDF 和复制 HTML，云端笔记自动下载供离线阅读，附件只在 Wi-Fi 等不计流量的网络下下载</li><li>编辑器表格按列等宽对齐，列表自动悬挂缩进，iPad 支持分栏边写边看实时预览，预览跟着编辑位置滚动，支持从其他应用直接拖入图片，多窗口下打开链接落到最前面的窗口</li><li>设置里可以清理没被笔记用到的附件，笔记可以查看和恢复历史版本，iPad 可以开多个窗口同时看不同的笔记</li><li>阅读时往下滚导航栏平滑收起不再闪烁，标题改为粗体，收起后也能从左边缘右滑返回，分享长图切换纸张和样式时立刻出图</li></ol></div>
+  </section>
   <section class="release" id="v4-12-0">
     <h2 class="release-title">V4.12.0 <span class="release-name">Tigrex</span> <time class="release-date" datetime="2026-11-25">2026-11-25</time></h2>
     <div class="release-notes"><ol><li>编辑表格时 Tab 和回车在单元格之间移动</li><li>置顶会通过 iCloud 跟着笔记同步到其他设备</li><li>预览和幻灯片支持化学式，没有 $ 的笔记里 \( \) 和 \[ \] 也按公式显示，很宽的公式可以左右滚动</li><li>按 GitHub 写法的标题链接能跳到对应标题，饼图换成八种柔和的颜色，相邻扇区不会撞色</li><li>笔记列表的日期跟着系统的地区和 12 或 24 小时制</li><li>笔记里可以放视频和文件了，视频在预览和 PPT 里直接播放，其他文件显示成链接，点开用系统应用打开，Mac 直接拖进来，iPhone 和 iPad 从相册、相机或文件里选，移动笔记时附件一起带走</li></ol><h3 class="release-device">Mac</h3><ol><li>表格按列对齐显示，竖线淡下去，表格菜单可以增删行和列</li><li>版本历史显示每个版本改了几行，并把这一版改动的地方标出来</li><li>很长的列表项换行后和自己的文字对齐，不再缩到短横下面</li><li>分栏时预览跟着编辑器一起滚到底，笔记以图片或表格结尾时也能看到最后</li><li>进出预览都停在刚才那一行，退出演示或 PPT 后收起的栏会回来</li><li>清理未使用的附件更稳妥，子文件夹和废纸篓里的笔记用到的附件、只存在 iCloud 里的笔记和刚放进来的文件都不会被清掉</li><li>在编辑器外按 Command-Z 也能撤销当前笔记，连着按替换不会再替换自己刚写进去的文字，斜杠模板的占位文字跟着界面语言</li><li>YouTube 视频在预览和导出的 HTML 里都能直接播放</li><li>Magic PPT 里的 Mermaid 图正常画出来了，不再显示语法错误，导出 PDF 会等图都画好再打印</li><li>思维导图里的公式和代码能正常显示，导出 PDF 时居中，也不再联网加载</li><li>很长的笔记里在代码块下面打字不再变慢</li></ol><h3 class="release-device">iPhone 和 iPad</h3><ol><li>在 Safari 或其他 App 里把网页和文字分享到妙言，直接存成一篇笔记</li><li>设置里可以选单个回车算不算换行，iPhone 也能横过来阅读和编辑</li><li>键盘上方多了一条插入栏，不用记 Markdown 符号也能加待办、列表、链接和附件</li><li>新建笔记写好标题就会自动保存，顶部按钮和更多菜单按系统的习惯重新排过，常用的放前面，删除放在最后</li></ol></div>
