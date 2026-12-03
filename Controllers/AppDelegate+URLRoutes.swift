@@ -266,6 +266,7 @@ extension AppDelegate {
             if !leaf.isEmpty { notes = matchTitled(leaf) }
         }
         if notes.count > 1 {
+            vc.storageOutlineView.isLaunch = false
             vc.updateTable {
                 DispatchQueue.main.async {
                     vc.storageOutlineView.selectRowIndexes([0], byExtendingSelection: false)
@@ -453,6 +454,16 @@ extension AppDelegate {
 
     @MainActor
     func routeHandoff(_ payload: HandoffPayload) {
+        if #available(macOS 14, *), ShellWindowController.isRequested {
+            if shellWindowController == nil {
+                pendingHandoff = payload
+                return
+            }
+        } else if ViewController.shared() == nil {
+            pendingHandoff = payload
+            return
+        }
+
         let storage = AppEnvironment.current.storage
         let candidateRoots: [URL] =
             ([storage.getDefault()?.url]
@@ -469,6 +480,9 @@ extension AppDelegate {
                 if #available(macOS 14, *), let shell = shellWindowController as? ShellWindowController {
                     if shell.window?.isVisible != true { shell.showWindow(nil) }
                 } else {
+                    if let vc = ViewController.shared(), vc.storageOutlineView.isLaunch {
+                        vc.configureNotesList()
+                    }
                     mainWindowController?.makeNew()
                 }
                 NSApp.activate(ignoringOtherApps: true)
@@ -502,6 +516,9 @@ extension AppDelegate {
             return
         }
         guard let matchedNote else {
+            if vc.storageOutlineView.isLaunch {
+                vc.configureNotesList()
+            }
             mainWindowController?.makeNew()
             NSApp.activate(ignoringOtherApps: true)
             if !payload.title.isEmpty {
@@ -552,9 +569,12 @@ extension AppDelegate {
         }
 
         vc.updateTable(sidebarItem: targetItem, projects: targetProjects) { [weak self] in
-            if wantsEditing, UserDefaultsManagement.preview {
-                vc.disablePreview()
+            let wasWindowHidden = self?.mainWindowController?.window?.isVisible != true
+            if wasWindowHidden {
+                vc.didOpenLaunchTarget = true
             }
+            vc.view.layoutSubtreeIfNeeded()
+            vc.prepareEditorLayoutForNavigation(wantsEditing: wantsEditing)
             if let index = vc.notesTableView.getIndex(matchedNote) {
                 vc.notesTableView.suppressTableFill = true
                 vc.notesTableView.selectRowIndexes([index], byExtendingSelection: false)
@@ -564,6 +584,9 @@ extension AppDelegate {
             vc.editArea.fill(note: matchedNote, options: .handoff)
             vc.revealEditor()
             self?.mainWindowController?.makeNew()
+            if wantsEditing, !vc.isFocusedTitle {
+                vc.focusEditArea(restoreCursor: bodyLine <= 0)
+            }
             NSApp.activate(ignoringOtherApps: true)
             Self.scrollOpenedNote(matchedNote, in: vc, bodyLine: bodyLine, headingFragment: headingFragment)
         }

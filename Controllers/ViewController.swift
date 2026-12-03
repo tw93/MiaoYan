@@ -40,6 +40,7 @@ class ViewController:
     var formatRequestID: Int = 0
     let markdownFormatWorker = MarkdownFormatWorker()
     var needRestorePreview: Bool = false
+    var didOpenLaunchTarget: Bool = false
     var shouldRestorePreviewAfterExport: Bool = false
     var shouldDisablePPTAfterExport: Bool = false
     private var disablePreviewWorkItem: DispatchWorkItem?
@@ -569,6 +570,17 @@ class ViewController:
 
         if sessionFullScreenMode {
             view.window?.toggleFullScreen(nil)
+        }
+        if didOpenLaunchTarget {
+            didOpenLaunchTarget = false
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                self.view.layoutSubtreeIfNeeded()
+                self.updateSidebarColumnWidth()
+                self.checkSidebarConstraint()
+                self.checkTitlebarTopConstraint()
+            }
+            return
         }
         // A link that launched the app runs once, after the normal restore:
         // the request is cleared as it is taken, so reopening the window
@@ -1398,7 +1410,12 @@ class ViewController:
         for url in urls {
             if let note = storage.openFromFinder(url) { target = note }
         }
-        guard let note = target else { return }
+        guard let note = target else {
+            if storageOutlineView.isLaunch {
+                configureNotesList()
+            }
+            return
+        }
         storageOutlineView.reloadSidebar()
 
         let type: SidebarItemType = note.project.isExternal ? .Opened : .All

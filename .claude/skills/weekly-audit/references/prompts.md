@@ -86,7 +86,7 @@ text, IME candidate window position, punctuation), undo grouping and undo after 
 auto-format, the cursor or scroll position jumping after save, reload from disk, external
 change, highlighting or a mode switch, list continuation and indentation, auto-pairing,
 paste (rich text, images, files, HTML to Markdown), formatting commands and their shortcuts,
-find and replace, focus after creating, renaming or deleting a note, typewriter or split
+find and replace, focus after creating, renaming or deleting a note, split
 scrolling, and CRLF or tab handling. Check both windows where they differ (isShellHosted).
 For each, the steps a writer takes and what they see.
 ```

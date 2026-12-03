@@ -249,6 +249,61 @@ extension ViewController {
         }
     }
 
+    func prepareEditorLayoutForNavigation(wantsEditing: Bool) {
+        if sessionMagicPPTMode {
+            disableMiaoYanPPT()
+        } else if sessionPresentationMode {
+            disablePresentation()
+        }
+        if wantsEditing, sessionPreviewMode {
+            exitPreviewSynchronouslyForNavigation()
+            return
+        }
+        if sessionPreviewMode {
+            if editorContentSplitView?.displayMode != .previewOnly {
+                editArea.markdownView?.setSplitChrome(false)
+                previewScrollView?.isHidden = false
+                editorContentSplitView?.setDisplayMode(.previewOnly, animated: false)
+                preparePreviewContainer(hidden: false)
+                previewScrollView?.hasVerticalScroller = true
+                titleLabel.isEditable = false
+                editArea.usesFindBar = false
+                editAreaScroll.hasVerticalScroller = false
+                editAreaScroll.hasHorizontalScroller = false
+                updateToolbarButtonTints()
+            }
+        } else if sessionSplitMode, editorContentSplitView?.displayMode != .sideBySide {
+            applyEditorModePreferenceChange()
+        }
+    }
+
+    func exitPreviewSynchronouslyForNavigation() {
+        guard sessionPreviewMode, !sessionMagicPPTMode else { return }
+        savedEditorSelection = nil
+        savedEditorScrollRatio = nil
+        savedEditorTopPlace = nil
+        savedEditorNoteURL = nil
+        sessionPreviewMode = false
+        if let webView = editArea.markdownView {
+            webView.hideSearchBar()
+            hideWebView()
+            webView.resetPreviewStateForReuse()
+        }
+        if sessionSplitMode {
+            enableSplitViewMode()
+        } else {
+            editorContentSplitView?.setDisplayMode(.editorOnly, animated: false)
+            previewScrollView?.documentView = nil
+            previewScrollView?.isHidden = true
+            previewScrollView?.hasVerticalScroller = false
+            editAreaScroll.hasVerticalScroller = true
+            editAreaScroll.hasHorizontalScroller = true
+        }
+        editArea.usesFindBar = false
+        titleLabel.isEditable = true
+        updateToolbarButtonTints()
+    }
+
     func disablePreview() {
         guard !sessionMagicPPTMode else { return }
 

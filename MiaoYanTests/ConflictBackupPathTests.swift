@@ -153,5 +153,12 @@ final class ConflictBackupPathTests: XCTestCase {
         let restored = try XCTUnwrap(HandoffPayload(userInfo: activity.userInfo))
         XCTAssertEqual(restored.relativePath, "Work/2026/OKR.md")
         XCTAssertEqual(restored.bodyLine, 5)
+
+        let repoRoot = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let storyboard = try String(
+            contentsOf: repoRoot.appendingPathComponent("Resources/Localization/Base.lproj/Main.storyboard"),
+            encoding: .utf8
+        )
+        XCTAssertTrue(storyboard.contains("visibleAtLaunch=\"NO\" frameAutosaveName=\"MainWindow\""))
     }
 }
