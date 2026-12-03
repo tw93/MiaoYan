@@ -716,6 +716,22 @@ final class WikilinkIndexTests: XCTestCase {
         XCTAssertTrue(resolvedDeep.first?.url.path.contains("/RenamedB/Deep/Weekly.md") == true)
     }
 
+    /// A note written without being opened (Command-N in a folder not on
+    /// screen) is not resident, so a later rename's disk pass still rewrites
+    /// its links; it stayed in the set and kept the old title on disk.
+    @MainActor
+    func testANoteSavedWithoutOpeningStaysOutOfTheResidentSet() throws {
+        let root = try scratchFolder()
+        let project = Project(url: root, label: "root", isRoot: true, isDefault: true)
+        let note = Note(name: "Unopened", project: project, type: .markdown)
+        note.content = NSMutableAttributedString(string: "See [[A]].")
+        note.save(globalStorage: false)
+        XCTAssertFalse(note.isContentLoaded, "written, never opened")
+        XCTAssertFalse(note.sharedStorage.residentNotePaths.contains(note.url.resolvingSymlinksInPath().path))
+        note.ensureContentLoaded()
+        XCTAssertTrue(note.sharedStorage.residentNotePaths.contains(note.url.resolvingSymlinksInPath().path), "opened, it is resident")
+    }
+
     @MainActor
     func testResidentNoteIsSkippedByDiskPassAndRemotePreWriteKeepsConflictGuard() throws {
         let root = try scratchFolder()

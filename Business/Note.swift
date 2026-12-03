@@ -800,7 +800,10 @@ public class Note: NSObject {
         }
         // Cancel pending debounce if we are saving immediately
         saveWorkItem?.cancel()
-        sharedStorage.residentNotePaths.insert(url.resolvingSymlinksInPath().path)
+        // Only a loaded note is resident: a note written without being opened
+        // (made in a folder not on screen) stayed in the set forever, so the
+        // rename pass skipped it and its links kept the old title on disk.
+        if isContentLoaded { sharedStorage.residentNotePaths.insert(url.resolvingSymlinksInPath().path) }
 
         let attributes = getFileAttributes()
 
@@ -1261,7 +1264,7 @@ public class Note: NSObject {
         }
         let destination = project.url.appendingPathComponent(name)
         var rewrittenAttachmentContent = false
-        let previousContent = NSMutableAttributedString(attributedString: content)
+        var previousContent = NSMutableAttributedString()
 
         if type == .markdown, container == .none {
             // A multi-select move or a drag carries notes that were never
@@ -1277,6 +1280,9 @@ public class Note: NSObject {
                 _ = Self.showFailure(I18n.str("This note is read-only, so it was not moved"))
                 return
             }
+            // Taken after the load: a snapshot of a never-opened note was empty,
+            // and a failed move put that empty text back as the loaded content.
+            previousContent = NSMutableAttributedString(attributedString: content)
             let attachments = getAllAttachments()
             if !attachments.isEmpty {
                 relocateAttachments(attachments, to: project)

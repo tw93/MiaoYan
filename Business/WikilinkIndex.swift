@@ -22,6 +22,14 @@ final class WikilinkIndex: ObservableObject {
     /// Each indexed title's files, keyed lowercased, so a link to a note in
     /// a folder storage has not listed yet can still be opened.
     private var titleURLs: [String: [URL]] = [:]
+    /// Set by a removal or a move instead of rebuilding at once: deleting or
+    /// moving many notes rebuilt every note's links once per note, which on
+    /// a large library held the main thread for seconds. The next read builds.
+    private var derivedStale = false
+
+    private func ensureDerivedIndexes() {
+        if derivedStale { rebuildDerivedIndexes() }
+    }
 
     private init() {}
 
@@ -39,6 +47,7 @@ final class WikilinkIndex: ObservableObject {
     }
 
     private func rebuildDerivedIndexes() {
+        derivedStale = false
         inlinks.removeAll()
         titleKeys.removeAll()
         titleURLs.removeAll()
@@ -153,10 +162,12 @@ final class WikilinkIndex: ObservableObject {
     }
 
     func getBacklinks(for noteTitle: String) -> [String] {
-        Array(inlinks[noteTitle.lowercased()] ?? []).sorted()
+        ensureDerivedIndexes()
+        return Array(inlinks[noteTitle.lowercased()] ?? []).sorted()
     }
 
     func getOutlinks(for noteTitle: String) -> [String] {
+        ensureDerivedIndexes()
         var combined = Set<String>()
         for source in sources.values where source.title == noteTitle {
             combined.formUnion(source.resolvedLinks)
@@ -170,12 +181,16 @@ final class WikilinkIndex: ObservableObject {
 
     /// Every indexed title, lowercased: listed notes and those in folders
     /// storage has not opened.
-    var indexedTitleKeys: Set<String> { titleKeys }
+    var indexedTitleKeys: Set<String> {
+        ensureDerivedIndexes()
+        return titleKeys
+    }
 
     /// Whether any indexed file outside `excludedResolvedPath` (and outside
     /// Trash) still exists on disk with `target` as its title, including notes
     /// in unexpanded subfolders that `storage.noteList` has not loaded yet.
     func hasOtherIndexedNote(titled target: String, excludingResolvedPath excludedPath: String, trashPaths: Set<String>) -> Bool {
+        ensureDerivedIndexes()
         guard let urls = titleURLs[target.lowercased()] else { return false }
         for url in urls {
             let resolved = url.resolvingSymlinksInPath().path
@@ -200,6 +215,7 @@ final class WikilinkIndex: ObservableObject {
             return exact.isEmpty ? candidates.filter { $0.title.caseInsensitiveCompare(target) == .orderedSame } : exact
         }
         let found = listed()
+        ensureDerivedIndexes()
         guard found.isEmpty, let urls = titleURLs[target.lowercased()] else { return found }
         for url in urls { _ = storage.addLibraryNote(at: url) }
         return listed()
@@ -221,6 +237,7 @@ final class WikilinkIndex: ObservableObject {
 
     func updateNote(title: String, content: String, url: URL? = nil) {
         guard !title.isEmpty else { return }
+        ensureDerivedIndexes()
         if let url {
             sources.removeValue(forKey: Self.sourceKey(title: title, url: nil))
         }
@@ -263,16 +280,20 @@ final class WikilinkIndex: ObservableObject {
     func removeNote(title: String, url: URL? = nil) {
         guard !title.isEmpty else { return }
         if let url {
-            let resolvedPath = url.resolvingSymlinksInPath().path
-            for (key, source) in sources where source.url?.resolvingSymlinksInPath().path == resolvedPath {
-                sources.removeValue(forKey: key)
+            // Its key is its resolved path; the scan resolving every indexed
+            // note is only for a source stored under another spelling.
+            if sources.removeValue(forKey: Self.sourceKey(title: title, url: url)) == nil {
+                let resolvedPath = url.resolvingSymlinksInPath().path
+                for (key, source) in sources where source.url?.resolvingSymlinksInPath().path == resolvedPath {
+                    sources.removeValue(forKey: key)
+                }
             }
         } else {
             for (key, source) in sources where source.title == title {
                 sources.removeValue(forKey: key)
             }
         }
-        rebuildDerivedIndexes()
+        derivedStale = true
     }
 
     /// Moves the renamed note's own links from `old` to `new`. The notes that
@@ -336,6 +357,17 @@ final class WikilinkIndex: ObservableObject {
         let oldPath = oldURL.resolvingSymlinksInPath().path
         let newPath = newURL.resolvingSymlinksInPath().path
         guard oldPath != newPath || newTitle != nil else { return }
+        // A note's own entry is found by its key; only a folder's move needs
+        // the scan for every entry below it.
+        let exactKey = Self.sourceKey(title: "", url: oldURL)
+        if var source = sources[exactKey], source.url != nil {
+            source.url = newURL
+            if let newTitle, !newTitle.isEmpty { source.title = newTitle }
+            sources.removeValue(forKey: exactKey)
+            sources[Self.sourceKey(title: source.title, url: newURL)] = source
+            derivedStale = true
+            return
+        }
         var updates: [RelocatedEntry] = []
         for (key, var source) in sources {
             guard let srcURL = source.url else { continue }
@@ -361,7 +393,7 @@ final class WikilinkIndex: ObservableObject {
         for item in updates {
             sources[item.newKey] = item.source
         }
-        rebuildDerivedIndexes()
+        derivedStale = true
     }
 }
 
@@ -400,7 +432,11 @@ extension Storage {
             }
 
             for case let fileURL as URL in enumerator {
-                if let values = try? fileURL.resourceValues(forKeys: [.isDirectoryKey, .isPackageKey]),
+                // A link to a folder (`i/shared -> ~/Pictures/x`) is a folder too:
+                // the enumerator does not follow it, so its pictures are never
+                // checked, and offering the link would break every one of them.
+                let real = fileURL.resolvingSymlinksInPath()
+                if let values = try? real.resourceValues(forKeys: [.isDirectoryKey, .isPackageKey]),
                     values.isDirectory == true, values.isPackage != true
                 {
                     continue

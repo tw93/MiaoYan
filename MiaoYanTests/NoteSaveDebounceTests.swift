@@ -1496,6 +1496,10 @@ final class NoteSaveDebounceTests: XCTestCase {
             editor.textStorage?.replaceCharacters(in: NSRange(location: 5, length: 0), with: String(repeating: "x", count: 80))
             editor.didChangeText()
         }
+        // The window-less editor records its typing elsewhere, so put a stale
+        // action on the note's own manager to see forceReload drop it.
+        note.undoManager.registerUndo(withTarget: note) { _ in }
+        XCTAssertTrue(note.undoManager.canUndo)
         note.forceReload()
         XCTAssertFalse(note.undoManager.canUndo, "forceReload must clear stale undo ranges so Cmd+Z cannot crash")
 

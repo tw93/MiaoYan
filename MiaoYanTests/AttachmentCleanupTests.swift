@@ -77,6 +77,30 @@ final class AttachmentCleanupTests: XCTestCase {
         XCTAssertEqual((result ?? []).map(\.lastPathComponent), ["stray.png"])
     }
 
+    /// A link to a folder inside `i/` is not offered: the scan does not walk
+    /// into it, and trashing it would break every picture linked through it.
+    @MainActor
+    func testALinkedFolderAmongTheImagesIsNotOffered() async throws {
+        let images = tempDir.appendingPathComponent("i", isDirectory: true)
+        let shared = tempDir.appendingPathComponent("SharedPictures", isDirectory: true)
+        try FileManager.default.createDirectory(at: images, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: shared, withIntermediateDirectories: true)
+        try Data([1]).write(to: shared.appendingPathComponent("x.png"))
+        try FileManager.default.createSymbolicLink(at: images.appendingPathComponent("shared"), withDestinationURL: shared)
+        try "# Note\n\n![](/i/shared/x.png)\n".write(to: tempDir.appendingPathComponent("note.md"), atomically: true, encoding: .utf8)
+
+        let storage = Storage(loadsLibrary: false)
+        _ = storage.add(project: Project(url: tempDir, label: "root"))
+        let done = expectation(description: "orphan scan")
+        var result: [URL]?
+        storage.findOrphanAttachments(changedBefore: .distantFuture) { urls in
+            result = urls
+            done.fulfill()
+        }
+        await fulfillment(of: [done], timeout: 10)
+        XCTAssertEqual(result.map { $0.map(\.lastPathComponent) }, [])
+    }
+
     /// A broken link kept among the attachments no longer fails the scan,
     /// and a package there is one file, never offered piece by piece.
     @MainActor
@@ -883,6 +907,27 @@ final class AttachmentCleanupTests: XCTestCase {
             "the original stays for any other note that shares it")
         let text = try String(contentsOf: to.url.appendingPathComponent("trip.md"), encoding: .utf8)
         XCTAssertTrue(text.contains("](/i/Shot%201.png)"), "the link still points at the copy")
+    }
+
+    /// A move that fails on disk leaves a never-opened note's text as it is:
+    /// the snapshot taken before the load was empty, so the failure put an
+    /// empty text back as loaded, shown blank and saved over the file.
+    @MainActor
+    func testAFailedMoveLeavesAnUnopenedNotesTextAlone() throws {
+        let folders = try makeFolders()
+        let (from, to, noteURL) = (folders.from, folders.to, folders.noteURL)
+        try FileManager.default.createDirectory(at: to.url.appendingPathComponent("i"), withIntermediateDirectories: true)
+        try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: to.url.path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: to.url.path) }
+        let note = Note(url: noteURL, with: from)
+        XCTAssertFalse(note.isContentLoaded, "the note was never opened")
+
+        note.move(toProject: to)
+
+        XCTAssertEqual(note.url.standardizedFileURL, noteURL.standardizedFileURL, "the read-only folder refused the note")
+        XCTAssertTrue(note.content.string.contains("](/i/Shot%201.png)"), "the loaded text is the note's, not empty: \(note.content.string)")
+        let onDisk = try String(contentsOf: noteURL, encoding: .utf8)
+        XCTAssertTrue(onDisk.contains("# Trip"), onDisk)
     }
 
     @MainActor
