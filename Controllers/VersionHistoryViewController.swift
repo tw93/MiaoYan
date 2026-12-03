@@ -552,6 +552,8 @@ final class VersionHistoryViewController: NSViewController {
         let message = String(format: I18n.str("Restored to version from %@"), timeStr)
         if let onRestored {
             note.save(content: NSMutableAttributedString(string: text))
+            _ = note.flushPendingSave(globalStorage: false)
+            note.undoManager.removeAllActions()
             // Not presented in a test that runs the restore on the panel alone.
             if presentingViewController != nil { dismiss(self) }
             onRestored(note, message)
@@ -560,6 +562,8 @@ final class VersionHistoryViewController: NSViewController {
         guard let vc = ViewController.shared() else { return }
 
         note.save(content: NSMutableAttributedString(string: text))
+        _ = note.flushPendingSave(globalStorage: false)
+        note.undoManager.removeAllActions()
         vc.editArea.fill(note: note, options: .forced)
         dismiss(self)
         reselect()

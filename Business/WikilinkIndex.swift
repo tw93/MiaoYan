@@ -6,7 +6,14 @@ import MiaoYanCore
 final class WikilinkIndex: ObservableObject {
     static let shared = WikilinkIndex()
 
-    private var outlinks: [String: Set<String>] = [:]
+    private struct IndexedSource {
+        var title: String
+        var url: URL?
+        var rawLinks: Set<String>
+        var resolvedLinks: Set<String>
+    }
+
+    private var sources: [String: IndexedSource] = [:]
     /// Keyed by the lowercased title linked to, as opening a link ignores case.
     private var inlinks: [String: Set<String>] = [:]
     /// Every indexed note's title, lowercased, so `[[C# Notes]]` is read as
@@ -19,6 +26,39 @@ final class WikilinkIndex: ObservableObject {
     private init() {}
 
     private var rebuildTask: Task<Void, Never>?
+
+    func waitForRebuild() async {
+        await rebuildTask?.value
+    }
+
+    private static func sourceKey(title: String, url: URL?) -> String {
+        if let url {
+            return "u:" + url.resolvingSymlinksInPath().path
+        }
+        return "t:" + title
+    }
+
+    private func rebuildDerivedIndexes() {
+        inlinks.removeAll()
+        titleKeys.removeAll()
+        titleURLs.removeAll()
+        for source in sources.values where !source.title.isEmpty {
+            let key = source.title.lowercased()
+            titleKeys.insert(key)
+            if let url = source.url {
+                titleURLs[key, default: []].append(url)
+            }
+        }
+        for key in sources.keys {
+            guard var source = sources[key], !source.title.isEmpty else { continue }
+            let links = resolve(source.rawLinks)
+            source.resolvedLinks = links
+            sources[key] = source
+            for target in links {
+                inlinks[target.lowercased(), default: []].insert(source.title)
+            }
+        }
+    }
 
     /// Backlinks cover every note, not only the listed ones, and most bodies
     /// are not loaded, so those are read from disk off the main thread.
@@ -104,23 +144,12 @@ final class WikilinkIndex: ObservableObject {
     /// Entries hold each note's raw link targets; they are resolved once all
     /// titles are known.
     private func apply(_ entries: [Entry]) {
-        outlinks.removeAll()
-        inlinks.removeAll()
-        titleKeys = Set(entries.map { $0.title.lowercased() })
-        titleURLs = [:]
-        for entry in entries {
-            if let url = entry.url { titleURLs[entry.title.lowercased(), default: []].append(url) }
+        sources.removeAll()
+        for entry in entries where !entry.title.isEmpty {
+            let key = Self.sourceKey(title: entry.title, url: entry.url)
+            sources[key] = IndexedSource(title: entry.title, url: entry.url, rawLinks: entry.links, resolvedLinks: [])
         }
-
-        for entry in entries {
-            let title = entry.title
-            let links = resolve(entry.links)
-            outlinks[title] = links
-
-            for target in links {
-                inlinks[target.lowercased(), default: []].insert(title)
-            }
-        }
+        rebuildDerivedIndexes()
     }
 
     func getBacklinks(for noteTitle: String) -> [String] {
@@ -128,16 +157,36 @@ final class WikilinkIndex: ObservableObject {
     }
 
     func getOutlinks(for noteTitle: String) -> [String] {
-        Array(outlinks[noteTitle] ?? []).sorted()
+        var combined = Set<String>()
+        for source in sources.values where source.title == noteTitle {
+            combined.formUnion(source.resolvedLinks)
+        }
+        return Array(combined).sorted()
     }
 
     var allIndexedTitles: [String] {
-        Array(outlinks.keys)
+        Array(Set(sources.values.map(\.title)).filter { !$0.isEmpty })
     }
 
     /// Every indexed title, lowercased: listed notes and those in folders
     /// storage has not opened.
     var indexedTitleKeys: Set<String> { titleKeys }
+
+    /// Whether any indexed file outside `excludedResolvedPath` (and outside
+    /// Trash) still exists on disk with `target` as its title, including notes
+    /// in unexpanded subfolders that `storage.noteList` has not loaded yet.
+    func hasOtherIndexedNote(titled target: String, excludingResolvedPath excludedPath: String, trashPaths: Set<String>) -> Bool {
+        guard let urls = titleURLs[target.lowercased()] else { return false }
+        for url in urls {
+            let resolved = url.resolvingSymlinksInPath().path
+            guard resolved != excludedPath else { continue }
+            let inTrash = trashPaths.contains { resolved == $0 || resolved.hasPrefix($0 + "/") }
+            if !inTrash, FileManager.default.fileExists(atPath: url.path) {
+                return true
+            }
+        }
+        return false
+    }
 
     /// The listed notes titled `target`, exact case first. When none is
     /// listed, the indexed files with that title are registered first:
@@ -170,34 +219,60 @@ final class WikilinkIndex: ObservableObject {
             })
     }
 
-    func updateNote(title: String, content: String) {
+    func updateNote(title: String, content: String, url: URL? = nil) {
+        guard !title.isEmpty else { return }
+        if let url {
+            sources.removeValue(forKey: Self.sourceKey(title: title, url: nil))
+        }
+        let key = Self.sourceKey(title: title, url: url)
+        let raw = Self.rawTargets(in: content)
+        let hadTitleKey = titleKeys.contains(title.lowercased())
         titleKeys.insert(title.lowercased())
-        let links = resolve(Self.rawTargets(in: content))
-        let newKeys = Set(links.map { $0.lowercased() })
-
-        if let oldLinks = outlinks[title] {
-            for oldTarget in oldLinks where !newKeys.contains(oldTarget.lowercased()) {
-                inlinks[oldTarget.lowercased()]?.remove(title)
+        if let url {
+            let existing = titleURLs[title.lowercased()] ?? []
+            let resolvedPath = url.resolvingSymlinksInPath().path
+            if !existing.contains(where: { $0.resolvingSymlinksInPath().path == resolvedPath }) {
+                titleURLs[title.lowercased(), default: []].append(url)
             }
         }
+        let links = resolve(raw)
+        sources[key] = IndexedSource(title: title, url: url, rawLinks: raw, resolvedLinks: links)
+        if !hadTitleKey {
+            rebuildDerivedIndexes()
+            return
+        }
+        rebuildInlinksForTitle(title)
+    }
 
-        outlinks[title] = links
-
-        for target in links {
-            inlinks[target.lowercased(), default: []].insert(title)
+    private func rebuildInlinksForTitle(_ sourceTitle: String) {
+        for targetKey in Array(inlinks.keys) {
+            inlinks[targetKey]?.remove(sourceTitle)
+            if inlinks[targetKey]?.isEmpty == true {
+                inlinks.removeValue(forKey: targetKey)
+            }
+        }
+        for source in sources.values where source.title == sourceTitle {
+            for target in source.resolvedLinks {
+                inlinks[target.lowercased(), default: []].insert(sourceTitle)
+            }
         }
     }
 
     /// Drops what the note links to. Links other notes still write to its
     /// title stay, so a note recreated under that title finds them again.
-    func removeNote(title: String) {
-        if let links = outlinks[title] {
-            for target in links {
-                inlinks[target.lowercased()]?.remove(title)
+    func removeNote(title: String, url: URL? = nil) {
+        guard !title.isEmpty else { return }
+        if let url {
+            let resolvedPath = url.resolvingSymlinksInPath().path
+            for (key, source) in sources where source.url?.resolvingSymlinksInPath().path == resolvedPath {
+                sources.removeValue(forKey: key)
+            }
+        } else {
+            for (key, source) in sources where source.title == title {
+                sources.removeValue(forKey: key)
             }
         }
-        outlinks.removeValue(forKey: title)
-        titleKeys.remove(title.lowercased())
+        rebuildDerivedIndexes()
     }
 
     /// Moves the renamed note's own links from `old` to `new`. The notes that
@@ -205,18 +280,88 @@ final class WikilinkIndex: ObservableObject {
     /// on save, `adoptRewrittenNotes` for the pass from disk); moving them
     /// here too claimed links in files the pass skipped, such as a note iCloud
     /// had not downloaded, which still say `[[old]]`.
-    func renameNote(from old: String, to new: String) {
-        guard old != new else { return }
-        titleKeys.remove(old.lowercased())
-        titleKeys.insert(new.lowercased())
-        if let links = outlinks.removeValue(forKey: old) {
-            for target in links {
-                let targetKey = target.lowercased()
-                inlinks[targetKey]?.remove(old)
-                inlinks[targetKey, default: []].insert(new)
+    func renameNote(from old: String, to new: String, url: URL? = nil) {
+        guard old != new, !new.isEmpty else { return }
+        if let url {
+            let newPath = url.resolvingSymlinksInPath().path
+            var movedSource: IndexedSource?
+            for (key, source) in sources {
+                if source.url?.resolvingSymlinksInPath().path == newPath || (source.title == old && source.url == nil) {
+                    movedSource = source
+                    sources.removeValue(forKey: key)
+                    break
+                }
             }
-            outlinks[new] = links
+            if movedSource == nil {
+                for (key, source) in sources where source.title == old {
+                    movedSource = source
+                    sources.removeValue(forKey: key)
+                    break
+                }
+            }
+            if var source = movedSource {
+                source.title = new
+                source.url = url
+                sources[Self.sourceKey(title: new, url: url)] = source
+            } else {
+                sources[Self.sourceKey(title: new, url: url)] = IndexedSource(title: new, url: url, rawLinks: [], resolvedLinks: [])
+            }
+        } else {
+            var updated: [(String, IndexedSource)] = []
+            for (key, var source) in sources where source.title == old {
+                sources.removeValue(forKey: key)
+                source.title = new
+                updated.append((Self.sourceKey(title: new, url: source.url), source))
+            }
+            if updated.isEmpty {
+                sources[Self.sourceKey(title: new, url: nil)] = IndexedSource(title: new, url: nil, rawLinks: [], resolvedLinks: [])
+            } else {
+                for (newKey, source) in updated {
+                    sources[newKey] = source
+                }
+            }
         }
+        rebuildDerivedIndexes()
+    }
+
+    private struct RelocatedEntry {
+        let oldKey: String
+        let newKey: String
+        let source: IndexedSource
+    }
+
+    /// Updates indexed file URLs after a note or folder move/rename so links
+    /// into unexpanded subfolders keep opening at their new path.
+    func relocate(from oldURL: URL, to newURL: URL, newTitle: String? = nil) {
+        let oldPath = oldURL.resolvingSymlinksInPath().path
+        let newPath = newURL.resolvingSymlinksInPath().path
+        guard oldPath != newPath || newTitle != nil else { return }
+        var updates: [RelocatedEntry] = []
+        for (key, var source) in sources {
+            guard let srcURL = source.url else { continue }
+            let srcPath = srcURL.resolvingSymlinksInPath().path
+            if srcPath == oldPath {
+                source.url = newURL
+                if let newTitle, !newTitle.isEmpty {
+                    source.title = newTitle
+                }
+                updates.append(
+                    RelocatedEntry(oldKey: key, newKey: Self.sourceKey(title: source.title, url: newURL), source: source))
+            } else if srcPath.hasPrefix(oldPath + "/") {
+                let relocated = URL(fileURLWithPath: newPath + srcPath.dropFirst(oldPath.count))
+                source.url = relocated
+                updates.append(
+                    RelocatedEntry(oldKey: key, newKey: Self.sourceKey(title: source.title, url: relocated), source: source))
+            }
+        }
+        guard !updates.isEmpty else { return }
+        for item in updates {
+            sources.removeValue(forKey: item.oldKey)
+        }
+        for item in updates {
+            sources[item.newKey] = item.source
+        }
+        rebuildDerivedIndexes()
     }
 }
 
@@ -236,6 +381,57 @@ extension Storage {
         let from: String
         let to: String
         let titleKeys: Set<String>
+    }
+
+    nonisolated static func scanOrphanAttachments(
+        folders: [URL], referenced: Set<String>, changedBefore cutoff: Date, copyingInto busy: Set<String> = []
+    ) -> [URL] {
+        var orphaned = [URL]()
+        let manager = FileManager.default
+        let canonical = Set(referenced.map { ($0 as NSString).resolvingSymlinksInPath })
+
+        for folderURL in folders {
+            let keys: [URLResourceKey] = [.isDirectoryKey, .isPackageKey, .creationDateKey, .contentModificationDateKey]
+            guard
+                let enumerator = manager.enumerator(
+                    at: folderURL, includingPropertiesForKeys: keys, options: [.skipsHiddenFiles, .skipsPackageDescendants])
+            else {
+                continue
+            }
+
+            for case let fileURL as URL in enumerator {
+                if let values = try? fileURL.resourceValues(forKeys: [.isDirectoryKey, .isPackageKey]),
+                    values.isDirectory == true, values.isPackage != true
+                {
+                    continue
+                }
+                let name = fileURL.lastPathComponent
+                if name.hasPrefix(".") || name.hasSuffix(".icloud") {
+                    continue
+                }
+                if lastAttachmentChange(of: fileURL) >= cutoff {
+                    continue
+                }
+                let path = fileURL.standardizedFileURL.path
+                if !referenced.contains(path), !referenced.contains(fileURL.path),
+                    !canonical.contains((path as NSString).resolvingSymlinksInPath)
+                {
+                    orphaned.append(fileURL)
+                }
+            }
+
+            guard !busy.contains(folderURL.resolvingSymlinksInPath().path) else { continue }
+            let hidden = (try? manager.contentsOfDirectory(at: folderURL, includingPropertiesForKeys: keys, options: [])) ?? []
+            for fileURL in hidden where ImagesProcessor.isPartialCopyName(fileURL.lastPathComponent) {
+                if lastAttachmentChange(of: fileURL) < cutoff { orphaned.append(fileURL) }
+            }
+        }
+        return orphaned
+    }
+
+    nonisolated private static func lastAttachmentChange(of url: URL) -> Date {
+        let dates = try? url.resourceValues(forKeys: [.creationDateKey, .contentModificationDateKey])
+        return [dates?.creationDate, dates?.contentModificationDate].compactMap { $0 }.max() ?? .distantFuture
     }
 
     /// The note at `url` in a library folder storage has not listed yet,
@@ -270,13 +466,15 @@ extension Storage {
         guard !oldClean.isEmpty, !newClean.isEmpty, oldClean != newClean else { return false }
 
         let excludedPath = renamedURL.resolvingSymlinksInPath().path
+        let trashPaths = Set(getProjects().filter(\.isTrash).map { $0.url.resolvingSymlinksInPath().path })
         // The title first: resolving every listed note's links before
-        // comparing titles cost a large library a noticeable pause.
-        let siblingStillHasOldTitle = noteList.contains {
-            $0.title.caseInsensitiveCompare(oldClean) == .orderedSame
-                && !$0.isTrash() && !$0.project.isExternal
-                && $0.url.resolvingSymlinksInPath().path != excludedPath
-        }
+        // comparing titles cost a large library a noticeable pause. Indexed
+        // notes in unexpanded subfolders count too, since clicking a link
+        // opens them (`WikilinkIndex.notes(titled:in:)`).
+        let siblingStillHasOldTitle =
+            hasOtherListedNote(titled: oldClean, excludingResolvedPath: excludedPath)
+            || AppEnvironment.current.wikilinkIndex.hasOtherIndexedNote(
+                titled: oldClean, excludingResolvedPath: excludedPath, trashPaths: trashPaths)
         guard !siblingStillHasOldTitle else { return false }
         var handledPaths: Set<String> = [excludedPath]
 
@@ -306,6 +504,7 @@ extension Storage {
         // Notes not loaded are found and read from disk off the main thread: a
         // large library, or iCloud bringing a note down, held the rename there.
         let scan = unloadedWikilinkScan(excluding: handledPaths)
+        let initialHandledPaths = handledPaths
         let previous = pendingWikilinkRewrite
         wikilinkRewriteGeneration += 1
         let generation = wikilinkRewriteGeneration
@@ -316,13 +515,20 @@ extension Storage {
                 // The rename before this one may have just brought a note
                 // opened in between onto this rename's old title; the pass
                 // below skips loaded notes, so they take this rename here,
-                // unless a note has taken the old title since and the links
-                // now mean it.
-                if let self, !self.noteList.contains(where: { $0.title.lowercased() == oldClean.lowercased() }) {
-                    self.rewriteLoadedNotes(
-                        from: oldClean, to: newClean, excluding: excludedPath,
-                        titleKeys: Set(self.noteList.map { $0.title.lowercased() }).union(AppEnvironment.current.wikilinkIndex.indexedTitleKeys),
-                        editors: Self.activeEditors())
+                // unless another note has taken the old title since and the
+                // links now mean it.
+                if let self {
+                    let currentTrash = Set(self.getProjects().filter(\.isTrash).map { $0.url.resolvingSymlinksInPath().path })
+                    let takenSince =
+                        self.hasOtherListedNote(titled: oldClean, excludingResolvedPath: excludedPath)
+                        || AppEnvironment.current.wikilinkIndex.hasOtherIndexedNote(
+                            titled: oldClean, excludingResolvedPath: excludedPath, trashPaths: currentTrash)
+                    if !takenSince {
+                        self.rewriteLoadedNotes(
+                            from: oldClean, to: newClean, excluding: excludedPath,
+                            titleKeys: Set(self.noteList.map { $0.title.lowercased() }).union(AppEnvironment.current.wikilinkIndex.indexedTitleKeys),
+                            editors: Self.activeEditors())
+                    }
                 }
             }
             let outcome = await Task.detached(priority: .userInitiated) {
@@ -332,14 +538,38 @@ extension Storage {
                 AppDelegate.trackError(error, context: context)
             }
             guard let self else { return }
+            let editors = Self.activeEditors()
             self.adoptRewrittenNotes(
-                outcome.rewritten, from: oldClean, to: newClean, titleKeys: titleKeys, editors: Self.activeEditors())
+                outcome.rewritten,
+                beforeDigests: outcome.beforeDigests,
+                from: oldClean,
+                to: newClean,
+                titleKeys: titleKeys,
+                editors: editors)
+            // Notes opened while the background pass ran were skipped on disk
+            // (`residentPaths`); rewrite them in memory now if not yet handled.
+            let rewrittenPaths = Set(outcome.rewritten.map { $0.0.resolvingSymlinksInPath().path })
+            for note in self.noteList where note.isContentLoaded && !note.isTrash() && !note.project.isExternal && !note.loadFailed {
+                let resolved = note.url.resolvingSymlinksInPath().path
+                if !initialHandledPaths.contains(resolved), !rewrittenPaths.contains(resolved) {
+                    self.applyRenamedLinks(to: note, from: oldClean, to: newClean, titleKeys: titleKeys, editors: editors)
+                }
+            }
             if self.wikilinkRewriteGeneration == generation {
                 self.pendingWikilinkRewrite = nil
                 self.pendingWikilinkRenames = []
             }
         }
         return true
+    }
+
+    @MainActor
+    private func hasOtherListedNote(titled target: String, excludingResolvedPath excludedPath: String) -> Bool {
+        noteList.contains {
+            $0.title.caseInsensitiveCompare(target) == .orderedSame
+                && !$0.isTrash() && !$0.project.isExternal
+                && $0.url.resolvingSymlinksInPath().path != excludedPath
+        }
     }
 
     /// Rewrites every loaded note but the renamed one and returns their paths.
@@ -367,24 +597,38 @@ extension Storage {
     /// that typing.
     @MainActor
     func adoptRewrittenNotes(
-        _ rewritten: [(URL, String)], from oldTitle: String, to newTitle: String, titleKeys: Set<String>,
+        _ rewritten: [(URL, String)],
+        beforeDigests: [URL: Int] = [:],
+        from oldTitle: String,
+        to newTitle: String,
+        titleKeys: Set<String>,
         editors: [EditTextView]
     ) {
         let index = AppEnvironment.current.wikilinkIndex
         for (url, text) in rewritten {
             guard let listed = getBy(url: url) else { continue }
-            // The pass's own write is what the note now knows of its file, or
-            // the save below would keep it as a version written elsewhere.
-            // A save that came in after it has noted its own write already.
+            // Advance diskState only when the pass rewrote the exact version
+            // this note already knew: if another device synced new text before
+            // the pass rewrote its link, leaving diskState on the older digest
+            // lets the next save back that synced version up instead of
+            // overwriting it (`I-121`).
             let stamp = Note.stamp(at: url)
             if listed.isContentLoaded, let bytes = try? Data(contentsOf: url), bytes == Data(text.utf8) {
-                listed.recordDiskState(of: bytes, stamp: stamp)
+                let matchesKnownPreWrite: Bool
+                if let beforeDigest = beforeDigests[url] {
+                    matchesKnownPreWrite = listed.diskState == nil || listed.diskState?.digest == beforeDigest
+                } else {
+                    matchesKnownPreWrite = true
+                }
+                if matchesKnownPreWrite {
+                    listed.recordDiskState(of: bytes, stamp: stamp)
+                }
             }
             if listed.isContentLoaded, !listed.loadFailed {
                 applyRenamedLinks(to: listed, from: oldTitle, to: newTitle, titleKeys: titleKeys, editors: editors)
             }
             listed.loadModifiedLocalAt()
-            index.updateNote(title: listed.title, content: listed.isContentLoaded ? listed.content.string : text)
+            index.updateNote(title: listed.title, content: listed.isContentLoaded ? listed.content.string : text, url: listed.url)
         }
     }
 
@@ -486,6 +730,36 @@ extension Storage {
         return true
     }
 
+    /// Thread-safe set of resolved note paths currently loaded in memory on
+    /// `@MainActor`, so a background rename pass skips notes opened since it
+    /// began instead of racing their in-memory edits or saves.
+    final class ResidentPathSet: @unchecked Sendable {
+        private let lock = NSLock()
+        private var paths: Set<String>
+
+        nonisolated init(_ initial: Set<String> = []) {
+            self.paths = initial
+        }
+
+        nonisolated func insert(_ path: String) {
+            lock.lock()
+            paths.insert(path)
+            lock.unlock()
+        }
+
+        nonisolated func remove(_ path: String) {
+            lock.lock()
+            paths.remove(path)
+            lock.unlock()
+        }
+
+        nonisolated func contains(_ path: String) -> Bool {
+            lock.lock()
+            defer { lock.unlock() }
+            return paths.contains(path)
+        }
+    }
+
     /// What the background pass walks, gathered on the main actor.
     struct UnloadedWikilinkScan: Sendable {
         let listedURLs: [URL]
@@ -493,10 +767,12 @@ extension Storage {
         let trashPaths: Set<String>
         let extensions: [String]
         let seen: Set<String>
+        var residentPaths = ResidentPathSet()
     }
 
     struct UnloadedWikilinkOutcome: Sendable {
         var rewritten: [(URL, String)] = []
+        var beforeDigests: [URL: Int] = [:]
         var errors: [(any Error, String)] = []
     }
 
@@ -522,12 +798,20 @@ extension Storage {
     @MainActor
     private func unloadedWikilinkScan(excluding initialSeen: Set<String>) -> UnloadedWikilinkScan {
         let listed = noteList.filter { !$0.isTrash() && !$0.project.isExternal && !$0.isContentLoaded }.map(\.url)
+        let loadedNow = Set(
+            noteList
+                .filter { $0.isContentLoaded && !$0.isTrash() && !$0.project.isExternal }
+                .map { $0.url.resolvingSymlinksInPath().path })
+        for path in loadedNow {
+            residentNotePaths.insert(path)
+        }
         return UnloadedWikilinkScan(
             listedURLs: listed,
             roots: libraryNoteScanRoots(),
             trashPaths: Set(getProjects().filter(\.isTrash).map { $0.url.resolvingSymlinksInPath().path }),
             extensions: allowedExtensions,
-            seen: initialSeen)
+            seen: initialSeen,
+            residentPaths: residentNotePaths)
     }
 
     nonisolated static func rewriteUnloadedWikilinks(
@@ -537,6 +821,10 @@ extension Storage {
         var outcome = UnloadedWikilinkOutcome()
         let exists: (String) -> Bool = { titleKeys.contains($0.lowercased()) }
         for url in unloadedWikilinkCandidates(scan) {
+            let resolvedCandidate = url.resolvingSymlinksInPath().path
+            if scan.residentPaths.contains(resolvedCandidate) {
+                continue
+            }
             // A copy iCloud has not brought up to date is skipped like one never
             // downloaded: rewriting it wrote the old text over an edit made on
             // another device, which then sat in a conflict version nobody reads.
@@ -551,22 +839,26 @@ extension Storage {
             else { continue }
 
             // Re-read and swap under one coordinated write, which keeps other
-            // coordinated writers (iCloud) out. MiaoYan's own saves are not
-            // coordinated: one landing in between is backed up by the watcher
-            // as a conflict rather than merged.
+            // coordinated writers (iCloud) out. If the user opened or saved the
+            // note on @MainActor meanwhile, skip on disk so the post-pass main
+            // actor step rewrites its live buffer cleanly without clobbering.
             var coordinatorError: NSError?
             NSFileCoordinator().coordinate(writingItemAt: url, options: .forReplacing, error: &coordinatorError) { dst in
                 let real = dst.resolvingSymlinksInPath()
+                guard !scan.residentPaths.contains(real.path) else { return }
+                let stampBeforeRead = Note.stamp(at: real)
                 guard let attrs = try? FileManager.default.attributesOfItem(atPath: real.path),
                     let data = try? Data(contentsOf: dst),
                     let text = String(data: data, encoding: .utf8),
                     let rewritten = WikilinkEditing.rewriteRenamedTarget(in: text, from: oldTitle, to: newTitle, titleExists: exists)
                 else { return }
+                guard !scan.residentPaths.contains(real.path), Note.stamp(at: real) == stampBeforeRead else { return }
                 do {
                     let wrapper = FileWrapper(regularFileWithContents: Data(rewritten.utf8))
                     try Note.writeReplacingExistingFile(wrapper, at: dst, originalContentsURL: dst)
                     try? FileManager.default.setAttributes(Note.restorableAttributes(attrs), ofItemAtPath: real.path)
                     outcome.rewritten.append((url, rewritten))
+                    outcome.beforeDigests[url] = Note.digest(data)
                 } catch {
                     outcome.errors.append((error, "Storage.rewriteIncomingWikilinks"))
                 }
@@ -578,11 +870,32 @@ extension Storage {
         return outcome
     }
 
-    /// Whether `url` lies inside an `i/` or `files/` folder, where what
-    /// Clean Unused Attachments finds is an attachment: a broken link or a
-    /// note that does not decode there no longer fails the whole scan.
-    nonisolated static func isInAttachmentFolder(_ url: URL) -> Bool {
-        url.deletingLastPathComponent().pathComponents.contains { $0 == "i" || $0 == "files" }
+    /// Whether `url` lies inside an `i/` or `files/` folder *below* `base`
+    /// (never matching an ancestor directory above the library/folder root
+    /// such as `/Users/i/...` or `/Volumes/files/...`).
+    nonisolated static func isInAttachmentFolder(_ url: URL, below base: URL? = nil) -> Bool {
+        let dirPath = url.deletingLastPathComponent().standardizedFileURL.path
+        if let base {
+            let basePath = base.standardizedFileURL.path
+            let resolvedDir = url.deletingLastPathComponent().resolvingSymlinksInPath().standardizedFileURL.path
+            let resolvedBase = base.resolvingSymlinksInPath().standardizedFileURL.path
+            let relative: String?
+            if dirPath == basePath {
+                relative = ""
+            } else if dirPath.hasPrefix(basePath + "/") {
+                relative = String(dirPath.dropFirst(basePath.count + 1))
+            } else if resolvedDir == resolvedBase {
+                relative = ""
+            } else if resolvedDir.hasPrefix(resolvedBase + "/") {
+                relative = String(resolvedDir.dropFirst(resolvedBase.count + 1))
+            } else {
+                relative = nil
+            }
+            if let relative {
+                return relative.split(separator: "/").contains { $0 == "i" || $0 == "files" }
+            }
+        }
+        return url.deletingLastPathComponent().pathComponents.contains { $0 == "i" || $0 == "files" }
     }
 
     /// Nil for a file outside iCloud, which is always up to date.

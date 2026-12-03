@@ -56,6 +56,7 @@ extension MPreviewView {
 
     fileprivate(set) static var isExporting = false
     private static var exportStartTime: Date?
+    private static var exportRunToken = UUID()
     private static let exportTimeout: TimeInterval = 30.0
 
     /// Takes the one export slot, or says the export failed while another
@@ -70,6 +71,7 @@ extension MPreviewView {
         }
         isExporting = true
         exportStartTime = Date()
+        exportRunToken = UUID()
         return true
     }
 
@@ -79,6 +81,7 @@ extension MPreviewView {
         exportAction: @escaping (@escaping () -> Void) -> Void
     ) {
         guard Self.claimExport(viewController) else { return }
+        let runToken = Self.exportRunToken
 
         // Show progress toast immediately
         viewController.toastPersistent(message: "\(I18n.str("Exporting...")) 0%")
@@ -87,20 +90,24 @@ extension MPreviewView {
         // An export that never calls back still gives the preview back:
         // its print styles off and its videos in place.
         let timeoutWorkItem = DispatchWorkItem { [weak self, weak viewController] in
-            if Self.isExporting {
+            if Self.isExporting, Self.exportRunToken == runToken {
                 Self.isExporting = false
                 Self.exportStartTime = nil
+                Self.exportRunToken = UUID()
                 self?.removePrintStyles()
                 self?.evaluateJavaScript(VideoPoster.restoreScript, completionHandler: nil)
                 self?.hasPreparedPPTExport = false
+                viewController?.toastDismiss()
                 viewController?.toastExport(status: false)
             }
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.exportTimeout, execute: timeoutWorkItem)
 
         let resetExportFlag = { [weak self] in
+            guard Self.exportRunToken == runToken else { return }
             Self.isExporting = false
             Self.exportStartTime = nil
+            Self.exportRunToken = UUID()
             timeoutWorkItem.cancel()
             self?.removePrintStyles()
             self?.evaluateJavaScript(VideoPoster.restoreScript, completionHandler: nil)
@@ -111,6 +118,7 @@ extension MPreviewView {
         // cleanup removes export styles, even when the note has not changed.
         viewController.toastUpdate(message: "\(I18n.str("Exporting...")) 10%")
         waitForWebViewReady { [weak self] ready in
+            guard Self.isExporting, Self.exportRunToken == runToken else { return }
             guard ready, let self else {
                 resetExportFlag()
                 viewController.toastDismiss()
@@ -123,6 +131,7 @@ extension MPreviewView {
                 adjustLayout: false,
                 forceLightMode: false
             ) { [weak self] in
+                guard Self.isExporting, Self.exportRunToken == runToken else { return }
                 guard let self else {
                     resetExportFlag()
                     viewController.toastDismiss()
@@ -134,16 +143,20 @@ extension MPreviewView {
                 // A snapshot leaves the preview's videos blank: each goes
                 // out as its poster or first frame, and is put back after.
                 Task { @MainActor [weak self] in
+                    guard Self.isExporting, Self.exportRunToken == runToken else { return }
                     guard let self else {
                         resetExportFlag()
                         return
                     }
                     _ = await VideoPoster.swap(in: self) { LocalMediaSchemeHandler.file(for: $0) }
+                    guard Self.isExporting, Self.exportRunToken == runToken else { return }
                     self.waitForImagesLoaded(
                         progressUpdate: { message in
+                            guard Self.isExporting, Self.exportRunToken == runToken else { return }
                             viewController.toastUpdate(message: message)
                         },
                         completion: { [weak self] in
+                            guard Self.isExporting, Self.exportRunToken == runToken else { return }
                             guard let self else {
                                 resetExportFlag()
                                 viewController.toastDismiss()
@@ -153,6 +166,7 @@ extension MPreviewView {
 
                             viewController.toastUpdate(message: "\(I18n.str("Exporting...")) 85%")
                             self.evaluateJavaScript("document.documentElement.outerHTML.toString()") { htmlResult, _ in
+                                guard Self.isExporting, Self.exportRunToken == runToken else { return }
                                 let renderedHTML = htmlResult as? String ?? ""
 
                                 if renderedHTML.count < 50 {
@@ -165,6 +179,7 @@ extension MPreviewView {
                                 viewController.toastUpdate(message: "\(I18n.str("Exporting...")) 95%")
 
                                 self.getContentDimensions { height, width in
+                                    guard Self.isExporting, Self.exportRunToken == runToken else { return }
                                     guard height > 0 && width > 0 else {
                                         print("Export Error: Invalid dimensions h:\(height) w:\(width)")
                                         resetExportFlag()
@@ -267,7 +282,14 @@ extension MPreviewView {
     }
 
     private func removePrintStyles() {
-        let removeScript = "var s = document.getElementById('miaoyan-export-style'); if(s) s.remove();"
+        let removeScript = """
+            var s = document.getElementById('miaoyan-export-style'); if (s) s.remove();
+            if (window.Reveal) {
+                document.documentElement.classList.remove('print-pdf');
+                document.body.classList.remove('print-pdf');
+                if (typeof Reveal.layout === 'function') Reveal.layout();
+            }
+            """
         evaluateJavaScript(removeScript, completionHandler: nil)
     }
 
@@ -554,6 +576,7 @@ extension MPreviewView {
                     // image; it is put back after (`selectionRestoreScript`).
                     let scrollScript = """
                             (function() {
+                                window.__miaoyanExportSavedScrollY = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
                                 \(Self.selectionClearScript)
                                 window.scrollTo(0, 0);
                                 document.documentElement.scrollTop = 0;
@@ -568,10 +591,15 @@ extension MPreviewView {
                             self.takeSnapshot(with: config) { image, _ in
                                 self.frame = originalFrame
 
-                                // Cleanup: remove injected title
+                                // Cleanup: remove injected title and restore scroll position
                                 self.evaluateJavaScript(
-                                    "var t = document.getElementById('export-generated-title'); if(t) t.remove();"
-                                        + Self.selectionRestoreScript,
+                                    """
+                                    var t = document.getElementById('export-generated-title'); if(t) t.remove();
+                                    if (typeof window.__miaoyanExportSavedScrollY === 'number') {
+                                        window.scrollTo(0, window.__miaoyanExportSavedScrollY);
+                                        delete window.__miaoyanExportSavedScrollY;
+                                    }
+                                    """ + Self.selectionRestoreScript,
                                     completionHandler: nil)
                                 cleanup()
                                 vc.toastDismiss()
@@ -595,6 +623,16 @@ extension MPreviewView {
     /// page on screen is the one before.
     public func exportPPTOptimized(awaitingPrintPage: Bool) {
         guard let (vc, note) = ExportHosts.target(deck: true) else { return }
+        guard Self.claimExport(vc) else {
+            UserDefaultsManagement.isOnExportPPT = false
+            vc.finishPPTExport()
+            return
+        }
+        let releaseSlot = {
+            Self.isExporting = false
+            Self.exportStartTime = nil
+            Self.exportRunToken = UUID()
+        }
 
         // Show progress toast immediately
         vc.toastPersistent(message: "\(I18n.str("Exporting...")) 0%")
@@ -607,6 +645,7 @@ extension MPreviewView {
         // Wait for the deck: its page, reveal and every diagram.
         self.waitForWebViewReady(script: Self.deckReadyScript(awaitingPrintPage: awaitingPrintPage)) { [weak self] ready in
             guard ready, let self = self else {
+                releaseSlot()
                 UserDefaultsManagement.isOnExportPPT = false
                 vc.toastDismiss()
                 vc.finishPPTExport()
@@ -616,39 +655,54 @@ extension MPreviewView {
 
             vc.toastUpdate(message: "\(I18n.str("Exporting...")) 60%")
 
-            let pdfConfig = WKPDFConfiguration()
-            pdfConfig.rect = .null
-
-            vc.toastUpdate(message: "\(I18n.str("Exporting...")) 80%")
-
-            self.createPDF(configuration: pdfConfig) { [weak self] result in
+            Task { @MainActor [weak self] in
                 guard let self = self else {
+                    releaseSlot()
                     UserDefaultsManagement.isOnExportPPT = false
                     vc.toastDismiss()
                     vc.finishPPTExport()
                     vc.toastExport(status: false)
                     return
                 }
+                _ = await VideoPoster.swap(in: self) { LocalMediaSchemeHandler.file(for: $0) }
 
-                // Cleanup state
-                UserDefaultsManagement.isOnExportPPT = false
-                self.hasPreparedPPTExport = false
-                self.evaluateJavaScript(
-                    """
-                    document.documentElement.classList.remove('print-pdf');
-                    document.body.classList.remove('print-pdf');
-                    """, completionHandler: nil)
-                self.restoreTOCTriggers()
-                vc.toastDismiss()
+                let pdfConfig = WKPDFConfiguration()
+                pdfConfig.rect = .null
 
-                vc.finishPPTExport()
+                vc.toastUpdate(message: "\(I18n.str("Exporting...")) 80%")
 
-                switch result {
-                case .success(let data):
-                    let filename = note.getExportTitle() + "_PPT"
-                    Self.saveToDownloadsWithFilename(data: data, extension: "pdf", filename: filename, viewController: vc)
-                case .failure:
-                    vc.toastExport(status: false)
+                self.createPDF(configuration: pdfConfig) { [weak self] result in
+                    releaseSlot()
+                    guard let self = self else {
+                        UserDefaultsManagement.isOnExportPPT = false
+                        vc.toastDismiss()
+                        vc.finishPPTExport()
+                        vc.toastExport(status: false)
+                        return
+                    }
+
+                    // Cleanup state
+                    UserDefaultsManagement.isOnExportPPT = false
+                    self.hasPreparedPPTExport = false
+                    self.evaluateJavaScript(VideoPoster.restoreScript, completionHandler: nil)
+                    self.evaluateJavaScript(
+                        """
+                        document.documentElement.classList.remove('print-pdf');
+                        document.body.classList.remove('print-pdf');
+                        """, completionHandler: nil)
+                    self.restoreTOCTriggers()
+                    vc.toastDismiss()
+
+                    vc.finishPPTExport()
+
+                    switch result {
+                    case .success(let data):
+                        let filename = note.getExportTitle() + "_PPT"
+                        let repaired = PdfTextRepair.repair(data)
+                        Self.saveToDownloadsWithFilename(data: repaired, extension: "pdf", filename: filename, viewController: vc)
+                    case .failure:
+                        vc.toastExport(status: false)
+                    }
                 }
             }
         }

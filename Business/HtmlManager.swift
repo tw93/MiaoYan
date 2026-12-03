@@ -13,6 +13,7 @@ class HtmlManager {
                    --bg-color: #FFFFFF !important;
                    --text-color: #262626 !important;
                    --code-bg: #f7f7f7 !important;
+                   --diagram-bg: #f7f7f7 !important;
                    --side-bar-bg-color: #fafafa !important;
                    --control-text-color: #777 !important;
                }
@@ -31,6 +32,7 @@ class HtmlManager {
                    --bg-color: #1E1D1B !important;
                    --text-color: #D6D1C6 !important;
                    --code-bg: #282724 !important;
+                   --diagram-bg: #282724 !important;
                    --side-bar-bg-color: #1E1D1B !important;
                    --control-text-color: #999 !important;
                }
@@ -288,6 +290,10 @@ class HtmlManager {
         try? NSRegularExpression(pattern: "<(?:video|source)\\b[^>]*?\\bsrc=\"([^\"]*)\"[^>]*?/?>", options: [.caseInsensitive])
     }()
 
+    private static let videoPosterRegex: NSRegularExpression? = {
+        try? NSRegularExpression(pattern: "<video\\b[^>]*?\\bposter=\"([^\"]*)\"[^>]*?/?>", options: [.caseInsensitive])
+    }()
+
     private static let htmlTagPatterns: [NSRegularExpression] = {
         let patterns = [
             try? NSRegularExpression(pattern: "<(?:img|br|hr|input|meta|link|area|base|col|embed|source|track|wbr)\\s*[^>]*/?\\s*>", options: [.caseInsensitive]),
@@ -342,11 +348,9 @@ class HtmlManager {
 
         if UserDefaultsManagement.magicPPT {
             // ppt.html loads reveal's stylesheets, not base.css, so none of the
-            // variables above have a consumer there. `--r-main-font` is the one
-            // reveal reads, and it gets the same stack the preview uses rather
-            // than the bare stored name, which had no Latin ordering in front of
-            // it and no CJK fallback behind it.
-            return "\(fontConfig) :root { --r-main-font: \(textStack);}"
+            // variables above have a consumer there. `--r-main-font` and
+            // `--r-main-font-size` are the ones reveal reads (#588).
+            return "\(fontConfig) :root { --r-main-font: \(textStack); --r-main-font-size: \(UserDefaultsManagement.presentationFontSize)px;}"
         }
 
         if UserDefaultsManagement.presentation {
@@ -427,12 +431,45 @@ class HtmlManager {
         if path.hasPrefix(page) {
             path = "/" + path.dropFirst(page.count)
         }
-        guard path.hasPrefix("/files/") || path.hasPrefix("/i/") else { return nil }
-        let resolved = noteFolder.appendingPathComponent(String(path.dropFirst())).standardizedFileURL
-        guard resolved.path.hasPrefix(noteFolder.standardizedFileURL.path + "/"),
-            FileManager.default.fileExists(atPath: resolved.path)
+        return resolvedConfinedAttachment(relativeOrSlashPath: path, noteFolder: noteFolder)
+    }
+
+    static func noteAttachmentURL(forAttachmentLink url: URL, noteFolder: URL) -> URL? {
+        guard url.scheme == AppDelegate.HandledSchemes.miaoyan.rawValue,
+            url.host == AppDelegate.MiaoYanRoutes.attachment.rawValue
         else { return nil }
-        return resolved
+        return resolvedConfinedAttachment(relativeOrSlashPath: url.path, noteFolder: noteFolder)
+    }
+
+    private static func resolvedConfinedAttachment(relativeOrSlashPath path: String, noteFolder: URL) -> URL? {
+        guard path.hasPrefix("/files/") || path.hasPrefix("/i/") else { return nil }
+        let base = noteFolder.resolvingSymlinksInPath().standardizedFileURL
+        let candidate = noteFolder.appendingPathComponent(String(path.dropFirst())).resolvingSymlinksInPath().standardizedFileURL
+        guard candidate.path.hasPrefix(base.path + "/"),
+            FileManager.default.fileExists(atPath: candidate.path)
+        else { return nil }
+        return candidate
+    }
+
+    /// Folders from which a note at `imagesStorage` may embed or serve local
+    /// media: the note's own folder, plus the library root when `imagesStorage`
+    /// sits inside it (for `../i/...` links across library folders).
+    static func allowedLocalRoots(for imagesStorage: URL) -> [String] {
+        let resolvedFolder = imagesStorage.resolvingSymlinksInPath().standardizedFileURL.path
+        var roots = [resolvedFolder]
+        if let storedPath = UserDefaults.standard.string(forKey: "storageUrl"), !storedPath.isEmpty {
+            let expanded = (storedPath as NSString).expandingTildeInPath
+            let libRoot = URL(fileURLWithPath: expanded).resolvingSymlinksInPath().standardizedFileURL.path
+            if resolvedFolder == libRoot || resolvedFolder.hasPrefix(libRoot + "/") {
+                roots.append(libRoot)
+            }
+        }
+        return roots
+    }
+
+    private static func isAllowedLocalFile(_ fileURL: URL, roots: [String]) -> Bool {
+        let resolved = fileURL.resolvingSymlinksInPath().standardizedFileURL.path
+        return roots.contains { resolved == $0 || resolved.hasPrefix($0 + "/") }
     }
 
     private static func copyImageIfNeeded(from source: URL, to destination: URL) {
@@ -468,9 +505,12 @@ class HtmlManager {
     static let lazyPlaceholder = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
 
     /// Exported HTML is opened away from the notes folder, so local images
-    /// travel inside it as data URIs; remote and data URLs are left alone.
+    /// travel inside it as data URIs; remote and data URLs are left alone, and
+    /// paths resolving outside the note/library root or to non-image files are
+    /// refused so untrusted Markdown cannot exfiltrate local files.
     static func embedLocalImages(in html: String, imagesStorage: URL) -> String {
         guard let regex = imageRegex else { return html }
+        let roots = allowedLocalRoots(for: imagesStorage)
         var result = html
         let matches = regex.matches(in: html, range: NSRange(html.startIndex..., in: html))
         for match in matches.reversed() {
@@ -479,16 +519,31 @@ class HtmlManager {
             let lower = src.lowercased()
             guard !lower.hasPrefix("http://"), !lower.hasPrefix("https://"), !lower.hasPrefix("data:") else { continue }
             let clean = cleanImagePath(src)
-            let url = isAbsolutePath(clean) ? URL(fileURLWithPath: clean) : imagesStorage.appendingPathComponent(clean)
-            guard let data = try? Data(contentsOf: url) else { continue }
+            let relativeClean = clean.hasPrefix("/") && !isAbsolutePath(clean) ? String(clean.dropFirst()) : clean
+            let url = isAbsolutePath(clean) ? URL(fileURLWithPath: clean) : imagesStorage.appendingPathComponent(relativeClean)
+            guard isAllowedLocalFile(url, roots: roots) else { continue }
+            let resolved = url.resolvingSymlinksInPath()
+            let ext = resolved.pathExtension.lowercased()
             let mime: String
-            switch url.pathExtension.lowercased() {
+            switch ext {
+            case "png": mime = "image/png"
             case "jpg", "jpeg": mime = "image/jpeg"
             case "gif": mime = "image/gif"
             case "webp": mime = "image/webp"
             case "svg": mime = "image/svg+xml"
             case "heic": mime = "image/heic"
-            default: mime = "image/png"
+            case "bmp": mime = "image/bmp"
+            case "ico": mime = "image/x-icon"
+            case "tif", "tiff": mime = "image/tiff"
+            case "avif": mime = "image/avif"
+            default:
+                continue
+            }
+            guard let data = try? Data(contentsOf: resolved) else { continue }
+            if ext == "svg" {
+                guard let text = String(data: data, encoding: .utf8), text.localizedCaseInsensitiveContains("<svg") else {
+                    continue
+                }
             }
             guard let resultRange = Range(match.range(at: 1), in: result) else { continue }
             result.replaceSubrange(resultRange, with: "data:\(mime);base64,\(data.base64EncodedString())")
@@ -573,6 +628,7 @@ class HtmlManager {
 
         // Batch file existence checks to reduce I/O overhead
         let fileManager = FileManager.default
+        let allowedRoots = allowedLocalRoots(for: imagesStorage)
         var pathCache: [String: Bool] = [:]
 
         for (index, imageInfo) in images.enumerated() {
@@ -595,7 +651,9 @@ class HtmlManager {
 
             // Local images: apply lazy loading (except first image)
             if isAbsolutePath(cleanPath) {
-                let exists = pathCache[cleanPath] ?? fileManager.fileExists(atPath: cleanPath)
+                let candidateURL = URL(fileURLWithPath: cleanPath)
+                let allowed = isAllowedLocalFile(candidateURL, roots: allowedRoots)
+                let exists = allowed && (pathCache[cleanPath] ?? fileManager.fileExists(atPath: cleanPath))
                 pathCache[cleanPath] = exists
 
                 if exists {
@@ -608,8 +666,11 @@ class HtmlManager {
             }
 
             // Process relative paths - convert to absolute media URLs with lazy loading
-            let absolutePath = imagesStorage.appendingPathComponent(cleanPath).path
-            let exists = pathCache[absolutePath] ?? fileManager.fileExists(atPath: absolutePath)
+            let relativeClean = cleanPath.hasPrefix("/") ? String(cleanPath.dropFirst()) : cleanPath
+            let candidateURL = imagesStorage.appendingPathComponent(relativeClean)
+            let absolutePath = candidateURL.path
+            let allowed = isAllowedLocalFile(candidateURL, roots: allowedRoots)
+            let exists = allowed && (pathCache[absolutePath] ?? fileManager.fileExists(atPath: absolutePath))
             pathCache[absolutePath] = exists
 
             if exists {
@@ -620,8 +681,8 @@ class HtmlManager {
             }
         }
 
-        // Process <video src> and <source src>, rewriting local paths to the
-        // app's media address. Preload is settled afterwards for every video.
+        // Process <video src>, <source src>, and <video poster>, rewriting
+        // local paths to the app's media address. Preload is settled afterwards.
         if let videoRegex = videoSrcRegex {
             let videoResults = videoRegex.matches(in: htmlString, range: NSRange(htmlString.startIndex..., in: htmlString))
             let videoMatches = videoResults.compactMap { match -> (fullMatch: String, srcPath: String)? in
@@ -637,25 +698,54 @@ class HtmlManager {
                 }
 
                 let cleanPath = cleanImagePath(videoInfo.srcPath)
+                let candidateURL: URL
                 if isAbsolutePath(cleanPath) {
-                    let exists = pathCache[cleanPath] ?? fileManager.fileExists(atPath: cleanPath)
-                    pathCache[cleanPath] = exists
-
-                    if exists {
-                        let updatedTag = videoInfo.fullMatch
-                            .replacingOccurrences(of: "src=\"\(videoInfo.srcPath)\"", with: "src=\"\(localMediaURL(forPath: cleanPath))\"")
-                        htmlString = htmlString.replacingOccurrences(of: videoInfo.fullMatch, with: updatedTag)
-                    }
+                    candidateURL = URL(fileURLWithPath: cleanPath)
                 } else {
-                    let absolutePath = imagesStorage.appendingPathComponent(cleanPath).path
-                    let exists = pathCache[absolutePath] ?? fileManager.fileExists(atPath: absolutePath)
-                    pathCache[absolutePath] = exists
+                    let relativeClean = cleanPath.hasPrefix("/") ? String(cleanPath.dropFirst()) : cleanPath
+                    candidateURL = imagesStorage.appendingPathComponent(relativeClean)
+                }
+                let resolvedPath = candidateURL.path
+                let allowed = isAllowedLocalFile(candidateURL, roots: allowedRoots)
+                let exists = allowed && (pathCache[resolvedPath] ?? fileManager.fileExists(atPath: resolvedPath))
+                pathCache[resolvedPath] = exists
+                if exists {
+                    let updatedTag = videoInfo.fullMatch
+                        .replacingOccurrences(of: "src=\"\(videoInfo.srcPath)\"", with: "src=\"\(localMediaURL(forPath: resolvedPath))\"")
+                    htmlString = htmlString.replacingOccurrences(of: videoInfo.fullMatch, with: updatedTag)
+                }
+            }
+        }
 
-                    if exists {
-                        let updatedTag = videoInfo.fullMatch
-                            .replacingOccurrences(of: "src=\"\(videoInfo.srcPath)\"", with: "src=\"\(localMediaURL(forPath: absolutePath))\"")
-                        htmlString = htmlString.replacingOccurrences(of: videoInfo.fullMatch, with: updatedTag)
-                    }
+        if let posterRegex = videoPosterRegex {
+            let posterResults = posterRegex.matches(in: htmlString, range: NSRange(htmlString.startIndex..., in: htmlString))
+            let posterMatches = posterResults.compactMap { match -> (fullMatch: String, posterPath: String)? in
+                guard let fullRange = Range(match.range, in: htmlString),
+                    let posterRange = Range(match.range(at: 1), in: htmlString)
+                else { return nil }
+                return (String(htmlString[fullRange]), String(htmlString[posterRange]))
+            }
+            for posterInfo in posterMatches {
+                let lower = posterInfo.posterPath.lowercased()
+                if lower.hasPrefix("http://") || lower.hasPrefix("https://") || lower.hasPrefix("data:") || lower.hasPrefix("\(localMediaScheme)://") {
+                    continue
+                }
+                let cleanPath = cleanImagePath(posterInfo.posterPath)
+                let candidateURL: URL
+                if isAbsolutePath(cleanPath) {
+                    candidateURL = URL(fileURLWithPath: cleanPath)
+                } else {
+                    let relativeClean = cleanPath.hasPrefix("/") ? String(cleanPath.dropFirst()) : cleanPath
+                    candidateURL = imagesStorage.appendingPathComponent(relativeClean)
+                }
+                let resolvedPath = candidateURL.path
+                let allowed = isAllowedLocalFile(candidateURL, roots: allowedRoots)
+                let exists = allowed && (pathCache[resolvedPath] ?? fileManager.fileExists(atPath: resolvedPath))
+                pathCache[resolvedPath] = exists
+                if exists {
+                    let updatedTag = posterInfo.fullMatch
+                        .replacingOccurrences(of: "poster=\"\(posterInfo.posterPath)\"", with: "poster=\"\(localMediaURL(forPath: resolvedPath))\"")
+                    htmlString = htmlString.replacingOccurrences(of: posterInfo.fullMatch, with: updatedTag)
                 }
             }
         }
@@ -743,6 +833,7 @@ class HtmlManager {
             }
             guard !srcPath.starts(with: "file://") else { continue }
 
+            let allowedRoots = allowedLocalRoots(for: imagesStorage)
             let fileURL: URL
             if isAbsolutePath(cleanPath) {
                 fileURL = URL(fileURLWithPath: cleanPath)
@@ -750,7 +841,9 @@ class HtmlManager {
                 let relativePath = cleanPath.hasPrefix("/") ? String(cleanPath.dropFirst()) : cleanPath
                 fileURL = imagesStorage.appendingPathComponent(relativePath)
             }
-            guard FileManager.default.fileExists(atPath: fileURL.path) else { continue }
+            guard isAllowedLocalFile(fileURL, roots: allowedRoots),
+                FileManager.default.fileExists(atPath: fileURL.path)
+            else { continue }
             let source = localMediaURL(forPath: fileURL.path)
             replacements.append((match.range, kind == .video ? slideVideoTag(source: source) : "![\(alt)](\(source)\(title))"))
         }

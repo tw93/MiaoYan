@@ -608,7 +608,7 @@ class MPreviewView: WKWebView, WKUIDelegate {
         // the cached state says we're still in split mode.
         if splitChromeEnabled {
             evaluateJavaScript(
-                "document.body.classList.add('miaoyan-split-mode');",
+                "document.documentElement.classList.add('miaoyan-split-mode'); document.body.classList.add('miaoyan-split-mode');",
                 completionHandler: nil)
         }
 
@@ -726,8 +726,8 @@ class MPreviewView: WKWebView, WKUIDelegate {
         splitChromeEnabled = enabled
         let script =
             enabled
-            ? "document.body.classList.add('miaoyan-split-mode');"
-            : "document.body.classList.remove('miaoyan-split-mode');"
+            ? "document.documentElement.classList.add('miaoyan-split-mode'); document.body.classList.add('miaoyan-split-mode');"
+            : "document.documentElement.classList.remove('miaoyan-split-mode'); document.body.classList.remove('miaoyan-split-mode');"
         runWhenPreviewReady { [weak self] in
             self?.evaluateJavaScript(script, completionHandler: nil)
         }
@@ -998,15 +998,28 @@ class MPreviewView: WKWebView, WKUIDelegate {
             return .allow
         }
 
+        if url.scheme == AppDelegate.HandledSchemes.miaoyan.rawValue,
+            url.host == AppDelegate.MiaoYanRoutes.attachment.rawValue
+        {
+            if let currentNote = displayedNote ?? note,
+                let file = HtmlManager.noteAttachmentURL(forAttachmentLink: url, noteFolder: currentNote.project.url)
+            {
+                NSWorkspace.shared.open(file)
+            }
+            return .cancel
+        }
+
         switch navigationAction.navigationType {
         case .linkActivated:
             if isFootNotes(url: url) {
                 return .cancel
             }
-            if AppDelegate.openGuideLinkInProcess(url) {
+            if AppDelegate.openGuideLinkInProcess(url) || AppDelegate.openAppLinkInProcess(url) {
                 return .cancel
             }
-            if let note, let file = HtmlManager.noteAttachmentURL(for: url, noteFolder: note.project.url) {
+            if let currentNote = displayedNote ?? note,
+                let file = HtmlManager.noteAttachmentURL(for: url, noteFolder: currentNote.project.url)
+            {
                 NSWorkspace.shared.open(file)
                 return .cancel
             }

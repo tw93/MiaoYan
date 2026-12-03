@@ -449,5 +449,8 @@ final class PdfExportController: NSObject {
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
             Task { @MainActor [weak owner] in owner?.didFailNavigation() }
         }
+        func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+            Task { @MainActor [weak owner] in owner?.didFailNavigation() }
+        }
     }
 }

@@ -519,7 +519,7 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
         return getViewController()?.notesTableView.getSelectedNote()
     }
 
-    private func getViewController() -> ViewController? {
+    func getViewController() -> ViewController? {
         // A shell-hosted editor never talks to a ViewController, even another window's.
         if isShellHosted { return nil }
         if let delegate = viewDelegate {
@@ -730,6 +730,7 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
         }
 
         if options.previewOnly || (shouldRenderPreview && !isSplitModeActive) {
+            syncPreviewOwnedBuffer(for: note, previewOnly: options.previewOnly)
             MacHandoffCoordinator.shared.advertise(
                 note: note, bodyLine: currentBodyLine(in: note), isEditing: !isPreviewModeActive)
             return
@@ -1102,9 +1103,9 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
         if isShellHosted { return shellSearchText?() ?? "" }
         guard let search = getViewController()?.search else { return "" }
         if let editor = search.currentEditor(), editor.selectedRange.length > 0 {
-            let searchString = search.stringValue
-            let endIndex = min(editor.selectedRange.location, searchString.count)
-            return String(searchString.prefix(endIndex))
+            let searchNS = search.stringValue as NSString
+            let endIndex = min(max(0, editor.selectedRange.location), searchNS.length)
+            return searchNS.substring(to: endIndex)
         }
         return search.stringValue
     }
@@ -1459,7 +1460,7 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
             saveCursorPosition()
             return
         }
-        if event.keyCode == kVK_Delete, event.modifierFlags.contains(.option) {
+        if event.keyCode == kVK_Delete, event.modifierFlags.contains(.option), !hasMarkedText() {
             deleteWordBackward(nil)
             return
         }
@@ -1971,29 +1972,6 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
             useSelectionForFind()
         default:
             super.performFindPanelAction(sender)
-        }
-    }
-
-    // MARK: - Preview Management
-    public func recreatePreviewView() {
-        guard let viewController = getViewController() else { return }
-
-        // Remove existing preview view if it exists
-        if let existingView = markdownView {
-            existingView.removeFromSuperview()
-            markdownView = nil
-        }
-
-        // Recreate preview view if in preview mode. Attach through
-        // preparePreviewContainer so the view lands in previewScrollView with
-        // the pane's bounds; sizing against editAreaScroll (collapsed to zero
-        // width in preview-only mode) blanked the preview, same family as #541.
-        if isPreviewModeActive || isMagicPPTModeActive || isPresentationModeActive,
-            let currentNote = EditTextView.note
-        {
-            let frame = viewController.previewScrollView?.bounds ?? viewController.editAreaScroll.bounds
-            markdownView = MPreviewView(frame: frame, note: currentNote, closure: {})
-            viewController.preparePreviewContainer(hidden: false)
         }
     }
 }

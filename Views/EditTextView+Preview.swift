@@ -163,6 +163,30 @@ extension EditTextView {
         }
     }
 
+    func syncPreviewOwnedBuffer(for note: Note, previewOnly: Bool) {
+        guard !previewOnly, storageNote === note else { return }
+        if note.isMarkdown(), let copy = note.content.mutableCopy() as? NSMutableAttributedString {
+            publishStorage(copy, owner: note)
+        } else {
+            publishStorage(note.content, owner: note)
+        }
+    }
+
+    public func recreatePreviewView() {
+        guard let viewController = getViewController() else { return }
+        if let existingView = markdownView {
+            existingView.removeFromSuperview()
+            markdownView = nil
+        }
+        if isPreviewModeActive || isMagicPPTModeActive || isPresentationModeActive,
+            let currentNote = EditTextView.note
+        {
+            let frame = viewController.previewScrollView?.bounds ?? viewController.editAreaScroll.bounds
+            markdownView = MPreviewView(frame: frame, note: currentNote, closure: {})
+            viewController.preparePreviewContainer(hidden: false)
+        }
+    }
+
     /// Moves the caret to the first match of a list search and shows it;
     /// false when the body holds no match (a title-only hit). The caret goes
     /// too, or typing landed at the old caret off screen and the view jumped

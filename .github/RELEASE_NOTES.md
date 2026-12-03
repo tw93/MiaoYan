@@ -2,9 +2,9 @@
 
 1. Mac：从网页复制单行标题粘贴时只保留文字，不再多带井号和空白锚点链接，行首不带斜杠输入 img 或 video 按 Tab 也在当前行展开
 2. Mac：设置窗口改为分组卡片排布，云盘目录统一显示为 iCloud 云盘，西班牙语系统下默认直接显示西语界面
-3. Mac：从访达双击打开笔记时恢复上次保存的预览状态，预览时预览按钮会亮起，从预览切回编辑时自动暂停正在播放的音视频
+3. Mac：从访达双击打开笔记时恢复上次保存的预览状态，预览时预览按钮会亮起，点击 /files/ 附件链接直接打开对应文件，从预览切回编辑时自动暂停正在播放的音视频
 4. Mac：右键笔记列表不再出现白色方框，连着鼠标时滚动条也保持纤细，uPic 或 Picsee 上传期间改了图片链接也不会误删本地原图
-5. Mac：导出的 PDF 带上标题书签和页码，从中复制出来的中文是正常文字，导出 PNG 和 PDF 时视频显示为第一帧画面
+5. Mac：导出的 PDF 带上标题书签和页码，从中复制出来的中文是正常文字，导出 PNG 和 PDF 时视频显示为封面或第一帧画面，妙言 PPT 支持演示字号设置且第 4 页起长幻灯片可正常滚动
 6. 双向链接支持输入 [[ 时实时弹出候选补全并上下滚动选择，重命名笔记后其他笔记里的对应链接自动跟着改名，并保留别名、小标题锚点和正在编辑笔记的撤销记录
 7. 信息面板展示字数、字符、段落和预计阅读时长四项统计，并列出所有链向当前笔记的反向链接，点击即可跳转
 8. 支持 ==高亮== 语法与预览内联脚注，源码编辑区可直接点击勾选待办方框
@@ -20,9 +20,9 @@
 
 1. Mac: Copying a single heading from a web page pastes just its words without hash marks or empty permalink URLs, and typing img or video at the start of a line and pressing Tab expands on that line
 2. Mac: Settings groups related options into cards, names the cloud folder iCloud Drive as Finder does, and follows a Spanish system language out of the box
-3. Mac: Double-clicking a note in Finder restores your saved preview mode, the Preview button lights up while you preview, and leaving the preview pauses any playing video or audio
+3. Mac: Double-clicking a note in Finder restores your saved preview mode, the Preview button lights up while you preview, clicking /files/ attachment links opens the file right away, and leaving the preview pauses any playing video or audio
 4. Mac: Right-clicking the note list no longer draws a white frame around the row, scroll bars stay thin with a mouse attached, and editing an image link while uPic or Picsee uploads keeps the local picture
-5. Mac: Exported PDFs carry heading bookmarks and page numbers, copying Chinese from them gives the right characters, and videos export to PNG and PDF as their first frame
+5. Mac: Exported PDFs carry heading bookmarks and page numbers, copying Chinese from them gives the right characters, videos export to PNG and PDF as their poster or first frame, and MiaoYan PPT respects Presentation Font Size and scrolls tall slides past slide 4
 6. Typing [[ opens a scrollable list of matching note titles, and renaming a note updates links to it across your library while keeping aliases, heading anchors and the open note's undo history
 7. Note Info shows word, character and paragraph counts alongside reading time, and lists every backlink so a click or tap opens that note
 8. Notes support ==highlight== marks and inline footnote previews, and task checkboxes can be ticked right in the Markdown source

@@ -1486,6 +1486,60 @@ final class NoteSaveDebounceTests: XCTestCase {
         let attributes = try FileManager.default.attributesOfItem(atPath: url.path)
         XCTAssertEqual(attributes[.creationDate] as? Date, created)
     }
+
+    @MainActor
+    func testForceReloadClearsUndoAndAttachmentFolderCheckStaysBelowRoot() async throws {
+        let (note, _) = try loadedNote("undo-reload.md", "short")
+        let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 320, height: 200))
+        editor.publishStorage(NSAttributedString(string: note.content.string), owner: note)
+        if editor.shouldChangeText(in: NSRange(location: 5, length: 0), replacementString: String(repeating: "x", count: 80)) {
+            editor.textStorage?.replaceCharacters(in: NSRange(location: 5, length: 0), with: String(repeating: "x", count: 80))
+            editor.didChangeText()
+        }
+        note.forceReload()
+        XCTAssertFalse(note.undoManager.canUndo, "forceReload must clear stale undo ranges so Cmd+Z cannot crash")
+
+        // Ancestor directory named `files` above the library root must not mark library notes as inside `files/`.
+        let outerFiles = tempDir.appendingPathComponent("files/Library", isDirectory: true)
+        let regularNote = outerFiles.appendingPathComponent("Work/note.md")
+        let attachedNote = outerFiles.appendingPathComponent("Work/files/inside.md")
+        XCTAssertFalse(Storage.isInAttachmentFolder(regularNote, below: outerFiles))
+        XCTAssertTrue(Storage.isInAttachmentFolder(attachedNote, below: outerFiles))
+
+        // IME marked text defers async upload link swap until composition commits.
+        let imeEditor = EditTextView(frame: NSRect(x: 0, y: 0, width: 320, height: 200))
+        let placeholder = "![](/i/local-shot.png)"
+        note.content = NSMutableAttributedString(string: placeholder + " ")
+        imeEditor.publishStorage(NSAttributedString(string: note.content.string), owner: note)
+        imeEditor.setMarkedText("nihao", selectedRange: NSRange(location: 5, length: 0), replacementRange: NSRange(location: placeholder.utf16.count + 1, length: 0))
+        XCTAssertTrue(imeEditor.hasMarkedText())
+        let manager = ClipboardManager(textView: imeEditor)
+        XCTAssertFalse(manager.replacePlaceholderWithURL(placeholder: placeholder, cloudURL: "https://cdn.example.com/shot.png", textView: imeEditor, note: note))
+        imeEditor.unmarkText()
+        await manager.finishUploadSwap(placeholder: placeholder, cloudURL: "https://cdn.example.com/shot.png", tempPath: nil, textView: imeEditor, note: note)
+        XCTAssertTrue(imeEditor.string.contains("![](https://cdn.example.com/shot.png)"))
+    }
+
+    @MainActor
+    func testAdoptRewrittenNotesPreservesRemoteSyncConflictDetection() throws {
+        let (note, shown) = try loadedNote("remote-sync.md", "Hello [[Old]].")
+        let storage = note.sharedStorage
+        storage.add(note)
+        let remotePreRewrite = "Remote paragraph\nHello [[Old]]."
+        let remotePostRewrite = "Remote paragraph\nHello [[New]]."
+        try remotePostRewrite.write(to: note.url, atomically: true, encoding: .utf8)
+        storage.adoptRewrittenNotes(
+            [(note.url, remotePostRewrite)],
+            beforeDigests: [note.url: Note.digest(Data(remotePreRewrite.utf8))],
+            from: "Old",
+            to: "New",
+            titleKeys: [],
+            editors: [])
+        note.save(attributed: NSAttributedString(string: "Local typing\nHello [[New]]."))
+        XCTAssertTrue(note.flushPendingSave(globalStorage: false))
+        XCTAssertEqual(conflictBackups().count, 1, "remote paragraph synced before rename rewrite must still be backed up")
+        XCTAssertEqual(shown().count, 1)
+    }
 }
 
 /// Records what the watcher asks a window to do.

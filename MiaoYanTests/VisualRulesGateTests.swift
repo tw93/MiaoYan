@@ -152,6 +152,13 @@ final class VisualRulesGateTests: XCTestCase {
             "document.documentElement.classList.toggle('thin-scrollers', \(OverlayScrollers.replacesLegacy));")
         let preview = try source("Views/MPreviewView.swift")
         XCTAssertTrue(preview.contains("WKUserScript(source: Self.thinScrollersScript, injectionTime: .atDocumentStart"))
+
+        // Split mode must hide the outer scrollbar even after thin-scrollers so
+        // an attached mouse never paints two side-by-side scrollbars.
+        let thinRange = try XCTUnwrap(text.range(of: "html.thin-scrollers::-webkit-scrollbar"))
+        let splitRange = try XCTUnwrap(text.range(of: "html.miaoyan-split-mode::-webkit-scrollbar"))
+        XCTAssertLessThan(thinRange.lowerBound, splitRange.lowerBound)
+        XCTAssertTrue(text.contains("html.miaoyan-split-mode,\nbody.miaoyan-split-mode {\n  scrollbar-width: none !important;"))
     }
 
     /// Floating layers share one radius, and none of them uses a translucent

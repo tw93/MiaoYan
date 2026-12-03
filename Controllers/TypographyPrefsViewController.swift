@@ -15,7 +15,9 @@ final class TypographyPrefsViewController: BasePrefsViewController, NSMenuDelega
         let windowFont = makeFontDropdown(kind: .text, currentName: settings.windowFontName, action: #selector(windowFontChanged(_:)))
         editorSizePopUp = makeSizeDropdown(action: #selector(editorFontSizeChanged(_:)))
         previewSizePopUp = makeSizeDropdown(action: #selector(previewFontSizeChanged(_:)))
-        presentationSizePopUp = makeSizeDropdown(action: #selector(presentationFontSizeChanged(_:)))
+        presentationSizePopUp = makeSizeDropdown(
+            sizes: [14, 16, 18, 20, 22, 24, 26, 28, 32, 36, 42],
+            action: #selector(presentationFontSizeChanged(_:)))
 
         addSections([
             [
@@ -39,11 +41,14 @@ final class TypographyPrefsViewController: BasePrefsViewController, NSMenuDelega
         return popUp
     }
 
-    private func makeSizeDropdown(action: Selector) -> PrefsDropdown {
+    private func makeSizeDropdown(
+        sizes: [Int] = [12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 24, 26, 28],
+        action: Selector
+    ) -> PrefsDropdown {
         let popUp = PrefsDropdown()
         popUp.target = self
         popUp.action = action
-        for size in [12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 24, 26, 28] {
+        for size in sizes {
             popUp.addItem(withTitle: String(size))
             popUp.lastItem?.tag = size
         }
@@ -234,11 +239,11 @@ final class TypographyPrefsViewController: BasePrefsViewController, NSMenuDelega
         // layout restore behind the full-screen animation, toggled full screen
         // again in the middle of it, and recorded the collapsed columns as the
         // layout to restore.
-        if let vc = ViewController.shared(), vc.sessionPresentationMode {
+        if let vc = ViewController.shared(), vc.sessionPresentationMode || vc.sessionMagicPPTMode {
             vc.refillEditArea(previewOnly: true, force: true)
         } else if #available(macOS 14, *),
             let shell = (NSApp.delegate as? AppDelegate)?.shellWindowController as? ShellWindowController,
-            shell.model.isPresenting
+            shell.model.isPresenting || UserDefaultsManagement.magicPPT
         {
             shell.model.applyEditorSettings()
         }

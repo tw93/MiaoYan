@@ -51,6 +51,11 @@
     .reveal .slide-number span {
       font-size: inherit;
     }
+
+    .reveal .slides section > section.present.section-option {
+      height: 100%;
+      overflow-y: auto;
+    }
   </style>
 </head>
 
@@ -100,12 +105,12 @@
         const iframeBg = document.querySelector(
           '.pdf-page section[data-background-iframe]',
         );
-        const pdfSections = document.getElementsByClassName('pdf-page');
+        const pdfSections = document.querySelectorAll('.pdf-page');
         pdfSections.forEach((item) => {
-          if (item.contains(iframeEle)) {
+          if (iframeEle && item.contains(iframeEle)) {
             item.hidden = true;
           }
-          if (item.contains(iframeBg)) {
+          if (iframeBg && item.contains(iframeBg)) {
             item.hidden = true;
           }
         });
@@ -289,23 +294,41 @@
 
     Reveal.initialize(mergedRevealOptions);
 
-    document.addEventListener('DOMContentLoaded', function () {
-      const sections = document.getElementsByTagName('section');
-      if (sections.length < 1) {
-        return;
-      }
-      sections.forEach((item) => {
+    // Reveal hides slides beyond `viewDistance` (slide 4+) until the user
+    // approaches them, so measuring only once at DOMContentLoaded saw
+    // `clientHeight === 0` and left slide 4+ unscrollable (#587).
+    function updateSlideOverflow() {
+      const viewportHeight = document.body.offsetHeight || window.innerHeight || 1;
+      document.querySelectorAll('.reveal .slides section').forEach((item) => {
+        if (item.querySelector(':scope > section')) return;
         if (item.childElementCount === 1) {
-          item.classList.add('section-center');
-          item.classList.add('center');
+          item.classList.add('section-center', 'center');
+          return;
+        }
+        const contentHeight = Math.max(item.scrollHeight, item.clientHeight);
+        if (contentHeight === 0) return;
+        if (contentHeight / viewportHeight > 0.75) {
+          item.classList.add('section-option');
         } else {
-          const option = item.clientHeight / document.body.offsetHeight;
-          if (option > 0.75) {
-            item.classList.add('section-option');
-          }
+          item.classList.remove('section-option');
         }
       });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      updateSlideOverflow();
+      MiaoYanCommon.setupAttachmentLinks();
     });
+    if (Reveal.isReady()) {
+      updateSlideOverflow();
+      MiaoYanCommon.setupAttachmentLinks();
+    }
+    Reveal.on('ready', function () {
+      updateSlideOverflow();
+      MiaoYanCommon.setupAttachmentLinks();
+    });
+    Reveal.on('slidechanged', updateSlideOverflow);
+    window.addEventListener('resize', updateSlideOverflow);
   </script>
   <script>
     document.addEventListener('DOMContentLoaded', function () {

@@ -67,23 +67,47 @@ struct S3UploadConfig: Equatable, Sendable {
 
     private var hostLabels: [String] { parts?.host?.lowercased().split(separator: ".").map(String.init) ?? [] }
 
-    /// Where `s3` starts an Amazon host: the labels before it are the
-    /// bucket of a virtual-hosted address (`photos.s3.eu-west-1.…`). The
-    /// last such label, since a bucket may itself be named `s3-photos`.
-    private var amazonS3Label: Int? {
-        guard parts?.host?.lowercased().hasSuffix(".amazonaws.com") == true else { return nil }
-        return hostLabels.lastIndex { $0 == "s3" || $0.hasPrefix("s3-") }
+    private static func isRegionLabel(_ label: String) -> Bool {
+        label.range(of: #"^[a-z]{2}(-[a-z]+)+-\d+$"#, options: .regularExpression) != nil
     }
 
-    /// The first path segment, else the labels before `s3` in an Amazon host.
+    /// Where `s3` starts a virtual-hosted S3 endpoint (`photos.s3.eu-west-1.…`,
+    /// `photos.s3.us-west-004.backblazeb2.com`, `photos.s3.cn-north-1.amazonaws.com.cn`):
+    /// the labels before it are the bucket name. Uses the last `s3` / `s3-<region>`
+    /// label so a bucket itself named `s3-photos` stays intact, while a host
+    /// like `api.s3-proxy.corp.com` (not a region label and not AWS) is left as-is.
+    private var virtualHostedS3Label: Int? {
+        guard let lowerHost = parts?.host?.lowercased() else { return nil }
+        let labels = hostLabels
+        guard let s3 = labels.lastIndex(where: { $0 == "s3" || $0.hasPrefix("s3-") }), s3 > 0 else { return nil }
+        if lowerHost.hasSuffix(".amazonaws.com") || lowerHost.hasSuffix(".amazonaws.com.cn") {
+            return s3
+        }
+        let nonDualstack = Array(labels.dropFirst(s3)).filter { $0 != "dualstack" }
+        let regionCandidate: String
+        if labels[s3].hasPrefix("s3-") {
+            regionCandidate = String(labels[s3].dropFirst(3))
+        } else {
+            regionCandidate = nonDualstack.count > 1 ? nonDualstack[1] : ""
+        }
+        return Self.isRegionLabel(regionCandidate) ? s3 : nil
+    }
+
+    private var virtualHostedBucket: String? {
+        guard let s3 = virtualHostedS3Label, s3 > 0 else { return nil }
+        return hostLabels.prefix(s3).joined(separator: ".")
+    }
+
+    /// The first path segment, else the labels before `s3` in a virtual-hosted S3 address.
     var bucket: String? {
         if let first = parts?.path.split(separator: "/").first.map(String.init), !first.isEmpty {
-            return first.removingPercentEncoding ?? first
+            let decoded = first.removingPercentEncoding ?? first
+            if let vBucket = virtualHostedBucket, decoded.caseInsensitiveCompare(vBucket) == .orderedSame {
+                return vBucket
+            }
+            return decoded
         }
-        if let s3 = amazonS3Label, s3 > 0 {
-            return parts?.host.map { $0.split(separator: ".").prefix(s3).joined(separator: ".") }
-        }
-        return nil
+        return virtualHostedBucket
     }
 
     /// `auto` on R2; the label after `s3.` (or after `s3-`) wherever the host
@@ -94,10 +118,9 @@ struct S3UploadConfig: Equatable, Sendable {
         if parts?.host?.lowercased().hasSuffix(".r2.cloudflarestorage.com") == true { return "auto" }
         // Only a label shaped like a region counts, so a MinIO host such as
         // `s3-proxy.corp.com` or `s3.files.corp.com` keeps `us-east-1`.
-        let isRegion = { (label: String) in label.range(of: #"^[a-z]{2}(-[a-z]+)+-\d+$"#, options: .regularExpression) != nil }
         if let s3 = labels.lastIndex(where: { $0 == "s3" || $0.hasPrefix("s3-") }) {
             let next = labels[s3].hasPrefix("s3-") ? String(labels[s3].dropFirst(3)) : (s3 + 1 < labels.count ? labels[s3 + 1] : "")
-            if isRegion(next) { return next }
+            if Self.isRegionLabel(next) { return next }
         }
         return "us-east-1"
     }
@@ -108,8 +131,12 @@ struct S3UploadConfig: Equatable, Sendable {
     /// own, which is not sent as Host.
     var endpointBase: URL? {
         guard let parts, var host = parts.host else { return nil }
-        if parts.path.split(separator: "/").isEmpty, let s3 = amazonS3Label, s3 > 0 {
-            host = host.split(separator: ".").dropFirst(s3).joined(separator: ".")
+        let pathSegments = parts.path.split(separator: "/").map(String.init)
+        if let s3 = virtualHostedS3Label, s3 > 0, let vBucket = virtualHostedBucket {
+            let firstSegment = pathSegments.first.map { $0.removingPercentEncoding ?? $0 }
+            if firstSegment == nil || firstSegment?.caseInsensitiveCompare(vBucket) == .orderedSame {
+                host = host.split(separator: ".").dropFirst(s3).joined(separator: ".")
+            }
         }
         var base = URLComponents()
         base.scheme = parts.scheme
@@ -366,12 +393,21 @@ enum S3UploadSettings {
         static let publicURL = "s3UploadPublicURL"
     }
 
+    #if DEBUG
+        nonisolated(unsafe) static var secretOverride: (() -> String?)?
+    #endif
+
     static func load() -> S3UploadConfig {
         let defaults = UserDefaults.standard
+        #if DEBUG
+            let secret = secretOverride?() ?? (secretOverride == nil ? (readSecret() ?? "") : "")
+        #else
+            let secret = readSecret() ?? ""
+        #endif
         return S3UploadConfig(
             endpoint: defaults.string(forKey: Key.endpoint) ?? "",
             accessKeyID: defaults.string(forKey: Key.accessKeyID) ?? "",
-            secretAccessKey: readSecret() ?? "",
+            secretAccessKey: secret,
             publicURL: defaults.string(forKey: Key.publicURL) ?? "")
     }
 

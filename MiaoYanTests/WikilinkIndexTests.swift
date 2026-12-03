@@ -637,10 +637,96 @@ final class WikilinkIndexTests: XCTestCase {
         XCTAssertTrue(didRun, "whenHolding must resolve immediately for the note shown in standalone preview")
 
         let rawTarget = "S3 / R2#Setup"
-        let encoded = try XCTUnwrap(rawTarget.addingPercentEncoding(withAllowedCharacters: .urlHostAllowed))
+        let encoded = try XCTUnwrap(rawTarget.addingPercentEncoding(withAllowedCharacters: AppDelegate.gotoAllowedCharacters))
         let gotoURL = try XCTUnwrap(URL(string: "miaoyan://goto/\(encoded)"))
         let decodedPath = gotoURL.path.hasPrefix("/") ? String(gotoURL.path.dropFirst()) : gotoURL.path
         XCTAssertEqual(decodedPath, rawTarget)
+
+        let plusTarget = "C++ Notes"
+        let plusEncoded = try XCTUnwrap(plusTarget.addingPercentEncoding(withAllowedCharacters: AppDelegate.gotoAllowedCharacters))
+        XCTAssertTrue(plusEncoded.contains("%2B"), plusEncoded)
+        let plusURL = try XCTUnwrap(URL(string: "miaoyan://goto/\(plusEncoded)"))
+        let plusDecoded = plusURL.path.hasPrefix("/") ? String(plusURL.path.dropFirst()) : plusURL.path
+        XCTAssertEqual(plusDecoded, plusTarget)
+    }
+
+    @MainActor
+    func testMoveKeepsTitleAndIndexHandlesUnexpandedSiblingsAndFolderRelocation() async throws {
+        resetIndex()
+        let root = try scratchFolder()
+        defer {
+            for title in ["Plan", "Weekly", "Caller", "Archived Weekly"] {
+                index.removeNote(title: title)
+            }
+        }
+        let folderA = root.appendingPathComponent("A", isDirectory: true)
+        let folderB = root.appendingPathComponent("B/Deep", isDirectory: true)
+        try FileManager.default.createDirectory(at: folderA, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: folderB, withIntermediateDirectories: true)
+
+        let planURL = folderA.appendingPathComponent("Plan.md")
+        let deepSiblingURL = folderB.appendingPathComponent("Weekly.md")
+        let draftURL = folderA.appendingPathComponent("Weekly.md")
+        let callerURL = folderA.appendingPathComponent("Caller.md")
+        try "Plan body".write(to: planURL, atomically: true, encoding: .utf8)
+        try "Deep weekly".write(to: deepSiblingURL, atomically: true, encoding: .utf8)
+        try "Draft weekly".write(to: draftURL, atomically: true, encoding: .utf8)
+        try "See [[Weekly]] and [[Plan]].".write(to: callerURL, atomically: true, encoding: .utf8)
+
+        let storage = Storage(loadsLibrary: false)
+        let rootProject = Project(url: root, label: "root", isRoot: true, isDefault: true)
+        let projectA = Project(url: folderA, label: "A", parent: rootProject)
+        let projectB = Project(url: root.appendingPathComponent("B", isDirectory: true), label: "B", parent: rootProject)
+        _ = storage.add(project: rootProject)
+        _ = storage.add(project: projectA)
+        _ = storage.add(project: projectB)
+
+        let planNote = Note(url: planURL, with: projectA)
+        planNote.load()
+        let draftNote = Note(url: draftURL, with: projectA)
+        draftNote.load()
+        let callerNote = Note(url: callerURL, with: projectA)
+        callerNote.load()
+        storage.add(planNote)
+        storage.add(draftNote)
+        storage.add(callerNote)
+
+        index.rebuildFromAllNotes(in: storage)
+        await index.waitForRebuild()
+
+        // Unexpanded B/Deep/Weekly.md still owns "Weekly", so renaming A/Weekly.md must not hijack [[Weekly]].
+        XCTAssertFalse(storage.rewriteIncomingWikilinks(from: "Weekly", to: "Archived Weekly", excluding: draftURL))
+        XCTAssertEqual(callerNote.content.string, "See [[Weekly]] and [[Plan]].")
+
+        // Moving Plan.md + invalidateCache() preserves its title so [[Plan]] still resolves.
+        planNote.move(toProject: projectB)
+        planNote.invalidateCache()
+        XCTAssertEqual(planNote.title, "Plan")
+        XCTAssertEqual(index.notes(titled: "Plan", in: storage).first?.url.standardizedFileURL, planNote.url.standardizedFileURL)
+
+        // Relocating folder B -> RenamedB updates indexed deep URLs so [[Weekly]] opens from RenamedB/Deep/Weekly.md.
+        try? FileManager.default.removeItem(at: draftURL)
+        storage.noteList.removeAll { $0 === draftNote }
+        index.removeNote(title: "Weekly", url: draftURL)
+        let renamedB = root.appendingPathComponent("RenamedB", isDirectory: true)
+        try FileManager.default.moveItem(at: projectB.url, to: renamedB)
+        storage.relocateFolder(projectB, to: renamedB)
+        let resolvedDeep = index.notes(titled: "Weekly", in: storage)
+        XCTAssertEqual(resolvedDeep.count, 1)
+        XCTAssertTrue(resolvedDeep.first?.url.path.contains("/RenamedB/Deep/Weekly.md") == true)
+    }
+
+    @MainActor
+    func testResidentNoteIsSkippedByDiskPassAndRemotePreWriteKeepsConflictGuard() throws {
+        let root = try scratchFolder()
+        let openURL = root.appendingPathComponent("Open.md")
+        try "Hello [[Old]].".write(to: openURL, atomically: true, encoding: .utf8)
+        let resident = Storage.ResidentPathSet([openURL.resolvingSymlinksInPath().path])
+        let scan = Storage.UnloadedWikilinkScan(
+            listedURLs: [openURL], roots: [root], trashPaths: [], extensions: ["md"], seen: [], residentPaths: resident)
+        let outcome = Storage.rewriteUnloadedWikilinks(scan, from: "Old", to: "New")
+        XCTAssertTrue(outcome.rewritten.isEmpty, "a note opened in memory must not be rewritten from disk behind its back")
+        XCTAssertEqual(try String(contentsOf: openURL, encoding: .utf8), "Hello [[Old]].")
     }
 }
 

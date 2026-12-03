@@ -68,7 +68,7 @@ public enum UnusedAttachments {
         let canonical = Set(referenced.map { ($0 as NSString).resolvingSymlinksInPath })
 
         var unused: [URL] = []
-        let keys: [URLResourceKey] = [.isDirectoryKey, .creationDateKey, .contentModificationDateKey]
+        let keys: [URLResourceKey] = [.isDirectoryKey, .isPackageKey, .creationDateKey, .contentModificationDateKey]
         for folder in listing.attachmentFolders {
             guard
                 let enumerator = FileManager.default.enumerator(
@@ -78,14 +78,18 @@ public enum UnusedAttachments {
             else { continue }
             for case let file as URL in enumerator {
                 let values = try? file.resourceValues(forKeys: Set(keys))
-                if values?.isDirectory == true || file.lastPathComponent.hasSuffix(".icloud") { continue }
+                if (values?.isDirectory == true && values?.isPackage != true) || file.lastPathComponent.hasSuffix(".icloud") { continue }
                 // A note kept in an attachment folder is a note, read for its
                 // links by the walk, never a file to clean.
                 if noteExtensions.contains(file.pathExtension.lowercased()) { continue }
                 let lastChange = [values?.creationDate, values?.contentModificationDate].compactMap { $0 }.max()
                 guard let lastChange, lastChange < cutoff else { continue }
-                let path = file.path
-                if referenced.contains(path) || canonical.contains((path as NSString).resolvingSymlinksInPath) { continue }
+                let path = file.standardizedFileURL.path
+                if referenced.contains(path) || referenced.contains(file.path)
+                    || canonical.contains((path as NSString).resolvingSymlinksInPath)
+                {
+                    continue
+                }
                 if trashNames.contains(file.lastPathComponent) { continue }
                 unused.append(file)
             }

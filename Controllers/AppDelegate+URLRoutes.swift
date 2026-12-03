@@ -14,6 +14,7 @@ extension AppDelegate {
         case new
         case goto
         case guide
+        case attachment
     }
     enum NvALTRoutes: String {
         case find
@@ -22,15 +23,13 @@ extension AppDelegate {
         case goto
     }
 
+    static let gotoAllowedCharacters = CharacterSet.urlHostAllowed.subtracting(CharacterSet(charactersIn: "+"))
+
     @MainActor
     func application(_ application: NSApplication, open urls: [URL]) {
-        guard var url = urls.first,
+        guard let url = urls.first,
             let scheme = url.scheme
         else { return }
-        let path = url.absoluteString.escapePlus()
-        if let escaped = URL(string: path) {
-            url = escaped
-        }
         switch scheme {
         case HandledSchemes.file.rawValue:
             if #available(macOS 14, *), let shell = shellWindowController as? ShellWindowController {
@@ -46,7 +45,8 @@ extension AppDelegate {
             MiaoYanRouter(url)
         case HandledSchemes.nv.rawValue,
             HandledSchemes.nvALT.rawValue:
-            NvALTRouter(url)
+            let escaped = URL(string: url.absoluteString.escapePlus()) ?? url
+            NvALTRouter(escaped)
         default:
             break
         }
@@ -127,6 +127,8 @@ extension AppDelegate {
             RouteMiaoYanGoto(url)
         case MiaoYanRoutes.guide.rawValue:
             RouteMiaoYanGuide(url)
+        case MiaoYanRoutes.attachment.rawValue:
+            RouteMiaoYanAttachment(url)
         default:
             break
         }
@@ -156,6 +158,15 @@ extension AppDelegate {
         return true
     }
 
+    /// Routes `miaoyan://` links inside this process from preview clicks so
+    /// LaunchServices cannot hand them to a second copy of MiaoYan.
+    @MainActor
+    static func openAppLinkInProcess(_ url: URL) -> Bool {
+        guard url.scheme == HandledSchemes.miaoyan.rawValue, let delegate = NSApp.delegate as? AppDelegate else { return false }
+        delegate.MiaoYanRouter(url)
+        return true
+    }
+
     /// `miaoyan://guide/hide`, the link closing the introduction: the guide
     /// folder goes to the Trash after the usual folder confirmation.
     @MainActor
@@ -167,6 +178,20 @@ extension AppDelegate {
         }
         guard let vc = ViewController.shared(), let guide = vc.storage.guideProject() else { return }
         vc.storageOutlineView.confirmDeleteFolder(guide)
+    }
+
+    @MainActor
+    func RouteMiaoYanAttachment(_ url: URL) {
+        let activeNote: Note?
+        if #available(macOS 14, *), let shell = shellWindowController as? ShellWindowController {
+            activeNote = shell.model.selectedNote
+        } else {
+            activeNote = EditTextView.note ?? ViewController.shared()?.notesTableView.getSelectedNote()
+        }
+        guard let activeNote,
+            let file = HtmlManager.noteAttachmentURL(forAttachmentLink: url, noteFolder: activeNote.project.url)
+        else { return }
+        NSWorkspace.shared.open(file)
     }
 
     @MainActor
@@ -194,7 +219,7 @@ extension AppDelegate {
         guard let vc = ViewController.shared() else {
             if let fallbackURL {
                 pendingGoto = fallbackURL
-            } else if let enc = rawTarget.addingPercentEncoding(withAllowedCharacters: .urlHostAllowed),
+            } else if let enc = rawTarget.addingPercentEncoding(withAllowedCharacters: Self.gotoAllowedCharacters),
                 let goto = URL(string: "miaoyan://goto/\(enc)")
             {
                 pendingGoto = goto
@@ -396,6 +421,16 @@ extension AppDelegate {
         let storage = AppEnvironment.current.storage
         let rootURL = storage.getDefault()?.url ?? UserDefaultsManagement.storageUrl
         let resolvedURL = rootURL.flatMap { HandoffPayload.resolveNoteURL(relativePath: payload.relativePath, under: $0) }
+        if let resolvedURL, !FileManager.default.fileExists(atPath: resolvedURL.path) {
+            let placeholder = resolvedURL.deletingLastPathComponent()
+                .appendingPathComponent(".\(resolvedURL.lastPathComponent).icloud")
+            if FileManager.default.fileExists(atPath: placeholder.path) {
+                try? FileManager.default.startDownloadingUbiquitousItem(at: placeholder)
+                NSApp.activate(ignoringOtherApps: true)
+                _ = Note.showFailure(I18n.str("This note could not be read, so it was left as it is"))
+                return
+            }
+        }
         let matchedNote = Self.handoffNote(title: payload.title, at: resolvedURL, in: storage.noteList) {
             storage.getBy(url: $0) ?? storage.addLibraryNote(at: $0)
         }
@@ -459,6 +494,10 @@ extension AppDelegate {
             let path = url.resolvingSymlinksInPath().standardizedFileURL.path
             if let found = notes.first(where: { $0.url.resolvingSymlinksInPath().standardizedFileURL.path == path }) ?? note(url) {
                 return found
+            }
+            let placeholder = url.deletingLastPathComponent().appendingPathComponent(".\(url.lastPathComponent).icloud")
+            if FileManager.default.fileExists(atPath: placeholder.path) {
+                return nil
             }
         }
         let candidates = notes.filter { !$0.isTrash() && !$0.project.isExternal }

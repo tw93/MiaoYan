@@ -208,9 +208,11 @@ class SidebarCellView: NSTableCellView, NSTextFieldDelegate {
                 style: .warning,
                 for: window
             )
+            return
         }
 
         guard let vc = window?.contentViewController as? ViewController else { return }
+        vc.storageOutlineView.reloadSidebar()
         vc.updateTable()
     }
 

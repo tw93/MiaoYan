@@ -405,7 +405,7 @@ class FileSystemEventManager {
         // Backlinks follow the text another device wrote, as a read does
         // (`Note.adoptReadContent`); they kept the links from before.
         if !note.isTrash(), !note.project.isExternal {
-            AppEnvironment.current.wikilinkIndex.updateNote(title: note.title, content: fsContent.string)
+            AppEnvironment.current.wikilinkIndex.updateNote(title: note.title, content: fsContent.string, url: note.url)
         }
         // The text just read is the file's: without the date, the refill
         // below took the note for stale, read it again after an await and
@@ -447,7 +447,7 @@ class FileSystemEventManager {
         // A file opened on its own sits in the user's folder, not a
         // library, so its backups go to the app's own support folder.
         let conflictsRoot: URL
-        if UserDefaultsManagement.isSingleMode {
+        if UserDefaultsManagement.isSingleMode || note.project.isExternal {
             conflictsRoot = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
                 .appendingPathComponent("com.tw93.miaoyan", isDirectory: true)
                 .appendingPathComponent(Self.conflictsFolderName, isDirectory: true)
@@ -477,8 +477,12 @@ class FileSystemEventManager {
         let safeProject = projectName.replacingOccurrences(of: "/", with: "_")
         let base = note.url.deletingPathExtension().lastPathComponent
         let safeBase = base.replacingOccurrences(of: "/", with: "_")
-        let backupURL = conflictsRoot.appendingPathComponent(
-            "\(safeProject)-\(safeBase)-\(timestamp).\(note.url.pathExtension)")
+        let ext = note.url.pathExtension
+        let suffix = ext.isEmpty ? "-\(timestamp)" : "-\(timestamp).\(ext)"
+        let maxPrefixBytes = max(1, Note.maxFileNameBytes - suffix.utf8.count)
+        let rawPrefix = "\(safeProject)-\(safeBase)"
+        let prefix = Self.truncateUTF8(rawPrefix, maxBytes: maxPrefixBytes)
+        let backupURL = conflictsRoot.appendingPathComponent(prefix + suffix)
         do {
             try editorContent.write(to: backupURL, atomically: true, encoding: .utf8)
             pruneOldConflictBackups(in: conflictsRoot)
@@ -487,6 +491,19 @@ class FileSystemEventManager {
             AppDelegate.trackError(error, context: "FileSystemEventManager.writeConflictBackup")
             return false
         }
+    }
+
+    private static func truncateUTF8(_ string: String, maxBytes: Int) -> String {
+        guard string.utf8.count > maxBytes else { return string }
+        var result = ""
+        var used = 0
+        for scalar in string.unicodeScalars {
+            let scalarBytes = String(scalar).utf8.count
+            if used + scalarBytes > maxBytes { break }
+            result.unicodeScalars.append(scalar)
+            used += scalarBytes
+        }
+        return result.isEmpty ? "note" : result
     }
 
     /// Cap the conflict-backup directory so heavy sync setups (many small

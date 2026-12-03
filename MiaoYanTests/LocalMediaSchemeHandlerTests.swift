@@ -171,4 +171,58 @@ final class LocalMediaSchemeHandlerTests: XCTestCase {
             XCTAssertEqual(url.path, path)
         }
     }
+
+    @MainActor
+    func testHtmlExportMediaConfinementVideoPosterAndPPTSettings() throws {
+        let outside = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("MiaoYanOutside-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: outside, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: outside) }
+        let secret = outside.appendingPathComponent("id_ed25519")
+        try "PRIVATE_KEY".write(to: secret, atomically: true, encoding: .utf8)
+
+        let images = directory.appendingPathComponent("i", isDirectory: true)
+        let files = directory.appendingPathComponent("files", isDirectory: true)
+        try FileManager.default.createDirectory(at: images, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: files, withIntermediateDirectories: true)
+        let evilLink = images.appendingPathComponent("evil.svg")
+        try FileManager.default.createSymbolicLink(at: evilLink, withDestinationURL: secret)
+        let cover = images.appendingPathComponent("cover.png")
+        try Data([0x89, 0x50, 0x4E, 0x47]).write(to: cover)
+        let clip = files.appendingPathComponent("demo.mp4")
+        try Data([0x00, 0x00, 0x00, 0x18]).write(to: clip)
+        let pdf = files.appendingPathComponent("report.pdf")
+        try Data("%PDF-1.4".utf8).write(to: pdf)
+
+        let untrustedHTML = "<img src=\"\(secret.path)\"><img src=\"/i/evil.svg\"><img src=\"/i/cover.png\">"
+        let exported = HtmlManager.embedLocalImages(in: untrustedHTML, imagesStorage: directory)
+        XCTAssertFalse(exported.contains("UFJJVkFURV9LRVk="), "outside secret must never be base64-embedded")
+        XCTAssertTrue(exported.contains("src=\"/i/evil.svg\""), "symlink escaping note folder must be refused")
+        XCTAssertTrue(exported.contains("data:image/png;base64,iVBORw=="), "valid in-folder image still embeds")
+        XCTAssertNil(LocalMediaSchemeHandler.file(for: try XCTUnwrap(URL(string: HtmlManager.localMediaURL(forPath: evilLink.path)))))
+
+        // Video poster local path is rewritten to miaoyan-file:// alongside video src.
+        let videoHTML = "<video src=\"/files/demo.mp4\" poster=\"/i/cover.png\" controls></video>"
+        let processedVideo = HtmlManager.processImages(in: videoHTML, imagesStorage: directory)
+        XCTAssertTrue(processedVideo.contains("poster=\"\(HtmlManager.localMediaURL(forPath: cover.path))\""), processedVideo)
+
+        // Attachment route (#589) resolves /files/ inside note folder and refuses escaping links.
+        let attachURL = try XCTUnwrap(URL(string: "miaoyan://attachment/files/report.pdf"))
+        XCTAssertEqual(
+            HtmlManager.noteAttachmentURL(forAttachmentLink: attachURL, noteFolder: directory)?.resolvingSymlinksInPath(),
+            pdf.resolvingSymlinksInPath())
+        let escapedAttach = try XCTUnwrap(URL(string: "miaoyan://attachment/i/evil.svg"))
+        XCTAssertNil(HtmlManager.noteAttachmentURL(forAttachmentLink: escapedAttach, noteFolder: directory))
+
+        // Presentation font size reaches Magic PPT (#588) and light export CSS sets --diagram-bg.
+        let savedPPT = UserDefaultsManagement.magicPPT
+        let savedSize = UserDefaultsManagement.presentationFontSize
+        UserDefaultsManagement.magicPPT = true
+        UserDefaultsManagement.presentationFontSize = 18
+        defer {
+            UserDefaultsManagement.magicPPT = savedPPT
+            UserDefaultsManagement.presentationFontSize = savedSize
+        }
+        XCTAssertTrue(HtmlManager.previewStyle().contains("--r-main-font-size: 18px"))
+        XCTAssertTrue(HtmlManager.lightModeExportCSS().contains("--diagram-bg: #f7f7f7"))
+    }
 }

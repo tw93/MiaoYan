@@ -63,6 +63,36 @@ const MiaoYanCommon = {
     });
   },
 
+  // Rewrites `/files/...`, `files/...`, `/i/...` and `i/...` links to
+  // `miaoyan://attachment/...` inside WKWebView (#589): WebKit cancels
+  // `file:///files/...` before `decidePolicyFor` because `loadFileURL` grants
+  // read access only to `wkPreview`. Rewriting `href` lets both clicks and
+  // the context menu's "Open Link" reach the app while leaving HTML exports
+  // (where `window.webkit` is absent) untouched.
+  setupAttachmentLinks(scope = document) {
+    if (!window.webkit?.messageHandlers) return;
+    const roots = Array.isArray(scope) ? scope : [scope];
+    roots.forEach((root) => {
+      if (!root || typeof root.querySelectorAll !== 'function') return;
+      const anchors = root.matches?.('a[href]') ? [root] : root.querySelectorAll('a[href]');
+      anchors.forEach((anchor) => {
+        const raw = (anchor.getAttribute('href') || '').trim();
+        const match = raw.match(/^\/?(files|i)\/(.+)$/);
+        if (!match) return;
+        let rest = match[2];
+        const hashIdx = rest.indexOf('#');
+        if (hashIdx !== -1) rest = rest.slice(0, hashIdx);
+        const queryIdx = rest.indexOf('?');
+        if (queryIdx !== -1) rest = rest.slice(0, queryIdx);
+        const encoded = rest.split('/').map((part) => {
+          try { return encodeURIComponent(decodeURIComponent(part)); }
+          catch (_) { return encodeURIComponent(part); }
+        }).join('/');
+        anchor.setAttribute('href', `miaoyan://attachment/${match[1]}/${encoded}`);
+      });
+    });
+  },
+
   // Give every rendered table a scroll container. Doing it here rather than in
   // the Markdown renderer keeps the generated HTML plain, and a table whose
   // content cannot shrink (a KaTeX formula, an unbreakable token) then scrolls
@@ -928,6 +958,7 @@ const MiaoYanCommon = {
     this.setupScrollCorners();
     if (window.DiagramHandler) DiagramHandler.initializeAll();
     this.wrapWideTables();
+    this.setupAttachmentLinks();
     this.setupInteractiveCheckboxes();
 
     // Deferred so it does not hold up the first paint.
@@ -973,6 +1004,7 @@ const MiaoYanCommon = {
     this.optimizeImages();
     this.setupImageZoom(targets);
     this.wrapWideTables();
+    this.setupAttachmentLinks();
     this.setupInteractiveCheckboxes();
     // The table of contents follows when a heading was added, removed or
     // renamed, without showing its trigger again on every keystroke.

@@ -310,6 +310,7 @@ public class ImagesProcessor {
         let manager = FileManager.default
         let partial = destination.deletingLastPathComponent().appendingPathComponent(".\(UUID().uuidString).partial")
         try manager.copyItem(at: source, to: partial)
+        try? manager.setAttributes([.modificationDate: Date()], ofItemAtPath: partial.path)
         do {
             try manager.moveItem(at: partial, to: destination)
         } catch {

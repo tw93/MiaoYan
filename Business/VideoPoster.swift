@@ -100,19 +100,44 @@ enum VideoPoster {
     /// not read, so the platform's own rule on which files a note can reach
     /// holds here too; a `file://` address goes through it as well. A video
     /// whose picture cannot be had in `timeout` seconds stays as it was.
+    private struct Job {
+        let item: Item
+        let videoFile: URL?
+        let posterFile: URL?
+    }
+
     @MainActor
     static func swap(in webView: WKWebView, timeout: TimeInterval = 6, localFile: (URL) -> URL?) async -> Int {
         guard let json = (try? await webView.evaluateJavaScript(collectScript)) as? String,
             let items = try? JSONDecoder().decode([Item].self, from: Data(json.utf8)), !items.isEmpty
         else { return 0 }
-        let jobs = items.map { item -> (Item, URL?) in
-            guard item.kind == "video", item.poster.isEmpty, let url = URL(string: item.src) else { return (item, nil) }
-            let scheme = url.scheme?.lowercased() ?? ""
-            return (item, scheme == "http" || scheme == "https" ? url : localFile(url))
+        let jobs = items.map { item -> Job in
+            guard item.kind == "video" else { return Job(item: item, videoFile: nil, posterFile: nil) }
+            let videoFile: URL?
+            if let url = URL(string: item.src) {
+                let scheme = url.scheme?.lowercased() ?? ""
+                videoFile = scheme == "http" || scheme == "https" ? url : localFile(url)
+            } else {
+                videoFile = nil
+            }
+            let posterFile: URL?
+            if !item.poster.isEmpty, let posterURL = URL(string: item.poster) {
+                let scheme = posterURL.scheme?.lowercased() ?? ""
+                if scheme == "http" || scheme == "https" || scheme == "data" {
+                    posterFile = nil
+                } else {
+                    posterFile = localFile(posterURL)
+                }
+            } else {
+                posterFile = nil
+            }
+            return Job(item: item, videoFile: videoFile, posterFile: posterFile)
         }
         let pictures = await withTaskGroup(of: (String, String?).self) { group in
-            for (item, file) in jobs {
-                group.addTask { (item.key, await picture(for: item, file: file, timeout: timeout)) }
+            for job in jobs {
+                group.addTask {
+                    (job.item.key, await picture(for: job.item, file: job.videoFile, posterFile: job.posterFile, timeout: timeout))
+                }
             }
             var found: [String: String] = [:]
             for await (key, picture) in group {
@@ -124,9 +149,22 @@ enum VideoPoster {
         return (try? await webView.evaluateJavaScript(swapScript(pictures))) as? Int ?? 0
     }
 
-    private static func picture(for item: Item, file: URL?, timeout: TimeInterval) async -> String? {
+    private static func picture(for item: Item, file: URL?, posterFile: URL?, timeout: TimeInterval) async -> String? {
         if item.kind == "video" {
-            if !item.poster.isEmpty { return item.poster }
+            if !item.poster.isEmpty {
+                let lower = item.poster.lowercased()
+                if lower.hasPrefix("http://") || lower.hasPrefix("https://") || lower.hasPrefix("data:") {
+                    return item.poster
+                }
+                if let posterFile,
+                    let type = UTType(filenameExtension: posterFile.pathExtension),
+                    type.conforms(to: .image),
+                    let data = try? Data(contentsOf: posterFile)
+                {
+                    let mime = type.preferredMIMEType ?? "image/png"
+                    return "data:\(mime);base64," + data.base64EncodedString()
+                }
+            }
             guard let file, let data = await firstFrame(of: file, timeout: timeout) else { return nil }
             return "data:image/jpeg;base64," + data.base64EncodedString()
         }

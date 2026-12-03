@@ -55,6 +55,8 @@ final class UnusedAttachmentsTests: XCTestCase {
     func testAnAttachmentFolderNeitherStopsTheCleanNorSplitsAPackage() throws {
         try write("# Note\n\n[d](files/Report.rtfd)\n", "note.md")
         try write("x", "files/Report.rtfd/TXT.rtf")
+        try write("x", "files/Unused.rtfd/TXT.rtf")
+        try FileManager.default.setAttributes([.creationDate: old, .modificationDate: old], ofItemAtPath: root.appendingPathComponent("files/Unused.rtfd").path)
         try write("x", "files/stray.png")
         let undecodable = root.appendingPathComponent("files/latin.txt")
         try Data([0xFF, 0xFE, 0xFF, 0x00, 0xD8]).write(to: undecodable)
@@ -67,8 +69,8 @@ final class UnusedAttachmentsTests: XCTestCase {
         guard case .found(let files) = UnusedAttachments.scan(in: root, changedBefore: .distantFuture, read: read) else {
             return XCTFail("the scan stopped")
         }
-        // The broken link is itself an unused file, offered as before.
-        XCTAssertEqual(files.map(\.lastPathComponent).sorted(), ["LICENSE", "stray.png"])
+        // The broken link and unused .rtfd package are offered as whole items; used Report.rtfd and inner TXT.rtf are not.
+        XCTAssertEqual(files.map(\.lastPathComponent).sorted(), ["LICENSE", "Unused.rtfd", "stray.png"])
     }
 
     /// On a disk that ignores case the preview shows photo.png for a link to

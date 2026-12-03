@@ -46,6 +46,9 @@ class Storage {
     var wikilinkRewriteGeneration = 0
     /// The renames that rewrite is carrying out, in order.
     var pendingWikilinkRenames: [PendingRename] = []
+    /// Resolved paths of library notes currently loaded in memory, checked by
+    /// the detached wikilink rename pass so it never races an open note.
+    let residentNotePaths = ResidentPathSet()
 
     var allowedExtensions = [
         "md", "markdown",
@@ -277,9 +280,12 @@ class Storage {
     /// the old path, where every save failed; dropping and reloading the
     /// folder also removed it from `projects` and gave the open note a twin.
     public func relocateFolder(_ project: Project, to newURL: URL) {
-        PinSync.cloud.moved(from: project.url, to: newURL)
-        let oldPath = project.url.path
-        let newPath = newURL.path
+        let oldURL = project.url
+        let resolvedNewURL = newURL.resolvingSymlinksInPath()
+        PinSync.cloud.moved(from: oldURL, to: resolvedNewURL)
+        WikilinkIndex.shared.relocate(from: oldURL, to: resolvedNewURL)
+        let oldPath = oldURL.path
+        let newPath = resolvedNewURL.path
         func moved(_ path: String) -> String? {
             if path == oldPath { return newPath }
             guard path.hasPrefix(oldPath + "/") else { return nil }
@@ -307,17 +313,32 @@ class Storage {
         for note in noteList {
             guard let path = moved(note.url.path) else { continue }
             let newNoteURL = URL(fileURLWithPath: path)
+            if note.isContentLoaded {
+                residentNotePaths.remove(note.url.resolvingSymlinksInPath().path)
+                residentNotePaths.insert(newNoteURL.resolvingSymlinksInPath().path)
+            }
             NoteVersionManager.shared.moveVersions(from: note.url, to: newNoteURL)
             note.url = newNoteURL
         }
     }
 
     /// Renames a folder in place for both sidebars. Returns nil when the name
-    /// is empty, unchanged or would reach outside the parent folder.
+    /// is empty, unchanged, reserved (`.` / `i` / `files` / root `Trash`), or
+    /// would reach outside the parent folder.
     func renameFolder(_ project: Project, to name: String) throws -> URL? {
         let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !name.isEmpty, name != project.url.lastPathComponent, !name.contains("/"), name != ".", name != ".."
+        guard !name.isEmpty,
+            name != project.url.lastPathComponent,
+            !name.contains("/"),
+            !name.hasPrefix("."),
+            !Self.attachmentDirectoryNames.contains(name.lowercased()),
+            Note.fileNameFits(name, ext: "")
         else { return nil }
+        let parentPath = project.url.deletingLastPathComponent().resolvingSymlinksInPath().path
+        let isUnderRoot = getRootProjects().contains { $0.url.resolvingSymlinksInPath().path == parentPath }
+        if isUnderRoot, name.caseInsensitiveCompare("Trash") == .orderedSame {
+            return nil
+        }
         guard !isMovingFolder else { throw FolderMoveError.busy }
         // Renaming the library root or the Trash would leave the stored
         // location and its bookmark pointing at a folder that is gone.
@@ -850,7 +871,7 @@ class Storage {
                 continue
             }
 
-            let note = Note(url: url.resolvingSymlinksInPath(), with: item)
+            let note = Note(url: Self.resolvingFolder(of: url), with: item)
 
             if url.pathComponents.isEmpty {
                 continue
@@ -912,14 +933,15 @@ class Storage {
         let documents = result.items
         // One set instead of scanning the whole list for every file.
         let loadedPaths = Set(noteList.map { $0.url.path })
+        let loadedResolvedPaths = Set(noteList.map { $0.url.resolvingSymlinksInPath().path })
 
         for document in documents {
-            let url = document.url.resolvingSymlinksInPath()
+            let url = Self.resolvingFolder(of: document.url)
 
             guard !Self.shouldHideRemovedTrashItem(at: url, in: project) else { continue }
 
             // Check if note is already loaded to avoid duplicates
-            if loadedPaths.contains(url.path) {
+            if loadedPaths.contains(url.path) || loadedResolvedPaths.contains(url.resolvingSymlinksInPath().path) {
                 continue
             }
 
@@ -1152,19 +1174,30 @@ class Storage {
             return nil
         }
 
-        // Every file event lands here. Matching the path as given costs no
-        // system calls; resolving symlinks for every note, on every event, made
-        // a git pull touching hundreds of files stall the main thread.
-        let path = url.path.lowercased()
+        // Every file event lands here. Matching the exact path first handles
+        // case-sensitive volumes holding both README.md and readme.md, then
+        // falls back to case-insensitive path matching without system calls.
+        let exactPath = url.path
+        if let note = noteList.first(where: { $0.url.path == exactPath }) {
+            return note
+        }
+        let path = exactPath.lowercased()
         if let note = noteList.first(where: { $0.url.path.lowercased() == path }) {
             return note
         }
 
         // A miss (every new file a pull brings in) used to resolve every note
-        // too. Directory symlinks never change the file name, so only notes
-        // sharing it can be the same file.
+        // too. Directory symlinks never change the file name, so check those
+        // first before any symlinked note file whose name differs from target.
+        let exactResolved = url.resolvingSymlinksInPath().path
+        let resolvedPath = exactResolved.lowercased()
         let name = url.lastPathComponent.lowercased()
-        let resolvedPath = url.resolvingSymlinksInPath().path.lowercased()
+        if let note = noteList.first(where: {
+            $0.url.lastPathComponent == url.lastPathComponent
+                && $0.url.resolvingSymlinksInPath().path == exactResolved
+        }) {
+            return note
+        }
         return
             noteList.first(where: {
                 $0.url.lastPathComponent.lowercased() == name
@@ -1397,7 +1430,7 @@ class Storage {
         // next to the images they point at.
         var trashNames = Set<String>()
         var listed = Set<String>()
-        for note in noteList {
+        for note in noteList where !note.project.isExternal {
             listed.insert(note.url.standardizedFileURL.path)
             if note.project.isTrash, note.isContentLoaded {
                 trashNames.formUnion(note.referencedAttachmentNames(in: note.content.string))
@@ -1409,7 +1442,7 @@ class Storage {
                 unloaded.append(note)
             }
         }
-        let folders = projects.filter { !$0.isTrash }
+        let folders = projects.filter { !$0.isTrash && !$0.isExternal }
         let folderURLs = folders.map(\.url)
         // Trash notes are listed only once the Trash is opened.
         let trashFolders = projects.filter(\.isTrash)
@@ -1488,7 +1521,7 @@ class Storage {
             }.value
             for (note, read) in zip(unloaded, reads) {
                 guard let read else {  // one in an attachment folder is taken for an attachment
-                    if Self.isInAttachmentFolder(note.url) { continue }
+                    if Self.isInAttachmentFolder(note.url, below: note.project.getParent().url) { continue }
                     let error = CocoaError(.fileReadUnknown, userInfo: [NSFilePathErrorKey: note.url.path])
                     AppDelegate.trackError(error, context: "Storage.findOrphanAttachments.read")
                     completion(nil)
@@ -1591,7 +1624,7 @@ class Storage {
                     if target.path == item.path {
                         // A broken link to an image or other file is no folder.
                         let ext = item.pathExtension.lowercased()
-                        if (!ext.isEmpty && !extensions.contains(ext)) || isInAttachmentFolder(item) { continue }
+                        if (!ext.isEmpty && !extensions.contains(ext)) || isInAttachmentFolder(item, below: folder) { continue }
                         throw CocoaError(.fileReadNoSuchFile, userInfo: [NSFilePathErrorKey: item.path])
                     }
                     values = try target.resourceValues(forKeys: Set(keys))
@@ -1613,61 +1646,6 @@ class Storage {
         }
         if let onlyInICloud { throw CocoaError(.fileReadUnknown, userInfo: [NSFilePathErrorKey: onlyInICloud.path]) }
         return notes
-    }
-
-    /// A partial copy (`ImagesProcessor.isPartialCopyName`) left in an `i/`
-    /// or `files/` folder by a crash is hidden, so the walk skipped it and it
-    /// stayed forever; it is offered like any unused file, except in a folder
-    /// a copy is being written into now (`copyingInto`).
-    nonisolated private static func scanOrphanAttachments(
-        folders: [URL], referenced: Set<String>, changedBefore cutoff: Date, copyingInto busy: Set<String> = []
-    ) -> [URL] {
-        var orphaned = [URL]()
-        let manager = FileManager.default
-        // A note resolves /i/ against its folder as stored, while the folder
-        // walk returns the real path; a library behind a symlink (or /var vs
-        // /private/var) would otherwise make every image look unused.
-        let canonical = Set(referenced.map { ($0 as NSString).resolvingSymlinksInPath })
-
-        for folderURL in folders {
-            let keys: [URLResourceKey] = [.isDirectoryKey, .creationDateKey, .contentModificationDateKey]
-            guard let enumerator = manager.enumerator(at: folderURL, includingPropertiesForKeys: keys, options: [.skipsHiddenFiles, .skipsPackageDescendants]) else {
-                continue
-            }
-
-            for case let fileURL as URL in enumerator {
-                if shouldSkipAttachmentCandidate(fileURL) {
-                    continue
-                }
-                // A file changed in the last day is not offered: an image
-                // pasted while the scan or its confirmation ran, or one that
-                // reached this Mac from iCloud before the note linking it,
-                // would otherwise go to the Trash (2026-11-22).
-                if lastChange(of: fileURL) >= cutoff {
-                    continue
-                }
-
-                let path = fileURL.path
-                if !referenced.contains(path), !canonical.contains((path as NSString).resolvingSymlinksInPath) {
-                    orphaned.append(fileURL)
-                }
-            }
-
-            guard !busy.contains(folderURL.resolvingSymlinksInPath().path) else { continue }
-            let hidden = (try? manager.contentsOfDirectory(at: folderURL, includingPropertiesForKeys: keys, options: [])) ?? []
-            for fileURL in hidden where ImagesProcessor.isPartialCopyName(fileURL.lastPathComponent) {
-                if lastChange(of: fileURL) < cutoff { orphaned.append(fileURL) }
-            }
-        }
-
-        return orphaned
-    }
-
-    /// The later of a file's creation and modification dates; the far
-    /// future when neither can be read, so the file is never offered.
-    nonisolated private static func lastChange(of url: URL) -> Date {
-        let dates = try? url.resourceValues(forKeys: [.creationDateKey, .contentModificationDateKey])
-        return [dates?.creationDate, dates?.contentModificationDate].compactMap { $0 }.max() ?? .distantFuture
     }
 
     /// A partial copy in a folder a copy is writing into now is skipped,
@@ -1699,20 +1677,6 @@ class Storage {
         }
 
         return (removed, failed)
-    }
-
-    nonisolated private static func shouldSkipAttachmentCandidate(_ url: URL) -> Bool {
-        var isDirectory = ObjCBool(false)
-        if FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory), isDirectory.boolValue {
-            return true
-        }
-
-        let name = url.lastPathComponent
-        if name.hasPrefix(".") || name.hasSuffix(".icloud") {
-            return true
-        }
-
-        return false
     }
 
     /// The note for a file opened from Finder: the library's own note when
@@ -1942,12 +1906,6 @@ class Storage {
         return Self.freeDestination(for: url, in: trashURL)
     }
 
-    /// Where a folder or image goes when deleted: the system Trash of its
-    /// volume, as before notes moved to the library Trash. The in-app Trash
-    /// lists only the notes directly inside it, so a folder or image put
-    /// there would sit unseen, and the iPhone's Empty Trash would delete a
-    /// folder's notes nobody saw. A volume without a system Trash falls back
-    /// to the library Trash.
     public func systemTrashDestination(for url: URL) -> URL? {
         guard
             let systemTrash = try? FileManager.default.url(
@@ -1959,11 +1917,6 @@ class Storage {
         return Self.freeDestination(for: url, in: systemTrash)
     }
 
-    /// Moves a folder and everything in it to its volume's system Trash
-    /// (`systemTrashDestination`) once its notes' pending saves are written,
-    /// for both sidebars. The folder left the library, so its pins leave the
-    /// shared store with it. Nil when there is nowhere to move it; throws
-    /// when the move fails, leaving the pins as they were.
     @discardableResult
     func trashFolder(_ project: Project, pins: PinCloud = PinSync.cloud) throws -> URL? {
         guard let destination = systemTrashDestination(for: project.url) else { return nil }
@@ -1976,17 +1929,13 @@ class Storage {
     private static func freeDestination(for url: URL, in folder: URL) -> URL {
         let fileName = url.deletingPathExtension().lastPathComponent
         let fileExtension = url.pathExtension
-
         var destination = folder.appendingPathComponent(url.lastPathComponent)
-
-        var i = 0
-
+        var index = 0
         while FileManager.default.fileExists(atPath: destination.path) {
-            let nextName = fileExtension.isEmpty ? "\(fileName)_\(i)" : "\(fileName)_\(i).\(fileExtension)"
+            let nextName = fileExtension.isEmpty ? "\(fileName)_\(index)" : "\(fileName)_\(index).\(fileExtension)"
             destination = folder.appendingPathComponent(nextName)
-            i += 1
+            index += 1
         }
-
         return destination
     }
 

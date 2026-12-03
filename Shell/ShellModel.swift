@@ -1637,7 +1637,8 @@ final class ShellModel {
     }
 
     func copyNoteURL() {
-        guard let note = selectedNote, let title = note.title.addingPercentEncoding(withAllowedCharacters: .urlHostAllowed)
+        guard let note = selectedNote,
+            let title = note.title.addingPercentEncoding(withAllowedCharacters: AppDelegate.gotoAllowedCharacters)
         else { return }
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString("miaoyan://goto/\(title)", forType: .string)

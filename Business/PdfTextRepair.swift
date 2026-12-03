@@ -12,29 +12,40 @@ import Foundation
 /// at the end of the file, so not one byte of the page changes. The Mac app
 /// and the iPhone and iPad app in MiaoYan-Pro both compile this file.
 enum PdfTextRepair {
+    private static let toUnicodeToken = Data("/ToUnicode".utf8)
+    private static let startXrefToken = Data("startxref".utf8)
+
     static func repair(_ data: Data) -> Data {
-        guard data.range(of: Data("/ToUnicode".utf8)) != nil else { return data }
-        let bytes = [UInt8](data)
-        // Latin-1 reads every byte as one character, so a string offset is
-        // a byte offset.
-        guard let document = String(bytes: bytes, encoding: .isoLatin1) else { return data }
-        let text = document as NSString
-        let objects = offsets(text)
+        guard data.range(of: toUnicodeToken) != nil else { return data }
+        guard let xrefInfo = parseXrefAndTrailer(in: data) else { return data }
         var replaced: [(number: Int, stream: Data)] = []
         var done = Set<Int>()
-        for match in matches(#"/ToUnicode\s+(\d+)\s+0\s+R"#, in: document) {
-            guard let number = Int(text.substring(with: match.range(at: 1))), done.insert(number).inserted,
-                let stream = stream(number, in: bytes, text: text, objects: objects),
-                let cmap = String(bytes: stream, encoding: .isoLatin1)
+        var searchStart = data.startIndex
+        while searchStart < data.endIndex,
+            let tokenRange = data.range(of: toUnicodeToken, in: searchStart..<data.endIndex)
+        {
+            searchStart = tokenRange.upperBound
+            let winStart = max(0, tokenRange.lowerBound - 4096)
+            let winEnd = min(data.count, tokenRange.upperBound + 4096)
+            guard let window = String(data: data.subdata(in: winStart..<winEnd), encoding: .isoLatin1) else { continue }
+            let winNS = window as NSString
+            let localOffset = tokenRange.lowerBound - winStart
+            let tailRange = NSRange(location: localOffset, length: winNS.length - localOffset)
+            guard let refRegex = try? NSRegularExpression(pattern: #"^/ToUnicode\s+(\d+)\s+0\s+R"#),
+                let refMatch = refRegex.firstMatch(in: window, options: .anchored, range: tailRange),
+                let number = Int(winNS.substring(with: refMatch.range(at: 1))),
+                done.insert(number).inserted,
+                let streamBytes = stream(number, in: data, objects: xrefInfo.objects),
+                let cmap = String(data: streamBytes, encoding: .isoLatin1)
             else { continue }
-            let font = baseFont(around: match.range.location, in: text)
+            let font = baseFont(around: localOffset, in: winNS)
             guard let fixed = rewrite(cmap, using: { ideograph(for: $0, font: font) }),
                 let encoded = fixed.data(using: .isoLatin1)
             else { continue }
             replaced.append((number, encoded))
         }
-        guard !replaced.isEmpty, let update = update(replaced, after: bytes, text: text) else { return data }
-        return data + update
+        guard !replaced.isEmpty, let appended = update(replaced, after: data, xrefInfo: xrefInfo) else { return data }
+        return data + appended
     }
 
     // MARK: - The CMap
@@ -76,8 +87,10 @@ enum PdfTextRepair {
                 return "<\(low)><\(high)>[\(list)]"
             }
             let target = groups[3]
-            guard let first = UInt32(low, radix: 16), let last = UInt32(high, radix: 16), last >= first,
-                target.count == 4, let start = UInt32(target, radix: 16)
+            guard let first = UInt32(low, radix: 16), let last = UInt32(high, radix: 16),
+                first <= 0xFFFF, last <= 0xFFFF, last >= first,
+                target.count == 4, let start = UInt32(target, radix: 16),
+                UInt64(start) + UInt64(last - first) <= 0xFFFF
             else { return "<\(low)><\(high)><\(target)>" }
             if first == last { return "<\(low)><\(high)><\(swap(target))>" }
             let values = (0...(last - first)).map { start + $0 }
@@ -184,16 +197,30 @@ enum PdfTextRepair {
         return (object as NSString).substring(with: found.range(at: 1))
     }
 
-    /// Where each object starts, from the file's last cross-reference
-    /// table; empty for a file without one (a cross-reference stream).
-    private static func offsets(_ text: NSString) -> [Int: Int] {
-        guard let start = matches(#"startxref\s+(\d+)"#, in: text as String).last,
-            let table = Int(text.substring(with: start.range(at: 1))), table < text.length,
-            text.substring(with: NSRange(location: table, length: min(4, text.length - table))) == "xref"
-        else { return [:] }
-        let end = text.range(of: "trailer", range: NSRange(location: table, length: text.length - table))
-        guard end.location != NSNotFound else { return [:] }
-        let lines = text.substring(with: NSRange(location: table + 4, length: end.location - table - 4))
+    private struct XrefInfo {
+        let objects: [Int: Int]
+        let previousXref: Int
+        let trailerBody: String
+    }
+
+    /// Reads only the PDF's cross-reference table and trailer slice rather than
+    /// converting the entire binary PDF (images, fonts) into Strings.
+    private static func parseXrefAndTrailer(in data: Data) -> XrefInfo? {
+        let tailStart = max(0, data.count - 65_536)
+        guard let startToken = data.range(of: startXrefToken, options: .backwards, in: tailStart..<data.count),
+            let tailText = String(data: data.subdata(in: startToken.lowerBound..<data.count), encoding: .isoLatin1),
+            let startMatch = matches(#"startxref\s+(\d+)"#, in: tailText).last,
+            let tableOffset = Int((tailText as NSString).substring(with: startMatch.range(at: 1))),
+            tableOffset >= 0, tableOffset < data.count
+        else { return nil }
+        guard let xrefSlice = String(data: data.subdata(in: tableOffset..<data.count), encoding: .isoLatin1) else {
+            return nil
+        }
+        let text = xrefSlice as NSString
+        guard text.length >= 4, text.substring(with: NSRange(location: 0, length: 4)) == "xref" else { return nil }
+        let trailerPos = text.range(of: "trailer")
+        guard trailerPos.location != NSNotFound else { return nil }
+        let lines = text.substring(with: NSRange(location: 4, length: trailerPos.location - 4))
             .components(separatedBy: .newlines).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         var result: [Int: Int] = [:]
         var number = 0
@@ -206,70 +233,76 @@ enum PdfTextRepair {
                 number += 1
             }
         }
-        return result
+        guard let trailerMatch = matches(#"trailer\s*<<(.*?)>>\s*startxref"#, in: xrefSlice, options: .dotMatchesLineSeparators).last else {
+            return nil
+        }
+        return XrefInfo(
+            objects: result,
+            previousXref: tableOffset,
+            trailerBody: text.substring(with: trailerMatch.range(at: 1)))
     }
 
     /// Object `number`'s dictionary and where its stream starts, read at
     /// the object's own offset.
-    private static func header(_ number: Int, in text: NSString, objects: [Int: Int]) -> (dictionary: String, body: Int)? {
-        guard let offset = objects[number], offset < text.length else { return nil }
+    private static func header(_ number: Int, in data: Data, objects: [Int: Int]) -> (dictionary: String, body: Int)? {
+        guard let offset = objects[number], offset >= 0, offset < data.count else { return nil }
+        let sliceEnd = min(data.count, offset + 8192)
+        guard let slice = String(data: data.subdata(in: offset..<sliceEnd), encoding: .isoLatin1) else { return nil }
+        let sliceNS = slice as NSString
         let pattern = #"\#(number)\s+0\s+obj\s*<<(.*?)>>\s*(stream\r?\n)?"#
         guard let regex = try? NSRegularExpression(pattern: pattern, options: .dotMatchesLineSeparators),
             let found = regex.firstMatch(
-                in: text as String, options: .anchored, range: NSRange(location: offset, length: min(8192, text.length - offset)))
+                in: slice, options: .anchored, range: NSRange(location: 0, length: sliceNS.length))
         else { return nil }
-        return (text.substring(with: found.range(at: 1)), found.range.location + found.range.length)
+        return (sliceNS.substring(with: found.range(at: 1)), offset + found.range.location + found.range.length)
     }
 
     /// Object `number`'s stream, inflated when it is Flate encoded.
-    private static func stream(_ number: Int, in bytes: [UInt8], text: NSString, objects: [Int: Int]) -> [UInt8]? {
-        guard let (dictionary, start) = header(number, in: text, objects: objects),
+    private static func stream(_ number: Int, in data: Data, objects: [Int: Int]) -> Data? {
+        guard let (dictionary, start) = header(number, in: data, objects: objects),
             let lengthMatch = matches(#"/Length\s+(\d+)(\s+0\s+R)?"#, in: dictionary).first,
             var length = Int((dictionary as NSString).substring(with: lengthMatch.range(at: 1)))
         else { return nil }
         if lengthMatch.range(at: 2).location != NSNotFound {
-            guard let offset = objects[length], offset < text.length,
-                let found = matches(#"^\d+\s+0\s+obj\s*(\d+)"#, in: text.substring(with: NSRange(location: offset, length: min(64, text.length - offset)))).first
+            guard let offset = objects[length], offset >= 0, offset < data.count,
+                let line = String(data: data.subdata(in: offset..<min(data.count, offset + 64)), encoding: .isoLatin1),
+                let found = matches(#"^\d+\s+0\s+obj\s*(\d+)"#, in: line).first,
+                let value = Int((line as NSString).substring(with: found.range(at: 1)))
             else { return nil }
-            let line = text.substring(with: NSRange(location: offset, length: min(64, text.length - offset))) as NSString
-            guard let value = Int(line.substring(with: found.range(at: 1))) else { return nil }
             length = value
         }
-        guard length > 0, start + length <= bytes.count else { return nil }
-        let raw = Array(bytes[start..<(start + length)])
+        guard length > 0, start >= 0, start + length <= data.count else { return nil }
+        let raw = data.subdata(in: start..<(start + length))
         guard dictionary.contains("/Filter") else { return raw }
         guard dictionary.contains("/FlateDecode"), !dictionary.contains("/DecodeParms"), raw.count > 2 else { return nil }
         // Flate streams carry zlib's two-byte header, which the raw
         // inflater does not read.
-        guard let inflated = try? (Data(raw.dropFirst(2)) as NSData).decompressed(using: .zlib) else { return nil }
-        return [UInt8](inflated as Data)
+        guard let inflated = try? (raw.dropFirst(2) as NSData).decompressed(using: .zlib) else { return nil }
+        return inflated as Data
     }
 
     /// The new maps, under their own object numbers, with a cross-reference
     /// section and a trailer that point back to the file's own.
-    private static func update(_ objects: [(number: Int, stream: Data)], after bytes: [UInt8], text: NSString) -> Data? {
-        guard let start = matches(#"startxref\s+(\d+)"#, in: text as String).last,
-            let previous = Int(text.substring(with: start.range(at: 1))),
-            let trailer = matches(#"trailer\s*<<(.*?)>>\s*startxref"#, in: text as String, options: .dotMatchesLineSeparators).last
-        else { return nil }
-        let old = text.substring(with: trailer.range(at: 1))
+    private static func update(_ objects: [(number: Int, stream: Data)], after data: Data, xrefInfo: XrefInfo) -> Data? {
+        let old = xrefInfo.trailerBody
         guard let size = matches(#"/Size\s+(\d+)"#, in: old).first, let root = matches(#"/Root\s+\d+\s+\d+\s+R"#, in: old).first else { return nil }
         let oldTrailer = old as NSString
         var keys = [oldTrailer.substring(with: size.range), oldTrailer.substring(with: root.range)]
         for key in [#"/Info\s+\d+\s+\d+\s+R"#, #"/ID\s*\[[^\]]*\]"#] {
             if let found = matches(key, in: old).first { keys.append(oldTrailer.substring(with: found.range)) }
         }
-        keys.append("/Prev \(previous)")
+        keys.append("/Prev \(xrefInfo.previousXref)")
 
-        var output = Data(bytes.last == 0x0A || bytes.last == 0x0D ? [] : [0x0A])
+        let lastByte = data.last
+        var output = Data(lastByte == 0x0A || lastByte == 0x0D ? [] : [0x0A])
         var offsets: [(Int, Int)] = []
         for object in objects.sorted(by: { $0.number < $1.number }) {
-            offsets.append((object.number, bytes.count + output.count))
+            offsets.append((object.number, data.count + output.count))
             output += Data("\(object.number) 0 obj\n<< /Length \(object.stream.count) >>\nstream\n".utf8)
             output += object.stream
             output += Data("\nendstream\nendobj\n".utf8)
         }
-        let table = bytes.count + output.count
+        let table = data.count + output.count
         var xref = "xref\n0 1\n0000000000 65535 f \n"
         for (number, offset) in offsets {
             xref += "\(number) 1\n" + String(format: "%010d 00000 n \n", offset)

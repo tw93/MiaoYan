@@ -690,15 +690,6 @@ img.border {
  * In single-preview mode (Cmd+3) and Magic PPT mode this class is not
  * applied, so the standalone pane retains its native scrollbar.
  */
-body.miaoyan-split-mode::-webkit-scrollbar {
-  width: 0;
-  height: 0;
-  display: none;
-}
-body.miaoyan-split-mode {
-  scrollbar-width: none;
-}
-
 /* Where macOS would draw the legacy track (a mouse attached, scroll bars not
  * set to Always), the page draws a thin thumb with no track instead, the
  * page's and every inner one's (tables, code). MPreviewView sets the class
@@ -727,6 +718,21 @@ html.thin-scrollers ::-webkit-scrollbar-thumb {
 html.thin-scrollers body.darkmode::-webkit-scrollbar-thumb,
 html.thin-scrollers body.darkmode ::-webkit-scrollbar-thumb {
   background-color: rgba(214, 209, 198, 0.32);
+}
+
+/* Split-mode hides the preview's own outer scrollbar even when `thin-scrollers`
+ * is active (mouse attached), while keeping thin inner scrollbars on wide
+ * tables and code blocks. Placed after `thin-scrollers` on both `html` and `body`
+ * so the root viewport scrollbar never reappears beside the editor's. */
+html.miaoyan-split-mode::-webkit-scrollbar,
+body.miaoyan-split-mode::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
+}
+html.miaoyan-split-mode,
+body.miaoyan-split-mode {
+  scrollbar-width: none !important;
 }
 
 /*

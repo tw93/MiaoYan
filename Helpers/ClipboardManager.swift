@@ -462,6 +462,7 @@ class ClipboardManager {
                     textView.didChangeText()
                 } else {
                     storage.replaceCharacters(in: range, with: "")
+                    note.undoManager.removeAllActions()
                 }
                 textView.saveTextStorageContent(to: note)
                 note.save()
@@ -471,6 +472,7 @@ class ClipboardManager {
         let range = note.content.mutableString.range(of: link)
         guard range.location != NSNotFound else { return false }
         note.content.replaceCharacters(in: range, with: "")
+        note.undoManager.removeAllActions()
         note.save()
         return true
     }
@@ -529,13 +531,12 @@ class ClipboardManager {
                     Task { @MainActor in
                         guard let self else { return }
                         if let resultString = result {
-                            // The local link is a working image, so the file goes
-                            // only once the note points at the cloud copy: a link
-                            // edited during the upload (alt text added) is missed
-                            // by the swap and would otherwise be left broken.
-                            if self.replacePlaceholderWithURL(placeholder: placeholderText, cloudURL: resultString, textView: textView, note: note) {
-                                self.deleteImage(tempPath: tempPath)
-                            }
+                            await self.finishUploadSwap(
+                                placeholder: placeholderText,
+                                cloudURL: resultString,
+                                tempPath: tempPath,
+                                textView: textView,
+                                note: note)
                         } else {
                             if let error {
                                 AppDelegate.trackError(error, context: "ClipboardManager.uploadToCloudAsync")
@@ -729,9 +730,35 @@ class ClipboardManager {
         }
     }
 
+    /// Waits for any active CJK/IME composition (`hasMarkedText`) in `note` to
+    /// commit before swapping the local image link for `cloudURL`, so an upload
+    /// finishing mid-pinyin does not abort `markedRange` and duplicate text.
+    @MainActor
+    func finishUploadSwap(
+        placeholder: String,
+        cloudURL: String,
+        tempPath: URL?,
+        textView: EditTextView,
+        note: Note,
+        pollIntervalNanoseconds: UInt64 = 50_000_000,
+        maxPolls: Int = 600
+    ) async {
+        var polls = 0
+        while textView.storageNote === note, textView.hasMarkedText(), polls < maxPolls {
+            polls += 1
+            try? await Task.sleep(nanoseconds: pollIntervalNanoseconds)
+        }
+        guard !(textView.storageNote === note && textView.hasMarkedText()) else { return }
+        if replacePlaceholderWithURL(placeholder: placeholder, cloudURL: cloudURL, textView: textView, note: note),
+            let tempPath
+        {
+            deleteImage(tempPath: tempPath)
+        }
+    }
+
     /// Returns whether the note now holds the cloud link instead of the placeholder.
     @discardableResult
-    private func replacePlaceholderWithURL(placeholder: String, cloudURL: String, textView: EditTextView, note: Note) -> Bool {
+    func replacePlaceholderWithURL(placeholder: String, cloudURL: String, textView: EditTextView, note: Note) -> Bool {
         guard let storage = textView.textStorage else { return false }
 
         let replacement = "![](\(cloudURL))"
@@ -752,6 +779,10 @@ class ClipboardManager {
         let storageContent = storage.string
         let storageMatches = regex.matches(in: storageContent, range: NSRange(location: 0, length: (storageContent as NSString).length))
         if textView.storageNote === note, !storageMatches.isEmpty {
+            guard !textView.hasMarkedText() else { return false }
+            let selection = textView.selectedRange()
+            var caretLocation = selection.location
+            let newLen = (replacement as NSString).length
             // Last first, so the earlier ranges still hold. Going through
             // shouldChangeText registers the swap with undo, so Command-Z
             // afterwards does not undo a stale range over the URL.
@@ -761,8 +792,17 @@ class ClipboardManager {
                     textView.didChangeText()
                 } else {
                     storage.replaceCharacters(in: match.range, with: replacement)
-                    textView.undoManager?.removeAllActions()
+                    note.undoManager.removeAllActions()
                 }
+                if NSMaxRange(match.range) <= caretLocation {
+                    caretLocation += newLen - match.range.length
+                } else if match.range.location < caretLocation {
+                    caretLocation = match.range.location + newLen
+                }
+            }
+            if selection.length == 0 {
+                let clamped = min(max(0, caretLocation), storage.length)
+                textView.setSelectedRange(NSRange(location: clamped, length: 0))
             }
             textView.saveTextStorageContent(to: note)
             note.save()
@@ -778,6 +818,7 @@ class ClipboardManager {
             for match in rawMatches.reversed() {
                 note.content.replaceCharacters(in: match.range, with: replacement)
             }
+            note.undoManager.removeAllActions()
             note.save()
             if let vc = textView.window?.contentViewController as? ViewController {
                 vc.refillEditArea(suppressSave: true)

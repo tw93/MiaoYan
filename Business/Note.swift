@@ -48,7 +48,17 @@ public class Note: NSObject {
 
     public var imageUrl: [URL]?
     public var isParsed = false
-    private(set) var isContentLoaded = false
+    private(set) var isContentLoaded = false {
+        didSet {
+            guard isContentLoaded != oldValue else { return }
+            let resolved = url.resolvingSymlinksInPath().path
+            if isContentLoaded {
+                sharedStorage.residentNotePaths.insert(resolved)
+            } else {
+                sharedStorage.residentNotePaths.remove(resolved)
+            }
+        }
+    }
     /// True when the file exists but could not be read (an iCloud placeholder
     /// opened offline, a permission or provider error). The buffer then holds
     /// nothing of the real text, so every write is refused until a read
@@ -208,7 +218,7 @@ public class Note: NSObject {
         // The index is keyed by title; a file opened from outside the
         // library would stand in for a library note of the same name.
         if !isTrash(), !project.isExternal {
-            WikilinkIndex.shared.updateNote(title: title, content: content.string)
+            WikilinkIndex.shared.updateNote(title: title, content: content.string, url: url)
         }
     }
 
@@ -230,6 +240,7 @@ public class Note: NSObject {
         if modifiedAt != modifiedLocalAt {
             if let read = readContent() {
                 adoptReadContent(read.text, damaged: read.damaged, stamp: read.stamp, digest: read.digest)
+                undoManager.removeAllActions()
             } else {
                 markLoadFailure(context: "Note.reload")
             }
@@ -243,6 +254,8 @@ public class Note: NSObject {
     public func forceReload() {
         if let read = readContent() {
             adoptReadContent(read.text, damaged: read.damaged, stamp: read.stamp, digest: read.digest)
+            loadModifiedLocalAt()
+            undoManager.removeAllActions()
             return
         }
         markLoadFailure(context: "Note.forceReload")
@@ -260,6 +273,7 @@ public class Note: NSObject {
             let modifiedAt = getFileModifiedDate(), modifiedAt > modifiedLocalAt
         else { return false }
         isContentLoaded = false
+        undoManager.removeAllActions()
         return true
     }
 
@@ -596,7 +610,10 @@ public class Note: NSObject {
         NoteVersionManager.shared.saveConflictSnapshot(for: url, text: text)
         let backedUp = FileSystemEventManager.writeConflictBackup(for: self, editorContent: text, storage: sharedStorage)
         if backedUp { keptElsewhereDigest = digest }
-        guard sharedStorage.pendingWikilinkRewrite == nil else { return }
+        let isOwnRenameWrite =
+            sharedStorage.pendingWikilinkRewrite != nil
+            && sharedStorage.isPendingRenameWrite(of: content.string, disk: text)
+        guard !isOwnRenameWrite else { return }
         _ = Self.showFailure(
             I18n.str(backedUp ? "This note changed elsewhere. That version was backed up" : "This note changed elsewhere. That version is in version history"))
     }
@@ -647,13 +664,25 @@ public class Note: NSObject {
 
     public func overwrite(url: URL) {
         let previousURL = self.url
+        let previousTitle = self.title
         self.url = url
         if previousURL != url {
+            sharedStorage.residentNotePaths.remove(previousURL.resolvingSymlinksInPath().path)
+            if isContentLoaded {
+                sharedStorage.residentNotePaths.insert(url.resolvingSymlinksInPath().path)
+            }
             NoteVersionManager.shared.moveVersions(from: previousURL, to: url)
             PinSync.cloud.moved(from: previousURL, to: url)
         }
 
         parseURL()
+        if previousURL != url, !project.isExternal {
+            if project.isTrash {
+                WikilinkIndex.shared.removeNote(title: previousTitle, url: previousURL)
+            } else {
+                WikilinkIndex.shared.relocate(from: previousURL, to: url, newTitle: title)
+            }
+        }
     }
 
     func parseURL(loadProject: Bool = true) {
@@ -771,6 +800,7 @@ public class Note: NSObject {
         }
         // Cancel pending debounce if we are saving immediately
         saveWorkItem?.cancel()
+        sharedStorage.residentNotePaths.insert(url.resolvingSymlinksInPath().path)
 
         let attributes = getFileAttributes()
 
@@ -829,7 +859,7 @@ public class Note: NSObject {
             keptElsewhereDigest = nil
             NoteVersionManager.shared.saveVersionIfNeeded(for: self)
             if !project.isExternal {
-                WikilinkIndex.shared.updateNote(title: title, content: attributedString.string)
+                WikilinkIndex.shared.updateNote(title: title, content: attributedString.string, url: url)
             }
         } catch {
             AppDelegate.trackError(error, context: "Note.writeError")
@@ -917,10 +947,11 @@ public class Note: NSObject {
     func retireAfterRemoval() {
         guard !isRetired else { return }
         isRetired = true
+        sharedStorage.residentNotePaths.remove(url.resolvingSymlinksInPath().path)
         // A closed outside file was never indexed, and its title may be a
         // library note's.
         if !project.isExternal {
-            WikilinkIndex.shared.removeNote(title: title)
+            WikilinkIndex.shared.removeNote(title: title, url: url)
         }
         hasUnpersistedChanges = false
         saveWorkItem?.cancel()
@@ -1149,15 +1180,14 @@ public class Note: NSObject {
     }
 
     private func loadTitleFromFileName() {
-        let fileName = url.deletingPathExtension().pathComponents.last!.replacingOccurrences(of: ":", with: "/")
-
-        title = fileName
+        guard let lastComponent = url.deletingPathExtension().pathComponents.last else { return }
+        title = lastComponent.replacingOccurrences(of: ":", with: "/")
     }
 
     public func invalidateCache() {
         imageUrl = nil
         preview = String()
-        title = String()
+        loadTitleFromFileName()
         isParsed = false
         isContentLoaded = false
     }
@@ -1226,7 +1256,12 @@ public class Note: NSObject {
             _ = Self.showFailure(I18n.str("A file is still being copied into this note, so it was not moved"))
             return
         }
+        if hasUnpersistedChanges {
+            guard flushPendingSave(globalStorage: false) else { return }
+        }
         let destination = project.url.appendingPathComponent(name)
+        var rewrittenAttachmentContent = false
+        let previousContent = NSMutableAttributedString(attributedString: content)
 
         if type == .markdown, container == .none {
             // A multi-select move or a drag carries notes that were never
@@ -1243,14 +1278,21 @@ public class Note: NSObject {
                 return
             }
             let attachments = getAllAttachments()
-            relocateAttachments(attachments, to: project)
-
             if !attachments.isEmpty {
-                save()
+                relocateAttachments(attachments, to: project)
+                rewrittenAttachmentContent = content.string != previousContent.string
             }
         }
 
-        _ = move(to: destination, project: project)
+        guard move(to: destination, project: project) else {
+            if rewrittenAttachmentContent {
+                content = previousContent
+            }
+            return
+        }
+        if rewrittenAttachmentContent {
+            save(globalStorage: false)
+        }
     }
 
     /// Copies each attachment into `project` (`relocateAttachment`), then
@@ -1305,6 +1347,7 @@ public class Note: NSObject {
         if !copied {
             do {
                 try manager.copyItem(at: imageURL, to: target)
+                try? manager.setAttributes([.modificationDate: Date()], ofItemAtPath: target.path)
             } catch {
                 AppDelegate.trackError(error, context: "Note.relocateAttachment")
                 return nil
@@ -1383,9 +1426,9 @@ public class Note: NSObject {
             let rewrote = (targetStorage ?? sharedStorage).rewriteIncomingWikilinks(
                 from: oldTitle, to: settledTitle, excluding: url)
             if rewrote {
-                AppEnvironment.current.wikilinkIndex.renameNote(from: oldTitle, to: settledTitle)
+                AppEnvironment.current.wikilinkIndex.renameNote(from: oldTitle, to: settledTitle, url: url)
             } else if isContentLoaded {
-                AppEnvironment.current.wikilinkIndex.updateNote(title: settledTitle, content: content.string)
+                AppEnvironment.current.wikilinkIndex.updateNote(title: settledTitle, content: content.string, url: url)
             }
         }
         self.title = settledTitle

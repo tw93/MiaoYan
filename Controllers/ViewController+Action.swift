@@ -236,13 +236,34 @@ extension ViewController {
             return
         }
 
-        let value = sender.stringValue
+        let value = sender.stringValue.trimmingCharacters(in: CharacterSet.whitespacesAndNewlines)
         let url = note.url
 
-        let newName = sender.stringValue + "." + note.url.pathExtension
+        guard !value.isEmpty else {
+            sender.stringValue = note.getTitleWithoutLabel()
+            return
+        }
+
+        let escapedName =
+            value
+            .replacingOccurrences(of: ":", with: "-")
+            .replacingOccurrences(of: "/", with: ":")
+
+        guard !escapedName.isEmpty else {
+            sender.stringValue = note.getTitleWithoutLabel()
+            return
+        }
+
+        guard Note.fileNameFits(escapedName, ext: note.url.pathExtension) else {
+            rejectLongTitle(for: note)
+            sender.stringValue = note.getTitleWithoutLabel()
+            return
+        }
+
+        let newName = escapedName + "." + note.url.pathExtension
         let isSoftRename = note.url.lastPathComponent.lowercased() == newName.lowercased()
 
-        if note.project.fileExist(fileName: value, ext: note.url.pathExtension), !isSoftRename {
+        if note.project.fileExist(fileName: escapedName, ext: note.url.pathExtension), !isSoftRename {
             MiaoYanAlert.show(
                 message: I18n.str("Duplicate note name"),
                 informativeText: String(format: I18n.str("Note \"%@\" already exists"), MiaoYanAlert.shortTitle(value)),
@@ -250,17 +271,6 @@ extension ViewController {
             )
 
             note.parseURL()
-            sender.stringValue = note.getTitleWithoutLabel()
-            return
-        }
-
-        guard !value.isEmpty else {
-            sender.stringValue = note.getTitleWithoutLabel()
-            return
-        }
-
-        guard Note.fileNameFits(value, ext: note.url.pathExtension) else {
-            rejectLongTitle(for: note)
             sender.stringValue = note.getTitleWithoutLabel()
             return
         }
@@ -297,9 +307,9 @@ extension ViewController {
             if !note.project.isTrash, !note.project.isExternal {
                 let rewrote = storage.rewriteIncomingWikilinks(from: oldTitle, to: settledTitle, excluding: newUrl)
                 if rewrote {
-                    AppEnvironment.current.wikilinkIndex.renameNote(from: oldTitle, to: settledTitle)
+                    AppEnvironment.current.wikilinkIndex.renameNote(from: oldTitle, to: settledTitle, url: newUrl)
                 } else if note.isContentLoaded {
-                    AppEnvironment.current.wikilinkIndex.updateNote(title: settledTitle, content: note.content.string)
+                    AppEnvironment.current.wikilinkIndex.updateNote(title: settledTitle, content: note.content.string, url: newUrl)
                 }
             }
         } catch {
@@ -406,26 +416,28 @@ extension ViewController {
     }
 
     private func findChangeEndPosition(oldContent: String, newContent: String) -> Int {
-        // Find common prefix length
-        var prefixEnd = 0
-        let oldChars = Array(oldContent)
-        let newChars = Array(newContent)
-        let minLen = min(oldChars.count, newChars.count)
+        // UTF-16 offset (`NSString`), since `NSTextView.setSelectedRange`
+        // indexes UTF-16 code units rather than Swift `Character` clusters.
+        let oldUTF16 = Array(oldContent.utf16)
+        let newUTF16 = Array(newContent.utf16)
+        let minLen = min(oldUTF16.count, newUTF16.count)
 
-        while prefixEnd < minLen && oldChars[prefixEnd] == newChars[prefixEnd] {
+        var prefixEnd = 0
+        while prefixEnd < minLen && oldUTF16[prefixEnd] == newUTF16[prefixEnd] {
             prefixEnd += 1
         }
 
-        // Find common suffix length
         var suffixLen = 0
         while suffixLen < minLen - prefixEnd
-            && oldChars[oldChars.count - 1 - suffixLen] == newChars[newChars.count - 1 - suffixLen]
+            && oldUTF16[oldUTF16.count - 1 - suffixLen] == newUTF16[newUTF16.count - 1 - suffixLen]
         {
             suffixLen += 1
         }
 
-        // Cursor goes to end of changed region in new content
-        return newChars.count - suffixLen
+        let rawOffset = newUTF16.count - suffixLen
+        let ns = newContent as NSString
+        guard rawOffset > 0, rawOffset < ns.length else { return rawOffset }
+        return ns.rangeOfComposedCharacterSequence(at: rawOffset).location
     }
 
     /// Whether `sender` was clicked in the note list's own menu or one of
@@ -639,7 +651,9 @@ extension ViewController {
     }
 
     @IBAction func copyURL(_ sender: Any) {
-        if let note = notesTableView.getSelectedNote(), let title = note.title.addingPercentEncoding(withAllowedCharacters: .urlHostAllowed) {
+        if let note = notesTableView.getSelectedNote(),
+            let title = note.title.addingPercentEncoding(withAllowedCharacters: AppDelegate.gotoAllowedCharacters)
+        {
             let name = "miaoyan://goto/\(title)"
             let pasteboard = NSPasteboard.general
             pasteboard.declareTypes([NSPasteboard.PasteboardType.string], owner: nil)
@@ -713,7 +727,7 @@ extension ViewController {
     }
 
     @IBAction func exportMiaoYanPPT(_ sender: Any) {
-        guard isMiaoYanPPT() else { return }
+        guard isMiaoYanPPT(), !sessionIsExportingPPT, !MPreviewView.isExporting else { return }
 
         // Only enable PPT mode if not already enabled
         let needsDisableAfterExport = !sessionMagicPPTMode
@@ -1401,29 +1415,31 @@ extension ViewController {
             }
         }
 
-        if event.keyCode == kVK_Delete, event.modifierFlags.contains(.command), search.hasFocus() {
+        let hasMarkedComposition = (view.window?.firstResponder as? NSTextView)?.hasMarkedText() == true
+
+        if event.keyCode == kVK_Delete, event.modifierFlags.contains(.command), search.hasFocus(), !hasMarkedComposition {
             search.stringValue.removeAll()
             configureNotesList()
             return false
         }
 
-        if event.keyCode == kVK_Escape, search.hasFocus() {
+        if event.keyCode == kVK_Escape, search.hasFocus(), !hasMarkedComposition {
             search.stringValue.removeAll()
             configureNotesList()
             return false
         }
 
-        if event.keyCode == kVK_Escape, titleLabel.hasFocus() {
+        if event.keyCode == kVK_Escape, titleLabel.hasFocus(), !hasMarkedComposition {
             focusEditArea()
             return false
         }
 
-        if event.keyCode == kVK_Delete, event.modifierFlags.contains(.command), editArea.hasFocus(), shouldUseEditorTextContent {
+        if event.keyCode == kVK_Delete, event.modifierFlags.contains(.command), editArea.hasFocus(), shouldUseEditorTextContent, !hasMarkedComposition {
             editArea.deleteToBeginningOfLine(nil)
             return false
         }
 
-        if event.keyCode == kVK_Delete, event.modifierFlags.contains(.command), titleLabel.hasFocus(), shouldUseEditorTextContent {
+        if event.keyCode == kVK_Delete, event.modifierFlags.contains(.command), titleLabel.hasFocus(), shouldUseEditorTextContent, !hasMarkedComposition {
             updateTitle(newTitle: "")
             return false
         }

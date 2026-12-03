@@ -65,20 +65,29 @@ final class LocalMediaSchemeHandler: NSObject, WKURLSchemeHandler {
     /// Reads the file `url` names, off the main thread: the whole file, or
     /// the part a `Range: bytes=…` header asks for.
     /// The image or audiovisual file a `miaoyan-file://` address names, or
-    /// nil for any other address or kind of file.
+    /// nil for any other address or kind of file. Symlinks are resolved first
+    /// so `chart.svg -> ~/.ssh/id_ed25519` is judged by its real target's type.
     nonisolated static func file(for url: URL) -> URL? {
         guard url.scheme == HtmlManager.localMediaScheme else { return nil }
         let fileURL = URL(fileURLWithPath: url.path)
-        guard let type = UTType(filenameExtension: fileURL.pathExtension),
+        let resolved = fileURL.resolvingSymlinksInPath()
+        guard let type = UTType(filenameExtension: resolved.pathExtension),
             type.conforms(to: .image) || type.conforms(to: .audiovisualContent)
         else { return nil }
-        return fileURL
+        return resolved
     }
 
     nonisolated static func reply(to url: URL?, range: String?) async -> Reply {
         guard let url, url.scheme == HtmlManager.localMediaScheme else { return .failure(.unsupportedURL) }
         guard let fileURL = file(for: url) else { return .failure(.noPermissionsToReadFile) }
         guard let type = UTType(filenameExtension: fileURL.pathExtension) else { return .failure(.noPermissionsToReadFile) }
+        if type == .svg, let head = try? FileHandle(forReadingFrom: fileURL) {
+            let sample = (try? head.read(upToCount: 4096)) ?? Data()
+            try? head.close()
+            guard let text = String(data: sample, encoding: .utf8), text.localizedCaseInsensitiveContains("<svg") else {
+                return .failure(.noPermissionsToReadFile)
+            }
+        }
         guard let handle = try? FileHandle(forReadingFrom: fileURL) else { return .failure(.fileDoesNotExist) }
         defer { try? handle.close() }
         guard let size = try? handle.seekToEnd() else { return .failure(.cannotOpenFile) }

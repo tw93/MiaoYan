@@ -332,5 +332,7 @@ final class PdfFinisherTests: XCTestCase {
         XCTAssertEqual(PdfTextRepair.ideograph(for: 0x2FCA, font: ".HiraKakuInterface-W6"), 0x9ED2)
         XCTAssertEqual(PdfTextRepair.ideograph(for: 0x2FCA, font: ".HiraginoSansGBInterface-W3"), PdfTextRepair.ideograph(for: 0x2FCA, font: "HiraginoSansGB-W3"))
         XCTAssertEqual(PdfTextRepair.ideograph(for: 0x2FCA, font: ".NoSuchInterface-W3"), 0x9ED1, "an unknown UI face falls back on PingFang SC")
+        let overflowRange = "1 beginbfrange\n<00000000><ffffffff><2f00>\nendbfrange"
+        XCTAssertNil(PdfTextRepair.rewrite(overflowRange, using: lookup), "out-of-BMP bfrange bounds must not overflow or expand")
     }
 }

@@ -109,6 +109,15 @@ final class S3UploaderTests: XCTestCase {
         XCTAssertEqual(parsed("s3-photos.s3.us-west-2.amazonaws.com").bucket, "s3-photos")
         XCTAssertEqual(parsed("s3-photos.s3.us-west-2.amazonaws.com").base, "https://s3.us-west-2.amazonaws.com")
         XCTAssertEqual(parsed("my.s3-backup.s3.eu-west-1.amazonaws.com").bucket, "my.s3-backup")
+        // Virtual-hosted non-Amazon endpoints (Backblaze B2, Wasabi, AWS China)
+        // and virtual-hosted addresses typed with `/bucket` or capital letters.
+        XCTAssertEqual(parsed("photos.s3.us-west-004.backblazeb2.com").bucket, "photos")
+        XCTAssertEqual(parsed("photos.s3.us-west-004.backblazeb2.com").base, "https://s3.us-west-004.backblazeb2.com")
+        XCTAssertEqual(parsed("photos.s3.cn-north-1.amazonaws.com.cn").bucket, "photos")
+        XCTAssertEqual(parsed("photos.s3.cn-north-1.amazonaws.com.cn").base, "https://s3.cn-north-1.amazonaws.com.cn")
+        XCTAssertEqual(parsed("Photos.s3.eu-west-1.amazonaws.com").bucket, "photos")
+        XCTAssertEqual(parsed("https://photos.s3.eu-west-1.amazonaws.com/photos").bucket, "photos")
+        XCTAssertEqual(parsed("https://photos.s3.eu-west-1.amazonaws.com/photos").base, "https://s3.eu-west-1.amazonaws.com")
 
         let request = try S3Uploader.putRequest(
             config: S3UploadConfig(endpoint: "photos.s3.eu-west-1.amazonaws.com", accessKeyID: "k", secretAccessKey: "s", publicURL: "img.example.com"),
@@ -239,6 +248,9 @@ final class S3UploaderTests: XCTestCase {
     @MainActor
     func testTheSheetsFieldsStartWhereItsTextStarts() async throws {
         guard #available(macOS 26, *) else { throw XCTSkip("the alignment is measured on macOS 26's alert") }
+        let previousSecretOverride = S3UploadSettings.secretOverride
+        S3UploadSettings.secretOverride = { nil }
+        defer { S3UploadSettings.secretOverride = previousSecretOverride }
         let controller = EditorPrefsViewController()
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 568, height: 500), styleMask: [.titled], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false

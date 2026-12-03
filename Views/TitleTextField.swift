@@ -55,6 +55,7 @@ class TitleTextField: NSTextField, NSTextFieldDelegate {
     }
 
     public func updateNotesTableView() {
+        isEditable = true
         guard let vc = AppContext.shared.viewController,
             let note = vc.notesTableView.getSelectedNote()
         else { return }
