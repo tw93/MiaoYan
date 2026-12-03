@@ -22,6 +22,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
     /// `miao open` sends when it launches the app.
     public var pendingGoto: URL?
     public var pendingHandoff: HandoffPayload?
+    public var isAwaitingHandoff = false
+    var handoffLaunchFallback: DispatchWorkItem?
     let appContext = AppContext.shared
     private var updaterController: SPUStandardUpdaterController?
 
@@ -124,26 +126,34 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         }
         if #available(macOS 14, *), ShellWindowController.isRequested {
             let shell = ShellWindowController()
-            shell.showWindow(nil)
             shellWindowController = shell
             // A file double-clicked in Finder can arrive before the window.
-            // So can a link that arrived before it.
+            // So can a link or Handoff continuation that arrived before it.
             if let url = urls?.first {
                 urls = nil
+                shell.showWindow(nil)
                 shell.model.openSingle(url, siblingFiles: Self.siblingNoteFiles(of: url))
             } else if let query = searchQuery {
                 searchQuery = nil
+                shell.showWindow(nil)
                 shell.model.search(for: query)
             } else if newName != nil || newContent != nil {
+                shell.showWindow(nil)
                 shell.model.createNote(name: newName ?? "", content: newContent ?? "")
                 newName = nil
                 newContent = nil
             } else if let goto = pendingGoto {
                 pendingGoto = nil
+                shell.showWindow(nil)
                 RouteMiaoYanGoto(goto)
             } else if let handoff = pendingHandoff {
                 pendingHandoff = nil
+                isAwaitingHandoff = false
                 routeHandoff(handoff)
+            } else if isAwaitingHandoff {
+                scheduleHandoffLaunchFallback()
+            } else {
+                shell.showWindow(nil)
             }
             return
         }
@@ -161,12 +171,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         }
         normalizeMainWindowFrame(mainWC.window)
 
-        // Apply fade-in for first launch to match re-open behavior and hide initial blank state
-        mainWC.window?.alphaValue = 0
-        mainWC.window?.makeKeyAndOrderFront(nil)
-
         mainWindowController = mainWC
         appContext.bind(viewController: mainWC.window?.contentViewController as? ViewController)
+        _ = mainWC.window?.contentViewController?.view
         normalizeMainWindowFrame(mainWC.window)
         DispatchQueue.main.async { [weak self, weak window = mainWC.window] in
             self?.normalizeMainWindowFrame(window)
@@ -176,16 +183,44 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
 
         if let handoff = pendingHandoff {
             pendingHandoff = nil
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
-                self?.routeHandoff(handoff)
-            }
+            isAwaitingHandoff = false
+            routeHandoff(handoff)
+        } else if isAwaitingHandoff {
+            scheduleHandoffLaunchFallback()
+        } else {
+            mainWC.window?.makeKeyAndOrderFront(nil)
         }
+    }
 
-        // Failsafe: Ensure window reveals after 3 seconds even if list loading hangs or fails
-        DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
-            mainWC.revealWindowWhenReady()
+    func scheduleHandoffLaunchFallback() {
+        handoffLaunchFallback?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            guard let self, self.isAwaitingHandoff else { return }
+            self.finishAwaitingHandoffWithoutPayload()
         }
+        handoffLaunchFallback = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6, execute: work)
+    }
 
+    func cancelHandoffLaunchWait() {
+        isAwaitingHandoff = false
+        handoffLaunchFallback?.cancel()
+        handoffLaunchFallback = nil
+    }
+
+    func finishAwaitingHandoffWithoutPayload() {
+        cancelHandoffLaunchWait()
+        if #available(macOS 14, *), let shell = shellWindowController as? ShellWindowController {
+            if shell.window?.isVisible != true { shell.showWindow(nil) }
+            NSApp.activate(ignoringOtherApps: true)
+            return
+        }
+        if let vc = ViewController.shared() {
+            vc.configureNotesList()
+            vc.handleForAppMode()
+        }
+        mainWindowController?.window?.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {

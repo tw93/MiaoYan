@@ -440,13 +440,15 @@ class ViewController:
         configureShortcuts()
         configureDelegates()
         configureLayout()
-        let hasStashedUrls: Bool
-        if let appDelegate = NSApplication.shared.delegate as? AppDelegate, appDelegate.urls != nil {
-            hasStashedUrls = true
+        let hasStashedLaunchTarget: Bool
+        if let appDelegate = NSApplication.shared.delegate as? AppDelegate,
+            appDelegate.urls != nil || appDelegate.pendingHandoff != nil || appDelegate.isAwaitingHandoff
+        {
+            hasStashedLaunchTarget = true
         } else {
-            hasStashedUrls = false
+            hasStashedLaunchTarget = false
         }
-        if !hasStashedUrls {
+        if !hasStashedLaunchTarget {
             configureNotesList()
         }
         configureEditor()
@@ -590,6 +592,10 @@ class ViewController:
             } else if let goto = appDelegate.pendingGoto {
                 appDelegate.pendingGoto = nil
                 pendingLink = { appDelegate.RouteMiaoYanGoto(goto) }
+            }
+            if appDelegate.pendingHandoff != nil || appDelegate.isAwaitingHandoff {
+                applyEditorModePreferenceChange()
+                return
             }
         }
         handleForAppMode()
@@ -1539,12 +1545,11 @@ class ViewController:
     }
 
     func revealEditor() {
-        guard editAreaScroll.alphaValue == 0 else { return }
-        NSAnimationContext.runAnimationGroup { context in
-            context.duration = Theme.Motion.change
-            context.timingFunction = Theme.Motion.curve
-            self.editAreaScroll.animator().alphaValue = 1
-            self.titleLabel.animator().alphaValue = 1
+        if editAreaScroll.alphaValue < 1 {
+            editAreaScroll.alphaValue = 1
+        }
+        if titleLabel.alphaValue < 1 {
+            titleLabel.alphaValue = 1
         }
     }
 }

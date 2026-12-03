@@ -50,6 +50,8 @@ struct FillOptions {
     static let `default` = FillOptions(highlight: false, saveTyping: false, force: false, needScrollToCursor: true)
     static let forced = FillOptions(highlight: true, saveTyping: false, force: true, needScrollToCursor: true)
     static let silent = FillOptions(highlight: true, saveTyping: false, force: true, needScrollToCursor: false)
+    static let handoff = FillOptions(
+        highlight: true, saveTyping: false, force: true, needScrollToCursor: false, animatePreview: false)
     static let searchHit = FillOptions(
         highlight: true, saveTyping: false, force: true, needScrollToCursor: true, jumpsToSearchMatch: true)
 }
@@ -599,6 +601,7 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
             viewController.titleLabel.isHidden = false
             viewController.titleBarView.alphaValue = 1
             viewController.titleLabel.alphaValue = 1
+            viewController.editAreaScroll.alphaValue = 1
             // Restore titiebarHeight in case a PPT/Presentation exit left
             // the constraint stuck at 0. isHidden=false alone is not enough:
             // the height is enforced by the IBOutlet constraint and stays

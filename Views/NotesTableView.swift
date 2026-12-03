@@ -48,6 +48,7 @@ class NotesTableView: NSTableView {
 
     public var loadingQueue = OperationQueue()
     public var fillTimestamp: Int64?
+    var suppressTableFill = false
     private var scrollSaveWorkItem: DispatchWorkItem?
 
     override func draw(_ dirtyRect: NSRect) {
@@ -317,7 +318,7 @@ class NotesTableView: NSTableView {
                 saveScrollPosition()
             }
 
-            if !UserDataService.instance.shouldBlockEditAreaUpdate() {
+            if !suppressTableFill, !UserDataService.instance.shouldBlockEditAreaUpdate() {
                 vc.editArea.fill(note: note, options: .silent)
                 // A search result opens at its first match, as the shell's
                 // list does; the preview jumps through

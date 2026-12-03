@@ -171,12 +171,27 @@ extension ShellModel {
         }
     }
 
+    func selectNoteFolderIfNeeded(_ note: Note) {
+        if note.isTrash() {
+            if scope != .trash { scope = .trash }
+        } else if !note.project.isRoot, !note.project.isExternal {
+            if revealFolder(atPath: note.project.url.path) != nil {
+                scope = .project(note.project.url)
+                reload()
+            } else if !notes.contains(where: { $0 === note }) {
+                scope = .all
+            }
+        } else if !notes.contains(where: { $0 === note }) {
+            scope = .all
+        }
+    }
+
     func openHandoffNote(_ note: Note, bodyLine: Int, isEditing: Bool = false) {
         if isPresenting { setPresenting(false) }
         if isEditing, editorMode == .preview { setMode(.edit) }
         searchText = ""
         isSearchOpen = false
-        if !notes.contains(where: { $0 === note }) { scope = .all }
+        selectNoteFolderIfNeeded(note)
         refreshNow(selecting: note.url)
         if bodyLine > 0 {
             if editorMode == .preview {

@@ -71,6 +71,7 @@ extension EditTextView {
                     previewView.isHidden = false
                     previewView.alphaValue = 1.0
                 }
+                let animateReveal = options.animatePreview
                 previewView.load(note: note, force: options.force) {
                     if shouldGateReveal {
                         DispatchQueue.main.asyncAfter(deadline: .now()) { [weak self] in
@@ -82,11 +83,15 @@ extension EditTextView {
                                 || self.isSplitModeActive
                             guard shouldShowPreview else { return }
                             previewView.isHidden = false
-                            NSAnimationContext.runAnimationGroup({ context in
-                                context.duration = Theme.Motion.previewFade
-                                context.timingFunction = Theme.Motion.curve
-                                previewView.animator().alphaValue = 1.0
-                            })
+                            if animateReveal {
+                                NSAnimationContext.runAnimationGroup({ context in
+                                    context.duration = Theme.Motion.previewFade
+                                    context.timingFunction = Theme.Motion.curve
+                                    previewView.animator().alphaValue = 1.0
+                                })
+                            } else {
+                                previewView.alphaValue = 1.0
+                            }
                         }
                     }
                 }

@@ -1081,7 +1081,7 @@ final class ShellModel {
         if isPresenting { setPresenting(false) }
         searchText = ""
         isSearchOpen = false
-        if !notes.contains(where: { $0 === note }) { scope = .all }
+        selectNoteFolderIfNeeded(note)
         refreshNow(selecting: note.url)
         if let headingFragment, !headingFragment.isEmpty {
             if editorMode == .preview {

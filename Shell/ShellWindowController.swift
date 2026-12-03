@@ -1,6 +1,7 @@
 import AppKit
 import Carbon.HIToolbox
 import KeyboardShortcuts
+import MiaoYanCore
 import SwiftUI
 
 /// Hosts the SwiftUI shell in a window of its own. Until it reaches parity
@@ -127,6 +128,13 @@ final class ShellWindowController: NSWindowController, NSWindowDelegate, NSMenuI
     private var scrollMonitor: Any?
     private var menuClickMonitor: Any?
     private var terminateObserver: NSObjectProtocol?
+
+    override func updateUserActivityState(_ activity: NSUserActivity) {
+        if activity.activityType == HandoffPayload.activityType {
+            MacHandoffCoordinator.shared.userActivityWillSave(activity)
+        }
+        super.updateUserActivityState(activity)
+    }
 
     /// The storyboard window's launch guard: a saved frame that is off every
     /// screen or smaller than the layout needs, or any frame when `force`,

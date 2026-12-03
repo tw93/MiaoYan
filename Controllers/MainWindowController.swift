@@ -1,4 +1,5 @@
 import AppKit
+import MiaoYanCore
 
 @MainActor
 class MainWindowController: NSWindowController, NSWindowDelegate, NSWindowRestoration {
@@ -116,25 +117,10 @@ class MainWindowController: NSWindowController, NSWindowDelegate, NSWindowRestor
 
     func makeNew() {
         applyMiaoYanAppearance()
-
-        // Check if window needs to be shown (and wasn't just minimized)
-        // We use a fade-in effect to mask any potential white flashes during initial render
-        let needsFadeIn = !(window?.isVisible ?? false) && !(window?.isMiniaturized ?? false)
-
-        if needsFadeIn {
-            window?.alphaValue = 0
-        }
-
+        window?.alphaValue = 1
         window?.makeKeyAndOrderFront(self)
         NSApp.activate(ignoringOtherApps: true)
-
         refreshEditArea(focusSearch: true)
-
-        if needsFadeIn {
-            // Delay the fade-in just enough to ensure the view hierarchy and transparent backgrounds
-            // have completely repainted. This ensures "start with nothing, then fade in after loaded".
-            revealWindowWhenReady()
-        }
     }
 
     func refreshEditArea(focusSearch: Bool = false) {
@@ -164,18 +150,17 @@ class MainWindowController: NSWindowController, NSWindowDelegate, NSWindowRestor
             editor: AppContext.shared.viewController?.editArea, list: notesListUndoManager)
     }
 
-    // MARK: - Window Reveal Animation
+    override func updateUserActivityState(_ activity: NSUserActivity) {
+        if activity.activityType == HandoffPayload.activityType {
+            MacHandoffCoordinator.shared.userActivityWillSave(activity)
+        }
+        super.updateUserActivityState(activity)
+    }
+
+    // MARK: - Window Reveal
     func revealWindowWhenReady() {
         guard let window = window, window.alphaValue < 1 else { return }
-
-        // Wait slightly to ensure WebView layout is finalized (run loop cycle)
-        DispatchQueue.main.async {
-            NSAnimationContext.runAnimationGroup { context in
-                context.duration = Theme.Motion.change
-                context.timingFunction = Theme.Motion.curve
-                window.animator().alphaValue = 1
-            }
-        }
+        window.alphaValue = 1
     }
 
     public static func shared() -> NSWindow? {

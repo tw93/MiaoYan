@@ -248,25 +248,7 @@ extension AppDelegate {
                 }
             }
         } else if notes.count == 1 {
-            if let items = vc.storageOutlineView.sidebarItems {
-                // Handle the scenario where the note sits in the root project
-                var sidebarIndex = 0
-                if let sidebarItem = items.first(where: { ($0 as? SidebarItem)?.project == notes[0].project }) {
-                    sidebarIndex = vc.storageOutlineView.row(forItem: sidebarItem)
-                }
-                let targetNote = notes[0]
-                let targetHeading = headingFragment
-                vc.updateTable {
-                    DispatchQueue.main.async {
-                        vc.storageOutlineView.selectRowIndexes([sidebarIndex], byExtendingSelection: false)
-                        Self.selectWhenListed(targetNote, in: vc) {
-                            if let targetHeading, !targetHeading.isEmpty {
-                                vc.editArea.scrollToMarkdownHeading(targetHeading, in: targetNote)
-                            }
-                        }
-                    }
-                }
-            }
+            openLibraryNote(notes[0], in: vc, headingFragment: headingFragment)
         } else {
             vc.toastNoTitle()
         }
@@ -402,14 +384,41 @@ extension AppDelegate {
     // MARK: - Apple Handoff
 
     @MainActor
+    func application(_ application: NSApplication, willContinueUserActivityWithType userActivityType: String) -> Bool {
+        guard userActivityType == HandoffPayload.activityType else { return false }
+        if mainWindowController == nil, shellWindowController == nil {
+            isAwaitingHandoff = true
+        }
+        return true
+    }
+
+    @MainActor
+    func application(
+        _ application: NSApplication,
+        didFailToContinueUserActivityWithType userActivityType: String,
+        error: any Error
+    ) {
+        guard userActivityType == HandoffPayload.activityType, isAwaitingHandoff else { return }
+        finishAwaitingHandoffWithoutPayload()
+    }
+
+    @MainActor
     func application(
         _ application: NSApplication,
         continue userActivity: NSUserActivity,
         restorationHandler: @escaping ([any NSUserActivityRestoring]) -> Void
     ) -> Bool {
-        guard userActivity.activityType == HandoffPayload.activityType,
-            let payload = HandoffPayload(userInfo: userActivity.userInfo)
-        else {
+        guard userActivity.activityType == HandoffPayload.activityType else {
+            return false
+        }
+        cancelHandoffLaunchWait()
+        let rawInfo: [AnyHashable: Any]? = {
+            if let info = userActivity.userInfo, !info.isEmpty { return info }
+            if let title = userActivity.title, !title.isEmpty { return [HandoffPayload.titleKey: title] }
+            return nil
+        }()
+        guard let payload = HandoffPayload(userInfo: rawInfo) else {
+            finishAwaitingHandoffWithoutPayload()
             return false
         }
         routeHandoff(payload)
@@ -419,30 +428,46 @@ extension AppDelegate {
     @MainActor
     func routeHandoff(_ payload: HandoffPayload) {
         let storage = AppEnvironment.current.storage
-        let rootURL = storage.getDefault()?.url ?? UserDefaultsManagement.storageUrl
-        let resolvedURL = rootURL.flatMap { HandoffPayload.resolveNoteURL(relativePath: payload.relativePath, under: $0) }
+        let candidateRoots: [URL] =
+            ([storage.getDefault()?.url]
+            + storage.getRootProjects().map { Optional($0.url) }
+            + [UserDefaultsManagement.storageUrl, UserDefaultsManagement.iCloudDocumentsContainer]).compactMap { $0 }
+        let resolvedURL = candidateRoots.lazy.compactMap {
+            HandoffPayload.resolveNoteURL(relativePath: payload.relativePath, under: $0)
+        }.first
         if let resolvedURL, !FileManager.default.fileExists(atPath: resolvedURL.path) {
             let placeholder = resolvedURL.deletingLastPathComponent()
                 .appendingPathComponent(".\(resolvedURL.lastPathComponent).icloud")
             if FileManager.default.fileExists(atPath: placeholder.path) {
                 try? FileManager.default.startDownloadingUbiquitousItem(at: placeholder)
+                if #available(macOS 14, *), let shell = shellWindowController as? ShellWindowController {
+                    if shell.window?.isVisible != true { shell.showWindow(nil) }
+                } else {
+                    mainWindowController?.makeNew()
+                }
                 NSApp.activate(ignoringOtherApps: true)
                 _ = Note.showFailure(I18n.str("This note could not be read, so it was left as it is"))
                 return
             }
         }
-        let matchedNote = Self.handoffNote(title: payload.title, at: resolvedURL, in: storage.noteList) {
+        var matchedNote = Self.handoffNote(title: payload.title, at: resolvedURL, in: storage.noteList) {
             storage.getBy(url: $0) ?? storage.addLibraryNote(at: $0)
+        }
+        if matchedNote == nil, resolvedURL == nil, !payload.title.isEmpty {
+            let indexed = AppEnvironment.current.wikilinkIndex.notes(titled: payload.title, in: storage)
+            if indexed.count == 1 {
+                matchedNote = indexed.first
+            }
         }
 
         if #available(macOS 14, *), let shell = shellWindowController as? ShellWindowController {
-            if shell.window?.isVisible != true { shell.showWindow(nil) }
-            NSApp.activate(ignoringOtherApps: true)
             if let matchedNote {
                 shell.model.openHandoffNote(matchedNote, bodyLine: payload.bodyLine, isEditing: payload.isEditing)
             } else if !payload.title.isEmpty {
                 shell.model.openNote(titled: payload.title)
             }
+            if shell.window?.isVisible != true { shell.showWindow(nil) }
+            NSApp.activate(ignoringOtherApps: true)
             return
         }
 
@@ -450,35 +475,124 @@ extension AppDelegate {
             pendingHandoff = payload
             return
         }
-        mainWindowController?.makeNew()
-        NSApp.activate(ignoringOtherApps: true)
         guard let matchedNote else {
+            mainWindowController?.makeNew()
+            NSApp.activate(ignoringOtherApps: true)
             if !payload.title.isEmpty {
                 openGotoTarget(payload.title)
             }
             return
         }
-        if let items = vc.storageOutlineView.sidebarItems {
-            var sidebarIndex = 0
-            if let sidebarItem = items.first(where: { ($0 as? SidebarItem)?.project == matchedNote.project }) {
-                sidebarIndex = vc.storageOutlineView.row(forItem: sidebarItem)
+        openLibraryNote(matchedNote, in: vc, bodyLine: payload.bodyLine, wantsEditing: payload.isEditing)
+    }
+
+    /// Selects and expands `matchedNote`'s folder in the sidebar, updates the
+    /// note list in a single pass, opens `matchedNote` without preview fade,
+    /// and brings the window forward once ready.
+    @MainActor
+    func openLibraryNote(
+        _ matchedNote: Note,
+        in vc: ViewController,
+        bodyLine: Int = 0,
+        wantsEditing: Bool = false,
+        headingFragment: String? = nil
+    ) {
+        matchedNote.ensureContentLoaded()
+        if vc.storageOutlineView.sidebarItems == nil {
+            vc.storageOutlineView.reloadSidebar()
+        }
+        let sidebarRow = Self.resolveSidebarRow(for: matchedNote, in: vc.storageOutlineView)
+        let targetItem = sidebarRow.flatMap { vc.storageOutlineView.item(atRow: $0) as? SidebarItem }
+        let targetProjects: [Project]? = targetItem?.project.map { [$0] }
+
+        vc.storageOutlineView.isLaunch = false
+        vc.search.stringValue = ""
+        UserDefaultsManagement.lastSelectedURL = matchedNote.url
+
+        if let row = sidebarRow, let item = targetItem {
+            UserDataService.instance.lastType = item.type.rawValue
+            UserDataService.instance.lastProject = item.project?.url
+            UserDataService.instance.lastName = item.name
+            if item.type != .Opened {
+                UserDefaultsManagement.lastProject = vc.storageOutlineView.rowIgnoringOpened(row)
+                UserDefaultsManagement.lastProjectPath = item.type == .Category ? item.project?.url.path : nil
             }
-            let targetLine = payload.bodyLine
-            let wantsEditing = payload.isEditing
-            vc.updateTable {
-                DispatchQueue.main.async {
-                    vc.storageOutlineView.selectRowIndexes([sidebarIndex], byExtendingSelection: false)
-                    Self.selectWhenListed(matchedNote, in: vc) {
-                        if wantsEditing, UserDefaultsManagement.preview {
-                            vc.disablePreview()
-                        }
-                        if targetLine > 0 {
-                            vc.editArea.whenHolding(matchedNote) {
-                                vc.editArea.scrollToSourceLine(targetLine, in: matchedNote)
-                            }
-                        }
+            if vc.storageOutlineView.selectedRow != row {
+                UserDataService.instance.skipSidebarSelection = true
+                vc.storageOutlineView.selectRowIndexes([row], byExtendingSelection: false)
+                UserDataService.instance.skipSidebarSelection = false
+            }
+            vc.storageOutlineView.scrollRowToVisible(row)
+        }
+
+        vc.updateTable(sidebarItem: targetItem, projects: targetProjects) { [weak self] in
+            if wantsEditing, UserDefaultsManagement.preview {
+                vc.disablePreview()
+            }
+            if let index = vc.notesTableView.getIndex(matchedNote) {
+                vc.notesTableView.suppressTableFill = true
+                vc.notesTableView.selectRowIndexes([index], byExtendingSelection: false)
+                vc.notesTableView.suppressTableFill = false
+                vc.notesTableView.scrollRowToVisible(row: index, animated: false)
+            }
+            vc.editArea.fill(note: matchedNote, options: .handoff)
+            vc.revealEditor()
+            self?.mainWindowController?.makeNew()
+            NSApp.activate(ignoringOtherApps: true)
+            Self.scrollOpenedNote(matchedNote, in: vc, bodyLine: bodyLine, headingFragment: headingFragment)
+        }
+    }
+
+    @MainActor
+    static func resolveSidebarRow(for note: Note, in outlineView: SidebarProjectView) -> Int? {
+        if !note.project.isRoot, !note.project.isTrash, !note.project.isExternal {
+            let folderPath = note.project.url.path
+            if let row = outlineView.revealRow(forProjectPath: folderPath) {
+                return row
+            }
+            outlineView.reloadSidebar()
+            if let row = outlineView.revealRow(forProjectPath: folderPath) {
+                return row
+            }
+        }
+        let fallbackType: SidebarItemType = note.project.isExternal ? .Opened : (note.isTrash() ? .Trash : .All)
+        return outlineView.rowForSidebarSelection(type: fallbackType, projectURL: nil, name: nil)
+    }
+
+    @MainActor
+    private static func scrollOpenedNote(
+        _ note: Note,
+        in vc: ViewController,
+        bodyLine: Int,
+        headingFragment: String?
+    ) {
+        if let headingFragment, !headingFragment.isEmpty {
+            if vc.editArea.isPreviewModeActive {
+                let markdown = note.content.string
+                if let line =
+                    NoteMetadataIndex.headingMatchBodyLine(for: headingFragment, in: markdown)
+                    ?? NoteMetadataIndex.firstMatchBodyLine(for: headingFragment, in: markdown),
+                    line > 0
+                {
+                    vc.editArea.markdownView?.runWhenShowing(note) { [weak pv = vc.editArea.markdownView] in
+                        pv?.scrollToLine(CGFloat(line))
                     }
                 }
+            } else {
+                vc.editArea.whenHolding(note) {
+                    vc.editArea.scrollToMarkdownHeading(headingFragment, in: note)
+                }
+            }
+            return
+        }
+        guard bodyLine > 0 else { return }
+        if vc.editArea.isPreviewModeActive {
+            vc.editArea.markdownView?.runWhenShowing(note) { [weak pv = vc.editArea.markdownView] in
+                pv?.scrollToLine(CGFloat(bodyLine))
+            }
+        } else {
+            vc.editArea.whenHolding(note) {
+                vc.editArea.scrollToSourceLine(bodyLine, in: note)
             }
         }
     }
@@ -572,7 +686,6 @@ final class MacHandoffCoordinator: NSObject, NSUserActivityDelegate {
         activity.isEligibleForHandoff = true
         activity.isEligibleForSearch = false
         activity.userInfo = payload.userInfo
-        activity.needsSave = true
         return activity
     }
 
@@ -601,6 +714,7 @@ final class MacHandoffCoordinator: NSObject, NSUserActivityDelegate {
             payloadBox.set(payload)
             activity = existing
             activity.title = note.title
+            activity.addUserInfoEntries(from: payload.userInfo)
             activity.needsSave = true
         } else {
             currentActivity?.invalidate()

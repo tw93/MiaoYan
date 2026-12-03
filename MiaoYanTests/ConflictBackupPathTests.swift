@@ -104,4 +104,54 @@ final class ConflictBackupPathTests: XCTestCase {
         XCTAssertTrue(AppDelegate.handoffNote(title: "weekly", at: nil, in: [listed]) { _ in nil } === listed, "one note has the title")
         XCTAssertNil(AppDelegate.handoffNote(title: "Weekly", at: nil, in: [listed, unlisted]) { _ in nil }, "two notes share it")
     }
+
+    @MainActor
+    func testHandoffResolvesNestedFolderRowAndPreservesPayloadAcrossWillSave() throws {
+        let root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("HandoffFolder-\(UUID().uuidString)", isDirectory: true)
+        let work = root.appendingPathComponent("Work", isDirectory: true)
+        let year = work.appendingPathComponent("2026", isDirectory: true)
+        try FileManager.default.createDirectory(at: year, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+
+        let noteURL = year.appendingPathComponent("OKR.md")
+        try "# OKR\nBody".write(to: noteURL, atomically: true, encoding: .utf8)
+        let workProject = Project(url: work, label: "Work")
+        let yearProject = Project(url: year, label: "2026", parent: workProject)
+        let nestedNote = Note(url: noteURL, with: yearProject)
+
+        let outlineView = SidebarProjectView(frame: NSRect(x: 0, y: 0, width: 200, height: 300))
+        let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("sidebar"))
+        outlineView.addTableColumn(column)
+        outlineView.outlineTableColumn = column
+        outlineView.dataSource = outlineView
+        outlineView.sidebarItems = [
+            SidebarItem(name: "MiaoYan", type: .Brand),
+            SidebarItem(name: "All Notes", type: .All),
+            SidebarItem(name: "Work", project: workProject, type: .Category),
+        ]
+        outlineView.reloadData()
+
+        let resolvedRow = try XCTUnwrap(AppDelegate.resolveSidebarRow(for: nestedNote, in: outlineView))
+        let selectedItem = try XCTUnwrap(outlineView.item(atRow: resolvedRow) as? SidebarItem)
+        XCTAssertEqual(selectedItem.project?.url.path, yearProject.url.path)
+
+        let rootProject = Project(url: root, label: "Root", isRoot: true)
+        let rootNoteURL = root.appendingPathComponent("Welcome.md")
+        try "# Welcome".write(to: rootNoteURL, atomically: true, encoding: .utf8)
+        let rootNote = Note(url: rootNoteURL, with: rootProject)
+        let rootRow = try XCTUnwrap(AppDelegate.resolveSidebarRow(for: rootNote, in: outlineView))
+        let rootItem = try XCTUnwrap(outlineView.item(atRow: rootRow) as? SidebarItem)
+        XCTAssertEqual(rootItem.type, .All)
+
+        let activity = try XCTUnwrap(
+            MacHandoffCoordinator.shared.makeActivity(for: nestedNote, storageRoot: root, bodyLine: 5, isEditing: false)
+        )
+        XCTAssertEqual(HandoffPayload(userInfo: activity.userInfo)?.relativePath, "Work/2026/OKR.md")
+        activity.userInfo = [:]
+        MacHandoffCoordinator.shared.userActivityWillSave(activity)
+        let restored = try XCTUnwrap(HandoffPayload(userInfo: activity.userInfo))
+        XCTAssertEqual(restored.relativePath, "Work/2026/OKR.md")
+        XCTAssertEqual(restored.bodyLine, 5)
+    }
 }
