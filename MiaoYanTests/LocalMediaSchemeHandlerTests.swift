@@ -225,4 +225,26 @@ final class LocalMediaSchemeHandlerTests: XCTestCase {
         XCTAssertTrue(HtmlManager.previewStyle().contains("--r-main-font-size: 18px"))
         XCTAssertTrue(HtmlManager.lightModeExportCSS().contains("--diagram-bg: #f7f7f7"))
     }
+
+    /// A note in a subfolder showing a picture from its parent's `i/`, and
+    /// one pointing at a picture outside the library, render and export as
+    /// they did in 4.12: the default iCloud library stores no `storageUrl`,
+    /// so a check against that key turned both into "Image Not Found".
+    func testImagesOutsideTheNotesFolderStillRenderAndExport() throws {
+        let images = directory.appendingPathComponent("i", isDirectory: true)
+        let sub = directory.appendingPathComponent("Work/2026", isDirectory: true)
+        let elsewhere = FileManager.default.temporaryDirectory.appendingPathComponent("MiaoYanPictures-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: elsewhere) }
+        for folder in [images, sub, elsewhere] { try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true) }
+        try Data([0x89, 0x50, 0x4E, 0x47]).write(to: images.appendingPathComponent("chart.png"))
+        let outside = elsewhere.appendingPathComponent("photo.png")
+        try Data([0x89, 0x50, 0x4E, 0x47]).write(to: outside)
+        let html = try XCTUnwrap(renderMarkdownHTML(markdown: "![](../../i/chart.png)\n\n![](\(outside.path))", useGithubLineBreak: false))
+
+        let processed = HtmlManager.processImages(in: html, imagesStorage: sub)
+        XCTAssertFalse(processed.contains("Image Not Found"), processed)
+        XCTAssertTrue(processed.contains(HtmlManager.localMediaURL(forPath: outside.path)), processed)
+        let embedded = HtmlManager.embedLocalImages(in: html, imagesStorage: sub)
+        XCTAssertEqual(embedded.components(separatedBy: "data:image/png;base64,iVBORw==").count, 3, embedded)
+    }
 }

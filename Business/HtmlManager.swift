@@ -451,27 +451,6 @@ class HtmlManager {
         return candidate
     }
 
-    /// Folders from which a note at `imagesStorage` may embed or serve local
-    /// media: the note's own folder, plus the library root when `imagesStorage`
-    /// sits inside it (for `../i/...` links across library folders).
-    static func allowedLocalRoots(for imagesStorage: URL) -> [String] {
-        let resolvedFolder = imagesStorage.resolvingSymlinksInPath().standardizedFileURL.path
-        var roots = [resolvedFolder]
-        if let storedPath = UserDefaults.standard.string(forKey: "storageUrl"), !storedPath.isEmpty {
-            let expanded = (storedPath as NSString).expandingTildeInPath
-            let libRoot = URL(fileURLWithPath: expanded).resolvingSymlinksInPath().standardizedFileURL.path
-            if resolvedFolder == libRoot || resolvedFolder.hasPrefix(libRoot + "/") {
-                roots.append(libRoot)
-            }
-        }
-        return roots
-    }
-
-    private static func isAllowedLocalFile(_ fileURL: URL, roots: [String]) -> Bool {
-        let resolved = fileURL.resolvingSymlinksInPath().standardizedFileURL.path
-        return roots.contains { resolved == $0 || resolved.hasPrefix($0 + "/") }
-    }
-
     private static func copyImageIfNeeded(from source: URL, to destination: URL) {
         guard !FileManager.default.fileExists(atPath: destination.path) else { return }
 
@@ -505,12 +484,13 @@ class HtmlManager {
     static let lazyPlaceholder = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
 
     /// Exported HTML is opened away from the notes folder, so local images
-    /// travel inside it as data URIs; remote and data URLs are left alone, and
-    /// paths resolving outside the note/library root or to non-image files are
-    /// refused so untrusted Markdown cannot exfiltrate local files.
+    /// travel inside it as data URIs; remote and data URLs are left alone. Only
+    /// a file whose real target (symlinks resolved) has an image extension is
+    /// embedded, so Markdown cannot carry a key or a document out. Where it
+    /// lies is not checked: `../i/` across folders and absolute paths to the
+    /// user's own pictures render as they did in 4.12.
     static func embedLocalImages(in html: String, imagesStorage: URL) -> String {
         guard let regex = imageRegex else { return html }
-        let roots = allowedLocalRoots(for: imagesStorage)
         var result = html
         let matches = regex.matches(in: html, range: NSRange(html.startIndex..., in: html))
         for match in matches.reversed() {
@@ -521,7 +501,6 @@ class HtmlManager {
             let clean = cleanImagePath(src)
             let relativeClean = clean.hasPrefix("/") && !isAbsolutePath(clean) ? String(clean.dropFirst()) : clean
             let url = isAbsolutePath(clean) ? URL(fileURLWithPath: clean) : imagesStorage.appendingPathComponent(relativeClean)
-            guard isAllowedLocalFile(url, roots: roots) else { continue }
             let resolved = url.resolvingSymlinksInPath()
             let ext = resolved.pathExtension.lowercased()
             let mime: String
@@ -628,7 +607,6 @@ class HtmlManager {
 
         // Batch file existence checks to reduce I/O overhead
         let fileManager = FileManager.default
-        let allowedRoots = allowedLocalRoots(for: imagesStorage)
         var pathCache: [String: Bool] = [:]
 
         for (index, imageInfo) in images.enumerated() {
@@ -651,9 +629,7 @@ class HtmlManager {
 
             // Local images: apply lazy loading (except first image)
             if isAbsolutePath(cleanPath) {
-                let candidateURL = URL(fileURLWithPath: cleanPath)
-                let allowed = isAllowedLocalFile(candidateURL, roots: allowedRoots)
-                let exists = allowed && (pathCache[cleanPath] ?? fileManager.fileExists(atPath: cleanPath))
+                let exists = pathCache[cleanPath] ?? fileManager.fileExists(atPath: cleanPath)
                 pathCache[cleanPath] = exists
 
                 if exists {
@@ -669,8 +645,7 @@ class HtmlManager {
             let relativeClean = cleanPath.hasPrefix("/") ? String(cleanPath.dropFirst()) : cleanPath
             let candidateURL = imagesStorage.appendingPathComponent(relativeClean)
             let absolutePath = candidateURL.path
-            let allowed = isAllowedLocalFile(candidateURL, roots: allowedRoots)
-            let exists = allowed && (pathCache[absolutePath] ?? fileManager.fileExists(atPath: absolutePath))
+            let exists = pathCache[absolutePath] ?? fileManager.fileExists(atPath: absolutePath)
             pathCache[absolutePath] = exists
 
             if exists {
@@ -706,8 +681,7 @@ class HtmlManager {
                     candidateURL = imagesStorage.appendingPathComponent(relativeClean)
                 }
                 let resolvedPath = candidateURL.path
-                let allowed = isAllowedLocalFile(candidateURL, roots: allowedRoots)
-                let exists = allowed && (pathCache[resolvedPath] ?? fileManager.fileExists(atPath: resolvedPath))
+                let exists = pathCache[resolvedPath] ?? fileManager.fileExists(atPath: resolvedPath)
                 pathCache[resolvedPath] = exists
                 if exists {
                     let updatedTag = videoInfo.fullMatch
@@ -739,8 +713,7 @@ class HtmlManager {
                     candidateURL = imagesStorage.appendingPathComponent(relativeClean)
                 }
                 let resolvedPath = candidateURL.path
-                let allowed = isAllowedLocalFile(candidateURL, roots: allowedRoots)
-                let exists = allowed && (pathCache[resolvedPath] ?? fileManager.fileExists(atPath: resolvedPath))
+                let exists = pathCache[resolvedPath] ?? fileManager.fileExists(atPath: resolvedPath)
                 pathCache[resolvedPath] = exists
                 if exists {
                     let updatedTag = posterInfo.fullMatch
@@ -833,7 +806,6 @@ class HtmlManager {
             }
             guard !srcPath.starts(with: "file://") else { continue }
 
-            let allowedRoots = allowedLocalRoots(for: imagesStorage)
             let fileURL: URL
             if isAbsolutePath(cleanPath) {
                 fileURL = URL(fileURLWithPath: cleanPath)
@@ -841,9 +813,7 @@ class HtmlManager {
                 let relativePath = cleanPath.hasPrefix("/") ? String(cleanPath.dropFirst()) : cleanPath
                 fileURL = imagesStorage.appendingPathComponent(relativePath)
             }
-            guard isAllowedLocalFile(fileURL, roots: allowedRoots),
-                FileManager.default.fileExists(atPath: fileURL.path)
-            else { continue }
+            guard FileManager.default.fileExists(atPath: fileURL.path) else { continue }
             let source = localMediaURL(forPath: fileURL.path)
             replacements.append((match.range, kind == .video ? slideVideoTag(source: source) : "![\(alt)](\(source)\(title))"))
         }
