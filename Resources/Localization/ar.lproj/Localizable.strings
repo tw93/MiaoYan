@@ -1,0 +1,509 @@
+/* Arabic (ar) */
+
+"About" = "حول MiaoYan";
+
+"Add" = "إضافة";
+
+"Cancel" = "إلغاء";
+
+"Copy Link" = "نسخ الرابط";
+
+"Copy Plain Text" = "نسخ النص العادي";
+
+"MiaoYan [preview]" = "MiaoYan [معاينة]";
+
+"Link" = "رابط";
+
+"Move" = "نقل";
+
+"Export" = "تصدير";
+
+"Note Location" = "موقع الملاحظات";
+
+"Typography" = "التنسيق الطباعي";
+
+"Appearance" = "المظهر";
+
+"Language" = "اللغة";
+
+"General" = "عام";
+
+"Editor" = "المحرر";
+
+"Fonts" = "الخطوط";
+
+"Preview" = "معاينة";
+
+"Yes" = "نعم";
+
+"No" = "لا";
+
+"System" = "النظام";
+
+"Light" = "فاتح";
+
+"Dark" = "داكن";
+
+"Always" = "دائمًا";
+
+"On Hover" = "عند مرور المؤشر";
+
+"Never" = "أبدًا";
+
+"Image Upload" = "رفع الصور";
+
+"None" = "لا شيء";
+
+"End" = "النهاية";
+
+"Right" = "اليمين";
+
+"Bottom" = "الأسفل";
+
+"Editing" = "التحرير";
+
+"Full Width" = "العرض الكامل";
+
+"Auto" = "تلقائي";
+
+"New" = "جديد";
+
+"New Folder" = "مجلد جديد";
+
+"New Subfolder" = "مجلد فرعي جديد";
+
+"New project" = "مجلد جديد";
+
+"Notes" = "الملاحظات";
+
+"OK" = "موافق";
+
+"Please enter image title:" = "يرجى إدخال عنوان الصورة:";
+
+"Please enter project name:" = "يرجى إدخال اسم المجلد:";
+
+"Please try again" = "يرجى المحاولة مرة أخرى";
+
+"Preferences" = "الإعدادات";
+
+"Quit MiaoYan" = "إنهاء MiaoYan";
+
+"Move to Trash" = "نقل إلى سلة المهملات";
+
+"Rename Folder" = "إعادة تسمية المجلد";
+
+"Show in Finder" = "إظهار في Finder";
+
+"Reveal in Finder" = "إظهار في Finder";
+
+"Sort by" = "فرز حسب";
+
+"Strikethrough" = "يتوسطه خط";
+
+"Toggle Preview" = "إظهار المعاينة أو إخفاؤها";
+
+"Trash" = "سلة المهملات";
+
+"Underline" = "تسطير";
+
+"Untitled Note" = "ملاحظة بلا عنوان";
+
+"URL has been copied to clipboard" = "تم نسخ URL إلى الحافظة";
+
+"View" = "عرض";
+
+"Search" = "بحث";
+
+"%d MiaoYan" = "%d MiaoYan";
+
+"Formatted" = "تم التنسيق";
+
+"Typography cleaned up" = "تم ضبط التنسيق الطباعي";
+
+"Typography is already clean" = "التنسيق الطباعي مضبوط بالفعل";
+
+"Press Esc to exit" = "اضغط Esc للخروج";
+
+"Exit preview to format" = "اخرج من المعاينة للتنسيق";
+
+"Saved to Downloads" = "تم الحفظ في التنزيلات";
+
+"Saved" = "تم الحفظ";
+
+"Changed on disk. Your version was backed up" = "تغيّر الملف على القرص. تم حفظ إصدارك احتياطيًا";
+
+"This note changed elsewhere. That version was backed up" = "تغيّرت هذه الملاحظة في مكان آخر. تم حفظ ذلك الإصدار احتياطيًا";
+
+"This note changed elsewhere. That version is in version history" = "تغيّرت هذه الملاحظة في مكان آخر. ذلك الإصدار موجود في سجل الإصدارات";
+
+"Changed on disk. Your version is in version history" = "تغيّر الملف على القرص. إصدارك موجود في سجل الإصدارات";
+
+"Can't switch notes while exporting" = "لا يمكن التنقل بين الملاحظات أثناء التصدير";
+
+"Uploading image…" = "جارٍ رفع الصورة…";
+
+"Upload failed. The local image was kept" = "تعذّر رفع الصورة. تم الاحتفاظ بالصورة المحلية";
+
+"The bucket refused the upload (%@). The local image was kept" = "تعذّر رفع الصورة لأن Bucket رفضها (%@). تم الاحتفاظ بالصورة المحلية";
+
+"The public URL does not show the uploaded image. The local image was kept" = "تعذّر عرض الصورة المرفوعة عبر عنوان URL العام. تم الاحتفاظ بالصورة المحلية";
+
+"The image upload settings are incomplete. The local image was kept" = "تعذّر رفع الصورة لأن إعدادات الرفع غير مكتملة. تم الاحتفاظ بالصورة المحلية";
+
+"Add the bucket name at the end of the S3 API address" = "أضف اسم Bucket في نهاية عنوان S3 API";
+
+"Install and set up %@ first" = "ثبّت %@ وهيّئه أولًا";
+
+"Press ⌘⇧W to leave single-file mode" = "اضغط ⌘⇧W للخروج من وضع الملف الواحد";
+
+"No note has this title" = "لا توجد ملاحظة بهذا العنوان";
+
+"Several notes share this title. Showing search results" = "تحمل عدة ملاحظات هذا العنوان. تُعرض نتائج البحث";
+
+"Note link copied" = "تم نسخ رابط الملاحظة";
+
+"Separate slides with --- to present" = "افصل الشرائح بـ --- لبدء العرض";
+
+"Formatting failed" = "تعذّر التنسيق";
+
+"“%@” already exists in this folder" = "يوجد «%@» بالفعل في هذا المجلد";
+
+"Formatting cancelled" = "تم إلغاء التنسيق";
+
+"Edit Link…" = "تعديل الرابط…";
+
+"Remove Link" = "إزالة الرابط";
+
+"Hold ⌘ Command key to preview images" = "اضغط مع الاستمرار على مفتاح ⌘ Command لمعاينة الصور";
+
+"Code Background:" = "خلفية الكود:";
+
+"Previous" = "السابق";
+
+"Next" = "التالي";
+
+"Done" = "تم";
+
+"Replace" = "استبدال";
+
+"Replace All" = "استبدال الكل";
+
+"Some attachments could not be removed" = "تعذّرت إزالة بعض المرفقات";
+
+"Some notes could not be read, so no attachments were cleaned" = "تعذّرت قراءة بعض الملاحظات، لذا لم يُنقل أي مرفق إلى سلة المهملات";
+
+"MiaoYan PPT PDF" = "MiaoYan PPT PDF";
+
+"Clean" = "تنظيف";
+
+"Exporting..." = "جارٍ التصدير...";
+
+"Export failed" = "تعذّر التصدير";
+
+"System version too low" = "إصدار النظام قديم جدًا";
+
+"Enter title" = "أدخل العنوان";
+
+"Save Failed" = "تعذّر الحفظ";
+
+"Critical Error" = "خطأ فادح";
+
+"Failed to initialize main window. Please restart the application." = "تعذّرت تهيئة النافذة الرئيسية. يرجى إعادة تشغيل التطبيق.";
+
+"Move Images to Trash" = "نقل الصور إلى سلة المهملات";
+
+"Restore Images" = "استعادة الصور";
+
+"Quit" = "إنهاء";
+
+"Formatting... click again to cancel" = "جارٍ التنسيق... انقر مرة أخرى للإلغاء";
+
+"Format" = "تنسيق";
+
+"Presentation" = "العرض التقديمي";
+
+"Toggle Note List" = "إظهار قائمة الملاحظات أو إخفاؤها";
+
+"Toggle Split Mode" = "تفعيل وضع التقسيم أو تعطيله";
+
+"Window stays on top" = "تبقى النافذة فوق التطبيقات الأخرى";
+
+"Window normal mode" = "وضع النافذة العادي";
+
+"Always On Top" = "البقاء في المقدمة";
+
+"Pin Note" = "تثبيت الملاحظة";
+
+"Duplicate note name" = "اسم ملاحظة مكرر";
+
+"Note \"%@\" already exists" = "الملاحظة «%@» موجودة بالفعل";
+
+"Please select default storage directory" = "يرجى تحديد مجلد التخزين الافتراضي";
+
+"Select Markdown files or folders to import" = "حدّد ملفات Markdown أو مجلدات لاستيرادها";
+
+"No Markdown files to import" = "لا توجد ملفات Markdown للاستيراد";
+
+"Could not use this folder" = "تعذّر استخدام هذا المجلد";
+
+"Selected storage folder is not a folder." = "موقع التخزين المحدد ليس مجلدًا.";
+
+"MiaoYan cannot write to this folder. Choose a writable folder or enable offline access in the cloud drive app." = "لا يستطيع MiaoYan الكتابة في هذا المجلد. اختر مجلدًا قابلًا للكتابة أو فعّل الوصول دون اتصال في تطبيق التخزين السحابي.";
+
+"Reload Note" = "إعادة تحميل الملاحظة";
+
+"You have unsaved changes. Reload will discard them." = "لديك تغييرات غير محفوظة. ستُفقد عند إعادة التحميل.";
+
+"Reload" = "إعادة تحميل";
+
+"Note reloaded" = "تمت إعادة تحميل الملاحظة";
+
+"Font size: %d" = "حجم الخط: %d";
+
+"Version History" = "سجل الإصدارات";
+
+"Current Version" = "الإصدار الحالي";
+
+"Restore to This Version" = "استعادة هذا الإصدار";
+
+"Restored to version from %@" = "تمت استعادة الإصدار المؤرَّخ %@";
+
+"No Version History" = "لا يوجد سجل إصدارات";
+
+"Words" = "الكلمات";
+
+"Characters" = "الأحرف";
+
+"Paragraphs" = "الفقرات";
+
+"Reading Time" = "وقت القراءة";
+
+"Modified" = "تاريخ التعديل";
+
+"Created" = "تاريخ الإنشاء";
+
+"Backlinks" = "الروابط الراجعة";
+
+"Project name" = "اسم المجلد";
+
+"Recommended" = "الموصى بها";
+
+"All Fonts" = "كل الخطوط";
+
+"Not installed" = "غير مثبّت";
+
+"Install the font first" = "ثبّت الخط أولًا";
+
+"MiaoYan does not bundle this font. Double-click the downloaded file to install it, and MiaoYan switches to it on its own. Personal non-commercial use is free; commercial work needs a license from Tsanger." = "لا يتضمن MiaoYan هذا الخط. انقر مرتين على الملف الذي نزّلته لتثبيته، وسيتحول MiaoYan إليه تلقائيًا. الاستخدام الشخصي غير التجاري مجاني، أما العمل التجاري فيتطلب ترخيصًا من Tsanger.";
+
+"Download Font" = "تنزيل الخط";
+
+"Chinese" = "الصينية";
+
+"Latin" = "اللاتينية";
+
+"Same as Text" = "خط النص نفسه";
+
+"Rename" = "إعادة تسمية";
+
+"Unpin Note" = "إلغاء تثبيت الملاحظة";
+
+"Image" = "صورة";
+
+"This note could not be read, so it was left as it is" = "تعذّرت قراءة هذه الملاحظة، لذا تُركت كما هي";
+
+"This note's text encoding could not be determined, so it opened read-only" = "تعذّر تحديد ترميز نص هذه الملاحظة، لذا فُتحت للقراءة فقط";
+
+"This note is read-only, so it was not moved" = "هذه الملاحظة للقراءة فقط، لذا لم تُنقل";
+
+"A file is still being copied into this note, so it was not moved" = "لا يزال ملف قيد النسخ إلى هذه الملاحظة، لذا لم تُنقل";
+
+"This note no longer exists on disk, so edits are not saved" = "لم تعد هذه الملاحظة موجودة على القرص، لذا لا تُحفظ التعديلات";
+
+"Open in Terminal" = "فتح في الطرفية";
+
+"File path copied" = "تم نسخ المسار";
+
+"Version" = "الإصدار";
+
+"Show Info" = "إظهار المعلومات";
+
+"Copy URL" = "نسخ URL";
+
+"Copy Path" = "نسخ المسار";
+
+"Duplicate" = "تكرار";
+
+"MiaoYan PPT" = "MiaoYan PPT";
+
+"Toggle Split View" = "تفعيل العرض المقسّم أو تعطيله";
+
+"Move to…" = "نقل إلى…";
+
+"This folder cannot be moved." = "لا يمكن نقل هذا المجلد.";
+
+"Choose a folder in the same library." = "اختر مجلدًا في المكتبة نفسها.";
+
+"A folder cannot be moved into itself or its subfolders." = "لا يمكن نقل المجلد إلى نفسه أو إلى مجلداته الفرعية.";
+
+"A folder with this name already exists at the destination." = "يوجد مجلد بهذا الاسم بالفعل في الوجهة.";
+
+"Save the pending changes before moving this folder." = "احفظ التغييرات المعلّقة قبل نقل هذا المجلد.";
+
+"A folder is already being moved." = "هناك مجلد قيد النقل بالفعل.";
+
+"Restart" = "إعادة التشغيل";
+
+"Change" = "تغيير";
+
+"Follow the system, or stay light or dark" = "اتبع النظام، أو ابقَ في الوضع الفاتح أو الداكن";
+
+"Takes effect after MiaoYan restarts" = "يسري بعد إعادة تشغيل MiaoYan";
+
+"Button Display" = "عرض الأزرار";
+
+"When the title bar buttons show" = "متى تظهر أزرار شريط العنوان";
+
+"Activate Shortcut" = "اختصار التنشيط";
+
+"Bring MiaoYan to the front from any app" = "إحضار MiaoYan إلى الواجهة من أي تطبيق";
+
+"Default Mode" = "الوضع الافتراضي";
+
+"Write alone, or with the preview beside it" = "المحرر وحده، أو مع المعاينة بجانبه";
+
+"Split" = "مقسّم";
+
+"Send pasted images through an uploader app" = "إرسال الصور الملصقة عبر تطبيق رفع";
+
+"Line Breaks" = "فواصل الأسطر";
+
+"Every Newline" = "كل سطر جديد";
+
+"GitHub Style" = "نمط GitHub";
+
+"Each newline starts a new line in the preview" = "يبدأ كل سطر جديد سطرًا مستقلًا في المعاينة";
+
+"A new line in the preview needs a blank line" = "يتطلب السطر الجديد في المعاينة سطرًا فارغًا";
+
+"Open Preview At" = "فتح المعاينة عند";
+
+"Top" = "البداية";
+
+"Current Position" = "الموضع الحالي";
+
+"Preview Width" = "عرض المعاينة";
+
+"Editor Font" = "خط المحرر";
+
+"Preview Font" = "خط المعاينة";
+
+"Code Font" = "خط الكود";
+
+"Used in fenced code blocks" = "يُستخدم في كتل الكود المسوّرة";
+
+"Interface Font" = "خط الواجهة";
+
+"Used in the sidebar and note list" = "يُستخدم في الشريط الجانبي وقائمة الملاحظات";
+
+"Presentation Font Size" = "حجم خط العرض التقديمي";
+
+"Used for MiaoYan PPT slides" = "يُستخدم في شرائح MiaoYan PPT";
+
+"All Notes" = "كل الملاحظات";
+
+"Move the folder “%@” and everything in it to the Trash?" = "هل تريد نقل المجلد «%@» وكل ما فيه إلى سلة المهملات؟";
+
+"No unused attachments" = "لا توجد مرفقات غير مستخدمة";
+
+"Title not saved. Click it again to rename" = "تعذّر حفظ العنوان. انقر عليه مرة أخرى لإعادة التسمية";
+
+"Title is too long to save" = "تعذّر حفظ العنوان لأنه طويل جدًا";
+
+"MiaoYan cannot read this folder. If it is on a cloud drive, open that drive's app and make sure the folder shows in Finder." = "لا يستطيع MiaoYan قراءة هذا المجلد. إذا كان على وحدة تخزين سحابية، فافتح تطبيقها وتأكد من ظهور المجلد في Finder.";
+
+"Keep this window above other apps" = "إبقاء هذه النافذة فوق التطبيقات الأخرى";
+
+"Where the preview starts when you open it" = "المكان الذي تبدأ منه المعاينة عند فتحها";
+
+"How wide the text runs in the preview" = "مدى اتساع النص في المعاينة";
+
+"Used in the editor" = "يُستخدم في المحرر";
+
+"Used in the preview and exports" = "يُستخدم في المعاينة والتصدير";
+
+"The folder your notes are stored in" = "المجلد الذي تُحفظ فيه ملاحظاتك";
+
+"iCloud Drive" = "iCloud Drive";
+
+"Moved to Trash" = "تم النقل إلى سلة المهملات";
+
+"Undo" = "تراجع";
+
+"Press ⌘N to create a note" = "اضغط ⌘N لإنشاء ملاحظة";
+
+"No results" = "لا توجد نتائج";
+
+"MiaoYan for iPhone and iPad" = "MiaoYan لأجهزة iPhone و iPad";
+
+"Pick up your iCloud Drive notes on iPhone and iPad" = "تابع ملاحظاتك من iCloud Drive على iPhone و iPad";
+
+"View in App Store" = "عرض في App Store";
+
+"Opened Files" = "الملفات المفتوحة";
+
+"Open Source Licenses" = "تراخيص المصدر المفتوح";
+
+"Allow MiaoYan to read this folder to show the note's images" = "اسمح لـ MiaoYan بقراءة هذا المجلد لعرض صور الملاحظة";
+
+"Allow" = "سماح";
+
+"Column 1" = "العمود 1";
+
+"Column 2" = "العمود 2";
+
+"Column 3" = "العمود 3";
+
+"Topic" = "الموضوع";
+
+"Branch 1" = "الفرع 1";
+
+"Branch 2" = "الفرع 2";
+
+"Item 1" = "العنصر 1";
+
+"Item 2" = "العنصر 2";
+
+"Item 3" = "العنصر 3";
+
+"Start" = "البداية";
+
+"Process" = "المعالجة";
+
+"Finish" = "النهاية";
+
+"Message" = "رسالة";
+
+"Click to expand" = "انقر للتوسيع";
+
+"Content goes here" = "المحتوى هنا";
+
+"Task 1" = "المهمة 1";
+
+"Task 2" = "المهمة 2";
+
+"Finished task" = "مهمة مكتملة";
+
+"Save" = "حفظ";
+
+"Set Up" = "تهيئة";
+
+"Pasted images upload to %@" = "تُرفع الصور الملصقة إلى %@";
+
+"Upload to S3 or R2" = "رفع إلى S3 أو R2";
+
+"Could not save the secret key to the Keychain" = "تعذّر حفظ المفتاح السري في سلسلة المفاتيح";
+
+"Images go to your bucket and the note links them through the public URL. The secret key is kept in your Keychain." = "تُرفع الصور إلى Bucket الخاص بك وتربطها الملاحظة عبر عنوان URL العام. يُحفظ المفتاح السري في سلسلة المفاتيح لديك.";
+
+"Todo" = "مهام";

@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Couldn't restore %d note(s) from the Trash</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>zero</key>
+			<string>لم تتعذّر استعادة أي ملاحظة من سلة المهملات</string>
+			<key>one</key>
+			<string>تعذّرت استعادة ملاحظة واحدة من سلة المهملات</string>
+			<key>two</key>
+			<string>تعذّرت استعادة ملاحظتين من سلة المهملات</string>
+			<key>few</key>
+			<string>تعذّرت استعادة %d ملاحظات من سلة المهملات</string>
+			<key>many</key>
+			<string>تعذّرت استعادة %d ملاحظةً من سلة المهملات</string>
+			<key>other</key>
+			<string>تعذّرت استعادة %d ملاحظة من سلة المهملات</string>
+		</dict>
+	</dict>
+	<key>Couldn't move %d note(s) to Trash</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>zero</key>
+			<string>لم يتعذّر نقل أي ملاحظة إلى سلة المهملات</string>
+			<key>one</key>
+			<string>تعذّر نقل ملاحظة واحدة إلى سلة المهملات</string>
+			<key>two</key>
+			<string>تعذّر نقل ملاحظتين إلى سلة المهملات</string>
+			<key>few</key>
+			<string>تعذّر نقل %d ملاحظات إلى سلة المهملات</string>
+			<key>many</key>
+			<string>تعذّر نقل %d ملاحظةً إلى سلة المهملات</string>
+			<key>other</key>
+			<string>تعذّر نقل %d ملاحظة إلى سلة المهملات</string>
+		</dict>
+	</dict>
+	<key>Move %d note(s) to the system Trash?</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>zero</key>
+			<string>لا توجد ملاحظات لنقلها إلى سلة مهملات النظام</string>
+			<key>one</key>
+			<string>هل تريد نقل ملاحظة واحدة إلى سلة مهملات النظام؟</string>
+			<key>two</key>
+			<string>هل تريد نقل ملاحظتين إلى سلة مهملات النظام؟</string>
+			<key>few</key>
+			<string>هل تريد نقل %d ملاحظات إلى سلة مهملات النظام؟</string>
+			<key>many</key>
+			<string>هل تريد نقل %d ملاحظةً إلى سلة مهملات النظام؟</string>
+			<key>other</key>
+			<string>هل تريد نقل %d ملاحظة إلى سلة مهملات النظام؟</string>
+		</dict>
+	</dict>
+	<key>Move %d unused attachment(s) to Trash?</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>zero</key>
+			<string>لا توجد مرفقات غير مستخدمة لنقلها إلى سلة المهملات</string>
+			<key>one</key>
+			<string>هل تريد نقل مرفق واحد غير مستخدم إلى سلة المهملات؟</string>
+			<key>two</key>
+			<string>هل تريد نقل مرفقين غير مستخدمين إلى سلة المهملات؟</string>
+			<key>few</key>
+			<string>هل تريد نقل %d مرفقات غير مستخدمة إلى سلة المهملات؟</string>
+			<key>many</key>
+			<string>هل تريد نقل %d مرفقًا غير مستخدم إلى سلة المهملات؟</string>
+			<key>other</key>
+			<string>هل تريد نقل %d مرفق غير مستخدم إلى سلة المهملات؟</string>
+		</dict>
+	</dict>
+	<key>Moved %d unused attachment(s) to Trash</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>zero</key>
+			<string>لم يتم نقل أي مرفق غير مستخدم إلى سلة المهملات</string>
+			<key>one</key>
+			<string>تم نقل مرفق واحد غير مستخدم إلى سلة المهملات</string>
+			<key>two</key>
+			<string>تم نقل مرفقين غير مستخدمين إلى سلة المهملات</string>
+			<key>few</key>
+			<string>تم نقل %d مرفقات غير مستخدمة إلى سلة المهملات</string>
+			<key>many</key>
+			<string>تم نقل %d مرفقًا غير مستخدم إلى سلة المهملات</string>
+			<key>other</key>
+			<string>تم نقل %d مرفق غير مستخدم إلى سلة المهملات</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

@@ -13,7 +13,7 @@ final class LocalizationTests: XCTestCase {
         return try body()
     }
 
-    /// English and Spanish used to show "1 note(s)"; their stringsdict
+    /// English, Spanish and Arabic used to show "1 note(s)"; their stringsdict
     /// picks the singular or the plural.
     @MainActor
     func testCountedStringsTakeSingularAndPlural() throws {
@@ -26,6 +26,13 @@ final class LocalizationTests: XCTestCase {
         try withLanguage("es") {
             XCTAssertEqual(I18n.count(key, 1), "¿Mover 1 nota a la Papelera del sistema?")
             XCTAssertEqual(I18n.count(key, 2), "¿Mover 2 notas a la Papelera del sistema?")
+        }
+        try withLanguage("ar") {
+            XCTAssertEqual(I18n.count(key, 1), "هل تريد نقل ملاحظة واحدة إلى سلة مهملات النظام؟")
+            XCTAssertEqual(I18n.count(key, 2), "هل تريد نقل ملاحظتين إلى سلة مهملات النظام؟")
+            XCTAssertEqual(I18n.count(key, 5), "هل تريد نقل 5 ملاحظات إلى سلة مهملات النظام؟")
+            XCTAssertEqual(I18n.count(key, 15), "هل تريد نقل 15 ملاحظةً إلى سلة مهملات النظام؟")
+            XCTAssertEqual(I18n.count(key, 100), "هل تريد نقل 100 ملاحظة إلى سلة مهملات النظام؟")
         }
         try withLanguage("zh-Hans") {
             XCTAssertEqual(I18n.count(key, 3), "将 3 篇笔记移到系统废纸篓？")
