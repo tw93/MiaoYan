@@ -41,6 +41,7 @@ swiftlint lint --strict
 swift-format lint --recursive . --strict   # --strict is what CI runs; without it a local pass can still fail CI
 swift test --package-path Packages/MiaoYanCore
 python3 scripts/check_incidents.py      # docs/incidents.md rows hold
+python3 scripts/check_guidance_budget.py # guidance sizes, rule globs and routing hold
 python3 scripts/risk_tier.py [path ...]  # extra gates a change needs, from its paths
 bash scripts/build.sh
 python3 scripts/ui_script.py run|compare ...   # scripted runs and captures of a Debug build, see scripts/ui_scripts/README.md
@@ -73,7 +74,11 @@ fresh unique 24-hex ID for each new object.
 - Review gates: `scripts/check_incidents.py` on full history, plus
   `python3 -m unittest discover -s scripts -p 'test_*.py'`, which runs every
   `scripts/test_*.py` (the unit tests of `check_incidents.py`, `risk_tier.py`
-  and the other scripts)
+  and the other scripts; `test_guidance_budget.py` runs `check_guidance_budget.py`:
+  every rule under a 140k cap, AGENTS.md held to a ceiling that only moves
+  down, every `paths:` glob live, every rule named here). CI skips a push that
+  changes only AGENTS.md or `.claude/**`, so run the gate before committing
+  guidance; the next code push checks the whole tree again
 - On tag pushes (`V*`): version-triplet consistency check
   (`MARKETING_VERSION == CURRENT_PROJECT_VERSION == tag`) to prevent the
   V3.5.1 / #524 incident recurrence
