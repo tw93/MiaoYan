@@ -148,6 +148,7 @@
 		FFE37775B48103F8062AEBF8 /* OpenSourceLicensesWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30662441B3A931465168C185 /* OpenSourceLicensesWindowController.swift */; };
 		3FB6D80F8E4940D07129B87C /* THIRD-PARTY-NOTICES.md in Resources */ = {isa = PBXBuildFile; fileRef = CF7D0D83BF5CCFBC61EE1A58 /* THIRD-PARTY-NOTICES.md */; };
 		BAE809BB946B47E89F92E155 /* MiaoYanTests/StorageInitContentDecisionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B738F144215845899083B5C4 /* MiaoYanTests/StorageInitContentDecisionTests.swift */; };
+		B4F6D9AC23B14BD0AA8FC582 /* MiaoYanTests/StorageLibraryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4F6D9AC23B14BD0AA8FC581 /* MiaoYanTests/StorageLibraryTests.swift */; };
 		C75DC26EE3FF48E896528611 /* MiaoYanTests/ClipboardManagerUTF16Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B975C5A10CFD43A88A5126AC /* MiaoYanTests/ClipboardManagerUTF16Tests.swift */; };
 		D66760150F65F7A76FB578AD /* MiaoYanTests/WikilinkIndexTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95948F99423D28CB53271964 /* MiaoYanTests/WikilinkIndexTests.swift */; };
 		D7038E2620FB24E000A54E69 /* NoteAttachment.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7038E2520FB24E000A54E69 /* NoteAttachment.swift */; };
@@ -380,6 +381,7 @@
 		CF7D0D83BF5CCFBC61EE1A58 /* THIRD-PARTY-NOTICES.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "THIRD-PARTY-NOTICES.md"; sourceTree = "<group>"; };
 		B711EF5A3FFA7FB00A8FC27C /* MiaoYanTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MiaoYanTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B738F144215845899083B5C4 /* MiaoYanTests/StorageInitContentDecisionTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MiaoYanTests/StorageInitContentDecisionTests.swift; sourceTree = SOURCE_ROOT; };
+		B4F6D9AC23B14BD0AA8FC581 /* MiaoYanTests/StorageLibraryTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MiaoYanTests/StorageLibraryTests.swift; sourceTree = SOURCE_ROOT; };
 		B975C5A10CFD43A88A5126AC /* MiaoYanTests/ClipboardManagerUTF16Tests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MiaoYanTests/ClipboardManagerUTF16Tests.swift; sourceTree = SOURCE_ROOT; };
 		BEE6142E8B5D4BB380FC2B38 /* MPreviewView+Search.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MPreviewView+Search.swift"; sourceTree = "<group>"; };
 		D7038E2520FB24E000A54E69 /* NoteAttachment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteAttachment.swift; sourceTree = "<group>"; };
@@ -530,6 +532,7 @@
 				B975C5A10CFD43A88A5126AC /* MiaoYanTests/ClipboardManagerUTF16Tests.swift */,
 				4B42684E4812440381B81D4A /* MiaoYanTests/NoteSaveDebounceTests.swift */,
 				B738F144215845899083B5C4 /* MiaoYanTests/StorageInitContentDecisionTests.swift */,
+				B4F6D9AC23B14BD0AA8FC581 /* MiaoYanTests/StorageLibraryTests.swift */,
 				C7D4BC0BCD2C364D59E53FA6 /* MiaoYanTests/GitHubAlertsTests.swift */,
 				7657AFD4D24AA71B9A256741 /* MiaoYanTests/NoteFrontmatterTests.swift */,
 				317CB0C2C46FD765AA149D37 /* MiaoYanTests/VideoPosterTests.swift */,
@@ -932,6 +935,7 @@
 				C75DC26EE3FF48E896528611 /* MiaoYanTests/ClipboardManagerUTF16Tests.swift in Sources */,
 				DED88A40FE6B4D8A8A6C1573 /* MiaoYanTests/NoteSaveDebounceTests.swift in Sources */,
 				BAE809BB946B47E89F92E155 /* MiaoYanTests/StorageInitContentDecisionTests.swift in Sources */,
+				B4F6D9AC23B14BD0AA8FC582 /* MiaoYanTests/StorageLibraryTests.swift in Sources */,
 				452D621FD0BD8D78F323777C /* MiaoYanTests/GitHubAlertsTests.swift in Sources */,
 				F51B4048259C36431AF78CA5 /* MiaoYanTests/NoteFrontmatterTests.swift in Sources */,
 				96F4AD1BE5D7B03317A352EC /* MiaoYanTests/VideoPosterTests.swift in Sources */,

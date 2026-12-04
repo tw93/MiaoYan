@@ -193,33 +193,56 @@ class Storage {
         projects.first(where: { $0.isTrash })
     }
 
-    private func checkSub(url: URL, parent: Project) -> [Project] {
-        var added = [Project]()
-        let parentPath = url.path + "/i/"
-        let filesPath = url.path + "/files/"
+    /// Discover descendants before loading notes, even when the sidebar has
+    /// never opened a folder. Walk real folders first so an alias cannot take
+    /// a library folder's place in the hierarchy.
+    private func registerLibraryFolders(under root: Project) -> [Project] {
+        struct LinkedFolder {
+            let url: URL
+            let resolvedPath: String
+            let parent: Project
+        }
 
-        if let subFolders = getSubFolders(url: url) {
-            for subFolder in subFolders {
-                if subFolder.lastPathComponent == "i" {
-                    continue
+        var added: [Project] = []
+        var pending = [root]
+        var links: [LinkedFolder] = []
+        var registeredPaths = Set(projects.map(\.url.path))
+        let rootPrefix = root.url.path.hasSuffix("/") ? root.url.path : root.url.path + "/"
+
+        func register(_ url: URL, resolvedPath: String, parent: Project) {
+            guard registeredPaths.insert(resolvedPath).inserted else { return }
+            let project = Project(url: url, label: url.lastPathComponent, parent: parent)
+            projects.append(project)
+            added.append(project)
+            pending.append(project)
+        }
+
+        while !pending.isEmpty || !links.isEmpty {
+            if let parent = pending.popLast() {
+                for folder in getSubFolders(url: parent.url) ?? [] {
+                    let url = folder as URL
+                    let name = url.lastPathComponent
+                    guard name.caseInsensitiveCompare("Trash") != .orderedSame else { continue }
+
+                    let resolvedPath = url.resolvingSymlinksInPath().path
+                    if resolvedPath == url.path {
+                        register(url, resolvedPath: resolvedPath, parent: parent)
+                    } else {
+                        // A link must not make an excluded folder in this
+                        // library visible by giving it a different name.
+                        if resolvedPath.hasPrefix(rootPrefix),
+                            resolvedPath.dropFirst(rootPrefix.count).split(separator: "/").contains(where: {
+                                $0.hasPrefix(".") || Self.attachmentDirectoryNames.contains(String($0))
+                                    || $0.caseInsensitiveCompare("Trash") == .orderedSame
+                            })
+                        {
+                            continue
+                        }
+                        links.append(LinkedFolder(url: url, resolvedPath: resolvedPath, parent: parent))
+                    }
                 }
-
-                let subUrl = subFolder as URL
-
-                guard !projectExist(url: subUrl),
-                    subUrl.lastPathComponent != "i",
-                    subUrl.lastPathComponent != "files",
-                    subUrl.lastPathComponent.caseInsensitiveCompare("Trash") != .orderedSame,
-                    !subUrl.path.contains("/."),
-                    !subUrl.path.contains(parentPath),
-                    !subUrl.path.contains(filesPath),
-                    true
-                else {
-                    continue
-                }
-                let project = Project(url: subUrl, label: subUrl.lastPathComponent, parent: parent)
-                projects.append(project)
-                added.append(project)
+            } else if let link = links.popLast() {
+                register(link.url, resolvedPath: link.resolvedPath, parent: link.parent)
             }
         }
 
@@ -552,8 +575,7 @@ class Storage {
         }
 
         if shouldScanSubProjects {
-            let addedSubProjects = checkSub(url: project.url, parent: project)
-            added += addedSubProjects
+            added += registerLibraryFolders(under: project)
         }
 
         return added
@@ -1117,9 +1139,8 @@ class Storage {
             return true
         }
 
-        // The note list read so far stops two folders down and skips iCloud
-        // notes not downloaded yet, and the iPhone may have written the guide
-        // before any of its notes were read here, so the disk decides.
+        // The note list may skip iCloud notes not downloaded yet, and the
+        // iPhone may have written the guide before the Mac read it.
         guard
             GuideSeed.shouldSeed(
                 libraryHasNotes: GuideSeed.libraryHasNotes(at: destination, extensions: allowedExtensions),
@@ -1147,7 +1168,7 @@ class Storage {
             guard let rootProject = getRootProject() else {
                 return false
             }
-            _ = checkSub(url: rootProject.url, parent: rootProject)
+            _ = registerLibraryFolders(under: rootProject)
         } catch {
             AppDelegate.trackError(error, context: "Storage.initialSetup")
             return false

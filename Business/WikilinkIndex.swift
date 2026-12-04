@@ -71,9 +71,8 @@ final class WikilinkIndex: ObservableObject {
 
     /// Backlinks cover every note, not only the listed ones, and most bodies
     /// are not loaded, so those are read from disk off the main thread.
-    /// Storage lists only the root's and first-level folders' notes until a
-    /// deeper folder is opened, so the library roots are also walked on disk
-    /// with the sidebar's folder rules. Saves keep the index current through
+    /// The library roots are also walked on disk to find folders added since
+    /// the library was loaded. Saves keep the index current through
     /// updateNote afterwards.
     func rebuildFromAllNotes(in storage: Storage) {
         rebuildTask?.cancel()
