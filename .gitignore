@@ -24,7 +24,8 @@ README.md
 README_EN.md
 IrEditor
 .build
-.claude
+.claude/*
+!.claude/rules/
 build
 AGENTS.md
 CLAUDE.md
