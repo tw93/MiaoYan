@@ -134,7 +134,7 @@ class Storage {
             // symlink gets two folders for one directory.
             let resolvedPath = url.resolvingSymlinksInPath().path
             if let existing = projects.first(where: { $0.url.path == url.path })
-                ?? projects.first(where: { $0.url.path == resolvedPath })
+                ?? projects.first(where: { $0.url.resolvingSymlinksInPath().path == resolvedPath })
             {
                 found.append(existing)
             } else {
@@ -196,37 +196,47 @@ class Storage {
     /// Discover descendants before loading notes, even when the sidebar has
     /// never opened a folder. Walk real folders first so an alias cannot take
     /// a library folder's place in the hierarchy.
-    private func registerLibraryFolders(under root: Project) -> [Project] {
+    private func registerLibraryFolders(under root: Project, maxDepth: Int = 15) -> [Project] {
         struct LinkedFolder {
             let url: URL
             let resolvedPath: String
             let parent: Project
+            let depth: Int
         }
 
         var added: [Project] = []
-        var pending = [root]
+        var pending: [(project: Project, depth: Int)] = [(root, 0)]
+        var pendingIndex = 0
         var links: [LinkedFolder] = []
-        var registeredPaths = Set(projects.map(\.url.path))
-        let rootPrefix = root.url.path.hasSuffix("/") ? root.url.path : root.url.path + "/"
+        var linksIndex = 0
+        var registeredPaths = Set(projects.map { $0.url.resolvingSymlinksInPath().path })
+        let resolvedRoot = root.url.resolvingSymlinksInPath().path
+        let rootPrefix = resolvedRoot.hasSuffix("/") ? resolvedRoot : resolvedRoot + "/"
 
-        func register(_ url: URL, resolvedPath: String, parent: Project) {
+        func register(_ url: URL, resolvedPath: String, parent: Project, depth: Int) {
             guard registeredPaths.insert(resolvedPath).inserted else { return }
             let project = Project(url: url, label: url.lastPathComponent, parent: parent)
             projects.append(project)
             added.append(project)
-            pending.append(project)
+            if depth < maxDepth {
+                pending.append((project, depth))
+            }
         }
 
-        while !pending.isEmpty || !links.isEmpty {
-            if let parent = pending.popLast() {
+        while pendingIndex < pending.count || linksIndex < links.count {
+            if pendingIndex < pending.count {
+                let (parent, depth) = pending[pendingIndex]
+                pendingIndex += 1
+                guard depth < maxDepth else { continue }
                 for folder in getSubFolders(url: parent.url) ?? [] {
                     let url = folder as URL
                     let name = url.lastPathComponent
                     guard name.caseInsensitiveCompare("Trash") != .orderedSame else { continue }
 
+                    let isSymlink = (try? url.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink) == true
                     let resolvedPath = url.resolvingSymlinksInPath().path
-                    if resolvedPath == url.path {
-                        register(url, resolvedPath: resolvedPath, parent: parent)
+                    if !isSymlink {
+                        register(url, resolvedPath: resolvedPath, parent: parent, depth: depth + 1)
                     } else {
                         // A link must not make an excluded folder in this
                         // library visible by giving it a different name.
@@ -238,11 +248,13 @@ class Storage {
                         {
                             continue
                         }
-                        links.append(LinkedFolder(url: url, resolvedPath: resolvedPath, parent: parent))
+                        links.append(LinkedFolder(url: url, resolvedPath: resolvedPath, parent: parent, depth: depth + 1))
                     }
                 }
-            } else if let link = links.popLast() {
-                register(link.url, resolvedPath: link.resolvedPath, parent: link.parent)
+            } else {
+                let link = links[linksIndex]
+                linksIndex += 1
+                register(link.url, resolvedPath: link.resolvedPath, parent: link.parent, depth: link.depth)
             }
         }
 

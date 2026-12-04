@@ -42,6 +42,34 @@ final class StorageLibraryTests: XCTestCase {
         XCTAssertEqual(storage.noteList.first { $0.url.lastPathComponent == nested.lastPathComponent }?.project.parent?.label, "Work")
     }
 
+    func testSymlinkedLibraryRootExcludesTrashAliasesAndCyclesWithoutDuplicates() throws {
+        let realRoot = try makeLibrary()
+        let nested = try makeNote("Work/2026/Quarterly plan.md", under: realRoot)
+        _ = try makeNote("Trash/Deleted.md", under: realRoot)
+        _ = try makeNote("Work/i/AttachmentNote.md", under: realRoot)
+        let manager = FileManager.default
+        try manager.createSymbolicLink(
+            at: realRoot.appendingPathComponent("Work/RootCycle"),
+            withDestinationURL: realRoot)
+        try manager.createSymbolicLink(
+            at: realRoot.appendingPathComponent("TrashAlias"),
+            withDestinationURL: realRoot.appendingPathComponent("Trash"))
+        try manager.createSymbolicLink(
+            at: realRoot.appendingPathComponent("ImageAlias"),
+            withDestinationURL: realRoot.appendingPathComponent("Work/i"))
+
+        let symlinkRoot = realRoot.deletingLastPathComponent().appendingPathComponent("LinkedLibrary")
+        try manager.createSymbolicLink(at: symlinkRoot, withDestinationURL: realRoot)
+
+        let storage = loadLibrary(symlinkRoot)
+
+        XCTAssertEqual(storage.noteList.map(\.url.lastPathComponent), [nested.lastPathComponent])
+        let work = try XCTUnwrap(storage.getProjects().first { $0.label == "Work" })
+        let children = storage.subfolders(of: work)
+        XCTAssertEqual(children.map(\.label), ["2026"])
+        XCTAssertEqual(storage.getProjects().filter { $0.label == "2026" }.count, 1)
+    }
+
     private func makeLibrary() throws -> URL {
         let manager = FileManager.default
         let scratch = manager.temporaryDirectory.resolvingSymlinksInPath().appendingPathComponent("MiaoYanLibrary-\(UUID().uuidString)")
