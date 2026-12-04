@@ -75,6 +75,7 @@ rg -n --glob '*.md' '\[\[[^]|]*#\^' .
 | 链接语法 | 带别名、标题、块的 wikilink | 支持标题、别名与 `#小节` 的 wikilink |
 | 嵌入 | `![[note]]`、`![[image.png]]` | 没有 |
 | 编辑 | 此处不比较 | 源码编辑加分栏预览 |
+| 架构与价格 | Electron；个人免费，Sync 可选订阅 | Swift 6 原生；Mac 版 MIT 开源免费（GitHub/Homebrew），App Store ¥88（美区 $12.99）一次买断覆盖三端，无订阅 |
 
 Obsidian 一栏基于 2026-10-18 查阅的帮助页，妙言一栏来自 README 和源码，两边的价格与许可协议随时可能有变，直接看各家官方页面即可，不要以此表为准。
 
@@ -82,7 +83,7 @@ Obsidian 一栏基于 2026-10-18 查阅的帮助页，妙言一栏来自 README 
 
 如果你用了无法替代的社区插件，靠图谱来思考，依赖嵌入和块引用，或者要在妙言不支持的平台上工作，就留下。如果你想要一个不碍事的原生 Mac 应用，笔记库只是文件，就迁过来。
 
-Mac 版在 [GitHub](https://github.com/tw93/MiaoYan) 开源，[App Store](https://apps.apple.com/app/id6759252269) 版本一次购买覆盖 Mac、iPhone 和 iPad。
+Mac 版在 [GitHub](https://github.com/tw93/MiaoYan) 以 MIT 开源免费提供（支持 `brew install --cask miaoyan`），[App Store](https://apps.apple.com/app/id6759252269) 版本 ¥88（美区 $12.99）一次买断、无订阅，覆盖 Mac、iPhone 和 iPad。
 
 ## 常见问题
 

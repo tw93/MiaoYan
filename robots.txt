@@ -1,10 +1,41 @@
 User-agent: *
 Allow: /
 
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
 Sitemap: https://miaoyan.app/sitemap.xml
 
 # For LLMs and agents
-# Site index: https://miaoyan.app/llms.txt
-# Tools hub:  https://miaoyan.app/tools/ and https://miaoyan.app/zh/tools/
-# Tutorial:   https://miaoyan.app/learn/ and https://miaoyan.app/zh/learn/
-# Blog feeds: https://miaoyan.app/blog/feed.xml and https://miaoyan.app/zh/blog/feed.xml
+# Site index:   https://miaoyan.app/llms.txt (compact) and https://miaoyan.app/llms-full.txt (full)
+# Pricing:      https://miaoyan.app/pricing.md
+# Tools hub:    https://miaoyan.app/tools/ and https://miaoyan.app/zh/tools/
+# Tutorial:     https://miaoyan.app/learn/ and https://miaoyan.app/zh/learn/
+# Blog feeds:   https://miaoyan.app/blog/feed.xml and https://miaoyan.app/zh/blog/feed.xml

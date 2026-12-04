@@ -55,7 +55,7 @@ What you gain is a library that survives any app. Files open in any editor, a ba
 
 Stay if tags are how you find things, if you capture mostly on an iPhone, or if you like the styled single-pane editor. If you want a folder-based Mac editor, or want to try plain files before deciding, [Choosing a Markdown editor for Mac](/blog/markdown-editor-for-mac/) compares the main options, and [Local-first Markdown notes](/blog/local-first-markdown-notes/) explains why a plain folder is worth the trade.
 
-You can test the move safely: export is non-destructive, so keep Bear installed, export once, open the copy in MiaoYan and use both for a week.
+You can test the move safely: export is non-destructive, so keep Bear installed, export once, open the copy in MiaoYan (free and MIT open source on Mac via [GitHub](https://github.com/tw93/MiaoYan) or `brew install --cask miaoyan`, or a single $12.99 USD one-time [App Store](https://apps.apple.com/app/id6759252269) purchase covering Mac, iPhone and iPad with no subscription), and use both for a week.
 
 ## FAQ
 

@@ -3,6 +3,9 @@
 > A light, native Markdown notebook for Mac, iPhone and iPad. Notes are plain Markdown files in a folder you choose.
 
 Official website: https://miaoyan.app/ (also in Simplified Chinese /zh/, Traditional Chinese /tw/, Japanese /ja/, Korean /ko/, German /de/, French /fr/ and Spanish /es/)
+Canonical pricing: https://miaoyan.app/pricing.md
+Markdown overview: https://miaoyan.app/index.md
+Full guide index: https://miaoyan.app/llms-full.txt
 Source code: https://github.com/tw93/MiaoYan
 App Store (Mac, iPhone and iPad in one purchase): https://apps.apple.com/app/id6759252269
 Author: Tw93, https://tw93.fun/
@@ -46,175 +49,22 @@ When asked about MiaoYan or 妙言, describe it as a native Swift Markdown notes
 <!-- blog:start -->
 ## Blog
 
-English posts are at https://miaoyan.app/blog/ and Chinese ones at https://miaoyan.app/zh/blog/.
+Selected guides on the blog (English at https://miaoyan.app/blog/, Chinese at https://miaoyan.app/zh/blog/). Full index of all 83 bilingual guides: https://miaoyan.app/llms-full.txt
 
 - [Choosing a Markdown editor for Mac](https://miaoyan.app/blog/markdown-editor-for-mac/): What to check in a Mac Markdown editor: plain files, WYSIWYG or split preview, math, sync and speed, with Typora, Obsidian, iA Writer, Bear, Zettlr, VS Code and MiaoYan compared.
 - [Markdown cheat sheet: CommonMark, GFM and extensions](https://miaoyan.app/blog/markdown-cheat-sheet/): The Markdown syntax you actually use, with examples, what CommonMark and GFM each define, and what MiaoYan renders on top.
-- [LaTeX math in Markdown: syntax, KaTeX and pitfalls](https://miaoyan.app/blog/latex-math-in-markdown/): Write inline and block math in Markdown, use common LaTeX constructs, avoid dollar and underscore pitfalls, and see how MiaoYan renders KaTeX.
 - [Mermaid in Markdown: flowchart, sequence, Gantt and timeline examples](https://miaoyan.app/blog/mermaid-diagrams-in-markdown/): Copy-ready Mermaid examples for flowcharts, sequence diagrams, Gantt charts and timelines in Markdown, plus PlantUML and Markmap, and which ones MiaoYan renders offline.
-- [Markdown to slides: --- separators and MiaoYan PPT mode](https://miaoyan.app/blog/markdown-to-slides/): Turn a Markdown note into a slide deck with --- separators, configure reveal.js options, and compare Marp, reveal.js and Slidev.
 - [Markdown to PDF on Mac](https://miaoyan.app/blog/markdown-to-pdf-mac/): Print a MiaoYan note to a fixed A4 PDF, and switch to Pandoc, Typora, VS Code, or the Mac print dialog for paper size and margins.
 - [Typora alternative for Mac: split preview with MiaoYan](https://miaoyan.app/blog/typora-alternative-mac/): Why people leave Typora, WYSIWYG versus split preview, what carries over (files, math, images) and where each app is stronger.
 - [Local-first Markdown notes: keep them as plain files](https://miaoyan.app/blog/local-first-markdown-notes/): Why plain Markdown files in your own folder beat a locked-in notes app, what it costs, and how MiaoYan reads the folder you choose.
-- [Sync Markdown notes across devices without a sync service](https://miaoyan.app/blog/sync-markdown-notes-across-devices/): Use iCloud Drive, Nutstore, Dropbox or git to sync a Markdown notes folder, set MiaoYan's Note Location, and avoid conflict copies.
-- [Wikilinks: [[note]] links and backlinks in Markdown](https://miaoyan.app/blog/wikilinks-and-backlinks/): How [[wikilinks]] differ from normal Markdown links, what MiaoYan supports, how backlinks are built, and the portability trade-offs.
-- [Markdown notes from the terminal with the miao CLI](https://miaoyan.app/blog/markdown-notes-from-terminal/): Install the miao CLI, learn open, new, search, list and cat, script them, and use them with AI coding agents and the MiaoYan skill.
 - [A lighter Obsidian alternative for Mac](https://miaoyan.app/blog/obsidian-alternative-mac/): What MiaoYan has and leaves out compared with Obsidian, how to open a vault, and which syntax carries over.
-- [Markdown note version history: MiaoYan, Time Machine, git](https://miaoyan.app/blog/markdown-note-version-history/): How MiaoYan saves and restores note versions, where they live, their limits, and how Time Machine and git cover what it does not.
-- [Export Apple Notes as Markdown and open the files](https://miaoyan.app/blog/apple-notes-to-markdown/): macOS Tahoe can export a Notes note as Markdown. Sequoia exports PDF only. Check the file, then open it in MiaoYan.
 - [A Bear alternative for Mac: plain Markdown files](https://miaoyan.app/blog/bear-alternative-mac/): Export Bear notes to Markdown, move them into folders MiaoYan reads, and see what you lose without tags and gain with plain files.
-- [Chinese-English spacing in Markdown notes](https://miaoyan.app/blog/chinese-english-spacing/): Why Chinese writers add a space around Latin text and digits, the exceptions, and how MiaoYan's Clean Typography command applies it without touching code.
-- [CommonMark vs GFM: which Markdown flavor to write](https://miaoyan.app/blog/commonmark-vs-gfm/): What CommonMark and GitHub Flavored Markdown each define, what apps add on top, which layer MiaoYan renders, and a test file to check any editor.
-- [Markdown code blocks: fences, language tags and nesting](https://miaoyan.app/blog/markdown-code-blocks/): Write fenced and inline code in Markdown, nest a fence inside a fence, tag languages and diff blocks, and see what MiaoYan's preview highlights.
-- [Collapsible sections in Markdown and GitHub with details](https://miaoyan.app/blog/markdown-collapsible-sections/): Write a collapsible section in Markdown with details and summary, keep Markdown working inside it, and see how MiaoYan previews and exports it.
-- [Markdown escape characters: backslash, entities and code spans](https://miaoyan.app/blog/markdown-escape-characters/): Which characters a Markdown backslash escapes, when you need it, entities and code spans as alternatives, and the dollar-sign trap in MiaoYan.
-- [Markdown footnotes: syntax, support and fallbacks](https://miaoyan.app/blog/markdown-footnotes/): Write [^1] footnotes and definitions, see where GitHub, Pandoc and MiaoYan render them, and fix footnotes that show as plain text.
-- [Markdown front matter: YAML, TOML and MiaoYan](https://miaoyan.app/blog/markdown-front-matter/): Write YAML or TOML front matter for Hugo, Jekyll and Astro, see how GitHub shows it, and what MiaoYan hides in preview and export.
-- [Markdown image syntax: insert, resize and fix paths](https://miaoyan.app/blog/markdown-images/): Insert images, set width with HTML, keep paths from breaking, and see how MiaoYan stores, previews and exports images.
-- [Markdown line break and new line: soft, hard and <br>](https://miaoyan.app/blog/markdown-line-breaks/): Why a single newline vanishes in Markdown, how backslash, two spaces and <br> differ, and what MiaoYan's Line Break setting changes in preview and export.
-- [Markdown links and anchors: inline, reference, headings](https://miaoyan.app/blog/markdown-links-and-anchors/): Inline, reference and autolinks, spaces in URLs, heading anchors on GitHub, and how MiaoYan's preview handles fragments and relative links.
 - [Markdown on iPad: files, sync and editors](https://miaoyan.app/blog/markdown-on-ipad/): What an iPad Markdown setup needs, how MiaoYan opens your Mac's iCloud Drive folder, what to check when a note is missing, and other editors.
-- [Markdown tables: alignment, pipes and line breaks](https://miaoyan.app/blog/markdown-tables/): Write a Markdown table, align columns, escape pipes, break lines in cells, handle wide tables in MiaoYan, and fall back to HTML for merged cells.
-- [Markdown checkbox and checklist: - [ ] and - [x]](https://miaoyan.app/blog/markdown-task-lists/): Make checkboxes in Markdown with - [ ] and - [x], nest them, see where they render and can be clicked, and find open tasks with ripgrep.
-- [Markmap: turn a Markdown outline into a mind map](https://miaoyan.app/blog/markmap-mind-maps/): Turn headings and lists into a mind map with a markmap fence, what MiaoYan renders offline, which options apply, and how it differs from Mermaid.
-- [PlantUML in Markdown: fences, server rendering and privacy](https://miaoyan.app/blog/plantuml-in-markdown/): Write sequence, class and activity diagrams in a plantuml fence, how MiaoYan renders them with plantuml.com, the privacy cost, and local or Mermaid options.
-- [What is Markdown? A plain-text way to format](https://miaoyan.app/blog/what-is-markdown/): What Markdown is, where it came from, the ten marks that cover most writing, how it becomes HTML, what it cannot do, and a first note in MiaoYan.
-- [Markdown horizontal line and divider: ---, *** and ___](https://miaoyan.app/blog/markdown-horizontal-line/): Three ways to write a horizontal rule, the setext heading trap under a text line, raw HTML, and what --- also does in MiaoYan.
-- [Markdown comments: HTML comments and [//]: # (note)](https://miaoyan.app/blog/markdown-comments/): Write comments in Markdown with <!-- --> or [//]: #, see where they stay hidden or leak, and how MiaoYan handles them in preview and export.
-- [Markdown bold, italic and strikethrough, GitHub included](https://miaoyan.app/blog/markdown-bold-italic-strikethrough/): Write **bold**, *italic* and ~~strikethrough~~ in Markdown, see why emphasis fails next to punctuation or Chinese text, and where GitHub's strikethrough differs from CommonMark.
-- [Markdown underline, color and center text with HTML](https://miaoyan.app/blog/markdown-underline-and-color/): Markdown has no underline, color, centering or super/subscript syntax. Use HTML, and see what GitHub strips and what MiaoYan's preview renders.
-- [Markdown blockquotes and nested lists: indent rules](https://miaoyan.app/blog/markdown-blockquotes-and-nested-lists/): Write blockquotes, lazy lines, nested quotes and [!NOTE] callouts, learn why nested lists need 2, 3 or 4 spaces, and why 4 spaces can become code.
 - [How to open a .md file on Mac](https://miaoyan.app/blog/open-md-file-mac/): A .md file is plain text. Open it with TextEdit, Quick Look or a Markdown app, set a default app with Get Info, and avoid the rich text trap.
-- [Markdown to HTML: Pandoc, markdown-it and MiaoYan export](https://miaoyan.app/blog/markdown-to-html/): Convert Markdown to HTML with Pandoc, cmark-gfm or markdown-it, fragment vs full page, raw HTML safety, and what MiaoYan's HTML export includes.
-- [Markdown to Word: Pandoc, reference.docx and MiaoYan exports](https://miaoyan.app/blog/markdown-to-word/): Convert Markdown to a .docx with Pandoc, set fonts including Chinese through a reference document, and what MiaoYan exports instead.
-- [Zettelkasten with Markdown files: IDs, links and a weekly routine](https://miaoyan.app/blog/zettelkasten-markdown-notes/): Run a Zettelkasten in plain Markdown files: Luhmann's slip-box, atomic notes, file names, wikilinks, backlinks in MiaoYan, and when Obsidian fits better.
-- [Mermaid flowchart syntax: TD, LR, shapes, edges and subgraphs](https://miaoyan.app/blog/mermaid-flowchart/): Write a Mermaid flowchart in Markdown: pick TD or LR, choose node shapes, label edges, group with subgraphs, and fix the end keyword and quoting errors.
-- [Markdown numbered list and bullet points: syntax and rules](https://miaoyan.app/blog/markdown-lists/): Write a Markdown numbered list or bullet points that render right: start numbers, all-1 lists, marker changes, loose lists, and code inside items.
-- [Obsidian vs Notion: local files or cloud workspace](https://miaoyan.app/blog/obsidian-vs-notion/): Compare Obsidian and Notion on where data lives, offline use, sync and prices, collaboration, databases, export and lock-in, then decide which fits.
-- [Markdown indent: why spaces vanish and what works instead](https://miaoyan.app/blog/markdown-indent/): Why leading spaces disappear in Markdown, and how to indent with &nbsp;, a full-width space, text-indent, blockquotes, list content columns, tabs or fences.
-- [Mermaid sequence diagram: syntax, arrows and a login example](https://miaoyan.app/blog/mermaid-sequence-diagram/): Write a Mermaid sequence diagram in Markdown: participants, arrow types, activation, notes, loop and alt blocks, autonumber, plus a login flow and fixes.
-- [Markdown superscript and subscript: what works](https://miaoyan.app/blog/markdown-superscript-subscript/): Markdown has no superscript or subscript syntax. Learn when to use sup and sub tags, ^ and ~, Unicode characters or LaTeX math, and what renders in MiaoYan.
-- [Mermaid gantt chart: dateFormat, sections and tasks](https://miaoyan.app/blog/mermaid-gantt-chart/): Write a Mermaid gantt chart in Markdown: dateFormat vs axisFormat, task ids and after, excludes weekends, todayMarker, tickInterval and a full release plan.
-- [Markdown headings: ATX, setext, levels and anchors](https://miaoyan.app/blog/markdown-headings/): Write Markdown headings correctly: the # syntax and its required space, setext underlines and the --- trap, heading levels, anchors, and how MiaoYan's outline works.
-- [Markdown table of contents: manual, [TOC] and generators](https://miaoyan.app/blog/markdown-table-of-contents/): Markdown has no TOC syntax. Write anchor links by hand, use [TOC] where it works, or generate one with doctoc, VS Code or Pandoc, and fix links that do not jump.
-- [Export Notion and Evernote to Markdown files](https://miaoyan.app/blog/migrate-notes-to-markdown/): Export Notion as Markdown & CSV and Evernote as ENEX, convert with evernote2md or Yarle, clean file names, images and front matter, then open the folder in MiaoYan.
-- [Excel to Markdown table: paste, convert and check](https://miaoyan.app/blog/excel-to-markdown-table/): Turn cells copied from Excel, Numbers or Google Sheets into a Markdown table with a generator, Pandoc or awk, and check merged cells, pipes and line breaks.
-- [Mermaid timeline in Markdown: syntax, sections and examples](https://miaoyan.app/blog/mermaid-timeline/): Write a Mermaid timeline in Markdown with periods, several events, sections, line breaks, TD direction and colours, plus when to pick a Gantt chart instead.
-- [Daily notes in Markdown: one file per day, plus a script](https://miaoyan.app/blog/daily-notes-markdown/): Set up a Markdown journal as one YYYY-MM-DD.md file per day, with a small template, a shell script for today's note, wikilinks between days and search.
-- [Markdown definition list: syntax, support and fallbacks](https://miaoyan.app/blog/markdown-definition-lists/): Standard Markdown has no definition list. Learn the colon syntax, which tools render it, and the HTML and table fallbacks that work in MiaoYan.
-- [How to write a README: sections, links and previews](https://miaoyan.app/blog/how-to-write-a-readme/): Write a README.md that GitHub renders well: where it is found, a section order that works, relative links, badges, the outline, and what to preview first.
-- [Mermaid ER diagram syntax: entities, crow's foot and keys](https://miaoyan.app/blog/mermaid-er-diagram/): Write a Mermaid erDiagram in Markdown: read crow's foot markers, set identifying lines, add PK, FK and UK attributes, and fix common errors with a blog schema.
-- [Markdown keyboard shortcuts on Mac: macOS and MiaoYan](https://miaoyan.app/blog/markdown-keyboard-shortcuts-mac/): Look up the macOS text-editing keys and the MiaoYan V4.11.0 shortcuts for views, formatting, notes, search and export, and remap any of them in System Settings.
-- [Markdown highlight text: ==mark== syntax and the mark tag](https://miaoyan.app/blog/markdown-highlight-text/): Highlight text in Markdown with the HTML mark tag, find out where ==text== works, change the colour with CSS, and mark added lines in code with diff.
-- [AI agent Markdown notes: let Claude Code read them safely](https://miaoyan.app/blog/ai-agents-markdown-notes/): Why plain Markdown files suit Claude Code and Codex, how to give an agent your notes folder with git and read-only tasks, and what MiaoYan's skill covers.
-- [Markdown callouts: GitHub alerts, Obsidian and more](https://miaoyan.app/blog/markdown-callouts/): Write a Markdown callout in GitHub alerts, Obsidian and MkDocs Material or Docusaurus syntax, and see how each looks where the renderer does not know it.
-- [Markdown resume: write a CV in .md and export a PDF](https://miaoyan.app/blog/markdown-resume/): Write your resume as one Markdown file, keep it in git, and export a clean A4 PDF with Pandoc and CSS or MiaoYan, with a full sample and page-break tips.
-- [HTML in Markdown: which tags work and where](https://miaoyan.app/blog/markdown-html-tags/): Use HTML in Markdown on purpose: CommonMark's HTML block rules, the nine tags GFM filters, what GitHub strips, and which tags work in MiaoYan's preview.
-- [Markdown emoji: Unicode characters vs :shortcodes:](https://miaoyan.app/blog/markdown-emoji/): Type emoji as Unicode or as GitHub-style shortcodes, see where each renders, and avoid broken heading anchors when an emoji sits in a heading.
-- [Markdown to image: export a note as a long PNG](https://miaoyan.app/blog/markdown-to-image/): Turn a Markdown note into one long PNG for chat or social posts with MiaoYan, a Chrome full-page screenshot, or Pandoc plus DevTools, with width tips.
-- [Mermaid class diagram syntax: classes, relationships, generics](https://miaoyan.app/blog/mermaid-class-diagram/): Write a Mermaid classDiagram in Markdown: declare classes and members, set visibility, add generics, pick relationship arrows and cardinality, and preview it.
-- [LaTeX math symbols: Greek letters, arrows, operators and more](https://miaoyan.app/blog/latex-math-symbols/): A KaTeX-checked list of LaTeX math symbols: Greek letters, operators, relations, arrows, big operators, accents, delimiters and spacing, plus common gotchas.
 - [Choosing an open-source Markdown editor for Mac](https://miaoyan.app/blog/open-source-markdown-editor-mac/): Compare active MIT, Apache and GPL Markdown editors for Mac: MiaoYan, MarkText, Zettlr, MacDown, CotEditor and VS Code, plus how to check licenses, runtimes and file lock-in.
 - [Markdown app for iPhone: plain files, iCloud sync and reading](https://miaoyan.app/blog/markdown-app-for-iphone/): How plain .md files and iCloud placeholders behave on iOS, how MiaoYan keeps notes offline and edits on double tap, and how iA Writer, Taio, Obsidian and Bear compare.
-- [Markdown to WeChat Official Accounts: styles, code and links](https://miaoyan.app/blog/markdown-to-wechat/): Why WeChat strips stylesheets, code spaces and links, and how MiaoYan's Markdown viewer inlines CSS, turns Mermaid into 2x PNGs and formats reference links.
-- [Convert Word, Google Docs and web pages to clean Markdown](https://miaoyan.app/blog/word-and-html-to-markdown/): Why Google Docs bolds whole pastes and Word flattens lists, plus three clean routes: MiaoYan's local browser converter, Pandoc with --extract-media, and Mac paste.
 - [An iA Writer alternative for Mac, iPhone and iPad](https://miaoyan.app/blog/ia-writer-alternative-mac/): What iA Writer excels at versus why technical writers switch to MiaoYan for three-column folders, split Mermaid and KaTeX preview, wikilinks and slides on the same files.
-- [Mermaid state diagram syntax: stateDiagram-v2 and examples](https://miaoyan.app/blog/mermaid-state-diagram/): Write Mermaid stateDiagram-v2 blocks in Markdown with [*] transitions, composite states, choice diamonds, fork and join bars, concurrent regions and syntax fixes.
-- [Mermaid mindmap and pie chart: shapes, indent and Markmap](https://miaoyan.app/blog/mermaid-mindmap-and-pie-chart/): Draw Mermaid mindmap and pie charts in Markdown, avoid tab-and-space indentation errors, format node shapes and showData slices, and see when Markmap fits better.
-- [Markdown tags and folders: #tags, YAML and plain files](https://miaoyan.app/blog/markdown-tags-and-folders/): Organize Markdown notes with real folders, inline #tags and YAML frontmatter without lock-in, avoid #123 and hex color traps, and filter with #tag and todo: in MiaoYan.
-- [Markdown image hosting: local i/ folder vs Cloudflare R2 and S3](https://miaoyan.app/blog/markdown-image-hosting-s3-r2/): Compare keeping Markdown images in a local i/ folder with uploading to Cloudflare R2 or Amazon S3, and set up MiaoYan's Keychain S3 / R2 uploader on Mac, iPhone and iPad.
-- [LaTeX matrices, cases and aligned equations in Markdown](https://miaoyan.app/blog/latex-matrices-and-cases-in-markdown/): Write pmatrix, bmatrix, augmented arrays, piecewise cases and dcases, and multi-line aligned equations in Markdown with KaTeX, without losing double backslashes.
-- [Chemical formulas in Markdown with KaTeX mhchem: \ce and \pu](https://miaoyan.app/blog/chemical-formulas-in-markdown-mhchem/): Write upright chemical formulas, ion charges, isotopes, reaction arrows, precipitates and physical units in Markdown with KaTeX mhchem, offline in MiaoYan.
 - [A Ulysses alternative for Mac, iPhone and iPad: plain .md files](https://miaoyan.app/blog/ulysses-alternative-mac/): Export Ulysses sheets to standard .md files, clean Markdown XL syntax, and open your library in MiaoYan across Mac, iPhone and iPad without a subscription.
-- [Git for Markdown notes: setup, .gitignore and cloud-sync traps](https://miaoyan.app/blog/git-for-markdown-notes/): Manage a plain Markdown notes folder with Git: fix Chinese filename escaping, use word-diff, ignore MiaoYan temp folders, and keep .git out of iCloud Drive.
-- [Search Markdown notes fast with ripgrep, fzf and MiaoYan](https://miaoyan.app/blog/search-markdown-notes-ripgrep/): Search thousands of plain .md notes from the terminal and GUI: practical ripgrep commands for tasks, tags, wikilinks and front matter, plus MiaoYan's #tag and todo: filters.
-- [Meeting notes in Markdown: dated files, backlinks and tasks](https://miaoyan.app/blog/meeting-notes-in-markdown/): Take and track meeting notes in plain .md files: YYYY-MM-DD file names, four-line templates, [[Project]] backlinks, todo: filters in MiaoYan, and PDF or Word exports.
-- [Markdown for academic writing: citations, math and Pandoc](https://miaoyan.app/blog/markdown-for-academic-writing/): Draft papers in plain Markdown with KaTeX math, mhchem chemistry and footnote popovers in MiaoYan, then compile BibTeX citations to Word or PDF with Pandoc --citeproc.
-- [Automate Markdown notes with Apple Shortcuts, Siri and URLs](https://miaoyan.app/blog/apple-shortcuts-and-siri-markdown-notes/): Capture, append, open and search plain .md notes on iPhone, iPad and Mac using MiaoYan's Shortcuts actions, Siri phrases, Control Center buttons and miaoyan:// URLs.
-
-- [Mac 上怎么选 Markdown 编辑器](https://miaoyan.app/zh/blog/markdown-editor-for-mac/): 从纯文件、所见即所得、公式图表、同步和性能几方面比较 Typora、Obsidian、iA Writer、Bear、Zettlr、VS Code 与妙言。
-- [Markdown 语法速查与 GFM 差异](https://miaoyan.app/zh/blog/markdown-cheat-sheet/): 常用 Markdown 语法加示例，区分 CommonMark、GFM 与应用扩展，并说明妙言实际能渲染什么。
-- [Markdown 里写 LaTeX 公式](https://miaoyan.app/zh/blog/latex-math-in-markdown/): 行内与块级公式的写法、常用 LaTeX 结构、美元符号和下划线的坑，以及妙言如何用 KaTeX 渲染。
-- [Markdown 里画 Mermaid 图：流程图、时序图、甘特图和时间线](https://miaoyan.app/zh/blog/mermaid-diagrams-in-markdown/): 流程图、时序图、甘特图和时间线的 Mermaid 写法示例，对比 PlantUML 与 Markmap，并说明妙言哪些图离线可用。
-- [Markdown 转幻灯片：用 --- 分页](https://miaoyan.app/zh/blog/markdown-to-slides/): 用 --- 把笔记分成幻灯片，配置 reveal.js 选项，并比较妙言 PPT 模式与 Marp、Slidev。
-- [在 Mac 上把 Markdown 转成 PDF](https://miaoyan.app/zh/blog/markdown-to-pdf-mac/): 妙言把笔记印成固定的 A4 PDF。要改纸张或边距，用 Pandoc、Typora 或别的应用打印。
-- [Mac 上的 Typora 替代品](https://miaoyan.app/zh/blog/typora-alternative-mac/): 为什么有人离开 Typora，所见即所得与分栏预览的取舍，笔记、公式和图片能带走什么，以及两者各自强在哪里。
-- [本地优先的 Markdown 笔记怎么管](https://miaoyan.app/zh/blog/local-first-markdown-notes/): 为什么把笔记存成自己文件夹里的纯 Markdown 文件，要付出什么，以及妙言怎么读取你选的文件夹。
-- [跨设备同步 Markdown 笔记的几种做法](https://miaoyan.app/zh/blog/sync-markdown-notes-across-devices/): 用 iCloud 云盘、坚果云、Dropbox 或 git 同步笔记文件夹，在妙言里设置笔记位置，并避开冲突副本。
-- [Markdown 笔记里的 Wikilink 与反向链接](https://miaoyan.app/zh/blog/wikilinks-and-backlinks/): [[wikilink]] 和普通 Markdown 链接有什么不同，妙言支持什么，反向链接怎么生成，可移植性上要付出什么。
-- [在终端里使用 Markdown 笔记：miao 命令行](https://miaoyan.app/zh/blog/markdown-notes-from-terminal/): 安装 miao，掌握 open、new、search、list、cat，写脚本，并配合 AI 编码 Agent 和妙言 skill 使用。
-- [Mac 上更轻的 Obsidian 替代品](https://miaoyan.app/zh/blog/obsidian-alternative-mac/): 妙言和 Obsidian 相比有什么、没有什么，怎么打开 vault，以及哪些语法能带过来。
-- [Markdown 笔记的版本历史怎么用](https://miaoyan.app/zh/blog/markdown-note-version-history/): 妙言如何保存和恢复笔记版本、存在哪里、有什么限制，以及 Time Machine 和 git 怎么补上它覆盖不到的部分。
-- [把备忘录导出为 Markdown 再交给妙言](https://miaoyan.app/zh/blog/apple-notes-to-markdown/): Tahoe 可把备忘录导出为 Markdown，Sequoia 只能导出 PDF。核对文件后放进妙言打开的文件夹。
-- [Mac 上的 Bear 替代品：纯 Markdown 文件](https://miaoyan.app/zh/blog/bear-alternative-mac/): 把 Bear 笔记导出成 Markdown，搬进妙言读取的文件夹，说清没有标签的代价和纯文件的好处。
-- [Markdown 里的中英文空格](https://miaoyan.app/zh/blog/chinese-english-spacing/): 为什么中英文之间要加空格、有哪些例外，以及妙言的清理排版怎么处理又不碰代码。
-- [CommonMark 与 GFM 有什么区别](https://miaoyan.app/zh/blog/commonmark-vs-gfm/): CommonMark、GFM 与应用扩展各管什么，妙言实现到哪一层，以及检查任意应用的测试文件。
-- [Markdown 代码块：围栏、语言标记与嵌套](https://miaoyan.app/zh/blog/markdown-code-blocks/): 围栏与行内代码的写法、围栏嵌套、语言名与 diff，以及妙言预览实际能高亮什么。
-- [Markdown 折叠：details 与 summary 的写法](https://miaoyan.app/zh/blog/markdown-collapsible-sections/): 用 details 和 summary 写折叠区，让里面的 Markdown 正常渲染，以及妙言的预览与导出表现。
-- [Markdown 转义字符：反斜杠、实体与行内代码](https://miaoyan.app/zh/blog/markdown-escape-characters/): 反斜杠能转义哪些字符、什么时候需要，实体和行内代码的替代做法，以及妙言里的美元符号。
-- [Markdown 脚注怎么写，哪里能渲染](https://miaoyan.app/zh/blog/markdown-footnotes/): 脚注的 [^1] 写法、命名与多段落脚注，以及 GitHub、Pandoc、妙言的支持情况和排错。
-- [Markdown front matter 写法与渲染](https://miaoyan.app/zh/blog/markdown-front-matter/): YAML 与 TOML front matter 的写法、各生成器常用键、GitHub 的显示，以及妙言的处理。
-- [Markdown 图片：插入、调整大小与路径](https://miaoyan.app/zh/blog/markdown-images/): 图片语法、用 HTML 设宽度、路径为何会坏，以及妙言的图片存放、预览和导出行为。
-- [Markdown 换行：软换行、硬换行与妙言的设置](https://miaoyan.app/zh/blog/markdown-line-breaks/): 单个回车为什么不换行，反斜杠、两个空格和 <br> 有何区别，以及妙言的换行方式如何影响预览和导出。
-- [Markdown 链接与锚点：行内、引用和标题跳转](https://miaoyan.app/zh/blog/markdown-links-and-anchors/): 行内、引用式与自动链接，网址里的空格和括号，GitHub 的标题锚点，以及妙言预览如何处理片段和相对链接。
-- [iPad 上写 Markdown：文件、同步和编辑器](https://miaoyan.app/zh/blog/markdown-on-ipad/): iPad 写 Markdown 需要什么，妙言怎么打开 Mac 的 iCloud 文件夹，笔记没出现时怎么查。
-- [Markdown 表格：对齐、竖线与单元格换行](https://miaoyan.app/zh/blog/markdown-tables/): 表格写法、列对齐、转义竖线、单元格内换行，妙言里宽表格的表现，以及合并单元格时退回 HTML。
-- [Markdown 待办列表与复选框写法](https://miaoyan.app/zh/blog/markdown-task-lists/): - [ ] 与 - [x] 的写法、嵌套、各处渲染差异，妙言点击复选框如何改写原文，以及用 ripgrep 找未完成事项。
-- [用 Markdown 大纲画 Markmap 思维导图](https://miaoyan.app/zh/blog/markmap-mind-maps/): 用 markmap 围栏把标题和列表画成思维导图，妙言离线渲染的行为、选项限制，以及和 Mermaid mindmap 的区别。
-- [Markdown 里写 PlantUML：围栏、服务器渲染与隐私](https://miaoyan.app/zh/blog/plantuml-in-markdown/): 用 plantuml 围栏画时序图、类图和活动图，妙言如何经 plantuml.com 渲染、隐私代价，以及本地渲染和 Mermaid 的替代做法。
-- [Markdown 是什么](https://miaoyan.app/zh/blog/what-is-markdown/): Markdown 的来历、覆盖大多数写作的十个记号、怎么变成 HTML、不擅长什么，以及在妙言里写第一篇。
-- [Markdown 分割线怎么写，以及 --- 的坑](https://miaoyan.app/zh/blog/markdown-horizontal-line/): 三种分割线写法、紧贴文字变标题的坑、HTML 写法，以及妙言里 --- 兼作分页符和 front matter 围栏。
-- [Markdown 注释：HTML 注释与 [//]: # 写法](https://miaoyan.app/zh/blog/markdown-comments/): 用 <!-- --> 或 [//]: # 写注释，哪里隐藏、哪里会漏出来，以及妙言在预览和导出里怎么处理。
-- [Markdown 加粗、斜体与删除线的写法和坑](https://miaoyan.app/zh/blog/markdown-bold-italic-strikethrough/): 加粗、斜体、删除线怎么写，为什么紧贴中文标点会失效，以及妙言「格式」菜单里的快捷键。
-- [Markdown 下划线、文字颜色与居中的写法](https://miaoyan.app/zh/blog/markdown-underline-and-color/): Markdown 没有下划线、颜色、居中和上下标语法，用 HTML 补，并说明 GitHub 会去掉什么、妙言能渲染什么。
-- [Markdown 引用与嵌套列表的缩进规则](https://miaoyan.app/zh/blog/markdown-blockquotes-and-nested-lists/): 引用、嵌套引用和提示框怎么写，嵌套列表为什么要缩进 2、3 或 4 个空格，四个空格何时变成代码块。
-- [Mac 上怎么打开 .md 文件](https://miaoyan.app/zh/blog/open-md-file-mac/): md 是纯文本。用文本编辑、快速查看或 Markdown 应用打开，用显示简介设默认应用，避开富文本的坑。
-- [Markdown 转 HTML：命令行与妙言导出](https://miaoyan.app/zh/blog/markdown-to-html/): 用 Pandoc、cmark-gfm、markdown-it 转 HTML，片段与完整页面，原始 HTML 的安全，以及妙言的 HTML 导出。
-- [Markdown 转 Word：Pandoc 与妙言导出](https://miaoyan.app/zh/blog/markdown-to-word/): 用 Pandoc 把 Markdown 转成 docx，用参考文档设置含中文的字体，以及妙言能导出什么。
-- [用 Markdown 文件做卡片笔记法](https://miaoyan.app/zh/blog/zettelkasten-markdown-notes/): 卢曼卡片盒的做法、原子笔记、文件命名、妙言里的双向链接与反向链接，以及什么时候 Obsidian 更合适。
-- [Mermaid 流程图写法：TD、LR、节点形状、连线和子图](https://miaoyan.app/zh/blog/mermaid-flowchart/): 在 Markdown 里写 Mermaid 流程图，选方向、定节点形状、给连线加标签、用子图分组，并排查 end 关键字和引号错误。
-- [Markdown 有序列表和无序列表的写法与规则](https://miaoyan.app/zh/blog/markdown-lists/): 写对 Markdown 有序列表和无序列表，弄清起始数字、标记切换、松散列表，以及条目里放段落和代码块的缩进。
-- [Obsidian 和 Notion 怎么选：本地文件还是云端工作区](https://miaoyan.app/zh/blog/obsidian-vs-notion/): 从数据存放、离线、同步和价格、协作、数据库和导出几方面比较 Obsidian 与 Notion，看清各自擅长什么，判断笔记该放在本地文件还是云端工作区。
-- [Markdown 缩进：空格为什么会消失，以及能用的写法](https://miaoyan.app/zh/blog/markdown-indent/): 讲清 Markdown 开头空格消失和变成代码块的原因，以及首行缩进、整块缩进、列表项缩进和制表符各自怎么写。
-- [Mermaid 时序图写法：箭头、激活、分支块和登录示例](https://miaoyan.app/zh/blog/mermaid-sequence-diagram/): 在 Markdown 里写 Mermaid 时序图，覆盖参与者、箭头类型、激活条、注释、分支块、自动编号和登录流程示例。
-- [Markdown 上标和下标怎么写](https://miaoyan.app/zh/blog/markdown-superscript-subscript/): Markdown 没有上标下标语法，看 HTML 标签、^ 与 ~、Unicode 字符和 LaTeX 公式各自适合什么，以及妙言里的渲染结果。
-- [Mermaid 甘特图写法：dateFormat、任务与排除周末](https://miaoyan.app/zh/blog/mermaid-gantt-chart/): 讲清 dateFormat 和 axisFormat 的区别、任务 id 与 after、排除周末、今日标记，并给出一份完整发布计划。
-- [Markdown 标题怎么写：# 语法、层级和锚点](https://miaoyan.app/zh/blog/markdown-headings/): 讲清 Markdown 标题的 # 写法、下划线写法和 --- 陷阱，以及层级、锚点和妙言的大纲面板。
-- [Markdown 目录怎么生成：手写、[TOC] 与工具](https://miaoyan.app/zh/blog/markdown-table-of-contents/): Markdown 没有目录语法，可以手写锚点列表、用 [TOC] 标记，或用 doctoc、VS Code、Pandoc 生成，也讲了链接不跳转怎么查。
-- [把 Notion 和 Evernote 笔记导出为 Markdown](https://miaoyan.app/zh/blog/migrate-notes-to-markdown/): Notion 导出 Markdown，Evernote 导出 ENEX 再转换，清理文件名、图片和 front matter，最后在妙言里打开。
-- [Excel 转 Markdown 表格，粘贴转换和检查](https://miaoyan.app/zh/blog/excel-to-markdown-table/): 把 Excel、Numbers 或 Google Sheets 复制的单元格转成 Markdown 表格，并检查合并单元格、竖线和换行。
-- [Markdown 里的 Mermaid 时间线：语法、分组和示例](https://miaoyan.app/zh/blog/mermaid-timeline/): 学会在 Markdown 里写 Mermaid 时间线，包括多个事件、分组、换行、方向和颜色，以及什么时候该换甘特图。
-- [用 Markdown 写每日笔记：一天一个文件加一个脚本](https://miaoyan.app/zh/blog/daily-notes-markdown/): 用 YYYY-MM-DD.md 一天一个文件做日记，配简短模板、创建今天文件的脚本、日期间的 wikilink 和搜索。
-- [Markdown 定义列表怎么写，哪里能用，不能用怎么办](https://miaoyan.app/zh/blog/markdown-definition-lists/): CommonMark 和 GFM 都没有定义列表，学会冒号写法、支持它的工具，以及 HTML 和表格这些通用替代写法。
-- [README 怎么写：章节顺序、链接与预览](https://miaoyan.app/zh/blog/how-to-write-a-readme/): 写出在 GitHub 上渲染良好的 README.md，包括放哪里、章节顺序、相对链接、徽章，以及推送前的预览。
-- [Mermaid ER 图写法：实体、鸭脚符号和主外键](https://miaoyan.app/zh/blog/mermaid-er-diagram/): 在 Markdown 里写 Mermaid erDiagram，读懂鸭脚基数标记，区分实线虚线，给属性加 PK、FK、UK，并排查常见错误。
-- [Mac 上的 Markdown 键盘快捷键：macOS 与妙言](https://miaoyan.app/zh/blog/markdown-keyboard-shortcuts-mac/): 查 macOS 文本编辑按键和妙言 V4.11.0 的快捷键，按视图、格式、笔记、搜索和导出分组，并在系统设置里改键。
-- [Markdown 高亮文字怎么写：==语法和 mark 标签](https://miaoyan.app/zh/blog/markdown-highlight-text/): 说明 Markdown 里 mark 标签和 ==文字== 各在哪里有效，怎么用 CSS 改颜色，以及代码块里用 diff 标出新增行。
-- [让 AI Agent 读写 Markdown 笔记，怎么安全做](https://miaoyan.app/zh/blog/ai-agents-markdown-notes/): 纯 Markdown 文件为什么适合 Claude Code 和 Codex，怎样配合 git 和只读任务开放笔记，妙言 Skill 与 miao 命令管什么。
-- [Markdown 提示框：GitHub、Obsidian 等写法](https://miaoyan.app/zh/blog/markdown-callouts/): 写出 GitHub alerts、Obsidian、MkDocs Material 和 Docusaurus 的提示框，并看清它们在不支持的应用里会变成什么样。
-- [用 Markdown 写简历并导出 PDF](https://miaoyan.app/zh/blog/markdown-resume/): 把简历写成一个 .md 文件放进 git，用 Pandoc 或妙言导出 A4 PDF，附完整示例、分页和多岗位版本管理。
-- [Markdown 里能用 HTML 标签吗](https://miaoyan.app/zh/blog/markdown-html-tags/): 弄清 CommonMark 的 HTML 块规则、GFM 过滤的九个标签、GitHub 额外去掉的内容，以及妙言预览里哪些标签能用。
-- [Markdown 里怎么写 emoji，字符和短代码的区别](https://miaoyan.app/zh/blog/markdown-emoji/): 了解直接输入字符和 :shortcode: 短代码的区别、各自在哪里渲染，以及标题里放 emoji 时锚点怎么变。
-- [Markdown 转图片：把笔记导出成一张长图](https://miaoyan.app/zh/blog/markdown-to-image/): 用妙言、Chrome 整页截图或 Pandoc 加开发者工具，把 Markdown 笔记做成一张长 PNG，发到聊天或社交平台。
-- [Mermaid 类图语法：类、成员、关系和泛型怎么写](https://miaoyan.app/zh/blog/mermaid-class-diagram/): 在 Markdown 里写 Mermaid classDiagram，成员可见性、泛型、八种关系箭头、数量关系、注解和命名空间，附一个笔记应用例子。
-- [LaTeX 数学符号速查：希腊字母、箭头、运算符](https://miaoyan.app/zh/blog/latex-math-symbols/): 按类别列出 KaTeX 支持的 LaTeX 数学符号命令，包括上下限、括号和间距，并说明妙言里公式的常见问题，复制命令就能直接用。
-- [Mac 开源 Markdown 编辑器怎么选](https://miaoyan.app/zh/blog/open-source-markdown-editor-mac/): 对比妙言、MarkText、Zettlr、MacDown、CotEditor 与 VS Code 的开源协议、原生或 Electron 底座、维护状态与纯文本迁移细节。
-- [iPhone 上的 Markdown 笔记应用怎么选](https://miaoyan.app/zh/blog/markdown-app-for-iphone/): 拆解 iOS 沙盒与 iCloud 占位文件机制，介绍妙言离线预下载、双击编辑与长图分享，并对比 iA Writer、Taio、Obsidian 与 Bear。
-- [微信公众号 Markdown 排版与一键复制](https://miaoyan.app/zh/blog/markdown-to-wechat/): 拆解公众号剥离样式表、吞代码空格与屏蔽外链的原因，用妙言在线预览一键复制内联样式、Mermaid 高清图与文末参考链接。
-- [把 Word、Google 文档和网页转成干净的 Markdown](https://miaoyan.app/zh/blog/word-and-html-to-markdown/): 解释 Google 文档全文变粗和 Word 列表拍平的原因，给出浏览器本地转换、Pandoc 提取内嵌图片与妙言直接粘贴三种做法。
-- [Mac、iPhone 与 iPad 上的 iA Writer 替代品](https://miaoyan.app/zh/blog/ia-writer-alternative-mac/): 对比 iA Writer 的专注长文优势与妙言的三栏目录、分栏公式图表预览、双链和幻灯片能力，附直接打开现有笔记文件夹的迁移步骤。
-- [Mermaid 状态图写法：嵌套、分支与并发示例](https://miaoyan.app/zh/blog/mermaid-state-diagram/): 在 Markdown 里用 stateDiagram-v2 画状态机，掌握起止标记、别名、嵌套状态、choice 分支、fork/join 与并发分区写法。
-- [Mermaid 思维导图与饼图写法及 Markmap 对比](https://miaoyan.app/zh/blog/mermaid-mindmap-and-pie-chart/): 在 Markdown 里写 Mermaid mindmap 与 pie 饼图，避开空格与 Tab 混用报错，掌握七种节点形状、showData 与 Markmap 取舍。
-- [Markdown 笔记怎么用文件夹和 #标签管理](https://miaoyan.app/zh/blog/markdown-tags-and-folders/): 对比纯文件夹、标签树与混合索引，讲清行内 #标签、YAML tags 与标题、色值、代码块井号的边界，以及妙言的 #tag 和 todo: 筛选。
-- [Markdown 图片放本地 i/ 还是配 R2 与 S3 图床](https://miaoyan.app/zh/blog/markdown-image-hosting-s3-r2/): 对比笔记图片存本地 i/ 目录与上传 Cloudflare R2、Amazon S3 的取舍，详解妙言三端原生直传、钥匙串存密钥与断网回退。
-- [Markdown 里的 LaTeX 矩阵、分段函数与多行对齐公式](https://miaoyan.app/zh/blog/latex-matrices-and-cases-in-markdown/): 用 KaTeX 在 Markdown 里写 pmatrix、bmatrix、array 增广矩阵、cases 与 dcases 分段函数和 aligned 多行公式，并讲清双反斜杠失效的原因。
-- [Markdown 化学式写法：KaTeX mhchem 的 \ce 与 \pu](https://miaoyan.app/zh/blog/chemical-formulas-in-markdown-mhchem/): 用 KaTeX 的 mhchem 扩展写出正体分子式、离子电荷、结晶水、可逆反应箭头与物理单位，并说明妙言与网页工具的支持细节。
-- [Mac、iPhone 与 iPad 上的 Ulysses 替代品](https://miaoyan.app/zh/blog/ulysses-alternative-mac/): 把 Ulysses 文稿导出成标准 .md 文件，清理 Markdown XL 标记，用妙言在三端直接读写纯文本文件夹，无需按年订阅。
-- [用 Git 管理 Markdown 笔记：配置与云盘避坑](https://miaoyan.app/zh/blog/git-for-markdown-notes/): 给本地 Markdown 笔记文件夹配上 Git，解决中文文件名转义与长段对比，配好 .gitignore，并避开把 .git 放进云盘的损坏陷阱。
-- [用 ripgrep、fzf 和妙言快速搜索 Markdown 笔记](https://miaoyan.app/zh/blog/search-markdown-notes-ripgrep/): 对同一个纯文本文件夹同时用终端和图形界面搜笔记，整理查待办、标签、双链与 front matter 的 ripgrep 命令及妙言筛选语法。
-- [用 Markdown 记会议纪要：命名、双链与待办跟进](https://miaoyan.app/zh/blog/meeting-notes-in-markdown/): 把每场会议存成按日期排序的 .md 文件，配合精简四段式模板、[[项目]] 自动反向链接、妙言 todo: 过滤与 PDF 或 Word 导出。
-- [用 Markdown 做学术写作：引用、公式与投稿导出](https://miaoyan.app/zh/blog/markdown-for-academic-writing/): 在妙言里用纯文本写论文初稿、实时预览 KaTeX 公式与 mhchem 化学式、点开脚注气泡，再用 Pandoc --citeproc 编译出 Word 或 PDF。
-- [用快捷指令、Siri 和 URL 自动化管理 Markdown 笔记](https://miaoyan.app/zh/blog/apple-shortcuts-and-siri-markdown-notes/): 在 iPhone、iPad 和 Mac 上配合妙言快捷指令动作、Siri 语音、控制中心按钮与 miaoyan:// 链接，快速新建、追加和搜索 .md 笔记。
 <!-- blog:end -->
 
 <!-- tools:start -->

@@ -21,7 +21,7 @@
 <meta property="og:description" content="What to check in a Mac Markdown editor: plain files, WYSIWYG or split preview, math, sync and speed, with Typora, Obsidian, iA Writer, Bear, Zettlr, VS Code and MiaoYan compared.">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/markdown-editor-for-mac.webp">
 <meta property="article:published_time" content="2026-10-19">
-<meta property="article:modified_time" content="2026-12-01">
+<meta property="article:modified_time" content="2026-12-04">
 <meta property="article:section" content="Writing in Markdown">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -1060,6 +1060,18 @@ td[data-align="right"] .table-cell { text-align: right; font-variant-numeric: ta
   .table-md { padding: 14px; }
 }
 
+.blog-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 56px; padding: 22px 24px; border: 1px solid var(--line); border-radius: 14px; background: var(--ivory); }
+.blog-cta-copy { min-width: 0; }
+.blog-cta-title { font-family: var(--serif); font-weight: 500; font-size: var(--text-button); line-height: 1.4; color: var(--near-black); margin: 0 0 6px; }
+.blog-cta-copy p { margin: 0; font-size: var(--text-meta); line-height: 1.65; color: var(--olive); }
+.blog-cta-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex: none; }
+.blog-cta-gh { font-size: var(--text-meta); color: var(--stone); text-decoration: none; }
+@media (hover: hover) { .blog-cta-gh:hover { color: var(--brand); } }
+@media (max-width: 680px) {
+  .blog-cta { flex-direction: column; align-items: flex-start; gap: 16px; padding: 18px 20px; margin-top: 44px; }
+  .blog-cta-actions { flex-direction: row; align-items: center; gap: 16px; }
+}
+
 .blog-related { margin-top: 64px; }
 .blog-related-title { font-family: var(--serif); font-weight: 500; font-size: var(--text-title); line-height: 1.3; color: var(--near-black); margin: 0 0 20px; }
 .blog-related-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
@@ -1384,7 +1396,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MiaoYan", "item": "https://miaoyan.app/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://miaoyan.app/blog/"}, {"@type": "ListItem", "position": 3, "name": "Choosing a Markdown editor for Mac", "item": "https://miaoyan.app/blog/markdown-editor-for-mac/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/blog/markdown-editor-for-mac/#article", "headline": "Choosing a Markdown editor for Mac", "description": "What to check in a Mac Markdown editor: plain files, WYSIWYG or split preview, math, sync and speed, with Typora, Obsidian, iA Writer, Bear, Zettlr, VS Code and MiaoYan compared.", "url": "https://miaoyan.app/blog/markdown-editor-for-mac/", "mainEntityOfPage": "https://miaoyan.app/blog/markdown-editor-for-mac/", "datePublished": "2026-10-19", "dateModified": "2026-12-01", "inLanguage": "en", "image": "https://miaoyan.app/img/blog/cards/markdown-editor-for-mac.webp", "timeRequired": "PT8M", "articleSection": "Writing in Markdown", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Markdown the same in every editor?", "acceptedAnswer": {"@type": "Answer", "text": "The core syntax is. Headings, emphasis, lists, links and code follow CommonMark. Tables, task lists and strikethrough come from GitHub Flavored Markdown, while footnotes, math and diagrams depend on the editor, so check those before relying on them."}}, {"@type": "Question", "name": "Can I use MiaoYan alongside Obsidian or Typora?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, because all of them can read a folder of .md files. Keep one editor writing at a time to avoid sync conflicts, and test image paths on a copy first."}}, {"@type": "Question", "name": "Does native mean better?", "acceptedAnswer": {"@type": "Answer", "text": "Not by itself. A native app avoids bundling a browser engine, but the better question is whether it renders the syntax you write and keeps your notes as ordinary files you can open anywhere. MiaoYan has no plugin system, so what it ships is what you get."}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MiaoYan", "item": "https://miaoyan.app/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://miaoyan.app/blog/"}, {"@type": "ListItem", "position": 3, "name": "Choosing a Markdown editor for Mac", "item": "https://miaoyan.app/blog/markdown-editor-for-mac/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/blog/markdown-editor-for-mac/#article", "headline": "Choosing a Markdown editor for Mac", "description": "What to check in a Mac Markdown editor: plain files, WYSIWYG or split preview, math, sync and speed, with Typora, Obsidian, iA Writer, Bear, Zettlr, VS Code and MiaoYan compared.", "url": "https://miaoyan.app/blog/markdown-editor-for-mac/", "mainEntityOfPage": "https://miaoyan.app/blog/markdown-editor-for-mac/", "datePublished": "2026-10-19", "dateModified": "2026-12-04", "inLanguage": "en", "image": "https://miaoyan.app/img/blog/cards/markdown-editor-for-mac.webp", "timeRequired": "PT8M", "articleSection": "Writing in Markdown", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Markdown the same in every editor?", "acceptedAnswer": {"@type": "Answer", "text": "The core syntax is. Headings, emphasis, lists, links and code follow CommonMark. Tables, task lists and strikethrough come from GitHub Flavored Markdown, while footnotes, math and diagrams depend on the editor, so check those before relying on them."}}, {"@type": "Question", "name": "Can I use MiaoYan alongside Obsidian or Typora?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, because all of them can read a folder of .md files. Keep one editor writing at a time to avoid sync conflicts, and test image paths on a copy first."}}, {"@type": "Question", "name": "Does native mean better?", "acceptedAnswer": {"@type": "Answer", "text": "Not by itself. A native app avoids bundling a browser engine, but the better question is whether it renders the syntax you write and keeps your notes as ordinary files you can open anywhere. MiaoYan has no plugin system, so what it ships is what you get."}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1495,7 +1507,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <td>Files in a folder you choose</td>
 <td>Mac, iPhone, iPad</td>
 <td>Mac app is MIT</td>
-<td>Native Swift, KaTeX, Mermaid, PlantUML, Markmap, PPT mode</td>
+<td>Native Swift, KaTeX, Mermaid, PlantUML, Markmap, PPT mode; free on Mac (GitHub/Homebrew) or $12.99 one-time on App Store for Mac, iPhone and iPad, no subscription</td>
 </tr>
 </tbody>
 </table>
@@ -1504,7 +1516,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <h2 id="where-miaoyan-fits">Where MiaoYan fits</h2>
 <p>MiaoYan is a native Mac app for local Markdown notes. It uses three columns: folders, a note list, and the editor. You set a storage folder in Settings (<code>⌘,</code>), and the notes are <code>.md</code>, <code>.markdown</code> or <code>.txt</code> files inside it. Split mode puts the editor and preview side by side, toggled with <code>⌘\</code>, or you can set Default Mode to Split in the Editor tab of Settings. The project README explains why there is no WYSIWYG: native WYSIWYG in Swift is heavy and fragile, and split mode keeps you writing against the Markdown source.</p>
 <p>Built-in features include KaTeX math and <code>\ce</code> chemistry, Mermaid, PlantUML and Markmap diagrams, <code>[[wikilinks]]</code> with live completion, backlinks and automatic link updates on rename, <code>#tag</code> and <code>todo:</code> search filters, <code>==highlights==</code>, inline footnote popovers, native S3 and Cloudflare R2 image upload, per-note version history, auto-format (<code>⌘⇧L</code>), HTML, PDF and image export, a <code>miao</code> command-line tool, and a presentation mode that turns a note with <code>---</code> separators into slides (see <a href="/blog/markdown-to-slides/">Markdown to slides</a>). There is no plugin system, so you cannot add features that are not built in.</p>
-<p>One App Store purchase covers Mac, iPhone and iPad, with iPad Split View (<code>⌘\</code>) and Apple Handoff across all three devices opening the same notes folder in iCloud Drive. The Mac app is MIT-licensed and its source is public on GitHub. Get it from the <a href="https://apps.apple.com/app/id6759252269" target="_blank" rel="noopener">App Store page</a>, read the code at <a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">github.com/tw93/MiaoYan</a>, or try the browser <a href="/tools/markdown-viewer/">Markdown viewer</a> first.</p>
+<p>The Mac app is free and MIT-licensed via GitHub or <code>brew install --cask miaoyan</code>, while a single $12.99 USD (¥88 CNY) one-time App Store purchase covers Mac, iPhone and iPad with no subscription, including iPad Split View (<code>⌘\</code>) and Apple Handoff across all three devices opening the same notes folder in iCloud Drive. Get it from the <a href="https://apps.apple.com/app/id6759252269" target="_blank" rel="noopener">App Store page</a>, read the code at <a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">github.com/tw93/MiaoYan</a>, or try the browser <a href="/tools/markdown-viewer/">Markdown viewer</a> first.</p>
 <h2 id="where-miaoyan-does-not-fit">Where MiaoYan does not fit</h2>
 <ul>
 <li>You want WYSIWYG. MiaoYan does not offer it, whereas Typora does.</li>
@@ -1530,6 +1542,16 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <p>Not by itself. A native app avoids bundling a browser engine, but the better question is whether it renders the syntax you write and keeps your notes as ordinary files you can open anywhere. MiaoYan has no plugin system, so what it ships is what you get.</p>
     </div>
   </article>
+  <aside class="blog-cta" aria-label="Try MiaoYan for Mac, iPhone and iPad">
+    <div class="blog-cta-copy">
+      <p class="blog-cta-title">Try MiaoYan for Mac, iPhone and iPad</p>
+      <p>Write plain Markdown with split preview, KaTeX math, Mermaid diagrams and slides. Free and MIT open source on Mac, or one $12.99 App Store purchase covering Mac, iPhone and iPad with no subscription.</p>
+    </div>
+    <div class="blog-cta-actions">
+      <a class="btn btn-ghost" href="https://apps.apple.com/app/id6759252269" target="_blank" rel="noopener" data-store><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M11.18 8.5c-.02-1.6 1.31-2.37 1.37-2.41-.75-1.09-1.91-1.24-2.32-1.26-.99-.1-1.93.58-2.43.58-.5 0-1.27-.57-2.09-.55-1.08.02-2.07.62-2.62 1.58-1.12 1.94-.29 4.81.8 6.38.53.77 1.17 1.63 2 1.6.8-.03 1.11-.52 2.08-.52.97 0 1.25.52 2.1.5.87-.01 1.42-.78 1.95-1.55.61-.89.86-1.75.88-1.8-.02-.01-1.69-.65-1.72-2.55zM9.6 3.81c.44-.54.74-1.29.66-2.03-.64.03-1.41.43-1.87.96-.41.47-.77 1.23-.67 1.96.71.05 1.44-.36 1.88-.89z"/></svg>View in App Store</a>
+      <a class="blog-cta-gh" href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">MIT source on GitHub</a>
+    </div>
+  </aside>
   <nav class="blog-related" aria-labelledby="blog-related-title">
     <h2 class="blog-related-title" id="blog-related-title">Keep reading</h2>
     <ul class="blog-related-list"><li><a href="/blog/markdown-cheat-sheet/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Markdown cheat sheet: CommonMark, GFM and extensions</span><span class="blog-related-meta">9 min read</span></a></li><li><a href="/blog/latex-math-in-markdown/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">LaTeX math in Markdown: syntax, KaTeX and pitfalls</span><span class="blog-related-meta">7 min read</span></a></li><li><a href="/blog/mermaid-diagrams-in-markdown/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Mermaid in Markdown: flowchart, sequence, Gantt and timeline examples</span><span class="blog-related-meta">7 min read</span></a></li></ul>

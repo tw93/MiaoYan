@@ -33,7 +33,7 @@ MiaoYan is a native Swift app and does not ship an Electron runtime, according t
 | Zettlr | Adjustable live rendering | Files in ordinary folders | macOS, Windows, Linux | Yes, GPL-3.0 | Free, LaTeX math and Mermaid rendered in the editor |
 | MarkText | WYSIWYG with a source mode | Files | macOS 13+, Windows, Linux | Yes, MIT | Free, KaTeX math |
 | VS Code | Code editor with side-by-side preview | Files | macOS, Windows, Linux | Source is MIT | Built-in preview, KaTeX math and Mermaid, no writing-focused chrome |
-| MiaoYan | Source editor plus synced preview | Files in a folder you choose | Mac, iPhone, iPad | Mac app is MIT | Native Swift, KaTeX, Mermaid, PlantUML, Markmap, PPT mode |
+| MiaoYan | Source editor plus synced preview | Files in a folder you choose | Mac, iPhone, iPad | Mac app is MIT | Native Swift, KaTeX, Mermaid, PlantUML, Markmap, PPT mode; free on Mac (GitHub/Homebrew) or $12.99 one-time on App Store for Mac, iPhone and iPad, no subscription |
 
 All vendor claims in the table are from each product's own site, checked on 2026-11-06. Prices change, so none are listed here.
 
@@ -45,7 +45,7 @@ MiaoYan is a native Mac app for local Markdown notes. It uses three columns: fol
 
 Built-in features include KaTeX math and `\ce` chemistry, Mermaid, PlantUML and Markmap diagrams, `[[wikilinks]]` with live completion, backlinks and automatic link updates on rename, `#tag` and `todo:` search filters, `==highlights==`, inline footnote popovers, native S3 and Cloudflare R2 image upload, per-note version history, auto-format (`⌘⇧L`), HTML, PDF and image export, a `miao` command-line tool, and a presentation mode that turns a note with `---` separators into slides (see [Markdown to slides](/blog/markdown-to-slides/)). There is no plugin system, so you cannot add features that are not built in.
 
-One App Store purchase covers Mac, iPhone and iPad, with iPad Split View (`⌘\`) and Apple Handoff across all three devices opening the same notes folder in iCloud Drive. The Mac app is MIT-licensed and its source is public on GitHub. Get it from the [App Store page](https://apps.apple.com/app/id6759252269), read the code at [github.com/tw93/MiaoYan](https://github.com/tw93/MiaoYan), or try the browser [Markdown viewer](/tools/markdown-viewer/) first.
+The Mac app is free and MIT-licensed via GitHub or `brew install --cask miaoyan`, while a single $12.99 USD (¥88 CNY) one-time App Store purchase covers Mac, iPhone and iPad with no subscription, including iPad Split View (`⌘\`) and Apple Handoff across all three devices opening the same notes folder in iCloud Drive. Get it from the [App Store page](https://apps.apple.com/app/id6759252269), read the code at [github.com/tw93/MiaoYan](https://github.com/tw93/MiaoYan), or try the browser [Markdown viewer](/tools/markdown-viewer/) first.
 
 ## Where MiaoYan does not fit
 

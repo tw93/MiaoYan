@@ -84,6 +84,11 @@ UI = {
         "open_markmap": "Open in the Markmap editor",
         "markmap_alt": "The mind map this outline draws",
         "diagram_alt": "The {kind} this code draws",
+        "cta_title": "Try MiaoYan for Mac, iPhone and iPad",
+        "cta_writing": "Write plain Markdown with split preview, KaTeX math, Mermaid diagrams and slides. Free and MIT open source on Mac, or one $12.99 App Store purchase covering Mac, iPhone and iPad with no subscription.",
+        "cta_notes": "Keep your notes as ordinary .md files in your own folder with wikilinks, backlinks and iCloud Drive sync. Free and MIT open source on Mac, or one $12.99 App Store purchase covering Mac, iPhone and iPad.",
+        "cta_store": "View in App Store",
+        "cta_github": "MIT source on GitHub",
     },
     "zh": {
         "home_name": "妙言",
@@ -98,6 +103,11 @@ UI = {
         "open_markmap": "在 Markmap 编辑器里打开",
         "markmap_alt": "这份大纲画出的思维导图",
         "diagram_alt": "这段代码画出的{kind}",
+        "cta_title": "在 Mac、iPhone 和 iPad 上用妙言写作",
+        "cta_writing": "左右分栏实时预览，内置 KaTeX 公式、Mermaid 图表与 PPT 演示。Mac 版 MIT 开源免费，App Store ¥88 一次买断覆盖三端，无订阅。",
+        "cta_notes": "把笔记存成自己文件夹里的普通 .md 文件，支持双链、反向链接与 iCloud 云盘同步。Mac 版 MIT 开源免费，App Store ¥88 一次买断覆盖三端，无订阅。",
+        "cta_store": "在 App Store 获取",
+        "cta_github": "GitHub 开源源码",
     },
 }
 
@@ -521,6 +531,19 @@ def post_page(p, lang, posts):
             f'    <ul class="blog-related-list">{items}</ul>\n'
             f"  </nav>\n"
         )
+    cta_text = ui.get(f"cta_{p['category']}", ui["cta_writing"])
+    cta_html = (
+        f'  <aside class="blog-cta" aria-label="{esc(ui["cta_title"])}">\n'
+        f'    <div class="blog-cta-copy">\n'
+        f'      <p class="blog-cta-title">{esc(ui["cta_title"])}</p>\n'
+        f'      <p>{esc(cta_text)}</p>\n'
+        f'    </div>\n'
+        f'    <div class="blog-cta-actions">\n'
+        f'      <a class="btn btn-ghost" href="{site.store_url(lang)}" target="_blank" rel="noopener" data-store>{site.APPLE}{esc(ui["cta_store"])}</a>\n'
+        f'      <a class="blog-cta-gh" href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">{esc(ui["cta_github"])}</a>\n'
+        f'    </div>\n'
+        f'  </aside>\n'
+    )
     main = (
         '<main class="blog-post">\n'
         '  <article class="blog-article">\n'
@@ -531,6 +554,7 @@ def post_page(p, lang, posts):
         f"{cover}"
         f'    <div class="blog-body">\n{body}\n    </div>\n'
         "  </article>\n"
+        f"{cta_html}"
         f"{rel_html}"
         "</main>"
     )
@@ -585,13 +609,44 @@ def sitemap_block(posts):
     return body + "\n  "
 
 
-def llms_block(posts):
+FEATURED_LLMS_SLUGS = {
+    "markdown-editor-for-mac",
+    "local-first-markdown-notes",
+    "typora-alternative-mac",
+    "obsidian-alternative-mac",
+    "bear-alternative-mac",
+    "ia-writer-alternative-mac",
+    "ulysses-alternative-mac",
+    "open-source-markdown-editor-mac",
+    "markdown-app-for-iphone",
+    "markdown-on-ipad",
+    "mermaid-diagrams-in-markdown",
+    "markdown-cheat-sheet",
+    "markdown-to-pdf-mac",
+    "open-md-file-mac",
+}
+
+
+def llms_block(posts, compact=True):
     if not posts:
         return "\n"
+    if compact:
+        lines = [
+            "## Blog",
+            "",
+            f"Selected guides on the blog (English at {SITE}{route('en')}, Chinese at {SITE}{route('zh')}). Full index of all {len(posts)} bilingual guides: {SITE}/llms-full.txt",
+            "",
+        ]
+        lines += [
+            f"- [{p['en']['title']}]({SITE}{route('en', p['slug'])}): {p['en']['description']}"
+            for p in posts
+            if p["slug"] in FEATURED_LLMS_SLUGS
+        ]
+        return "\n" + "\n".join(lines) + "\n"
     lines = [
         "## Blog",
         "",
-        f"English posts are at {SITE}{route('en')} and Chinese ones at {SITE}{route('zh')}.",
+        f"Complete index of all {len(posts)} guides. English posts are at {SITE}{route('en')} and Chinese ones at {SITE}{route('zh')}.",
         "",
     ]
     for lang in LANGS:
@@ -608,8 +663,10 @@ def outputs(posts):
         files[ROOT / route(lang).strip("/") / "feed.xml"] = feed_xml(lang, posts)
         for p in posts:
             files[output(lang, p["slug"])] = post_page(p, lang, posts)
-    for name, block in (("sitemap.xml", sitemap_block(posts)), ("llms.txt", llms_block(posts))):
-        files[ROOT / name] = replace_block((ROOT / name).read_text(encoding="utf-8"), block, name)
+    files[ROOT / "sitemap.xml"] = replace_block((ROOT / "sitemap.xml").read_text(encoding="utf-8"), sitemap_block(posts), "sitemap.xml")
+    llms_src = (ROOT / "llms.txt").read_text(encoding="utf-8")
+    files[ROOT / "llms.txt"] = replace_block(llms_src, llms_block(posts, compact=True), "llms.txt")
+    files[ROOT / "llms-full.txt"] = replace_block(llms_src, llms_block(posts, compact=False), "llms-full.txt")
     return files
 
 

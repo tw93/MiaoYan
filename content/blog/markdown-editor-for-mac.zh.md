@@ -33,7 +33,7 @@ Mac 上多数 Markdown 编辑器自己不做同步，只读一个文件夹，文
 | Zettlr | 渲染程度可调 | 普通文件夹里的文件 | macOS、Windows、Linux | 是，GPL-3.0 | 免费，编辑区里直接渲染 LaTeX 公式和 Mermaid |
 | MarkText | 所见即所得，带源码模式 | 文件 | macOS 13+、Windows、Linux | 是，MIT | 免费，KaTeX 公式 |
 | VS Code | 代码编辑器，并排预览 | 文件 | macOS、Windows、Linux | 源码是 MIT | 内置预览，KaTeX 公式和 Mermaid，没有面向写作的界面 |
-| 妙言 | 源码编辑加同步滚动预览 | 你选定文件夹里的文件 | Mac、iPhone、iPad | Mac 版是 MIT | Swift 原生，KaTeX、Mermaid、PlantUML、Markmap，PPT 模式 |
+| 妙言 | 源码编辑加同步滚动预览 | 你选定文件夹里的文件 | Mac、iPhone、iPad | Mac 版是 MIT | Swift 原生，KaTeX、Mermaid、PlantUML、Markmap，PPT 模式；Mac 版 GitHub/Homebrew 免费，App Store ¥88（美区 $12.99）一次买断覆盖三端，无订阅 |
 
 表里厂商的说法都来自各自官网，核对日期是 2026-11-06，价格会变，所以这里不写价格。
 
@@ -45,7 +45,7 @@ Mac 上多数 Markdown 编辑器自己不做同步，只读一个文件夹，文
 
 内置的有 KaTeX 数学与 `\ce` 化学公式、Mermaid、PlantUML 和 Markmap 图表、带实时补全与重命名自动改链的 `[[双链]]`、`#标签` 和 `todo:` 搜索筛选、`==高亮==`、行内脚注浮层、原生 S3 与 Cloudflare R2 图床上传、每篇笔记的版本历史、自动排版（`⌘⇧L`）、HTML、PDF 和图片导出、`miao` 命令行工具，还有把带 `---` 分隔符的笔记变成幻灯片的演示模式（见 [Markdown 转幻灯片](/zh/blog/markdown-to-slides/)）。没有插件系统，没有的功能没办法自己加。
 
-App Store 买一次就覆盖 Mac、iPhone 和 iPad，iPad 支持 `⌘\` 分栏，三端打开同一个 iCloud 云盘文件夹并支持接力（Handoff）。Mac 版是 MIT 协议，源码在 GitHub 公开，可以从 [App Store 页面](https://apps.apple.com/app/id6759252269) 获取，直接看 [github.com/tw93/MiaoYan](https://github.com/tw93/MiaoYan) 上的代码，或者先在网页端 [Markdown 在线预览](/zh/tools/markdown-viewer/) 里试写一段。
+Mac 版以 MIT 协议开源免费（支持 GitHub 与 `brew install --cask miaoyan`），App Store 版为 ¥88（美区 $12.99）一次买断、无订阅，买一次覆盖 Mac、iPhone 和 iPad，iPad 支持 `⌘\` 分栏，三端打开同一个 iCloud 云盘文件夹并支持接力（Handoff），可以从 [App Store 页面](https://apps.apple.com/app/id6759252269) 获取，直接看 [github.com/tw93/MiaoYan](https://github.com/tw93/MiaoYan) 上的代码，或者先在网页端 [Markdown 在线预览](/zh/tools/markdown-viewer/) 里试写一段。
 
 ## 妙言不适合什么
 

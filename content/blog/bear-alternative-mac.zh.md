@@ -55,7 +55,7 @@ iPhone 和 iPad 上，妙言没有账号也没有自己的同步服务，App 打
 
 标签是你找笔记的主要方式，主要在 iPhone 上随手记，或者喜欢那种带样式的单栏编辑器，就留在 Bear。想要基于文件夹的 Mac 编辑器，或者想先试试纯文件再决定，可以读[Mac 上怎么选 Markdown 编辑器](/zh/blog/markdown-editor-for-mac/)，里面比较了几个主流选择，[本地优先的 Markdown 笔记怎么管](/zh/blog/local-first-markdown-notes/)讲了为什么一个普通文件夹值得这点取舍。
 
-迁移可以放心试，导出不会改动 Bear 里的任何内容，保留 Bear，导出一次，在妙言里打开副本，两边用上一周再决定。
+迁移可以放心试，导出不会改动 Bear 里的任何内容，保留 Bear，导出一次，在妙言里打开副本（Mac 版在 [GitHub](https://github.com/tw93/MiaoYan) 或 `brew install --cask miaoyan` 免费开源，[App Store](https://apps.apple.com/app/id6759252269) 通用版 ¥88 一次买断覆盖 Mac、iPhone 和 iPad，无订阅），两边用上一周再决定。
 
 ## 常见问题
 

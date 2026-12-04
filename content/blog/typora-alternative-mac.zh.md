@@ -26,6 +26,7 @@ Typora 官网自己写了它擅长什么，真正的实时预览，没有单独�
 | 平台 | macOS、Windows、Linux | Mac、iPhone、iPad（支持接力） |
 | 导出 | 官网列出 PDF、DOCX、EPUB、LaTeX 等 | HTML、PDF、图片、PPT PDF；网页端提供 [Markdown 转 Word](/zh/tools/markdown-to-word/) |
 | 扩展 | 自定义 CSS 主题 | 没有插件系统 |
+| 授权与价格 | 闭源，一次买断（以官网为准） | Mac 版 MIT 开源免费（GitHub/Homebrew）；App Store ¥88（美区 $12.99）一次买断覆盖三端，无订阅 |
 
 Typora 一列来自 typora.io，妙言一列来自应用源码和 README，核对日期都是 2026-10-18。公式引擎的细节见 [Markdown 里写 LaTeX 公式](/zh/blog/latex-math-in-markdown/)，图表的行为见 [Markdown 里画 Mermaid 图](/zh/blog/mermaid-diagrams-in-markdown/)。
 
@@ -57,7 +58,7 @@ Typora 把渲染后的视图当作编辑界面，保存时把 Markdown 写到磁
 
 ## 在哪里获取
 
-妙言在 [App Store](https://apps.apple.com/app/id6759252269) 上，买一次就覆盖 Mac、iPhone 和 iPad 三个应用，Mac 版源码在 [github.com/tw93/MiaoYan](https://github.com/tw93/MiaoYan)。更全面的编辑器对比见 [Mac 上怎么选 Markdown 编辑器](/zh/blog/markdown-editor-for-mac/)。
+妙言的 Mac 版在 [github.com/tw93/MiaoYan](https://github.com/tw93/MiaoYan) 以 MIT 开源免费提供（也支持 `brew install --cask miaoyan`），[App Store](https://apps.apple.com/app/id6759252269) 通用版 ¥88（美区 $12.99）一次买断、无订阅，同时覆盖 Mac、iPhone 和 iPad。更全面的编辑器对比见 [Mac 上怎么选 Markdown 编辑器](/zh/blog/markdown-editor-for-mac/)。
 
 ## 常见问题
 

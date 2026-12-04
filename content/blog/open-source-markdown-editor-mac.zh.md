@@ -66,7 +66,7 @@ brew install --cask miaoyan
 
 ### Mac 上用 Homebrew 装的妙言开源版和 App Store 版有啥区别？
 
-Mac 端的编辑器代码和功能是一样的，从 [GitHub](https://github.com/tw93/MiaoYan) 或 `brew install --cask miaoyan` 装的是完全免费的 MIT 开源版；在 [App Store](https://apps.apple.com/app/id6759252269) 一次买断的版本额外包含 iPhone 版与 iPad 版，支持三端系统接力（Handoff）和商店自动更新。
+Mac 端的编辑器代码和功能是一样的，从 [GitHub](https://github.com/tw93/MiaoYan) 或 `brew install --cask miaoyan` 装的是完全免费的 MIT 开源版；在 [App Store](https://apps.apple.com/app/id6759252269) ¥88（美区 $12.99）一次买断、无订阅的版本额外包含 iPhone 版与 iPad 版，支持三端系统接力（Handoff）和商店自动更新。
 
 ### 为什么开源列表里没有 Obsidian？
 

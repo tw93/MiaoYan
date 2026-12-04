@@ -64,7 +64,7 @@ Press `⌘,` to open Settings, click `Change` beside `Note Location` in General,
 
 ### How does the open-source MiaoYan Mac build differ from the App Store version?
 
-Both run the same Mac editor code. Installing from [GitHub](https://github.com/tw93/MiaoYan) or Homebrew (`brew install --cask miaoyan`) gives you the free MIT Mac app, while the one-time [App Store](https://apps.apple.com/app/id6759252269) purchase adds the iPhone and iPad apps, Handoff across all three devices, and automatic store updates.
+Both run the same Mac editor code. Installing from [GitHub](https://github.com/tw93/MiaoYan) or Homebrew (`brew install --cask miaoyan`) gives you the free MIT Mac app, while the one-time $12.99 USD (¥88 CNY) [App Store](https://apps.apple.com/app/id6759252269) purchase adds the iPhone and iPad apps, Handoff across all three devices, and automatic store updates with no subscription.
 
 ### Why is Obsidian missing from an open-source Markdown list?
 

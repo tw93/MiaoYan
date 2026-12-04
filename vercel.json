@@ -19,6 +19,14 @@
   ],
   "rewrites": [
     {
+      "source": "/index.md",
+      "destination": "/llms.txt"
+    },
+    {
+      "source": "/llms.md",
+      "destination": "/llms.txt"
+    },
+    {
       "source": "/payroom",
       "destination": "/api/payroom"
     }
@@ -46,6 +54,24 @@
     }
   ],
   "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "</sitemap.xml>; rel=\"sitemap\"; type=\"application/xml\", </index.md>; rel=\"alternate\"; type=\"text/markdown\", </pricing.md>; rel=\"alternate\"; type=\"text/markdown\", </llms.txt>; rel=\"describedby\"; type=\"text/plain\""
+        }
+      ]
+    },
+    {
+      "source": "/pricing.md",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/markdown; charset=utf-8"
+        }
+      ]
+    },
     {
       "source": "/fonts/(.*)",
       "headers": [

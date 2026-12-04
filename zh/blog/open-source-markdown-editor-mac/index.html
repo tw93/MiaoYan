@@ -21,7 +21,7 @@
 <meta property="og:description" content="对比妙言、MarkText、Zettlr、MacDown、CotEditor 与 VS Code 的开源协议、原生或 Electron 底座、维护状态与纯文本迁移细节。">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/open-source-markdown-editor-mac.webp">
 <meta property="article:published_time" content="2026-11-15">
-<meta property="article:modified_time" content="2026-11-15">
+<meta property="article:modified_time" content="2026-12-04">
 <meta property="article:section" content="笔记管理">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -1062,6 +1062,18 @@ td[data-align="right"] .table-cell { text-align: right; font-variant-numeric: ta
   .table-md { padding: 14px; }
 }
 
+.blog-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 56px; padding: 22px 24px; border: 1px solid var(--line); border-radius: 14px; background: var(--ivory); }
+.blog-cta-copy { min-width: 0; }
+.blog-cta-title { font-family: var(--serif); font-weight: 500; font-size: var(--text-button); line-height: 1.4; color: var(--near-black); margin: 0 0 6px; }
+.blog-cta-copy p { margin: 0; font-size: var(--text-meta); line-height: 1.65; color: var(--olive); }
+.blog-cta-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex: none; }
+.blog-cta-gh { font-size: var(--text-meta); color: var(--stone); text-decoration: none; }
+@media (hover: hover) { .blog-cta-gh:hover { color: var(--brand); } }
+@media (max-width: 680px) {
+  .blog-cta { flex-direction: column; align-items: flex-start; gap: 16px; padding: 18px 20px; margin-top: 44px; }
+  .blog-cta-actions { flex-direction: row; align-items: center; gap: 16px; }
+}
+
 .blog-related { margin-top: 64px; }
 .blog-related-title { font-family: var(--serif); font-weight: 500; font-size: var(--text-title); line-height: 1.3; color: var(--near-black); margin: 0 0 20px; }
 .blog-related-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
@@ -1386,7 +1398,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Mac 开源 Markdown 编辑器怎么选", "item": "https://miaoyan.app/zh/blog/open-source-markdown-editor-mac/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/open-source-markdown-editor-mac/#article", "headline": "Mac 开源 Markdown 编辑器怎么选", "description": "对比妙言、MarkText、Zettlr、MacDown、CotEditor 与 VS Code 的开源协议、原生或 Electron 底座、维护状态与纯文本迁移细节。", "url": "https://miaoyan.app/zh/blog/open-source-markdown-editor-mac/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/open-source-markdown-editor-mac/", "datePublished": "2026-11-15", "dateModified": "2026-11-15", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/open-source-markdown-editor-mac.webp", "timeRequired": "PT11M", "articleSection": "笔记管理", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Mac 上用 Homebrew 装的妙言开源版和 App Store 版有啥区别？", "acceptedAnswer": {"@type": "Answer", "text": "Mac 端的编辑器代码和功能是一样的，从 GitHub 或 brew install --cask miaoyan 装的是完全免费的 MIT 开源版；在 App Store 一次买断的版本额外包含 iPhone 版与 iPad 版，支持三端系统接力（Handoff）和商店自动更新。"}}, {"@type": "Question", "name": "为什么开源列表里没有 Obsidian？", "acceptedAnswer": {"@type": "Answer", "text": "不少人因为经常在 GitHub 上装开源的 Obsidian 社区插件，误以为它本身也是开源软件，其实 Obsidian 客户端本体是闭源商业软件，个人免费使用但源码并不公开，也不采用 OSI 认证的开源协议。"}}, {"@type": "Question", "name": "可以用妙言和 VS Code 或 Zettlr 同时打开同一个笔记文件夹吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以，这几款软件读写的都是磁盘上的普通 .md 文件，妙言也会自动跳过 .vscode 和 .git 这类隐藏目录；平时只要别在两个窗口里同时改同一篇就行，万一妙言打开某篇笔记时磁盘文件被外部改写了，未保存的内容会自动备份进 .miaoyan-conflicts 目录。"}}, {"@type": "Question", "name": "万一在用的开源编辑器以后停更了怎么办？", "acceptedAnswer": {"@type": "Answer", "text": "因为每篇笔记从头到尾都是访达里看得见的纯文本文件，不困在任何私有数据库里，就算像原版 MacDown 那样停更，也不需要找导出按钮，直接换另一个编辑器指向同一个文件夹就能接着写，懂开发的话还能按开源协议自己拉源码编译。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Mac 开源 Markdown 编辑器怎么选", "item": "https://miaoyan.app/zh/blog/open-source-markdown-editor-mac/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/open-source-markdown-editor-mac/#article", "headline": "Mac 开源 Markdown 编辑器怎么选", "description": "对比妙言、MarkText、Zettlr、MacDown、CotEditor 与 VS Code 的开源协议、原生或 Electron 底座、维护状态与纯文本迁移细节。", "url": "https://miaoyan.app/zh/blog/open-source-markdown-editor-mac/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/open-source-markdown-editor-mac/", "datePublished": "2026-11-15", "dateModified": "2026-12-04", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/open-source-markdown-editor-mac.webp", "timeRequired": "PT11M", "articleSection": "笔记管理", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Mac 上用 Homebrew 装的妙言开源版和 App Store 版有啥区别？", "acceptedAnswer": {"@type": "Answer", "text": "Mac 端的编辑器代码和功能是一样的，从 GitHub 或 brew install --cask miaoyan 装的是完全免费的 MIT 开源版；在 App Store ¥88（美区 $12.99）一次买断、无订阅的版本额外包含 iPhone 版与 iPad 版，支持三端系统接力（Handoff）和商店自动更新。"}}, {"@type": "Question", "name": "为什么开源列表里没有 Obsidian？", "acceptedAnswer": {"@type": "Answer", "text": "不少人因为经常在 GitHub 上装开源的 Obsidian 社区插件，误以为它本身也是开源软件，其实 Obsidian 客户端本体是闭源商业软件，个人免费使用但源码并不公开，也不采用 OSI 认证的开源协议。"}}, {"@type": "Question", "name": "可以用妙言和 VS Code 或 Zettlr 同时打开同一个笔记文件夹吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以，这几款软件读写的都是磁盘上的普通 .md 文件，妙言也会自动跳过 .vscode 和 .git 这类隐藏目录；平时只要别在两个窗口里同时改同一篇就行，万一妙言打开某篇笔记时磁盘文件被外部改写了，未保存的内容会自动备份进 .miaoyan-conflicts 目录。"}}, {"@type": "Question", "name": "万一在用的开源编辑器以后停更了怎么办？", "acceptedAnswer": {"@type": "Answer", "text": "因为每篇笔记从头到尾都是访达里看得见的纯文本文件，不困在任何私有数据库里，就算像原版 MacDown 那样停更，也不需要找导出按钮，直接换另一个编辑器指向同一个文件夹就能接着写，懂开发的话还能按开源协议自己拉源码编译。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1505,7 +1517,7 @@ ls /Applications/MiaoYan.app/Contents/Frameworks
 </ol>
 <h2 id="常见问题">常见问题</h2>
 <h3 id="mac-上用-homebrew-装的妙言开源版和-app-store-版有啥区别">Mac 上用 Homebrew 装的妙言开源版和 App Store 版有啥区别？</h3>
-<p>Mac 端的编辑器代码和功能是一样的，从 <a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a> 或 <code>brew install --cask miaoyan</code> 装的是完全免费的 MIT 开源版；在 <a href="https://apps.apple.com/app/id6759252269" target="_blank" rel="noopener">App Store</a> 一次买断的版本额外包含 iPhone 版与 iPad 版，支持三端系统接力（Handoff）和商店自动更新。</p>
+<p>Mac 端的编辑器代码和功能是一样的，从 <a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a> 或 <code>brew install --cask miaoyan</code> 装的是完全免费的 MIT 开源版；在 <a href="https://apps.apple.com/app/id6759252269" target="_blank" rel="noopener">App Store</a> ¥88（美区 $12.99）一次买断、无订阅的版本额外包含 iPhone 版与 iPad 版，支持三端系统接力（Handoff）和商店自动更新。</p>
 <h3 id="为什么开源列表里没有-obsidian">为什么开源列表里没有 Obsidian？</h3>
 <p>不少人因为经常在 GitHub 上装开源的 Obsidian 社区插件，误以为它本身也是开源软件，其实 Obsidian 客户端本体是闭源商业软件，个人免费使用但源码并不公开，也不采用 OSI 认证的开源协议。</p>
 <h3 id="可以用妙言和-vs-code-或-zettlr-同时打开同一个笔记文件夹吗">可以用妙言和 VS Code 或 Zettlr 同时打开同一个笔记文件夹吗？</h3>
@@ -1514,6 +1526,16 @@ ls /Applications/MiaoYan.app/Contents/Frameworks
 <p>因为每篇笔记从头到尾都是访达里看得见的纯文本文件，不困在任何私有数据库里，就算像原版 MacDown 那样停更，也不需要找导出按钮，直接换另一个编辑器指向同一个文件夹就能接着写，懂开发的话还能按开源协议自己拉源码编译。</p>
     </div>
   </article>
+  <aside class="blog-cta" aria-label="在 Mac、iPhone 和 iPad 上用妙言写作">
+    <div class="blog-cta-copy">
+      <p class="blog-cta-title">在 Mac、iPhone 和 iPad 上用妙言写作</p>
+      <p>把笔记存成自己文件夹里的普通 .md 文件，支持双链、反向链接与 iCloud 云盘同步。Mac 版 MIT 开源免费，App Store ¥88 一次买断覆盖三端，无订阅。</p>
+    </div>
+    <div class="blog-cta-actions">
+      <a class="btn btn-ghost" href="https://apps.apple.com/cn/app/id6759252269" target="_blank" rel="noopener" data-store><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M11.18 8.5c-.02-1.6 1.31-2.37 1.37-2.41-.75-1.09-1.91-1.24-2.32-1.26-.99-.1-1.93.58-2.43.58-.5 0-1.27-.57-2.09-.55-1.08.02-2.07.62-2.62 1.58-1.12 1.94-.29 4.81.8 6.38.53.77 1.17 1.63 2 1.6.8-.03 1.11-.52 2.08-.52.97 0 1.25.52 2.1.5.87-.01 1.42-.78 1.95-1.55.61-.89.86-1.75.88-1.8-.02-.01-1.69-.65-1.72-2.55zM9.6 3.81c.44-.54.74-1.29.66-2.03-.64.03-1.41.43-1.87.96-.41.47-.77 1.23-.67 1.96.71.05 1.44-.36 1.88-.89z"/></svg>在 App Store 获取</a>
+      <a class="blog-cta-gh" href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub 开源源码</a>
+    </div>
+  </aside>
   <nav class="blog-related" aria-labelledby="blog-related-title">
     <h2 class="blog-related-title" id="blog-related-title">继续阅读</h2>
     <ul class="blog-related-list"><li><a href="/zh/blog/local-first-markdown-notes/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">本地优先的 Markdown 笔记怎么管</span><span class="blog-related-meta">约 8 分钟</span></a></li><li><a href="/zh/blog/ai-agents-markdown-notes/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">让 AI Agent 读写 Markdown 笔记，怎么安全做</span><span class="blog-related-meta">约 7 分钟</span></a></li><li><a href="/zh/blog/markdown-app-for-iphone/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">iPhone 上的 Markdown 笔记应用怎么选</span><span class="blog-related-meta">约 10 分钟</span></a></li></ul>

@@ -26,6 +26,7 @@ The MiaoYan README explains the choice directly: native WYSIWYG in Swift is heav
 | Platforms | macOS, Windows, Linux | Mac, iPhone, iPad (with Handoff) |
 | Export | PDF, DOCX, EPUB, LaTeX and more per its page | HTML, PDF, image, PPT PDF; browser [Markdown to Word](/tools/markdown-to-word/) |
 | Extensions | Custom CSS themes | No plugin system |
+| License & price | Closed source, paid one-time license per typora.io | Free MIT Mac app (GitHub/Homebrew); $12.99 one-time App Store universal purchase (Mac, iPhone, iPad), no subscription |
 
 The Typora column comes from typora.io and the MiaoYan column from the app's source and README, both checked on 2026-10-18. Details on math engines are in [LaTeX math in Markdown](/blog/latex-math-in-markdown/), and diagram behavior is in [Mermaid diagrams in Markdown](/blog/mermaid-diagrams-in-markdown/).
 
@@ -57,7 +58,7 @@ Different renderers can disagree on edge cases, so test your own notes. The core
 
 ## Where to get it
 
-MiaoYan is on the [App Store](https://apps.apple.com/app/id6759252269), and one purchase covers the Mac, iPhone and iPad apps. The Mac app's source is at [github.com/tw93/MiaoYan](https://github.com/tw93/MiaoYan). Broader comparison across editors is in [choosing a Markdown editor for Mac](/blog/markdown-editor-for-mac/).
+MiaoYan is free and MIT open source on Mac via [github.com/tw93/MiaoYan](https://github.com/tw93/MiaoYan) or `brew install --cask miaoyan`, and the [App Store](https://apps.apple.com/app/id6759252269) edition ($12.99 USD / ¥88 CNY one-time, no subscription) covers Mac, iPhone and iPad in one purchase. Broader comparison across editors is in [choosing a Markdown editor for Mac](/blog/markdown-editor-for-mac/).
 
 ## FAQ
 

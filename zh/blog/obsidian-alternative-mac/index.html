@@ -21,7 +21,7 @@
 <meta property="og:description" content="妙言和 Obsidian 相比有什么、没有什么，怎么打开 vault，以及哪些语法能带过来。">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/obsidian-alternative-mac.webp">
 <meta property="article:published_time" content="2026-10-19">
-<meta property="article:modified_time" content="2026-12-01">
+<meta property="article:modified_time" content="2026-12-04">
 <meta property="article:section" content="笔记管理">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -1062,6 +1062,18 @@ td[data-align="right"] .table-cell { text-align: right; font-variant-numeric: ta
   .table-md { padding: 14px; }
 }
 
+.blog-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 56px; padding: 22px 24px; border: 1px solid var(--line); border-radius: 14px; background: var(--ivory); }
+.blog-cta-copy { min-width: 0; }
+.blog-cta-title { font-family: var(--serif); font-weight: 500; font-size: var(--text-button); line-height: 1.4; color: var(--near-black); margin: 0 0 6px; }
+.blog-cta-copy p { margin: 0; font-size: var(--text-meta); line-height: 1.65; color: var(--olive); }
+.blog-cta-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex: none; }
+.blog-cta-gh { font-size: var(--text-meta); color: var(--stone); text-decoration: none; }
+@media (hover: hover) { .blog-cta-gh:hover { color: var(--brand); } }
+@media (max-width: 680px) {
+  .blog-cta { flex-direction: column; align-items: flex-start; gap: 16px; padding: 18px 20px; margin-top: 44px; }
+  .blog-cta-actions { flex-direction: row; align-items: center; gap: 16px; }
+}
+
 .blog-related { margin-top: 64px; }
 .blog-related-title { font-family: var(--serif); font-weight: 500; font-size: var(--text-title); line-height: 1.3; color: var(--near-black); margin: 0 0 20px; }
 .blog-related-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
@@ -1386,7 +1398,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Mac 上更轻的 Obsidian 替代品", "item": "https://miaoyan.app/zh/blog/obsidian-alternative-mac/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/obsidian-alternative-mac/#article", "headline": "Mac 上更轻的 Obsidian 替代品", "description": "妙言和 Obsidian 相比有什么、没有什么，怎么打开 vault，以及哪些语法能带过来。", "url": "https://miaoyan.app/zh/blog/obsidian-alternative-mac/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/obsidian-alternative-mac/", "datePublished": "2026-10-19", "dateModified": "2026-12-01", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/obsidian-alternative-mac.webp", "timeRequired": "PT7M", "articleSection": "笔记管理", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "不转换可以直接用妙言打开 Obsidian vault 吗？", "acceptedAnswer": {"@type": "Answer", "text": "笔记本身可以，文件夹原样打开，.obsidian 文件夹会被忽略，[[笔记]]、[[笔记|别名]] 和 [[笔记#小节]] 直接可用，#^块 链接和 ![[...]] 嵌入不会生效。"}}, {"@type": "Question", "name": "妙言会改我的 vault 文件吗？", "acceptedAnswer": {"@type": "Answer", "text": "只打开阅读再切换到别的笔记不会写盘，也不会改动修改时间，只有实际编辑过的笔记才会以 UTF-8 保存。保险起见还是先在副本上试，妙言不会碰 .obsidian，遇到外部同步改动与未保存编辑冲突时，会把本地内容备份到笔记库根目录隐藏的 .miaoyan-conflicts 文件夹。"}}, {"@type": "Question", "name": "妙言有标签或图谱吗？", "acceptedAnswer": {"@type": "Answer", "text": "没有标签侧栏和关系图谱，但搜索框支持 #标签（同时匹配正文里的 #标签 和 YAML front matter 里的 tags）和筛选未完成事项的 todo:，笔记之间的关联则在信息浮层（⌘⌥I）里列为可点击的反向链接。"}}, {"@type": "Question", "name": "还能换回去吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以，笔记始终是同一个文件夹里的纯 Markdown 文件。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Mac 上更轻的 Obsidian 替代品", "item": "https://miaoyan.app/zh/blog/obsidian-alternative-mac/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/obsidian-alternative-mac/#article", "headline": "Mac 上更轻的 Obsidian 替代品", "description": "妙言和 Obsidian 相比有什么、没有什么，怎么打开 vault，以及哪些语法能带过来。", "url": "https://miaoyan.app/zh/blog/obsidian-alternative-mac/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/obsidian-alternative-mac/", "datePublished": "2026-10-19", "dateModified": "2026-12-04", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/obsidian-alternative-mac.webp", "timeRequired": "PT8M", "articleSection": "笔记管理", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "不转换可以直接用妙言打开 Obsidian vault 吗？", "acceptedAnswer": {"@type": "Answer", "text": "笔记本身可以，文件夹原样打开，.obsidian 文件夹会被忽略，[[笔记]]、[[笔记|别名]] 和 [[笔记#小节]] 直接可用，#^块 链接和 ![[...]] 嵌入不会生效。"}}, {"@type": "Question", "name": "妙言会改我的 vault 文件吗？", "acceptedAnswer": {"@type": "Answer", "text": "只打开阅读再切换到别的笔记不会写盘，也不会改动修改时间，只有实际编辑过的笔记才会以 UTF-8 保存。保险起见还是先在副本上试，妙言不会碰 .obsidian，遇到外部同步改动与未保存编辑冲突时，会把本地内容备份到笔记库根目录隐藏的 .miaoyan-conflicts 文件夹。"}}, {"@type": "Question", "name": "妙言有标签或图谱吗？", "acceptedAnswer": {"@type": "Answer", "text": "没有标签侧栏和关系图谱，但搜索框支持 #标签（同时匹配正文里的 #标签 和 YAML front matter 里的 tags）和筛选未完成事项的 todo:，笔记之间的关联则在信息浮层（⌘⌥I）里列为可点击的反向链接。"}}, {"@type": "Question", "name": "还能换回去吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以，笔记始终是同一个文件夹里的纯 Markdown 文件。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1407,7 +1419,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
   <article class="blog-article">
     <nav class="blog-crumb" aria-label="Breadcrumb"><a href="/zh/blog/">博客</a></nav>
     <h1 class="blog-title">Mac 上更轻的 Obsidian 替代品</h1>
-    <p class="blog-meta"><span><a href="/zh/blog/#topic-notes">笔记管理</a></span><span><time datetime="2026-10-19">2026年10月19日</time></span><span>约 7 分钟</span></p>
+    <p class="blog-meta"><span><a href="/zh/blog/#topic-notes">笔记管理</a></span><span><time datetime="2026-10-19">2026年10月19日</time></span><span>约 8 分钟</span></p>
     <figure class="blog-cover" aria-hidden="true"><img src="/img/blog/cards/obsidian-alternative-mac.webp" width="1600" height="900" alt="" fetchpriority="high"></figure>
     <div class="blog-body">
 <p>如果觉得 Obsidian 拿来记笔记太重，妙言是一个更轻的 Mac 应用，打开的是同样的东西，一个装着 Markdown 文件的文件夹。它有三栏笔记库、分栏的编辑与预览、带实时补全和反向链接的 wikilink、<code>#标签</code> 与 <code>todo:</code> 搜索筛选、版本历史和 PPT 模式，同时有意不做插件、关系图谱和块嵌入。普通的笔记、常见的 <code>[[标题]]</code> 链接、<code>[[标题|别名]]</code> 和 <code>[[标题#小节]]</code> 不用转换就能带过来，块引用和嵌入则需要做一点清理。</p>
@@ -1505,12 +1517,17 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <td>此处不比较</td>
 <td>源码编辑加分栏预览</td>
 </tr>
+<tr>
+<td>架构与价格</td>
+<td>Electron；个人免费，Sync 可选订阅</td>
+<td>Swift 6 原生；Mac 版 MIT 开源免费（GitHub/Homebrew），App Store ¥88（美区 $12.99）一次买断覆盖三端，无订阅</td>
+</tr>
 </tbody>
 </table>
 <p>Obsidian 一栏基于 2026-10-18 查阅的帮助页，妙言一栏来自 README 和源码，两边的价格与许可协议随时可能有变，直接看各家官方页面即可，不要以此表为准。</p>
 <h2 id="什么时候留在-obsidian">什么时候留在 Obsidian</h2>
 <p>如果你用了无法替代的社区插件，靠图谱来思考，依赖嵌入和块引用，或者要在妙言不支持的平台上工作，就留下。如果你想要一个不碍事的原生 Mac 应用，笔记库只是文件，就迁过来。</p>
-<p>Mac 版在 <a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a> 开源，<a href="https://apps.apple.com/app/id6759252269" target="_blank" rel="noopener">App Store</a> 版本一次购买覆盖 Mac、iPhone 和 iPad。</p>
+<p>Mac 版在 <a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a> 以 MIT 开源免费提供（支持 <code>brew install --cask miaoyan</code>），<a href="https://apps.apple.com/app/id6759252269" target="_blank" rel="noopener">App Store</a> 版本 ¥88（美区 $12.99）一次买断、无订阅，覆盖 Mac、iPhone 和 iPad。</p>
 <h2 id="常见问题">常见问题</h2>
 <h3 id="不转换可以直接用妙言打开-obsidian-vault-吗">不转换可以直接用妙言打开 Obsidian vault 吗？</h3>
 <p>笔记本身可以，文件夹原样打开，<code>.obsidian</code> 文件夹会被忽略，<code>[[笔记]]</code>、<code>[[笔记|别名]]</code> 和 <code>[[笔记#小节]]</code> 直接可用，<code>#^块</code> 链接和 <code>![[...]]</code> 嵌入不会生效。</p>
@@ -1522,6 +1539,16 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <p>可以，笔记始终是同一个文件夹里的纯 Markdown 文件。</p>
     </div>
   </article>
+  <aside class="blog-cta" aria-label="在 Mac、iPhone 和 iPad 上用妙言写作">
+    <div class="blog-cta-copy">
+      <p class="blog-cta-title">在 Mac、iPhone 和 iPad 上用妙言写作</p>
+      <p>把笔记存成自己文件夹里的普通 .md 文件，支持双链、反向链接与 iCloud 云盘同步。Mac 版 MIT 开源免费，App Store ¥88 一次买断覆盖三端，无订阅。</p>
+    </div>
+    <div class="blog-cta-actions">
+      <a class="btn btn-ghost" href="https://apps.apple.com/cn/app/id6759252269" target="_blank" rel="noopener" data-store><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M11.18 8.5c-.02-1.6 1.31-2.37 1.37-2.41-.75-1.09-1.91-1.24-2.32-1.26-.99-.1-1.93.58-2.43.58-.5 0-1.27-.57-2.09-.55-1.08.02-2.07.62-2.62 1.58-1.12 1.94-.29 4.81.8 6.38.53.77 1.17 1.63 2 1.6.8-.03 1.11-.52 2.08-.52.97 0 1.25.52 2.1.5.87-.01 1.42-.78 1.95-1.55.61-.89.86-1.75.88-1.8-.02-.01-1.69-.65-1.72-2.55zM9.6 3.81c.44-.54.74-1.29.66-2.03-.64.03-1.41.43-1.87.96-.41.47-.77 1.23-.67 1.96.71.05 1.44-.36 1.88-.89z"/></svg>在 App Store 获取</a>
+      <a class="blog-cta-gh" href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub 开源源码</a>
+    </div>
+  </aside>
   <nav class="blog-related" aria-labelledby="blog-related-title">
     <h2 class="blog-related-title" id="blog-related-title">继续阅读</h2>
     <ul class="blog-related-list"><li><a href="/zh/blog/local-first-markdown-notes/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">本地优先的 Markdown 笔记怎么管</span><span class="blog-related-meta">约 8 分钟</span></a></li><li><a href="/zh/blog/markdown-notes-from-terminal/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">在终端里使用 Markdown 笔记：miao 命令行</span><span class="blog-related-meta">约 6 分钟</span></a></li><li><a href="/zh/blog/markdown-note-version-history/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">Markdown 笔记的版本历史怎么用</span><span class="blog-related-meta">约 7 分钟</span></a></li></ul>

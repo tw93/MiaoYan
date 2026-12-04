@@ -21,7 +21,7 @@
 <meta property="og:description" content="从纯文件、所见即所得、公式图表、同步和性能几方面比较 Typora、Obsidian、iA Writer、Bear、Zettlr、VS Code 与妙言。">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/markdown-editor-for-mac.webp">
 <meta property="article:published_time" content="2026-10-19">
-<meta property="article:modified_time" content="2026-12-01">
+<meta property="article:modified_time" content="2026-12-04">
 <meta property="article:section" content="Markdown 写作">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -1062,6 +1062,18 @@ td[data-align="right"] .table-cell { text-align: right; font-variant-numeric: ta
   .table-md { padding: 14px; }
 }
 
+.blog-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 56px; padding: 22px 24px; border: 1px solid var(--line); border-radius: 14px; background: var(--ivory); }
+.blog-cta-copy { min-width: 0; }
+.blog-cta-title { font-family: var(--serif); font-weight: 500; font-size: var(--text-button); line-height: 1.4; color: var(--near-black); margin: 0 0 6px; }
+.blog-cta-copy p { margin: 0; font-size: var(--text-meta); line-height: 1.65; color: var(--olive); }
+.blog-cta-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex: none; }
+.blog-cta-gh { font-size: var(--text-meta); color: var(--stone); text-decoration: none; }
+@media (hover: hover) { .blog-cta-gh:hover { color: var(--brand); } }
+@media (max-width: 680px) {
+  .blog-cta { flex-direction: column; align-items: flex-start; gap: 16px; padding: 18px 20px; margin-top: 44px; }
+  .blog-cta-actions { flex-direction: row; align-items: center; gap: 16px; }
+}
+
 .blog-related { margin-top: 64px; }
 .blog-related-title { font-family: var(--serif); font-weight: 500; font-size: var(--text-title); line-height: 1.3; color: var(--near-black); margin: 0 0 20px; }
 .blog-related-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
@@ -1386,7 +1398,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Mac 上怎么选 Markdown 编辑器", "item": "https://miaoyan.app/zh/blog/markdown-editor-for-mac/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/markdown-editor-for-mac/#article", "headline": "Mac 上怎么选 Markdown 编辑器", "description": "从纯文件、所见即所得、公式图表、同步和性能几方面比较 Typora、Obsidian、iA Writer、Bear、Zettlr、VS Code 与妙言。", "url": "https://miaoyan.app/zh/blog/markdown-editor-for-mac/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/markdown-editor-for-mac/", "datePublished": "2026-10-19", "dateModified": "2026-12-01", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/markdown-editor-for-mac.webp", "timeRequired": "PT8M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "各个编辑器里的 Markdown 一样吗", "acceptedAnswer": {"@type": "Answer", "text": "核心部分一样，标题、强调、列表、链接和代码遵循 CommonMark。表格、任务列表和删除线来自 GitHub Flavored Markdown，脚注、公式和图表则取决于编辑器，依赖它们之前先实测一下。"}}, {"@type": "Question", "name": "妙言能和 Obsidian 或 Typora 一起用吗", "acceptedAnswer": {"@type": "Answer", "text": "可以，它们都能读一个放着 .md 文件的文件夹。同一时间只让一个编辑器在写，避免同步冲突，图片路径先在副本上试一遍。"}}, {"@type": "Question", "name": "原生应用就一定更好吗", "acceptedAnswer": {"@type": "Answer", "text": "不一定。原生应用不用带一个浏览器引擎，但更该问的是它能不能渲染你写的语法、文件是不是一直在你手里。妙言没有插件系统，自带什么就是什么。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Mac 上怎么选 Markdown 编辑器", "item": "https://miaoyan.app/zh/blog/markdown-editor-for-mac/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/markdown-editor-for-mac/#article", "headline": "Mac 上怎么选 Markdown 编辑器", "description": "从纯文件、所见即所得、公式图表、同步和性能几方面比较 Typora、Obsidian、iA Writer、Bear、Zettlr、VS Code 与妙言。", "url": "https://miaoyan.app/zh/blog/markdown-editor-for-mac/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/markdown-editor-for-mac/", "datePublished": "2026-10-19", "dateModified": "2026-12-04", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/markdown-editor-for-mac.webp", "timeRequired": "PT8M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "各个编辑器里的 Markdown 一样吗", "acceptedAnswer": {"@type": "Answer", "text": "核心部分一样，标题、强调、列表、链接和代码遵循 CommonMark。表格、任务列表和删除线来自 GitHub Flavored Markdown，脚注、公式和图表则取决于编辑器，依赖它们之前先实测一下。"}}, {"@type": "Question", "name": "妙言能和 Obsidian 或 Typora 一起用吗", "acceptedAnswer": {"@type": "Answer", "text": "可以，它们都能读一个放着 .md 文件的文件夹。同一时间只让一个编辑器在写，避免同步冲突，图片路径先在副本上试一遍。"}}, {"@type": "Question", "name": "原生应用就一定更好吗", "acceptedAnswer": {"@type": "Answer", "text": "不一定。原生应用不用带一个浏览器引擎，但更该问的是它能不能渲染你写的语法、文件是不是一直在你手里。妙言没有插件系统，自带什么就是什么。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1497,7 +1509,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <td>你选定文件夹里的文件</td>
 <td>Mac、iPhone、iPad</td>
 <td>Mac 版是 MIT</td>
-<td>Swift 原生，KaTeX、Mermaid、PlantUML、Markmap，PPT 模式</td>
+<td>Swift 原生，KaTeX、Mermaid、PlantUML、Markmap，PPT 模式；Mac 版 GitHub/Homebrew 免费，App Store ¥88（美区 $12.99）一次买断覆盖三端，无订阅</td>
 </tr>
 </tbody>
 </table>
@@ -1506,7 +1518,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <h2 id="妙言适合什么">妙言适合什么</h2>
 <p>妙言是原生的 Mac 本地 Markdown 笔记应用，界面是文件夹、笔记列表和编辑器三栏，在设置（<code>⌘,</code>）里指定存储位置，笔记就是这个文件夹里的 <code>.md</code>、<code>.markdown</code> 或 <code>.txt</code> 文件。分栏模式把编辑区和预览区并排放，按 <code>⌘\</code> 切换，也可以在设置的「编辑器」里把「默认模式」设成「分栏」。README 解释过为什么不做所见即所得，原生 Swift 做这个很重也难保证稳定，分栏模式能让你一直对着 Markdown 原文写。</p>
 <p>内置的有 KaTeX 数学与 <code>\ce</code> 化学公式、Mermaid、PlantUML 和 Markmap 图表、带实时补全与重命名自动改链的 <code>[[双链]]</code>、<code>#标签</code> 和 <code>todo:</code> 搜索筛选、<code>==高亮==</code>、行内脚注浮层、原生 S3 与 Cloudflare R2 图床上传、每篇笔记的版本历史、自动排版（<code>⌘⇧L</code>）、HTML、PDF 和图片导出、<code>miao</code> 命令行工具，还有把带 <code>---</code> 分隔符的笔记变成幻灯片的演示模式（见 <a href="/zh/blog/markdown-to-slides/">Markdown 转幻灯片</a>）。没有插件系统，没有的功能没办法自己加。</p>
-<p>App Store 买一次就覆盖 Mac、iPhone 和 iPad，iPad 支持 <code>⌘\</code> 分栏，三端打开同一个 iCloud 云盘文件夹并支持接力（Handoff）。Mac 版是 MIT 协议，源码在 GitHub 公开，可以从 <a href="https://apps.apple.com/app/id6759252269" target="_blank" rel="noopener">App Store 页面</a> 获取，直接看 <a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">github.com/tw93/MiaoYan</a> 上的代码，或者先在网页端 <a href="/zh/tools/markdown-viewer/">Markdown 在线预览</a> 里试写一段。</p>
+<p>Mac 版以 MIT 协议开源免费（支持 GitHub 与 <code>brew install --cask miaoyan</code>），App Store 版为 ¥88（美区 $12.99）一次买断、无订阅，买一次覆盖 Mac、iPhone 和 iPad，iPad 支持 <code>⌘\</code> 分栏，三端打开同一个 iCloud 云盘文件夹并支持接力（Handoff），可以从 <a href="https://apps.apple.com/app/id6759252269" target="_blank" rel="noopener">App Store 页面</a> 获取，直接看 <a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">github.com/tw93/MiaoYan</a> 上的代码，或者先在网页端 <a href="/zh/tools/markdown-viewer/">Markdown 在线预览</a> 里试写一段。</p>
 <h2 id="妙言不适合什么">妙言不适合什么</h2>
 <ul>
 <li>你想要所见即所得，妙言给不了，Typora 可以。</li>
@@ -1532,6 +1544,16 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <p>不一定。原生应用不用带一个浏览器引擎，但更该问的是它能不能渲染你写的语法、文件是不是一直在你手里。妙言没有插件系统，自带什么就是什么。</p>
     </div>
   </article>
+  <aside class="blog-cta" aria-label="在 Mac、iPhone 和 iPad 上用妙言写作">
+    <div class="blog-cta-copy">
+      <p class="blog-cta-title">在 Mac、iPhone 和 iPad 上用妙言写作</p>
+      <p>左右分栏实时预览，内置 KaTeX 公式、Mermaid 图表与 PPT 演示。Mac 版 MIT 开源免费，App Store ¥88 一次买断覆盖三端，无订阅。</p>
+    </div>
+    <div class="blog-cta-actions">
+      <a class="btn btn-ghost" href="https://apps.apple.com/cn/app/id6759252269" target="_blank" rel="noopener" data-store><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M11.18 8.5c-.02-1.6 1.31-2.37 1.37-2.41-.75-1.09-1.91-1.24-2.32-1.26-.99-.1-1.93.58-2.43.58-.5 0-1.27-.57-2.09-.55-1.08.02-2.07.62-2.62 1.58-1.12 1.94-.29 4.81.8 6.38.53.77 1.17 1.63 2 1.6.8-.03 1.11-.52 2.08-.52.97 0 1.25.52 2.1.5.87-.01 1.42-.78 1.95-1.55.61-.89.86-1.75.88-1.8-.02-.01-1.69-.65-1.72-2.55zM9.6 3.81c.44-.54.74-1.29.66-2.03-.64.03-1.41.43-1.87.96-.41.47-.77 1.23-.67 1.96.71.05 1.44-.36 1.88-.89z"/></svg>在 App Store 获取</a>
+      <a class="blog-cta-gh" href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub 开源源码</a>
+    </div>
+  </aside>
   <nav class="blog-related" aria-labelledby="blog-related-title">
     <h2 class="blog-related-title" id="blog-related-title">继续阅读</h2>
     <ul class="blog-related-list"><li><a href="/zh/blog/markdown-cheat-sheet/"><span class="blog-related-cat">Markdown 写作</span><span class="blog-related-name">Markdown 语法速查与 GFM 差异</span><span class="blog-related-meta">约 10 分钟</span></a></li><li><a href="/zh/blog/latex-math-in-markdown/"><span class="blog-related-cat">Markdown 写作</span><span class="blog-related-name">Markdown 里写 LaTeX 公式</span><span class="blog-related-meta">约 7 分钟</span></a></li><li><a href="/zh/blog/mermaid-diagrams-in-markdown/"><span class="blog-related-cat">Markdown 写作</span><span class="blog-related-name">Markdown 里画 Mermaid 图：流程图、时序图、甘特图和时间线</span><span class="blog-related-meta">约 7 分钟</span></a></li></ul>
