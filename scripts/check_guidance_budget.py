@@ -114,7 +114,8 @@ def check(root: Path, tracked: list[str], ceilings: dict[str, int]) -> list[str]
 
 
 def tracked_files() -> list[str]:
-    return subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
+    out = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    return [name for name in out.split("\0") if name]
 
 
 def self_test() -> int:
@@ -141,29 +142,38 @@ def self_test() -> int:
             f.write(f"\n- `.claude/rules/{name}`\n")
 
     cases = {
-        "rule over the hard cap": lambda t: rule(t, "zz-huge.md", "x" * (HARD_CAP + 1)),
-        "rule over target without a ceiling": lambda t: rule(t, "zz-big.md", "x" * (TARGET + 1)),
-        "guide grew past its ceiling": lambda t: open(t / "AGENTS.md", "a").write("x" * 10),
-        "ceiling for a missing file": lambda t: CEILINGS_EXTRA.update({"gone/AGENTS.md": 1}),
-        "rule without paths": lambda t: rule(t, "zz-nopaths.md", "body\n", frontmatter=""),
-        "dead paths glob": lambda t: rule(t, "zz-dead.md", "body\n", '---\npaths:\n  - "no/such/dir/**"\n---\n'),
-        "unrouted reference": lambda t: (t / ".claude" / "references").mkdir(parents=True, exist_ok=True)
-        or (t / ".claude" / "references" / "zz-orphan.md").write_text("x\n"),
-        "skill link without SKILL.md": lambda t: (t / ".agents" / "skills" / "broken").mkdir(),
-        "stale fork-only glob": lambda t: FORK_ONLY_GLOBS.add("zz/never/in/a/rule/**"),
+        "rule over the hard cap": (lambda t: rule(t, "zz-huge.md", "x" * (HARD_CAP + 1)), "hard cap"),
+        "rule over target without a ceiling": (lambda t: rule(t, "zz-big.md", "x" * (TARGET + 1)), "target with no recorded ceiling"),
+        "guide grew past its ceiling": (lambda t: open(t / "AGENTS.md", "a").write("x" * 10), ("AGENTS.md: ", "grew past its ceiling")),
+        "ceiling for a missing file": (lambda t: CEILINGS_EXTRA.update({"gone/AGENTS.md": 1}), "has a ceiling but no file"),
+        "rule without paths": (lambda t: rule(t, "zz-nopaths.md", "body\n", frontmatter=""), "no paths: frontmatter"),
+        "dead paths glob": (
+            lambda t: rule(t, "zz-dead.md", "body\n", '---\npaths:\n  - "no/such/dir/**"\n---\n'),
+            "'no/such/dir/**' matches no tracked file",
+        ),
+        "unrouted reference": (
+            lambda t: (t / ".claude" / "references").mkdir(parents=True, exist_ok=True)
+            or (t / ".claude" / "references" / "zz-orphan.md").write_text("x\n"),
+            "zz-orphan.md: not named in AGENTS.md",
+        ),
+        "skill link without SKILL.md": (lambda t: (t / ".agents" / "skills" / "broken").mkdir(), "broken: does not resolve"),
+        "stale fork-only glob": (lambda t: FORK_ONLY_GLOBS.add("zz/never/in/a/rule/**"), "is in no rule's paths:"),
     }
     bad = []
     clean = copy()
     if check(clean, tracked, CEILINGS):
         bad.append("a clean copy fails: " + "; ".join(check(clean, tracked, CEILINGS)))
     shutil.rmtree(clean)
-    for name, inject in cases.items():
+    for name, (inject, expected) in cases.items():
         CEILINGS_EXTRA.clear()
         saved_fork_only = set(FORK_ONLY_GLOBS)
         tmp = copy()
         inject(tmp)
-        if not check(tmp, tracked, {**CEILINGS, **CEILINGS_EXTRA}):
-            bad.append(f"not caught: {name}")
+        failures = check(tmp, tracked, {**CEILINGS, **CEILINGS_EXTRA})
+        # Each defect must be reported by its own check, not by another one it trips on the way.
+        needles = expected if isinstance(expected, tuple) else (expected,)
+        if not any(all(n in line for n in needles) for line in failures):
+            bad.append(f"not caught by its own check: {name}")
         FORK_ONLY_GLOBS.clear()
         FORK_ONLY_GLOBS.update(saved_fork_only)
         shutil.rmtree(tmp)
@@ -172,7 +182,7 @@ def self_test() -> int:
         for line in bad:
             print(f"  {line}")
         return 1
-    print(f"guidance-budget-self-test-ok ({len(cases)} defects caught, clean copy passes)")
+    print(f"guidance-budget-self-test-ok ({len(cases)} defects each caught by their own check, clean copy passes)")
     return 0
 
 
