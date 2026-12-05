@@ -1098,10 +1098,6 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
         note.content = copy.hasAttachmentAttribute ? copy.unLoadImages() : copy
     }
 
-    public func unLoadImages(note: Note) {
-        note.save(attributed: attributedString())
-    }
-
     func getSearchText() -> String {
         if isShellHosted { return shellSearchText?() ?? "" }
         guard let search = getViewController()?.search else { return "" }

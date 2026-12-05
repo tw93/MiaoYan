@@ -72,11 +72,12 @@ public enum AttachmentLinks {
     public static func resolve(_ link: String, folder: String, noteDirectory: String, library: String) -> String? {
         guard !link.isEmpty else { return nil }
         let folder = (folder as NSString).standardizingPath
+        let folderPrefix = folder.hasSuffix("/") ? folder : folder + "/"
         let library = (library as NSString).standardizingPath
 
         if link.hasPrefix("/") {
             let resolved = NSString(string: folder + link).standardizingPath
-            guard resolved.hasPrefix(folder) else { return nil }
+            guard resolved.hasPrefix(folderPrefix) else { return nil }
             return resolved
         }
 
@@ -87,7 +88,7 @@ public enum AttachmentLinks {
 
         if path.hasPrefix("i/") || path.hasPrefix("files/") {
             let resolved = NSString(string: folder + "/" + path).standardizingPath
-            guard resolved.hasPrefix(folder) else { return nil }
+            guard resolved.hasPrefix(folderPrefix) else { return nil }
             return resolved
         }
 

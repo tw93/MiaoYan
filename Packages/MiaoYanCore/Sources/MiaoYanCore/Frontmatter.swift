@@ -14,28 +14,15 @@ public enum Frontmatter {
         }
         // "---\n" and "---\r\n" are both 4 Characters: \r\n is a single grapheme.
         let afterOpening = markdown.index(markdown.startIndex, offsetBy: 4)
-        // Grapheme-aware search never matches the "\n" inside a "\r\n" cluster,
-        // so CRLF documents need their own needle.
-        guard
-            let closingRange = markdown.range(of: "\n---", range: afterOpening..<markdown.endIndex)
-                ?? markdown.range(of: "\r\n---", range: afterOpening..<markdown.endIndex)
-        else {
+        guard let closingRange = closingFenceRange(in: markdown, from: afterOpening) else {
             return Substring(markdown)
-        }
-        // Closing fence must be its own line: end-of-string or followed by a newline
-        // (which is the "\r\n" grapheme in CRLF documents).
-        let afterClose = closingRange.upperBound
-        if afterClose != markdown.endIndex {
-            let nextChar = markdown[afterClose]
-            guard nextChar == "\n" || nextChar == "\r" || nextChar == "\r\n" else {
-                return Substring(markdown)
-            }
         }
         guard looksLikeYAML(markdown[afterOpening..<closingRange.lowerBound]) else {
             return Substring(markdown)
         }
+        let afterClose = closingRange.upperBound
         if afterClose == markdown.endIndex {
-            return Substring("")
+            return markdown[markdown.endIndex..<markdown.endIndex]
         }
         let bodyStart = markdown.index(after: afterClose)
         return markdown[bodyStart..<markdown.endIndex]
@@ -45,7 +32,12 @@ public enum Frontmatter {
     /// preview reports maps back to the full text.
     public static func lineCount(of markdown: String) -> Int {
         let body = body(of: markdown)
-        return markdown[..<body.startIndex].reduce(0) { $1 == "\n" || $1 == "\r\n" ? $0 + 1 : $0 }
+        guard body.startIndex > markdown.startIndex else { return 0 }
+        let prefix = markdown[..<body.startIndex]
+        let newlines = prefix.reduce(0) { $1 == "\n" || $1 == "\r\n" ? $0 + 1 : $0 }
+        return body.startIndex == markdown.endIndex && !(prefix.last == "\n" || prefix.last == "\r\n")
+            ? newlines + 1
+            : newlines
     }
 
     /// True when the text opens with `---` and no later line closes it, as
@@ -53,16 +45,36 @@ public enum Frontmatter {
     public static func opensUnclosedBlock(_ markdown: String) -> Bool {
         guard markdown.hasPrefix("---\n") || markdown.hasPrefix("---\r\n") else { return false }
         let afterOpening = markdown.index(markdown.startIndex, offsetBy: 4)
-        var searchStart = afterOpening
-        while let range = markdown.range(of: "\n---", range: searchStart..<markdown.endIndex)
-            ?? markdown.range(of: "\r\n---", range: searchStart..<markdown.endIndex)
-        {
-            if range.upperBound == markdown.endIndex { return false }
-            let next = markdown[range.upperBound]
-            if next == "\n" || next == "\r" || next == "\r\n" { return false }
-            searchStart = range.upperBound
+        return closingFenceRange(in: markdown, from: afterOpening) == nil
+    }
+
+    /// Finds the earliest `---` on its own line after `start`, handling LF,
+    /// CRLF, and mixed-newline documents without skipping an earlier CRLF
+    /// fence when a later LF line starts with `---`.
+    private static func closingFenceRange(in markdown: String, from start: String.Index) -> Range<String.Index>? {
+        var searchStart = start
+        while searchStart < markdown.endIndex {
+            let lf = markdown.range(of: "\n---", range: searchStart..<markdown.endIndex)
+            let crlf = markdown.range(of: "\r\n---", range: searchStart..<markdown.endIndex)
+            let candidate: Range<String.Index>?
+            switch (lf, crlf) {
+            case (let a?, let b?): candidate = a.lowerBound <= b.lowerBound ? a : b
+            case (let a?, nil): candidate = a
+            case (nil, let b?): candidate = b
+            case (nil, nil): candidate = nil
+            }
+            guard let range = candidate else { return nil }
+            let afterClose = range.upperBound
+            if afterClose == markdown.endIndex {
+                return range
+            }
+            let next = markdown[afterClose]
+            if next == "\n" || next == "\r" || next == "\r\n" {
+                return range
+            }
+            searchStart = afterClose
         }
-        return true
+        return nil
     }
 
     /// At least one `key: value` line, and every other non-blank line a

@@ -269,9 +269,16 @@ public class Note: NSObject {
     /// the caller's async load reads the file off the main thread.
     @discardableResult
     func invalidateIfChangedOnDisk() -> Bool {
-        guard isContentLoaded, !hasUnpersistedChanges, !hasPendingSave,
-            let modifiedAt = getFileModifiedDate(), modifiedAt > modifiedLocalAt
-        else { return false }
+        guard !isRetired, isContentLoaded, !hasUnpersistedChanges, !hasPendingSave else { return false }
+        let changedOnDisk: Bool
+        if let knownStamp = diskState?.stamp, let currentStamp = Self.stamp(at: url) {
+            changedOnDisk = currentStamp != knownStamp
+        } else if let modifiedAt = getFileModifiedDate() {
+            changedOnDisk = modifiedAt > modifiedLocalAt
+        } else {
+            return false
+        }
+        guard changedOnDisk else { return false }
         isContentLoaded = false
         undoManager.removeAllActions()
         return true

@@ -348,6 +348,80 @@ final class NoteSaveDebounceTests: XCTestCase {
     }
 
     @MainActor
+    func testResidentNoteInvalidatesWhenReplacedWithBackdatedTimestamp() async throws {
+        let url = tempDir.appendingPathComponent("backdated.md")
+        try "initial".write(to: url, atomically: true, encoding: .utf8)
+        let project = Project(url: tempDir, label: "test", isRoot: true)
+        let note = Note(url: url, with: project)
+        note.load()
+        note.loadModifiedLocalAt()
+
+        // Atomic replacement with an older mtime (e.g. git checkout / iCloud restore)
+        // still changes inode and size in FileStamp.
+        try "restored older content".write(to: url, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.modificationDate: Date().addingTimeInterval(-120)], ofItemAtPath: url.path)
+
+        XCTAssertTrue(note.invalidateIfChangedOnDisk())
+        await note.ensureContentLoadedAsync()
+        XCTAssertEqual(note.content.string, "restored older content")
+        XCTAssertFalse(note.invalidateIfChangedOnDisk())
+    }
+
+    @MainActor
+    func testExternalReloadBacksUpFailedSaveEditsAndClearsDirtyFlagWhenNoteIsNotActive() throws {
+        let storageDir = tempDir.appendingPathComponent("lib-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: storageDir, withIntermediateDirectories: true)
+        let noteURL = storageDir.appendingPathComponent("offline-conflict.md")
+        try "initial".write(to: noteURL, atomically: true, encoding: .utf8)
+
+        let project = Project(url: storageDir, label: "lib", isRoot: true, isDefault: true)
+        let storage = Storage(loadsLibrary: false)
+        _ = storage.add(project: project)
+        defer { storage.removeBy(project: project) }
+        let note = Note(url: noteURL, with: project)
+        note.sharedStorage = storage
+        note.load()
+        note.loadModifiedLocalAt()
+        storage.add(note)
+
+        let reported = expectation(description: "failed write reported")
+        let previousWriteFailure = Note.showWriteFailure
+        Note.showWriteFailure = { _ in reported.fulfill() }
+        defer { Note.showWriteFailure = previousWriteFailure }
+
+        // Queue a local edit, then make the directory read-only so flush fails:
+        // hasPendingSave becomes false while needsSave remains true.
+        note.save(content: NSMutableAttributedString(string: "unsaved local draft"))
+        try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: storageDir.path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: storageDir.path) }
+        XCTAssertFalse(note.flushPendingSave(globalStorage: false))
+        wait(for: [reported], timeout: 1.0)
+        XCTAssertFalse(note.hasPendingSave)
+        XCTAssertTrue(note.needsSave)
+
+        // Restore write permissions and simulate another device writing to disk while
+        // this note is NOT the active editor buffer owner.
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: storageDir.path)
+        try "synced from iPhone".write(to: noteURL, atomically: true, encoding: .utf8)
+
+        let previousActive = EditTextView.note
+        EditTextView.note = nil
+        defer { EditTextView.note = previousActive }
+
+        let host = FileEventHostStub()
+        let manager = FileSystemEventManager(storage: storage, delegate: host)
+        manager.recheckNote(note)
+
+        XCTAssertEqual(note.content.string, "synced from iPhone")
+        XCTAssertFalse(note.needsSave, "adopting disk content must clear stale dirty flag")
+
+        let conflictsDir = storageDir.appendingPathComponent(FileSystemEventManager.conflictsFolderName, isDirectory: true)
+        let backups = (try? FileManager.default.contentsOfDirectory(at: conflictsDir, includingPropertiesForKeys: nil)) ?? []
+        let backedUpTexts = backups.compactMap { try? String(contentsOf: $0, encoding: .utf8) }
+        XCTAssertTrue(backedUpTexts.contains("unsaved local draft"), "unsaved failed-save text must be backed up before reload")
+    }
+
+    @MainActor
     func testLocalEditsWinOverAReloadUntilSaved() throws {
         let url = tempDir.appendingPathComponent("editing.md")
         try "old".write(to: url, atomically: true, encoding: .utf8)

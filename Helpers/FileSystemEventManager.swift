@@ -375,25 +375,32 @@ class FileSystemEventManager {
             return
         }
 
-        // Conflict-aware path for the active editor:
-        // If this note is open and its editor body diverges from what we are
-        // about to overwrite with disk content, write a backup so the user's
-        // in-progress text is not silently destroyed by an external sync /
-        // editor. Skip when the previous load had failed (`loadFailed`), so
-        // U+FFFD replacement text is never archived over a repaired file.
-        if !wasLoadFailed,
-            EditTextView.note == note,
-            let buffer = delegate?.fsEditorBuffer,
-            // In preview-family modes the buffer may still hold another
-            // note's text (#543); only treat it as this note's local copy
-            // when the storage owner matches, or the backup would contain
-            // the wrong note's content.
-            buffer.owner === note
-        {
-            let editorString = buffer.text
-            if editorString != fsContent.string {
-                AppEnvironment.current.versionManager.saveConflictSnapshot(for: note.url, text: editorString)
-                let backedUp = Self.writeConflictBackup(for: note, editorContent: editorString, storage: storage)
+        // Conflict-aware path for the active editor or a note with unsaved
+        // changes whose prior write failed (`note.needsSave`):
+        // If local unsaved text diverges from disk before we overwrite
+        // `note.content`, write a conflict backup so the user's text is never
+        // silently destroyed by an external sync / editor. Skip when the
+        // previous load had failed (`loadFailed`), so U+FFFD replacement text
+        // is never archived over a repaired file.
+        if !wasLoadFailed {
+            let localCopy: String?
+            if EditTextView.note == note,
+                let buffer = delegate?.fsEditorBuffer,
+                // In preview-family modes the buffer may still hold another
+                // note's text (#543); only treat it as this note's local copy
+                // when the storage owner matches, or the backup would contain
+                // the wrong note's content.
+                buffer.owner === note
+            {
+                localCopy = buffer.text
+            } else if note.needsSave {
+                localCopy = memoryContent.string
+            } else {
+                localCopy = nil
+            }
+            if let localCopy, localCopy != fsContent.string {
+                AppEnvironment.current.versionManager.saveConflictSnapshot(for: note.url, text: localCopy)
+                let backedUp = Self.writeConflictBackup(for: note, editorContent: localCopy, storage: storage)
                 delegate?.fsToast(
                     I18n.str(backedUp ? "Changed on disk. Your version was backed up" : "Changed on disk. Your version is in version history"),
                     style: .failure)
@@ -401,6 +408,7 @@ class FileSystemEventManager {
         }
 
         note.content = NSMutableAttributedString(attributedString: fsContent)
+        note.discardPendingSave()
         note.diskState = Note.DiskState(stamp: read.stamp, digest: read.digest)
         // Backlinks follow the text another device wrote, as a read does
         // (`Note.adoptReadContent`); they kept the links from before.
