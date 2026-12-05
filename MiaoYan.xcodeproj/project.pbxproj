@@ -261,6 +261,10 @@
 		275F9F612E682239006BC2AC /* ViewController+Editor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ViewController+Editor.swift"; sourceTree = "<group>"; };
 		276312602E7580B5007BB5E9 /* Localization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Localization.swift; sourceTree = "<group>"; };
 		276312702E75813D007BB5E9 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A71FB29E695BE680B7030048 /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		82A44EF5FB7BEAA6C7AF0D71 /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.stringsdict; name = ar; path = ar.lproj/Localizable.stringsdict; sourceTree = "<group>"; };
+		BC4819CEDB384A656B4206DC /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/Localizable.strings; sourceTree = "<group>"; };
+		B81DA55BF07D24FAAA71CF02 /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/Main.strings; sourceTree = "<group>"; };
 		FCED506276231D5A7CC70AEE /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		276312712E75813D007BB5E9 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		276312722E75813D007BB5E9 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
@@ -869,6 +873,7 @@
 				ja,
 				"zh-Hant",
 				es,
+				ar,
 			);
 			mainGroup = D7793C661F211C6000CA39B7;
 			packageReferences = (
@@ -1125,6 +1130,7 @@
 			children = (
 				276312702E75813D007BB5E9 /* ja */,
 				FCED506276231D5A7CC70AEE /* es */,
+				A71FB29E695BE680B7030048 /* ar */,
 				276312712E75813D007BB5E9 /* zh-Hans */,
 				276312722E75813D007BB5E9 /* zh-Hant */,
 			);
@@ -1136,6 +1142,7 @@
 			children = (
 				8954D97E2110BDBE7525C0BE /* en */,
 				B73D27E0B064D5A4996762AE /* es */,
+				82A44EF5FB7BEAA6C7AF0D71 /* ar */,
 			);
 			name = Localizable.stringsdict;
 			sourceTree = "<group>";
@@ -1145,6 +1152,7 @@
 			children = (
 				276312752E75813D007BB5E9 /* ja */,
 				E0C26ACF86EB525BA43E6762 /* es */,
+				BC4819CEDB384A656B4206DC /* ar */,
 				276312762E75813D007BB5E9 /* zh-Hans */,
 				276312772E75813D007BB5E9 /* zh-Hant */,
 			);
@@ -1157,6 +1165,7 @@
 				276312792E75813D007BB5E9 /* Base */,
 				2763127B2E75813D007BB5E9 /* ja */,
 				D02FF98FDEDA83F00234E4FC /* es */,
+				B81DA55BF07D24FAAA71CF02 /* ar */,
 				2763127C2E75813D007BB5E9 /* zh-Hans */,
 				2763127D2E75813D007BB5E9 /* zh-Hant */,
 			);
