@@ -1035,6 +1035,12 @@ def page(key):
                     "alternateName": "妙言",
                     "url": SITE + "/",
                     "logo": SITE + "/assets/icon-180.png",
+                    "address": {
+                        "@type": "PostalAddress",
+                        "addressLocality": "Hangzhou",
+                        "addressRegion": "Zhejiang",
+                        "addressCountry": "CN",
+                    },
                     "founder": {
                         "@type": "Person",
                         "name": "Tw93",
