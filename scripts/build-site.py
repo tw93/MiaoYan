@@ -1039,6 +1039,7 @@ def page(key):
                     "license": "https://opensource.org/licenses/MIT",
                     "applicationCategory": "ProductivityApplication",
                     "operatingSystem": "macOS 12.0 or later, iOS 18.0 or later, iPadOS 18.0 or later",
+                    "keywords": "Mac Markdown editor, native Markdown notebook, Swift Markdown app, iCloud Markdown notes, MiaoYan",
                     "description": c["description"],
                     "author": {
                         "@type": "Person",
@@ -1090,7 +1091,9 @@ def page(key):
 <link rel="canonical" href="{url}">
 {alternates}
 <link rel="alternate" hreflang="x-default" href="{SITE}/">
+<link rel="alternate" type="text/markdown" href="{SITE}/index.md">
 <link rel="alternate" type="text/plain" href="{SITE}/llms.txt" title="MiaoYan product facts">
+<link rel="ai-catalog" href="{SITE}/.well-known/ai-catalog.json">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{url}">
 <meta property="og:title" content="{esc(c['title'])}">

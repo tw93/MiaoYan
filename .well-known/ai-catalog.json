@@ -1,0 +1,39 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "MiaoYan",
+    "identifier": "did:web:miaoyan.app"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:miaoyan.app:llms",
+      "displayName": "MiaoYan Product Index (llms.txt)",
+      "type": "text/plain",
+      "url": "https://miaoyan.app/llms.txt"
+    },
+    {
+      "identifier": "urn:air:miaoyan.app:llms-full",
+      "displayName": "MiaoYan Full Guide Index (llms-full.txt)",
+      "type": "text/plain",
+      "url": "https://miaoyan.app/llms-full.txt"
+    },
+    {
+      "identifier": "urn:air:miaoyan.app:overview-md",
+      "displayName": "MiaoYan Markdown Overview",
+      "type": "text/markdown",
+      "url": "https://miaoyan.app/index.md"
+    },
+    {
+      "identifier": "urn:air:miaoyan.app:pricing-md",
+      "displayName": "MiaoYan Pricing & License",
+      "type": "text/markdown",
+      "url": "https://miaoyan.app/pricing.md"
+    },
+    {
+      "identifier": "urn:air:miaoyan.app:sitemap",
+      "displayName": "MiaoYan Sitemap",
+      "type": "application/xml",
+      "url": "https://miaoyan.app/sitemap.xml"
+    }
+  ]
+}
