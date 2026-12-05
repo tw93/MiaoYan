@@ -30,6 +30,12 @@
       "url": "https://miaoyan.app/pricing.md"
     },
     {
+      "identifier": "urn:air:miaoyan.app:agent-skills",
+      "displayName": "MiaoYan & miao CLI Agent Skill",
+      "type": "application/json",
+      "url": "https://miaoyan.app/.well-known/agent-skills/index.json"
+    },
+    {
       "identifier": "urn:air:miaoyan.app:sitemap",
       "displayName": "MiaoYan Sitemap",
       "type": "application/xml",

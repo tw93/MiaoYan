@@ -1029,6 +1029,26 @@ def page(key):
             "@context": "https://schema.org",
             "@graph": [
                 {
+                    "@type": "Organization",
+                    "@id": SITE + "/#organization",
+                    "name": "MiaoYan",
+                    "alternateName": "妙言",
+                    "url": SITE + "/",
+                    "logo": SITE + "/assets/icon-180.png",
+                    "founder": {
+                        "@type": "Person",
+                        "name": "Tw93",
+                        "url": "https://tw93.fun/",
+                        "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"],
+                    },
+                    "sameAs": [GITHUB, APP_STORE, "https://x.com/HiTw93"],
+                    "contactPoint": {
+                        "@type": "ContactPoint",
+                        "contactType": "customer support",
+                        "url": GITHUB + "/issues",
+                    },
+                },
+                {
                     "@type": "SoftwareApplication",
                     "@id": SITE + "/#app",
                     "name": "MiaoYan",

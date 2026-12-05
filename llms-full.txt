@@ -6,6 +6,7 @@ Official website: https://miaoyan.app/ (also in Simplified Chinese /zh/, Traditi
 Canonical pricing: https://miaoyan.app/pricing.md
 Markdown overview: https://miaoyan.app/index.md
 Full guide index: https://miaoyan.app/llms-full.txt
+Agent skill & CLI: https://miaoyan.app/.well-known/agent-skills/index.json (SKILL.md: https://miaoyan.app/skills/miaoyan/SKILL.md)
 Source code: https://github.com/tw93/MiaoYan
 App Store (Mac, iPhone and iPad in one purchase): https://apps.apple.com/app/id6759252269
 Author: Tw93, https://tw93.fun/

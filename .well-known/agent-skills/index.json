@@ -1,0 +1,34 @@
+{
+  "$schema": "https://agentskills.dev/schema/index.json",
+  "version": "1.0",
+  "publisher": {
+    "name": "MiaoYan",
+    "url": "https://miaoyan.app",
+    "repository": "https://github.com/tw93/MiaoYan"
+  },
+  "skills": [
+    {
+      "name": "miaoyan",
+      "title": "Author, organize, and present MiaoYan Markdown notes and drive the miao CLI",
+      "description": "Create, edit, review, organize, and present Markdown notes for MiaoYan on Mac, iPhone, and iPad: wikilinks and backlinks, KaTeX math and mhchem chemistry, Mermaid/PlantUML/Markmap diagrams, local i/ and files/ attachments, Reveal.js PPT slides, and the local `miao` CLI.",
+      "url": "https://miaoyan.app/skills/miaoyan/SKILL.md",
+      "repository": "https://github.com/tw93/MiaoYan",
+      "license": "MIT",
+      "install": "npx skills add tw93/MiaoYan --skill miaoyan",
+      "requirements": {
+        "platform": "macOS 12.0 or later",
+        "runtime": "local Markdown folder and optional miao CLI"
+      },
+      "capabilities": [
+        "markdown-authoring",
+        "wikilinks-and-backlinks",
+        "mermaid-markmap-plantuml",
+        "markdown-slides",
+        "miao-cli"
+      ],
+      "destructive": false,
+      "requires_confirmation": false
+    }
+  ],
+  "notes": "MiaoYan is a local-first native Markdown notebook with no cloud account and no hosted API. Notes are plain .md files in a user-chosen folder. Site overview: https://miaoyan.app/index.md"
+}
