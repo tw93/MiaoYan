@@ -62,7 +62,9 @@ enum LinkHighlighter {
         return regex
     }
 
-    static func highlightLinks(in storage: NSTextStorage, range: NSRange, note: Note?) {
+    private static let linkCandidates = ["://", "www.", "/i/", "/files/"]
+
+    static func highlightLinks(in storage: NSMutableAttributedString, range: NSRange, note: Note?) {
         guard range.location >= 0,
             range.location <= storage.length,
             range.upperBound <= storage.length
@@ -74,6 +76,12 @@ enum LinkHighlighter {
             guard value != nil, autoRange.upperBound <= storage.length else { return }
             storage.removeAttribute(NoteAttribute.autoLink, range: autoRange)
             storage.removeAttribute(.link, range: autoRange)
+        }
+
+        guard range.length > 0 else { return }
+        let nsText = storage.mutableString
+        guard linkCandidates.contains(where: { nsText.range(of: $0, options: [.caseInsensitive], range: range).location != NSNotFound }) else {
+            return
         }
 
         guard let regex = getLinkRegex() else {

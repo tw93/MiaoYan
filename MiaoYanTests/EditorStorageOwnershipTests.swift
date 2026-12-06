@@ -357,4 +357,78 @@ final class EditorStorageOwnershipTests: XCTestCase {
         editor.isHidden = true
         XCTAssertTrue(route(preview) === list, "hidden text is not undone")
     }
+
+    /// Editing or undoing inside a contiguous block runs `highlightMarkdown`
+    /// over up to ±8 surrounding paragraphs (`expandedSyntaxContextRange`),
+    /// stripping `.link` from `<img src="https://…">` and `<https://…>` lines
+    /// unless auto-links are restored in the same pass.
+    @MainActor
+    func testHTMLTableImageAndAutolinkKeepLinkHighlightAcrossEditsAndUndo() async throws {
+        let body = """
+            <table>
+              <tr>
+                <td width="28%">
+                  <img src="https://cdn.fliggy.com/pic/d9glaV14.png" width="400" />
+                </td>
+                <td width="28%">
+                  <img src="https://cdn.fliggy.com/pic/ESS6rE23.png" width="400" />
+                </td>
+                <td width="28%">
+                  <img src="https://cdn.fliggy.com/pic/f9afRp33.png" width="400" />
+                </td>
+                <td width="14%">
+                  <img src="https://cdn.fliggy.com/pic/OvINsg42.png" width="200" />
+                </td>
+              </tr>
+            </table>
+
+            **Pake**
+            <https://pake.run>
+            Notes right above the image.
+            <img src="https://cdn.tw93.fun/notes/3_2128020602380582912.jpg" width="800" />
+            """
+        let note = makeNote("links-edit.md", body: body)
+        await note.ensureContentLoadedAsync()
+
+        let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 640, height: 480))
+        editor.isShellHosted = true
+        editor.textStorage?.delegate = editor.textStorage
+        editor.fill(note: note)
+
+        let storage = try XCTUnwrap(editor.textStorage)
+        let urls = [
+            "https://cdn.fliggy.com/pic/d9glaV14.png",
+            "https://cdn.fliggy.com/pic/ESS6rE23.png",
+            "https://cdn.fliggy.com/pic/f9afRp33.png",
+            "https://cdn.fliggy.com/pic/OvINsg42.png",
+            "https://pake.run",
+            "https://cdn.tw93.fun/notes/3_2128020602380582912.jpg",
+        ]
+        func assertAllLinksHighlighted(_ stage: String) {
+            let ns = storage.string as NSString
+            for url in urls {
+                let range = ns.range(of: url)
+                XCTAssertNotEqual(range.location, NSNotFound, "\(stage): missing \(url)")
+                XCTAssertNotNil(
+                    storage.attribute(.link, at: range.location, effectiveRange: nil),
+                    "\(stage): lost .link on \(url)"
+                )
+            }
+        }
+        assertAllLinksHighlighted("initial fill")
+
+        // Edit near the bottom of the HTML table without going through keyDown's link timer.
+        let tableClose = (storage.string as NSString).range(of: "</table>")
+        editor.insertText(" ", replacementRange: NSRange(location: tableClose.location, length: 0))
+        assertAllLinksHighlighted("after editing inside table")
+
+        // Edit prose in the Pake block, then Command-Z (undo) through NSUndoManager.
+        editor.breakUndoCoalescing()
+        let proseRange = (storage.string as NSString).range(of: "Notes right above")
+        editor.insertText("Edited ", replacementRange: NSRange(location: proseRange.location, length: 0))
+        assertAllLinksHighlighted("after editing prose above img and below autolink")
+
+        note.undoManager.undo()
+        assertAllLinksHighlighted("after Command-Z undo")
+    }
 }

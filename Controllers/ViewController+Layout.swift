@@ -456,6 +456,13 @@ extension ViewController {
         updateSidebarColumnWidth()
     }
 
+    func splitView(_ splitView: NSSplitView, shouldAdjustSizeOfSubview view: NSView) -> Bool {
+        if splitView === sidebarSplitView {
+            return view !== splitView.subviews.first
+        }
+        return true
+    }
+
     func splitView(_ splitView: NSSplitView, constrainMinCoordinate proposedMinimumPosition: CGFloat, ofSubviewAt dividerIndex: Int) -> CGFloat {
         if splitView == sidebarSplitView && dividerIndex == 0 {
             return 0
@@ -485,6 +492,7 @@ extension ViewController {
         updateSidebarColumnWidth()
 
         if view.window?.inLiveResize != true {
+            widenSidebarToMinimumIfNeeded()
             normalizeNotelistWidth(saveState: false)
         }
 
@@ -520,6 +528,8 @@ extension ViewController {
     }
 
     func handleWindowDidEndLiveResize() {
+        widenSidebarToMinimumIfNeeded()
+        normalizeNotelistWidth(saveState: false)
         guard needsPreviewLayoutAfterLiveResize else { return }
         needsPreviewLayoutAfterLiveResize = false
         schedulePreviewLayoutUpdateAfterResize()

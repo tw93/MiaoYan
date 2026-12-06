@@ -51,6 +51,10 @@ enum MarkdownRuleHighlighter {
             attributedString.addAttribute(.foregroundColor, value: NotesTextProcessor.linkColor, range: range)
         }
 
+        if range.length <= 16_000 {
+            LinkHighlighter.highlightLinks(in: attributedString, range: range, note: note)
+        }
+
         attributedString.fixAttributes(in: range)
     }
 
@@ -159,6 +163,7 @@ enum MarkdownRuleHighlighter {
             }
             attributedString.removeAttribute(.link, range: range)
         }
+        attributedString.removeAttribute(NoteAttribute.autoLink, range: paragraphRange)
 
         attributedString.enumerateAttribute(.strikethroughStyle, in: paragraphRange) { value, range, _ in
             guard value != nil, range.upperBound <= attributedString.length else {
@@ -536,5 +541,11 @@ enum MarkdownRuleHighlighter {
         if isFullScan {
             NotesTextProcessor.checkBackTick(styleApplier: attributedString)
         }
+
+        // Restore auto-links across the exact range whose `.link` attributes
+        // were cleared above, so edits, undo/redo, and ±8-paragraph context
+        // rescans never leave bare URLs, `<https://…>`, or `<img src="…">`
+        // stripped of their link styling.
+        LinkHighlighter.highlightLinks(in: attributedString, range: paragraphRange, note: note)
     }
 }

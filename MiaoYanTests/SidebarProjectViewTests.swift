@@ -434,4 +434,85 @@ final class SidebarProjectViewTests: XCTestCase {
         XCTAssertEqual(Theme.Metrics.sidebarLabelVerticalNudge(for: NSFont.systemFont(ofSize: 14)), 0)
         XCTAssertEqual(Theme.Metrics.sidebarLabelVerticalNudge(for: NSFont(name: "Georgia", size: 14)), 1.5)
     }
+
+    /// Moving the window from a MacBook screen to a larger external monitor
+    /// and back shrank the folder sidebar below its 138pt minimum ("废…")
+    /// because implementing legacy `constrainMin/MaxCoordinate` without
+    /// `shouldAdjustSizeOfSubview` made AppKit resize the sidebar
+    /// proportionally on every window width change.
+    @MainActor
+    func testSidebarHoldsWidthAcrossDisplayResizeRoundTrip() throws {
+        let controller = try XCTUnwrap(ViewController.shared(), "the test host opened no storyboard window")
+        let sidebar = try XCTUnwrap(controller.sidebarSplitView.subviews.first)
+        let content = try XCTUnwrap(controller.sidebarSplitView.subviews.last)
+
+        // Verify the real ViewController responds to `shouldAdjustSizeOfSubview`
+        // and holds the sidebar fixed while letting the right pane absorb width changes.
+        let selector = #selector(NSSplitViewDelegate.splitView(_:shouldAdjustSizeOfSubview:))
+        XCTAssertTrue(controller.responds(to: selector), "ViewController must implement splitView(_:shouldAdjustSizeOfSubview:)")
+        XCTAssertFalse(
+            (controller as NSSplitViewDelegate).splitView?(controller.sidebarSplitView, shouldAdjustSizeOfSubview: sidebar) ?? true,
+            "the folder sidebar must hold its width across window resizes"
+        )
+        XCTAssertTrue(
+            (controller as NSSplitViewDelegate).splitView?(controller.sidebarSplitView, shouldAdjustSizeOfSubview: content) ?? false,
+            "the right pane must absorb window width changes"
+        )
+
+        // Drive a real NSSplitView through the MacBook -> external monitor -> MacBook
+        // width sequence using ViewController's actual sizing delegate behaviour.
+        @MainActor
+        final class SizingDelegateBridge: NSObject, NSSplitViewDelegate {
+            let target: ViewController
+            let split: NSSplitView
+            private let supportsShouldAdjust: Bool
+            init(target: ViewController, split: NSSplitView) {
+                self.target = target
+                self.split = split
+                self.supportsShouldAdjust = target.responds(to: #selector(NSSplitViewDelegate.splitView(_:shouldAdjustSizeOfSubview:)))
+            }
+            nonisolated override func responds(to aSelector: Selector!) -> Bool {
+                if aSelector == #selector(NSSplitViewDelegate.splitView(_:shouldAdjustSizeOfSubview:)) {
+                    return supportsShouldAdjust
+                }
+                return super.responds(to: aSelector)
+            }
+            func splitView(_ splitView: NSSplitView, constrainMinCoordinate proposed: CGFloat, ofSubviewAt dividerIndex: Int) -> CGFloat {
+                target.splitView(split, constrainMinCoordinate: proposed, ofSubviewAt: dividerIndex)
+            }
+            func splitView(_ splitView: NSSplitView, constrainMaxCoordinate proposed: CGFloat, ofSubviewAt dividerIndex: Int) -> CGFloat {
+                target.splitView(split, constrainMaxCoordinate: proposed, ofSubviewAt: dividerIndex)
+            }
+            func splitView(_ splitView: NSSplitView, shouldAdjustSizeOfSubview view: NSView) -> Bool {
+                let isFirst = view === splitView.subviews.first
+                let mapped = isFirst ? split.subviews.first! : split.subviews.last!
+                return (target as NSSplitViewDelegate).splitView?(split, shouldAdjustSizeOfSubview: mapped) ?? true
+            }
+        }
+
+        let testSplit = SidebarSplitView(frame: NSRect(x: 0, y: 0, width: 1280, height: 800))
+        testSplit.isVertical = true
+        testSplit.dividerStyle = .thin
+        let testSidebar = NSView(frame: NSRect(x: 0, y: 0, width: 138, height: 800))
+        let testContent = NSView(frame: NSRect(x: 139, y: 0, width: 1141, height: 800))
+        testSplit.addSubview(testSidebar)
+        testSplit.addSubview(testContent)
+        testSplit.setHoldingPriority(.init(250), forSubviewAt: 0)
+        testSplit.setHoldingPriority(.init(1), forSubviewAt: 1)
+        let bridge = SizingDelegateBridge(target: controller, split: controller.sidebarSplitView)
+        testSplit.delegate = bridge
+        testSplit.setPosition(138, ofDividerAt: 0)
+        testSplit.layoutSubtreeIfNeeded()
+        XCTAssertEqual(testSidebar.frame.width, 138, accuracy: 1)
+
+        testSplit.setFrameSize(NSSize(width: 2400, height: 1200))
+        testSplit.layoutSubtreeIfNeeded()
+        XCTAssertEqual(testSidebar.frame.width, 138, accuracy: 1, "moving to a wider monitor must not balloon the sidebar")
+
+        for width in [CGFloat(1280), 900, 788, 1166] {
+            testSplit.setFrameSize(NSSize(width: width, height: 800))
+            testSplit.layoutSubtreeIfNeeded()
+            XCTAssertEqual(testSidebar.frame.width, 138, accuracy: 1, "returning to \(Int(width))pt must keep the sidebar at 138pt")
+        }
+    }
 }
