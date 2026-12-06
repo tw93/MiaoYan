@@ -1,6 +1,18 @@
 import CMarkGFM
 import Foundation
 import MiaoYanCore
+import UniformTypeIdentifiers
+
+struct QuickLookImageAttachment {
+    let cid: String
+    let data: Data
+    let contentType: UTType
+}
+
+struct QuickLookRenderedDocument {
+    let html: String
+    let attachments: [QuickLookImageAttachment]
+}
 
 /// Renders a Markdown document into a self-contained HTML5 page matching
 /// MiaoYan's warm paper light (#FDFCF9) and charcoal dark (#1E1D1B) themes
@@ -8,23 +20,32 @@ import MiaoYanCore
 /// sandboxed data-based preview paints instantaneously and safely.
 enum QuickLookMarkdownRenderer {
     private static let extensionNames = ["table", "strikethrough", "autolink", "tasklist", "tagfilter"]
+    private static let maxSingleImageBytes = 4 * 1024 * 1024
+    private static let maxTotalAttachmentBytes = 12 * 1024 * 1024
+    private static let maxAttachmentCount = 16
 
     static func renderDocument(markdown: String, title: String?) -> String {
+        render(markdown: markdown, title: title, documentURL: nil).html
+    }
+
+    static func render(markdown: String, title: String?, documentURL: URL?) -> QuickLookRenderedDocument {
         let bodySlice = Frontmatter.body(of: markdown)
         let frontmatterRaw = extractFrontmatter(markdown: markdown, bodyStart: bodySlice.startIndex)
         let bodyMarkdown = String(bodySlice)
         let stats = NoteStatistics.measure(markdown)
 
         let rawHTML = convertMarkdownToHTML(bodyMarkdown)
-        let alertsHTML = transformGitHubAlerts(in: rawHTML)
+        let highlightedHTML = QuickLookSyntaxHighlighter.highlightCodeBlocks(in: rawHTML)
+        let alertsHTML = transformGitHubAlerts(in: highlightedHTML)
         let marksHTML = renderHighlightMarks(in: alertsHTML)
-        let bodyHTML = Emphasis.markCJK(in: marksHTML, hanLanguage: "zh")
+        let cjkHTML = Emphasis.markCJK(in: marksHTML, hanLanguage: "zh")
+        let (bodyHTML, attachments) = embedLocalImages(in: cjkHTML, documentURL: documentURL)
 
         let pageTitle = escapeHTML((title?.isEmpty == false ? title : nil) ?? "MiaoYan")
         let frontmatterSection = renderFrontmatter(frontmatterRaw)
         let footerLine = formatStatsFooter(stats: stats)
 
-        return """
+        let html = """
             <!doctype html>
             <html>
             <head>
@@ -48,6 +69,7 @@ enum QuickLookMarkdownRenderer {
             </body>
             </html>
             """
+        return QuickLookRenderedDocument(html: html, attachments: attachments)
     }
 
     private static func convertMarkdownToHTML(_ markdown: String) -> String {
@@ -207,6 +229,116 @@ enum QuickLookMarkdownRenderer {
         return regex.stringByReplacingMatches(in: text, options: [], range: range, withTemplate: "<mark>$1</mark>")
     }
 
+    private static func embedLocalImages(
+        in html: String,
+        documentURL: URL?
+    ) -> (String, [QuickLookImageAttachment]) {
+        guard let documentURL else { return (html, []) }
+        let baseDir = documentURL.deletingLastPathComponent().standardizedFileURL
+        let basePrefix = baseDir.path.hasSuffix("/") ? baseDir.path : baseDir.path + "/"
+
+        let pattern = #"<img\b([^>]*?)\bsrc="([^"]+)"([^>]*)>"#
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else {
+            return (html, [])
+        }
+        let matches = regex.matches(in: html, options: [], range: NSRange(html.startIndex..., in: html))
+        guard !matches.isEmpty else { return (html, []) }
+
+        var output = html
+        var attachments: [QuickLookImageAttachment] = []
+        var totalBytes = 0
+
+        for match in matches.reversed() {
+            guard
+                let fullRange = Range(match.range, in: output),
+                let srcRange = Range(match.range(at: 2), in: output)
+            else { continue }
+
+            let rawSrc = String(output[srcRange])
+            guard isRelativeLocalImageSource(rawSrc) else { continue }
+
+            if attachments.count < maxAttachmentCount,
+                let resolvedURL = resolveLocalImageURL(rawSrc: rawSrc, baseDir: baseDir, basePrefix: basePrefix),
+                let contentType = imageUTType(for: resolvedURL),
+                let values = try? resolvedURL.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey]),
+                values.isRegularFile == true,
+                let fileSize = values.fileSize,
+                fileSize > 0,
+                fileSize <= maxSingleImageBytes,
+                totalBytes + fileSize <= maxTotalAttachmentBytes,
+                let data = try? Data(contentsOf: resolvedURL)
+            {
+                let cid = "ql-img-\(attachments.count)"
+                attachments.append(QuickLookImageAttachment(cid: cid, data: data, contentType: contentType))
+                totalBytes += data.count
+                output.replaceSubrange(srcRange, with: "cid:\(cid)")
+            } else if resolveLocalImageURL(rawSrc: rawSrc, baseDir: baseDir, basePrefix: basePrefix) != nil {
+                // Inside Finder's sandboxed preview, sibling files outside request.fileURL may be unreadable.
+                // Replace unreadable local images with a quiet paper pill instead of a broken [?] icon.
+                let tagText = String(output[fullRange])
+                let altText = extractAltText(from: tagText)
+                let label = altText.isEmpty ? rawSrc : "\(altText) · \(rawSrc)"
+                let pill = "<span class=\"ql-img-pill\">\(imageIconSVG)\(escapeHTML(label))</span>"
+                output.replaceSubrange(fullRange, with: pill)
+            }
+        }
+
+        return (output, attachments)
+    }
+
+    private static func isRelativeLocalImageSource(_ rawSrc: String) -> Bool {
+        let lower = rawSrc.lowercased()
+        return
+            !(lower.hasPrefix("http://")
+            || lower.hasPrefix("https://")
+            || lower.hasPrefix("data:")
+            || lower.hasPrefix("cid:")
+            || lower.hasPrefix("//")
+            || rawSrc.hasPrefix("/"))
+    }
+
+    private static func extractAltText(from imgTag: String) -> String {
+        let pattern = #"\balt="([^"]*)""#
+        guard
+            let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]),
+            let match = regex.firstMatch(in: imgTag, options: [], range: NSRange(imgTag.startIndex..., in: imgTag)),
+            let range = Range(match.range(at: 1), in: imgTag)
+        else { return "" }
+        return String(imgTag[range]).trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private static let imageIconSVG =
+        "<svg class=\"ql-img-pill-icon\" viewBox=\"0 0 16 16\" aria-hidden=\"true\">"
+        + "<path d=\"M1.75 2.5a.25.25 0 0 0-.25.25v10.5c0 .138.112.25.25.25h.94l3.6-4.11"
+        + "a1.25 1.25 0 0 1 1.84-.04l1.62 1.73 1.4-1.4a1.25 1.25 0 0 1 1.77 0l1.58 1.58V2.75"
+        + "a.25.25 0 0 0-.25-.25ZM0 2.75C0 1.784.784 1 1.75 1h12.5c.966 0 1.75.784 1.75 1.75"
+        + "v10.5A1.75 1.75 0 0 1 14.25 15H1.75A1.75 1.75 0 0 1 0 13.25ZM11.5 6.5a1.5 1.5 0 1 1 0-3"
+        + " 1.5 1.5 0 0 1 0 3Z\"/></svg>"
+
+    private static func resolveLocalImageURL(rawSrc: String, baseDir: URL, basePrefix: String) -> URL? {
+        guard isRelativeLocalImageSource(rawSrc) else { return nil }
+        let stripped =
+            rawSrc.split(separator: "#", maxSplits: 1).first
+            .flatMap { $0.split(separator: "?", maxSplits: 1).first }
+            .map(String.init) ?? rawSrc
+        let decoded = stripped.removingPercentEncoding ?? stripped
+        let candidate = baseDir.appendingPathComponent(decoded).standardizedFileURL
+        guard candidate.path.hasPrefix(basePrefix) else { return nil }
+        return candidate
+    }
+
+    private static func imageUTType(for url: URL) -> UTType? {
+        switch url.pathExtension.lowercased() {
+        case "png": return .png
+        case "jpg", "jpeg": return .jpeg
+        case "gif": return .gif
+        case "webp": return .webP
+        case "svg": return .svg
+        case "heic": return .heic
+        default: return nil
+        }
+    }
+
     private static func formatStatsFooter(stats: NoteStatistics) -> String {
         let formattedWords = NumberFormatter.localizedString(from: NSNumber(value: stats.words), number: .decimal)
         let reading = stats.formattedReadingTime()
@@ -241,6 +373,13 @@ enum QuickLookMarkdownRenderer {
           --alert-warning-bg: rgba(154, 103, 0, 0.06);
           --alert-caution: #cf222e;
           --alert-caution-bg: rgba(207, 34, 46, 0.06);
+          --hljs-base: #24292e;
+          --hljs-comment: #6a737d;
+          --hljs-keyword: #d73a49;
+          --hljs-string: #032f62;
+          --hljs-number: #005cc5;
+          --hljs-attribute: #e36209;
+          --hljs-title: #6f42c1;
           --text-font: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", sans-serif;
           --code-font: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
         }
@@ -264,6 +403,13 @@ enum QuickLookMarkdownRenderer {
             --alert-warning-bg: rgba(210, 153, 34, 0.10);
             --alert-caution: #f85149;
             --alert-caution-bg: rgba(248, 81, 73, 0.10);
+            --hljs-base: #ABB2BF;
+            --hljs-comment: #7F848E;
+            --hljs-keyword: #9B79F7;
+            --hljs-string: #8FFCCD;
+            --hljs-number: #F7CC8F;
+            --hljs-attribute: #F7CC8F;
+            --hljs-title: #99E0FC;
           }
         }
         * { box-sizing: border-box; }
@@ -320,6 +466,7 @@ enum QuickLookMarkdownRenderer {
           font-size: 0.94em;
         }
         .heti pre {
+          position: relative;
           margin: 1.15em 0;
           padding: 14px 16px;
           background: var(--surface);
@@ -327,16 +474,36 @@ enum QuickLookMarkdownRenderer {
           border-radius: 6px;
           overflow-x: auto;
         }
+        .heti pre[data-lang]::before {
+          content: attr(data-lang);
+          position: absolute;
+          top: 7px;
+          right: 11px;
+          font-family: var(--text-font);
+          font-size: 10.5px;
+          letter-spacing: 0.04em;
+          text-transform: uppercase;
+          color: var(--secondary);
+          opacity: 0.72;
+          pointer-events: none;
+        }
         .heti pre code {
           display: block;
           padding: 0;
           background: transparent;
+          color: var(--hljs-base);
           font-family: var(--code-font);
           font-size: 0.87em;
           line-height: 1.6;
           white-space: pre-wrap;
           overflow-wrap: anywhere;
         }
+        .hl-k { color: var(--hljs-keyword); }
+        .hl-s { color: var(--hljs-string); }
+        .hl-c { color: var(--hljs-comment); font-style: italic; }
+        .hl-n { color: var(--hljs-number); }
+        .hl-a { color: var(--hljs-attribute); }
+        .hl-t { color: var(--hljs-title); }
         .heti blockquote {
           position: relative;
           margin: 1.15em 0;
@@ -413,6 +580,25 @@ enum QuickLookMarkdownRenderer {
           transform: rotate(45deg) translate(-0.5px, -0.5px);
         }
         .heti img { max-width: 100%; height: auto; border-radius: 8px; }
+        .ql-img-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 7px;
+          padding: 6px 12px;
+          border-radius: 6px;
+          background: var(--surface);
+          border: 1px solid var(--border);
+          color: var(--secondary);
+          font-size: 0.86em;
+          line-height: 1.4;
+        }
+        .ql-img-pill-icon {
+          width: 14px;
+          height: 14px;
+          flex-shrink: 0;
+          fill: currentColor;
+          opacity: 0.78;
+        }
         .ql-frontmatter {
           margin-bottom: 18px;
           border: 1px solid var(--border);
