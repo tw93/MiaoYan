@@ -680,6 +680,9 @@ NNW_LABEL = {"en": "NetNewsWire Theme", "zh": "NetNewsWire 主题", "tw": "NetNe
 PDF_LABEL = {"en": "Markdown to PDF", "zh": "Markdown 转 PDF", "tw": "Markdown 轉 PDF", "ja": "Markdown を PDF に変換", "ko": "Markdown을 PDF로", "de": "Markdown zu PDF", "fr": "Markdown vers PDF", "es": "Markdown a PDF"}
 WECHAT_LABEL = {"en": "Markdown to WeChat", "zh": "公众号排版", "tw": "公眾號排版", "ja": "WeChat 書式変換", "ko": "WeChat 서식 변환", "de": "Markdown zu WeChat", "fr": "Markdown vers WeChat", "es": "Markdown a WeChat"}
 COUNTER_LABEL = {"en": "Word Counter", "zh": "Markdown 字数统计", "tw": "Markdown 字數統計", "ja": "文字数カウント", "ko": "글자 수 세기", "de": "Wortzähler", "fr": "Compteur de mots", "es": "Contador de palabras"}
+DIFF_LABEL = {"en": "Markdown Diff", "zh": "文本对比", "tw": "文字比對", "ja": "テキスト比較", "ko": "텍스트 비교", "de": "Markdown-Vergleich", "fr": "Comparateur Markdown", "es": "Comparar Markdown"}
+LATEX_LABEL = {"en": "LaTeX Equations", "zh": "LaTeX 公式编辑", "tw": "LaTeX 公式編輯", "ja": "LaTeX 数式エディタ", "ko": "LaTeX 수식 편집기", "de": "LaTeX-Formeln", "fr": "Équations LaTeX", "es": "Ecuaciones LaTeX"}
+M2H_LABEL = {"en": "Markdown to HTML", "zh": "Markdown 转 HTML", "tw": "Markdown 轉 HTML", "ja": "Markdown を HTML に変換", "ko": "Markdown을 HTML로", "de": "Markdown zu HTML", "fr": "Markdown vers HTML", "es": "Markdown a HTML"}
 RELEASES_LABEL = {"en": "Release Notes", "zh": "更新日志", "tw": "更新日誌", "ja": "リリースノート", "ko": "릴리스 노트", "de": "Versionshinweise", "fr": "Notes de version", "es": "Notas de versión"}
 
 ICONS = (
@@ -915,9 +918,12 @@ def footer_html(key, *, faq_href="#faq", tools_new_tab=False):
         f'<a href="{tool_path(key, "markdown-viewer")}"{tab}>{esc(VIEWER_LABEL[key])}</a>'
         f'<a href="{tool_path(key, "markmap-editor")}"{tab}>{esc(MARKMAP_LABEL[key])}</a>'
         f'<a href="{tool_path(key, "chinese-typography-cleaner")}"{tab}>{esc(TYPOGRAPHY_LABEL[key])}</a>'
-        f'<a href="{tool_path(key, "markdown-word-counter")}"{tab}>{esc(COUNTER_LABEL[key])}</a></div>'
+        f'<a href="{tool_path(key, "markdown-word-counter")}"{tab}>{esc(COUNTER_LABEL[key])}</a>'
+        f'<a href="{tool_path(key, "markdown-diff")}"{tab}>{esc(DIFF_LABEL[key])}</a>'
+        f'<a href="{tool_path(key, "latex-equation-editor")}"{tab}>{esc(LATEX_LABEL[key])}</a></div>'
         f'<div class="foot-col"><p class="foot-col-title">{esc(CONVERT_TITLE[key])}</p>'
         f'<a href="{tool_path(key, "html-to-markdown")}"{tab}>{esc(H2M_LABEL[key])}</a>'
+        f'<a href="{tool_path(key, "markdown-to-html")}"{tab}>{esc(M2H_LABEL[key])}</a>'
         f'<a href="{tool_path(key, "markdown-to-pdf")}"{tab}>{esc(PDF_LABEL[key])}</a>'
         f'<a href="{tool_path(key, "markdown-to-wechat")}"{tab}>{esc(WECHAT_LABEL[key])}</a>'
         f'<a href="{tool_path(key, "markdown-to-word")}"{tab}>{esc(WORD_LABEL[key])}</a>'

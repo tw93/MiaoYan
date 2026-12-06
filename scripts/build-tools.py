@@ -53,7 +53,7 @@ UI = {
             "title": "Markdown Tools",
             "head_title": "Free Markdown Tools: Mermaid, Markmap, tables and preview",
             "lede": "Small tools for writing Markdown, free and in your browser.",
-            "description": "Free browser tools from MiaoYan: a Mermaid live editor, a Markmap mind map editor, a Markdown table generator, a Markdown viewer, a Markdown word counter, Markdown slides, Markdown to PDF, WeChat, Word, image and HTML to Markdown converters and a Chinese typography cleaner.",
+            "description": "Free browser tools from MiaoYan: Mermaid and Markmap editors, Markdown viewer, table generator, word counter, text diff, LaTeX equation editor, Markdown slides, Markdown to PDF, WeChat, HTML, Word, image and HTML to Markdown converters, and a Chinese typography cleaner.",
             "learn_group": "Learn",
             "learn_title": "Learn Markdown",
             "learn_lede": "26 levels, one way of writing in each: make your text draw the same as the goal and the level is done.",
@@ -282,6 +282,84 @@ UI = {
                 "minutes": "{n} min",
             },
         },
+        "diff": {
+            "unified": "Unified view",
+            "ignore_ws": "Ignore whitespace",
+            "swap": "Swap sides",
+            "left_label": "Original text",
+            "right_label": "Revised text",
+            "copy": "Copy diff",
+            "clear": "Clear",
+            "undo": "Undo",
+            "sample_left": "# Release Checklist\n\n- Run unit tests locally\n- Update README screenshots\n- Export the Mac build\n\nWrite clear release notes before publishing.",
+            "sample_right": "# Release Checklist\n\n- Run unit and property tests locally\n- Update README screenshots for Mac and iPhone\n- Export and notarize the Mac build\n- Submit new tool URLs to IndexNow\n\nWrite concise, clear release notes before publishing.",
+            "app_title": "Keep version history in MiaoYan",
+            "app_text": "MiaoYan is a Markdown notebook for Mac, iPhone and iPad with built-in local version history and line-by-line diffing right inside each note.",
+            "app_alt": "MiaoYan on a Mac, with Markdown on the left and its preview on the right",
+            "app_shot": "split",
+            "strings": {
+                "summary": "+{add} added, −{del} removed, {same} unchanged",
+                "identical": "Both texts are identical.",
+                "empty": "Paste text in both panes to compare.",
+                "copied": "Unified diff copied.",
+                "copyFailed": "This browser did not allow copying.",
+                "cleared": "Cleared.",
+                "swapped": "Swapped left and right panes.",
+            },
+        },
+        "latex": {
+            "templates_label": "Formula templates",
+            "code": "LaTeX source",
+            "preview": "Rendered equation",
+            "inline": "Inline mode",
+            "copy_md": "Copy Markdown",
+            "png": "Download PNG",
+            "copy_tex": "Copy LaTeX",
+            "templates": [
+                {"label": "Quadratic", "tex": "x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}"},
+                {"label": "Integral", "tex": "\\int_{-\\infty}^{\\infty} e^{-x^2}\\,dx = \\sqrt{\\pi}"},
+                {"label": "Matrix", "tex": "\\mathbf{A} = \\begin{pmatrix} a_{11} & a_{12} \\\\ a_{21} & a_{22} \\end{pmatrix}"},
+                {"label": "Series", "tex": "e^x = \\sum_{n=0}^{\\infty} \\frac{x^n}{n!}"},
+                {"label": "Aligned", "tex": "\\begin{aligned}\n\\nabla \\cdot \\mathbf{E} &= \\frac{\\rho}{\\varepsilon_0} \\\\\n\\nabla \\times \\mathbf{B} &= \\mu_0 \\mathbf{J} + \\mu_0 \\varepsilon_0 \\frac{\\partial \\mathbf{E}}{\\partial t}\n\\end{aligned}"},
+                {"label": "Chemistry", "tex": "\\ce{2H2 + O2 -> 2H2O}"},
+            ],
+            "app_title": "Write formulas inside MiaoYan",
+            "app_text": "MiaoYan is a Markdown notebook for Mac, iPhone and iPad with the same KaTeX 0.16 and mhchem engine built in offline.",
+            "app_alt": "MiaoYan on a Mac, with Markdown on the left and its preview on the right",
+            "app_shot": "split",
+            "strings": {
+                "empty": "Write a LaTeX expression to preview it.",
+                "copiedMd": "Copied Markdown math.",
+                "copiedTex": "Copied raw LaTeX.",
+                "copyFailed": "This browser did not allow copying.",
+                "exporting": "Rendering 2x PNG…",
+                "pngSaved": "Saved PNG.",
+                "exportFailed": "This browser could not save the image.",
+                "loadFailed": "KaTeX did not load. Check the connection and reload.",
+            },
+        },
+        "m2h": {
+            "open": "Open file",
+            "code": "Markdown",
+            "output": "HTML output",
+            "preview": "Rendered HTML preview",
+            "full_page": "Full page",
+            "show_preview": "Preview",
+            "copy": "Copy HTML",
+            "download": "Download .html",
+            "app_title": "Export HTML right from MiaoYan",
+            "app_text": "MiaoYan is a Markdown notebook for Mac, iPhone and iPad that exports notes to styled HTML, PDF and images in one click.",
+            "app_alt": "MiaoYan on a Mac, with the note list on the left and a note in its preview on the right",
+            "app_shot": "preview",
+            "strings": {
+                "opened": "Opened {name}.",
+                "fileType": "Open a Markdown or text file under 5 MB.",
+                "copied": "HTML copied.",
+                "copyFailed": "This browser did not allow copying.",
+                "downloaded": "Saved .html file.",
+                "loadFailed": "Parser did not load. Check the connection and reload.",
+            },
+        },
         "table": {
             "add_row": "Add row",
             "add_col": "Add column",
@@ -351,7 +429,7 @@ UI = {
             "title": "Markdown 在线工具",
             "head_title": "Markdown 在线工具：Mermaid、Markmap 思维导图、表格和预览",
             "lede": "写 Markdown 时顺手用的几个小工具，免费，打开浏览器就能用。",
-            "description": "妙言的免费在线工具，Mermaid 在线编辑器、Markmap 思维导图、Markdown 表格生成器、Markdown 在线预览、妙言 Markdown 字数统计、妙言 PPT、妙言 Markdown 转 PDF、妙言 Markdown 公众号排版、Markdown 转 Word、Markdown 转长图、网页转 Markdown，以及中英文排版整理。",
+            "description": "妙言的免费在线工具，包含 Mermaid 与 Markmap 编辑器、Markdown 在线预览、表格生成器、妙言 Markdown 字数统计、妙言 Markdown 文本对比、妙言 LaTeX 公式编辑器、妙言 PPT、妙言 Markdown 转 PDF、公众号排版、转 HTML、转 Word、转长图、网页转 Markdown 与中英文排版整理。",
             "learn_group": "学习",
             "learn_title": "Markdown 闯关",
             "learn_lede": "26 关，每关学一种写法，让你写的和目标排出来一样就过关，做完常用的 Markdown 就都会了。",
@@ -577,6 +655,84 @@ UI = {
                 "zeroMin": "0 分钟",
                 "minute": "{n} 分钟",
                 "minutes": "{n} 分钟",
+            },
+        },
+        "diff": {
+            "unified": "单栏视图",
+            "ignore_ws": "忽略空白",
+            "swap": "左右互换",
+            "left_label": "原文",
+            "right_label": "修改稿",
+            "copy": "复制 Diff",
+            "clear": "清空",
+            "undo": "撤销",
+            "sample_left": "# 发版自检清单\n\n- 跑通本地单元测试\n- 更新 README 截图\n- 导出 Mac 安装包\n\n发布前写清楚本版本的改动说明。",
+            "sample_right": "# 发版自检清单\n\n- 跑通本地单元测试与属性测试\n- 更新 Mac 与 iPhone 的 README 截图\n- 导出并公证 Mac 安装包\n- 将新工具页面提交到 IndexNow\n\n发布前写一份简明、清晰的改动说明。",
+            "app_title": "在妙言里自带版本历史对比",
+            "app_text": "妙言是 Mac、iPhone 和 iPad 上的 Markdown 笔记本，内置本地版本历史，随时可以按行回看每篇笔记的修改记录。",
+            "app_alt": "Mac 上的妙言，左边是 Markdown，右边是它的预览",
+            "app_shot": "split",
+            "strings": {
+                "summary": "新增 {add} 行 · 删除 {del} 行 · 未变 {same} 行",
+                "identical": "两份文本完全一致。",
+                "empty": "在左右输入框贴入文本即可对比。",
+                "copied": "已复制 Unified Diff。",
+                "copyFailed": "这个浏览器不允许复制。",
+                "cleared": "已清空内容。",
+                "swapped": "已互换左右文本。",
+            },
+        },
+        "latex": {
+            "templates_label": "公式模板",
+            "code": "LaTeX 源码",
+            "preview": "公式渲染结果",
+            "inline": "行内公式",
+            "copy_md": "复制 Markdown",
+            "png": "下载 PNG",
+            "copy_tex": "复制 LaTeX",
+            "templates": [
+                {"label": "求根公式", "tex": "x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}"},
+                {"label": "高斯积分", "tex": "\\int_{-\\infty}^{\\infty} e^{-x^2}\\,dx = \\sqrt{\\pi}"},
+                {"label": "矩阵", "tex": "\\mathbf{A} = \\begin{pmatrix} a_{11} & a_{12} \\\\ a_{21} & a_{22} \\end{pmatrix}"},
+                {"label": "级数展开", "tex": "e^x = \\sum_{n=0}^{\\infty} \\frac{x^n}{n!}"},
+                {"label": "多行对齐", "tex": "\\begin{aligned}\n\\nabla \\cdot \\mathbf{E} &= \\frac{\\rho}{\\varepsilon_0} \\\\\n\\nabla \\times \\mathbf{B} &= \\mu_0 \\mathbf{J} + \\mu_0 \\varepsilon_0 \\frac{\\partial \\mathbf{E}}{\\partial t}\n\\end{aligned}"},
+                {"label": "化学方程式", "tex": "\\ce{2H2 + O2 -> 2H2O}"},
+            ],
+            "app_title": "在妙言里离线写公式",
+            "app_text": "妙言是 Mac、iPhone 和 iPad 上的 Markdown 笔记本，内置同款 KaTeX 0.16 与 mhchem 引擎，离线也能流畅排版数学与化学公式。",
+            "app_alt": "Mac 上的妙言，左边是 Markdown，右边是它的预览",
+            "app_shot": "split",
+            "strings": {
+                "empty": "输入一段 LaTeX 公式即可实时渲染。",
+                "copiedMd": "已复制 Markdown 公式代码。",
+                "copiedTex": "已复制纯 LaTeX 源码。",
+                "copyFailed": "这个浏览器不允许复制。",
+                "exporting": "正在生成二倍高清 PNG…",
+                "pngSaved": "已保存 PNG 图片。",
+                "exportFailed": "这个浏览器导出图片失败。",
+                "loadFailed": "KaTeX 加载失败，请检查网络后刷新。",
+            },
+        },
+        "m2h": {
+            "open": "打开文件",
+            "code": "Markdown",
+            "output": "HTML 代码",
+            "preview": "HTML 预览",
+            "full_page": "完整页面",
+            "show_preview": "切换预览",
+            "copy": "复制 HTML",
+            "download": "下载 .html",
+            "app_title": "在妙言里一键导出 HTML",
+            "app_text": "妙言是 Mac、iPhone 和 iPad 上的 Markdown 笔记本，写完笔记即可一键导出带排版样式的 HTML、PDF 或长图。",
+            "app_alt": "Mac 上的妙言，左边是笔记列表，右边是一篇笔记的预览",
+            "app_shot": "preview",
+            "strings": {
+                "opened": "已打开 {name}。",
+                "fileType": "打开的需要是 5 MB 以内的 Markdown 或文本文件。",
+                "copied": "HTML 已复制。",
+                "copyFailed": "这个浏览器不允许复制。",
+                "downloaded": "已保存 .html 文件。",
+                "loadFailed": "解析器加载失败，请检查网络后刷新。",
             },
         },
         "table": {
@@ -810,9 +966,12 @@ SAVE_SOURCE = {
     "markdown-viewer": ("#viewer-code", ""),
     "markdown-to-pdf": ("#viewer-code", ""),
     "markdown-to-wechat": ("#viewer-code", ""),
+    "markdown-to-html": ("#html-code", ""),
     "markdown-to-word": ("#viewer-code", ""),
     "markdown-to-image": ("#viewer-code", ""),
     "markdown-word-counter": ("#counter-code", ""),
+    "markdown-diff": ("#diff-right", ""),
+    "latex-equation-editor": ("#latex-code", "latex"),
     "markdown-slides": ("#ppt-code", ""),
     "html-to-markdown": ("#h2m-code", ""),
     "chinese-typography-cleaner": ("#typography-code", ""),
@@ -1311,6 +1470,119 @@ def counter_page(tool, lang):
                      before=("assets/tools/md-highlight.js", "assets/tools/md-editor.js"))
 
 
+def diff_page(tool, lang):
+    """Markdown text diff: two syntax-highlighted editors above a split/unified diff."""
+    ui = UI[lang]["diff"]
+    data = {"lang": lang, "strings": ui["strings"]}
+    tool_html = f"""  <div class="tool diff-tool" id="diff-tool">
+    <div class="table-bar">
+      <button type="button" class="tool-chip" id="diff-mode" aria-pressed="false">{esc(ui["unified"])}</button>
+      <button type="button" class="tool-chip" id="diff-ws" aria-pressed="false">{esc(ui["ignore_ws"])}</button>
+      <button type="button" class="tool-chip" id="diff-swap">{esc(ui["swap"])}</button>
+    </div>
+    <div class="diff-inputs">
+      <div class="tool-editor">
+        <label class="visually-hidden" for="diff-left">{esc(ui["left_label"])}</label>
+        <textarea id="diff-left" class="tool-code viewer-code" data-highlight spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="soft">{esc(ui["sample_left"])}</textarea>
+      </div>
+      <div class="tool-editor">
+        <label class="visually-hidden" for="diff-right">{esc(ui["right_label"])}</label>
+        <textarea id="diff-right" class="tool-code viewer-code" data-highlight spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="soft">{esc(ui["sample_right"])}</textarea>
+      </div>
+    </div>
+    <div class="diff-out" id="diff-output" role="region" aria-live="polite"></div>
+    <div class="tool-foot">
+      <p class="tool-status" id="diff-status" role="status" aria-live="polite"></p>
+      <button type="button" class="tool-undo" id="diff-undo" hidden>{esc(ui["undo"])}</button>
+      <p class="tool-count" id="diff-count"></p>
+    </div>
+    <div class="tool-actions">
+      <button type="button" class="btn btn-primary" data-action="copy">{esc(ui["copy"])}</button>
+      <button type="button" class="btn btn-ghost" data-action="clear">{esc(ui["clear"])}</button>
+    </div>
+  </div>"""
+    return tool_page(tool, lang, category="DeveloperApplication", tool_html=tool_html,
+                     data_id="diff-data", data=data, script="assets/tools/markdown-diff.js",
+                     before=("assets/tools/md-highlight.js",))
+
+
+def latex_page(tool, lang):
+    """LaTeX equation editor with bundled KaTeX + mhchem and 2x PNG export."""
+    ui = UI[lang]["latex"]
+    templates = ui["templates"]
+    chips = "".join(
+        f'<button type="button" class="tool-chip" data-tpl="{i}" aria-pressed="{"true" if i == 0 else "false"}">{esc(t["label"])}</button>'
+        for i, t in enumerate(templates)
+    )
+    data = {
+        "lang": lang,
+        "templates": templates,
+        "katex": [versioned("assets/vendor/katex-0.16.47.min.js"), versioned("assets/vendor/katex/mhchem.min.js")],
+        "katexCss": versioned("assets/vendor/katex/katex.min.css"),
+        "strings": ui["strings"],
+    }
+    tool_html = f"""  <div class="tool latex-tool" id="latex-tool">
+    <div class="tool-templates" role="group" aria-label="{esc(ui["templates_label"])}">{chips}<button type="button" class="tool-chip" id="latex-inline" aria-pressed="false">{esc(ui["inline"])}</button></div>
+    <div class="tool-grid">
+      <div class="tool-editor">
+        <label class="visually-hidden" for="latex-code">{esc(ui["code"])}</label>
+        <textarea id="latex-code" class="tool-code viewer-code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="soft">{esc(templates[0]["tex"])}</textarea>
+      </div>
+      <div class="latex-stage" id="latex-stage" role="img" aria-label="{esc(ui["preview"])}"></div>
+    </div>
+    <div class="tool-foot">
+      <p class="tool-status" id="latex-status" role="status" aria-live="polite"></p>
+    </div>
+    <div class="tool-actions">
+      <button type="button" class="btn btn-primary" data-action="markdown">{esc(ui["copy_md"])}</button>
+      <button type="button" class="btn btn-ghost" data-action="png">{esc(ui["png"])}</button>
+      <button type="button" class="btn btn-ghost" data-action="tex">{esc(ui["copy_tex"])}</button>
+    </div>
+  </div>"""
+    return tool_page(tool, lang, category="UtilitiesApplication", tool_html=tool_html,
+                     data_id="latex-data", data=data, script="assets/tools/latex-equation-editor.js")
+
+
+def m2h_page(tool, lang):
+    """Markdown to HTML: semantic fragment or standalone styled HTML page."""
+    ui = UI[lang]["m2h"]
+    sample = (SRC / f"markdown-viewer-sample.{lang}.md").read_text(encoding="utf-8").rstrip("\n")
+    data = {
+        "lang": lang,
+        "parser": [versioned("assets/vendor/markdown-it-14.1.0.min.js"), versioned("assets/vendor/highlight-11.5.1.min.js")],
+        "css": [versioned(f"assets/vendor/preview/{c}.css") for c in PREVIEW_CSS],
+        "pageCss": PREVIEW_PAGE_CSS,
+        "strings": ui["strings"],
+    }
+    tool_html = f"""  <div class="tool html-tool" id="html-tool">
+    <div class="table-bar">
+      <label class="tool-chip viewer-open">{esc(ui["open"])}<input type="file" id="html-file" accept=".md,.markdown,.mdown,.mkd,.txt,text/markdown,text/plain" class="visually-hidden"></label>
+      <button type="button" class="tool-chip" id="html-full" aria-pressed="false">{esc(ui["full_page"])}</button>
+      <button type="button" class="tool-chip" id="html-view" aria-pressed="false">{esc(ui["show_preview"])}</button>
+    </div>
+    <div class="tool-grid">
+      <div class="tool-editor">
+        <label class="visually-hidden" for="html-code">{esc(ui["code"])}</label>
+        <textarea id="html-code" class="tool-code viewer-code" data-highlight spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="soft">{esc(sample)}</textarea>
+      </div>
+      <div class="html-out-wrap">
+        <pre class="html-code-out" id="html-output" tabindex="0" aria-label="{esc(ui["output"])}"></pre>
+        <iframe class="html-frame-out" id="html-preview" title="{esc(ui["preview"])}" sandbox="allow-same-origin" hidden></iframe>
+      </div>
+    </div>
+    <div class="tool-foot">
+      <p class="tool-status" id="html-status" role="status" aria-live="polite"></p>
+    </div>
+    <div class="tool-actions">
+      <button type="button" class="btn btn-primary" data-action="copy">{esc(ui["copy"])}</button>
+      <button type="button" class="btn btn-ghost" data-action="download">{esc(ui["download"])}</button>
+    </div>
+  </div>"""
+    return tool_page(tool, lang, category="DeveloperApplication", tool_html=tool_html,
+                     data_id="html-data", data=data, script="assets/tools/markdown-to-html.js",
+                     before=("assets/tools/md-highlight.js", "assets/tools/md-editor.js", "assets/tools/md-rules.js"))
+
+
 APP_TEXT_FONT = "-apple-system, BlinkMacSystemFont, Helvetica Neue, PingFang SC, Hiragino Sans GB, Microsoft YaHei UI, Microsoft YaHei, Arial, sans-serif"
 APP_CODE_FONT = 'SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Courier New", monospace'
 
@@ -1581,23 +1853,26 @@ def nnw_page(tool, lang):
 # (maintainer 2026-11-25, after YouMind's tools page, which asks which task
 # you want to finish before listing tools).
 HUB_GROUPS = (
-    ("write", ("mermaid-editor", "markdown-table-generator", "markdown-viewer", "markmap-editor", "chinese-typography-cleaner", "markdown-word-counter")),
-    ("convert", ("html-to-markdown", "markdown-to-pdf", "markdown-to-wechat", "markdown-to-word", "markdown-to-image", "markdown-slides", "netnewswire-theme")),
+    ("write", ("mermaid-editor", "markdown-table-generator", "markdown-viewer", "markmap-editor", "chinese-typography-cleaner", "markdown-word-counter", "markdown-diff", "latex-equation-editor")),
+    ("convert", ("html-to-markdown", "markdown-to-html", "markdown-to-pdf", "markdown-to-wechat", "markdown-to-word", "markdown-to-image", "markdown-slides", "netnewswire-theme")),
 )
 
 RELATED_TOOLS = {
-    "mermaid-editor": ("markmap-editor", "markdown-viewer", "markdown-slides"),
+    "mermaid-editor": ("markmap-editor", "latex-equation-editor", "markdown-viewer"),
     "markdown-table-generator": ("markdown-viewer", "html-to-markdown", "markdown-to-word"),
-    "markdown-viewer": ("markdown-to-pdf", "markdown-to-wechat", "markdown-word-counter"),
+    "markdown-viewer": ("markdown-to-pdf", "markdown-to-wechat", "markdown-to-html"),
     "markmap-editor": ("mermaid-editor", "markdown-slides", "markdown-viewer"),
-    "chinese-typography-cleaner": ("markdown-to-wechat", "markdown-word-counter", "markdown-viewer"),
-    "markdown-word-counter": ("chinese-typography-cleaner", "markdown-viewer", "markdown-to-pdf"),
-    "html-to-markdown": ("markdown-viewer", "chinese-typography-cleaner", "markdown-to-word"),
-    "markdown-to-pdf": ("markdown-to-word", "markdown-viewer", "markdown-slides"),
+    "chinese-typography-cleaner": ("markdown-to-wechat", "markdown-word-counter", "markdown-diff"),
+    "markdown-word-counter": ("markdown-diff", "chinese-typography-cleaner", "markdown-viewer"),
+    "markdown-diff": ("markdown-word-counter", "chinese-typography-cleaner", "markdown-viewer"),
+    "latex-equation-editor": ("mermaid-editor", "markdown-viewer", "markdown-to-pdf"),
+    "html-to-markdown": ("markdown-to-html", "markdown-viewer", "markdown-to-word"),
+    "markdown-to-html": ("html-to-markdown", "markdown-to-pdf", "markdown-to-wechat"),
+    "markdown-to-pdf": ("markdown-to-word", "markdown-to-html", "markdown-slides"),
     "markdown-to-wechat": ("chinese-typography-cleaner", "markdown-to-image", "markdown-word-counter"),
-    "markdown-to-word": ("markdown-to-pdf", "markdown-to-image", "html-to-markdown"),
+    "markdown-to-word": ("markdown-to-pdf", "markdown-to-html", "html-to-markdown"),
     "markdown-to-image": ("markdown-to-wechat", "markdown-to-pdf", "markdown-slides"),
-    "markdown-slides": ("markdown-to-pdf", "mermaid-editor", "markmap-editor"),
+    "markdown-slides": ("markdown-to-pdf", "mermaid-editor", "latex-equation-editor"),
     "netnewswire-theme": ("html-to-markdown", "markdown-viewer", "chinese-typography-cleaner"),
 }
 
@@ -1705,8 +1980,8 @@ def llms_block(tools):
     return "\n" + "\n".join(lines) + "\n"
 
 
-PAGES = {"mermaid-editor": mermaid_page, "markdown-table-generator": table_page, "markdown-viewer": viewer_page, "markmap-editor": markmap_page, "chinese-typography-cleaner": typography_page, "markdown-word-counter": counter_page, "html-to-markdown": h2m_page, "markdown-to-pdf": viewer_page, "markdown-to-wechat": viewer_page, "markdown-to-word": viewer_page, "markdown-to-image": viewer_page, "markdown-slides": ppt_page, "netnewswire-theme": nnw_page}
-PAGE_KEY = {"mermaid-editor": "mermaid", "markdown-table-generator": "table", "markdown-viewer": "viewer", "markmap-editor": "markmap", "chinese-typography-cleaner": "typography", "markdown-word-counter": "counter", "html-to-markdown": "h2m", "markdown-to-pdf": "pdf", "markdown-to-wechat": "wechat", "markdown-to-word": "word", "markdown-to-image": "image", "markdown-slides": "ppt", "netnewswire-theme": "nnw"}
+PAGES = {"mermaid-editor": mermaid_page, "markdown-table-generator": table_page, "markdown-viewer": viewer_page, "markmap-editor": markmap_page, "chinese-typography-cleaner": typography_page, "markdown-word-counter": counter_page, "markdown-diff": diff_page, "latex-equation-editor": latex_page, "html-to-markdown": h2m_page, "markdown-to-html": m2h_page, "markdown-to-pdf": viewer_page, "markdown-to-wechat": viewer_page, "markdown-to-word": viewer_page, "markdown-to-image": viewer_page, "markdown-slides": ppt_page, "netnewswire-theme": nnw_page}
+PAGE_KEY = {"mermaid-editor": "mermaid", "markdown-table-generator": "table", "markdown-viewer": "viewer", "markmap-editor": "markmap", "chinese-typography-cleaner": "typography", "markdown-word-counter": "counter", "markdown-diff": "diff", "latex-equation-editor": "latex", "html-to-markdown": "h2m", "markdown-to-html": "m2h", "markdown-to-pdf": "pdf", "markdown-to-wechat": "wechat", "markdown-to-word": "word", "markdown-to-image": "image", "markdown-slides": "ppt", "netnewswire-theme": "nnw"}
 
 
 def outputs(tools):

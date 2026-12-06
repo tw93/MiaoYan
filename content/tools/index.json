@@ -207,6 +207,54 @@
     "lede": "实时统计 Markdown 的总字数、中文字符、英文词数、不含空格字符数、段落与阅读和朗读时长，默认排除 Frontmatter 和代码块，附带可点击跳转的标题大纲。",
     "description": "免费的 Markdown 字数统计工具，按妙言客户端口径精确统计中英文混排字数、字符数、段落和阅读与朗读时长，支持一键忽略 YAML Frontmatter 与代码块，并实时提取可点击跳转的标题大纲。"
    }
+  },
+  {
+   "slug": "markdown-diff",
+   "date": "2026-12-06",
+   "en": {
+    "title": "Markdown Diff",
+    "head_title": "Markdown Diff Online: compare two texts side by side with word highlights",
+    "lede": "Compare two Markdown drafts or plain texts side by side or unified, with inline word and CJK character highlights and one-click unified diff copy.",
+    "description": "A free online Markdown and text diff checker running locally in your browser: split and unified views, inline word and CJK highlights, whitespace ignore, swap and unified diff export."
+   },
+   "zh": {
+    "title": "妙言 Markdown 文本对比",
+    "head_title": "Markdown 文本对比：在线分栏比对两份文稿，高亮逐字差异",
+    "lede": "左右贴入原文与修改稿，实时分栏或单栏高亮每一行及行内具体改动的中英文词句，支持忽略空白与复制标准 Diff 补丁。",
+    "description": "免费的 Markdown 与文本差异对比工具，全程浏览器本地运行，支持分栏与单栏视图、中英文行内逐字高亮、忽略空白字符、左右互换与复制标准 Unified Diff。"
+   }
+  },
+  {
+   "slug": "latex-equation-editor",
+   "date": "2026-12-06",
+   "en": {
+    "title": "LaTeX Equation Editor",
+    "head_title": "LaTeX Equation Editor Online: KaTeX math & chemistry, copy Markdown or PNG",
+    "lede": "Write LaTeX math and mhchem chemistry formulas with live KaTeX preview on warm paper, then copy Markdown delimiters or download a crisp 2x PNG.",
+    "description": "A free online LaTeX equation editor powered by bundled KaTeX and mhchem: preset math and chemistry templates, block and inline modes, Markdown copy and 2x PNG export."
+   },
+   "zh": {
+    "title": "妙言 LaTeX 公式编辑器",
+    "head_title": "LaTeX 公式在线编辑器：实时渲染数学与化学公式，复制 Markdown 和 PNG",
+    "lede": "输入 LaTeX 数学公式或 mhchem 化学方程式，内置 KaTeX 在暖纸背景上实时预览，一键复制 Markdown 公式或导出二倍高清 PNG。",
+    "description": "免费的 LaTeX 公式在线编辑器，内置妙言同款 KaTeX 0.16 与 mhchem 化学式扩展，提供常用公式模板、块级与行内切换、一键复制 Markdown 和二倍高清 PNG 导出。"
+   }
+  },
+  {
+   "slug": "markdown-to-html",
+   "date": "2026-12-06",
+   "en": {
+    "title": "Markdown to HTML",
+    "head_title": "Markdown to HTML Online: clean HTML snippet or styled standalone page",
+    "lede": "Convert Markdown into a clean semantic HTML fragment or a standalone MiaoYan-styled web page, inspect the live preview, and copy or download .html.",
+    "description": "A free online Markdown to HTML converter running locally in your browser: switch between clean HTML fragments and standalone styled pages with syntax highlighting and live preview."
+   },
+   "zh": {
+    "title": "妙言 Markdown 转 HTML",
+    "head_title": "Markdown 转 HTML：在线生成干净网页片段或带样式独立 HTML 文件",
+    "lede": "把 Markdown 实时转成干净的语义化 HTML 片段，或一键包裹为内联妙言暖纸样式的独立网页文件，支持切换预览、复制与下载 .html。",
+    "description": "免费的 Markdown 转 HTML 在线工具，浏览器本地运行，支持干净语义片段与内联妙言样式的完整页面双模式切换，保留代码高亮并可实时预览与下载 .html。"
+   }
   }
  ]
 }

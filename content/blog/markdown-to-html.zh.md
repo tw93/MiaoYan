@@ -1,4 +1,4 @@
-Markdown 转 HTML 分两步，解析器先读懂 Markdown 并建出文档树，渲染器再把这棵树写成 HTML 标签。临时转一个页面，命令行里用 Pandoc（`pandoc -s note.md -o note.html`）就能得到一份完整的、放哪儿都能用的文件；在妙言里，文件 > 导出 > HTML 在应用里做同样的事，只有一个限制要先知道，导出的文件从妙言的 CDN 加载样式和脚本，不过本地图片会嵌在文件里。
+Markdown 转 HTML 分两步，解析器先读懂 Markdown 并建出文档树，渲染器再把这棵树写成 HTML 标签。如果只是临时转一段片段或完整网页，打开妙言网页端免费的 [Markdown 转 HTML 工具](/zh/tools/markdown-to-html/)，在浏览器本地就能一键切换语义片段与带妙言暖纸样式的独立文件；命令行里用 Pandoc（`pandoc -s note.md -o note.html`）也能得到放哪儿都能用的完整页面；在妙言里，文件 > 导出 > HTML 在应用里做同样的事，只有一个限制要先知道，导出的文件从妙言的 CDN 加载样式和脚本，不过本地图片会嵌在文件里。
 
 ## 片段还是完整页面
 

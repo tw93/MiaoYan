@@ -229,8 +229,8 @@ Complete index of all 83 guides. English posts are at https://miaoyan.app/blog/ 
 <!-- tools:start -->
 ## Tools
 
-- [Markdown Tools](https://miaoyan.app/tools/): Free browser tools from MiaoYan: a Mermaid live editor, a Markmap mind map editor, a Markdown table generator, a Markdown viewer, a Markdown word counter, Markdown slides, Markdown to PDF, WeChat, Word, image and HTML to Markdown converters and a Chinese typography cleaner.
-- [Markdown 在线工具](https://miaoyan.app/zh/tools/): 妙言的免费在线工具，Mermaid 在线编辑器、Markmap 思维导图、Markdown 表格生成器、Markdown 在线预览、妙言 Markdown 字数统计、妙言 PPT、妙言 Markdown 转 PDF、妙言 Markdown 公众号排版、Markdown 转 Word、Markdown 转长图、网页转 Markdown，以及中英文排版整理。
+- [Markdown Tools](https://miaoyan.app/tools/): Free browser tools from MiaoYan: Mermaid and Markmap editors, Markdown viewer, table generator, word counter, text diff, LaTeX equation editor, Markdown slides, Markdown to PDF, WeChat, HTML, Word, image and HTML to Markdown converters, and a Chinese typography cleaner.
+- [Markdown 在线工具](https://miaoyan.app/zh/tools/): 妙言的免费在线工具，包含 Mermaid 与 Markmap 编辑器、Markdown 在线预览、表格生成器、妙言 Markdown 字数统计、妙言 Markdown 文本对比、妙言 LaTeX 公式编辑器、妙言 PPT、妙言 Markdown 转 PDF、公众号排版、转 HTML、转 Word、转长图、网页转 Markdown 与中英文排版整理。
 - [Mermaid Live Editor](https://miaoyan.app/tools/mermaid-editor/): A free Mermaid live editor in your browser: flowcharts, sequence diagrams, timelines, Gantt charts and more, with SVG and PNG export and links that carry the diagram.
 - [Mermaid 在线编辑器](https://miaoyan.app/zh/tools/mermaid-editor/): 免费的 Mermaid 在线编辑器，在浏览器里实时画流程图、时序图、时间线和甘特图，可以导出 SVG、PNG，也能生成带着整张图的分享链接。
 - [Markdown Table Generator](https://miaoyan.app/tools/markdown-table-generator/): A free Markdown table generator in your browser: paste from Excel, Google Sheets, CSV or TSV, set each column's alignment, and copy a pipe table with its columns lined up, Chinese and Japanese included.
@@ -257,6 +257,12 @@ Complete index of all 83 guides. English posts are at https://miaoyan.app/blog/ 
 - [妙言 Markdown 公众号排版](https://miaoyan.app/zh/tools/markdown-to-wechat/): 免费的 Markdown 微信公众号排版工具，默认 375px 手机阅读宽度预览，一键复制到公众号后台保留代码高亮、引用和表格，自动将外部链接转为文末参考链接，Mermaid 图自动转高清 PNG。
 - [Markdown Word Counter](https://miaoyan.app/tools/markdown-word-counter/): A free online Markdown word counter that counts Chinese characters and English words accurately, estimates reading and speaking time, ignores frontmatter and fenced code blocks on toggle, and lists a clickable heading outline.
 - [妙言 Markdown 字数统计](https://miaoyan.app/zh/tools/markdown-word-counter/): 免费的 Markdown 字数统计工具，按妙言客户端口径精确统计中英文混排字数、字符数、段落和阅读与朗读时长，支持一键忽略 YAML Frontmatter 与代码块，并实时提取可点击跳转的标题大纲。
+- [Markdown Diff](https://miaoyan.app/tools/markdown-diff/): A free online Markdown and text diff checker running locally in your browser: split and unified views, inline word and CJK highlights, whitespace ignore, swap and unified diff export.
+- [妙言 Markdown 文本对比](https://miaoyan.app/zh/tools/markdown-diff/): 免费的 Markdown 与文本差异对比工具，全程浏览器本地运行，支持分栏与单栏视图、中英文行内逐字高亮、忽略空白字符、左右互换与复制标准 Unified Diff。
+- [LaTeX Equation Editor](https://miaoyan.app/tools/latex-equation-editor/): A free online LaTeX equation editor powered by bundled KaTeX and mhchem: preset math and chemistry templates, block and inline modes, Markdown copy and 2x PNG export.
+- [妙言 LaTeX 公式编辑器](https://miaoyan.app/zh/tools/latex-equation-editor/): 免费的 LaTeX 公式在线编辑器，内置妙言同款 KaTeX 0.16 与 mhchem 化学式扩展，提供常用公式模板、块级与行内切换、一键复制 Markdown 和二倍高清 PNG 导出。
+- [Markdown to HTML](https://miaoyan.app/tools/markdown-to-html/): A free online Markdown to HTML converter running locally in your browser: switch between clean HTML fragments and standalone styled pages with syntax highlighting and live preview.
+- [妙言 Markdown 转 HTML](https://miaoyan.app/zh/tools/markdown-to-html/): 免费的 Markdown 转 HTML 在线工具，浏览器本地运行，支持干净语义片段与内联妙言样式的完整页面双模式切换，保留代码高亮并可实时预览与下载 .html。
 <!-- tools:end -->
 
 <!-- learn:start -->

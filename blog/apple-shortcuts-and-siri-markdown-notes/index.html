@@ -111,28 +111,28 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=a62e26d70b8c") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=c00f26585144") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=208e7cccd1d5") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=fc65217f5aac") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=82d7d7fbece0") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=d27534723619") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=3707825eb21f") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=69d26a8aeed3") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1055,6 +1055,63 @@ td[data-align="right"] .table-cell { text-align: right; font-variant-numeric: ta
 @media (max-width: 520px) {
   .counter-kpis, .counter-details { grid-template-columns: minmax(0, 1fr); }
 }
+/* Markdown diff: two editors above a crisp split/unified diff table. */
+.diff-inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 14px; }
+.diff-inputs .tool-editor { height: 220px; }
+.diff-out {
+  min-height: 220px; max-height: 460px; overflow: auto; overscroll-behavior: contain;
+  background: var(--ivory); border: 1px solid var(--line); border-radius: 14px;
+}
+.diff-table {
+  width: 100%; border-collapse: collapse; table-layout: fixed;
+  font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 13.5px; line-height: 1.6; color: var(--dark-warm);
+}
+.diff-table td { padding: 2px 10px; vertical-align: top; }
+.diff-ln {
+  width: 42px; text-align: right; color: var(--stone); user-select: none;
+  border-right: 1px solid var(--line-faint); font-variant-numeric: tabular-nums;
+}
+.diff-sign { width: 22px; text-align: center; color: var(--stone); user-select: none; }
+.diff-txt { white-space: pre-wrap; overflow-wrap: anywhere; }
+.diff-table.is-split .diff-txt { width: calc(50% - 42px); }
+.diff-table.is-split .diff-txt:nth-child(2) { border-right: 1px solid var(--line); }
+.diff-table .is-add { background: var(--brand-tint); }
+.diff-table .is-del { background: #faeceb; }
+.diff-table .is-empty { background: var(--parchment); }
+.diff-w-add { background: rgba(26, 104, 64, 0.18); border-radius: 3px; padding: 0 1px; }
+.diff-w-del { background: rgba(185, 56, 48, 0.18); border-radius: 3px; padding: 0 1px; }
+.diff-empty { margin: 0; padding: 24px; text-align: center; color: var(--stone); font-size: var(--text-meta); }
+@media (max-width: 880px) {
+  .diff-inputs { grid-template-columns: minmax(0, 1fr); }
+  .diff-inputs .tool-editor { height: 170px; }
+}
+/* LaTeX equation editor: TeX source on left, centered warm-paper KaTeX preview on right. */
+.latex-stage {
+  height: var(--tool-h); overflow: auto; overscroll-behavior: contain;
+  display: flex; align-items: center; justify-content: center; padding: 28px;
+  background: var(--app-paper); border: 1px solid var(--line); border-radius: 14px;
+  font-size: 24px; color: var(--near-black);
+}
+.latex-stage.is-error { opacity: 0.45; }
+@media (max-width: 880px) {
+  .latex-stage { height: 260px; font-size: 20px; }
+}
+/* Markdown to HTML: editor on left, monospace HTML code or sandboxed iframe preview on right. */
+.html-tool.is-drop .tool-editor { border-color: var(--brand); }
+.html-out-wrap {
+  height: var(--tool-h); overflow: hidden; display: flex; flex-direction: column;
+  background: var(--ivory); border: 1px solid var(--line); border-radius: 14px;
+}
+.html-code-out {
+  flex: 1; margin: 0; padding: 16px 18px; overflow: auto; overscroll-behavior: contain;
+  font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 13.5px; line-height: 1.62;
+  color: var(--dark-warm); white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.html-code-out[hidden], .html-frame-out[hidden] { display: none; }
+.html-frame-out { flex: 1; width: 100%; height: 100%; border: 0; background: var(--app-paper); }
+@media (max-width: 880px) {
+  .html-out-wrap { height: 340px; }
+}
 /* HTML to Markdown: the pasted copy, laid out plainly enough to check what
    came along, never styled past what the Markdown can keep. */
 .h2m-source {
@@ -1584,7 +1641,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
         <p class="foot-name">MiaoYan · <span class="cn" lang="zh-Hant">語</span></p>
         <p class="foot-about">A light, native Markdown notebook</p>
       </div>
-      <nav class="foot-cols" aria-label="Footer"><div class="foot-col"><p class="foot-col-title">Product</p><a href="https://apps.apple.com/app/id6759252269" target="_blank" rel="noopener" data-store>App Store</a><a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a><a href="/releases/">Release Notes</a><a href="https://x.com/HiTw93" target="_blank" rel="noopener">X</a><a href="https://t.me/+9f9gf4ZrFSQ2OWVl" target="_blank" rel="noopener">Telegram</a></div><div class="foot-col"><p class="foot-col-title">Help</p><a href="/#faq">FAQ</a><a href="/blog/">Blog</a><a href="/learn/">Learn Markdown</a><a href="/privacy.html">Privacy</a></div><div class="foot-col"><p class="foot-col-title">Write</p><a href="/tools/mermaid-editor/">Mermaid Editor</a><a href="/tools/markdown-table-generator/">Table Generator</a><a href="/tools/markdown-viewer/">Markdown Viewer</a><a href="/tools/markmap-editor/">Markmap Editor</a><a href="/tools/chinese-typography-cleaner/">Chinese Typography</a><a href="/tools/markdown-word-counter/">Word Counter</a></div><div class="foot-col"><p class="foot-col-title">Convert</p><a href="/tools/html-to-markdown/">HTML to Markdown</a><a href="/tools/markdown-to-pdf/">Markdown to PDF</a><a href="/tools/markdown-to-wechat/">Markdown to WeChat</a><a href="/tools/markdown-to-word/">Markdown to Word</a><a href="/tools/markdown-to-image/">Markdown to Image</a><a href="/tools/markdown-slides/">Markdown Slides</a><a href="/tools/netnewswire-theme/">NetNewsWire Theme</a></div><div class="foot-col"><p class="foot-col-title">More Apps</p><a href="https://mole.fit" target="_blank" rel="noopener">Mole <span class="foot-cn" lang="zh-Hans">鼹</span></a><a href="https://yado.house" target="_blank" rel="noopener">Yado <span class="foot-cn" lang="zh-Hant">宿</span></a><a href="https://pake.run" target="_blank" rel="noopener">Pake <span class="foot-cn" lang="zh-Hant">殼</span></a><a href="https://kaku.fun" target="_blank" rel="noopener">Kaku <span class="foot-cn" lang="zh-Hant">書</span></a></div></nav>
+      <nav class="foot-cols" aria-label="Footer"><div class="foot-col"><p class="foot-col-title">Product</p><a href="https://apps.apple.com/app/id6759252269" target="_blank" rel="noopener" data-store>App Store</a><a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a><a href="/releases/">Release Notes</a><a href="https://x.com/HiTw93" target="_blank" rel="noopener">X</a><a href="https://t.me/+9f9gf4ZrFSQ2OWVl" target="_blank" rel="noopener">Telegram</a></div><div class="foot-col"><p class="foot-col-title">Help</p><a href="/#faq">FAQ</a><a href="/blog/">Blog</a><a href="/learn/">Learn Markdown</a><a href="/privacy.html">Privacy</a></div><div class="foot-col"><p class="foot-col-title">Write</p><a href="/tools/mermaid-editor/">Mermaid Editor</a><a href="/tools/markdown-table-generator/">Table Generator</a><a href="/tools/markdown-viewer/">Markdown Viewer</a><a href="/tools/markmap-editor/">Markmap Editor</a><a href="/tools/chinese-typography-cleaner/">Chinese Typography</a><a href="/tools/markdown-word-counter/">Word Counter</a><a href="/tools/markdown-diff/">Markdown Diff</a><a href="/tools/latex-equation-editor/">LaTeX Equations</a></div><div class="foot-col"><p class="foot-col-title">Convert</p><a href="/tools/html-to-markdown/">HTML to Markdown</a><a href="/tools/markdown-to-html/">Markdown to HTML</a><a href="/tools/markdown-to-pdf/">Markdown to PDF</a><a href="/tools/markdown-to-wechat/">Markdown to WeChat</a><a href="/tools/markdown-to-word/">Markdown to Word</a><a href="/tools/markdown-to-image/">Markdown to Image</a><a href="/tools/markdown-slides/">Markdown Slides</a><a href="/tools/netnewswire-theme/">NetNewsWire Theme</a></div><div class="foot-col"><p class="foot-col-title">More Apps</p><a href="https://mole.fit" target="_blank" rel="noopener">Mole <span class="foot-cn" lang="zh-Hans">鼹</span></a><a href="https://yado.house" target="_blank" rel="noopener">Yado <span class="foot-cn" lang="zh-Hant">宿</span></a><a href="https://pake.run" target="_blank" rel="noopener">Pake <span class="foot-cn" lang="zh-Hant">殼</span></a><a href="https://kaku.fun" target="_blank" rel="noopener">Kaku <span class="foot-cn" lang="zh-Hant">書</span></a></div></nav>
     </div>
   </div>
 </footer>
