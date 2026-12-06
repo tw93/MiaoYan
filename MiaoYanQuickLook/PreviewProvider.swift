@@ -11,11 +11,7 @@ final class PreviewProvider: QLPreviewProvider, QLPreviewingController {
         let rawData = try readBoundedData(from: fileURL, limit: Self.maxPreviewBytes)
         let markdown = NoteText.decode(rawData) ?? String(bytes: rawData, encoding: .utf8) ?? ""
         let title = fileURL.deletingPathExtension().lastPathComponent
-        let rendered = QuickLookMarkdownRenderer.render(
-            markdown: markdown,
-            title: title,
-            documentURL: fileURL
-        )
+        let html = QuickLookMarkdownRenderer.renderDocument(markdown: markdown, title: title)
 
         let reply = QLPreviewReply(
             dataOfContentType: .html,
@@ -23,17 +19,7 @@ final class PreviewProvider: QLPreviewProvider, QLPreviewingController {
         ) { replyToUpdate in
             replyToUpdate.stringEncoding = .utf8
             replyToUpdate.title = title
-            if !rendered.attachments.isEmpty {
-                var attachmentMap: [String: QLPreviewReplyAttachment] = [:]
-                for item in rendered.attachments {
-                    attachmentMap[item.cid] = QLPreviewReplyAttachment(
-                        data: item.data,
-                        contentType: item.contentType
-                    )
-                }
-                replyToUpdate.attachments = attachmentMap
-            }
-            return Data(rendered.html.utf8)
+            return Data(html.utf8)
         }
         return reply
     }

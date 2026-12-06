@@ -1,18 +1,6 @@
 import CMarkGFM
 import Foundation
 import MiaoYanCore
-import UniformTypeIdentifiers
-
-struct QuickLookImageAttachment {
-    let cid: String
-    let data: Data
-    let contentType: UTType
-}
-
-struct QuickLookRenderedDocument {
-    let html: String
-    let attachments: [QuickLookImageAttachment]
-}
 
 /// Renders a Markdown document into a self-contained HTML5 page matching
 /// MiaoYan's warm paper light (#FDFCF9) and charcoal dark (#1E1D1B) themes
@@ -20,15 +8,8 @@ struct QuickLookRenderedDocument {
 /// sandboxed data-based preview paints instantaneously and safely.
 enum QuickLookMarkdownRenderer {
     private static let extensionNames = ["table", "strikethrough", "autolink", "tasklist", "tagfilter"]
-    private static let maxSingleImageBytes = 4 * 1024 * 1024
-    private static let maxTotalAttachmentBytes = 12 * 1024 * 1024
-    private static let maxAttachmentCount = 16
 
     static func renderDocument(markdown: String, title: String?) -> String {
-        render(markdown: markdown, title: title, documentURL: nil).html
-    }
-
-    static func render(markdown: String, title: String?, documentURL: URL?) -> QuickLookRenderedDocument {
         let bodySlice = Frontmatter.body(of: markdown)
         let frontmatterRaw = extractFrontmatter(markdown: markdown, bodyStart: bodySlice.startIndex)
         let bodyMarkdown = String(bodySlice)
@@ -39,13 +20,13 @@ enum QuickLookMarkdownRenderer {
         let alertsHTML = transformGitHubAlerts(in: highlightedHTML)
         let marksHTML = renderHighlightMarks(in: alertsHTML)
         let cjkHTML = Emphasis.markCJK(in: marksHTML, hanLanguage: "zh")
-        let (bodyHTML, attachments) = embedLocalImages(in: cjkHTML, documentURL: documentURL)
+        let bodyHTML = replaceLocalImagesWithPlaceholders(in: cjkHTML)
 
         let pageTitle = escapeHTML((title?.isEmpty == false ? title : nil) ?? "MiaoYan")
         let frontmatterSection = renderFrontmatter(frontmatterRaw)
         let footerLine = formatStatsFooter(stats: stats)
 
-        let html = """
+        return """
             <!doctype html>
             <html>
             <head>
@@ -69,7 +50,6 @@ enum QuickLookMarkdownRenderer {
             </body>
             </html>
             """
-        return QuickLookRenderedDocument(html: html, attachments: attachments)
     }
 
     private static func convertMarkdownToHTML(_ markdown: String) -> String {
@@ -229,25 +209,17 @@ enum QuickLookMarkdownRenderer {
         return regex.stringByReplacingMatches(in: text, options: [], range: range, withTemplate: "<mark>$1</mark>")
     }
 
-    private static func embedLocalImages(
-        in html: String,
-        documentURL: URL?
-    ) -> (String, [QuickLookImageAttachment]) {
-        guard let documentURL else { return (html, []) }
-        let baseDir = documentURL.deletingLastPathComponent().standardizedFileURL
-        let basePrefix = baseDir.path.hasSuffix("/") ? baseDir.path : baseDir.path + "/"
-
+    private static func replaceLocalImagesWithPlaceholders(in html: String) -> String {
+        // Finder's sandboxed QLPreviewProvider only receives read access to the .md file itself,
+        // so relative local images cannot load from disk. Render a quiet paper pill instead of [?].
         let pattern = #"<img\b([^>]*?)\bsrc="([^"]+)"([^>]*)>"#
         guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else {
-            return (html, [])
+            return html
         }
         let matches = regex.matches(in: html, options: [], range: NSRange(html.startIndex..., in: html))
-        guard !matches.isEmpty else { return (html, []) }
+        guard !matches.isEmpty else { return html }
 
         var output = html
-        var attachments: [QuickLookImageAttachment] = []
-        var totalBytes = 0
-
         for match in matches.reversed() {
             guard
                 let fullRange = Range(match.range, in: output),
@@ -257,33 +229,13 @@ enum QuickLookMarkdownRenderer {
             let rawSrc = String(output[srcRange])
             guard isRelativeLocalImageSource(rawSrc) else { continue }
 
-            if attachments.count < maxAttachmentCount,
-                let resolvedURL = resolveLocalImageURL(rawSrc: rawSrc, baseDir: baseDir, basePrefix: basePrefix),
-                let contentType = imageUTType(for: resolvedURL),
-                let values = try? resolvedURL.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey]),
-                values.isRegularFile == true,
-                let fileSize = values.fileSize,
-                fileSize > 0,
-                fileSize <= maxSingleImageBytes,
-                totalBytes + fileSize <= maxTotalAttachmentBytes,
-                let data = try? Data(contentsOf: resolvedURL)
-            {
-                let cid = "ql-img-\(attachments.count)"
-                attachments.append(QuickLookImageAttachment(cid: cid, data: data, contentType: contentType))
-                totalBytes += data.count
-                output.replaceSubrange(srcRange, with: "cid:\(cid)")
-            } else if resolveLocalImageURL(rawSrc: rawSrc, baseDir: baseDir, basePrefix: basePrefix) != nil {
-                // Inside Finder's sandboxed preview, sibling files outside request.fileURL may be unreadable.
-                // Replace unreadable local images with a quiet paper pill instead of a broken [?] icon.
-                let tagText = String(output[fullRange])
-                let altText = extractAltText(from: tagText)
-                let label = altText.isEmpty ? rawSrc : "\(altText) · \(rawSrc)"
-                let pill = "<span class=\"ql-img-pill\">\(imageIconSVG)\(escapeHTML(label))</span>"
-                output.replaceSubrange(fullRange, with: pill)
-            }
+            let tagText = String(output[fullRange])
+            let altText = extractAltText(from: tagText)
+            let label = altText.isEmpty ? rawSrc : "\(altText) · \(rawSrc)"
+            let pill = "<span class=\"ql-img-pill\">\(imageIconSVG)\(escapeHTML(label))</span>"
+            output.replaceSubrange(fullRange, with: pill)
         }
-
-        return (output, attachments)
+        return output
     }
 
     private static func isRelativeLocalImageSource(_ rawSrc: String) -> Bool {
@@ -293,8 +245,7 @@ enum QuickLookMarkdownRenderer {
             || lower.hasPrefix("https://")
             || lower.hasPrefix("data:")
             || lower.hasPrefix("cid:")
-            || lower.hasPrefix("//")
-            || rawSrc.hasPrefix("/"))
+            || lower.hasPrefix("//"))
     }
 
     private static func extractAltText(from imgTag: String) -> String {
@@ -314,30 +265,6 @@ enum QuickLookMarkdownRenderer {
         + "a.25.25 0 0 0-.25-.25ZM0 2.75C0 1.784.784 1 1.75 1h12.5c.966 0 1.75.784 1.75 1.75"
         + "v10.5A1.75 1.75 0 0 1 14.25 15H1.75A1.75 1.75 0 0 1 0 13.25ZM11.5 6.5a1.5 1.5 0 1 1 0-3"
         + " 1.5 1.5 0 0 1 0 3Z\"/></svg>"
-
-    private static func resolveLocalImageURL(rawSrc: String, baseDir: URL, basePrefix: String) -> URL? {
-        guard isRelativeLocalImageSource(rawSrc) else { return nil }
-        let stripped =
-            rawSrc.split(separator: "#", maxSplits: 1).first
-            .flatMap { $0.split(separator: "?", maxSplits: 1).first }
-            .map(String.init) ?? rawSrc
-        let decoded = stripped.removingPercentEncoding ?? stripped
-        let candidate = baseDir.appendingPathComponent(decoded).standardizedFileURL
-        guard candidate.path.hasPrefix(basePrefix) else { return nil }
-        return candidate
-    }
-
-    private static func imageUTType(for url: URL) -> UTType? {
-        switch url.pathExtension.lowercased() {
-        case "png": return .png
-        case "jpg", "jpeg": return .jpeg
-        case "gif": return .gif
-        case "webp": return .webP
-        case "svg": return .svg
-        case "heic": return .heic
-        default: return nil
-        }
-    }
 
     private static func formatStatsFooter(stats: NoteStatistics) -> String {
         let formattedWords = NumberFormatter.localizedString(from: NSNumber(value: stats.words), number: .decimal)
