@@ -159,6 +159,54 @@
     "lede": "RSS 阅读器 NetNewsWire 的一套阅读主题，中文的行距和字距调松了，链接蓝色、点缀绿色，跟着系统切换浅色和深色，点一下就能装上。",
     "description": "免费开源的 NetNewsWire 主题，Mac、iPhone 和 iPad 上都能用，正文行高 1.7、字距 0.5px，中文文章读起来不挤，链接蓝色、点缀绿色，跟着系统切换浅色和深色，一键安装。"
    }
+  },
+  {
+   "slug": "markdown-to-pdf",
+   "date": "2026-12-06",
+   "en": {
+    "title": "Markdown to PDF",
+    "head_title": "Markdown to PDF Online: convert .md to clean PDF with math and Mermaid",
+    "lede": "Write, paste or open a Markdown file, preview it in MiaoYan's warm paper styling with KaTeX math and Mermaid diagrams, and save a clean PDF straight from your browser.",
+    "description": "A free online Markdown to PDF converter that runs locally in your browser: keeps headings, tables, highlighted code, task lists, LaTeX math and vector Mermaid diagrams, with zero uploads."
+   },
+   "zh": {
+    "title": "妙言 Markdown 转 PDF",
+    "head_title": "Markdown 转 PDF：免费在线把 .md 导出为高清 PDF，支持公式和流程图",
+    "lede": "粘贴或打开 Markdown 文件，按妙言的暖纸排版实时预览，保留代码高亮、LaTeX 公式与矢量 Mermaid 图，浏览器本地直接存成干净的 PDF。",
+    "description": "免费的 Markdown 转 PDF 在线工具，全程在浏览器本地运行，不上传文件，导出保留标题、表格、代码高亮、任务清单、LaTeX 数学公式和矢量 Mermaid 流程图。"
+   }
+  },
+  {
+   "slug": "markdown-to-wechat",
+   "date": "2026-12-06",
+   "en": {
+    "title": "Markdown to WeChat & Rich Text",
+    "head_title": "Markdown to WeChat & Rich Text: inline-styled copy with phone preview",
+    "lede": "Preview Markdown at phone width in MiaoYan's calm typography, then copy inline-styled rich text ready for WeChat Official Accounts, newsletters and email editors.",
+    "description": "A free online Markdown to WeChat and rich text formatter: 375px mobile preview, inline code highlight colors, Mermaid diagrams rasterized to PNG and external links converted into bottom references."
+   },
+   "zh": {
+    "title": "妙言 Markdown 公众号排版",
+    "head_title": "Markdown 公众号排版工具：手机宽度预览，一键复制到微信公众号",
+    "lede": "在 375px 手机宽度下用妙言暖纸排版实时预览 Markdown，一键内联样式复制到微信公众号，自动把外链转为文末参考链接，Mermaid 图自动转高清图片。",
+    "description": "免费的 Markdown 微信公众号排版工具，默认 375px 手机阅读宽度预览，一键复制到公众号后台保留代码高亮、引用和表格，自动将外部链接转为文末参考链接，Mermaid 图自动转高清 PNG。"
+   }
+  },
+  {
+   "slug": "markdown-word-counter",
+   "date": "2026-12-06",
+   "en": {
+    "title": "Markdown Word Counter",
+    "head_title": "Markdown Word Counter: CJK & English words, reading time and outline",
+    "lede": "Count words, Chinese characters, characters without spaces, paragraphs, reading time and speaking time in Markdown, with frontmatter and code blocks excluded by default.",
+    "description": "A free online Markdown word counter that counts Chinese characters and English words accurately, estimates reading and speaking time, ignores frontmatter and fenced code blocks on toggle, and lists a clickable heading outline."
+   },
+   "zh": {
+    "title": "妙言 Markdown 字数统计",
+    "head_title": "Markdown 字数统计：中英文精确计数、阅读时长与标题大纲",
+    "lede": "实时统计 Markdown 的总字数、中文字符、英文词数、不含空格字符数、段落与阅读和朗读时长，默认排除 Frontmatter 和代码块，附带可点击跳转的标题大纲。",
+    "description": "免费的 Markdown 字数统计工具，按妙言客户端口径精确统计中英文混排字数、字符数、段落和阅读与朗读时长，支持一键忽略 YAML Frontmatter 与代码块，并实时提取可点击跳转的标题大纲。"
+   }
   }
  ]
 }

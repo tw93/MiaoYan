@@ -8,7 +8,7 @@
 <meta name="apple-itunes-app" content="app-id=6759252269">
 <script>document.documentElement.classList.add('js')</script>
 <title>Markdown 在线工具：Mermaid、Markmap 思维导图、表格和预览</title>
-<meta name="description" content="妙言的免费在线工具，Mermaid 在线编辑器、Markmap 思维导图、Markdown 表格生成器、Markdown 在线预览、妙言 PPT、Markdown 转 Word、Markdown 转长图、网页转 Markdown，以及中英文排版整理。">
+<meta name="description" content="妙言的免费在线工具，Mermaid 在线编辑器、Markmap 思维导图、Markdown 表格生成器、Markdown 在线预览、妙言 Markdown 字数统计、妙言 PPT、妙言 Markdown 转 PDF、妙言 Markdown 公众号排版、Markdown 转 Word、Markdown 转长图、网页转 Markdown，以及中英文排版整理。">
 <link rel="canonical" href="https://miaoyan.app/zh/tools/">
 <link rel="alternate" hreflang="en" href="https://miaoyan.app/tools/">
 <link rel="alternate" hreflang="zh-CN" href="https://miaoyan.app/zh/tools/">
@@ -17,7 +17,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://miaoyan.app/zh/tools/">
 <meta property="og:title" content="Markdown 在线工具：Mermaid、Markmap 思维导图、表格和预览">
-<meta property="og:description" content="妙言的免费在线工具，Mermaid 在线编辑器、Markmap 思维导图、Markdown 表格生成器、Markdown 在线预览、妙言 PPT、Markdown 转 Word、Markdown 转长图、网页转 Markdown，以及中英文排版整理。">
+<meta property="og:description" content="妙言的免费在线工具，Mermaid 在线编辑器、Markmap 思维导图、Markdown 表格生成器、Markdown 在线预览、妙言 Markdown 字数统计、妙言 PPT、妙言 Markdown 转 PDF、妙言 Markdown 公众号排版、Markdown 转 Word、Markdown 转长图、网页转 Markdown，以及中英文排版整理。">
 <meta property="og:image" content="https://miaoyan.app/assets/shots/og-zh.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -25,8 +25,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=03709643de83" crossorigin fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=a6483accaa56" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=a62e26d70b8c" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=208e7cccd1d5" crossorigin fetchpriority="high">
 <style id="site-css">
 /* MiaoYan site. Tokens and type follow mole.fit so the two read as one family;
    the accent is MiaoYan's own green and the footer its dark paper. */
@@ -109,28 +109,28 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=03709643de83") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=a62e26d70b8c") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=a6483accaa56") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=208e7cccd1d5") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=5f7d86c10076") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=82d7d7fbece0") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=7fc91bb6817c") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=3707825eb21f") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1005,6 +1005,54 @@ td[data-align="right"] .table-cell { text-align: right; font-variant-numeric: ta
 .tc-del { display: inline-block; width: 2px; height: 1.15em; margin: 0 -1px; vertical-align: -0.2em; background: var(--brand); opacity: 0.45; border-radius: 1px; }
 .tc-del-line { margin-left: 2px; }
 .typography-tool.is-drop .tool-editor { border-color: var(--brand); }
+/* Markdown word counter: calm summary cards and clickable heading outline on the right. */
+.counter-tool.is-drop .tool-editor { border-color: var(--brand); }
+.counter-panel {
+  height: var(--tool-h); overflow: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: 14px;
+  padding: 16px 18px; background: var(--ivory); border: 1px solid var(--line); border-radius: 14px;
+}
+.counter-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.counter-kpi {
+  padding: 10px 14px; background: var(--parchment); border: 1px solid var(--line-faint); border-radius: 12px;
+}
+.counter-kpi-val {
+  margin: 0; font-family: var(--serif); font-size: var(--text-title); font-weight: 500;
+  line-height: 1.25; color: var(--near-black); font-variant-numeric: tabular-nums;
+}
+.counter-kpi-label { margin: 2px 0 0; font-size: var(--text-meta); line-height: 1.35; color: var(--stone); }
+.counter-section-title {
+  margin: 0 0 6px; font-size: var(--text-meta); font-weight: 500; color: var(--stone);
+}
+.counter-details {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 20px;
+  margin: 0; padding: 0; list-style: none;
+}
+.counter-details li {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  padding: 4px 0; border-bottom: 1px solid var(--line-faint); font-size: var(--text-button);
+}
+.counter-details span { color: var(--olive); }
+.counter-details b { font-weight: 500; color: var(--near-black); font-variant-numeric: tabular-nums; }
+.counter-outline-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.counter-outline-btn {
+  display: block; width: 100%; padding: 5px 8px; border: 0; border-radius: 8px; background: none;
+  font: inherit; font-size: var(--text-meta); line-height: 1.45; color: var(--olive); text-align: left;
+  cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  transition: background 0.12s, color 0.12s;
+}
+.counter-outline-btn:hover { background: var(--warm-sand); color: var(--near-black); }
+.counter-outline-btn:focus { outline: none; }
+.counter-outline-item.is-h2 .counter-outline-btn { padding-left: 20px; }
+.counter-outline-item.is-h3 .counter-outline-btn { padding-left: 32px; }
+.counter-outline-item.is-h4 .counter-outline-btn { padding-left: 44px; }
+.counter-outline-empty { margin: 0; font-size: var(--text-meta); color: var(--stone); }
+@media (max-width: 880px) {
+  .counter-panel { height: auto; max-height: none; }
+}
+@media (max-width: 520px) {
+  .counter-kpis, .counter-details { grid-template-columns: minmax(0, 1fr); }
+}
 /* HTML to Markdown: the pasted copy, laid out plainly enough to check what
    came along, never styled past what the Markdown can keep. */
 .h2m-source {
@@ -1394,7 +1442,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "Markdown 在线工具", "item": "https://miaoyan.app/zh/tools/"}]}, {"@type": "CollectionPage", "name": "Markdown 在线工具", "description": "妙言的免费在线工具，Mermaid 在线编辑器、Markmap 思维导图、Markdown 表格生成器、Markdown 在线预览、妙言 PPT、Markdown 转 Word、Markdown 转长图、网页转 Markdown，以及中英文排版整理。", "url": "https://miaoyan.app/zh/tools/", "inLanguage": "zh-CN", "hasPart": [{"@type": "WebApplication", "@id": "https://miaoyan.app/zh/tools/mermaid-editor/#app", "name": "Mermaid 在线编辑器"}, {"@type": "WebApplication", "@id": "https://miaoyan.app/zh/tools/markdown-table-generator/#app", "name": "Markdown 表格生成器"}, {"@type": "WebApplication", "@id": "https://miaoyan.app/zh/tools/markdown-viewer/#app", "name": "Markdown 在线预览"}, {"@type": "WebApplication", "@id": "https://miaoyan.app/zh/tools/markmap-editor/#app", "name": "Markmap 思维导图"}, {"@type": "WebApplication", "@id": "https://miaoyan.app/zh/tools/chinese-typography-cleaner/#app", "name": "中英文排版整理"}, {"@type": "WebApplication", "@id": "https://miaoyan.app/zh/tools/html-to-markdown/#app", "name": "网页和 Word 转 Markdown"}, {"@type": "WebApplication", "@id": "https://miaoyan.app/zh/tools/markdown-to-word/#app", "name": "Markdown 转 Word"}, {"@type": "WebApplication", "@id": "https://miaoyan.app/zh/tools/markdown-to-image/#app", "name": "Markdown 转长图"}, {"@type": "WebApplication", "@id": "https://miaoyan.app/zh/tools/markdown-slides/#app", "name": "妙言 PPT"}, {"@type": "WebApplication", "@id": "https://miaoyan.app/zh/tools/netnewswire-theme/#app", "name": "NetNewsWire 妙言主题"}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "Markdown 在线工具", "item": "https://miaoyan.app/zh/tools/"}]}, {"@type": "CollectionPage", "name": "Markdown 在线工具", "description": "妙言的免费在线工具，Mermaid 在线编辑器、Markmap 思维导图、Markdown 表格生成器、Markdown 在线预览、妙言 Markdown 字数统计、妙言 PPT、妙言 Markdown 转 PDF、妙言 Markdown 公众号排版、Markdown 转 Word、Markdown 转长图、网页转 Markdown，以及中英文排版整理。", "url": "https://miaoyan.app/zh/tools/", "inLanguage": "zh-CN", "hasPart": [{"@type": "WebApplication", "@id": "https://miaoyan.app/zh/tools/mermaid-editor/#app", "name": "Mermaid 在线编辑器"}, {"@type": "WebApplication", "@id": "https://miaoyan.app/zh/tools/markdown-table-generator/#app", "name": "Markdown 表格生成器"}, {"@type": "WebApplication", "@id": "https://miaoyan.app/zh/tools/markdown-viewer/#app", "name": "Markdown 在线预览"}, {"@type": "WebApplication", "@id": "https://miaoyan.app/zh/tools/markmap-editor/#app", "name": "Markmap 思维导图"}, {"@type": "WebApplication", "@id": "https://miaoyan.app/zh/tools/chinese-typography-cleaner/#app", "name": "中英文排版整理"}, {"@type": "WebApplication", "@id": "https://miaoyan.app/zh/tools/html-to-markdown/#app", "name": "网页和 Word 转 Markdown"}, {"@type": "WebApplication", "@id": "https://miaoyan.app/zh/tools/markdown-to-word/#app", "name": "Markdown 转 Word"}, {"@type": "WebApplication", "@id": "https://miaoyan.app/zh/tools/markdown-to-image/#app", "name": "Markdown 转长图"}, {"@type": "WebApplication", "@id": "https://miaoyan.app/zh/tools/markdown-slides/#app", "name": "妙言 PPT"}, {"@type": "WebApplication", "@id": "https://miaoyan.app/zh/tools/netnewswire-theme/#app", "name": "NetNewsWire 妙言主题"}, {"@type": "WebApplication", "@id": "https://miaoyan.app/zh/tools/markdown-to-pdf/#app", "name": "妙言 Markdown 转 PDF"}, {"@type": "WebApplication", "@id": "https://miaoyan.app/zh/tools/markdown-to-wechat/#app", "name": "妙言 Markdown 公众号排版"}, {"@type": "WebApplication", "@id": "https://miaoyan.app/zh/tools/markdown-word-counter/#app", "name": "妙言 Markdown 字数统计"}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1416,11 +1464,11 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
   <p class="section-lede">写 Markdown 时顺手用的几个小工具，免费，打开浏览器就能用。</p>
   <section id="write" class="blog-group" aria-labelledby="write-title">
     <h2 class="blog-group-title" id="write-title">写作</h2>
-    <ul class="blog-cards"><li class="blog-card"><a href="/zh/tools/mermaid-editor/"><span class="blog-card-body"><h3 class="blog-card-title">Mermaid 在线编辑器</h3><span class="blog-card-desc">写 Mermaid 代码，图跟着实时画出来，画好了下载下来，或者复制进笔记里。</span></span></a></li><li class="blog-card"><a href="/zh/tools/markdown-table-generator/"><span class="blog-card-body"><h3 class="blog-card-title">Markdown 表格生成器</h3><span class="blog-card-desc">在网格里编辑表格，或者直接粘贴 Excel、Google Sheets、CSV 和已有的 Markdown 表格，复制出来就是各列对齐的 Markdown。</span></span></a></li><li class="blog-card"><a href="/zh/tools/markdown-viewer/"><span class="blog-card-body"><h3 class="blog-card-title">Markdown 在线预览</h3><span class="blog-card-desc">打开或粘贴 Markdown，按妙言的预览样式实时显示，公式、代码和 Mermaid 图都会画出来，写完一键复制到公众号，也能存成 Word、PDF、HTML 和 Markdown。</span></span></a></li><li class="blog-card"><a href="/zh/tools/markmap-editor/"><span class="blog-card-body"><h3 class="blog-card-title">Markmap 思维导图</h3><span class="blog-card-desc">写一份 Markdown 大纲，右边按妙言的配色长成思维导图，可以收起分支和缩放，画好下载成 PNG 或 SVG。</span></span></a></li><li class="blog-card"><a href="/zh/tools/chinese-typography-cleaner/"><span class="blog-card-body"><h3 class="blog-card-title">中英文排版整理</h3><span class="blog-card-desc">粘贴中文或 Markdown，自动在中英文、数字之间加空格，把中文后面的半角标点换成全角，改了哪里都会标出来，代码和链接不动。</span></span></a></li></ul>
+    <ul class="blog-cards"><li class="blog-card"><a href="/zh/tools/mermaid-editor/"><span class="blog-card-body"><h3 class="blog-card-title">Mermaid 在线编辑器</h3><span class="blog-card-desc">写 Mermaid 代码，图跟着实时画出来，画好了下载下来，或者复制进笔记里。</span></span></a></li><li class="blog-card"><a href="/zh/tools/markdown-table-generator/"><span class="blog-card-body"><h3 class="blog-card-title">Markdown 表格生成器</h3><span class="blog-card-desc">在网格里编辑表格，或者直接粘贴 Excel、Google Sheets、CSV 和已有的 Markdown 表格，复制出来就是各列对齐的 Markdown。</span></span></a></li><li class="blog-card"><a href="/zh/tools/markdown-viewer/"><span class="blog-card-body"><h3 class="blog-card-title">Markdown 在线预览</h3><span class="blog-card-desc">打开或粘贴 Markdown，按妙言的预览样式实时显示，公式、代码和 Mermaid 图都会画出来，写完一键复制到公众号，也能存成 Word、PDF、HTML 和 Markdown。</span></span></a></li><li class="blog-card"><a href="/zh/tools/markmap-editor/"><span class="blog-card-body"><h3 class="blog-card-title">Markmap 思维导图</h3><span class="blog-card-desc">写一份 Markdown 大纲，右边按妙言的配色长成思维导图，可以收起分支和缩放，画好下载成 PNG 或 SVG。</span></span></a></li><li class="blog-card"><a href="/zh/tools/chinese-typography-cleaner/"><span class="blog-card-body"><h3 class="blog-card-title">中英文排版整理</h3><span class="blog-card-desc">粘贴中文或 Markdown，自动在中英文、数字之间加空格，把中文后面的半角标点换成全角，改了哪里都会标出来，代码和链接不动。</span></span></a></li><li class="blog-card"><a href="/zh/tools/markdown-word-counter/"><span class="blog-card-body"><h3 class="blog-card-title">妙言 Markdown 字数统计</h3><span class="blog-card-desc">实时统计 Markdown 的总字数、中文字符、英文词数、不含空格字符数、段落与阅读和朗读时长，默认排除 Frontmatter 和代码块，附带可点击跳转的标题大纲。</span></span></a></li></ul>
   </section>
   <section id="convert" class="blog-group" aria-labelledby="convert-title">
     <h2 class="blog-group-title" id="convert-title">转换</h2>
-    <ul class="blog-cards"><li class="blog-card"><a href="/zh/tools/html-to-markdown/"><span class="blog-card-body"><h3 class="blog-card-title">网页和 Word 转 Markdown</h3><span class="blog-card-desc">粘贴网页、Word 或 Google 文档，或者打开一个 .docx，标题、列表、表格、链接和代码都会变成 Markdown。</span></span></a></li><li class="blog-card"><a href="/zh/tools/markdown-to-word/"><span class="blog-card-body"><h3 class="blog-card-title">Markdown 转 Word</h3><span class="blog-card-desc">写或粘贴 Markdown，下载一份 Word 文档，标题、列表、表格、代码和任务框都在，公式变成 Word 公式，Mermaid 图变成图片。</span></span></a></li><li class="blog-card"><a href="/zh/tools/markdown-to-image/"><span class="blog-card-body"><h3 class="blog-card-title">Markdown 转长图</h3><span class="blog-card-desc">写或粘贴 Markdown，按妙言的预览样式存成一张长图，手机宽度或电脑宽度都行，代码、表格、公式和 Mermaid 图都画在里面。</span></span></a></li><li class="blog-card"><a href="/zh/tools/markdown-slides/"><span class="blog-card-body"><h3 class="blog-card-title">妙言 PPT</h3><span class="blog-card-desc">用 Markdown 写幻灯片，一行 --- 分一页，右边实时画出妙言 PPT 模式的那套幻灯片，写好了直接全屏演示，或者存成 PDF。</span></span></a></li><li class="blog-card"><a href="/zh/tools/netnewswire-theme/"><span class="blog-card-body"><h3 class="blog-card-title">NetNewsWire 妙言主题</h3><span class="blog-card-desc">RSS 阅读器 NetNewsWire 的一套阅读主题，中文的行距和字距调松了，链接蓝色、点缀绿色，跟着系统切换浅色和深色，点一下就能装上。</span></span></a></li></ul>
+    <ul class="blog-cards"><li class="blog-card"><a href="/zh/tools/html-to-markdown/"><span class="blog-card-body"><h3 class="blog-card-title">网页和 Word 转 Markdown</h3><span class="blog-card-desc">粘贴网页、Word 或 Google 文档，或者打开一个 .docx，标题、列表、表格、链接和代码都会变成 Markdown。</span></span></a></li><li class="blog-card"><a href="/zh/tools/markdown-to-pdf/"><span class="blog-card-body"><h3 class="blog-card-title">妙言 Markdown 转 PDF</h3><span class="blog-card-desc">粘贴或打开 Markdown 文件，按妙言的暖纸排版实时预览，保留代码高亮、LaTeX 公式与矢量 Mermaid 图，浏览器本地直接存成干净的 PDF。</span></span></a></li><li class="blog-card"><a href="/zh/tools/markdown-to-wechat/"><span class="blog-card-body"><h3 class="blog-card-title">妙言 Markdown 公众号排版</h3><span class="blog-card-desc">在 375px 手机宽度下用妙言暖纸排版实时预览 Markdown，一键内联样式复制到微信公众号，自动把外链转为文末参考链接，Mermaid 图自动转高清图片。</span></span></a></li><li class="blog-card"><a href="/zh/tools/markdown-to-word/"><span class="blog-card-body"><h3 class="blog-card-title">Markdown 转 Word</h3><span class="blog-card-desc">写或粘贴 Markdown，下载一份 Word 文档，标题、列表、表格、代码和任务框都在，公式变成 Word 公式，Mermaid 图变成图片。</span></span></a></li><li class="blog-card"><a href="/zh/tools/markdown-to-image/"><span class="blog-card-body"><h3 class="blog-card-title">Markdown 转长图</h3><span class="blog-card-desc">写或粘贴 Markdown，按妙言的预览样式存成一张长图，手机宽度或电脑宽度都行，代码、表格、公式和 Mermaid 图都画在里面。</span></span></a></li><li class="blog-card"><a href="/zh/tools/markdown-slides/"><span class="blog-card-body"><h3 class="blog-card-title">妙言 PPT</h3><span class="blog-card-desc">用 Markdown 写幻灯片，一行 --- 分一页，右边实时画出妙言 PPT 模式的那套幻灯片，写好了直接全屏演示，或者存成 PDF。</span></span></a></li><li class="blog-card"><a href="/zh/tools/netnewswire-theme/"><span class="blog-card-body"><h3 class="blog-card-title">NetNewsWire 妙言主题</h3><span class="blog-card-desc">RSS 阅读器 NetNewsWire 的一套阅读主题，中文的行距和字距调松了，链接蓝色、点缀绿色，跟着系统切换浅色和深色，点一下就能装上。</span></span></a></li></ul>
   </section>
   <section id="learn" class="blog-group" aria-labelledby="learn-title">
     <h2 class="blog-group-title" id="learn-title">学习</h2>
@@ -1435,7 +1483,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
         <p class="foot-name">MiaoYan · <span class="cn" lang="zh-Hant">語</span></p>
         <p class="foot-about">轻灵的原生 Markdown 笔记本</p>
       </div>
-      <nav class="foot-cols" aria-label="页脚"><div class="foot-col"><p class="foot-col-title">产品</p><a href="https://apps.apple.com/cn/app/id6759252269" target="_blank" rel="noopener" data-store>App Store</a><a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a><a href="/zh/releases/">更新日志</a><a href="https://x.com/HiTw93" target="_blank" rel="noopener">X</a><a href="https://t.me/+9f9gf4ZrFSQ2OWVl" target="_blank" rel="noopener">Telegram</a></div><div class="foot-col"><p class="foot-col-title">帮助</p><a href="/zh/#faq">常见问题</a><a href="/zh/blog/">博客</a><a href="/zh/learn/">Markdown 闯关</a><a href="/privacy.html">隐私政策</a></div><div class="foot-col"><p class="foot-col-title">写作</p><a href="/zh/tools/mermaid-editor/">Mermaid 编辑器</a><a href="/zh/tools/markdown-table-generator/">表格生成器</a><a href="/zh/tools/markdown-viewer/">Markdown 预览</a><a href="/zh/tools/markmap-editor/">Markmap 思维导图</a><a href="/zh/tools/chinese-typography-cleaner/">中英文排版整理</a></div><div class="foot-col"><p class="foot-col-title">转换</p><a href="/zh/tools/html-to-markdown/">网页转 Markdown</a><a href="/zh/tools/markdown-to-word/">Markdown 转 Word</a><a href="/zh/tools/markdown-to-image/">Markdown 转长图</a><a href="/zh/tools/markdown-slides/">妙言 PPT</a><a href="/zh/tools/netnewswire-theme/">NetNewsWire 主题</a></div><div class="foot-col"><p class="foot-col-title">更多产品</p><a href="https://mole.fit" target="_blank" rel="noopener">Mole <span class="foot-cn" lang="zh-Hans">鼹</span></a><a href="https://yado.house" target="_blank" rel="noopener">Yado <span class="foot-cn" lang="zh-Hant">宿</span></a><a href="https://pake.run" target="_blank" rel="noopener">Pake <span class="foot-cn" lang="zh-Hant">殼</span></a><a href="https://kaku.fun" target="_blank" rel="noopener">Kaku <span class="foot-cn" lang="zh-Hant">書</span></a></div></nav>
+      <nav class="foot-cols" aria-label="页脚"><div class="foot-col"><p class="foot-col-title">产品</p><a href="https://apps.apple.com/cn/app/id6759252269" target="_blank" rel="noopener" data-store>App Store</a><a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a><a href="/zh/releases/">更新日志</a><a href="https://x.com/HiTw93" target="_blank" rel="noopener">X</a><a href="https://t.me/+9f9gf4ZrFSQ2OWVl" target="_blank" rel="noopener">Telegram</a></div><div class="foot-col"><p class="foot-col-title">帮助</p><a href="/zh/#faq">常见问题</a><a href="/zh/blog/">博客</a><a href="/zh/learn/">Markdown 闯关</a><a href="/privacy.html">隐私政策</a></div><div class="foot-col"><p class="foot-col-title">写作</p><a href="/zh/tools/mermaid-editor/">Mermaid 编辑器</a><a href="/zh/tools/markdown-table-generator/">表格生成器</a><a href="/zh/tools/markdown-viewer/">Markdown 预览</a><a href="/zh/tools/markmap-editor/">Markmap 思维导图</a><a href="/zh/tools/chinese-typography-cleaner/">中英文排版整理</a><a href="/zh/tools/markdown-word-counter/">Markdown 字数统计</a></div><div class="foot-col"><p class="foot-col-title">转换</p><a href="/zh/tools/html-to-markdown/">网页转 Markdown</a><a href="/zh/tools/markdown-to-pdf/">Markdown 转 PDF</a><a href="/zh/tools/markdown-to-wechat/">公众号排版</a><a href="/zh/tools/markdown-to-word/">Markdown 转 Word</a><a href="/zh/tools/markdown-to-image/">Markdown 转长图</a><a href="/zh/tools/markdown-slides/">妙言 PPT</a><a href="/zh/tools/netnewswire-theme/">NetNewsWire 主题</a></div><div class="foot-col"><p class="foot-col-title">更多产品</p><a href="https://mole.fit" target="_blank" rel="noopener">Mole <span class="foot-cn" lang="zh-Hans">鼹</span></a><a href="https://yado.house" target="_blank" rel="noopener">Yado <span class="foot-cn" lang="zh-Hant">宿</span></a><a href="https://pake.run" target="_blank" rel="noopener">Pake <span class="foot-cn" lang="zh-Hant">殼</span></a><a href="https://kaku.fun" target="_blank" rel="noopener">Kaku <span class="foot-cn" lang="zh-Hant">書</span></a></div></nav>
     </div>
   </div>
 </footer>
@@ -1494,6 +1542,6 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
   });
 })();
 </script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}(function(){if(/^(1366x1366|1280x1200)$/.test(screen.width+'x'+screen.height))return;document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-store]'))gtag('event','store_click')});function load(){gtag('js',new Date());gtag('config','G-5M47BM3L9Y',{anonymize_ip:true,page_location:location.href.split('#')[0]});var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-5M47BM3L9Y';document.head.appendChild(s)}function idle(){window.requestIdleCallback?requestIdleCallback(load,{timeout:3000}):setTimeout(load,1)}function arm(){document.readyState==='complete'?idle():addEventListener('load',idle,{once:true})}document.prerendering?document.addEventListener('prerenderingchange',arm,{once:true}):arm()})()</script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}(function(){if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname)||/^(1366x1366|1280x1200)$/.test(screen.width+'x'+screen.height))return;document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-store]'))gtag('event','store_click')});function load(){gtag('js',new Date());gtag('config','G-5M47BM3L9Y',{anonymize_ip:true,page_location:location.href.split('#')[0]});var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-5M47BM3L9Y';document.head.appendChild(s)}function idle(){window.requestIdleCallback?requestIdleCallback(load,{timeout:3000}):setTimeout(load,1)}function arm(){document.readyState==='complete'?idle():addEventListener('load',idle,{once:true})}document.prerendering?document.addEventListener('prerenderingchange',arm,{once:true}):arm()})()</script>
 </body>
 </html>

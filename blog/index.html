@@ -108,28 +108,28 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=03709643de83") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=a62e26d70b8c") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=a6483accaa56") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=208e7cccd1d5") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=5f7d86c10076") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=82d7d7fbece0") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=7fc91bb6817c") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=3707825eb21f") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1004,6 +1004,54 @@ td[data-align="right"] .table-cell { text-align: right; font-variant-numeric: ta
 .tc-del { display: inline-block; width: 2px; height: 1.15em; margin: 0 -1px; vertical-align: -0.2em; background: var(--brand); opacity: 0.45; border-radius: 1px; }
 .tc-del-line { margin-left: 2px; }
 .typography-tool.is-drop .tool-editor { border-color: var(--brand); }
+/* Markdown word counter: calm summary cards and clickable heading outline on the right. */
+.counter-tool.is-drop .tool-editor { border-color: var(--brand); }
+.counter-panel {
+  height: var(--tool-h); overflow: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: 14px;
+  padding: 16px 18px; background: var(--ivory); border: 1px solid var(--line); border-radius: 14px;
+}
+.counter-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.counter-kpi {
+  padding: 10px 14px; background: var(--parchment); border: 1px solid var(--line-faint); border-radius: 12px;
+}
+.counter-kpi-val {
+  margin: 0; font-family: var(--serif); font-size: var(--text-title); font-weight: 500;
+  line-height: 1.25; color: var(--near-black); font-variant-numeric: tabular-nums;
+}
+.counter-kpi-label { margin: 2px 0 0; font-size: var(--text-meta); line-height: 1.35; color: var(--stone); }
+.counter-section-title {
+  margin: 0 0 6px; font-size: var(--text-meta); font-weight: 500; color: var(--stone);
+}
+.counter-details {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 20px;
+  margin: 0; padding: 0; list-style: none;
+}
+.counter-details li {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  padding: 4px 0; border-bottom: 1px solid var(--line-faint); font-size: var(--text-button);
+}
+.counter-details span { color: var(--olive); }
+.counter-details b { font-weight: 500; color: var(--near-black); font-variant-numeric: tabular-nums; }
+.counter-outline-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.counter-outline-btn {
+  display: block; width: 100%; padding: 5px 8px; border: 0; border-radius: 8px; background: none;
+  font: inherit; font-size: var(--text-meta); line-height: 1.45; color: var(--olive); text-align: left;
+  cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  transition: background 0.12s, color 0.12s;
+}
+.counter-outline-btn:hover { background: var(--warm-sand); color: var(--near-black); }
+.counter-outline-btn:focus { outline: none; }
+.counter-outline-item.is-h2 .counter-outline-btn { padding-left: 20px; }
+.counter-outline-item.is-h3 .counter-outline-btn { padding-left: 32px; }
+.counter-outline-item.is-h4 .counter-outline-btn { padding-left: 44px; }
+.counter-outline-empty { margin: 0; font-size: var(--text-meta); color: var(--stone); }
+@media (max-width: 880px) {
+  .counter-panel { height: auto; max-height: none; }
+}
+@media (max-width: 520px) {
+  .counter-kpis, .counter-details { grid-template-columns: minmax(0, 1fr); }
+}
 /* HTML to Markdown: the pasted copy, laid out plainly enough to check what
    came along, never styled past what the Markdown can keep. */
 .h2m-source {
@@ -1432,7 +1480,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
         <p class="foot-name">MiaoYan · <span class="cn" lang="zh-Hant">語</span></p>
         <p class="foot-about">A light, native Markdown notebook</p>
       </div>
-      <nav class="foot-cols" aria-label="Footer"><div class="foot-col"><p class="foot-col-title">Product</p><a href="https://apps.apple.com/app/id6759252269" target="_blank" rel="noopener" data-store>App Store</a><a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a><a href="/releases/">Release Notes</a><a href="https://x.com/HiTw93" target="_blank" rel="noopener">X</a><a href="https://t.me/+9f9gf4ZrFSQ2OWVl" target="_blank" rel="noopener">Telegram</a></div><div class="foot-col"><p class="foot-col-title">Help</p><a href="/#faq">FAQ</a><a href="/blog/">Blog</a><a href="/learn/">Learn Markdown</a><a href="/privacy.html">Privacy</a></div><div class="foot-col"><p class="foot-col-title">Write</p><a href="/tools/mermaid-editor/">Mermaid Editor</a><a href="/tools/markdown-table-generator/">Table Generator</a><a href="/tools/markdown-viewer/">Markdown Viewer</a><a href="/tools/markmap-editor/">Markmap Editor</a><a href="/tools/chinese-typography-cleaner/">Chinese Typography</a></div><div class="foot-col"><p class="foot-col-title">Convert</p><a href="/tools/html-to-markdown/">HTML to Markdown</a><a href="/tools/markdown-to-word/">Markdown to Word</a><a href="/tools/markdown-to-image/">Markdown to Image</a><a href="/tools/markdown-slides/">Markdown Slides</a><a href="/tools/netnewswire-theme/">NetNewsWire Theme</a></div><div class="foot-col"><p class="foot-col-title">More Apps</p><a href="https://mole.fit" target="_blank" rel="noopener">Mole <span class="foot-cn" lang="zh-Hans">鼹</span></a><a href="https://yado.house" target="_blank" rel="noopener">Yado <span class="foot-cn" lang="zh-Hant">宿</span></a><a href="https://pake.run" target="_blank" rel="noopener">Pake <span class="foot-cn" lang="zh-Hant">殼</span></a><a href="https://kaku.fun" target="_blank" rel="noopener">Kaku <span class="foot-cn" lang="zh-Hant">書</span></a></div></nav>
+      <nav class="foot-cols" aria-label="Footer"><div class="foot-col"><p class="foot-col-title">Product</p><a href="https://apps.apple.com/app/id6759252269" target="_blank" rel="noopener" data-store>App Store</a><a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a><a href="/releases/">Release Notes</a><a href="https://x.com/HiTw93" target="_blank" rel="noopener">X</a><a href="https://t.me/+9f9gf4ZrFSQ2OWVl" target="_blank" rel="noopener">Telegram</a></div><div class="foot-col"><p class="foot-col-title">Help</p><a href="/#faq">FAQ</a><a href="/blog/">Blog</a><a href="/learn/">Learn Markdown</a><a href="/privacy.html">Privacy</a></div><div class="foot-col"><p class="foot-col-title">Write</p><a href="/tools/mermaid-editor/">Mermaid Editor</a><a href="/tools/markdown-table-generator/">Table Generator</a><a href="/tools/markdown-viewer/">Markdown Viewer</a><a href="/tools/markmap-editor/">Markmap Editor</a><a href="/tools/chinese-typography-cleaner/">Chinese Typography</a><a href="/tools/markdown-word-counter/">Word Counter</a></div><div class="foot-col"><p class="foot-col-title">Convert</p><a href="/tools/html-to-markdown/">HTML to Markdown</a><a href="/tools/markdown-to-pdf/">Markdown to PDF</a><a href="/tools/markdown-to-wechat/">Markdown to WeChat</a><a href="/tools/markdown-to-word/">Markdown to Word</a><a href="/tools/markdown-to-image/">Markdown to Image</a><a href="/tools/markdown-slides/">Markdown Slides</a><a href="/tools/netnewswire-theme/">NetNewsWire Theme</a></div><div class="foot-col"><p class="foot-col-title">More Apps</p><a href="https://mole.fit" target="_blank" rel="noopener">Mole <span class="foot-cn" lang="zh-Hans">鼹</span></a><a href="https://yado.house" target="_blank" rel="noopener">Yado <span class="foot-cn" lang="zh-Hant">宿</span></a><a href="https://pake.run" target="_blank" rel="noopener">Pake <span class="foot-cn" lang="zh-Hant">殼</span></a><a href="https://kaku.fun" target="_blank" rel="noopener">Kaku <span class="foot-cn" lang="zh-Hant">書</span></a></div></nav>
     </div>
   </div>
 </footer>
@@ -1490,6 +1538,6 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
   });
 })();
 </script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}(function(){if(/^(1366x1366|1280x1200)$/.test(screen.width+'x'+screen.height))return;document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-store]'))gtag('event','store_click')});function load(){gtag('js',new Date());gtag('config','G-5M47BM3L9Y',{anonymize_ip:true,page_location:location.href.split('#')[0]});var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-5M47BM3L9Y';document.head.appendChild(s)}function idle(){window.requestIdleCallback?requestIdleCallback(load,{timeout:3000}):setTimeout(load,1)}function arm(){document.readyState==='complete'?idle():addEventListener('load',idle,{once:true})}document.prerendering?document.addEventListener('prerenderingchange',arm,{once:true}):arm()})()</script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}(function(){if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname)||/^(1366x1366|1280x1200)$/.test(screen.width+'x'+screen.height))return;document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-store]'))gtag('event','store_click')});function load(){gtag('js',new Date());gtag('config','G-5M47BM3L9Y',{anonymize_ip:true,page_location:location.href.split('#')[0]});var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-5M47BM3L9Y';document.head.appendChild(s)}function idle(){window.requestIdleCallback?requestIdleCallback(load,{timeout:3000}):setTimeout(load,1)}function arm(){document.readyState==='complete'?idle():addEventListener('load',idle,{once:true})}document.prerendering?document.addEventListener('prerenderingchange',arm,{once:true}):arm()})()</script>
 </body>
 </html>

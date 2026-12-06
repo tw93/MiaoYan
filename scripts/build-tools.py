@@ -53,7 +53,7 @@ UI = {
             "title": "Markdown Tools",
             "head_title": "Free Markdown Tools: Mermaid, Markmap, tables and preview",
             "lede": "Small tools for writing Markdown, free and in your browser.",
-            "description": "Free browser tools from MiaoYan: a Mermaid live editor, a Markmap mind map editor, a Markdown table generator, a Markdown viewer, Markdown slides, Markdown to Word, Markdown to image and HTML to Markdown converters and a Chinese typography cleaner.",
+            "description": "Free browser tools from MiaoYan: a Mermaid live editor, a Markmap mind map editor, a Markdown table generator, a Markdown viewer, a Markdown word counter, Markdown slides, Markdown to PDF, WeChat, Word, image and HTML to Markdown converters and a Chinese typography cleaner.",
             "learn_group": "Learn",
             "learn_title": "Learn Markdown",
             "learn_lede": "26 levels, one way of writing in each: make your text draw the same as the goal and the level is done.",
@@ -186,6 +186,7 @@ UI = {
             "png": "Download image",
             "copy_image": "Copy image",
             "copy": "Copy formatted",
+            "copy_wechat": "Copy for WeChat",
             "export": "Export",
             "app_title": "Read and write it in MiaoYan",
             "app_text": "MiaoYan, a Markdown notebook for Mac, iPhone and iPad, keeps every note as a plain .md file, and this preview is drawn with its stylesheets.",
@@ -195,7 +196,9 @@ UI = {
                 "opened": "Opened {name}.",
                 "fileType": "Open a Markdown or text file under 5 MB.",
                 "copied": "Copied with its styles, ready to paste into a document or an email.",
+                "copiedLinks": "Copied for WeChat. {n} external links were moved to bottom references.",
                 "copiedMath": " Formulas are copied as their TeX source.",
+                "references": "References",
                 "word": "{n} word",
                 "words": "{n} words",
                 "copyFailed": "This browser did not allow copying.",
@@ -223,6 +226,61 @@ UI = {
             "app_text": "MiaoYan is a Markdown notebook for Mac, iPhone and iPad that keeps every note as a plain .md file, and this page lays a note out with its preview stylesheets before it goes into Word.",
             "app_alt": "MiaoYan on a Mac, with the note list on the left and a note in its preview on the right",
             "app_shot": "preview",
+        },
+        "pdf": {
+            "app_title": "Export PDF right from MiaoYan",
+            "app_text": "MiaoYan is a Markdown notebook for Mac, iPhone and iPad that keeps every note as a plain .md file, with one-click PDF export built into the app using these same preview styles.",
+            "app_alt": "MiaoYan on a Mac, with the note list on the left and a note in its preview on the right",
+            "app_shot": "preview",
+        },
+        "wechat": {
+            "app_title": "Draft articles in MiaoYan",
+            "app_text": "MiaoYan is a Markdown notebook for Mac, iPhone and iPad that keeps every note as a plain .md file, formatted with this same warm-paper typography before you copy or share.",
+            "app_alt": "MiaoYan on a Mac, with the note list on the left and a note in its preview on the right",
+            "app_shot": "preview",
+        },
+        "counter": {
+            "open": "Open file",
+            "code": "Markdown",
+            "ignore_fm": "Ignore frontmatter",
+            "ignore_code": "Ignore code blocks",
+            "strip_md": "Strip Markdown",
+            "copy": "Copy stats",
+            "clear": "Clear",
+            "undo": "Undo",
+            "details_title": "Details",
+            "outline_title": "Heading outline",
+            "app_title": "See live word count in MiaoYan",
+            "app_text": "MiaoYan is a Markdown notebook for Mac, iPhone and iPad that counts CJK characters and English words in real time with this exact rule while you write.",
+            "app_alt": "MiaoYan on a Mac, with Markdown on the left and its preview on the right",
+            "app_shot": "split",
+            "labels": {
+                "words": "Words",
+                "read": "Reading time",
+                "speak": "Speaking time",
+                "charsNoSpaces": "Chars (no spaces)",
+                "cjk": "CJK characters",
+                "latin": "English words",
+                "chars": "Total characters",
+                "paragraphs": "Paragraphs",
+                "lines": "Non-empty lines",
+                "sentences": "Sentences",
+                "headings": "Headings",
+                "code": "Code blocks",
+                "links": "Links",
+                "images": "Images",
+            },
+            "strings": {
+                "opened": "Opened {name}.",
+                "fileType": "Open a Markdown or text file under 5 MB.",
+                "copied": "Statistics copied.",
+                "copyFailed": "This browser did not allow copying.",
+                "cleared": "Cleared.",
+                "noHeadings": "No headings found yet.",
+                "zeroMin": "0 min",
+                "minute": "{n} min",
+                "minutes": "{n} min",
+            },
         },
         "table": {
             "add_row": "Add row",
@@ -293,7 +351,7 @@ UI = {
             "title": "Markdown 在线工具",
             "head_title": "Markdown 在线工具：Mermaid、Markmap 思维导图、表格和预览",
             "lede": "写 Markdown 时顺手用的几个小工具，免费，打开浏览器就能用。",
-            "description": "妙言的免费在线工具，Mermaid 在线编辑器、Markmap 思维导图、Markdown 表格生成器、Markdown 在线预览、妙言 PPT、Markdown 转 Word、Markdown 转长图、网页转 Markdown，以及中英文排版整理。",
+            "description": "妙言的免费在线工具，Mermaid 在线编辑器、Markmap 思维导图、Markdown 表格生成器、Markdown 在线预览、妙言 Markdown 字数统计、妙言 PPT、妙言 Markdown 转 PDF、妙言 Markdown 公众号排版、Markdown 转 Word、Markdown 转长图、网页转 Markdown，以及中英文排版整理。",
             "learn_group": "学习",
             "learn_title": "Markdown 闯关",
             "learn_lede": "26 关，每关学一种写法，让你写的和目标排出来一样就过关，做完常用的 Markdown 就都会了。",
@@ -425,6 +483,7 @@ UI = {
             "png": "下载长图",
             "copy_image": "复制长图",
             "copy": "复制到公众号",
+            "copy_wechat": "复制到公众号",
             "export": "导出",
             "app_title": "在妙言里读和写",
             "app_text": "妙言是 Mac、iPhone 和 iPad 上的 Markdown 笔记本，每篇笔记都是一个普通的 .md 文件，这里的预览用的就是它的样式表。",
@@ -464,6 +523,61 @@ UI = {
             "app_text": "妙言是 Mac、iPhone 和 iPad 上的 Markdown 笔记本，每篇笔记都是一个普通的 .md 文件，这个页面用它的预览样式排好版再放进 Word。",
             "app_alt": "Mac 上的妙言，左边是笔记列表，右边是一篇笔记的预览",
             "app_shot": "preview",
+        },
+        "pdf": {
+            "app_title": "在妙言里直接导出 PDF",
+            "app_text": "妙言是 Mac、iPhone 和 iPad 上的 Markdown 笔记本，每篇笔记都是普通的 .md 文件，应用内自带同款排版的一键导出 PDF。",
+            "app_alt": "Mac 上的妙言，左边是笔记列表，右边是一篇笔记的预览",
+            "app_shot": "preview",
+        },
+        "wechat": {
+            "app_title": "在妙言里写公众号文章",
+            "app_text": "妙言是 Mac、iPhone 和 iPad 上的 Markdown 笔记本，每篇笔记都是普通的 .md 文件，用这套暖纸排版写完就能直接复制发布。",
+            "app_alt": "Mac 上的妙言，左边是笔记列表，右边是一篇笔记的预览",
+            "app_shot": "preview",
+        },
+        "counter": {
+            "open": "打开文件",
+            "code": "Markdown",
+            "ignore_fm": "忽略 Frontmatter",
+            "ignore_code": "忽略代码块",
+            "strip_md": "去语法统计",
+            "copy": "复制统计",
+            "clear": "清空",
+            "undo": "撤销",
+            "details_title": "详细统计",
+            "outline_title": "标题大纲",
+            "app_title": "在妙言里实时看字数",
+            "app_text": "妙言是 Mac、iPhone 和 iPad 上的 Markdown 笔记本，写作时底部会按这套完全相同的中英文规则实时统计字数。",
+            "app_alt": "Mac 上的妙言，左边是 Markdown，右边是它的预览",
+            "app_shot": "split",
+            "labels": {
+                "words": "总字数",
+                "read": "预计阅读",
+                "speak": "预计朗读",
+                "charsNoSpaces": "字符数（不含空格）",
+                "cjk": "中文字符",
+                "latin": "英文词数",
+                "chars": "总字符数",
+                "paragraphs": "段落数",
+                "lines": "非空行数",
+                "sentences": "句子数",
+                "headings": "标题数",
+                "code": "代码块",
+                "links": "链接数",
+                "images": "图片数",
+            },
+            "strings": {
+                "opened": "已打开 {name}。",
+                "fileType": "打开的需要是 5 MB 以内的 Markdown 或文本文件。",
+                "copied": "统计结果已复制。",
+                "copyFailed": "这个浏览器不允许复制。",
+                "cleared": "已清空内容。",
+                "noHeadings": "当前文档还没有标题。",
+                "zeroMin": "0 分钟",
+                "minute": "{n} 分钟",
+                "minutes": "{n} 分钟",
+            },
         },
         "table": {
             "add_row": "加一行",
@@ -694,8 +808,11 @@ SAVE_SOURCE = {
     "markmap-editor": ("#markmap-code", "markmap"),
     "markdown-table-generator": ("#table-md", ""),
     "markdown-viewer": ("#viewer-code", ""),
+    "markdown-to-pdf": ("#viewer-code", ""),
+    "markdown-to-wechat": ("#viewer-code", ""),
     "markdown-to-word": ("#viewer-code", ""),
     "markdown-to-image": ("#viewer-code", ""),
+    "markdown-word-counter": ("#counter-code", ""),
     "markdown-slides": ("#ppt-code", ""),
     "html-to-markdown": ("#h2m-code", ""),
     "chinese-typography-cleaner": ("#typography-code", ""),
@@ -1045,10 +1162,13 @@ PREVIEW_PAGE_CSS = (
 
 
 def viewer_page(tool, lang):
-    """The Markdown viewer, and with tool markdown-to-word or markdown-to-image
-    the same tool led by its Word download or its long image."""
-    word = tool["slug"] == "markdown-to-word"
-    image = tool["slug"] == "markdown-to-image"
+    """The Markdown viewer, and its focused single-goal views: PDF, WeChat, Word and long image."""
+    slug = tool["slug"]
+    word = slug == "markdown-to-word"
+    image = slug == "markdown-to-image"
+    pdf = slug == "markdown-to-pdf"
+    wechat = slug == "markdown-to-wechat"
+    phone_default = image or wechat
     ui = UI[lang]["viewer"]
     sample = (SRC / f"markdown-viewer-sample.{lang}.md").read_text(encoding="utf-8").rstrip("\n")
     data = {
@@ -1061,12 +1181,28 @@ def viewer_page(tool, lang):
         "css": [versioned(f"assets/vendor/preview/{c}.css") for c in PREVIEW_CSS],
         "pageCss": PREVIEW_PAGE_CSS,
         "site": SITE,
-        # The Chinese page copies for WeChat articles (links become references).
-        "wechat": lang == "zh",
+        # The Chinese viewer and both languages of the WeChat formatter turn external links into bottom references.
+        "wechat": wechat or lang == "zh",
         "strings": ui["strings"],
         "docx": [versioned("assets/vendor/docx-9.15.3.js")],
     }
-    if image:
+    if pdf:
+        data["tool"] = "markdown-to-pdf"
+        data["draftKey"] = "miaoyan.markdown-to-pdf.draft"
+        actions = (
+            f'<button type="button" class="btn btn-primary" data-action="pdf">{esc(ui["pdf"])}</button>'
+            f'<button type="button" class="btn btn-ghost" data-action="html">{esc(ui["html"])}</button>'
+            f'<button type="button" class="btn btn-ghost" data-action="md">{esc(ui["md"])}</button>'
+        )
+    elif wechat:
+        data["tool"] = "markdown-to-wechat"
+        data["draftKey"] = "miaoyan.markdown-to-wechat.draft"
+        actions = (
+            f'<button type="button" class="btn btn-primary" data-action="copy">{esc(ui["copy_wechat"])}</button>'
+            f'<button type="button" class="btn btn-ghost" data-action="png">{esc(ui["png"])}</button>'
+            f'<button type="button" class="btn btn-ghost" data-action="md">{esc(ui["md"])}</button>'
+        )
+    elif image:
         data["tool"] = "markdown-to-image"
         data["draftKey"] = "miaoyan.markdown-to-image.draft"
         actions = (
@@ -1099,14 +1235,14 @@ def viewer_page(tool, lang):
     <div class="table-bar">
       <label class="tool-chip viewer-open">{esc(ui["open"])}<input type="file" id="viewer-file" accept=".md,.markdown,.mdown,.mkd,.txt,text/markdown,text/plain" class="visually-hidden"></label>
       <button type="button" class="tool-chip" id="viewer-only" aria-pressed="false">{esc(ui["preview_only"])}</button>
-      <button type="button" class="tool-chip" id="viewer-phone" aria-pressed="{str(image).lower()}">{esc(ui["phone"])}</button>
+      <button type="button" class="tool-chip" id="viewer-phone" aria-pressed="{str(phone_default).lower()}">{esc(ui["phone"])}</button>
     </div>
     <div class="tool-grid viewer-grid" id="viewer-grid">
       <div class="tool-editor">
         <label class="visually-hidden" for="viewer-code">{esc(ui["code"])}</label>
         <textarea id="viewer-code" class="tool-code viewer-code" data-highlight spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="soft">{esc(sample)}</textarea>
       </div>
-      <div class="viewer-frame{' is-phone' if image else ''}"><iframe id="viewer-preview" title="{esc(ui["preview"])}" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-modals" srcdoc="&lt;!doctype html&gt;&lt;title&gt;&lt;/title&gt;"></iframe></div>
+      <div class="viewer-frame{' is-phone' if phone_default else ''}"><iframe id="viewer-preview" title="{esc(ui["preview"])}" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-modals" srcdoc="&lt;!doctype html&gt;&lt;title&gt;&lt;/title&gt;"></iframe></div>
     </div>
     <div class="tool-foot">
       <p class="tool-status" id="viewer-status" role="status" aria-live="polite"></p>
@@ -1119,6 +1255,60 @@ def viewer_page(tool, lang):
     return tool_page(tool, lang, category="UtilitiesApplication", tool_html=tool_html,
                      data_id="viewer-data", data=data, script="assets/tools/markdown-viewer.js",
                      before=("assets/tools/md-highlight.js", "assets/tools/md-editor.js", "assets/tools/md-rules.js"))
+
+
+def counter_page(tool, lang):
+    """Markdown word counter: syntax-highlighted editor on the left, live MiaoYan
+    statistics and clickable heading outline on the right."""
+    ui = UI[lang]["counter"]
+    labels = ui["labels"]
+    sample = (SRC / f"markdown-word-counter-sample.{lang}.md").read_text(encoding="utf-8").rstrip("\n")
+    data = {"lang": lang, "labels": labels, "strings": ui["strings"]}
+    detail_rows = "".join(
+        f'<li><span>{esc(labels[k])}</span><b id="stat-{k}">0</b></li>'
+        for k in ("cjk", "latin", "chars", "paragraphs", "lines", "sentences", "headings", "code", "links", "images")
+    )
+    tool_html = f"""  <div class="tool counter-tool" id="counter-tool">
+    <div class="table-bar">
+      <label class="tool-chip viewer-open">{esc(ui["open"])}<input type="file" id="counter-file" accept=".md,.markdown,.mdown,.mkd,.txt,text/markdown,text/plain" class="visually-hidden"></label>
+      <button type="button" class="tool-chip" id="counter-frontmatter" aria-pressed="true">{esc(ui["ignore_fm"])}</button>
+      <button type="button" class="tool-chip" id="counter-ignore-code" aria-pressed="true">{esc(ui["ignore_code"])}</button>
+      <button type="button" class="tool-chip" id="counter-strip-md" aria-pressed="true">{esc(ui["strip_md"])}</button>
+    </div>
+    <div class="tool-grid">
+      <div class="tool-editor">
+        <label class="visually-hidden" for="counter-code">{esc(ui["code"])}</label>
+        <textarea id="counter-code" class="tool-code viewer-code" data-highlight spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="soft">{esc(sample)}</textarea>
+      </div>
+      <div class="counter-panel" aria-live="polite">
+        <div class="counter-kpis">
+          <div class="counter-kpi"><p class="counter-kpi-val" id="stat-words">0</p><p class="counter-kpi-label">{esc(labels["words"])}</p></div>
+          <div class="counter-kpi"><p class="counter-kpi-val" id="stat-read">0</p><p class="counter-kpi-label">{esc(labels["read"])}</p></div>
+          <div class="counter-kpi"><p class="counter-kpi-val" id="stat-speak">0</p><p class="counter-kpi-label">{esc(labels["speak"])}</p></div>
+          <div class="counter-kpi"><p class="counter-kpi-val" id="stat-chars-no-space">0</p><p class="counter-kpi-label">{esc(labels["charsNoSpaces"])}</p></div>
+        </div>
+        <div>
+          <p class="counter-section-title">{esc(ui["details_title"])}</p>
+          <ul class="counter-details">{detail_rows}</ul>
+        </div>
+        <div>
+          <p class="counter-section-title">{esc(ui["outline_title"])}</p>
+          <div id="counter-outline"></div>
+        </div>
+      </div>
+    </div>
+    <div class="tool-foot">
+      <p class="tool-status" id="counter-status" role="status" aria-live="polite"></p>
+      <button type="button" class="tool-undo" id="counter-undo" hidden>{esc(ui["undo"])}</button>
+    </div>
+    <div class="tool-actions">
+      <button type="button" class="btn btn-primary" data-action="copy">{esc(ui["copy"])}</button>
+      <button type="button" class="btn btn-ghost" data-action="clear">{esc(ui["clear"])}</button>
+    </div>
+  </div>"""
+    return tool_page(tool, lang, category="UtilitiesApplication", tool_html=tool_html,
+                     data_id="counter-data", data=data, script="assets/tools/markdown-word-counter.js",
+                     before=("assets/tools/md-highlight.js", "assets/tools/md-editor.js"))
 
 
 APP_TEXT_FONT = "-apple-system, BlinkMacSystemFont, Helvetica Neue, PingFang SC, Hiragino Sans GB, Microsoft YaHei UI, Microsoft YaHei, Arial, sans-serif"
@@ -1391,20 +1581,23 @@ def nnw_page(tool, lang):
 # (maintainer 2026-11-25, after YouMind's tools page, which asks which task
 # you want to finish before listing tools).
 HUB_GROUPS = (
-    ("write", ("mermaid-editor", "markdown-table-generator", "markdown-viewer", "markmap-editor", "chinese-typography-cleaner")),
-    ("convert", ("html-to-markdown", "markdown-to-word", "markdown-to-image", "markdown-slides", "netnewswire-theme")),
+    ("write", ("mermaid-editor", "markdown-table-generator", "markdown-viewer", "markmap-editor", "chinese-typography-cleaner", "markdown-word-counter")),
+    ("convert", ("html-to-markdown", "markdown-to-pdf", "markdown-to-wechat", "markdown-to-word", "markdown-to-image", "markdown-slides", "netnewswire-theme")),
 )
 
 RELATED_TOOLS = {
     "mermaid-editor": ("markmap-editor", "markdown-viewer", "markdown-slides"),
     "markdown-table-generator": ("markdown-viewer", "html-to-markdown", "markdown-to-word"),
-    "markdown-viewer": ("markdown-to-word", "markdown-to-image", "markdown-slides"),
+    "markdown-viewer": ("markdown-to-pdf", "markdown-to-wechat", "markdown-word-counter"),
     "markmap-editor": ("mermaid-editor", "markdown-slides", "markdown-viewer"),
-    "chinese-typography-cleaner": ("markdown-viewer", "markdown-to-word", "markdown-to-image"),
+    "chinese-typography-cleaner": ("markdown-to-wechat", "markdown-word-counter", "markdown-viewer"),
+    "markdown-word-counter": ("chinese-typography-cleaner", "markdown-viewer", "markdown-to-pdf"),
     "html-to-markdown": ("markdown-viewer", "chinese-typography-cleaner", "markdown-to-word"),
-    "markdown-to-word": ("markdown-viewer", "markdown-to-image", "html-to-markdown"),
-    "markdown-to-image": ("markdown-viewer", "chinese-typography-cleaner", "markdown-slides"),
-    "markdown-slides": ("markdown-viewer", "mermaid-editor", "markmap-editor"),
+    "markdown-to-pdf": ("markdown-to-word", "markdown-viewer", "markdown-slides"),
+    "markdown-to-wechat": ("chinese-typography-cleaner", "markdown-to-image", "markdown-word-counter"),
+    "markdown-to-word": ("markdown-to-pdf", "markdown-to-image", "html-to-markdown"),
+    "markdown-to-image": ("markdown-to-wechat", "markdown-to-pdf", "markdown-slides"),
+    "markdown-slides": ("markdown-to-pdf", "mermaid-editor", "markmap-editor"),
     "netnewswire-theme": ("html-to-markdown", "markdown-viewer", "chinese-typography-cleaner"),
 }
 
@@ -1512,8 +1705,8 @@ def llms_block(tools):
     return "\n" + "\n".join(lines) + "\n"
 
 
-PAGES = {"mermaid-editor": mermaid_page, "markdown-table-generator": table_page, "markdown-viewer": viewer_page, "markmap-editor": markmap_page, "chinese-typography-cleaner": typography_page, "html-to-markdown": h2m_page, "markdown-to-word": viewer_page, "markdown-to-image": viewer_page, "markdown-slides": ppt_page, "netnewswire-theme": nnw_page}
-PAGE_KEY = {"mermaid-editor": "mermaid", "markdown-table-generator": "table", "markdown-viewer": "viewer", "markmap-editor": "markmap", "chinese-typography-cleaner": "typography", "html-to-markdown": "h2m", "markdown-to-word": "word", "markdown-to-image": "image", "markdown-slides": "ppt", "netnewswire-theme": "nnw"}
+PAGES = {"mermaid-editor": mermaid_page, "markdown-table-generator": table_page, "markdown-viewer": viewer_page, "markmap-editor": markmap_page, "chinese-typography-cleaner": typography_page, "markdown-word-counter": counter_page, "html-to-markdown": h2m_page, "markdown-to-pdf": viewer_page, "markdown-to-wechat": viewer_page, "markdown-to-word": viewer_page, "markdown-to-image": viewer_page, "markdown-slides": ppt_page, "netnewswire-theme": nnw_page}
+PAGE_KEY = {"mermaid-editor": "mermaid", "markdown-table-generator": "table", "markdown-viewer": "viewer", "markmap-editor": "markmap", "chinese-typography-cleaner": "typography", "markdown-word-counter": "counter", "html-to-markdown": "h2m", "markdown-to-pdf": "pdf", "markdown-to-wechat": "wechat", "markdown-to-word": "word", "markdown-to-image": "image", "markdown-slides": "ppt", "netnewswire-theme": "nnw"}
 
 
 def outputs(tools):

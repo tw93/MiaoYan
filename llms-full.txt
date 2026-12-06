@@ -229,8 +229,8 @@ Complete index of all 83 guides. English posts are at https://miaoyan.app/blog/ 
 <!-- tools:start -->
 ## Tools
 
-- [Markdown Tools](https://miaoyan.app/tools/): Free browser tools from MiaoYan: a Mermaid live editor, a Markmap mind map editor, a Markdown table generator, a Markdown viewer, Markdown slides, Markdown to Word, Markdown to image and HTML to Markdown converters and a Chinese typography cleaner.
-- [Markdown 在线工具](https://miaoyan.app/zh/tools/): 妙言的免费在线工具，Mermaid 在线编辑器、Markmap 思维导图、Markdown 表格生成器、Markdown 在线预览、妙言 PPT、Markdown 转 Word、Markdown 转长图、网页转 Markdown，以及中英文排版整理。
+- [Markdown Tools](https://miaoyan.app/tools/): Free browser tools from MiaoYan: a Mermaid live editor, a Markmap mind map editor, a Markdown table generator, a Markdown viewer, a Markdown word counter, Markdown slides, Markdown to PDF, WeChat, Word, image and HTML to Markdown converters and a Chinese typography cleaner.
+- [Markdown 在线工具](https://miaoyan.app/zh/tools/): 妙言的免费在线工具，Mermaid 在线编辑器、Markmap 思维导图、Markdown 表格生成器、Markdown 在线预览、妙言 Markdown 字数统计、妙言 PPT、妙言 Markdown 转 PDF、妙言 Markdown 公众号排版、Markdown 转 Word、Markdown 转长图、网页转 Markdown，以及中英文排版整理。
 - [Mermaid Live Editor](https://miaoyan.app/tools/mermaid-editor/): A free Mermaid live editor in your browser: flowcharts, sequence diagrams, timelines, Gantt charts and more, with SVG and PNG export and links that carry the diagram.
 - [Mermaid 在线编辑器](https://miaoyan.app/zh/tools/mermaid-editor/): 免费的 Mermaid 在线编辑器，在浏览器里实时画流程图、时序图、时间线和甘特图，可以导出 SVG、PNG，也能生成带着整张图的分享链接。
 - [Markdown Table Generator](https://miaoyan.app/tools/markdown-table-generator/): A free Markdown table generator in your browser: paste from Excel, Google Sheets, CSV or TSV, set each column's alignment, and copy a pipe table with its columns lined up, Chinese and Japanese included.
@@ -251,6 +251,12 @@ Complete index of all 83 guides. English posts are at https://miaoyan.app/blog/ 
 - [妙言 PPT](https://miaoyan.app/zh/tools/markdown-slides/): 免费的 Markdown 转 PPT 在线工具，--- 分页，代码可以逐行高亮，支持 LaTeX 公式、背景色和分步出现，能全屏演示、存成 PDF，用的是妙言 PPT 模式的浅色和深色主题。
 - [MiaoYan Theme for NetNewsWire](https://miaoyan.app/tools/netnewswire-theme/): A free, open source theme for NetNewsWire on Mac, iPhone and iPad that sets Chinese and English articles at a 1.7 line height with 0.5px tracking, keeps blue links and a green accent, follows the system's light and dark appearance and installs with one click.
 - [NetNewsWire 妙言主题](https://miaoyan.app/zh/tools/netnewswire-theme/): 免费开源的 NetNewsWire 主题，Mac、iPhone 和 iPad 上都能用，正文行高 1.7、字距 0.5px，中文文章读起来不挤，链接蓝色、点缀绿色，跟着系统切换浅色和深色，一键安装。
+- [Markdown to PDF](https://miaoyan.app/tools/markdown-to-pdf/): A free online Markdown to PDF converter that runs locally in your browser: keeps headings, tables, highlighted code, task lists, LaTeX math and vector Mermaid diagrams, with zero uploads.
+- [妙言 Markdown 转 PDF](https://miaoyan.app/zh/tools/markdown-to-pdf/): 免费的 Markdown 转 PDF 在线工具，全程在浏览器本地运行，不上传文件，导出保留标题、表格、代码高亮、任务清单、LaTeX 数学公式和矢量 Mermaid 流程图。
+- [Markdown to WeChat & Rich Text](https://miaoyan.app/tools/markdown-to-wechat/): A free online Markdown to WeChat and rich text formatter: 375px mobile preview, inline code highlight colors, Mermaid diagrams rasterized to PNG and external links converted into bottom references.
+- [妙言 Markdown 公众号排版](https://miaoyan.app/zh/tools/markdown-to-wechat/): 免费的 Markdown 微信公众号排版工具，默认 375px 手机阅读宽度预览，一键复制到公众号后台保留代码高亮、引用和表格，自动将外部链接转为文末参考链接，Mermaid 图自动转高清 PNG。
+- [Markdown Word Counter](https://miaoyan.app/tools/markdown-word-counter/): A free online Markdown word counter that counts Chinese characters and English words accurately, estimates reading and speaking time, ignores frontmatter and fenced code blocks on toggle, and lists a clickable heading outline.
+- [妙言 Markdown 字数统计](https://miaoyan.app/zh/tools/markdown-word-counter/): 免费的 Markdown 字数统计工具，按妙言客户端口径精确统计中英文混排字数、字符数、段落和阅读与朗读时长，支持一键忽略 YAML Frontmatter 与代码块，并实时提取可点击跳转的标题大纲。
 <!-- tools:end -->
 
 <!-- learn:start -->

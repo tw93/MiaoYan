@@ -1,4 +1,4 @@
-Select the note and choose File > Export > PDF. MiaoYan prints the rendered preview onto a fixed A4 page and saves `Title.pdf` in Downloads. There are no settings for paper size, margins, headers, or a dark page. The text follows the Preview Font setting, and a page break can be written into the note as raw HTML. For US Letter or other margins, use Pandoc, Typora, or another app's print dialog.
+Select the note and choose File > Export > PDF. MiaoYan prints the rendered preview onto a fixed A4 page and saves `Title.pdf` in Downloads. There are no settings for paper size, margins, headers, or a dark page. The text follows the Preview Font setting, and a page break can be written into the note as raw HTML. For US Letter, custom margins, or a quick browser conversion without opening an app, use MiaoYan's browser [Markdown to PDF converter](/tools/markdown-to-pdf/), Pandoc, Typora, or another app's print dialog.
 
 ## Export the note
 

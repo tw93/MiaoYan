@@ -79,28 +79,28 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=03709643de83") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=a62e26d70b8c") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=a6483accaa56") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=208e7cccd1d5") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=5f7d86c10076") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=82d7d7fbece0") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=7fc91bb6817c") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=3707825eb21f") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -975,6 +975,54 @@ td[data-align="right"] .table-cell { text-align: right; font-variant-numeric: ta
 .tc-del { display: inline-block; width: 2px; height: 1.15em; margin: 0 -1px; vertical-align: -0.2em; background: var(--brand); opacity: 0.45; border-radius: 1px; }
 .tc-del-line { margin-left: 2px; }
 .typography-tool.is-drop .tool-editor { border-color: var(--brand); }
+/* Markdown word counter: calm summary cards and clickable heading outline on the right. */
+.counter-tool.is-drop .tool-editor { border-color: var(--brand); }
+.counter-panel {
+  height: var(--tool-h); overflow: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: 14px;
+  padding: 16px 18px; background: var(--ivory); border: 1px solid var(--line); border-radius: 14px;
+}
+.counter-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.counter-kpi {
+  padding: 10px 14px; background: var(--parchment); border: 1px solid var(--line-faint); border-radius: 12px;
+}
+.counter-kpi-val {
+  margin: 0; font-family: var(--serif); font-size: var(--text-title); font-weight: 500;
+  line-height: 1.25; color: var(--near-black); font-variant-numeric: tabular-nums;
+}
+.counter-kpi-label { margin: 2px 0 0; font-size: var(--text-meta); line-height: 1.35; color: var(--stone); }
+.counter-section-title {
+  margin: 0 0 6px; font-size: var(--text-meta); font-weight: 500; color: var(--stone);
+}
+.counter-details {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 20px;
+  margin: 0; padding: 0; list-style: none;
+}
+.counter-details li {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  padding: 4px 0; border-bottom: 1px solid var(--line-faint); font-size: var(--text-button);
+}
+.counter-details span { color: var(--olive); }
+.counter-details b { font-weight: 500; color: var(--near-black); font-variant-numeric: tabular-nums; }
+.counter-outline-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.counter-outline-btn {
+  display: block; width: 100%; padding: 5px 8px; border: 0; border-radius: 8px; background: none;
+  font: inherit; font-size: var(--text-meta); line-height: 1.45; color: var(--olive); text-align: left;
+  cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  transition: background 0.12s, color 0.12s;
+}
+.counter-outline-btn:hover { background: var(--warm-sand); color: var(--near-black); }
+.counter-outline-btn:focus { outline: none; }
+.counter-outline-item.is-h2 .counter-outline-btn { padding-left: 20px; }
+.counter-outline-item.is-h3 .counter-outline-btn { padding-left: 32px; }
+.counter-outline-item.is-h4 .counter-outline-btn { padding-left: 44px; }
+.counter-outline-empty { margin: 0; font-size: var(--text-meta); color: var(--stone); }
+@media (max-width: 880px) {
+  .counter-panel { height: auto; max-height: none; }
+}
+@media (max-width: 520px) {
+  .counter-kpis, .counter-details { grid-template-columns: minmax(0, 1fr); }
+}
 /* HTML to Markdown: the pasted copy, laid out plainly enough to check what
    came along, never styled past what the Markdown can keep. */
 .h2m-source {

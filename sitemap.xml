@@ -718,11 +718,11 @@
   <!-- tools:start -->
   <url>
     <loc>https://miaoyan.app/tools/</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/zh/tools/</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/tools/mermaid-editor/</loc>
@@ -803,6 +803,30 @@
   <url>
     <loc>https://miaoyan.app/zh/tools/netnewswire-theme/</loc>
     <lastmod>2026-11-25</lastmod>
+  </url>
+  <url>
+    <loc>https://miaoyan.app/tools/markdown-to-pdf/</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://miaoyan.app/zh/tools/markdown-to-pdf/</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://miaoyan.app/tools/markdown-to-wechat/</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://miaoyan.app/zh/tools/markdown-to-wechat/</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://miaoyan.app/tools/markdown-word-counter/</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://miaoyan.app/zh/tools/markdown-word-counter/</loc>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <!-- tools:end -->
   <!-- learn:start -->
