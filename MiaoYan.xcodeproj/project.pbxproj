@@ -199,6 +199,13 @@
 		D7ED6892200F87BD00FF975A /* Initial in Resources */ = {isa = PBXBuildFile; fileRef = D7ED6891200F87BD00FF975A /* Initial */; };
 		D7F95F3A1FF2759300E2A447 /* NotesTextProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7F95F391FF2759300E2A447 /* NotesTextProcessor.swift */; };
 		DED88A40FE6B4D8A8A6C1573 /* MiaoYanTests/NoteSaveDebounceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B42684E4812440381B81D4A /* MiaoYanTests/NoteSaveDebounceTests.swift */; };
+		F9A100000000000000000011 /* QuickLookMarkdownRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9A10000000000000000000C /* QuickLookMarkdownRenderer.swift */; };
+		F9A100000000000000000012 /* PreviewProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9A10000000000000000000D /* PreviewProvider.swift */; };
+		F9A100000000000000000013 /* MiaoYanQuickLook.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = F9A10000000000000000000B /* MiaoYanQuickLook.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		F9A100000000000000000014 /* CMarkGFM in Frameworks */ = {isa = PBXBuildFile; productRef = F9A100000000000000000018 /* CMarkGFM */; };
+		F9A100000000000000000015 /* MiaoYanCore in Frameworks */ = {isa = PBXBuildFile; productRef = F9A100000000000000000019 /* MiaoYanCore */; };
+		F9A100000000000000000016 /* QuickLookMarkdownRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9A10000000000000000000C /* QuickLookMarkdownRenderer.swift */; };
+		F9A100000000000000000017 /* QuickLookMarkdownRendererTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9A100000000000000000010 /* QuickLookMarkdownRendererTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -208,6 +215,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = D7793C6E1F211C6000CA39B7;
 			remoteInfo = MiaoYan;
+		};
+		F9A10000000000000000001A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D7793C671F211C6000CA39B7 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F9A100000000000000000001;
+			remoteInfo = MiaoYanQuickLook;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -229,6 +243,17 @@
 			dstSubfolderSpec = 7;
 			files = (
 			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F9A100000000000000000009 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				F9A100000000000000000013 /* MiaoYanQuickLook.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
@@ -435,6 +460,12 @@
 		E38D0BC1B6A40BDD6D98E4F5 /* Business/AppEnvironment.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Business/AppEnvironment.swift; sourceTree = SOURCE_ROOT; };
 		b2384ca08b9b4d1389a7bf4e0ae47758 /* FontConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FontConfiguration.swift; sourceTree = "<group>"; };
 		96abbc94aea8fefa85d6bd3fb488f38a /* FontCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FontCatalog.swift; sourceTree = "<group>"; };
+		F9A10000000000000000000B /* MiaoYanQuickLook.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MiaoYanQuickLook.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		F9A10000000000000000000C /* QuickLookMarkdownRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = QuickLookMarkdownRenderer.swift; path = MiaoYanQuickLook/QuickLookMarkdownRenderer.swift; sourceTree = SOURCE_ROOT; };
+		F9A10000000000000000000D /* PreviewProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PreviewProvider.swift; path = MiaoYanQuickLook/PreviewProvider.swift; sourceTree = SOURCE_ROOT; };
+		F9A10000000000000000000E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = Info.plist; path = MiaoYanQuickLook/Info.plist; sourceTree = SOURCE_ROOT; };
+		F9A10000000000000000000F /* MiaoYanQuickLook.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MiaoYanQuickLook.entitlements; sourceTree = SOURCE_ROOT; };
+		F9A100000000000000000010 /* QuickLookMarkdownRendererTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = QuickLookMarkdownRendererTests.swift; path = MiaoYanTests/QuickLookMarkdownRendererTests.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -457,6 +488,15 @@
 			buildActionMask = 2147483647;
 			files = (
 				1E70061177F82690A432E49A /* Cocoa.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F9A100000000000000000007 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F9A100000000000000000014 /* CMarkGFM in Frameworks */,
+				F9A100000000000000000015 /* MiaoYanCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -523,6 +563,7 @@
 		928AEFF5665B95BB43155574 /* MiaoYanTests */ = {
 			isa = PBXGroup;
 			children = (
+				F9A100000000000000000010 /* QuickLookMarkdownRendererTests.swift */,
 				8D372825902F0E2A6F8CCF40 /* MiaoYanTests/ImageLinkParserTests.swift */,
 				8B8E4FEFFB4E4C108508945B /* MiaoYanTests/HtmlManagerTests.swift */,
 				CE67FEBD522A792BEACDDC75 /* MiaoYanTests/FontCatalogTests.swift */,
@@ -580,6 +621,9 @@
 		D7793C661F211C6000CA39B7 = {
 			isa = PBXGroup;
 			children = (
+				F9A10000000000000000000A /* MiaoYanQuickLook */,
+				F9A10000000000000000000F /* MiaoYanQuickLook.entitlements */,
+				F9A10000000000000000000B /* MiaoYanQuickLook.appex */,
 				D7793C711F211C6000CA39B7 /* MiaoYan */,
 				D7D61FCC1F32EEA1004357C2 /* Resources */,
 				2789B1E3287FD9C500BF8BC1 /* MiaoYan.entitlements */,
@@ -771,6 +815,16 @@
 			path = Helpers;
 			sourceTree = "<group>";
 		};
+		F9A10000000000000000000A /* MiaoYanQuickLook */ = {
+			isa = PBXGroup;
+			children = (
+				F9A10000000000000000000C /* QuickLookMarkdownRenderer.swift */,
+				F9A10000000000000000000D /* PreviewProvider.swift */,
+				F9A10000000000000000000E /* Info.plist */,
+			);
+			name = MiaoYanQuickLook;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -801,10 +855,12 @@
 				D7793C6D1F211C6000CA39B7 /* Resources */,
 				6F13BB1A20FEDDF50005E120 /* Embed Frameworks */,
 				D7D7CD58232791810016AC15 /* CopyFiles */,
+				F9A100000000000000000009 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				F9A10000000000000000001B /* PBXTargetDependency */,
 			);
 			name = MiaoYan;
 			packageProductDependencies = (
@@ -820,6 +876,27 @@
 			productReference = 2795956327B12CDC000B754C /* MiaoYan.app */;
 			productType = "com.apple.product-type.application";
 		};
+		F9A100000000000000000001 /* MiaoYanQuickLook */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F9A100000000000000000002 /* Build configuration list for PBXNativeTarget "MiaoYanQuickLook" */;
+			buildPhases = (
+				F9A100000000000000000006 /* Sources */,
+				F9A100000000000000000007 /* Frameworks */,
+				F9A100000000000000000008 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MiaoYanQuickLook;
+			packageProductDependencies = (
+				F9A100000000000000000018 /* CMarkGFM */,
+				F9A100000000000000000019 /* MiaoYanCore */,
+			);
+			productName = MiaoYanQuickLook;
+			productReference = F9A10000000000000000000B /* MiaoYanQuickLook.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -831,6 +908,9 @@
 				LastUpgradeCheck = 2640;
 				ORGANIZATIONNAME = "MiaoYan App";
 				TargetAttributes = {
+					F9A100000000000000000001 = {
+						CreatedOnToolsVersion = 16.0;
+					};
 					0FFFCA0F548C6E1741DC5152 = {
 						CreatedOnToolsVersion = 16.0;
 						TestTargetID = D7793C6E1F211C6000CA39B7;
@@ -885,6 +965,7 @@
 			targets = (
 				D7793C6E1F211C6000CA39B7 /* MiaoYan */,
 				0FFFCA0F548C6E1741DC5152 /* MiaoYanTests */,
+				F9A100000000000000000001 /* MiaoYanQuickLook */,
 			);
 		};
 /* End PBXProject section */
@@ -916,6 +997,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		F9A100000000000000000008 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
@@ -926,6 +1014,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F9A100000000000000000016 /* QuickLookMarkdownRenderer.swift in Sources */,
+				F9A100000000000000000017 /* QuickLookMarkdownRendererTests.swift in Sources */,
 				4E240503121F054AEB3DDDCC /* MiaoYanTests/ImageLinkParserTests.swift in Sources */,
 				A4CADB8809D34E1C9C3267F5 /* MiaoYanTests/HtmlManagerTests.swift in Sources */,
 				5E50D8CD9B09BE3DDE5F7A2A /* MiaoYanTests/FontCatalogTests.swift in Sources */,
@@ -1108,6 +1198,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		F9A100000000000000000006 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F9A100000000000000000011 /* QuickLookMarkdownRenderer.swift in Sources */,
+				F9A100000000000000000012 /* PreviewProvider.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -1116,6 +1215,11 @@
 			name = MiaoYan;
 			target = D7793C6E1F211C6000CA39B7 /* MiaoYan */;
 			targetProxy = F887E9D9CB8E9B285F30BDB7 /* PBXContainerItemProxy */;
+		};
+		F9A10000000000000000001B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F9A100000000000000000001 /* MiaoYanQuickLook */;
+			targetProxy = F9A10000000000000000001A /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -1456,6 +1560,60 @@
 			};
 			name = Release;
 		};
+		F9A100000000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = MiaoYanQuickLook.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 4.13.0;
+				DEVELOPMENT_TEAM = 5EH69Y5X38;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = MiaoYanQuickLook/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 4.13.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tw93.miaoyan.quicklook;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		F9A100000000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = MiaoYanQuickLook.entitlements;
+				CODE_SIGN_IDENTITY = "Developer ID Application";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 4.13.0;
+				DEVELOPMENT_TEAM = 5EH69Y5X38;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = MiaoYanQuickLook/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 4.13.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tw93.miaoyan.quicklook;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1482,6 +1640,15 @@
 			buildConfigurations = (
 				D7793C961F211C6000CA39B7 /* Debug */,
 				D7793C971F211C6000CA39B7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F9A100000000000000000002 /* Build configuration list for PBXNativeTarget "MiaoYanQuickLook" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F9A100000000000000000003 /* Debug */,
+				F9A100000000000000000004 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -1573,6 +1740,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 27A077522E7152C8008A5483 /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */;
 			productName = KeyboardShortcuts;
+		};
+		F9A100000000000000000018 /* CMarkGFM */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 27A077382E714AB1008A5483 /* XCRemoteSwiftPackageReference "swift-cmark-gfm" */;
+			productName = CMarkGFM;
+		};
+		F9A100000000000000000019 /* MiaoYanCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C0DE0000000000000000A001 /* XCLocalSwiftPackageReference "Packages/MiaoYanCore" */;
+			productName = MiaoYanCore;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
