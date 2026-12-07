@@ -833,11 +833,11 @@ final class EditorMenuRoutingTests: XCTestCase {
         XCTAssertFalse(AppDelegate.attachmentRunsCode(pdf))
     }
 
-    /// The editor's text column matches the configured content width (and
-    /// stays left-aligned at the standard margin) so wide windows do not jump
-    /// when toggling between edit and preview.
+    /// The editor always uses the full pane width with the standard margin so
+    /// wide windows never hit an invisible mid-pane wrap wall; Preview Width
+    /// governs the preview alone.
     @MainActor
-    func testEditorWidthFollowsConfiguredContentWidth() throws {
+    func testEditorStaysFullWidthRegardlessOfPreviewWidth() throws {
         let previousWidth = UserDefaults.standard.object(forKey: "previewWidth")
         defer {
             if let previousWidth {
@@ -852,19 +852,6 @@ final class EditorMenuRoutingTests: XCTestCase {
         let margin = CGFloat(UserDefaultsManagement.marginSize)
 
         UserDefaultsManagement.previewWidth = "1000px"
-        editor.updateTextContainerInset()
-        XCTAssertEqual(editor.textContainerInset.width, margin, accuracy: 0.5)
-        XCTAssertEqual(editor.textContainer?.widthTracksTextView, false)
-        XCTAssertEqual(try XCTUnwrap(editor.textContainer?.containerSize.width), 1000 - margin * 2, accuracy: 0.5)
-
-        editor.frame = NSRect(x: 0, y: 0, width: 700, height: 600)
-        editor.updateTextContainerInset()
-        XCTAssertEqual(editor.textContainerInset.width, margin, accuracy: 0.5)
-        XCTAssertEqual(editor.textContainer?.widthTracksTextView, true)
-        XCTAssertEqual(try XCTUnwrap(editor.textContainer?.containerSize.width), 700 - margin * 2, accuracy: 0.5)
-
-        editor.frame = NSRect(x: 0, y: 0, width: 1400, height: 600)
-        UserDefaultsManagement.previewWidth = UserDefaultsManagement.FullWidthValue
         editor.updateTextContainerInset()
         XCTAssertEqual(editor.textContainerInset.width, margin, accuracy: 0.5)
         XCTAssertEqual(editor.textContainer?.widthTracksTextView, true)

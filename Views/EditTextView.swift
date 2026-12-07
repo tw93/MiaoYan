@@ -1280,19 +1280,14 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
         self.bottomPadding = bottomPadding
         textContainerInset.height += extraTopPadding + bottomPadding
 
-        // Match preview `#write { margin: 0 }` and title leading margin, capping
-        // text container width to Content Width so mode switches never jump.
+        // Keep the editor full width with the standard horizontal margin so wide
+        // windows never hit an invisible wrap wall mid-pane while editing source.
         textContainerInset.width = margin
         guard let container = textContainer, width > 0 else { return }
-
         let fullWidth = max(0, width - margin * 2)
-        let capWidth = UserDefaultsManagement.contentWidthPoints.map { max(0, $0 - margin * 2) }
-        let shouldTrack = capWidth.map { fullWidth <= $0 } ?? true
-        let targetWidth = shouldTrack ? fullWidth : (capWidth ?? fullWidth)
-
-        if container.widthTracksTextView != shouldTrack { container.widthTracksTextView = shouldTrack }
-        if abs(container.size.width - targetWidth) > 0.5 {
-            container.containerSize = NSSize(width: targetWidth, height: CGFloat.greatestFiniteMagnitude)
+        if !container.widthTracksTextView { container.widthTracksTextView = true }
+        if abs(container.size.width - fullWidth) > 0.5 {
+            container.containerSize = NSSize(width: fullWidth, height: CGFloat.greatestFiniteMagnitude)
             if let storage = textStorage { TableColumnAligner.widthChanged(of: storage) }
         }
     }

@@ -1279,6 +1279,7 @@ class ViewController:
         WikilinkIndex.shared.rebuildFromAllNotes(in: storage)
         storageOutlineView.sidebarItems = Sidebar().getList()
         storageOutlineView.reloadData()
+        storageOutlineView.deselectAll(nil)
         fsManager?.restart()
         configureNotesList()
     }
@@ -1305,17 +1306,26 @@ class ViewController:
 
         // Issue #455: In Single Mode, we must find the correct project containing the file
         if UserDefaultsManagement.isSingleMode, !isSingleModeDirectory {
+            let items = storageOutlineView.sidebarItems
+            let allIndex = items?.firstIndex(where: { ($0 as? SidebarItem)?.type == .All })
             if let project = storage.getProjectBy(url: singleModeUrl) {
                 targetProject = project
 
-                if let items = storageOutlineView.sidebarItems,
+                if let items,
                     let index = items.firstIndex(where: { ($0 as? SidebarItem)?.project == project })
                 {
                     lastSidebarItem = index
                     targetSidebarItem = items[index] as? SidebarItem
+                } else if let items, let allIndex {
+                    // The root directory is not listed as a Category row; highlight All Notes.
+                    lastSidebarItem = allIndex
+                    targetSidebarItem = items[allIndex] as? SidebarItem
                 } else {
                     shouldSelectSidebarItem = false
                 }
+            } else if let items, let allIndex {
+                lastSidebarItem = allIndex
+                targetSidebarItem = items[allIndex] as? SidebarItem
             } else {
                 lastSidebarItem = 0
             }
@@ -1377,12 +1387,10 @@ class ViewController:
                 }
             }
             if UserDefaultsManagement.isSingleMode {
-                if isSingleModeDirectory {
-                    self.showSidebar("")
-                } else {
-                    self.showSidebar("")
-                    self.selectSingleModeNote(for: singleModeUrl)
-                }
+                self.showSidebar("")
+                self.selectSingleModeNote(for: singleModeUrl)
+            } else if self.notesTableView.selectedRow == -1, !self.notesTableView.noteList.isEmpty {
+                self.ensureNoteSelection(preferLastSelected: true)
             }
 
             self.storageOutlineView.isLaunch = false
@@ -1523,10 +1531,12 @@ class ViewController:
             }
         } else {
             DispatchQueue.main.async {
-                if !self.notesTableView.noteList.isEmpty {
+                if let firstNote = self.notesTableView.noteList.first {
                     self.notesTableView.selectRow(0)
                     self.notesTableView.scrollRowToVisible(row: 0, animated: false)
+                    self.editArea.fill(note: firstNote, options: .silent)
                 }
+                self.revealEditor()
             }
         }
     }

@@ -659,16 +659,6 @@ public enum UserDefaultsManagement {
             UserDefaults.standard.set(newValue, forKey: Constants.PreviewWidth)
         }
     }
-
-    /// Maximum content column width in points shared by the editor and preview,
-    /// or `nil` when Full Width is selected.
-    static var contentWidthPoints: CGFloat? {
-        let raw = previewWidth.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard raw != FullWidthValue else { return nil }
-        let numberText = raw.hasSuffix("px") ? String(raw.dropLast(2)) : raw
-        guard let value = Double(numberText), value > 0 else { return nil }
-        return CGFloat(value)
-    }
     static var previewLocation: String {
         get {
             if let result = UserDefaults.standard.object(forKey: Constants.PreviewLocation) as? String {
