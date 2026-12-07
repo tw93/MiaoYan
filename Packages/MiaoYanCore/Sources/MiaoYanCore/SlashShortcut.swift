@@ -1,0 +1,371 @@
+import Foundation
+
+/// Quick-insert slash commands shared by the Mac (`/<name>` + Tab) and the
+/// iPhone and iPad editor (suggestion strip over the keyboard, plus Tab on a
+/// hardware keyboard).
+public enum SlashCommand: String, CaseIterable, Equatable, Hashable, Sendable {
+    case table
+    case task
+    case time
+    case fold
+    case mermaid
+    case markmap
+    case plantuml
+    case img
+    case video
+
+    /// The command with its leading slash, as typed in a note.
+    public var trigger: String { "/" + rawValue }
+}
+
+/// Localized placeholder words filled into expanded slash templates.
+public struct SlashTemplateStrings: Equatable, Sendable {
+    public var tableHeaders: [String]
+    public var topic: String
+    public var branch1: String
+    public var item1: String
+    public var item2: String
+    public var branch2: String
+    public var item3: String
+    public var start: String
+    public var process: String
+    public var finish: String
+    public var message: String
+    public var clickToExpand: String
+    public var contentGoesHere: String
+    public var task1: String
+    public var task2: String
+    public var finishedTask: String
+
+    public init(
+        tableHeaders: [String] = ["Column 1", "Column 2", "Column 3"],
+        topic: String = "Topic",
+        branch1: String = "Branch 1",
+        item1: String = "Item 1",
+        item2: String = "Item 2",
+        branch2: String = "Branch 2",
+        item3: String = "Item 3",
+        start: String = "Start",
+        process: String = "Process",
+        finish: String = "Finish",
+        message: String = "Message",
+        clickToExpand: String = "Click to expand",
+        contentGoesHere: String = "Content goes here",
+        task1: String = "Task 1",
+        task2: String = "Task 2",
+        finishedTask: String = "Finished task"
+    ) {
+        self.tableHeaders = tableHeaders
+        self.topic = topic
+        self.branch1 = branch1
+        self.item1 = item1
+        self.item2 = item2
+        self.branch2 = branch2
+        self.item3 = item3
+        self.start = start
+        self.process = process
+        self.finish = finish
+        self.message = message
+        self.clickToExpand = clickToExpand
+        self.contentGoesHere = contentGoesHere
+        self.task1 = task1
+        self.task2 = task2
+        self.finishedTask = finishedTask
+    }
+}
+
+/// An open `/...` query sitting immediately before the caret.
+public struct SlashQuery: Equatable, Sendable {
+    /// UTF-16 offset of the leading `/`.
+    public let slashLocation: Int
+    /// Range covering `/` and every query character up to the caret.
+    public let replaceRange: NSRange
+    /// Letters and digits typed after `/` (empty right after typing `/`).
+    public let query: String
+
+    public init(slashLocation: Int, replaceRange: NSRange, query: String) {
+        self.slashLocation = slashLocation
+        self.replaceRange = replaceRange
+        self.query = query
+    }
+}
+
+/// Expanded template text with the UTF-16 selection relative to `content`.
+public struct SlashExpansion: Equatable, Sendable {
+    public let content: String
+    public let cursorOffset: Int
+    public let cursorLength: Int
+
+    public init(content: String, cursorOffset: Int, cursorLength: Int = 0) {
+        self.content = content
+        self.cursorOffset = cursorOffset
+        self.cursorLength = cursorLength
+    }
+}
+
+/// A single text replacement applying a slash command to a note.
+public struct SlashEdit: Equatable, Sendable {
+    public let range: NSRange
+    public let replacement: String
+    public let selection: NSRange
+
+    public init(range: NSRange, replacement: String, selection: NSRange) {
+        self.range = range
+        self.replacement = replacement
+        self.selection = selection
+    }
+}
+
+/// Shared slash-command detection, candidate ranking, and template expansion.
+public enum SlashShortcut {
+    private static let maxQueryLength = 16
+
+    /// Returns the active `/...` query at `caret`, or `nil` when `caret` is not
+    /// immediately after a standalone `/` command token or sits inside code.
+    public static func activeQuery(in text: NSString, caret: Int) -> SlashQuery? {
+        guard caret >= 1, caret <= text.length else { return nil }
+        let lineRange = SourceLines.range(around: caret, in: text)
+        guard caret > lineRange.location else { return nil }
+
+        let scanFloor = max(lineRange.location, caret - maxQueryLength - 1)
+        var cursor = caret - 1
+        var slashLocation: Int?
+
+        while cursor >= scanFloor {
+            let unit = text.character(at: cursor)
+            if unit == 0x2F {  // '/'
+                slashLocation = cursor
+                break
+            }
+            guard isQueryUnit(unit) else { return nil }
+            if cursor == scanFloor { break }
+            cursor -= 1
+        }
+
+        guard let slash = slashLocation else { return nil }
+        // Require line start or whitespace before `/` so URLs (`https://`),
+        // dates (`2026/12`), and paths (`a/b`, `/i/pic.png`) never trigger.
+        if slash > lineRange.location {
+            let prev = text.character(at: slash - 1)
+            guard prev == 0x20 || prev == 0x09 || prev == 0x3000 else { return nil }
+        }
+
+        let lineLead = text.substring(with: lineRange).drop { $0 == " " || $0 == "\t" }
+        guard !lineLead.hasPrefix("```"), !lineLead.hasPrefix("~~~"),
+            !isInsideInlineCode(in: text, lineRange: lineRange, offset: slash),
+            !TableEditing.codeLineStarts(in: text, covering: lineRange).contains(lineRange.location)
+        else { return nil }
+
+        let queryRange = NSRange(location: slash + 1, length: caret - (slash + 1))
+        let query = text.substring(with: queryRange)
+        return SlashQuery(
+            slashLocation: slash,
+            replaceRange: NSRange(location: slash, length: caret - slash),
+            query: query
+        )
+    }
+
+    /// Ranks slash commands matching `query` (exact, then prefix, then substring).
+    public static func candidates(matching query: String) -> [SlashCommand] {
+        let needle = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !needle.isEmpty else { return Array(SlashCommand.allCases) }
+
+        var exact: [SlashCommand] = []
+        var prefix: [SlashCommand] = []
+        var contains: [SlashCommand] = []
+
+        for command in SlashCommand.allCases {
+            let name = command.rawValue
+            if name == needle {
+                exact.append(command)
+            } else if name.hasPrefix(needle) {
+                prefix.append(command)
+            } else if name.contains(needle) {
+                contains.append(command)
+            }
+        }
+        return exact + prefix + contains
+    }
+
+    /// Expands `command` using localized `strings`.
+    public static func expansion(
+        for command: SlashCommand,
+        strings: SlashTemplateStrings = SlashTemplateStrings(),
+        now: Date = Date(),
+        timeZone: TimeZone = .current
+    ) -> SlashExpansion {
+        switch command {
+        case .table:
+            let headers = strings.tableHeaders.isEmpty ? ["Column 1", "Column 2", "Column 3"] : strings.tableHeaders
+            let table = TableEditing.template(headers: headers)
+            return SlashExpansion(
+                content: table.text,
+                cursorOffset: table.selection.location,
+                cursorLength: table.selection.length
+            )
+        case .img:
+            return parseTemplate("<img src=\"{{cursor}}\" width=\"800\">")
+        case .video:
+            return parseTemplate(
+                "<video width=\"800px\" preload=\"metadata\" loop autoplay controls muted><source src=\"{{cursor}}\" type=\"video/mp4\"></video>"
+            )
+        case .markmap:
+            return parseTemplate(
+                """
+                ```markmap
+                # {{select}}\(strings.topic){{/select}}
+                ## \(strings.branch1)
+                - \(strings.item1)
+                - \(strings.item2)
+                ## \(strings.branch2)
+                - \(strings.item3)
+                ```
+                """
+            )
+        case .mermaid:
+            return parseTemplate(
+                """
+                ```mermaid
+                graph LR
+                A[{{select}}\(strings.start){{/select}}] --> B[\(strings.process)]
+                B --> C[\(strings.finish)]
+                ```
+                """
+            )
+        case .plantuml:
+            return parseTemplate(
+                """
+                ```plantuml
+                @startuml
+                participant A
+                participant B
+                A -> B: {{select}}\(strings.message){{/select}}
+                @enduml
+                ```
+                """
+            )
+        case .fold:
+            return parseTemplate(
+                """
+                <details>
+                <summary>{{select}}\(strings.clickToExpand){{/select}}</summary>
+
+                \(strings.contentGoesHere)
+
+                </details>
+                """
+            )
+        case .task:
+            return parseTemplate(
+                """
+                - [ ] {{select}}\(strings.task1){{/select}}
+                - [ ] \(strings.task2)
+                - [x] \(strings.finishedTask)
+                """
+            )
+        case .time:
+            let formatter = DateFormatter()
+            formatter.locale = Locale(identifier: "en_US_POSIX")
+            formatter.timeZone = timeZone
+            formatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
+            let timeString = formatter.string(from: now)
+            return SlashExpansion(content: timeString, cursorOffset: timeString.utf16.count, cursorLength: 0)
+        }
+    }
+
+    /// Builds the replacement edit for expanding `command` over `query`.
+    public static func completionEdit(
+        for command: SlashCommand,
+        query: SlashQuery,
+        strings: SlashTemplateStrings = SlashTemplateStrings(),
+        now: Date = Date(),
+        timeZone: TimeZone = .current
+    ) -> SlashEdit {
+        let expanded = expansion(for: command, strings: strings, now: now, timeZone: timeZone)
+        let length = (expanded.content as NSString).length
+        let offset = min(max(expanded.cursorOffset, 0), length)
+        let selectionLength = min(max(expanded.cursorLength, 0), length - offset)
+        return SlashEdit(
+            range: query.replaceRange,
+            replacement: expanded.content,
+            selection: NSRange(location: query.replaceRange.location + offset, length: selectionLength)
+        )
+    }
+
+    /// Parses `{{cursor}}` or `{{select}}...{{/select}}` placeholders into a
+    /// `SlashExpansion`.
+    public static func parseTemplate(_ template: String) -> SlashExpansion {
+        let cursorMarker = "{{cursor}}"
+        let selectionStartMarker = "{{select}}"
+        let selectionEndMarker = "{{/select}}"
+
+        let mutable = NSMutableString(string: template)
+        let nsTemplate = template as NSString
+
+        let selectionStartRange = nsTemplate.range(of: selectionStartMarker)
+        let selectionEndRange = nsTemplate.range(of: selectionEndMarker)
+        let cursorMarkerRange = nsTemplate.range(of: cursorMarker)
+
+        var cursorOffset = 0
+        var cursorLength = 0
+
+        if selectionStartRange.location != NSNotFound,
+            selectionEndRange.location != NSNotFound,
+            selectionEndRange.location >= selectionStartRange.location
+        {
+            let selectionContentStart = selectionStartRange.location + selectionStartRange.length
+            cursorOffset = selectionStartRange.location
+            cursorLength = max(0, selectionEndRange.location - selectionContentStart)
+
+            mutable.deleteCharacters(in: selectionEndRange)
+            mutable.deleteCharacters(in: selectionStartRange)
+        } else if cursorMarkerRange.location != NSNotFound {
+            cursorOffset = cursorMarkerRange.location
+            mutable.deleteCharacters(in: cursorMarkerRange)
+        } else {
+            cursorOffset = mutable.length
+            cursorLength = 0
+        }
+
+        var result = mutable as String
+        if result.hasPrefix("\n") {
+            result.removeFirst()
+            cursorOffset = max(0, cursorOffset - 1)
+        }
+
+        let finalLength = (result as NSString).length
+        cursorOffset = min(cursorOffset, finalLength)
+        if cursorLength > 0 {
+            cursorLength = min(cursorLength, max(0, finalLength - cursorOffset))
+        }
+        return SlashExpansion(content: result, cursorOffset: cursorOffset, cursorLength: cursorLength)
+    }
+
+    private static func isQueryUnit(_ unit: unichar) -> Bool {
+        (unit >= 0x30 && unit <= 0x39)  // 0-9
+            || (unit >= 0x41 && unit <= 0x5A)  // A-Z
+            || (unit >= 0x61 && unit <= 0x7A)  // a-z
+    }
+
+    private static func isInsideInlineCode(in text: NSString, lineRange: NSRange, offset: Int) -> Bool {
+        var openCount = 0
+        var i = lineRange.location
+        while i < offset {
+            if text.character(at: i) == 0x60 {  // '`'
+                var run = 1
+                while i + run < offset, text.character(at: i + run) == 0x60 {
+                    run += 1
+                }
+                if openCount == 0 {
+                    openCount = run
+                } else if run == openCount {
+                    openCount = 0
+                }
+                i += run
+            } else {
+                i += 1
+            }
+        }
+        return openCount > 0
+    }
+}

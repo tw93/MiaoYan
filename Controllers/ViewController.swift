@@ -825,7 +825,12 @@ class ViewController:
                     return canUseMenu
                 }
             case "fileMenu":
-                if ["fileMenu.new", "fileMenu.searchAndCreate", "fileMenu.open", "fileMenu.import"].contains(menuItem.identifier?.rawValue) {
+                if menuItem.action == #selector(closeSingleMode(_:))
+                    || menuItem.identifier?.rawValue == "fileMenu.closeSingleMode"
+                {
+                    return canUseMenu && UserDefaultsManagement.isSingleMode
+                }
+                if ["fileMenu.new", "fileMenu.searchAndCreate", "fileMenu.open", "fileMenu.openRecent", "fileMenu.import"].contains(menuItem.identifier?.rawValue) {
                     return canUseMenu
                 }
                 if notesTableView.selectedRow == -1 {
@@ -1231,12 +1236,41 @@ class ViewController:
         contentSplitView.setDisplayMode(.editorOnly, animated: false)
     }
 
+    func flushBeforeStorageSwitch() {
+        if let activeNote = EditTextView.note, shouldUseEditorTextContent {
+            editArea.saveTextStorageContent(to: activeNote)
+        }
+        storage.flushPendingSaves()
+    }
+
+    func openSingleLocation(_ url: URL) {
+        let siblings = AppDelegate.siblingNoteFiles(of: url)
+        UserDefaultsManagement.beginSingleMode(for: url)
+        reloadForSingleMode(originalFileURL: url, siblingFiles: siblings)
+        toastInSingleMode()
+    }
+
     func reloadForSingleMode(originalFileURL: URL? = nil, siblingFiles: [URL]? = nil) {
         // A controller without its window (the storyboard's menu stand-in)
         // has nothing to reload, and its nil outlets used to trap here (#572).
         guard storageOutlineView != nil, notesTableView != nil else { return }
+        flushBeforeStorageSwitch()
         searchQueue.cancelAllOperations()
         storage.reconfigureForSingleMode(originalFileURL: originalFileURL, siblingFiles: siblingFiles)
+        storageOutlineView.sidebarItems = Sidebar().getList()
+        storageOutlineView.reloadData()
+        fsManager?.restart()
+        configureNotesList()
+    }
+
+    /// Leaves external folder/file mode in place without restarting the app,
+    /// matching `ShellModel.closeSingle()`.
+    func exitSingleMode() {
+        guard storageOutlineView != nil, notesTableView != nil, UserDefaultsManagement.isSingleMode else { return }
+        flushBeforeStorageSwitch()
+        searchQueue.cancelAllOperations()
+        UserDefaultsManagement.clearSingleMode()
+        storage.reconfigureForLibrary()
         storageOutlineView.sidebarItems = Sidebar().getList()
         storageOutlineView.reloadData()
         fsManager?.restart()

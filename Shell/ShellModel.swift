@@ -1515,6 +1515,7 @@ final class ShellModel {
     @ObservationIgnored private var interfaceFont = UserDefaultsManagement.windowFontName
 
     func applyEditorSettings() {
+        editor.textView.updateTextContainerInset()
         if let note = EditTextView.note, editor.textView.storageNote === note {
             editor.reload(note)
         }

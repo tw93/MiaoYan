@@ -111,13 +111,38 @@ extension ViewController {
         panel.canChooseDirectories = true
         panel.canChooseFiles = true
         panel.canCreateDirectories = false
-        panel.begin { result in
-            if result == NSApplication.ModalResponse.OK {
-                let urls = panel.urls
-                UserDefaultsManagement.beginSingleMode(for: urls[0])
-                vc.reloadForSingleMode()
+        panel.prompt = I18n.str("Open")
+        panel.message = I18n.str("Choose a Markdown file or folder to open")
+        let finish: (NSApplication.ModalResponse) -> Void = { result in
+            if result == .OK, let url = panel.urls.first {
+                vc.openSingleLocation(url)
             }
         }
+        if let window = vc.view.window {
+            panel.beginSheetModal(for: window, completionHandler: finish)
+        } else {
+            panel.begin(completionHandler: finish)
+        }
+    }
+
+    @IBAction func closeSingleMode(_ sender: Any?) {
+        guard let vc = ViewController.shared() else { return }
+        vc.exitSingleMode()
+    }
+
+    @IBAction func openRecentLocation(_ sender: NSMenuItem) {
+        guard let vc = ViewController.shared(),
+            let entry = sender.representedObject as? UserDefaultsManagement.RecentSingleLocation
+        else { return }
+        guard let url = UserDefaultsManagement.resolveRecentSingleLocation(entry) else {
+            vc.toast(message: I18n.str("Folder or file no longer exists"), style: .failure)
+            return
+        }
+        vc.openSingleLocation(url)
+    }
+
+    @IBAction func clearRecentLocations(_ sender: Any?) {
+        UserDefaultsManagement.clearRecentSingleLocations()
     }
 
     @IBAction func importFiles(_ sender: NSMenuItem) {
@@ -1496,11 +1521,7 @@ extension ViewController {
 
         if event.keyCode == kVK_ANSI_W, event.modifierFlags.contains(.command), event.modifierFlags.contains(.shift) {
             if UserDefaultsManagement.isSingleMode {
-                UserDefaultsManagement.clearSingleMode()
-                UserDefaultsManagement.isFirstLaunch = true
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                    self.restart()
-                }
+                exitSingleMode()
             }
             return false
         }
@@ -1748,5 +1769,73 @@ final class MoveMenuFiller: NSObject, NSMenuDelegate {
         }
         items += destinations.folders.map { item($0.project, depth: $0.depth) }
         return items
+    }
+}
+
+/// Fills File > Open Recent each time it opens with recently opened external
+/// folders and Markdown files so switching between directories takes one click.
+@MainActor
+final class RecentLocationsMenuFiller: NSObject, NSMenuDelegate {
+    static let shared = RecentLocationsMenuFiller()
+
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        menu.removeAllItems()
+        let entries = UserDefaultsManagement.recentSingleLocations
+        let target: AnyObject? = ViewController.shared()
+        for item in Self.items(for: entries, target: target) {
+            menu.addItem(item)
+        }
+    }
+
+    static func items(
+        for entries: [UserDefaultsManagement.RecentSingleLocation],
+        target: AnyObject?
+    ) -> [NSMenuItem] {
+        guard !entries.isEmpty else {
+            let empty = NSMenuItem(title: I18n.str("No Recent Locations"), action: nil, keyEquivalent: "")
+            empty.isEnabled = false
+            return [empty]
+        }
+
+        let names = entries.map { URL(fileURLWithPath: $0.path).lastPathComponent }
+        var nameCounts: [String: Int] = [:]
+        for name in names { nameCounts[name, default: 0] += 1 }
+
+        var result: [NSMenuItem] = []
+        for entry in entries {
+            let url = URL(fileURLWithPath: entry.path)
+            let name = url.lastPathComponent
+            let title: String
+            if (nameCounts[name] ?? 0) > 1 {
+                let parent = url.deletingLastPathComponent().lastPathComponent
+                title = parent.isEmpty ? name : "\(name) (\(parent))"
+            } else {
+                title = name
+            }
+            let item = NSMenuItem(
+                title: title,
+                action: #selector(ViewController.openRecentLocation(_:)),
+                keyEquivalent: ""
+            )
+            item.target = target
+            item.representedObject = entry
+            item.toolTip = (entry.path as NSString).abbreviatingWithTildeInPath
+            let isDir = FileManager.default.directoryExists(atUrl: url)
+            if let icon = NSImage(systemSymbolName: isDir ? "folder" : "doc.text", accessibilityDescription: nil) {
+                icon.isTemplate = true
+                item.image = icon
+            }
+            result.append(item)
+        }
+
+        result.append(.separator())
+        let clearItem = NSMenuItem(
+            title: I18n.str("Clear Menu"),
+            action: #selector(ViewController.clearRecentLocations(_:)),
+            keyEquivalent: ""
+        )
+        clearItem.target = target
+        result.append(clearItem)
+        return result
     }
 }

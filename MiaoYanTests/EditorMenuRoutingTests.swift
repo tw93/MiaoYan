@@ -832,4 +832,88 @@ final class EditorMenuRoutingTests: XCTestCase {
         XCTAssertTrue(AppDelegate.attachmentRunsCode(folder.appendingPathComponent("Tool.app")))
         XCTAssertFalse(AppDelegate.attachmentRunsCode(pdf))
     }
+
+    /// The editor's text column matches the configured content width (and
+    /// stays left-aligned at the standard margin) so wide windows do not jump
+    /// when toggling between edit and preview.
+    @MainActor
+    func testEditorWidthFollowsConfiguredContentWidth() throws {
+        let previousWidth = UserDefaults.standard.object(forKey: "previewWidth")
+        defer {
+            if let previousWidth {
+                UserDefaults.standard.set(previousWidth, forKey: "previewWidth")
+            } else {
+                UserDefaults.standard.removeObject(forKey: "previewWidth")
+            }
+        }
+
+        let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 1400, height: 600))
+        editor.configureOnLoad()
+        let margin = CGFloat(UserDefaultsManagement.marginSize)
+
+        UserDefaultsManagement.previewWidth = "1000px"
+        editor.updateTextContainerInset()
+        XCTAssertEqual(editor.textContainerInset.width, margin, accuracy: 0.5)
+        XCTAssertEqual(editor.textContainer?.widthTracksTextView, false)
+        XCTAssertEqual(try XCTUnwrap(editor.textContainer?.containerSize.width), 1000 - margin * 2, accuracy: 0.5)
+
+        editor.frame = NSRect(x: 0, y: 0, width: 700, height: 600)
+        editor.updateTextContainerInset()
+        XCTAssertEqual(editor.textContainerInset.width, margin, accuracy: 0.5)
+        XCTAssertEqual(editor.textContainer?.widthTracksTextView, true)
+        XCTAssertEqual(try XCTUnwrap(editor.textContainer?.containerSize.width), 700 - margin * 2, accuracy: 0.5)
+
+        editor.frame = NSRect(x: 0, y: 0, width: 1400, height: 600)
+        UserDefaultsManagement.previewWidth = UserDefaultsManagement.FullWidthValue
+        editor.updateTextContainerInset()
+        XCTAssertEqual(editor.textContainerInset.width, margin, accuracy: 0.5)
+        XCTAssertEqual(editor.textContainer?.widthTracksTextView, true)
+        XCTAssertEqual(try XCTUnwrap(editor.textContainer?.containerSize.width), 1400 - margin * 2, accuracy: 0.5)
+    }
+
+    /// External folders/files opened via File > Open are deduplicated, capped,
+    /// disambiguated when sharing a folder name, and cleared cleanly.
+    @MainActor
+    func testRecentSingleLocationsDeduplicateDisambiguateAndClear() {
+        let previous = UserDefaults.standard.data(forKey: "recentSingleModeLocations")
+        defer {
+            if let previous {
+                UserDefaults.standard.set(previous, forKey: "recentSingleModeLocations")
+            } else {
+                UserDefaults.standard.removeObject(forKey: "recentSingleModeLocations")
+            }
+        }
+
+        UserDefaultsManagement.clearRecentSingleLocations()
+        let emptyItems = RecentLocationsMenuFiller.items(for: [], target: nil)
+        XCTAssertEqual(emptyItems.count, 1)
+        XCTAssertFalse(emptyItems[0].isEnabled)
+
+        let alphaDocs = URL(fileURLWithPath: "/tmp/miaoyan-recent-a/docs")
+        let betaDocs = URL(fileURLWithPath: "/tmp/miaoyan-recent-b/docs")
+        UserDefaultsManagement.recordRecentSingleLocation(alphaDocs, bookmark: nil)
+        UserDefaultsManagement.recordRecentSingleLocation(betaDocs, bookmark: nil)
+        UserDefaultsManagement.recordRecentSingleLocation(alphaDocs, bookmark: nil)
+
+        let stored = UserDefaultsManagement.recentSingleLocations
+        XCTAssertEqual(stored.map(\.path), [alphaDocs.resolvingSymlinksInPath().path, betaDocs.resolvingSymlinksInPath().path])
+
+        let menuItems = RecentLocationsMenuFiller.items(for: stored, target: nil)
+        XCTAssertEqual(menuItems.count, 4)  // 2 locations + separator + Clear Menu
+        XCTAssertEqual(menuItems[0].title, "docs (miaoyan-recent-a)")
+        XCTAssertEqual(menuItems[1].title, "docs (miaoyan-recent-b)")
+        XCTAssertTrue(menuItems[2].isSeparatorItem)
+        XCTAssertEqual(menuItems[3].action, #selector(ViewController.clearRecentLocations(_:)))
+
+        UserDefaultsManagement.clearRecentSingleLocations()
+        XCTAssertTrue(UserDefaultsManagement.recentSingleLocations.isEmpty)
+    }
+
+    @MainActor
+    func testExitSingleModeOnTheStandInDoesNotTrap() {
+        let standIn = ViewController()
+        XCTAssertNil(standIn.storageOutlineView)
+        standIn.exitSingleMode()
+        XCTAssertNil(standIn.storageOutlineView)
+    }
 }

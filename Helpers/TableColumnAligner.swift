@@ -383,6 +383,7 @@ extension EditTextView {
     }
 
     @objc private func tableWidthMayHaveChanged() {
+        updateTextContainerInset()
         guard let storage = textStorage else { return }
         TableColumnAligner.widthChanged(of: storage)
     }

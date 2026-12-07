@@ -1,0 +1,86 @@
+import Foundation
+import XCTest
+
+@testable import MiaoYanCore
+
+final class SlashShortcutTests: XCTestCase {
+    func testActiveQueryAtLineStartAndAfterSpace() {
+        let bare = "/" as NSString
+        XCTAssertEqual(
+            SlashShortcut.activeQuery(in: bare, caret: 1),
+            SlashQuery(slashLocation: 0, replaceRange: NSRange(location: 0, length: 1), query: "")
+        )
+
+        let prefix = "hello /tab" as NSString
+        XCTAssertEqual(
+            SlashShortcut.activeQuery(in: prefix, caret: prefix.length),
+            SlashQuery(slashLocation: 6, replaceRange: NSRange(location: 6, length: 4), query: "tab")
+        )
+
+        let indented = "  /time" as NSString
+        XCTAssertEqual(
+            SlashShortcut.activeQuery(in: indented, caret: indented.length),
+            SlashQuery(slashLocation: 2, replaceRange: NSRange(location: 2, length: 5), query: "time")
+        )
+    }
+
+    func testActiveQuerySkipsURLsPathsAndCode() {
+        for sample in [
+            "https://miaoyan.app/table",
+            "2026/12",
+            "foo/bar",
+            "/i/photo",
+            "`/table",
+            "```swift\n/table",
+            "~~~\n/table",
+        ] {
+            let ns = sample as NSString
+            XCTAssertNil(SlashShortcut.activeQuery(in: ns, caret: ns.length), "should skip: \(sample)")
+        }
+    }
+
+    func testCandidatesRanking() {
+        XCTAssertEqual(SlashShortcut.candidates(matching: ""), SlashCommand.allCases)
+        XCTAssertEqual(SlashShortcut.candidates(matching: "t"), [.table, .task, .time, .plantuml])
+        XCTAssertEqual(SlashShortcut.candidates(matching: "ta"), [.table, .task])
+        XCTAssertEqual(SlashShortcut.candidates(matching: "TABLE"), [.table])
+        XCTAssertEqual(SlashShortcut.candidates(matching: "map"), [.markmap])
+        XCTAssertEqual(SlashShortcut.candidates(matching: "zzz"), [])
+    }
+
+    func testCompletionEditSelectsFirstHeaderAndReplacesQuery() throws {
+        let note = "intro\n/tab" as NSString
+        let query = try XCTUnwrap(SlashShortcut.activeQuery(in: note, caret: note.length))
+        let strings = SlashTemplateStrings(tableHeaders: ["Col 1", "Col 2"])
+        let edit = SlashShortcut.completionEdit(for: .table, query: query, strings: strings)
+
+        XCTAssertEqual(edit.range, NSRange(location: 6, length: 4))
+        let result = note.replacingCharacters(in: edit.range, with: edit.replacement) as NSString
+        XCTAssertTrue(result.hasPrefix("intro\n| Col 1 | Col 2 |\n"))
+        XCTAssertEqual(result.substring(with: edit.selection), "Col 1")
+    }
+
+    func testTimeExpansionUsesFixedFormat() {
+        let date = Date(timeIntervalSince1970: 1_700_000_000)
+        let tz = TimeZone(secondsFromGMT: 0)!
+        let expanded = SlashShortcut.expansion(for: .time, now: date, timeZone: tz)
+        XCTAssertEqual(expanded.content, "2023-11-14 22:13:20")
+        XCTAssertEqual(expanded.cursorOffset, 19)
+        XCTAssertEqual(expanded.cursorLength, 0)
+    }
+
+    func testImgAndVideoCursorInsideSrcAttribute() {
+        let img = SlashShortcut.expansion(for: .img)
+        XCTAssertEqual(img.content, "<img src=\"\" width=\"800\">")
+        XCTAssertEqual(img.cursorOffset, 10)
+        XCTAssertEqual(img.cursorLength, 0)
+
+        let video = SlashShortcut.expansion(for: .video)
+        XCTAssertTrue(video.content.contains("<source src=\"\" type=\"video/mp4\">"))
+        let inserted = (video.content as NSString).replacingCharacters(
+            in: NSRange(location: video.cursorOffset, length: video.cursorLength),
+            with: "demo.mp4"
+        )
+        XCTAssertTrue(inserted.contains("<source src=\"demo.mp4\" type=\"video/mp4\">"))
+    }
+}

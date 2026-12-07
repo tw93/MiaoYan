@@ -391,3 +391,12 @@
 "Could not save the secret key to the Keychain" = "シークレットキーをキーチェーンに保存できませんでした";
 "Images go to your bucket and the note links them through the public URL. The secret key is kept in your Keychain." = "画像はバケットにアップロードされ、ノートには公開 URL でリンクされます。シークレットキーはキーチェーンに保存されます。";
 "Todo" = "ToDo";
+
+/* Content width and external folder switching */
+"Content Width" = "本文の幅";
+"Maximum width for editing and preview" = "編集とプレビューで本文が広がる最大幅";
+"Open" = "開く";
+"Choose a Markdown file or folder to open" = "開く Markdown ファイルまたはフォルダを選択";
+"Folder or file no longer exists" = "フォルダまたはファイルが見つかりません";
+"No Recent Locations" = "最近開いた項目はありません";
+"Clear Menu" = "メニューを消去";

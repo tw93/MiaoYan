@@ -103,6 +103,7 @@ struct EditorSettings {
         NotesTextProcessor.refreshFonts()
 
         let wasPreviewOn = UserDefaultsManagement.preview
+        vc.editArea.updateTextContainerInset()
         if wasPreviewOn {
             vc.disablePreview()
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak vc] in

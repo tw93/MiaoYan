@@ -102,6 +102,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
             userDriverDelegate: nil)
 
         NSApp.mainMenu?.applyMenuIcons()
+        if let fileMenu = NSApp.mainMenu?.items.compactMap(\.submenu).first(where: { $0.identifier?.rawValue == "fileMenu" }),
+            let recentItem = fileMenu.items.first(where: { $0.identifier?.rawValue == "fileMenu.openRecent" })
+        {
+            recentItem.submenu?.delegate = RecentLocationsMenuFiller.shared
+        }
 
         NSApp.mainMenu?.update()
 

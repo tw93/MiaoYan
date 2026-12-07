@@ -255,10 +255,29 @@ final class ShellWindowController: NSWindowController, NSWindowDelegate, NSMenuI
         panel.canChooseDirectories = true
         panel.canChooseFiles = true
         panel.canCreateDirectories = false
+        panel.prompt = I18n.str("Open")
+        panel.message = I18n.str("Choose a Markdown file or folder to open")
         panel.beginSheetModal(for: window) { [weak self] result in
             guard result == .OK, let url = panel.urls.first else { return }
             self?.model.openSingle(url, siblingFiles: AppDelegate.siblingNoteFiles(of: url))
         }
+    }
+
+    @IBAction func closeSingleMode(_ sender: Any?) {
+        model.closeSingle()
+    }
+
+    @IBAction func openRecentLocation(_ sender: NSMenuItem) {
+        guard let entry = sender.representedObject as? UserDefaultsManagement.RecentSingleLocation else { return }
+        guard let url = UserDefaultsManagement.resolveRecentSingleLocation(entry) else {
+            model.host?.toast(message: I18n.str("Folder or file no longer exists"), style: .failure)
+            return
+        }
+        model.openSingle(url, siblingFiles: AppDelegate.siblingNoteFiles(of: url))
+    }
+
+    @IBAction func clearRecentLocations(_ sender: Any?) {
+        UserDefaultsManagement.clearRecentSingleLocations()
     }
 
     /// File ▸ Import: Markdown files, or every note inside picked folders,
@@ -626,6 +645,10 @@ final class ShellWindowController: NSWindowController, NSWindowDelegate, NSMenuI
         case #selector(deleteFolderMenu(_:)):
             return (model.selectedFolder.map { !$0.isDefault && !$0.isRoot } ?? false) && !model.isPresenting
                 && !model.isExporting
+        case #selector(closeSingleMode(_:)):
+            return model.isSingleMode && !model.isPresenting
+        case #selector(openRecentLocation(_:)), #selector(clearRecentLocations(_:)):
+            return !model.isPresenting
         // The storyboard window's canUseMenu: nothing that changes the
         // library or the open note while presenting.
         case #selector(fileMenuNewNote(_:)), #selector(searchAndCreate(_:)), #selector(singleOpen(_:)),

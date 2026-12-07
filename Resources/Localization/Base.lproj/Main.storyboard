@@ -92,9 +92,19 @@ CA
                                                 <action selector="fileMenuNewNote:" target="L4m-js-agn" id="N33-Jf-oOg"/>
                                             </connections>
                                         </menuItem>
-                                        <menuItem title="Single Mode" keyEquivalent="o" identifier="fileMenu.open" id="O8Z-cg-XnH">
+                                        <menuItem title="Open Folder or File…" keyEquivalent="o" identifier="fileMenu.open" id="O8Z-cg-XnH">
                                             <connections>
                                                 <action selector="singleOpen:" target="L4m-js-agn" id="48w-4H-ICT"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Open Recent" identifier="fileMenu.openRecent" id="Rec-Opn-Mnu">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <menu key="submenu" title="Open Recent" identifier="fileMenu.openRecentMenu" id="Rec-Sub-Mnu"/>
+                                        </menuItem>
+                                        <menuItem title="Return to Library" keyEquivalent="W" identifier="fileMenu.closeSingleMode" id="Cls-Sgl-Mnu">
+                                            <modifierMask key="keyEquivalentModifierMask" shift="YES" command="YES"/>
+                                            <connections>
+                                                <action selector="closeSingleMode:" target="L4m-js-agn" id="Cls-Sgl-Act"/>
                                             </connections>
                                         </menuItem>
                                         <menuItem title="Import" identifier="fileMenu.import" id="imP-fl-mn1">

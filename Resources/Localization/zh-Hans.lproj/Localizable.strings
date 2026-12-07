@@ -393,3 +393,12 @@
 "Could not save the secret key to the Keychain" = "密钥没能存进钥匙串";
 "Images go to your bucket and the note links them through the public URL. The secret key is kept in your Keychain." = "图片会上传到你的存储桶，笔记里用访问地址引用它，密钥存在钥匙串里。";
 "Todo" = "待办";
+
+/* Content width and external folder switching */
+"Content Width" = "内容宽度";
+"Maximum width for editing and preview" = "编辑和预览中正文的最大宽度";
+"Open" = "打开";
+"Choose a Markdown file or folder to open" = "选择要打开的 Markdown 文件或文件夹";
+"Folder or file no longer exists" = "文件夹或文件已不存在";
+"No Recent Locations" = "暂无最近打开的目录";
+"Clear Menu" = "清除菜单";

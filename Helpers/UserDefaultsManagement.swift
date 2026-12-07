@@ -142,6 +142,7 @@ public enum UserDefaultsManagement {
         static let SingleModePath = "singleModePath"
         static let SingleModeBookmark = "singleModeBookmark"
         static let SingleModeAccessBookmark = "singleModeAccessBookmark"
+        static let RecentSingleModeLocations = "recentSingleModeLocations"
         static let OpenedFolderBookmarks = "openedFolderBookmarks"
         static let PreviewWidth = "previewWidth"
         static let PreviewLocation = "previewLocation"
@@ -548,6 +549,79 @@ public enum UserDefaultsManagement {
             singleModeAccessBookmark = nil
             AppDelegate.trackError(error, context: "UserDefaultsManagement.beginSingleMode.accessBookmarkData")
         }
+
+        recordRecentSingleLocation(resolvedURL, bookmark: singleModeBookmark)
+    }
+
+    struct RecentSingleLocation: Codable, Equatable {
+        let path: String
+        let bookmark: Data?
+    }
+
+    private static let maxRecentSingleLocations = 8
+
+    static var recentSingleLocations: [RecentSingleLocation] {
+        get {
+            guard let data = UserDefaults.standard.data(forKey: Constants.RecentSingleModeLocations) else {
+                return []
+            }
+            return (try? JSONDecoder().decode([RecentSingleLocation].self, from: data)) ?? []
+        }
+        set {
+            guard let data = try? JSONEncoder().encode(newValue) else { return }
+            UserDefaults.standard.set(data, forKey: Constants.RecentSingleModeLocations)
+        }
+    }
+
+    static func recordRecentSingleLocation(_ url: URL, bookmark: Data?) {
+        let resolved = url.resolvingSymlinksInPath()
+        if let libraryPath = storageUrl?.resolvingSymlinksInPath().path, libraryPath == resolved.path {
+            return
+        }
+        var list = recentSingleLocations.filter { $0.path != resolved.path }
+        list.insert(RecentSingleLocation(path: resolved.path, bookmark: bookmark), at: 0)
+        if list.count > maxRecentSingleLocations {
+            list = Array(list.prefix(maxRecentSingleLocations))
+        }
+        recentSingleLocations = list
+    }
+
+    static func resolveRecentSingleLocation(_ entry: RecentSingleLocation) -> URL? {
+        if let data = entry.bookmark {
+            var isStale = false
+            do {
+                let url = try URL(
+                    resolvingBookmarkData: data,
+                    options: .withSecurityScope,
+                    relativeTo: nil,
+                    bookmarkDataIsStale: &isStale
+                )
+                if isStale,
+                    let updated = try? url.bookmarkData(
+                        options: .withSecurityScope,
+                        includingResourceValuesForKeys: nil,
+                        relativeTo: nil
+                    )
+                {
+                    var list = recentSingleLocations
+                    if let index = list.firstIndex(where: { $0.path == entry.path }) {
+                        list[index] = RecentSingleLocation(path: entry.path, bookmark: updated)
+                        recentSingleLocations = list
+                    }
+                }
+                if FileManager.default.fileExists(atPath: url.path) {
+                    return url
+                }
+            } catch {
+                AppDelegate.trackError(error, context: "UserDefaultsManagement.resolveRecentSingleLocation")
+            }
+        }
+        let fallback = URL(fileURLWithPath: entry.path)
+        return FileManager.default.fileExists(atPath: fallback.path) ? fallback : nil
+    }
+
+    static func clearRecentSingleLocations() {
+        recentSingleLocations = []
     }
 
     static func clearSingleMode() {
@@ -585,6 +659,16 @@ public enum UserDefaultsManagement {
         set {
             UserDefaults.standard.set(newValue, forKey: Constants.PreviewWidth)
         }
+    }
+
+    /// Maximum content column width in points shared by the editor and preview,
+    /// or `nil` when Full Width is selected.
+    static var contentWidthPoints: CGFloat? {
+        let raw = previewWidth.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard raw != FullWidthValue else { return nil }
+        let numberText = raw.hasSuffix("px") ? String(raw.dropLast(2)) : raw
+        guard let value = Double(numberText), value > 0 else { return nil }
+        return CGFloat(value)
     }
     static var previewLocation: String {
         get {

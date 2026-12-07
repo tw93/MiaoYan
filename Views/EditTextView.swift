@@ -1261,8 +1261,7 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
     }
 
     public func updateTextContainerInset() {
-        let lineWidth = UserDefaultsManagement.lineWidth
-        let margin = UserDefaultsManagement.marginSize
+        let margin = CGFloat(UserDefaultsManagement.marginSize)
         let width = frame.width
 
         // Restore the original vertical inset baseline before applying bottom padding
@@ -1281,16 +1280,40 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
         self.bottomPadding = bottomPadding
         textContainerInset.height += extraTopPadding + bottomPadding
 
-        if lineWidth == 1000 {
-            textContainerInset.width = CGFloat(margin)
-            return
+        // Keep the editor left-aligned at the standard margin (matching the
+        // preview's `#write { margin: 0 }` and the title field's leading edge)
+        // and cap the text container's width to the same content width as the
+        // preview so wide windows do not jump when toggling modes.
+        textContainerInset.width = margin
+        guard let container = textContainer, width > 0 else { return }
+
+        let fullContainerWidth = max(0, width - margin * 2)
+        let targetWidth: CGFloat
+        let shouldTrackWidth: Bool
+        if let maxOuterWidth = UserDefaultsManagement.contentWidthPoints {
+            let cappedWidth = max(0, maxOuterWidth - margin * 2)
+            if fullContainerWidth > cappedWidth {
+                targetWidth = cappedWidth
+                shouldTrackWidth = false
+            } else {
+                targetWidth = fullContainerWidth
+                shouldTrackWidth = true
+            }
+        } else {
+            targetWidth = fullContainerWidth
+            shouldTrackWidth = true
         }
-        guard Float(width) - Float(margin * 2) > Float(lineWidth) else {
-            textContainerInset.width = CGFloat(margin)
-            return
+
+        let widthChanged = abs(container.size.width - targetWidth) > 0.5
+        if container.widthTracksTextView != shouldTrackWidth {
+            container.widthTracksTextView = shouldTrackWidth
         }
-        let inset = (Int(Float(width)) - lineWidth) / 2
-        textContainerInset.width = CGFloat(inset)
+        if widthChanged {
+            container.containerSize = NSSize(width: targetWidth, height: CGFloat.greatestFiniteMagnitude)
+            if let storage = textStorage {
+                TableColumnAligner.widthChanged(of: storage)
+            }
+        }
     }
 
     private func deleteUnusedImages(checkRange: NSRange) {

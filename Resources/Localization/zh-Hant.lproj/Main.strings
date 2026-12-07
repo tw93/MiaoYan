@@ -439,8 +439,17 @@
 /* Class = "NSMenuItem"; title = "Italic"; ObjectID = "O3Z-9P-RfY"; */
 "O3Z-9P-RfY.title" = "斜體";
 
-/* Class = "NSMenuItem"; title = "Single mode"; ObjectID = "O8Z-cg-XnH"; */
-"O8Z-cg-XnH.title" = "單獨打開";
+/* Class = "NSMenuItem"; title = "Open Folder or File…"; ObjectID = "O8Z-cg-XnH"; */
+"O8Z-cg-XnH.title" = "打開檔案或資料夾…";
+
+/* Class = "NSMenuItem"; title = "Open Recent"; ObjectID = "Rec-Opn-Mnu"; */
+"Rec-Opn-Mnu.title" = "最近打開";
+
+/* Class = "NSMenu"; title = "Open Recent"; ObjectID = "Rec-Sub-Mnu"; */
+"Rec-Sub-Mnu.title" = "最近打開";
+
+/* Class = "NSMenuItem"; title = "Return to Library"; ObjectID = "Cls-Sgl-Mnu"; */
+"Cls-Sgl-Mnu.title" = "返回預設筆記庫";
 
 /* Class = "NSMenuItem"; title = "Import"; ObjectID = "imP-fl-mn1"; */
 "imP-fl-mn1.title" = "匯入";

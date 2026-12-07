@@ -385,3 +385,12 @@
 "Could not save the secret key to the Keychain" = "No se pudo guardar la clave secreta en el llavero";
 "Images go to your bucket and the note links them through the public URL. The secret key is kept in your Keychain." = "Las imágenes se suben a tu bucket y la nota las enlaza con la URL pública. La clave secreta se guarda en tu llavero.";
 "Todo" = "Tareas";
+
+/* Content width and external folder switching */
+"Content Width" = "Ancho del contenido";
+"Maximum width for editing and preview" = "Ancho máximo al editar y previsualizar";
+"Open" = "Abrir";
+"Choose a Markdown file or folder to open" = "Elige un archivo Markdown o una carpeta para abrir";
+"Folder or file no longer exists" = "La carpeta o el archivo ya no existe";
+"No Recent Locations" = "Sin ubicaciones recientes";
+"Clear Menu" = "Vaciar menú";
