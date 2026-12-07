@@ -140,6 +140,16 @@ module.exports = async function handler(req, res) {
   if (!state) return send(res, 200, renderMessage('还没有同步过数据。'));
   const { view, cookie } = query(req);
   if (cookie) res.setHeader('Set-Cookie', cookie);
-  return send(res, 200, renderDashboard(buildView(state, { ...view, today: pacificToday() })));
+  const built = buildView(state, { ...view, today: pacificToday() });
+  if (new URL(req.url, 'https://miaoyan.app').searchParams.get('format') === 'json') {
+    res.statusCode = 200;
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Cache-Control', 'private, no-store, max-age=0');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    return res.end(JSON.stringify({ ok: true, ...built }));
+  }
+  return send(res, 200, renderDashboard(built));
 };
 module.exports.query = query;

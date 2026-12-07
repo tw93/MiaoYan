@@ -256,12 +256,13 @@ eq(Object.fromEntries(dropView.recent.map((d) => [d.date, d.known]))['2026-11-05
   });
   await lib.runSync({ now: SYNC_NOW, budgetMs: 1000 });
   // Daily, then each breakdown for the last year and folded before it;
-  // App Store clicks start 2026-11-09, so they have no older half.
-  eq(gaBodies.length, 8, 'every traffic query ran');
+  // App Store clicks (by source and by page) start 2026-11-09, so they have no older half.
+  eq(gaBodies.length, 11, 'every traffic query ran');
   assert.ok(gaBodies.some((b) => JSON.stringify(b).includes('"store_click"')), 'App Store clicks are asked for');
   assert.ok(gaBodies.some((b) => JSON.stringify(b.dimensions).includes('countryId')) && gaBodies.some((b) => JSON.stringify(b.dimensions).includes('sessionDefaultChannelGroup')), 'countries and channels are asked for');
+  assert.ok(gaBodies.some((b) => JSON.stringify(b.dimensions).includes('pagePath')), 'pages are asked for');
   assert.ok(gaBodies[0].metrics.some((m) => m.name === 'newUsers'), 'new users ride on the daily query');
-  checks += 3;
+  checks += 4;
   for (const body of gaBodies) {
     const filter = JSON.stringify(body.dimensionFilter);
     assert.ok(filter.includes('"miaoyan.app"') && filter.includes('/cats'), 'each query is limited to the site');
@@ -277,7 +278,7 @@ eq(Object.fromEntries(dropView.recent.map((d) => [d.date, d.known]))['2026-11-05
   process.env.MIAOYAN_GA_SERVICE_ACCOUNT_JSON = JSON.stringify({ client_email: 'a@b.c', private_key: gaKey.export({ type: 'pkcs8', format: 'pem' }) });
   const warm = JSON.parse(JSON.stringify(seeded));
   warm.traffic = {
-    v: 2,
+    v: 3,
     fullAt: new Date(SYNC_NOW.getTime() - 3600e3).toISOString(),
     days: { '2026-10-01': [50, 40, 60], '2026-11-07': [1, 1, 1] },
     sources: [['2022-06-01', 'old.com', 9], ['2026-10-01', 'github.com', 50], ['2026-11-07', 'stale.com', 1]],
@@ -300,7 +301,7 @@ eq(Object.fromEntries(dropView.recent.map((d) => [d.date, d.known]))['2026-11-05
   writes = stub({ blob: stored(warm), sales: () => answer(404), json: ga });
   await lib.runSync({ now: SYNC_NOW, budgetMs: 1000 });
   const merged = writes[writes.length - 1];
-  eq(gaBodies.length, 5, 'a run after a fresh full pull asks GA only for the recent days');
+  eq(gaBodies.length, 7, 'a run after a fresh full pull asks GA only for the recent days');
   eq(gaBodies[0].dateRanges[0], { startDate: '2026-11-05', endDate: 'today' }, 'the recent window ends at GA\'s own today');
   eq(merged.traffic.days['2026-10-01'], [50, 40, 60], 'older days survive the patch');
   eq(merged.traffic.days['2026-11-07'], undefined, 'a recent day GA no longer lists reads as no visits');
@@ -314,7 +315,7 @@ eq(Object.fromEntries(dropView.recent.map((d) => [d.date, d.known]))['2026-11-05
   delete unversioned.traffic.v;
   writes = stub({ blob: stored(unversioned), sales: () => answer(404), json: ga });
   await lib.runSync({ now: SYNC_NOW, budgetMs: 1000 });
-  eq([gaBodies.length, writes[writes.length - 1].traffic.v], [8, 2], 'an old snapshot is pulled whole and marked');
+  eq([gaBodies.length, writes[writes.length - 1].traffic.v], [11, 3], 'an old snapshot is pulled whole and marked');
 
   // A breakdown that fails in the hourly patch keeps its rows; visits still land.
   const shaky = (u, init) => (u.includes('analyticsdata') && JSON.stringify(JSON.parse(init.body).dimensions).includes('countryId') ? answer(500) : ga(u, init));
@@ -591,32 +592,93 @@ eq(JSON.stringify(q('/payroom', 'miaoyan_payroom_view=bogus%7CEUR').view), JSON.
       const dim = body.dimensions[0];
       if (scMode === 'empty') return answer(200, '{}');
       if (!dim) return answer(200, JSON.stringify({ rows: [{ clicks: 12, impressions: 600, ctr: 0.02, position: 8.4 }] }));
-      if (dim === 'page') return answer(200, JSON.stringify({ rows: [{ keys: ['https://miaoyan.app/zh/blog/a'], clicks: 9, impressions: 300, ctr: 0.03, position: 6 }, { keys: ['https://miaoyan.app/'], clicks: 3, impressions: 900, ctr: 0.0033, position: 12 }] }));
-      return answer(200, JSON.stringify({ rows: [{ keys: ['markdown 编辑器'], clicks: 7, impressions: 200, ctr: 0.035, position: 5 }, { keys: ['ghost'], clicks: 0, impressions: 0, ctr: 0, position: 0 }] }));
+      if (dim === 'date') {
+        const rows = [];
+        for (let d = body.startDate; d <= body.endDate; d = lib.addDays(d, 1)) {
+          rows.push({ keys: [d], clicks: 2, impressions: 90, ctr: 0.022, position: 8.1 });
+        }
+        return answer(200, JSON.stringify({ rows }));
+      }
+      if (dim === 'page') return answer(200, JSON.stringify({ rows: [{ keys: ['https://miaoyan.app/zh/blog/a'], clicks: 9, impressions: 300, ctr: 0.03, position: 6 }, { keys: ['https://miaoyan.app/tools/markdown-to-pdf/'], clicks: 5, impressions: 400, ctr: 0.0125, position: 9 }, { keys: ['https://miaoyan.app/'], clicks: 3, impressions: 900, ctr: 0.0033, position: 12 }] }));
+      return answer(200, JSON.stringify({ rows: [{ keys: ['妙言'], clicks: 5, impressions: 100, ctr: 0.05, position: 1.2 }, { keys: ['markdown 编辑器'], clicks: 7, impressions: 200, ctr: 0.035, position: 5 }, { keys: ['ghost'], clicks: 0, impressions: 0, ctr: 0, position: 0 }] }));
     }
     return answer(500);
   };
   const jwtScope = () => JSON.parse(Buffer.from(scopes[0].split('.')[1], 'base64url').toString()).scope;
   const warmSearch = lib.emptyState();
   warmSearch.sales.rows = seeded.sales.rows;
-  warmSearch.traffic = { v: 2, fullAt: SYNC_NOW.toISOString(), days: {}, sources: [] };
+  warmSearch.traffic = { v: 3, fullAt: SYNC_NOW.toISOString(), days: { '2026-11-05': [50, 40, 80, 30] }, sources: [], pages: [['2026-11-05', '/zh/blog/a', 30], ['2026-11-05', '/tools/markdown-to-pdf', 20]], pageClicks: [['2026-11-05', '/zh/blog/a', 3]] };
   warmSearch.health = { traffic: { ok: SYNC_NOW.toISOString() }, fx: { ok: SYNC_NOW.toISOString() } };
 
   writes = stub({ blob: stored(warmSearch), sales: () => answer(404), json: sc });
   await lib.runSync({ now: SYNC_NOW, budgetMs: 1000 });
   const got = writes[writes.length - 1];
   eq(jwtScope().split(' ').sort(), ['https://www.googleapis.com/auth/analytics.readonly', 'https://www.googleapis.com/auth/webmasters.readonly'], 'the token asks for GA and Search Console read');
-  eq(scBodies.length, 7, 'two windows of three reads, plus the page read');
+  eq(scBodies.length, 9, 'two windows of four reads (queries, cur total, prev total, daily), plus the page read');
   eq([got.search.windows.d7.from, got.search.windows.d7.to, got.search.windows.d7.previousTo], ['2026-10-30', '2026-11-05', '2026-10-29'], 'a window ends three days back and the previous one sits right before it');
-  eq(got.search.windows.d7.queries.map((q) => q.query), ['markdown 编辑器'], 'a zero-impression query is dropped');
+  eq(got.search.windows.d7.queries.map((q) => q.query), ['markdown 编辑器'], 'zero-impression and brand queries stay out of the non-brand table');
+  eq(got.search.windows.d7.brandSplit.brandClicks, 5, 'brand clicks are counted separately');
+  eq(got.search.windows.d7.brandSplit.otherClicks, 7, 'non-brand clicks are counted separately');
   eq(got.search.pages.rows[0].page, '/zh/blog/a', 'pages keep the path only');
   const sv = lib.buildView(got, { today });
   const html = page.renderDashboard(sv);
+  assert.ok(!html.includes('[class*=" s"]'), 'never use substring wildcard that collapses .panel.search to 1/12 width');
+  assert.ok(html.includes('max-width:1600px') && html.includes('--bg:#f9f8f4') && html.includes('--accent:#144A74'), 'aligned to Mole dimensions and palette');
+  assert.ok(html.includes('class="panel span-12 seo-panel"'), 'search panel explicitly spans all 12 columns');
   assert.ok(html.includes('<h2>搜索表现</h2>') && html.includes('markdown 编辑器') && html.includes('/zh/blog/a') && html.includes('近 30 天'), 'the panel draws windows, queries and pages');
-  checks += 1;
-  eq(html.split('/zh/blog/a').length - 1, 1, 'the page table is drawn once, not once per window');
-  eq(html.split('markdown 编辑器').length - 1, 2, 'each window keeps its own queries');
+  assert.ok(html.includes('非品牌点击') && html.includes('按页面语言') && html.includes('class="mini-spark"') && html.includes('class="seo-lead-bar"'), 'Mole SEO growth blocks render');
+  assert.ok(html.includes('Markdown to pdf') && html.includes('工具') && html.includes('热门页面'), 'tool/blog pages get humanized labels');
+  checks += 6;
+  eq(html.split('/zh/blog/a').length - 1, 2, 'each page path appears once in GA 热门页面 and once in GSC 热门搜索页面');
+  eq(html.split('markdown 编辑器').length - 1, 12, 'each window pre-renders three sort views (title + text x 3 sorts x 2 windows)');
   checks += 2;
+
+  // Verification anomaly detection & CTR relief (two-pass baseline).
+  const spamQueries = [
+    { query: 'spam zero click', clicks: 0, impressions: 20000, ctr: 0, position: 8.5 },
+    ...Array.from({ length: 24 }, (_, idx) => ({
+      query: `markdown tool ${idx}`,
+      clicks: 10 + idx,
+      impressions: 200 + idx * 10,
+      ctr: (10 + idx) / (200 + idx * 10),
+      position: idx < 10 ? 4 + idx * 0.5 : 15 + idx * 0.5,
+    })),
+  ];
+  const th = lib.seoThresholds(spamQueries);
+  eq(lib.seoQueryLabel(spamQueries[0], th), 'verify', 'zero-click extreme-impression query is flagged verify');
+  const labeledSpam = spamQueries.map((q) => ({ ...q, label: lib.seoQueryLabel(q, th) }));
+  const totalImp = spamQueries.reduce((s, q) => s + q.impressions, 0);
+  const totalClk = spamQueries.reduce((s, q) => s + q.clicks, 0);
+  const relief = lib.seoVerificationRelief({ clicks: totalClk, impressions: totalImp }, labeledSpam);
+  assert.ok(relief && relief.rows === 1 && relief.ctr > totalClk / totalImp, 'CTR relief excludes flagged verify rows');
+  checks += 1;
+
+  // Legacy v1 search snapshot remains readable before next cron upgrades it.
+  const legacyV1 = structuredClone(got);
+  legacyV1.search.v = 1;
+  delete legacyV1.search.windows.d7.thresholds;
+  delete legacyV1.search.windows.d7.brandSplit;
+  delete legacyV1.search.windows.d7.daily;
+  delete legacyV1.search.pages.locales;
+  const legacyHtml = page.renderDashboard(lib.buildView(legacyV1, { today }));
+  assert.ok(legacyHtml.includes('<h2>搜索表现</h2>') && legacyHtml.includes('按页面语言'), 'v1 search snapshots render seamlessly');
+  checks += 1;
+
+  // Authenticated ?format=json export.
+  const loginRes = await call('POST', { host: 'miaoyan.app', origin: 'https://miaoyan.app' }, { password: 'yes@!' });
+  const cookieHeader = String(loginRes.headers['set-cookie'] || '').split(';')[0];
+  writes = stub({ blob: stored(got), sales: () => answer(404) });
+  const jsonReq = (headers) => new Promise((resolve) => {
+    const seen = {};
+    const res = { statusCode: 200, setHeader(k, v) { seen[k.toLowerCase()] = v; }, end(body) { resolve({ status: this.statusCode, headers: seen, body: String(body || '') }); } };
+    handler({ method: 'GET', headers, url: '/payroom?format=json&r=7d&c=USD' }, res);
+  });
+  const unauthJson = await jsonReq({});
+  assert.ok(unauthJson.headers['content-type'].includes('text/html') && !unauthJson.body.startsWith('{"ok":true'), 'unauthenticated format=json gets login page, never JSON');
+  const authJson = await jsonReq({ cookie: cookieHeader });
+  const parsedJson = JSON.parse(authJson.body);
+  eq([authJson.status, parsedJson.ok, parsedJson.range, parsedJson.currency], [200, true, '7d', 'USD'], 'authenticated format=json exports the full view');
+  checks += 1;
 
   // A run already past its budget leaves Search Console for the next one.
   scBodies.length = 0;

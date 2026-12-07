@@ -488,15 +488,21 @@ const DAILY_QUERY = {
   metrics: [{ name: 'sessions' }, { name: 'activeUsers' }, { name: 'screenPageViews' }, { name: 'newUsers' }],
 };
 // Breakdowns kept per day, read the way Mole's 访客来源 panel reads them:
-// sessions by source, country and channel, and App Store link clicks
-// (`store_click`, sent by the site since 2026-11-09) by source.
-const TRAFFIC_VERSION = 2;
+// sessions by source, country, channel and page path, plus App Store link clicks
+// (`store_click`, sent by the site since 2026-11-09) by source and page path.
+const TRAFFIC_VERSION = 3;
 const STORE_CLICK_SINCE = '2026-11-09';
+function cleanPagePath(raw) {
+  const path = String(raw || '/').trim().replace(/[?#].*$/u, '').replace(/\/+$/u, '');
+  return path || '/';
+}
 const BREAKDOWNS = {
   sources: { dim: 'sessionSource', metric: 'sessions' },
   countries: { dim: 'countryId', metric: 'sessions' },
   channels: { dim: 'sessionDefaultChannelGroup', metric: 'sessions' },
   clicks: { dim: 'sessionSource', metric: 'eventCount', event: 'store_click', since: STORE_CLICK_SINCE },
+  pages: { dim: 'pagePath', metric: 'sessions', normalize: cleanPagePath },
+  pageClicks: { dim: 'pagePath', metric: 'eventCount', event: 'store_click', since: STORE_CLICK_SINCE, normalize: cleanPagePath },
 };
 const breakdownQuery = (b, withDate = true) => ({
   dimensions: [...(withDate ? [{ name: 'date' }] : []), { name: b.dim }],
@@ -504,7 +510,22 @@ const breakdownQuery = (b, withDate = true) => ({
   ...(b.event ? { dimensionFilter: { andGroup: { expressions: [SITE_ONLY, { filter: { fieldName: 'eventName', stringFilter: { matchType: 'EXACT', value: b.event } } }] } } } : {}),
 });
 const dayRows = (rows) => rows.map((r) => [gaDate(r.dimensionValues[0].value), r.metricValues.map((m) => Number(m.value) || 0)]);
-const sourceRows = (rows) => rows.map((r) => [gaDate(r.dimensionValues[0].value), r.dimensionValues[1].value, Number(r.metricValues[0].value) || 0]);
+function foldBreakdownRows(rows, normalize, withDate = true) {
+  const merged = new Map();
+  for (const r of rows || []) {
+    const date = withDate ? gaDate(r.dimensionValues[0].value) : TRAFFIC_START;
+    const rawKey = r.dimensionValues[withDate ? 1 : 0].value;
+    const key = normalize ? normalize(rawKey) : rawKey;
+    const n = Number(r.metricValues[0].value) || 0;
+    if (!n) continue;
+    const id = `${date}\0${key}`;
+    const prev = merged.get(id);
+    if (prev) prev[2] += n;
+    else merged.set(id, [date, key, n]);
+  }
+  return [...merged.values()];
+}
+const sourceRows = (rows, normalize) => foldBreakdownRows(rows, normalize, true);
 
 // endDate 'today' is GA's own today in the property's time zone, which runs
 // ahead of Pacific, so the newest visits are not cut off.
@@ -550,9 +571,10 @@ async function syncTraffic(state, today, problems, now = new Date()) {
       state.traffic = { v: TRAFFIC_VERSION, fullAt: now.toISOString(), days: Object.fromEntries(dayRows(daily)) };
       keys.forEach((k, i) => {
         const [recent, older] = [parts[i * 2], parts[i * 2 + 1]];
+        const norm = BREAKDOWNS[k].normalize;
         state.traffic[k] = [
-          ...older.map((r) => [TRAFFIC_START, r.dimensionValues[0].value, Number(r.metricValues[0].value) || 0]),
-          ...sourceRows(recent),
+          ...foldBreakdownRows(older, norm, false),
+          ...sourceRows(recent, norm),
         ];
       });
       return;
@@ -582,23 +604,220 @@ async function syncTraffic(state, today, problems, now = new Date()) {
       if (now.getTime() - fullAt > 3 * 24 * HOUR) problems.push(`${k} 没刷新成功，${parts[i].error.message}`);
       return;
     }
-    state.traffic[k] = [...(old[k] || []).filter(([d]) => d < from), ...sourceRows(parts[i])];
+    state.traffic[k] = [...(old[k] || []).filter(([d]) => d < from), ...sourceRows(parts[i], BREAKDOWNS[k].normalize)];
   });
 }
 
 // ---- search performance (Search Console) -----------------------------------
 // Mirrors Mole's 搜索表现: two windows (近 7 天, 近 30 天) with totals against
-// the window before, the top queries, and the top pages over 28 days. Search
-// Console trails by about three days, so every window ends three days back.
+// the window before, daily sparklines, two-pass query classification (高价值 /
+// 潜力 / 待提升 / 需核验 / 低效), brand vs non-brand split, verification CTR
+// relief, locale-tree breakdown, and top pages over 28 days. Search Console
+// trails by about three days, so every window ends three days back.
 // Failure is soft: a window that does not land keeps its last good copy marked
 // stale, and with nothing to keep the panel is simply absent.
+const SEARCH_VERSION = 2;
 const SEARCH_SITE = process.env.MIAOYAN_SEARCH_CONSOLE_SITE || 'sc-domain:miaoyan.app';
 const SEARCH_LAG_DAYS = 3;
 const SEARCH_WINDOWS = [{ key: 'd7', days: 7 }, { key: 'd30', days: 30 }];
 const SEARCH_PAGE_DAYS = 28;
 const SEARCH_QUERY_LIMIT = 1000;
-const SEARCH_KEEP_QUERIES = 25;
+const SEARCH_KEEP_QUERIES = 60;
 const SEARCH_KEEP_PAGES = 30;
+const SEO_BRAND_QUERY = /妙言|miaoyan|tw93/iu;
+const SEO_VERIFICATION_MIN_ROWS = 20;
+const SEO_VERIFICATION_EXPECTED_CLICKS = 10;
+const SEO_VERIFICATION_NEAR_ZERO_EXPECTED_CLICKS = 50;
+const SEO_VERIFICATION_NEAR_ZERO_CTR_RATIO = 0.05;
+const SEO_BAND_MIN_ROWS = 5;
+const SEO_POSITION_BANDS = [
+  { key: 'top3', max: 3 },
+  { key: 'p1', max: 10 },
+  { key: 'p23', max: 30 },
+  { key: 'tail', max: Infinity },
+];
+const SEO_PAGE_LOCALES = { zh: '简中', tw: '繁中', ja: '日文', ko: '韩文', de: '德文', fr: '法文', es: '西文' };
+
+function pathLocaleGroup(page) {
+  const path = cleanPagePath(page);
+  const m = path.match(/^\/(zh|tw|ja|ko|de|fr|es)(?=\/|$)/u);
+  if (m) return { key: m[1], prefix: `/${m[1]}`, label: SEO_PAGE_LOCALES[m[1]], path };
+  return { key: 'en', prefix: '', label: '英文', path };
+}
+
+function humanizeSlug(slug) {
+  const words = String(slug || '').replace(/[-_]+/gu, ' ').trim();
+  return words ? words[0].toUpperCase() + words.slice(1) : String(slug || '');
+}
+
+function seoPageLabel(page) {
+  const raw = String(page || '/').trim() || '/';
+  const group = pathLocaleGroup(raw);
+  let path = group.path;
+  const locale = group.key === 'en' ? null : group.label;
+  if (group.prefix) path = path.slice(group.prefix.length) || '/';
+  const last = path.split('/').filter(Boolean).pop() || '';
+  let kind = null;
+  let name = path;
+  if (path === '/') {
+    kind = '首页';
+    name = '首页';
+  } else if (/^\/tools(\/|$)/u.test(path)) {
+    kind = '工具';
+    name = path === '/tools' ? '在线工具' : humanizeSlug(last);
+  } else if (/^\/blog(\/|$)/u.test(path)) {
+    kind = '博客';
+    name = path === '/blog' ? '博客' : humanizeSlug(last);
+  } else if (/^\/learn(\/|$)/u.test(path)) {
+    kind = '教程';
+    name = path === '/learn' ? 'Markdown 教程' : humanizeSlug(last);
+  } else if (/^\/releases(\/|$)/u.test(path)) {
+    kind = '更新日志';
+    name = '更新日志';
+  } else if (path === '/privacy' || path === '/privacy.html') {
+    kind = '隐私';
+    name = '隐私政策';
+  }
+  return { name, locale, kind, path: raw, meta: [locale, kind && kind !== name ? kind : null].filter(Boolean).join(' · ') };
+}
+
+function seoQuantile(values, q) {
+  if (!values.length) return 0;
+  const sorted = [...values].sort((a, b) => a - b);
+  const at = Math.max(0, Math.min(sorted.length - 1, (sorted.length - 1) * q));
+  const low = Math.floor(at);
+  const high = Math.ceil(at);
+  if (low === high) return sorted[low];
+  return sorted[low] + (sorted[high] - sorted[low]) * (at - low);
+}
+
+function seoPositionBand(position) {
+  const p = Number(position);
+  if (!Number.isFinite(p) || p <= 0) return 'tail';
+  for (const b of SEO_POSITION_BANDS) if (p <= b.max) return b.key;
+  return 'tail';
+}
+
+function seoVerificationCandidate(row, thresholds) {
+  const position = Number(row?.position);
+  const impressions = Number(row?.impressions);
+  const clicks = Number(row?.clicks);
+  if (Number(thresholds?.rows) < SEO_VERIFICATION_MIN_ROWS) return false;
+  if (!Number.isFinite(impressions) || !Number.isFinite(clicks) || clicks < 0) return false;
+  const expectedCtr = Number(thresholds?.verificationCtr);
+  const expectedClicks = expectedCtr > 0 ? impressions * expectedCtr : 0;
+  if (clicks === 0) {
+    if (expectedClicks >= SEO_VERIFICATION_EXPECTED_CLICKS) return true;
+    return Number(thresholds?.impressionsP95) > 0 && Number.isFinite(position) && position <= 3 && impressions >= thresholds.impressionsP95;
+  }
+  return typeof row?.query === 'string' && row.query.length > 0
+    && Number(thresholds?.impressionsP95) > 0
+    && impressions >= thresholds.impressionsP95
+    && expectedClicks >= SEO_VERIFICATION_NEAR_ZERO_EXPECTED_CLICKS
+    && clicks / expectedClicks <= SEO_VERIFICATION_NEAR_ZERO_CTR_RATIO;
+}
+
+function seoThresholds(queries) {
+  const rows = Array.isArray(queries) ? queries.filter((r) => r.impressions > 0) : [];
+  const impressions = rows.map((r) => r.impressions);
+  const impressionsP95 = seoQuantile(impressions, 0.95);
+  const provisionalImpressions = rows.reduce((s, r) => s + r.impressions, 0);
+  const provisionalClicks = rows.reduce((s, r) => s + r.clicks, 0);
+  const verificationCtr = provisionalImpressions > 0 ? provisionalClicks / provisionalImpressions : 0;
+  const verificationThresholds = { rows: rows.length, impressionsP95, verificationCtr };
+  const baselineRows = rows.filter((r) => !seoVerificationCandidate(r, verificationThresholds));
+  const baselineClicks = baselineRows.map((r) => r.clicks);
+  const baselineImpressions = baselineRows.map((r) => r.impressions);
+  const totalClicks = baselineRows.reduce((s, r) => s + r.clicks, 0);
+  const totalImpressions = baselineRows.reduce((s, r) => s + r.impressions, 0);
+  const overallCtr = totalImpressions > 0 ? totalClicks / totalImpressions : 0;
+  const bandCtr = {};
+  for (const band of SEO_POSITION_BANDS) {
+    const inBand = baselineRows.filter((r) => seoPositionBand(r.position) === band.key && r.ctr !== null);
+    bandCtr[band.key] = inBand.length >= SEO_BAND_MIN_ROWS ? seoQuantile(inBand.map((r) => r.ctr), 0.5) : overallCtr;
+  }
+  return {
+    rows: rows.length,
+    baselineRows: baselineRows.length,
+    verificationCtr,
+    clicksMedian: seoQuantile(baselineClicks, 0.5),
+    impressionsMedian: seoQuantile(baselineImpressions, 0.5),
+    impressionsP95,
+    overallCtr,
+    bandCtr,
+  };
+}
+
+function seoQueryLabel(row, thresholds) {
+  const position = Number.isFinite(Number(row.position)) ? Number(row.position) : null;
+  const ctr = row.ctr === null || row.ctr === undefined ? (row.impressions > 0 ? row.clicks / row.impressions : 0) : row.ctr;
+  if (seoVerificationCandidate(row, thresholds)) return 'verify';
+  if (position !== null && position <= 10 && row.clicks > 0 && row.clicks >= thresholds.clicksMedian) return 'high';
+  const baseline = thresholds.bandCtr[seoPositionBand(position)];
+  if (row.impressions > thresholds.impressionsMedian && ctr < baseline) return 'potential';
+  if (position !== null && position > 10 && position <= 30) return 'improve';
+  return 'low';
+}
+
+function seoBrandSplit(queries, totalClicks = null) {
+  const split = { brandClicks: 0, otherClicks: 0, brandImpressions: 0, otherImpressions: 0, brandQueries: 0, otherQueries: 0 };
+  for (const row of queries || []) {
+    const brand = SEO_BRAND_QUERY.test(String(row.query || ''));
+    split[brand ? 'brandClicks' : 'otherClicks'] += Number(row.clicks) || 0;
+    split[brand ? 'brandImpressions' : 'otherImpressions'] += Number(row.impressions) || 0;
+    split[brand ? 'brandQueries' : 'otherQueries'] += 1;
+  }
+  const clicks = split.brandClicks + split.otherClicks;
+  return {
+    ...split,
+    otherShare: clicks ? split.otherClicks / clicks : null,
+    returnedClicks: clicks,
+    queryCoverage: totalClicks > 0 && clicks <= totalClicks ? clicks / totalClicks : null,
+  };
+}
+
+function seoVerificationRelief(totals, rows) {
+  if (!totals || !(totals.impressions > 0)) return null;
+  const flagged = (rows || []).filter((r) => r.label === 'verify');
+  if (!flagged.length) return null;
+  const impressions = totals.impressions - flagged.reduce((s, r) => s + (Number(r.impressions) || 0), 0);
+  const clicks = totals.clicks - flagged.reduce((s, r) => s + (Number(r.clicks) || 0), 0);
+  if (!(impressions > 0) || !(clicks >= 0)) return null;
+  const ctr = clicks / impressions;
+  const fmt = (v) => `${(v * 100).toFixed(1).replace(/\.0$/, '')}%`;
+  if (fmt(ctr) === fmt(totals.clicks / totals.impressions)) return null;
+  return { ctr, rows: flagged.length };
+}
+
+function selectKeepQueries(labeled) {
+  const visible = labeled.filter((r) => r.label === 'verify' || !SEO_BRAND_QUERY.test(String(r.query || '')));
+  if (visible.length <= SEARCH_KEEP_QUERIES) return visible.sort((a, b) => b.clicks - a.clicks || b.impressions - a.impressions);
+  const picked = new Map();
+  const add = (list, limit) => {
+    for (const row of list.slice(0, limit)) picked.set(row.query, row);
+  };
+  for (const row of visible) if (row.label === 'verify') picked.set(row.query, row);
+  add([...visible].sort((a, b) => b.clicks - a.clicks || b.impressions - a.impressions), 30);
+  add([...visible].sort((a, b) => b.impressions - a.impressions || b.clicks - a.clicks), 25);
+  add([...visible].sort((a, b) => (b.ctr ?? 0) - (a.ctr ?? 0) || b.impressions - a.impressions), 20);
+  return [...picked.values()].sort((a, b) => b.clicks - a.clicks || b.impressions - a.impressions).slice(0, SEARCH_KEEP_QUERIES);
+}
+
+function groupPagesByLocale(pages) {
+  const thresholds = seoThresholds(pages);
+  const grouped = new Map();
+  for (const row of pages || []) {
+    if (seoVerificationCandidate(row, thresholds)) continue;
+    const g = pathLocaleGroup(row.page);
+    const item = grouped.get(g.key) || { key: g.key, label: g.label, clicks: 0, impressions: 0 };
+    item.clicks += Number(row.clicks) || 0;
+    item.impressions += Number(row.impressions) || 0;
+    grouped.set(g.key, item);
+  }
+  return [...grouped.values()]
+    .map((item) => ({ ...item, ctr: item.impressions > 0 ? item.clicks / item.impressions : null }))
+    .sort((a, b) => b.clicks - a.clicks || b.impressions - a.impressions || a.key.localeCompare(b.key));
+}
 
 function searchRange(today, days, back = 0) {
   const to = addDays(today, -SEARCH_LAG_DAYS - back * days);
@@ -634,20 +853,41 @@ async function searchQuery(token, range, dimension, rowLimit) {
   return Array.isArray(json.rows) ? json.rows : [];
 }
 
+function splitDailySeries(rows, cur, prev) {
+  if (!rows || !rows.length) return null;
+  const byDate = new Map();
+  for (const r of rows) {
+    const d = String(r.keys?.[0] || '');
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d)) byDate.set(d, { date: d, clicks: Math.max(0, Number(r.clicks) || 0), impressions: Math.max(0, Number(r.impressions) || 0) });
+  }
+  const fill = (range) => {
+    const out = [];
+    for (let d = range.from; d <= range.to; d = addDays(d, 1)) out.push(byDate.get(d) || null);
+    return out;
+  };
+  return { current: fill(cur), previous: fill(prev) };
+}
+
 async function loadSearchWindow(token, today, spec) {
   const cur = searchRange(today, spec.days);
   const prev = searchRange(today, spec.days, 1);
-  const [queryRows, curTotal, prevTotal] = await Promise.all([
+  const [queryRows, curTotal, prevTotal, dailyRows] = await Promise.all([
     searchQuery(token, cur, 'query', SEARCH_QUERY_LIMIT),
     searchQuery(token, cur, null, 1),
     searchQuery(token, prev, null, 1),
+    searchQuery(token, { from: prev.from, to: cur.to }, 'date', spec.days * 2 + 4).catch(() => []),
   ]);
-  const queries = queryRows
+  const rawQueries = queryRows
     .map((r) => ({ query: String(r.keys?.[0] ?? ''), ...searchNumbers(r) }))
     .filter((r) => r.query && r.impressions > 0);
   const totals = curTotal[0] ? searchNumbers(curTotal[0]) : null;
+  const thresholds = seoThresholds(rawQueries);
+  const labeled = rawQueries.map((row) => ({ ...row, label: seoQueryLabel(row, thresholds) }));
+  const brandSplit = seoBrandSplit(labeled, totals ? totals.clicks : null);
+  const relief = seoVerificationRelief(totals, labeled);
+  const nonBrandCount = labeled.filter((r) => r.label === 'verify' || !SEO_BRAND_QUERY.test(String(r.query || ''))).length;
   return {
-    known: totals !== null || queries.length > 0,
+    known: totals !== null || rawQueries.length > 0,
     days: spec.days,
     from: cur.from,
     to: cur.to,
@@ -655,17 +895,22 @@ async function loadSearchWindow(token, today, spec) {
     previousTo: prev.to,
     totals,
     previousTotals: prevTotal[0] ? searchNumbers(prevTotal[0]) : null,
-    keywordCount: queries.length,
+    keywordCount: rawQueries.length,
+    nonBrandCount,
     keywordCapped: queryRows.length >= SEARCH_QUERY_LIMIT,
-    queries: queries.sort((a, b) => b.clicks - a.clicks || b.impressions - a.impressions).slice(0, SEARCH_KEEP_QUERIES),
+    thresholds,
+    brandSplit,
+    relief,
+    daily: splitDailySeries(dailyRows, cur, prev),
+    queries: selectKeepQueries(labeled),
     stale: false,
     syncedAt: new Date().toISOString(),
   };
 }
 
 async function syncSearch(state, today, now = new Date()) {
-  const old = state.search && state.search.v === 1 ? state.search : null;
-  const next = { v: 1, site: SEARCH_SITE, windows: {}, pages: old ? old.pages || null : null, error: null, syncedAt: old ? old.syncedAt || null : null };
+  const old = state.search && (state.search.v === 1 || state.search.v === SEARCH_VERSION) ? state.search : null;
+  const next = { v: SEARCH_VERSION, site: SEARCH_SITE, windows: {}, pages: old ? old.pages || null : null, error: null, syncedAt: old ? old.syncedAt || null : null };
   const keep = (key, error) => {
     const was = old && old.windows && old.windows[key];
     if (was && was.known) next.windows[key] = { ...was, stale: true };
@@ -691,7 +936,14 @@ async function syncSearch(state, today, now = new Date()) {
         .filter((r) => r.impressions > 0)
         .sort((a, b) => b.clicks - a.clicks || b.impressions - a.impressions);
       if (pages.length) {
-        next.pages = { from: range.from, to: range.to, count: pages.length, rows: pages.slice(0, SEARCH_KEEP_PAGES), stale: false };
+        next.pages = {
+          from: range.from,
+          to: range.to,
+          count: pages.length,
+          locales: groupPagesByLocale(pages),
+          rows: pages.slice(0, SEARCH_KEEP_PAGES),
+          stale: false,
+        };
       } else if (next.pages) {
         next.pages = { ...next.pages, stale: true };
       }
@@ -707,18 +959,61 @@ async function syncSearch(state, today, now = new Date()) {
   state.search = next;
 }
 
-function buildSearch(state) {
+function buildSearch(state, traffic = null) {
   const s = state.search;
-  if (!s || s.v !== 1) return null;
+  if (!s || (s.v !== 1 && s.v !== SEARCH_VERSION)) return null;
   const labels = { d7: '近 7 天', d30: '近 30 天' };
   const windows = SEARCH_WINDOWS
     .map(({ key }) => ({ key, label: labels[key], win: s.windows && s.windows[key] }))
     .filter(({ win }) => win && win.known && (win.totals || (win.queries && win.queries.length)))
-    .map(({ key, label, win }) => ({ key, label, ...win, queries: win.queries || [] }));
-  const pages = s.pages && Array.isArray(s.pages.rows) && s.pages.rows.length ? s.pages : null;
+    .map(({ key, label, win }) => {
+      const raw = win.queries || [];
+      const thresholds = win.thresholds || seoThresholds(raw);
+      const labeled = raw.map((q) => ({
+        ...q,
+        ctr: q.ctr === null || q.ctr === undefined ? (q.impressions > 0 ? q.clicks / q.impressions : 0) : q.ctr,
+        label: q.label || seoQueryLabel(q, thresholds),
+      }));
+      const queries = labeled.filter((r) => r.label === 'verify' || !SEO_BRAND_QUERY.test(String(r.query || '')));
+      const brandSplit = win.brandSplit || seoBrandSplit(labeled, win.totals ? win.totals.clicks : null);
+      const relief = win.relief !== undefined ? win.relief : seoVerificationRelief(win.totals, labeled);
+      return {
+        key,
+        label,
+        ...win,
+        thresholds,
+        brandSplit,
+        relief,
+        nonBrandCount: win.nonBrandCount ?? queries.length,
+        queries,
+      };
+    });
+  const rawPages = s.pages && Array.isArray(s.pages.rows) && s.pages.rows.length ? s.pages : null;
+  const pages = rawPages ? {
+    ...rawPages,
+    locales: Array.isArray(rawPages.locales) && rawPages.locales.length ? rawPages.locales : groupPagesByLocale(rawPages.rows),
+    rows: rawPages.rows.map((r) => ({ ...r, ...seoPageLabel(r.page) })),
+  } : null;
+  // Merge 28-day GSC locale metrics with 28-day GA4 locale sessions & store_clicks.
+  const siteLocales = traffic && traffic.locales28 ? traffic.locales28 : null;
+  const localeMap = new Map((pages ? pages.locales : []).map((row) => [row.key, { ...row, sessions: null, clicksSite: null }]));
+  if (siteLocales) {
+    for (const row of siteLocales.rows) {
+      const entry = localeMap.get(row.key) || { key: row.key, label: row.label, clicks: null, impressions: null, ctr: null, sessions: null, clicksSite: null };
+      entry.sessions = row.sessions;
+      entry.clicksSite = row.clicks;
+      localeMap.set(row.key, entry);
+    }
+  }
+  const locales = [...localeMap.values()].sort((a, b) => (b.impressions || 0) - (a.impressions || 0) || (b.sessions || 0) - (a.sessions || 0) || a.key.localeCompare(b.key));
   // Nothing readable means nothing to draw, never a card of zeros.
   if (!windows.length) return null;
-  return { windows, pages, partial: Boolean(s.error) };
+  return {
+    windows,
+    pages,
+    locales: locales.length ? { rows: locales, searchRange: pages ? { from: pages.from, to: pages.to } : null, siteRange: siteLocales ? { from: siteLocales.from, to: siteLocales.to } : null } : null,
+    partial: Boolean(s.error),
+  };
 }
 
 // Each part keeps its last good data when it fails; only the failed part's
@@ -755,11 +1050,11 @@ async function runSync({ budgetMs = 200000, now = new Date() } = {}) {
   const health = (state.health ||= {});
   // Each part keeps when it last succeeded. A part not due yet is skipped; a
   // failure reaches the page only once that success is older than `stale`.
-  const part = async (key, work) => {
+  const part = async (key, work, { force = false } = {}) => {
     const { label, every, stale } = PARTS[key];
     const h = (health[key] ||= {});
     const last = h.ok ? Date.parse(h.ok) : 0;
-    if (every && now.getTime() - last < every) return;
+    if (!force && every && now.getTime() - last < every) return;
     const problems = [];
     try {
       await work(problems);
@@ -792,7 +1087,8 @@ async function runSync({ budgetMs = 200000, now = new Date() } = {}) {
   // Search Console runs after the first save, so a slow answer never costs the
   // sales; a run already past its budget leaves it for the next one.
   if (Date.now() < deadline) {
-    await part('search', () => syncSearch(state, today, now));
+    const searchUpgrade = state.search && state.search.v !== SEARCH_VERSION;
+    await part('search', () => syncSearch(state, today, now), { force: Boolean(searchUpgrade) });
     // A soft failure is not a success: drop the stamp so the next hourly run asks again.
     if (state.search && state.search.error && health.search) delete health.search.ok;
   }
@@ -947,6 +1243,7 @@ function buildTraffic(state, from, to) {
   const t = state.traffic || { days: {} };
   const sum = trafficSum(t, from, to);
   const clicksBySource = new Map(breakdownIn(t.clicks, from, to, 1000).map((c) => [c.key, c.count]));
+  const clicksByPage = new Map(breakdownIn(t.pageClicks, from, to, 1000).map((c) => [c.key, c.count]));
   // Daily bars, by month past three months, with clicks on the same buckets.
   const latest = Object.keys(t.days || {}).sort().pop() || null;
   const end = latest && latest < to ? latest : to;
@@ -962,15 +1259,42 @@ function buildTraffic(state, from, to) {
   }
   if (!byMonth) for (let d = from; d <= end; d = addDays(d, 1)) if (!series.has(d)) series.set(d, {});
   const hasBreakdown = (k) => Array.isArray(t[k]) && t[k].length > 0;
+  let locales28 = null;
+  if (hasBreakdown('pages') && latest) {
+    const locTo = latest;
+    const locFrom = addDays(locTo, -(SEARCH_PAGE_DAYS - 1));
+    const grouped = new Map();
+    for (const [date, path, n] of t.pages || []) {
+      if (date < locFrom || date > locTo) continue;
+      const g = pathLocaleGroup(path);
+      const item = grouped.get(g.key) || { key: g.key, label: g.label, sessions: 0, clicks: 0 };
+      item.sessions += n;
+      grouped.set(g.key, item);
+    }
+    if (hasBreakdown('pageClicks')) {
+      for (const [date, path, n] of t.pageClicks || []) {
+        if (date < locFrom || date > locTo) continue;
+        const g = pathLocaleGroup(path);
+        const item = grouped.get(g.key) || { key: g.key, label: g.label, sessions: 0, clicks: 0 };
+        item.clicks += n;
+        grouped.set(g.key, item);
+      }
+    }
+    const rows = [...grouped.values()].sort((a, b) => b.sessions - a.sessions || b.clicks - a.clicks);
+    if (rows.length) locales28 = { from: locFrom, to: locTo, clicksKnown: hasBreakdown('pageClicks') && locTo >= STORE_CLICK_SINCE, rows };
+  }
   return {
     available: Object.keys(t.days || {}).length > 0,
     latest,
     latestDay: latest ? { date: latest, sessions: t.days[latest][0], clicks: (t.clicks || []).reduce((n, [d, , c]) => (d === latest ? n + c : n), 0) } : null,
     ...sum,
     clicksKnown: hasBreakdown('clicks') && end >= STORE_CLICK_SINCE,
+    pageClicksKnown: hasBreakdown('pageClicks') && end >= STORE_CLICK_SINCE,
     byMonth,
     series: [...series.entries()].sort().map(([key, v]) => ({ key, sessions: v.sessions || 0, clicks: v.clicks || 0, clicksKnown: (byMonth ? `${key}-31` : key) >= STORE_CLICK_SINCE })),
     sources: breakdownIn(t.sources, from, to, 50).map((s) => ({ source: s.key, count: s.count, clicks: clicksBySource.get(s.key) || 0 })),
+    pages: hasBreakdown('pages') ? breakdownIn(t.pages, from, to, 30).map((p) => ({ path: p.key, ...seoPageLabel(p.key), count: p.count, clicks: clicksByPage.get(p.key) || 0 })) : null,
+    locales28,
     countries: hasBreakdown('countries') ? breakdownIn(t.countries, from, to, 1000) : null,
     channels: hasBreakdown('channels') ? breakdownIn(t.channels, from, to, 1000) : null,
   };
@@ -1330,6 +1654,7 @@ function buildView(state, { range = 'all', currency = 'CNY', today = pacificToda
     };
   });
 
+  const traffic = buildTraffic(state, range === 'all' ? TRAFFIC_START : from, to);
   return {
     range, currency, from, to, today,
     totals: {
@@ -1347,8 +1672,8 @@ function buildView(state, { range = 'all', currency = 'CNY', today = pacificToda
     countriesEver: firstSale.size,
     refunds: refunds.sort((a, b) => (a.date < b.date ? 1 : -1)),
     analytics,
-    traffic: buildTraffic(state, range === 'all' ? TRAFFIC_START : from, to),
-    search: buildSearch(state),
+    traffic,
+    search: buildSearch(state, traffic),
     recent: buildRecent(state, convert, { from, to, today, latestSalesDate }),
     pulse,
     latest: latestIncome(state, convert),
@@ -1469,6 +1794,7 @@ module.exports = {
   addDays,
   buildSearch,
   buildView,
+  cleanPagePath,
   compactAnalyticsRows,
   emptyState,
   financeRowsFromReport,
@@ -1476,9 +1802,15 @@ module.exports = {
   kindOf,
   pacificToday,
   parseTsv,
+  pathLocaleGroup,
   rangeBounds,
   quickSales,
   salesFeed,
+  seoBrandSplit,
+  seoPageLabel,
+  seoQueryLabel,
+  seoThresholds,
+  seoVerificationRelief,
   readState,
   runSync,
   salesRowsFromReport,
