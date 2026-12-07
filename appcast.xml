@@ -3,6 +3,33 @@
   <channel>
     <title>妙言 / MiaoYan</title>
     <item>
+      <title>4.14.0</title>
+      <link>https://github.com/tw93/MiaoYan/releases</link>
+      <description xml:lang="en"><![CDATA[
+  <ol>
+    <li>Mac: Press Space on any Markdown file in Finder to preview it in MiaoYan's warm paper or charcoal dark layout, with syntax-highlighted code blocks, task checkboxes, tables, highlight marks, and quiet pills for local images</li>
+    <li>Mac: Switch back from any opened external folder or single file to your default library with ⌘⇧W without restarting, reopen past locations from File > Open Recent, browse external subfolders and empty states cleanly, and keep your default library selection and window frame across quits</li>
+    <li>Mac: Refined light and dark preview and Quick Look tables with distinct headers, preserved column alignment, horizontal scrolling, and readable inline code in dark cells; Tab in a table moves between cells first, shortcut expansion skips URLs and code blocks, and pressing Tab while composing a CJK title stays in the title field</li>
+    <li>Mac: Fixed deeply nested library subfolders missing from search and All Notes, sidebar width drifting when dragging windows across displays, and auto-link highlights dropping after edits or undo</li>
+    <li>iPhone and iPad: Type / in the editor for a quick-insert strip of /table, /task, /time, /fold, /mermaid and more (with Tab support on hardware keyboards); pressing Return on a selected table cell adds the next row cleanly, reader tables span full width with horizontal scroll, and folded details blocks now render styled</li>
+    <li>iPhone and iPad: Fixed edits and table changes made with Chinese/Japanese input methods occasionally saving stale text on Done or backgrounding without interrupting active composition; title renames appear immediately and sync quietly in the background, New Note navigation bar stays steady on push, Next jumps straight to the body, and going back refreshes the note list immediately</li>
+  </ol>
+          ]]>      </description>
+      <description xml:lang="zh-Hans"><![CDATA[
+  <ol>
+    <li>Mac：在访达选中任意 Markdown 文件按空格，即可用妙言的暖纸或深炭排版直接预览，支持代码高亮、待办方框、表格、高亮标记与相对路径图片提示</li>
+    <li>Mac：用「打开文件夹或文件」进入外部目录或单文件后，按 ⌘⇧W 可直接返回默认笔记库无需重启，新增「最近打开」历史菜单，支持外部子目录切换、空目录与搜索状态，退出后保留默认库选中位置与窗口大小</li>
+    <li>Mac：优化浅深色预览与访达预览的表格表头层次、列对齐和宽表横向滚动，深色单元格内的行内代码清晰可见；表格内按 Tab 优先切换单元格，网址与代码块内不再误触快捷展开，标题栏中文组字按 Tab 也不再串入正文</li>
+    <li>Mac：修复笔记库多层嵌套子文件夹里的笔记未进入搜索索引、跨显示器拖动窗口时侧栏变宽，以及编辑或撤销后自动链接高亮丢失的问题</li>
+    <li>iPhone 和 iPad：编辑时输入 / 弹出 /table、/task、/time、/fold、/mermaid 等快捷命令候选条，外接键盘支持按 Tab 展开；表格单元格选中时按回车直接新建下一行，阅读器表格铺满整列并支持宽表横滚，新增折叠块样式</li>
+    <li>iPhone 和 iPad：修复中文输入法编辑与修改表格后点完成或退后台偶发保存旧内容的问题，自动保存不再打断拼音组字；改完标题立即生效并静默完成更新，新建笔记顶栏转场更平稳，标题按下一项直切正文且返回即刷新列表</li>
+  </ol>
+          ]]>      </description>
+      <pubDate>Mon, 07 Dec 2026 14:43:35 +0000</pubDate>
+      <enclosure url="https://github.com/tw93/MiaoYan/releases/download/V4.14.0/MiaoYan_V4.14.0.zip" sparkle:shortVersionString="4.14.0" sparkle:version="4.14.0" sparkle:edSignature="iSt1s526jJ2wWyCNGPpekW3ghj9OtExx7kAV6/7Lg45wULgxp4eTP9WyVKRlBX2tzwYAbyL02bdAa8934kEOCA==" length="15091258" type="application/octet-stream"/>
+      <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
+    </item>
+    <item>
       <title>4.13.0</title>
       <link>https://github.com/tw93/MiaoYan/releases</link>
       <description xml:lang="en"><![CDATA[
