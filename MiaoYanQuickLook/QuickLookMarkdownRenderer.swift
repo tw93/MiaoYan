@@ -20,7 +20,8 @@ enum QuickLookMarkdownRenderer {
         let alertsHTML = transformGitHubAlerts(in: highlightedHTML)
         let marksHTML = renderHighlightMarks(in: alertsHTML)
         let cjkHTML = Emphasis.markCJK(in: marksHTML, hanLanguage: "zh")
-        let bodyHTML = replaceLocalImagesWithPlaceholders(in: cjkHTML)
+        let tablesHTML = wrapTablesForScroll(in: cjkHTML)
+        let bodyHTML = replaceLocalImagesWithPlaceholders(in: tablesHTML)
 
         let pageTitle = escapeHTML((title?.isEmpty == false ? title : nil) ?? "MiaoYan")
         let frontmatterSection = renderFrontmatter(frontmatterRaw)
@@ -207,6 +208,14 @@ enum QuickLookMarkdownRenderer {
         guard let regex = try? NSRegularExpression(pattern: pattern, options: []) else { return text }
         let range = NSRange(text.startIndex..., in: text)
         return regex.stringByReplacingMatches(in: text, options: [], range: range, withTemplate: "<mark>$1</mark>")
+    }
+
+    private static func wrapTablesForScroll(in html: String) -> String {
+        guard html.contains("<table") else { return html }
+        return
+            html
+            .replacingOccurrences(of: "<table", with: "<div class=\"table-scroll\"><table")
+            .replacingOccurrences(of: "</table>", with: "</table></div>")
     }
 
     private static func replaceLocalImagesWithPlaceholders(in html: String) -> String {
@@ -460,8 +469,16 @@ enum QuickLookMarkdownRenderer {
           background: var(--border);
           margin: 1.6em 0;
         }
+        .heti .table-scroll {
+          overflow-x: auto;
+          max-width: 100%;
+          margin: 1.15em 0;
+        }
+        .heti .table-scroll > table {
+          margin: 0;
+        }
         .heti table {
-          width: 100%;
+          min-width: 100%;
           border-collapse: collapse;
           margin: 1.15em 0;
           font-size: 0.92em;
@@ -470,8 +487,10 @@ enum QuickLookMarkdownRenderer {
         .heti th, .heti td {
           border: 1px solid var(--border);
           padding: 8px 12px;
-          text-align: left;
           overflow-wrap: break-word;
+        }
+        .heti th:not([align]), .heti td:not([align]) {
+          text-align: left;
         }
         .heti th {
           background: var(--surface);

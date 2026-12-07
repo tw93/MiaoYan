@@ -83,4 +83,22 @@ final class SlashShortcutTests: XCTestCase {
         )
         XCTAssertTrue(inserted.contains("<source src=\"demo.mp4\" type=\"video/mp4\">"))
     }
+
+    func testBlockCompletionIsolatesMidLineAndFollowingTextWhileInlineStaysInline() throws {
+        let midLine = "See /table\nNext line" as NSString
+        let query = try XCTUnwrap(SlashShortcut.activeQuery(in: midLine, caret: 10))
+        let edit = SlashShortcut.completionEdit(for: .table, query: query, in: midLine)
+        let result = midLine.replacingCharacters(in: edit.range, with: edit.replacement) as NSString
+        XCTAssertTrue(result.hasPrefix("See\n\n| Column 1 |"), result as String)
+        XCTAssertTrue(result.contains("\n\nNext line"), result as String)
+        XCTAssertEqual(result.substring(with: edit.selection), "Column 1")
+
+        let inline = "Updated /time now" as NSString
+        let inlineQuery = try XCTUnwrap(SlashShortcut.activeQuery(in: inline, caret: 13))
+        let date = Date(timeIntervalSince1970: 1_700_000_000)
+        let tz = TimeZone(secondsFromGMT: 0)!
+        let inlineEdit = SlashShortcut.completionEdit(for: .time, query: inlineQuery, in: inline, now: date, timeZone: tz)
+        let inlineResult = inline.replacingCharacters(in: inlineEdit.range, with: inlineEdit.replacement)
+        XCTAssertEqual(inlineResult, "Updated 2023-11-14 22:13:20 now")
+    }
 }

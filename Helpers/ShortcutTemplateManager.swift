@@ -71,11 +71,22 @@ extension EditTextView {
         guard let storage = textStorage else { return false }
 
         let range = selectedRange()
+        guard range.length == 0 else { return false }
         let text = storage.string as NSString
+
+        // Do not expand inside fenced code blocks.
+        if Self.isInsideFencedCodeBlock(text: text, offset: range.location) {
+            return false
+        }
 
         // Get the current line
         let lineRange = text.lineRange(for: range)
         let beforeCursor = text.substring(with: NSRange(location: lineRange.location, length: range.location - lineRange.location))
+
+        // Do not expand inside inline code spans.
+        if Self.isInsideInlineCode(beforeCursor) {
+            return false
+        }
 
         // Extract shortcut if present
         guard let shortcut = extractShortcut(from: beforeCursor) else { return false }
@@ -83,9 +94,72 @@ extension EditTextView {
         return expandShortcut(shortcut, at: range)
     }
 
+    private static func isInsideFencedCodeBlock(text: NSString, offset: Int) -> Bool {
+        var inFence = false
+        var fenceChar: unichar = 0
+        var fenceCount = 0
+        var pos = 0
+        let limit = min(offset, text.length)
+        while pos < limit {
+            let lineRange = text.lineRange(for: NSRange(location: pos, length: 0))
+            if lineRange.location >= limit { break }
+            let end = min(NSMaxRange(lineRange), limit)
+            var scan = lineRange.location
+            var spaces = 0
+            while scan < end, spaces < 3, text.character(at: scan) == 0x20 {
+                scan += 1
+                spaces += 1
+            }
+            if scan < end {
+                let ch = text.character(at: scan)
+                if ch == 0x60 || ch == 0x7E {
+                    var count = 0
+                    while scan + count < end, text.character(at: scan + count) == ch {
+                        count += 1
+                    }
+                    if count >= 3 {
+                        if !inFence {
+                            inFence = true
+                            fenceChar = ch
+                            fenceCount = count
+                        } else if ch == fenceChar, count >= fenceCount {
+                            inFence = false
+                        }
+                    }
+                }
+            }
+            pos = NSMaxRange(lineRange)
+            if pos <= lineRange.location { break }
+        }
+        return inFence
+    }
+
+    private static func isInsideInlineCode(_ beforeCursor: String) -> Bool {
+        var count = 0
+        var escaped = false
+        for ch in beforeCursor {
+            if escaped {
+                escaped = false
+                continue
+            }
+            if ch == "\\" {
+                escaped = true
+            } else if ch == "`" {
+                count += 1
+            }
+        }
+        return count % 2 == 1
+    }
+
     private func extractShortcut(from text: String) -> String? {
         // Simple suffix matching - more efficient than regex for this case
         guard text.hasSuffix("/") == false else { return nil }
+
+        // Skip URLs like https://example.com/time
+        let currentToken = text.split(whereSeparator: \.isWhitespace).last.map(String.init) ?? ""
+        if currentToken.contains("://") {
+            return nil
+        }
 
         let components = text.components(separatedBy: "/")
         guard let lastComponent = components.last,

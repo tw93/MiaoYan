@@ -136,6 +136,16 @@ pre code {
   overflow-wrap: break-word;
 }
 
+.heti th {
+  background-color: var(--code-bg);
+  font-weight: 600;
+}
+
+.heti th:not([align]),
+.heti td:not([align]) {
+  text-align: left;
+}
+
 /* ==================== Blockquote ==================== */
 .heti blockquote ol,
 .heti blockquote ul {

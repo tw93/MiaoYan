@@ -338,7 +338,7 @@ class ViewController:
     /// with the next step, instead of a blank page (maintainer 2026-11-06).
     /// `EditTextView.clear()` asks for it and `fill` takes it away.
     func updateEmptyEditArea() {
-        let empty = notesTableView.noteList.isEmpty && EditTextView.note == nil && !UserDefaultsManagement.isSingleMode
+        let empty = notesTableView.noteList.isEmpty && EditTextView.note == nil
         if empty {
             // The editor scroll view and the preview are layer-backed and
             // added after this storyboard view, so without a layer of its own
@@ -713,6 +713,7 @@ class ViewController:
     }
 
     func persistCurrentViewState() {
+        guard !UserDefaultsManagement.isSingleMode else { return }
         if let sidebar = storageOutlineView {
             let selectedRow = sidebar.selectedRow
             // The Opened row is gone at the next launch, so it is not kept.
@@ -1244,6 +1245,16 @@ class ViewController:
     }
 
     func openSingleLocation(_ url: URL) {
+        let started = url.startAccessingSecurityScopedResource()
+        defer { if started { url.stopAccessingSecurityScopedResource() } }
+        if let libraryPath = UserDefaultsManagement.storageUrl?.resolvingSymlinksInPath().path,
+            url.resolvingSymlinksInPath().path == libraryPath
+        {
+            if UserDefaultsManagement.isSingleMode {
+                exitSingleMode()
+            }
+            return
+        }
         let siblings = AppDelegate.siblingNoteFiles(of: url)
         UserDefaultsManagement.beginSingleMode(for: url)
         reloadForSingleMode(originalFileURL: url, siblingFiles: siblings)
@@ -1276,6 +1287,15 @@ class ViewController:
     }
 
     private func finishStorageSwitch() {
+        if sessionMagicPPTMode {
+            disableMiaoYanPPT()
+        } else if sessionPresentationMode {
+            disablePresentation()
+        }
+        if popover.isShown {
+            popover.close()
+        }
+        UserDataService.instance.resetLastSidebar()
         WikilinkIndex.shared.rebuildFromAllNotes(in: storage)
         storageOutlineView.sidebarItems = Sidebar().getList()
         storageOutlineView.reloadData()
@@ -1535,6 +1555,8 @@ class ViewController:
                     self.notesTableView.selectRow(0)
                     self.notesTableView.scrollRowToVisible(row: 0, animated: false)
                     self.editArea.fill(note: firstNote, options: .silent)
+                } else {
+                    self.updateEmptyEditArea()
                 }
                 self.revealEditor()
             }

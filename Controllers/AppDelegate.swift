@@ -270,7 +270,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
     }
 
     func applicationWillTerminate(_ aNotification: Notification) {
-        UserDefaultsManagement.clearSingleMode()
         if let vc = resolveViewController() {
             vc.restoreColumnsHiddenByPresentation()
             vc.persistCurrentViewState()
@@ -286,6 +285,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         } else if #available(macOS 14, *), let shell = shellWindowController as? ShellWindowController {
             shell.flushEdits()
         }
+        UserDefaultsManagement.clearSingleMode()
         try? FileManager.default.removeItem(at: HtmlManager.previewBundleURL())
         var temporary = URL(fileURLWithPath: NSTemporaryDirectory())
         temporary.appendPathComponent("ThumbnailsBig")
@@ -454,15 +454,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
     /// and the app delegate is the one link of that chain that is there
     /// whichever window is in front.
     @IBAction func quiteApp(_ sender: Any?) {
-        guard UserDefaultsManagement.isSingleMode else {
-            NSApp.terminate(sender)
-            return
-        }
-        UserDefaultsManagement.clearSingleMode()
-        UserDefaultsManagement.isFirstLaunch = true
-        DispatchQueue.main.asyncAfter(deadline: .now() + UIDelay.short) {
-            NSApp.terminate(nil)
-        }
+        NSApp.terminate(sender)
     }
 
     @IBAction func activeWindow(_ sender: Any?) {

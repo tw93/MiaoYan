@@ -348,6 +348,29 @@ final class EditorHotPathTests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testTemplateExpansionSkipsURLsCodeAndSelections() {
+        let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 480, height: 320))
+        editor.isShellHosted = true
+
+        for (body, caret) in [
+            ("https://example.com/time", 24),
+            ("run `/time` here", 10),
+            ("```\n/table\n```", 10),
+        ] {
+            editor.publishStorage(NSAttributedString(string: body), owner: nil)
+            editor.setSelectedRange(NSRange(location: caret, length: 0))
+            XCTAssertFalse(editor.handleShortcutExpansion(), body)
+            XCTAssertEqual(editor.string, body)
+        }
+
+        let withSelection = "/time rest"
+        editor.publishStorage(NSAttributedString(string: withSelection), owner: nil)
+        editor.setSelectedRange(NSRange(location: 5, length: 5))
+        XCTAssertFalse(editor.handleShortcutExpansion())
+        XCTAssertEqual(editor.string, withSelection)
+    }
+
     /// `/table` plus Tab laid out the whole note and marked links over all
     /// of it on every expansion. It lays out and marks what it inserted: a
     /// URL far below is left as it was.

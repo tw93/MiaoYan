@@ -457,6 +457,8 @@ public enum UserDefaultsManagement {
                 relativeTo: nil,
                 bookmarkDataIsStale: &isStale)
             if isStale {
+                let started = url.startAccessingSecurityScopedResource()
+                defer { if started { url.stopAccessingSecurityScopedResource() } }
                 do {
                     let newBookmark = try url.bookmarkData(
                         options: .withSecurityScope,
@@ -520,6 +522,8 @@ public enum UserDefaultsManagement {
     }
 
     static func beginSingleMode(for url: URL) {
+        let started = url.startAccessingSecurityScopedResource()
+        defer { if started { url.stopAccessingSecurityScopedResource() } }
         let resolvedURL = url.resolvingSymlinksInPath()
         let bookmarkURL = url
         let accessBookmarkURL =
@@ -549,7 +553,8 @@ public enum UserDefaultsManagement {
             AppDelegate.trackError(error, context: "UserDefaultsManagement.beginSingleMode.accessBookmarkData")
         }
 
-        recordRecentSingleLocation(resolvedURL, bookmark: singleModeBookmark)
+        let existingBookmark = recentSingleLocations.first(where: { $0.path == resolvedURL.path })?.bookmark
+        recordRecentSingleLocation(resolvedURL, bookmark: singleModeBookmark ?? existingBookmark)
     }
 
     struct RecentSingleLocation: Codable, Equatable {
@@ -595,17 +600,27 @@ public enum UserDefaultsManagement {
                     relativeTo: nil,
                     bookmarkDataIsStale: &isStale
                 )
-                if isStale,
-                    let updated = try? url.bookmarkData(
+                let started = url.startAccessingSecurityScopedResource()
+                defer { if started { url.stopAccessingSecurityScopedResource() } }
+                let resolvedPath = url.resolvingSymlinksInPath().path
+                let refreshedBookmark: Data? =
+                    isStale
+                    ? (try? url.bookmarkData(
                         options: .withSecurityScope,
                         includingResourceValuesForKeys: nil,
                         relativeTo: nil
-                    )
-                {
+                    ))
+                    : nil
+                if refreshedBookmark != nil || resolvedPath != entry.path {
                     var list = recentSingleLocations
                     if let index = list.firstIndex(where: { $0.path == entry.path }) {
-                        list[index] = RecentSingleLocation(path: entry.path, bookmark: updated)
-                        recentSingleLocations = list
+                        list[index] = RecentSingleLocation(
+                            path: resolvedPath,
+                            bookmark: refreshedBookmark ?? entry.bookmark
+                        )
+                        // Deduplicate if the moved path already existed in the list.
+                        var seen = Set<String>()
+                        recentSingleLocations = list.filter { seen.insert($0.path).inserted }
                     }
                 }
                 if FileManager.default.fileExists(atPath: url.path) {
@@ -621,6 +636,12 @@ public enum UserDefaultsManagement {
 
     static func clearRecentSingleLocations() {
         recentSingleLocations = []
+    }
+
+    static func recordLibrarySelectedURL(_ url: URL) {
+        if !isSingleMode {
+            lastSelectedURL = url
+        }
     }
 
     static func clearSingleMode() {
@@ -900,6 +921,8 @@ public enum UserDefaultsManagement {
                     relativeTo: nil,
                     bookmarkDataIsStale: &isStale)
                 if isStale {
+                    let started = url.startAccessingSecurityScopedResource()
+                    defer { if started { url.stopAccessingSecurityScopedResource() } }
                     do {
                         let newBookmark = try url.bookmarkData(
                             options: .withSecurityScope,

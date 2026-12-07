@@ -3,6 +3,7 @@ import Carbon.HIToolbox
 import KeyboardShortcuts
 import MiaoYanCore
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Hosts the SwiftUI shell in a window of its own. Until it reaches parity
 /// with the storyboard window it opens only when launched with
@@ -255,6 +256,9 @@ final class ShellWindowController: NSWindowController, NSWindowDelegate, NSMenuI
         panel.canChooseDirectories = true
         panel.canChooseFiles = true
         panel.canCreateDirectories = false
+        panel.allowedContentTypes = model.storage.allowedExtensions.compactMap {
+            UTType(filenameExtension: $0)
+        }
         panel.prompt = I18n.str("Open")
         panel.message = I18n.str("Choose a Markdown file or folder to open")
         panel.beginSheetModal(for: window) { [weak self] result in
@@ -273,6 +277,8 @@ final class ShellWindowController: NSWindowController, NSWindowDelegate, NSMenuI
             model.host?.toast(message: I18n.str("Folder or file no longer exists"), style: .failure)
             return
         }
+        let started = url.startAccessingSecurityScopedResource()
+        defer { if started { url.stopAccessingSecurityScopedResource() } }
         model.openSingle(url, siblingFiles: AppDelegate.siblingNoteFiles(of: url))
     }
 

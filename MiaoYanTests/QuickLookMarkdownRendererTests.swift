@@ -71,4 +71,18 @@ final class QuickLookMarkdownRendererTests: XCTestCase {
         XCTAssertTrue(html.contains("MiaoYan Shot · assets/shot.png"))
         XCTAssertTrue(html.contains("src=\"https://miaoyan.app/logo.png\""))
     }
+
+    func testWrapsTablesInScrollContainerAndPreservesAlignment() {
+        let markdown = """
+            | Left | Center | Right |
+            | :--- | :---: | ---: |
+            | a | b | c |
+            """
+
+        let html = QuickLookMarkdownRenderer.renderDocument(markdown: markdown, title: "Tables")
+
+        XCTAssertTrue(html.contains("<div class=\"table-scroll\"><table"))
+        XCTAssertTrue(html.contains("</table></div>"))
+        XCTAssertTrue(html.contains(".heti th:not([align]), .heti td:not([align])"))
+    }
 }

@@ -608,7 +608,7 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
             // at whatever value the last enable*/disable* path set it to.
             viewController.checkTitlebarTopConstraint()
         }
-        UserDefaultsManagement.lastSelectedURL = note.url
+        UserDefaultsManagement.recordLibrarySelectedURL(note.url)
         viewController?.updateTitle(newTitle: note.getTitleWithoutLabel())
         // Each Note carries its own UndoManager (Business/Note.swift:18), so
         // simply swapping the active manager preserves the outgoing note's
@@ -783,6 +783,8 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
         currentFillTask?.cancel()
         currentFillTask = nil
         hideSearchBar()
+        markdownView?.hideSearchBar()
+        hideWikilinkCompletion(dismissedByUser: false)
         splitViewUpdateTimer?.invalidate()
         splitViewUpdateTimer = nil
         publishStorage(NSAttributedString(), owner: nil)
@@ -1429,15 +1431,12 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
         if event.keyCode == kVK_Tab, !hasMarkedText() {
             breakUndoCoalescing()
 
-            // Check for shortcut expansion first
-            if !event.modifierFlags.contains(.shift), handleShortcutExpansion() {
-                saveCursorPosition()
-                return
-            }
-
             let formatter = TextFormatter(textView: self, note: note)
             if formatter.tableEdit(event.modifierFlags.contains(.shift) ? .previousCell : .nextCell) {
-                // In a table Tab moves between cells.
+                // In a table Tab moves between cells and never expands templates.
+            } else if !event.modifierFlags.contains(.shift), handleShortcutExpansion() {
+                saveCursorPosition()
+                return
             } else if event.modifierFlags.contains(.shift) {
                 formatter.unTab()
             } else {

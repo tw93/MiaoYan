@@ -244,7 +244,7 @@ final class ShellModel {
             // ends a multiple selection, as in the storyboard list.
             if !isExtendingSelection, selectedNoteURL != oldValue { extraSelectedURLs = [] }
             guard let url = selectedNoteURL, url != oldValue else { return }
-            UserDefaultsManagement.lastSelectedURL = url
+            UserDefaultsManagement.recordLibrarySelectedURL(url)
             if let note = storage.getBy(url: url) {
                 requestOpenedFolderAccessIfNeeded(for: note)
             }
@@ -1416,6 +1416,12 @@ final class ShellModel {
 
     /// Shows only `url`: a file with the notes beside it, or a folder.
     func openSingle(_ url: URL, siblingFiles: [URL]? = nil) {
+        if let libraryPath = UserDefaultsManagement.storageUrl?.resolvingSymlinksInPath().path,
+            url.resolvingSymlinksInPath().path == libraryPath
+        {
+            if isSingleMode { closeSingle() }
+            return
+        }
         // Storage is swapped out below; the open note's edits land first.
         flushEdits()
         if !isSingleMode { librarySelection = selectedNoteURL }

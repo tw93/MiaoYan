@@ -16,6 +16,17 @@ public enum SlashCommand: String, CaseIterable, Equatable, Hashable, Sendable {
 
     /// The command with its leading slash, as typed in a note.
     public var trigger: String { "/" + rawValue }
+
+    /// Whether this command inserts a block-level Markdown construct that needs
+    /// its own line (and a blank line when placed right above text).
+    public var isBlock: Bool {
+        switch self {
+        case .table, .markmap, .mermaid, .plantuml, .fold, .task:
+            return true
+        case .img, .video, .time:
+            return false
+        }
+    }
 }
 
 /// Localized placeholder words filled into expanded slash templates.
@@ -274,21 +285,68 @@ public enum SlashShortcut {
     }
 
     /// Builds the replacement edit for expanding `command` over `query`.
+    /// When `text` is supplied, block-level commands isolate themselves with
+    /// newlines so mid-line expansion or text on the following line never
+    /// produces invalid Markdown or merges into a table.
     public static func completionEdit(
         for command: SlashCommand,
         query: SlashQuery,
+        in text: NSString? = nil,
         strings: SlashTemplateStrings = SlashTemplateStrings(),
         now: Date = Date(),
         timeZone: TimeZone = .current
     ) -> SlashEdit {
         let expanded = expansion(for: command, strings: strings, now: now, timeZone: timeZone)
-        let length = (expanded.content as NSString).length
-        let offset = min(max(expanded.cursorOffset, 0), length)
-        let selectionLength = min(max(expanded.cursorLength, 0), length - offset)
+        var replaceRange = query.replaceRange
+        var prefix = ""
+        var suffix = ""
+
+        if let text, command.isBlock, replaceRange.location <= text.length, NSMaxRange(replaceRange) <= text.length {
+            let lineRange = text.lineRange(for: NSRange(location: replaceRange.location, length: 0))
+            let beforeSlash = text.substring(
+                with: NSRange(location: lineRange.location, length: replaceRange.location - lineRange.location)
+            )
+            if beforeSlash.contains(where: { !$0.isWhitespace }) {
+                // Trim horizontal spaces right before `/` so the preceding line stays clean.
+                var trimStart = replaceRange.location
+                while trimStart > lineRange.location {
+                    let ch = text.character(at: trimStart - 1)
+                    if ch == 0x20 || ch == 0x09 || ch == 0x3000 {
+                        trimStart -= 1
+                    } else {
+                        break
+                    }
+                }
+                replaceRange = NSRange(location: trimStart, length: NSMaxRange(replaceRange) - trimStart)
+                prefix = "\n\n"
+            }
+
+            let afterEnd = NSMaxRange(replaceRange)
+            if afterEnd < text.length {
+                let nextChar = text.character(at: afterEnd)
+                if nextChar != 0x0A && nextChar != 0x0D {
+                    suffix = "\n\n"
+                } else {
+                    let afterLineBreak = afterEnd + (nextChar == 0x0D && afterEnd + 1 < text.length && text.character(at: afterEnd + 1) == 0x0A ? 2 : 1)
+                    if afterLineBreak < text.length {
+                        let followingChar = text.character(at: afterLineBreak)
+                        if followingChar != 0x0A && followingChar != 0x0D {
+                            suffix = "\n"
+                        }
+                    }
+                }
+            }
+        }
+
+        let content = prefix + expanded.content + suffix
+        let expandedLength = (expanded.content as NSString).length
+        let prefixLength = (prefix as NSString).length
+        let offset = min(max(expanded.cursorOffset, 0), expandedLength)
+        let selectionLength = min(max(expanded.cursorLength, 0), expandedLength - offset)
         return SlashEdit(
-            range: query.replaceRange,
-            replacement: expanded.content,
-            selection: NSRange(location: query.replaceRange.location + offset, length: selectionLength)
+            range: replaceRange,
+            replacement: content,
+            selection: NSRange(location: replaceRange.location + prefixLength + offset, length: selectionLength)
         )
     }
 

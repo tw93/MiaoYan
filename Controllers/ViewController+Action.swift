@@ -1,5 +1,6 @@
 import Carbon
 import Cocoa
+import UniformTypeIdentifiers
 
 // MARK: - User Actions and Operations
 extension ViewController {
@@ -111,6 +112,9 @@ extension ViewController {
         panel.canChooseDirectories = true
         panel.canChooseFiles = true
         panel.canCreateDirectories = false
+        panel.allowedContentTypes = AppEnvironment.current.storage.allowedExtensions.compactMap {
+            UTType(filenameExtension: $0)
+        }
         panel.prompt = I18n.str("Open")
         panel.message = I18n.str("Choose a Markdown file or folder to open")
         let finish: (NSApplication.ModalResponse) -> Void = { result in
@@ -1516,7 +1520,7 @@ extension ViewController {
         }
 
         if event.keyCode == kVK_ANSI_W, event.modifierFlags.contains(.command), event.modifierFlags.contains(.shift) {
-            if UserDefaultsManagement.isSingleMode {
+            if UserDefaultsManagement.isSingleMode, UserDefaultsManagement.canUseMenu {
                 exitSingleMode()
             }
             return false
@@ -1582,12 +1586,15 @@ extension ViewController {
             }
 
             // Handle TAB in title field - save and switch to editor
-            if let fr = NSApp.mainWindow?.firstResponder, fr.isKind(of: NSTextView.self),
+            if let fieldEditor = NSApp.mainWindow?.firstResponder as? NSTextView,
                 titleLabel.hasFocus()
             {
+                if fieldEditor.hasMarkedText() {
+                    return true
+                }
                 saveTitleSafely()
                 focusEditArea()
-                return true
+                return false
             }
         }
 

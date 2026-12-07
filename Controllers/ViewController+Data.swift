@@ -359,9 +359,7 @@ extension ViewController {
 
     private func handleEmptyResults(completion: @escaping () -> Void) {
         DispatchQueue.main.async {
-            if !UserDefaultsManagement.isSingleMode {
-                self.editArea.clear()
-            }
+            self.editArea.clear()
             self.notesTableView.reloadData()
             completion()
         }
@@ -393,24 +391,22 @@ extension ViewController {
                 didRestoreScroll = self.notesTableView.restoreScrollPosition(ensureSelectionVisible: false)
             }
 
-            if !UserDefaultsManagement.isSingleMode {
-                let selectionRestored = self.restoreSelectionIfNeeded(
-                    previouslySelectedNote: previousSelection,
-                    fallbackRow: previousSelectedRow,
-                    preserveScrollPosition: didRestoreScroll
-                )
-                if !isSearch {
-                    // If we already have a valid selection (e.g., restored during preview mode startup),
-                    // don't override it. Only call ensureNoteSelection if no note is selected.
-                    let hasValidSelection = self.notesTableView.selectedRow >= 0
-                    if !hasValidSelection {
-                        let shouldPreferLastSelection = self.storageOutlineView?.isLaunch ?? false
-                        let shouldPreserveScroll = didRestoreScroll && !selectionRestored
-                        self.ensureNoteSelection(
-                            preferLastSelected: shouldPreferLastSelection,
-                            preserveScrollPosition: shouldPreserveScroll
-                        )
-                    }
+            let selectionRestored = self.restoreSelectionIfNeeded(
+                previouslySelectedNote: previousSelection,
+                fallbackRow: previousSelectedRow,
+                preserveScrollPosition: didRestoreScroll
+            )
+            if !isSearch {
+                // If we already have a valid selection (e.g., restored during preview mode startup),
+                // don't override it. Only call ensureNoteSelection if no note is selected.
+                let hasValidSelection = self.notesTableView.selectedRow >= 0
+                if !hasValidSelection {
+                    let shouldPreferLastSelection = !UserDefaultsManagement.isSingleMode && (self.storageOutlineView?.isLaunch ?? false)
+                    let shouldPreserveScroll = didRestoreScroll && !selectionRestored
+                    self.ensureNoteSelection(
+                        preferLastSelected: shouldPreferLastSelection,
+                        preserveScrollPosition: shouldPreserveScroll
+                    )
                 }
             }
 
@@ -418,10 +414,6 @@ extension ViewController {
             // We delay the check slightly to allow for view layout and notification propagation.
             // This handles cases where the view is hidden on launch and suppresses selection notifications.
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-                if UserDefaultsManagement.isSingleMode {
-                    self.revealEditor()
-                    return
-                }
                 if self.notesTableView.loadingQueue.operationCount == 0, EditTextView.note == nil {
                     // Case 1: Standard Selection Success
                     if let selectedNote = self.notesTableView.getSelectedNote() {

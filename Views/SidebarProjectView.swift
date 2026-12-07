@@ -905,7 +905,7 @@ class SidebarProjectView: NSOutlineView,
                     // Save user's manual selection for restoration on next
                     // launch; the Opened row is gone by then, and its row
                     // number would land on the Trash.
-                    if item.type != .Opened {
+                    if item.type != .Opened, !UserDefaultsManagement.isSingleMode {
                         UserDefaultsManagement.lastProject = rowIgnoringOpened(i)
                         UserDefaultsManagement.lastProjectPath = item.type == .Category ? item.project?.url.path : nil
                     }
@@ -971,10 +971,7 @@ class SidebarProjectView: NSOutlineView,
                     }
                 } else {
                     DispatchQueue.main.async {
-                        // Keep note selection intact when single mode is active
-                        if !UserDefaultsManagement.isSingleMode {
-                            vd.notesTableView.deselectNotes()
-                        }
+                        vd.notesTableView.deselectNotes()
                     }
                 }
             }

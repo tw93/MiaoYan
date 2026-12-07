@@ -50,10 +50,13 @@
 .darkmode .heti p > code,
 .darkmode .heti li > code,
 .darkmode code,
-.darkmode .heti table,
-.darkmode .heti th,
-.darkmode .heti td {
+.darkmode .heti th {
   background-color: var(--code-bg);
+  border-color: var(--border-color);
+}
+
+.darkmode .heti table,
+.darkmode .heti td {
   border-color: var(--border-color);
 }
 
