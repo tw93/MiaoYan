@@ -1256,11 +1256,10 @@ class ViewController:
         guard storageOutlineView != nil, notesTableView != nil else { return }
         flushBeforeStorageSwitch()
         searchQueue.cancelAllOperations()
+        search?.stringValue = ""
+        editArea?.clear()
         storage.reconfigureForSingleMode(originalFileURL: originalFileURL, siblingFiles: siblingFiles)
-        storageOutlineView.sidebarItems = Sidebar().getList()
-        storageOutlineView.reloadData()
-        fsManager?.restart()
-        configureNotesList()
+        finishStorageSwitch()
     }
 
     /// Leaves external folder/file mode in place without restarting the app,
@@ -1269,8 +1268,15 @@ class ViewController:
         guard storageOutlineView != nil, notesTableView != nil, UserDefaultsManagement.isSingleMode else { return }
         flushBeforeStorageSwitch()
         searchQueue.cancelAllOperations()
+        search?.stringValue = ""
+        editArea?.clear()
         UserDefaultsManagement.clearSingleMode()
         storage.reconfigureForLibrary()
+        finishStorageSwitch()
+    }
+
+    private func finishStorageSwitch() {
+        WikilinkIndex.shared.rebuildFromAllNotes(in: storage)
         storageOutlineView.sidebarItems = Sidebar().getList()
         storageOutlineView.reloadData()
         fsManager?.restart()

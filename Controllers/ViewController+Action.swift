@@ -1251,10 +1251,6 @@ extension ViewController {
         }
     }
 
-    func restart() {
-        AppDelegate.relaunchApp()
-    }
-
     // MARK: - Menu Management
     func loadMoveMenu() {
         guard let vc = ViewController.shared(), let note = vc.notesTableView.getSelectedNote() else { return }
@@ -1801,6 +1797,11 @@ final class RecentLocationsMenuFiller: NSObject, NSMenuDelegate {
         var nameCounts: [String: Int] = [:]
         for name in names { nameCounts[name, default: 0] += 1 }
 
+        let activeSinglePath =
+            UserDefaultsManagement.isSingleMode
+            ? UserDefaultsManagement.singleModeURL?.resolvingSymlinksInPath().path
+            : nil
+
         var result: [NSMenuItem] = []
         for entry in entries {
             let url = URL(fileURLWithPath: entry.path)
@@ -1820,6 +1821,9 @@ final class RecentLocationsMenuFiller: NSObject, NSMenuDelegate {
             item.target = target
             item.representedObject = entry
             item.toolTip = (entry.path as NSString).abbreviatingWithTildeInPath
+            if let activeSinglePath, activeSinglePath == entry.path {
+                item.state = .on
+            }
             let isDir = FileManager.default.directoryExists(atUrl: url)
             if let icon = NSImage(systemSymbolName: isDir ? "folder" : "doc.text", accessibilityDescription: nil) {
                 icon.isTemplate = true

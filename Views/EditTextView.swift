@@ -1280,39 +1280,20 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
         self.bottomPadding = bottomPadding
         textContainerInset.height += extraTopPadding + bottomPadding
 
-        // Keep the editor left-aligned at the standard margin (matching the
-        // preview's `#write { margin: 0 }` and the title field's leading edge)
-        // and cap the text container's width to the same content width as the
-        // preview so wide windows do not jump when toggling modes.
+        // Match preview `#write { margin: 0 }` and title leading margin, capping
+        // text container width to Content Width so mode switches never jump.
         textContainerInset.width = margin
         guard let container = textContainer, width > 0 else { return }
 
-        let fullContainerWidth = max(0, width - margin * 2)
-        let targetWidth: CGFloat
-        let shouldTrackWidth: Bool
-        if let maxOuterWidth = UserDefaultsManagement.contentWidthPoints {
-            let cappedWidth = max(0, maxOuterWidth - margin * 2)
-            if fullContainerWidth > cappedWidth {
-                targetWidth = cappedWidth
-                shouldTrackWidth = false
-            } else {
-                targetWidth = fullContainerWidth
-                shouldTrackWidth = true
-            }
-        } else {
-            targetWidth = fullContainerWidth
-            shouldTrackWidth = true
-        }
+        let fullWidth = max(0, width - margin * 2)
+        let capWidth = UserDefaultsManagement.contentWidthPoints.map { max(0, $0 - margin * 2) }
+        let shouldTrack = capWidth.map { fullWidth <= $0 } ?? true
+        let targetWidth = shouldTrack ? fullWidth : (capWidth ?? fullWidth)
 
-        let widthChanged = abs(container.size.width - targetWidth) > 0.5
-        if container.widthTracksTextView != shouldTrackWidth {
-            container.widthTracksTextView = shouldTrackWidth
-        }
-        if widthChanged {
+        if container.widthTracksTextView != shouldTrack { container.widthTracksTextView = shouldTrack }
+        if abs(container.size.width - targetWidth) > 0.5 {
             container.containerSize = NSSize(width: targetWidth, height: CGFloat.greatestFiniteMagnitude)
-            if let storage = textStorage {
-                TableColumnAligner.widthChanged(of: storage)
-            }
+            if let storage = textStorage { TableColumnAligner.widthChanged(of: storage) }
         }
     }
 
