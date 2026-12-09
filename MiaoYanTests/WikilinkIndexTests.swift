@@ -744,6 +744,123 @@ final class WikilinkIndexTests: XCTestCase {
         XCTAssertTrue(outcome.rewritten.isEmpty, "a note opened in memory must not be rewritten from disk behind its back")
         XCTAssertEqual(try String(contentsOf: openURL, encoding: .utf8), "Hello [[Old]].")
     }
+
+    /// Clicking a wikilink or `miaoyan://goto/<title>` in the storyboard window
+    /// switches folders and must land on the target note, not row 0 (#593).
+    @MainActor
+    func testCrossFolderGotoKeepsTargetSelectedInStoryboardWindow() async throws {
+        let vc = try XCTUnwrap(ViewController.shared(), "the test host opened no storyboard window")
+        let appDelegate = try XCTUnwrap(NSApp.delegate as? AppDelegate)
+        let rootProject = try XCTUnwrap(vc.storage.getRootProject())
+
+        let suffix = UUID().uuidString.prefix(8)
+        let folderAName = "CrossA-\(suffix)"
+        let folderBName = "CrossB-\(suffix)"
+        let folderAURL = rootProject.url.appendingPathComponent(folderAName, isDirectory: true)
+        let folderBURL = rootProject.url.appendingPathComponent(folderBName, isDirectory: true)
+        try FileManager.default.createDirectory(at: folderAURL, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: folderBURL, withIntermediateDirectories: true)
+
+        let sourceTitle = "SourceA-\(suffix)"
+        let source2Title = "SourceA2-\(suffix)"
+        let firstTitle = "AFirstB-\(suffix)"
+        let middleTitle = "BMiddleB-\(suffix)"
+        let targetTitle = "ZTargetB-\(suffix)"
+
+        try "Link to [[\(targetTitle)]]".write(
+            to: folderAURL.appendingPathComponent("\(sourceTitle).md"), atomically: true, encoding: .utf8)
+        try "Link to [[\(targetTitle)]]".write(
+            to: folderAURL.appendingPathComponent("\(source2Title).md"), atomically: true, encoding: .utf8)
+        try "first body".write(
+            to: folderBURL.appendingPathComponent("\(firstTitle).md"), atomically: true, encoding: .utf8)
+        try "middle body".write(
+            to: folderBURL.appendingPathComponent("\(middleTitle).md"), atomically: true, encoding: .utf8)
+        try "target body".write(
+            to: folderBURL.appendingPathComponent("\(targetTitle).md"), atomically: true, encoding: .utf8)
+
+        let projectA = Project(url: folderAURL, label: folderAName, parent: rootProject)
+        let projectB = Project(url: folderBURL, label: folderBName, parent: rootProject)
+        _ = vc.storage.add(project: projectA)
+        _ = vc.storage.add(project: projectB)
+        vc.storage.loadMissingNotes(for: projectA)
+        vc.storage.loadMissingNotes(for: projectB)
+        vc.storageOutlineView.reloadSidebar()
+        AppEnvironment.current.wikilinkIndex.rebuildFromAllNotes(in: vc.storage)
+
+        let previousSort = UserDefaultsManagement.sort
+        let previousDirection = UserDefaultsManagement.sortDirection
+        let previousLastSelected = UserDefaultsManagement.lastSelectedURL
+        let previousLastProject = UserDefaultsManagement.lastProjectPath
+        UserDefaultsManagement.sort = .title
+        UserDefaultsManagement.sortDirection = false
+
+        defer {
+            UserDefaultsManagement.sort = previousSort
+            UserDefaultsManagement.sortDirection = previousDirection
+            UserDefaultsManagement.lastSelectedURL = previousLastSelected
+            UserDefaultsManagement.lastProjectPath = previousLastProject
+            vc.storage.removeBy(project: projectA)
+            vc.storage.removeBy(project: projectB)
+            try? FileManager.default.removeItem(at: folderAURL)
+            try? FileManager.default.removeItem(at: folderBURL)
+            vc.storageOutlineView.reloadSidebar()
+            AppEnvironment.current.wikilinkIndex.rebuildFromAllNotes(in: vc.storage)
+        }
+
+        let source2URL = folderAURL.appendingPathComponent("\(source2Title).md").resolvingSymlinksInPath()
+        let targetURL = folderBURL.appendingPathComponent("\(targetTitle).md").resolvingSymlinksInPath()
+
+        // Start in Folder A on the second note (row 1), then jump to Folder B's third note (row 2).
+        let source2 = try XCTUnwrap(vc.storage.getBy(url: source2URL))
+        appDelegate.openLibraryNote(source2, in: vc)
+        try await Task.sleep(nanoseconds: 350_000_000)
+
+        appDelegate.openGotoTarget(targetTitle)
+        try await Task.sleep(nanoseconds: 450_000_000)
+
+        XCTAssertEqual(
+            vc.notesTableView.getSelectedNote()?.url.resolvingSymlinksInPath(),
+            targetURL,
+            "cross-folder goto from Folder A must keep Target selected instead of jumping back to row 0"
+        )
+        XCTAssertEqual(
+            EditTextView.note?.url.resolvingSymlinksInPath(),
+            targetURL,
+            "editor must stay on Target after cross-folder goto"
+        )
+
+        // Jump back from Folder B to Folder A's second note (row 1).
+        appDelegate.openGotoTarget(source2Title)
+        try await Task.sleep(nanoseconds: 450_000_000)
+
+        XCTAssertEqual(
+            vc.notesTableView.getSelectedNote()?.url.resolvingSymlinksInPath(),
+            source2URL,
+            "cross-folder goto from Folder B back to Folder A must keep Source2 selected"
+        )
+        XCTAssertEqual(
+            EditTextView.note?.url.resolvingSymlinksInPath(),
+            source2URL
+        )
+
+        // Jump from All Notes to Folder B's third note (row 2).
+        if let allRow = vc.storageOutlineView.rowForSidebarSelection(type: .All, projectURL: nil, name: nil) {
+            vc.storageOutlineView.selectRowIndexes([allRow], byExtendingSelection: false)
+            try await Task.sleep(nanoseconds: 350_000_000)
+        }
+        appDelegate.openGotoTarget(targetTitle)
+        try await Task.sleep(nanoseconds: 450_000_000)
+
+        XCTAssertEqual(
+            vc.notesTableView.getSelectedNote()?.url.resolvingSymlinksInPath(),
+            targetURL,
+            "cross-folder goto from All Notes must keep Target selected"
+        )
+        XCTAssertEqual(
+            EditTextView.note?.url.resolvingSymlinksInPath(),
+            targetURL
+        )
+    }
 }
 
 private final class UndoHolder: NSObject, NSTextViewDelegate {

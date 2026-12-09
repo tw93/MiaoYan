@@ -8,6 +8,7 @@ private struct SearchParameters: Sendable {
     let projects: [Project]?
     let type: SidebarItemType?
     let sidebarName: String?
+    let suppressAutoSelection: Bool
 }
 
 private struct NoteSearchResult {
@@ -103,8 +104,20 @@ private final class AsyncSearchOperation: Operation, @unchecked Sendable {
 extension ViewController {
 
     // MARK: - Search and Filtering
-    func updateTable(search: Bool = false, searchText: String? = nil, sidebarItem: SidebarItem? = nil, projects: [Project]? = nil, completion: @escaping @MainActor @Sendable () -> Void = {}) {
-        let searchParams = prepareSearchParameters(searchText: searchText, sidebarItem: sidebarItem, projects: projects)
+    func updateTable(
+        search: Bool = false,
+        searchText: String? = nil,
+        sidebarItem: SidebarItem? = nil,
+        projects: [Project]? = nil,
+        suppressAutoSelection: Bool = false,
+        completion: @escaping @MainActor @Sendable () -> Void = {}
+    ) {
+        let searchParams = prepareSearchParameters(
+            searchText: searchText,
+            sidebarItem: sidebarItem,
+            projects: projects,
+            suppressAutoSelection: suppressAutoSelection
+        )
 
         // Ensure notes are loaded for the selected project(s)
         if let projects = searchParams.projects {
@@ -130,7 +143,12 @@ extension ViewController {
         searchQueue.addOperation(operation)
     }
 
-    private func prepareSearchParameters(searchText: String?, sidebarItem: SidebarItem?, projects: [Project]?) -> SearchParameters {
+    private func prepareSearchParameters(
+        searchText: String?,
+        sidebarItem: SidebarItem?,
+        projects: [Project]?,
+        suppressAutoSelection: Bool
+    ) -> SearchParameters {
         var finalSidebarItem = sidebarItem
         var finalProjects = projects
         var sidebarName: String?
@@ -187,7 +205,8 @@ extension ViewController {
             originalFilter: originalFilter,
             projects: finalProjects,
             type: type,
-            sidebarName: sidebarName
+            sidebarName: sidebarName,
+            suppressAutoSelection: suppressAutoSelection
         )
     }
 
@@ -391,22 +410,30 @@ extension ViewController {
                 didRestoreScroll = self.notesTableView.restoreScrollPosition(ensureSelectionVisible: false)
             }
 
-            let selectionRestored = self.restoreSelectionIfNeeded(
-                previouslySelectedNote: previousSelection,
-                fallbackRow: previousSelectedRow,
-                preserveScrollPosition: didRestoreScroll
-            )
-            if !isSearch {
-                // If we already have a valid selection (e.g., restored during preview mode startup),
-                // don't override it. Only call ensureNoteSelection if no note is selected.
-                let hasValidSelection = self.notesTableView.selectedRow >= 0
-                if !hasValidSelection {
-                    let shouldPreferLastSelection = !UserDefaultsManagement.isSingleMode && (self.storageOutlineView?.isLaunch ?? false)
-                    let shouldPreserveScroll = didRestoreScroll && !selectionRestored
-                    self.ensureNoteSelection(
-                        preferLastSelected: shouldPreferLastSelection,
-                        preserveScrollPosition: shouldPreserveScroll
-                    )
+            // Callers that explicitly select a target note in `completion`
+            // (such as `openLibraryNote` and `openFromFinder`) suppress the
+            // fallback restoration here: `selectRow` dispatches asynchronously
+            // on the main queue, so queuing `fallbackRow` / row-0 selections
+            // before `completion()` overwrites the caller's target selection on
+            // the next run-loop turn (#593).
+            if !searchParams.suppressAutoSelection {
+                let selectionRestored = self.restoreSelectionIfNeeded(
+                    previouslySelectedNote: previousSelection,
+                    fallbackRow: previousSelectedRow,
+                    preserveScrollPosition: didRestoreScroll
+                )
+                if !isSearch {
+                    // If we already have a valid selection (e.g., restored during preview mode startup),
+                    // don't override it. Only call ensureNoteSelection if no note is selected.
+                    let hasValidSelection = self.notesTableView.selectedRow >= 0
+                    if !hasValidSelection {
+                        let shouldPreferLastSelection = !UserDefaultsManagement.isSingleMode && (self.storageOutlineView?.isLaunch ?? false)
+                        let shouldPreserveScroll = didRestoreScroll && !selectionRestored
+                        self.ensureNoteSelection(
+                            preferLastSelected: shouldPreferLastSelection,
+                            preserveScrollPosition: shouldPreserveScroll
+                        )
+                    }
                 }
             }
 

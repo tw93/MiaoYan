@@ -1495,7 +1495,7 @@ class ViewController:
             storageOutlineView.selectRowIndexes([row], byExtendingSelection: false)
         }
         search.stringValue = ""
-        updateTable(sidebarItem: item) { [weak self] in
+        updateTable(sidebarItem: item, suppressAutoSelection: true) { [weak self] in
             // The sidebar's handler resets the flag; when its redundant-
             // selection check returns first, nothing else would.
             UserDataService.instance.skipSidebarSelection = false

@@ -568,7 +568,7 @@ extension AppDelegate {
             vc.storageOutlineView.scrollRowToVisible(row)
         }
 
-        vc.updateTable(sidebarItem: targetItem, projects: targetProjects) { [weak self] in
+        vc.updateTable(sidebarItem: targetItem, projects: targetProjects, suppressAutoSelection: true) { [weak self] in
             let wasWindowHidden = self?.mainWindowController?.window?.isVisible != true
             if wasWindowHidden {
                 vc.didOpenLaunchTarget = true
