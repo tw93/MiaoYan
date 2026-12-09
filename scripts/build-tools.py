@@ -54,6 +54,9 @@ UI = {
             "head_title": "Free Markdown Tools: Mermaid, Markmap, tables and preview",
             "lede": "Small tools for writing Markdown, free and in your browser.",
             "description": "Free browser tools from MiaoYan: Mermaid and Markmap editors, Markdown viewer, table generator, word counter, text diff, LaTeX equation editor, Markdown slides, Markdown to PDF, WeChat, HTML, Word, image and HTML to Markdown converters, and a Chinese typography cleaner.",
+            "ext_group": "Browser extension",
+            "ext_title": "MiaoYan Markdown Viewer for Chrome",
+            "ext_lede": "Render local .md files and raw Markdown URLs directly in Chrome, Edge, Arc or Brave in MiaoYan's warm paper styling, 100% offline with Mermaid, KaTeX and Markmap.",
             "learn_group": "Learn",
             "learn_title": "Learn Markdown",
             "learn_lede": "26 levels, one way of writing in each: make your text draw the same as the goal and the level is done.",
@@ -430,6 +433,9 @@ UI = {
             "head_title": "Markdown 在线工具：Mermaid、Markmap 思维导图、表格和预览",
             "lede": "写 Markdown 时顺手用的几个小工具，免费，打开浏览器就能用。",
             "description": "妙言的免费在线工具，包含 Mermaid 与 Markmap 编辑器、Markdown 在线预览、表格生成器、妙言 Markdown 字数统计、妙言 Markdown 文本对比、妙言 LaTeX 公式编辑器、妙言 PPT、妙言 Markdown 转 PDF、公众号排版、转 HTML、转 Word、转长图、网页转 Markdown 与中英文排版整理。",
+            "ext_group": "浏览器扩展",
+            "ext_title": "妙言 Markdown 预览（Chrome 扩展）",
+            "ext_lede": "在 Chrome、Edge、Arc 或 Brave 里直接把本地 .md 文件和在线 Markdown 原文渲染为妙言暖纸排版，内置 Mermaid、KaTeX 与 Markmap，完全离线运行。",
             "learn_group": "学习",
             "learn_title": "Markdown 闯关",
             "learn_lede": "26 关，每关学一种写法，让你写的和目标排出来一样就过关，做完常用的 Markdown 就都会了。",
@@ -1938,6 +1944,16 @@ def hub_page(tools, lang):
         sections += (f'\n  <section id="{group}" class="blog-group" aria-labelledby="{group}-title">'
                      f'\n    <h2 class="blog-group-title" id="{group}-title">{esc(label)}</h2>'
                      f'\n    <ul class="blog-cards">{cards}</ul>\n  </section>')
+    ext_url = "https://chromewebstore.google.com/detail/miaoyan-markdown-viewer-r/jfbhohfabjdpiinkigocnlgkhaopnaee"
+    ext_card = (
+        f'<li class="blog-card"><a href="{ext_url}" target="_blank" rel="noopener"><span class="blog-card-body">'
+        f'<h3 class="blog-card-title">{esc(hub["ext_title"])}</h3>'
+        f'<span class="blog-card-desc">{esc(hub["ext_lede"])}</span>'
+        f"</span></a></li>"
+    )
+    sections += (f'\n  <section id="extension" class="blog-group" aria-labelledby="extension-title">'
+                 f'\n    <h2 class="blog-group-title" id="extension-title">{esc(hub["ext_group"])}</h2>'
+                 f'\n    <ul class="blog-cards">{ext_card}</ul>\n  </section>')
     learn_card = (
         f'<li class="blog-card"><a href="{site.learn_path(lang)}"><span class="blog-card-body">'
         f'<h3 class="blog-card-title">{esc(hub["learn_title"])}</h3>'

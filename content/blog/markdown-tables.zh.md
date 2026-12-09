@@ -1,4 +1,4 @@
-Markdown 表格由一行表头、一行用连字符写的分隔行，加上每行一条的数据行组成，单元格之间用竖线隔开，分隔行里的冒号决定对齐方式。单元格里要写竖线就写成 `\|`，要在单元格里换行就写 `<br>`。它是 GitHub Flavored Markdown 的扩展，不属于 CommonMark 核心，限制也很明确，一个单元格只能有一行，也不能合并单元格，需要更多时就退回 HTML 的 `<table>`。
+Markdown 表格由一行表头、一行用连字符写的分隔行，加上每行一条的数据行组成，单元格之间用竖线隔开，分隔行里的冒号决定对齐方式。单元格里要写竖线就写成 `\|`，要在单元格里换行就写 `<br>`。它是 GitHub Flavored Markdown 的扩展，不属于 CommonMark 核心，限制也很明确，一个单元格只能有一行，也不能合并单元格，需要更多时就退回 HTML 的 `<table>`。如果数据已经在 Excel、Google 表格或 CSV 里，直接贴进 [Markdown 表格生成器](/zh/tools/markdown-table-generator/)，就能在浏览器里生成各列对齐的表格。
 
 ## 基本写法
 

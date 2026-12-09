@@ -1,4 +1,4 @@
-Put a backslash in front of any ASCII punctuation character and Markdown treats it as plain text, so `\*not italic\*` shows asterisks and `\# not a heading` shows a hash. Inside code spans and code blocks you do not need it, because nothing is parsed there. The one place MiaoYan behaves differently from plain CommonMark is the dollar sign, which its math renderer also reads, so prices need extra care.
+Put a backslash in front of any ASCII punctuation character and Markdown treats it as plain text, so `\*not italic\*` shows asterisks and `\# not a heading` shows a hash. Inside code spans and code blocks you do not need it, because nothing is parsed there. The one place MiaoYan behaves differently from plain CommonMark is the dollar sign, which its math renderer also reads, so prices need extra care. You can test any escaped punctuation live in the [Markdown Viewer](/tools/markdown-viewer/).
 
 ## What a backslash can escape
 

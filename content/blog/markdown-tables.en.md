@@ -1,4 +1,4 @@
-A Markdown table is a header row, a divider row of hyphens, and one row per line, with cells separated by pipes. Colons in the divider row set the alignment. A literal pipe inside a cell is written `\|`, and a line break inside a cell is `<br>`. The syntax is a GitHub Flavored Markdown extension, not core CommonMark, and it has hard limits: one line per cell and no merged cells. When you need more, fall back to an HTML `<table>`.
+A Markdown table is a header row, a divider row of hyphens, and one row per line, with cells separated by pipes. Colons in the divider row set the alignment. A literal pipe inside a cell is written `\|`, and a line break inside a cell is `<br>`. The syntax is a GitHub Flavored Markdown extension, not core CommonMark, and it has hard limits: one line per cell and no merged cells. When you need more, fall back to an HTML `<table>`. If your data already sits in Excel, Google Sheets or a CSV, paste it into the [Markdown Table Generator](/tools/markdown-table-generator/) to get an aligned pipe table in your browser.
 
 ## The basic shape
 

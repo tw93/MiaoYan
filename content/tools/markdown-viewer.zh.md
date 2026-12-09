@@ -1,6 +1,6 @@
 ## 复制到公众号
 
-写完点复制到公众号，到公众号后台的图文编辑器里粘贴，标题、引用、列表、表格和代码块会带着妙言的样式过去。公众号会丢掉样式表和 class，所以复制时把每个元素的样式都写在了它自己身上，引用的竖条改成左边框，任务列表的勾选框换成 ☐ 和 ☑，代码保留缩进和换行，Mermaid 图转成图片。Mermaid 图转成图片。
+写完点复制到公众号，到公众号后台的图文编辑器里粘贴，标题、引用、列表、表格和代码块会带着妙言的样式过去。公众号会丢掉样式表和 class，所以复制时把每个元素的样式都写在了它自己身上，引用的竖条改成左边框，任务列表的勾选框换成 ☐ 和 ☑，代码保留缩进和换行，Mermaid 图转成图片。
 
 要交给用 Word 的人，点下载 Word，得到一份按同样样式排好的 .docx，公式变成 Word 公式，详细的说明在 [Markdown 转 Word](/zh/tools/markdown-to-word/)。
 
@@ -11,6 +11,10 @@
 ## 和妙言的预览有多像
 
 右边用的是妙言预览同一套样式表，代码高亮、公式和 Mermaid 也是 App 里那几份文件，所以字体、行距、表格和代码块都和笔记里看到的一样。不同的是这里用 markdown-it 解析 Markdown，App 里用的是 cmark-gfm，两者都遵循 CommonMark 和 GitHub 的表格、删除线、任务列表写法，只有很少见的写法结果会有差别。
+
+## Chrome 扩展
+
+如果经常在浏览器里直接打开本地 `.md` 文件或 GitHub 原始 Markdown 链接，可以安装开源的 [妙言 Markdown 预览 Chrome 扩展](https://chromewebstore.google.com/detail/miaoyan-markdown-viewer-r/jfbhohfabjdpiinkigocnlgkhaopnaee)（Chrome、Edge、Arc、Brave 通用）。它不用拖拽粘贴，直接在标签页里按妙言暖纸或炭灰深色排版渲染，内置 Mermaid、KaTeX 与 Markmap，完全离线运行，也不申请 `<all_urls>` 权限。
 
 ## 常见问题
 

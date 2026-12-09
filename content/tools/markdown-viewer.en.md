@@ -12,6 +12,10 @@ The shortcuts are MiaoYan's: `⌘B` bold, `⌘I` italic, `⌘K` link, `⌘E` inl
 
 The preview uses the stylesheets of MiaoYan's own preview, and its code highlighting, math and Mermaid come from the same files the app ships, so fonts, spacing, tables and code blocks look as they do in a note. The difference is the parser: this page reads Markdown with markdown-it and the app with cmark-gfm. Both follow CommonMark plus GitHub's tables, strikethrough and task lists, so only rare edge cases come out differently.
 
+## Chrome extension
+
+If you often open local `.md` files or raw GitHub Markdown URLs in the browser, install the [MiaoYan Markdown Viewer Chrome extension](https://chromewebstore.google.com/detail/miaoyan-markdown-viewer-r/jfbhohfabjdpiinkigocnlgkhaopnaee). It works on Chrome, Edge, Arc and Brave, renders raw Markdown tabs directly in MiaoYan's warm paper or charcoal dark theme with bundled Mermaid, KaTeX and Markmap, stays 100% offline, and never asks for `<all_urls>` access.
+
 ## FAQ
 
 ### Why are formulas copied as `$...$`?

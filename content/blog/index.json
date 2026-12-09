@@ -269,7 +269,7 @@
     {
       "slug": "markdown-escape-characters",
       "date": "2026-10-19",
-      "modified": "2026-11-21",
+      "modified": "2026-12-09",
       "category": "writing",
       "en": {
         "title": "Markdown escape characters: backslash, entities and code spans",
@@ -325,7 +325,7 @@
     {
       "slug": "markdown-line-breaks",
       "date": "2026-10-19",
-      "modified": "2026-12-01",
+      "modified": "2026-12-09",
       "category": "writing",
       "en": {
         "title": "Markdown line break and new line: soft, hard and <br>",
@@ -367,7 +367,7 @@
     {
       "slug": "markdown-tables",
       "date": "2026-10-19",
-      "modified": "2026-11-25",
+      "modified": "2026-12-09",
       "category": "writing",
       "en": {
         "title": "Markdown tables: alignment, pipes and line breaks",
@@ -507,7 +507,7 @@
     {
       "slug": "open-md-file-mac",
       "date": "2026-10-19",
-      "modified": "2026-11-21",
+      "modified": "2026-12-09",
       "category": "notes",
       "en": {
         "title": "How to open a .md file on Mac",

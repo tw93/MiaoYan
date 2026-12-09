@@ -1,4 +1,4 @@
-A single newline inside a paragraph is not a line break in CommonMark. It is a soft break that renders as a space, so two lines typed one under the other come out as one line. To force a break, end the line with a backslash (or two spaces, or a `<br>`), or leave a blank line to start a new paragraph. The trap is that apps disagree about what a plain newline means, and MiaoYan's own default is not the CommonMark rule.
+A single newline inside a paragraph is not a line break in CommonMark. It is a soft break that renders as a space, so two lines typed one under the other come out as one line. To force a break, end the line with a backslash (or two spaces, or a `<br>`), or leave a blank line to start a new paragraph. The trap is that apps disagree about what a plain newline means, and MiaoYan's own default is not the CommonMark rule. You can test how any break renders live in the [Markdown Viewer](/tools/markdown-viewer/).
 
 ## Soft breaks, hard breaks and paragraphs
 
