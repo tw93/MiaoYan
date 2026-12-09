@@ -63,6 +63,7 @@ miao update             # 更新 CLI
 - [Markdown 語法指南](Resources/Initial/妙言%20Markdown%20语法指南.md) - 語法示範，含數學公式和圖表
 - [PPT 簡報模式](Resources/Initial/妙言%20PPT.md) - 使用 `---` 分隔投影片的簡報指南
 - [妙言 Agent Skill](skills/miaoyan) - 讓 Agent 掌握妙言語法、附件、PPT 與 CLI 使用方式
+- [妙言 Markdown 預覽（Chrome 擴充功能）](https://chromewebstore.google.com/detail/miaoyan-markdown-viewer-r/jfbhohfabjdpiinkigocnlgkhaopnaee) - 瀏覽器本地離線預覽 `.md` 檔案與線上 Markdown 原文，以及[免費線上 Markdown 工具箱](https://miaoyan.app/zh/tools/)
 
 執行 `npx skills add tw93/MiaoYan/skills/miaoyan -g` 安裝官方 Skill，在 Claude Code 裡也可以用 `/plugin install miaoyan --marketplace tw93/MiaoYan` 安裝。
 

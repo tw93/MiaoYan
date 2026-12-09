@@ -64,6 +64,7 @@ Edit and preview sit side by side. Press `⌘\` to toggle split mode, or open Se
 - [Markdown Syntax Guide](Resources/Initial/MiaoYan%20Markdown%20Syntax%20Guide.md) - Syntax reference with math and diagrams
 - [PPT Presentation Mode](Resources/Initial/MiaoYan%20PPT.md) - Guide to creating presentations with `---` slide separators
 - [MiaoYan Agent Skill](skills/miaoyan) - Teach your agent MiaoYan syntax, attachments, PPT patterns, and CLI workflows
+- [MiaoYan Markdown Viewer (Chrome Extension)](https://chromewebstore.google.com/detail/miaoyan-markdown-viewer-r/jfbhohfabjdpiinkigocnlgkhaopnaee) - Offline Chrome extension for local `.md` files and raw Markdown URLs, plus [free online Markdown tools](https://miaoyan.app/tools/)
 
 Install the official skill with `npx skills add tw93/MiaoYan/skills/miaoyan -g`, or in Claude Code with `/plugin install miaoyan --marketplace tw93/MiaoYan`.
 
