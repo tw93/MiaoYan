@@ -75,6 +75,11 @@ td small{color:var(--subtle);font-size:12px}
 .chart-down{align-items:flex-start;border-top:1px solid color-mix(in srgb,var(--ink) 16%,transparent)}
 .chart-bar{display:block;width:min(52%,26px);min-width:1px;border-radius:2px 2px 0 0;background:color-mix(in srgb,var(--chart-payment) 18%,transparent)}
 .chart-bar.refund{border-radius:0 0 2px 2px;background:color-mix(in srgb,var(--danger) 50%,transparent)}
+.chart-rel-dot{position:absolute;top:6px;left:50%;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:var(--chart-traffic);pointer-events:none}
+.aso-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 28px;align-items:start}
+.aso-split>*{min-width:0}
+@media (min-width:1081px){.aso-split>:nth-child(2){padding-left:28px;border-left:1px solid var(--line)}}
+@media (max-width:1080px){.aso-split{grid-template-columns:minmax(0,1fr)}}
 .chart-value{position:absolute;left:50%;transform:translateX(-50%);padding-bottom:3px;color:var(--subtle);font-size:11px;line-height:1.2;text-align:center;white-space:nowrap}
 .chart-tick{align-self:center;display:flex;justify-content:center;width:0;overflow:visible;color:var(--subtle);font-size:12px;white-space:nowrap}
 .chart-col:first-child .chart-tick{justify-content:flex-start;width:100%}
@@ -573,14 +578,21 @@ function chart(view) {
     const up = p.sold ? `<i class="chart-bar" style="height:${(p.sold / maxUp * 100).toFixed(1)}%"></i>` : '';
     const down = p.refunded ? `<i class="chart-bar refund" style="height:${(p.refunded / Math.max(1, maxDown) * 100).toFixed(1)}%"></i>` : '';
     const tick = i % every === 0 ? esc(view.byMonth ? p.key.slice(2) : p.key.slice(5)) : '';
-    const title = p.pending ? `${p.key} 等 Apple 报表` : `${p.key} 售出 ${p.sold}${p.refunded ? `，退款 ${p.refunded}` : ''}，到手 ${money(p.proceeds, view.currency)}`;
-    return `<div class="chart-col" title="${esc(title)}"><div class="chart-up">${up}${value}</div><div class="chart-down">${down}</div><span class="chart-tick${i % (every * 2) ? ' alt' : ''}">${tick}</span></div>`;
+    const rels = Array.isArray(p.releases) && p.releases.length ? p.releases : [];
+    const relDot = rels.length ? '<i class="chart-rel-dot" aria-hidden="true"></i>' : '';
+    const relNote = rels.length ? ` · 发版 ${rels.map((v) => `V${v}`).join(' / ')}` : '';
+    const title = (p.pending ? `${p.key} 等 Apple 报表` : `${p.key} 售出 ${p.sold}${p.refunded ? `，退款 ${p.refunded}` : ''}，到手 ${money(p.proceeds, view.currency)}`) + relNote;
+    return `<div class="chart-col" title="${esc(title)}">${relDot}<div class="chart-up">${up}${value}</div><div class="chart-down">${down}</div><span class="chart-tick${i % (every * 2) ? ' alt' : ''}">${tick}</span></div>`;
   }).join('');
   const rec = view.records;
   const recParts = [];
   if (rec.money) recParts.push(`${esc(money(rec.money.value, view.currency))}（${esc(rec.money.date.slice(2))}）`);
   if (rec.units) recParts.push(`${int(rec.units.value)} 份（${esc(rec.units.date.slice(2))}）`);
-  const caption = recParts.length ? `<p>单日纪录 ${recParts.join(' · ')}</p>` : '';
+  const relParts = (view.recentReleases || []).slice(0, 3).map((r) => `${esc(r.date.slice(5))} V${esc(r.version)}`);
+  const capBits = [];
+  if (recParts.length) capBits.push(`单日纪录 ${recParts.join(' · ')}`);
+  if (relParts.length) capBits.push(`区间发版 ${relParts.join(' · ')}`);
+  const caption = capBits.length ? `<p>${capBits.join(' · ')}</p>` : '';
   const line = lineOverlay(pts.map((p) => (p.pending ? null : p.proceeds)), maxUp / total, 'var(--accent)');
   const last = [...pts].reverse().find((p) => p.sold || p.refunded);
   const readout = last ? `<span class="readout">${esc(view.byMonth ? last.key : last.key.slice(5))} · ${esc(money(last.proceeds, view.currency))} · ${int(last.sold)} 份</span>` : '';
@@ -617,17 +629,65 @@ function splitTable(view, title, rows, nameOf, head, span, kind) {
 function channels(view) {
   const a = view.analytics;
   if (!a.available) return '';
-  const hasPurchases = a.funnel.purchases > 0;
-  const rows = a.sources.filter((s) => s.purchases || s.downloads || s.pageViews).map((s) => `<tr><td>${esc(sourceLabel(s.type))}</td><td>${int(s.purchases)}</td><td>${int(s.downloads)}</td><td>${int(s.pageViews)}</td>${hasPurchases ? `<td>${money(s.proceeds, view.currency)}</td>` : ''}</tr>`).join('');
-  const table = rows
-    ? `<div class="scroll"><table><thead><tr><th scope="col">渠道</th><th scope="col">购买</th><th scope="col">首次下载</th><th scope="col">产品页浏览</th>${hasPurchases ? '<th scope="col">到手</th>' : ''}</tr></thead><tbody>${rows}</tbody></table></div>`
-    : '<p class="empty">这段时间 Apple 的渠道报告里没有记录</p>';
   const f = a.funnel;
   const u = a.usage;
-  const funnel = (f.impressions || f.pageViews) ? `<p class="line">曝光 ${int(f.impressions)}，产品页浏览 ${int(f.pageViews)}，首次下载 ${int(f.firstDownloads)}，购买 ${int(f.purchases)}</p>` : '';
-  const usage = (u.installs || u.deletions || u.sessions) ? `<p class="line">安装 ${int(u.installs)}，卸载 ${int(u.deletions)}，打开 ${int(u.sessions)} 次</p>` : '';
+  const hasPurchases = f.purchases > 0;
+  const viewRate = f.viewRate !== undefined ? f.viewRate : (f.impressions ? f.pageViews / f.impressions : null);
+  const purchaseRate = f.purchaseRate !== undefined ? f.purchaseRate : (f.pageViews ? f.purchases / f.pageViews : null);
+  const cards = (f.impressions || f.pageViews || u.installs) ? `<div class="mini">
+    <article><span>App Store 曝光</span><strong>${int(f.impressions)}</strong><em>${viewRate !== null ? `进页率 ${percent(viewRate)}` : '暂无进页率'}</em></article>
+    <article><span>产品页浏览</span><strong>${int(f.pageViews)}</strong><em>首次下载 ${int(f.firstDownloads)}</em></article>
+    <article><span>产品页转化</span><strong>${purchaseRate !== null ? percent(purchaseRate) : '--'}</strong><em>购买 ${int(f.purchases)} 份</em></article>
+    <article><span>安装与活跃</span><strong>${int(u.installs)}</strong><em>卸载 ${int(u.deletions)} · 打开 ${int(u.sessions)} 次</em></article>
+  </div>` : '';
+  const devRows = (a.devices || []).filter((d) => d.impressions || d.pageViews || d.purchases || d.installs || d.sessions).map((d) =>
+    `<tr><td>${esc(d.device)}</td><td>${int(d.impressions)}</td><td>${int(d.pageViews)}</td><td class="wide-only">${d.viewRate === null ? '--' : percent(d.viewRate)}</td><td>${int(d.purchases)}</td><td>${d.purchaseRate === null ? '--' : percent(d.purchaseRate)}</td><td class="wide-only">${int(d.installs)}</td><td class="wide-only">${int(d.deletions)}</td><td class="wide-only">${int(d.sessions)}</td></tr>`
+  ).join('');
+  const deviceBlock = devRows
+    ? `<div class="sub-block"><div class="sub-head"><h3>按设备漏斗<em>iPhone / iPad / Mac 转化对比</em></h3></div><div class="scroll"><table><thead><tr><th scope="col">设备</th><th scope="col">曝光</th><th scope="col">产品页浏览</th><th scope="col" class="wide-only">进页率</th><th scope="col">购买</th><th scope="col">转化率</th><th scope="col" class="wide-only">安装</th><th scope="col" class="wide-only">卸载</th><th scope="col" class="wide-only">打开</th></tr></thead><tbody>${devRows}</tbody></table></div></div>`
+    : '';
+  const srcRows = a.sources.filter((s) => s.purchases || s.downloads || s.pageViews).map((s) => {
+    const rate = s.pageViews ? percent(s.purchases / s.pageViews) : '--';
+    return `<tr><td>${esc(sourceLabel(s.type))}</td><td>${int(s.impressions)}</td><td>${int(s.pageViews)}</td><td>${int(s.downloads)}</td><td>${int(s.purchases)}</td><td class="wide-only">${rate}</td>${hasPurchases ? `<td>${money(s.proceeds, view.currency)}</td>` : ''}</tr>`;
+  }).join('');
+  const sourceBlock = srcRows
+    ? `<div class="sub-block"><div class="sub-head"><h3>按来源渠道</h3></div><div class="scroll"><table><thead><tr><th scope="col">渠道</th><th scope="col">曝光</th><th scope="col">产品页浏览</th><th scope="col">首次下载</th><th scope="col">购买</th><th scope="col" class="wide-only">转化率</th>${hasPurchases ? '<th scope="col">到手</th>' : ''}</tr></thead><tbody>${srcRows}</tbody></table></div></div>`
+    : '<p class="empty">这段时间 Apple 的渠道报告里没有记录</p>';
   const coverage = a.coverage ? `<p class="line">渠道报告覆盖 ${esc(a.coverage.from)} 到 ${esc(a.coverage.to)}${a.pending ? `，还有 ${int(a.pending)} 份待下次同步` : ''}</p>` : '';
-  return `<section class="panel span-7"><h2>购买渠道</h2>${table}${funnel}${usage}${coverage}</section>`;
+  return `<section class="panel span-12"><div class="head"><div><h2>App Store 渠道与漏斗</h2></div></div>${cards}${deviceBlock}${sourceBlock}${coverage}</section>`;
+}
+
+function asoDeltaCell(delta) {
+  if (delta === null || delta === undefined) return '<td>--</td>';
+  if (delta === 0) return '<td>持平</td>';
+  const cls = delta > 0 ? 'delta-up' : 'delta-down';
+  const sign = delta > 0 ? '↑' : '↓';
+  return `<td class="${cls}">${sign}${Math.abs(delta)}</td>`;
+}
+
+function asoSection(view) {
+  const aso = view.aso;
+  if (!aso) return '';
+  const cn = aso.storefronts.cn || { rows: [], rankedCount: 0, top20Count: 0, rating: null };
+  const us = aso.storefronts.us || { rows: [], rankedCount: 0, top20Count: 0, rating: null };
+  const fmtRating = (r) => (r && r.count ? `${r.rating.toFixed(1)} ★` : '暂无');
+  const fmtRatingNote = (r) => (r ? `${int(r.count)} 条评分${r.price ? ` · ${r.price}` : ''}` : '等待同步');
+  const cards = `<div class="mini">
+    <article><span>国区评分</span><strong>${esc(fmtRating(cn.rating))}</strong><em>${esc(fmtRatingNote(cn.rating))}</em></article>
+    <article><span>美区评分</span><strong>${esc(fmtRating(us.rating))}</strong><em>${esc(fmtRatingNote(us.rating))}</em></article>
+    <article><span>国区进榜词</span><strong>${cn.rankedCount} / ${cn.rows.length}</strong><em>前 20 名 ${cn.top20Count} 个</em></article>
+    <article><span>美区进榜词</span><strong>${us.rankedCount} / ${us.rows.length}</strong><em>前 20 名 ${us.top20Count} 个</em></article>
+  </div>`;
+  const renderStore = (title, store) => {
+    const body = store.rows.map((r) => `<tr><td>${esc(r.term)}</td><td>${r.rank === null ? '--' : `#${r.rank}`}</td>${asoDeltaCell(r.delta)}</tr>`).join('');
+    return `<div><div class="sub-head"><h3>${esc(title)}</h3></div><div class="scroll"><table><thead><tr><th scope="col">关键词</th><th scope="col">排名</th><th scope="col">${aso.compareDate ? `较 ${esc(aso.compareDate.slice(5))}` : '变化'}</th></tr></thead><tbody>${body}</tbody></table></div></div>`;
+  };
+  const noteBits = [];
+  if (aso.latestDate) noteBits.push(`数据 ${aso.latestDate.slice(5)}`);
+  if (aso.compareDate) noteBits.push(`对比 ${aso.compareDate.slice(5)}`);
+  if (aso.stale) noteBits.push('上次成功同步的结果');
+  const note = noteBits.length ? `<p>${esc(noteBits.join(' · '))}</p>` : '';
+  return `<section class="panel span-12"><div class="head"><div><h2>App Store 排名（ASO）</h2>${note}</div></div>${cards}<div class="sub-block aso-split">${renderStore('国区（CN）', cn)}${renderStore('美区（US）', us)}</div></section>`;
 }
 
 function cumulativeChart(mp, currency) {
@@ -770,9 +830,11 @@ function renderDashboard(view) {
     briefSection(view),
     visitorsSection(view),
     searchSection(view),
-    pair(channels(view), splitTable(view, '设备', view.devices, (k) => k, '设备', 'span-5')),
+    channels(view),
+    asoSection(view),
+    pair(splitTable(view, '设备', view.devices, (k) => k, '设备', 'span-6'), storeSection(view)),
     pair(financeSection(view), refundsSection(view)),
-    pair(storeSection(view), otherDownloadsSection(view)),
+    otherDownloadsSection(view).replace('span-6', 'span-12'),
     reviewsSection(view),
   ].join('');
   // Fit compact selects to their active option width so single-row headers stay crisp.

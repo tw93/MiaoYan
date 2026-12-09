@@ -5,6 +5,8 @@
 // a public branch as plain functions, and every secret is environment-only.
 
 const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
 const zlib = require('node:zlib');
 
 const APP_ID = '6759252269';
@@ -26,9 +28,15 @@ const PARTS = {
   fx: { label: '汇率', every: 6 * HOUR, stale: 48 * HOUR },
   traffic: { label: '官网流量', every: 0, stale: 6 * HOUR },
   analytics: { label: '渠道报告', every: 0, stale: 24 * HOUR },
-  // Search Console never fails the page: a read that does not land keeps the
-  // last panel (or none) and is kept in state.search.error, not in the warnings.
+  // Search Console and ASO never fail the page: a read that does not land keeps
+  // the last panel (or none) and is kept in state.<part>.error, not warnings.
   search: { label: '搜索表现', every: 6 * HOUR, stale: 48 * HOUR },
+  aso: { label: 'App Store 排名', every: 24 * HOUR, stale: 72 * HOUR },
+};
+const ASO_KEEP_DAYS = 90;
+const ASO_TERMS = {
+  us: ['markdown note', 'markdown notes', 'markdown editor', 'md editor', 'markdown reader', 'plain text notes', 'markdown'],
+  cn: ['纯文本笔记', 'markdown 笔记', 'markdown编辑器', 'markdown', '写作', 'icloud 笔记', '妙言'],
 };
 // GA restates its last few days, so each run replaces those; the whole history
 // is pulled once a day, since that query is the one that timed out.
@@ -959,6 +967,141 @@ async function syncSearch(state, today, now = new Date()) {
   state.search = next;
 }
 
+// ---- App Store search rank & ratings (ASO) -------------------------------
+
+async function fetchItunesJson(url) {
+  const res = await fetch(url, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(10000) });
+  if (!res.ok) throw new Error(`itunes ${res.status}`);
+  return res.json();
+}
+
+async function syncAso(state, today, now = new Date()) {
+  const prev = state.aso && state.aso.v === 1 ? state.aso : null;
+  const next = {
+    v: 1,
+    syncedAt: prev ? prev.syncedAt : null,
+    ratings: prev && prev.ratings ? { ...prev.ratings } : {},
+    days: prev && prev.days ? { ...prev.days } : {},
+    error: null,
+  };
+  const numericAppId = Number(APP_ID);
+  try {
+    const dayEntry = { us: {}, cn: {} };
+    let fetched = 0;
+    for (const country of ['us', 'cn']) {
+      try {
+        const lookup = await fetchItunesJson(`https://itunes.apple.com/lookup?id=${APP_ID}&country=${country}`);
+        const item = lookup && Array.isArray(lookup.results) ? lookup.results[0] : null;
+        if (item) {
+          next.ratings[country] = {
+            rating: Number(item.averageUserRating) || 0,
+            count: Number(item.userRatingCount) || 0,
+            version: item.version || null,
+            price: item.formattedPrice || null,
+          };
+          fetched += 1;
+        }
+      } catch (error) {
+        next.error = next.error || error.message;
+      }
+      for (const term of ASO_TERMS[country]) {
+        try {
+          const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=software&country=${country}&limit=200`;
+          const data = await fetchItunesJson(url);
+          const list = Array.isArray(data && data.results) ? data.results : [];
+          const idx = list.findIndex((r) => Number(r && r.trackId) === numericAppId);
+          dayEntry[country][term] = idx >= 0 ? idx + 1 : null;
+          fetched += 1;
+        } catch (error) {
+          next.error = next.error || error.message;
+        }
+      }
+    }
+    if (fetched > 0 && (Object.keys(dayEntry.us).length || Object.keys(dayEntry.cn).length)) {
+      next.days[today] = dayEntry;
+      const keepDates = Object.keys(next.days).sort().slice(-ASO_KEEP_DAYS);
+      const trimmed = {};
+      for (const d of keepDates) trimmed[d] = next.days[d];
+      next.days = trimmed;
+      if (!next.error) next.syncedAt = now.toISOString();
+    } else if (!next.error) {
+      next.error = 'empty';
+    }
+  } catch (error) {
+    next.error = error.message;
+  }
+  state.aso = next;
+}
+
+function buildAso(state) {
+  const a = state.aso;
+  if (!a || a.v !== 1) return null;
+  const dates = Object.keys(a.days || {}).sort();
+  if (!dates.length && !Object.keys(a.ratings || {}).length) return null;
+  const latestDate = dates[dates.length - 1] || null;
+  const targetPrev = latestDate ? addDays(latestDate, -7) : null;
+  let compareDate = null;
+  if (dates.length > 1) {
+    for (let i = dates.length - 2; i >= 0; i -= 1) {
+      compareDate = dates[i];
+      if (dates[i] <= targetPrev) break;
+    }
+  }
+  const latest = latestDate ? a.days[latestDate] : {};
+  const prior = compareDate ? a.days[compareDate] : null;
+  const storefronts = {};
+  for (const country of ['cn', 'us']) {
+    const curMap = (latest && latest[country]) || {};
+    const prevMap = (prior && prior[country]) || {};
+    const rows = ASO_TERMS[country].map((term) => {
+      const rank = Object.prototype.hasOwnProperty.call(curMap, term) ? curMap[term] : null;
+      const prevRank = prior && Object.prototype.hasOwnProperty.call(prevMap, term) ? prevMap[term] : null;
+      const delta = rank !== null && prevRank !== null ? prevRank - rank : null;
+      return { term, rank, prevRank, delta };
+    });
+    storefronts[country] = {
+      rating: (a.ratings && a.ratings[country]) || null,
+      rows,
+      rankedCount: rows.filter((r) => r.rank !== null).length,
+      top20Count: rows.filter((r) => r.rank !== null && r.rank <= 20).length,
+    };
+  }
+  return {
+    latestDate,
+    compareDate,
+    syncedAt: a.syncedAt || null,
+    stale: Boolean(a.error),
+    storefronts,
+  };
+}
+
+// ---- release dates from bundled appcast.xml ------------------------------
+
+let cachedReleases = null;
+function parseAppcastReleases(xml) {
+  const rows = [];
+  for (const item of String(xml || '').split('<item>').slice(1)) {
+    const version = (item.match(/sparkle:shortVersionString="([^"]+)"/) || item.match(/<title>([^<]+)<\/title>/) || [])[1];
+    const pub = (item.match(/<pubDate>([^<]+)<\/pubDate>/) || [])[1];
+    if (!version || !pub) continue;
+    const d = new Date(pub);
+    if (Number.isNaN(d.getTime())) continue;
+    rows.push({ date: pacificToday(d), version: version.trim().replace(/^v/i, '') });
+  }
+  return rows.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.version < b.version ? 1 : -1));
+}
+
+function loadReleases() {
+  if (cachedReleases !== null) return cachedReleases;
+  try {
+    const xml = fs.readFileSync(path.join(__dirname, '..', 'appcast.xml'), 'utf8');
+    cachedReleases = parseAppcastReleases(xml);
+  } catch {
+    cachedReleases = [];
+  }
+  return cachedReleases;
+}
+
 function buildSearch(state, traffic = null) {
   const s = state.search;
   if (!s || (s.v !== 1 && s.v !== SEARCH_VERSION)) return null;
@@ -1092,6 +1235,10 @@ async function runSync({ budgetMs = 200000, now = new Date() } = {}) {
     // A soft failure is not a success: drop the stamp so the next hourly run asks again.
     if (state.search && state.search.error && health.search) delete health.search.ok;
   }
+  if (Date.now() < deadline) {
+    await part('aso', () => syncAso(state, today, now));
+    if (state.aso && state.aso.error && health.aso) delete health.aso.ok;
+  }
   await part('analytics', () => syncAnalytics(state, deadline));
   state.errors = errors;
   await writeState(state);
@@ -1167,39 +1314,66 @@ function buildAnalytics(state, from, to, convertUsd) {
   // Standard reports carry no Source Info column (checked on the first real
   // instances, 2026-11-11), so its slot stays empty and only types are summed.
   // Per territory, for the country table's 产品页浏览 and 购买/浏览.
+  // Per device, so iPhone / iPad / Mac App Store funnels can be compared side by side.
   const territories = new Map();
-  for (const [type, , , territory, purchases, proceedsUsd, salesUsd] of analyticsIn(reports.purchases, from, to)) {
-    sumByKey(sources, type || 'Unavailable', { purchases, proceeds: convertUsd(proceedsUsd) || 0, sales: convertUsd(salesUsd) || 0 });
+  const byDevice = new Map();
+  const normDev = (d) => deviceLabel(d || '') || '其他';
+  for (const [type, , device, territory, purchases, proceedsUsd, salesUsd] of analyticsIn(reports.purchases, from, to)) {
+    const proceeds = convertUsd(proceedsUsd) || 0;
+    const sales = convertUsd(salesUsd) || 0;
+    sumByKey(sources, type || 'Unavailable', { purchases, proceeds, sales });
     if (territory) sumByKey(territories, territory, { purchases });
+    if (device) sumByKey(byDevice, normDev(device), { purchases, proceeds, sales });
   }
   let firstDownloads = 0;
-  for (const [kind, type, , , , counts] of analyticsIn(reports.downloads, from, to)) {
+  for (const [kind, type, , device, , counts] of analyticsIn(reports.downloads, from, to)) {
     if (!/first/i.test(kind)) continue;
     firstDownloads += counts;
     sumByKey(sources, type || 'Unavailable', { downloads: counts });
+    if (device) sumByKey(byDevice, normDev(device), { firstDownloads: counts });
   }
   let impressions = 0;
   let pageViews = 0;
-  for (const [event, type, , territory, counts] of analyticsIn(reports.discovery, from, to)) {
+  for (const [event, type, device, territory, counts] of analyticsIn(reports.discovery, from, to)) {
     if (/impression/i.test(event)) {
       impressions += counts;
       sumByKey(sources, type || 'Unavailable', { impressions: counts });
+      if (device) sumByKey(byDevice, normDev(device), { impressions: counts });
     } else if (/page view/i.test(event)) {
       pageViews += counts;
       sumByKey(sources, type || 'Unavailable', { pageViews: counts });
       if (territory) sumByKey(territories, territory, { pageViews: counts });
+      if (device) sumByKey(byDevice, normDev(device), { pageViews: counts });
     }
   }
   let installs = 0;
   let deletions = 0;
-  for (const [event, , , counts] of analyticsIn(reports.installs, from, to)) {
-    if (/install/i.test(event)) installs += counts;
-    else if (/delet/i.test(event)) deletions += counts;
+  for (const [event, device, , counts] of analyticsIn(reports.installs, from, to)) {
+    if (/install/i.test(event)) {
+      installs += counts;
+      if (device) sumByKey(byDevice, normDev(device), { installs: counts });
+    } else if (/delet/i.test(event)) {
+      deletions += counts;
+      if (device) sumByKey(byDevice, normDev(device), { deletions: counts });
+    }
   }
   let sessions = 0;
-  for (const [, , count] of analyticsIn(reports.sessions, from, to)) sessions += count;
+  for (const [device, , count] of analyticsIn(reports.sessions, from, to)) {
+    sessions += count;
+    if (device) sumByKey(byDevice, normDev(device), { sessions: count });
+  }
 
   const purchases = [...sources.values()].reduce((n, s) => n + (s.purchases || 0), 0);
+  const devices = [...byDevice.entries()]
+    .map(([device, v]) => {
+      const row = { device, impressions: 0, pageViews: 0, firstDownloads: 0, purchases: 0, proceeds: 0, sales: 0, installs: 0, deletions: 0, sessions: 0, ...v };
+      return {
+        ...row,
+        viewRate: row.impressions ? row.pageViews / row.impressions : null,
+        purchaseRate: row.pageViews ? row.purchases / row.pageViews : null,
+      };
+    })
+    .sort((a, b) => b.purchases - a.purchases || b.pageViews - a.pageViews || b.impressions - a.impressions);
   return {
     available: Object.keys(reports).some((k) => Object.keys(reports[k]).length),
     coverage: analyticsCoverage(reports.downloads || reports.purchases || reports.discovery),
@@ -1207,7 +1381,15 @@ function buildAnalytics(state, from, to, convertUsd) {
     sources: [...sources.entries()]
       .map(([type, v]) => ({ type, purchases: 0, downloads: 0, impressions: 0, pageViews: 0, proceeds: 0, ...v }))
       .sort((a, b) => b.purchases - a.purchases || b.downloads - a.downloads || b.pageViews - a.pageViews),
-    funnel: { impressions, pageViews, firstDownloads, purchases },
+    devices,
+    funnel: {
+      impressions,
+      pageViews,
+      firstDownloads,
+      purchases,
+      viewRate: impressions ? pageViews / impressions : null,
+      purchaseRate: pageViews ? purchases / pageViews : null,
+    },
     territories: Object.fromEntries(territories),
     usage: { installs, deletions, sessions },
   };
@@ -1655,6 +1837,19 @@ function buildView(state, { range = 'all', currency = 'CNY', today = pacificToda
   });
 
   const traffic = buildTraffic(state, range === 'all' ? TRAFFIC_START : from, to);
+  const releases = loadReleases();
+  const relByBucket = new Map();
+  const recentReleases = [];
+  for (const rel of releases) {
+    if (rel.date >= from && rel.date <= to) {
+      recentReleases.push(rel);
+      const bucket = byMonth ? rel.date.slice(0, 7) : rel.date;
+      const list = relByBucket.get(bucket) || [];
+      if (!list.includes(rel.version)) list.push(rel.version);
+      relByBucket.set(bucket, list);
+    }
+  }
+  const aso = buildAso(state);
   return {
     range, currency, from, to, today,
     totals: {
@@ -1666,12 +1861,21 @@ function buildView(state, { range = 'all', currency = 'CNY', today = pacificToda
     byMonth,
     // A day (or month) Apple has not reported yet is pending, never a zero day:
     // the chart breaks its line there instead of drawing it down to the axis.
-    series: [...points.entries()].sort().map(([key, v]) => ({ key, sold: v.sold || 0, refunded: v.refunded || 0, proceeds: v.proceeds || 0, pending: !latestSalesDate || (byMonth ? `${key}-01` : key) > latestSalesDate })),
+    series: [...points.entries()].sort().map(([key, v]) => ({
+      key,
+      sold: v.sold || 0,
+      refunded: v.refunded || 0,
+      proceeds: v.proceeds || 0,
+      pending: !latestSalesDate || (byMonth ? `${key}-01` : key) > latestSalesDate,
+      releases: relByBucket.get(key) || [],
+    })),
+    recentReleases: recentReleases.slice(0, 6),
     devices: toList(devices),
     countries: countryList,
     countriesEver: firstSale.size,
     refunds: refunds.sort((a, b) => (a.date < b.date ? 1 : -1)),
     analytics,
+    aso,
     traffic,
     search: buildSearch(state, traffic),
     recent: buildRecent(state, convert, { from, to, today, latestSalesDate }),
@@ -1791,7 +1995,9 @@ function salesFeed(state) {
 module.exports = {
   APP_ID,
   ANALYTICS_REPORTS,
+  ASO_TERMS,
   addDays,
+  buildAso,
   buildSearch,
   buildView,
   cleanPagePath,
@@ -1800,7 +2006,9 @@ module.exports = {
   financeRowsFromReport,
   fiscalPeriods,
   kindOf,
+  loadReleases,
   pacificToday,
+  parseAppcastReleases,
   parseTsv,
   pathLocaleGroup,
   rangeBounds,
@@ -1814,5 +2022,6 @@ module.exports = {
   readState,
   runSync,
   salesRowsFromReport,
+  syncAso,
   syncSearch,
 };

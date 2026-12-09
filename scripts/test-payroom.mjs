@@ -720,4 +720,105 @@ eq(JSON.stringify(q('/payroom', 'miaoyan_payroom_view=bogus%7CEUR').view), JSON.
   checks += 1;
 }
 
+// ---- device-split App Store funnel, ASO tracking, and release markers ----
+{
+  // 1. Device-split App Store funnel
+  const devState = lib.emptyState();
+  devState.fx = { rates: { USD: 1, CNY: 7.2 } };
+  devState.sales.rows = [['2026-12-07', '1F', 2, 11, 'USD', 12.99, 'USD', 'US', 'iPhone', '', '4.14.0']];
+  devState.sales.dates = { '2026-12-07': 'ok' };
+  devState.analytics.reports = {
+    discovery: {
+      '2026-12-07': [
+        ['Impressions', 'App Store Search', 'iPhone', 'US', 500],
+        ['Product Page Views', 'App Store Search', 'iPhone', 'US', 50],
+        ['Impressions', 'App Store Search', 'Desktop', 'US', 200],
+        ['Product Page Views', 'App Store Search', 'Desktop', 'US', 40],
+      ],
+    },
+    purchases: {
+      '2026-12-07': [
+        ['App Store Search', '', 'iPhone', 'US', 2, 22, 25.98],
+        ['App Store Search', '', 'Desktop', 'US', 4, 44, 51.96],
+      ],
+    },
+    downloads: {
+      '2026-12-07': [
+        ['First-time download', 'App Store Search', '', 'iPhone', 'US', 2],
+        ['First-time download', 'App Store Search', '', 'Desktop', 'US', 4],
+      ],
+    },
+    installs: {
+      '2026-12-07': [
+        ['Install', 'iPhone', 'US', 3],
+        ['Deletion', 'iPhone', 'US', 1],
+      ],
+    },
+    sessions: {
+      '2026-12-07': [['iPhone', 'US', 19]],
+    },
+  };
+  const devView = lib.buildView(devState, { range: '7d', currency: 'USD', today: '2026-12-09' });
+  const iphoneFunnel = devView.analytics.devices.find((d) => d.device === 'iPhone');
+  const macFunnel = devView.analytics.devices.find((d) => d.device === 'Mac');
+  eq([iphoneFunnel.impressions, iphoneFunnel.pageViews, iphoneFunnel.purchases, iphoneFunnel.installs, iphoneFunnel.deletions, iphoneFunnel.sessions], [500, 50, 2, 3, 1, 19], 'iPhone App Store funnel aggregates all 5 reports');
+  near(iphoneFunnel.viewRate, 0.1, 'iPhone view rate');
+  near(iphoneFunnel.purchaseRate, 0.04, 'iPhone purchase rate');
+  eq([macFunnel.impressions, macFunnel.pageViews, macFunnel.purchases], [200, 40, 4], 'Desktop normalizes to Mac in device funnel');
+  const devHtml = page.renderDashboard(devView);
+  assert.ok(devHtml.includes('App Store 渠道与漏斗') && devHtml.includes('按设备漏斗') && devHtml.includes('<td>iPhone</td>') && devHtml.includes('<td>Mac</td>'), 'device funnel table renders cleanly');
+  checks += 1;
+
+  // 2. Release markers from appcast.xml
+  const parsedRels = lib.parseAppcastReleases('<rss><channel><item><title>4.14.0</title><pubDate>Mon, 07 Dec 2026 14:43:35 +0000</pubDate></item></channel></rss>');
+  eq(parsedRels, [{ date: '2026-12-07', version: '4.14.0' }], 'parseAppcastReleases extracts version and Pacific date');
+  const dec7Point = devView.series.find((p) => p.key === '2026-12-07');
+  assert.ok(dec7Point && dec7Point.releases.includes('4.14.0'), 'series attaches bundled appcast release to matching day');
+  assert.ok(devHtml.includes('chart-rel-dot') && devHtml.includes('发版 V4.14.0'), 'revenue chart draws release marker and tooltip');
+  checks += 2;
+
+  // 3. ASO sync + 7-day rank delta + rendering
+  const origFetch = global.fetch;
+  global.fetch = async (u) => {
+    const s = String(u);
+    if (s.includes('/lookup?') && s.includes('country=us')) {
+      return answer(200, JSON.stringify({ results: [{ averageUserRating: 4.8, userRatingCount: 12, version: '4.14.0', formattedPrice: '$12.99' }] }));
+    }
+    if (s.includes('/lookup?') && s.includes('country=cn')) {
+      return answer(200, JSON.stringify({ results: [{ averageUserRating: 5, userRatingCount: 5, version: '4.14.0', formattedPrice: '¥88.00' }] }));
+    }
+    if (s.includes('/search?') && s.includes('country=us') && s.includes('markdown%20note')) {
+      return answer(200, JSON.stringify({ results: [{ trackId: 1 }, { trackId: 6759252269 }] }));
+    }
+    if (s.includes('/search?') && s.includes('country=cn') && s.includes(encodeURIComponent('纯文本笔记'))) {
+      return answer(200, JSON.stringify({ results: [{ trackId: 6759252269 }] }));
+    }
+    return answer(200, JSON.stringify({ results: [{ trackId: 999 }] }));
+  };
+  try {
+    devState.aso = {
+      v: 1,
+      syncedAt: '2026-12-02T00:00:00Z',
+      ratings: {},
+      days: {
+        '2026-12-02': {
+          us: { 'markdown note': 21 },
+          cn: { '纯文本笔记': 5 },
+        },
+      },
+    };
+    await lib.syncAso(devState, '2026-12-09', new Date('2026-12-09T07:00:00Z'));
+  } finally {
+    global.fetch = origFetch;
+  }
+  const asoView = lib.buildView(devState, { range: '7d', currency: 'USD', today: '2026-12-09' });
+  const usNote = asoView.aso.storefronts.us.rows.find((r) => r.term === 'markdown note');
+  const cnPlain = asoView.aso.storefronts.cn.rows.find((r) => r.term === '纯文本笔记');
+  eq([usNote.rank, usNote.prevRank, usNote.delta], [2, 21, 19], 'US rank improvement calculates positive delta');
+  eq([cnPlain.rank, cnPlain.prevRank, cnPlain.delta], [1, 5, 4], 'CN rank improvement calculates positive delta');
+  const asoHtml = page.renderDashboard(asoView);
+  assert.ok(asoHtml.includes('App Store 排名（ASO）') && asoHtml.includes('4.8 ★') && asoHtml.includes('↑19') && asoHtml.includes('↑4'), 'ASO panel renders ratings and rank deltas');
+  checks += 1;
+}
+
 console.log(`payroom: ${checks} checks passed`);
