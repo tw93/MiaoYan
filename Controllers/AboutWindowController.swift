@@ -25,7 +25,7 @@ final class MobileSyncWindowController: NSWindowController {
 
     init() {
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 392, height: 432),
+            contentRect: NSRect(x: 0, y: 0, width: 464, height: 412),
             styleMask: [.titled, .closable, .fullSizeContentView],
             backing: .buffered,
             defer: false)
@@ -61,7 +61,7 @@ final class MobileSyncViewController: NSViewController {
         title: I18n.str("Open iCloud Drive"), target: self, action: #selector(openICloudDrive(_:)))
 
     override func loadView() {
-        let root = NSView(frame: NSRect(x: 0, y: 0, width: 392, height: 432))
+        let root = NSView(frame: NSRect(x: 0, y: 0, width: 464, height: 412))
         root.wantsLayer = true
         self.view = root
         buildLayout(in: root)
@@ -165,12 +165,12 @@ final class MobileSyncViewController: NSViewController {
             qrView.leadingAnchor.constraint(equalTo: qrCard.leadingAnchor, constant: 12),
             qrView.trailingAnchor.constraint(equalTo: qrCard.trailingAnchor, constant: -12),
 
-            statusLabel.widthAnchor.constraint(lessThanOrEqualToConstant: 320),
-            reassurance.widthAnchor.constraint(lessThanOrEqualToConstant: 320),
+            statusLabel.widthAnchor.constraint(lessThanOrEqualToConstant: 408),
+            reassurance.widthAnchor.constraint(lessThanOrEqualToConstant: 408),
 
             stack.topAnchor.constraint(equalTo: root.topAnchor, constant: 34),
-            stack.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 24),
-            stack.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -24),
+            stack.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 28),
+            stack.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -28),
             stack.bottomAnchor.constraint(lessThanOrEqualTo: root.bottomAnchor, constant: -24),
         ])
         refreshSyncStatus()
