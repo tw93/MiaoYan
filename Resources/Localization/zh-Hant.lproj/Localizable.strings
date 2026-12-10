@@ -376,3 +376,11 @@
 "Folder or file no longer exists" = "資料夾或檔案已不存在";
 "No Recent Locations" = "暫無最近打開的目錄";
 "Clear Menu" = "清除選單";
+
+/* Mobile sync guide */
+"Scan with iPhone Camera to install from the App Store" = "使用 iPhone 相機掃碼，直達 App Store 安裝";
+"Your notes are already in iCloud Drive. Open the same folder on iPhone to sync right away." = "你的筆記已在 iCloud 雲碟中，在 iPhone 上選擇同一個檔案夾即可同步。";
+"Move your notes folder into iCloud Drive so iPhone and iPad can open the same files." = "將筆記目錄移入 iCloud 雲碟後，iPhone 和 iPad 就能直接同步讀寫。";
+"Keep using this Mac app as-is. Your Markdown files, images and pins stay untouched." = "Mac 版無需解除安裝重裝，原有 Markdown 檔案、圖片與置頂皆原封不動。";
+"Open iCloud Drive" = "打開 iCloud 雲碟";
+"Open in App Store" = "在 App Store 打開";

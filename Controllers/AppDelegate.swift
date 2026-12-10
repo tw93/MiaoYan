@@ -13,6 +13,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
     var shellWindowController: NSWindowController?
     var prefsWindowController: PrefsWindowController?
     var aboutWindowController: AboutWindowController?
+    var mobileSyncWindowController: MobileSyncWindowController?
     var openSourceLicensesWindowController: OpenSourceLicensesWindowController?
     public var urls: [URL]?
     public var searchQuery: String?
@@ -505,8 +506,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
     static let mobileAppURL = URL(string: "https://apps.apple.com/app/miaoyan/id6759252269")
 
     @IBAction func openMobileApp(_ sender: Any?) {
-        guard let url = AppDelegate.mobileAppURL else { return }
-        NSWorkspace.shared.open(url)
+        let controller = mobileSyncWindowController ?? MobileSyncWindowController()
+        mobileSyncWindowController = controller
+        controller.present()
     }
 
     @IBAction func showAboutWindow(_ sender: AnyObject) {

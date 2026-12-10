@@ -394,3 +394,11 @@
 "Folder or file no longer exists" = "La carpeta o el archivo ya no existe";
 "No Recent Locations" = "Sin ubicaciones recientes";
 "Clear Menu" = "Vaciar menú";
+
+/* Mobile sync guide */
+"Scan with iPhone Camera to install from the App Store" = "Escanea con la cámara del iPhone para instalar desde el App Store";
+"Your notes are already in iCloud Drive. Open the same folder on iPhone to sync right away." = "Tus notas ya están en iCloud Drive. Abre la misma carpeta en el iPhone para sincronizar al instante.";
+"Move your notes folder into iCloud Drive so iPhone and iPad can open the same files." = "Mueve tu carpeta de notas a iCloud Drive para abrir los mismos archivos en iPhone y iPad.";
+"Keep using this Mac app as-is. Your Markdown files, images and pins stay untouched." = "Sigue usando esta app de Mac tal cual. Tus archivos Markdown, imágenes y notas fijadas siguen intactos.";
+"Open iCloud Drive" = "Abrir iCloud Drive";
+"Open in App Store" = "Abrir en el App Store";

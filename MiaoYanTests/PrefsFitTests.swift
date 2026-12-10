@@ -74,6 +74,17 @@ final class PrefsFitTests: XCTestCase {
     }
 
     @MainActor
+    func testMobileSyncGuideGeneratesQRCodeAndDetectsICloudPath() {
+        let qr = MobileSyncViewController.makeQRCodeImage(for: "https://apps.apple.com/app/miaoyan/id6759252269", size: 148)
+        XCTAssertNotNil(qr)
+        XCTAssertEqual(qr?.size.width, 148)
+        XCTAssertEqual(qr?.size.height, 148)
+        XCTAssertTrue(MobileSyncViewController.isStorageInICloud(path: "/Users/tw93/Library/Mobile Documents/com~apple~CloudDocs/MiaoYan"))
+        XCTAssertFalse(MobileSyncViewController.isStorageInICloud(path: "/Users/tw93/Documents/MiaoYan"))
+        XCTAssertFalse(MobileSyncViewController.isStorageInICloud(path: nil))
+    }
+
+    @MainActor
     private static func buttons(in view: NSView) -> [NSButton] {
         view.subviews.flatMap { subview -> [NSButton] in
             (subview as? NSButton).map { [$0] } ?? buttons(in: subview)

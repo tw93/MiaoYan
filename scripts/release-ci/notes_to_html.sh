@@ -106,3 +106,20 @@ else
     *) emit_block "after" "Changelog"; emit_block "before" "更新日志" ;;
   esac
 fi
+
+emit_companion_footer() {
+  case "$LANG_FILTER" in
+    en)
+      echo '  <p>MiaoYan for iPhone and iPad is on the <a href="https://apps.apple.com/app/miaoyan/id6759252269">App Store</a>: open the same iCloud Drive folder to read and keep writing across Mac, iPhone, and iPad.</p>'
+      ;;
+    zh)
+      echo '  <p>妙言 iPhone 和 iPad 版在 <a href="https://apps.apple.com/cn/app/miaoyan/id6759252269">App Store</a> 上，打开同一个 iCloud 云盘笔记文件夹，即可在手机和平板上同步阅读和继续写作。</p>'
+      ;;
+    *)
+      echo '  <p>MiaoYan for iPhone and iPad is on the <a href="https://apps.apple.com/app/miaoyan/id6759252269">App Store</a>: open the same iCloud Drive folder to read and keep writing across Mac, iPhone, and iPad.</p>'
+      echo '  <p>妙言 iPhone 和 iPad 版在 <a href="https://apps.apple.com/cn/app/miaoyan/id6759252269">App Store</a> 上，打开同一个 iCloud 云盘笔记文件夹，即可在手机和平板上同步阅读和继续写作。</p>'
+      ;;
+  esac
+}
+
+emit_companion_footer

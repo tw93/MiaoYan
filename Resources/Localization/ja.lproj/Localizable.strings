@@ -400,3 +400,11 @@
 "Folder or file no longer exists" = "フォルダまたはファイルが見つかりません";
 "No Recent Locations" = "最近開いた項目はありません";
 "Clear Menu" = "メニューを消去";
+
+/* Mobile sync guide */
+"Scan with iPhone Camera to install from the App Store" = "iPhone のカメラで読み取って App Store からインストール";
+"Your notes are already in iCloud Drive. Open the same folder on iPhone to sync right away." = "ノートはすでに iCloud Drive にあります。iPhone で同じフォルダを開けばすぐに同期できます。";
+"Move your notes folder into iCloud Drive so iPhone and iPad can open the same files." = "ノートフォルダを iCloud Drive に移すと、iPhone や iPad から同じファイルを同期できます。";
+"Keep using this Mac app as-is. Your Markdown files, images and pins stay untouched." = "この Mac 版はそのまま使えます。Markdown ファイル、画像、ピン留めは一切変わりません。";
+"Open iCloud Drive" = "iCloud Drive を開く";
+"Open in App Store" = "App Store で開く";
