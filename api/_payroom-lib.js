@@ -349,13 +349,17 @@ async function syncFinance(state, vendor, today, errors) {
 
 async function syncStore(state) {
   const fields = 'fields[appStoreVersions]=platform,versionString,appVersionState,createdDate';
-  const versions = await ascJson(`/v1/apps/${APP_ID}/appStoreVersions?limit=20&${fields}`);
-  state.store.versions = versions.data.map((v) => ({
+  const [macVersions, iosVersions] = await Promise.all([
+    ascJson(`/v1/apps/${APP_ID}/appStoreVersions?filter[platform]=MAC_OS&limit=5&${fields}`),
+    ascJson(`/v1/apps/${APP_ID}/appStoreVersions?filter[platform]=IOS&limit=5&${fields}`),
+  ]);
+  const mapVersion = (v) => ({
     platform: v.attributes.platform,
     version: v.attributes.versionString,
     state: v.attributes.appVersionState,
     created: v.attributes.createdDate,
-  }));
+  });
+  state.store.versions = [...(macVersions.data || []), ...(iosVersions.data || [])].map(mapVersion);
   const subs = await ascJson(`/v1/reviewSubmissions?filter[app]=${APP_ID}&limit=20&fields[reviewSubmissions]=platform,state,submittedDate`);
   state.store.submissions = subs.data.map((s) => ({
     platform: s.attributes.platform,
