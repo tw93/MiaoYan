@@ -27,6 +27,7 @@ class ContentViewController: NSViewController, NSPopoverDelegate {
     private var topSeparator: NSView!
     private var bottomSeparator: NSView!
     private var backlinkRows: [BacklinkRowView] = []
+    private var appearanceObservation: NSKeyValueObservation?
 
     /// The note to describe; the storyboard window leaves it nil and the
     /// list's selection is used.
@@ -44,6 +45,11 @@ class ContentViewController: NSViewController, NSPopoverDelegate {
     override func loadView() {
         view = NSView(frame: NSRect(x: 0, y: 0, width: 296, height: 240))
         view.wantsLayer = true
+        appearanceObservation = view.observe(\.effectiveAppearance, options: [.new]) { [weak self] _, _ in
+            Task { @MainActor [weak self] in
+                self?.updateAppearance()
+            }
+        }
 
         let stack = NSStackView()
         stack.orientation = .vertical

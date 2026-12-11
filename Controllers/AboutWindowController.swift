@@ -57,6 +57,7 @@ final class MobileSyncWindowController: NSWindowController {
 @MainActor
 final class MobileSyncViewController: NSViewController {
     private let statusLabel = NSTextField(wrappingLabelWithString: "")
+    private var appearanceObservation: NSKeyValueObservation?
     private lazy var openICloudButton = PrefsPillButton(
         title: I18n.str("Open iCloud Drive"), target: self, action: #selector(openICloudDrive(_:)))
 
@@ -69,6 +70,13 @@ final class MobileSyncViewController: NSViewController {
 
     override func viewDidAppear() {
         super.viewDidAppear()
+        if appearanceObservation == nil {
+            appearanceObservation = view.observe(\.effectiveAppearance, options: [.new]) { [weak self] _, _ in
+                Task { @MainActor [weak self] in
+                    self?.updateColors()
+                }
+            }
+        }
         refreshSyncStatus()
         updateColors()
     }

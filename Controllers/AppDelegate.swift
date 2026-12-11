@@ -27,6 +27,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
     var handoffLaunchFallback: DispatchWorkItem?
     let appContext = AppContext.shared
     private var updaterController: SPUStandardUpdaterController?
+    private var appAppearanceObservation: NSKeyValueObservation?
+    private var systemAppearanceObservers: [NSObjectProtocol] = []
 
     private func resolveViewController() -> ViewController? {
         if let cached = appContext.viewController {
@@ -118,6 +120,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         #endif
 
         applyAppearance()
+        observeSystemAppearanceChanges()
         OverlayScrollers.start()
 
         addGlobalKeyboardMonitor()
@@ -313,30 +316,97 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
     }
 
     func applyAppearance() {
-        if UserDefaultsManagement.appearanceType != .Custom {
-            var targetAppearance: NSAppearance?
-            var isDark = false
+        guard UserDefaultsManagement.appearanceType != .Custom else { return }
 
-            switch UserDefaultsManagement.appearanceType {
-            case .Dark:
-                targetAppearance = NSAppearance(named: .darkAqua)
-                isDark = true
-            case .Light:
-                targetAppearance = NSAppearance(named: .aqua)
-                isDark = false
-            case .System:
-                targetAppearance = nil
-                isDark = NSAppearance.current.isDark
-            default:
-                targetAppearance = nil
-                isDark = NSAppearance.current.isDark
+        let targetAppearance: NSAppearance?
+        switch UserDefaultsManagement.appearanceType {
+        case .Dark:
+            targetAppearance = NSAppearance(named: .darkAqua)
+        case .Light:
+            targetAppearance = NSAppearance(named: .aqua)
+        case .System, .Custom:
+            targetAppearance = nil
+        }
+
+        if NSApp.appearance != targetAppearance {
+            NSApp.appearance = targetAppearance
+        }
+
+        let isDark: Bool
+        switch UserDefaultsManagement.appearanceType {
+        case .Dark:
+            isDark = true
+        case .Light:
+            isDark = false
+        case .System, .Custom:
+            isDark = NSApp.effectiveAppearance.isDark
+        }
+
+        AppEnvironment.current.userData.isDark = isDark
+    }
+
+    private func observeSystemAppearanceChanges() {
+        guard appAppearanceObservation == nil else { return }
+
+        appAppearanceObservation = NSApp.observe(\.effectiveAppearance, options: [.new]) { [weak self] _, _ in
+            Task { @MainActor [weak self] in
+                self?.syncSystemAppearanceIfNeeded()
             }
+        }
 
-            UserDataService.instance.isDark = isDark
-
-            if NSApp.appearance != targetAppearance {
-                NSApp.appearance = targetAppearance
+        let themeObserver = DistributedNotificationCenter.default().addObserver(
+            forName: Notification.Name("AppleInterfaceThemeChangedNotification"),
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.syncSystemAppearanceIfNeeded()
+                // AppKit sometimes updates NSApp.effectiveAppearance on the next
+                // runloop turn after the distributed notification arrives.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
+                    self?.syncSystemAppearanceIfNeeded()
+                }
             }
+        }
+
+        let wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didWakeNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.syncSystemAppearanceIfNeeded()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
+                    self?.syncSystemAppearanceIfNeeded()
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
+                    self?.syncSystemAppearanceIfNeeded()
+                }
+            }
+        }
+
+        let activeObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didBecomeActiveNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.syncSystemAppearanceIfNeeded()
+            }
+        }
+
+        systemAppearanceObservers = [themeObserver, wakeObserver, activeObserver]
+    }
+
+    func syncSystemAppearanceIfNeeded() {
+        guard UserDefaultsManagement.appearanceType == .System else { return }
+        if NSApp.appearance != nil {
+            NSApp.appearance = nil
+        }
+        AppEnvironment.current.userData.isDark = NSApp.effectiveAppearance.isDark
+        mainWindowController?.syncSystemAppearanceIfNeeded()
+        if #available(macOS 14, *), let shell = shellWindowController as? ShellWindowController {
+            shell.syncSystemAppearanceIfNeeded()
         }
     }
 

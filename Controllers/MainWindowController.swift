@@ -5,7 +5,8 @@ import MiaoYanCore
 class MainWindowController: NSWindowController, NSWindowDelegate, NSWindowRestoration {
     let notesListUndoManager = UndoManager()
     var editorUndoManager = UndoManager()
-    private var isObservingAppearance = false
+    private var appearanceObservation: NSKeyValueObservation?
+    private var lastAppliedIsDark: Bool?
     /// Last time `windowDidResignKey` flushed pending saves. Used to throttle
     /// the lifecycle flush so transient resign events (Spotlight, system
     /// permission dialogs, NSAlert, etc.) don't trigger a synchronous disk
@@ -42,6 +43,7 @@ class MainWindowController: NSWindowController, NSWindowDelegate, NSWindowRestor
         )
 
         applyMiaoYanAppearance()
+        lastAppliedIsDark = window?.effectiveAppearance.isDark
         observeAppearanceChanges()
     }
 
@@ -50,39 +52,34 @@ class MainWindowController: NSWindowController, NSWindowDelegate, NSWindowRestor
     }
 
     private func observeAppearanceChanges() {
-        guard !isObservingAppearance, let contentView = window?.contentView else {
+        guard appearanceObservation == nil, let window else {
             return
         }
 
-        contentView.addObserver(
-            self,
-            forKeyPath: "effectiveAppearance",
-            options: [.new],
-            context: nil
-        )
-        isObservingAppearance = true
-    }
-
-    // swiftlint:disable:next block_based_kvo
-    nonisolated override func observeValue(forKeyPath keyPath: String?, of object: Any?, change: [NSKeyValueChangeKey: Any]?, context: UnsafeMutableRawPointer?) {
-        if keyPath == "effectiveAppearance" {
-            Task { @MainActor in
-                handleAppearanceChange()
+        appearanceObservation = window.observe(\.effectiveAppearance, options: [.new]) { [weak self] _, _ in
+            Task { @MainActor [weak self] in
+                self?.syncSystemAppearanceIfNeeded()
             }
         }
     }
 
-    private func handleAppearanceChange() {
+    func syncSystemAppearanceIfNeeded(force: Bool = false) {
         guard UserDefaultsManagement.appearanceType == .System else { return }
 
-        if let effectiveAppearance = window?.effectiveAppearance {
-            UserDataService.instance.isDark = effectiveAppearance.isDark
-        }
+        let resolvedIsDark = (window?.effectiveAppearance ?? NSApp.effectiveAppearance).isDark
+        let alreadySynced =
+            !force
+            && lastAppliedIsDark == resolvedIsDark
+            && AppEnvironment.current.userData.isDark == resolvedIsDark
+        if alreadySynced { return }
+
+        lastAppliedIsDark = resolvedIsDark
+        AppEnvironment.current.userData.isDark = resolvedIsDark
 
         applyMiaoYanAppearance()
 
         if let vc = AppContext.shared.viewController {
-            vc.editArea.applySystemAppearance()
+            vc.editArea.applySystemAppearance(force: force)
             vc.editArea.markdownView?.updateAppearance()
             vc.applyModernChromeStyling()
             vc.updateToolbarButtonTints()
@@ -117,6 +114,7 @@ class MainWindowController: NSWindowController, NSWindowDelegate, NSWindowRestor
 
     func makeNew() {
         applyMiaoYanAppearance()
+        syncSystemAppearanceIfNeeded()
         window?.alphaValue = 1
         window?.makeKeyAndOrderFront(self)
         NSApp.activate(ignoringOtherApps: true)
@@ -213,6 +211,7 @@ class MainWindowController: NSWindowController, NSWindowDelegate, NSWindowRestor
 
     func windowDidBecomeKey(_ notification: Notification) {
         applyMiaoYanAppearance()
+        syncSystemAppearanceIfNeeded()
 
         // Ensure WebView background is transparent to avoid white flashes on reactivation
         if let vc = AppContext.shared.viewController,
@@ -300,6 +299,9 @@ class MainWindowController: NSWindowController, NSWindowDelegate, NSWindowRestor
             // Set window appearance
             window.appearance = targetAppearance
             window.contentView?.appearance = targetAppearance
+        }
+        if UserDefaultsManagement.appearanceType != .System {
+            lastAppliedIsDark = nil
         }
 
         window.isOpaque = !Theme.usesModernSystemChrome

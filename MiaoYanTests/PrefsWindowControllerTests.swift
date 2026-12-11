@@ -379,4 +379,101 @@ final class PrefsWindowControllerTests: XCTestCase {
         let dropdownControlRight = dropdown.convert(dropdown.bounds, to: dropdownRow).maxX
         XCTAssertEqual(dropdownControlRight, dropdownRow.bounds.maxX, accuracy: 0.5)
     }
+
+    @MainActor
+    func testSystemAppearanceClearsStaleDarkStateWhenSwitchingFromDarkToSystem() throws {
+        let appDelegate = try XCTUnwrap(NSApp.delegate as? AppDelegate)
+        let previousType = UserDefaultsManagement.appearanceType
+        let previousAppAppearance = NSApp.appearance
+        let previousDark = AppEnvironment.current.userData.isDark
+        defer {
+            UserDefaultsManagement.appearanceType = previousType
+            NSApp.appearance = previousAppAppearance
+            AppEnvironment.current.userData.isDark = previousDark
+        }
+
+        UserDefaultsManagement.appearanceType = .Dark
+        appDelegate.applyAppearance()
+        XCTAssertTrue(AppEnvironment.current.userData.isDark)
+
+        // Simulate clicking Settings > Appearance > System from inside a dark
+        // drawing context while macOS itself is in its live system appearance.
+        let opposite = NSAppearance(named: .darkAqua)
+        opposite?.performAsCurrentDrawingAppearance {
+            UserDefaultsManagement.appearanceType = .System
+            appDelegate.applyAppearance()
+        }
+
+        XCTAssertNil(NSApp.appearance)
+        XCTAssertEqual(AppEnvironment.current.userData.isDark, NSApp.effectiveAppearance.isDark)
+    }
+
+    @MainActor
+    func testEditTextViewSystemAppearanceDoesNotDropBackToBackDarkToLightSwitch() throws {
+        let previousType = UserDefaultsManagement.appearanceType
+        let previousDark = AppEnvironment.current.userData.isDark
+        let previousNote = EditTextView.note
+        defer {
+            UserDefaultsManagement.appearanceType = previousType
+            AppEnvironment.current.userData.isDark = previousDark
+            EditTextView.note = previousNote
+        }
+
+        UserDefaultsManagement.appearanceType = .System
+        let vc = try XCTUnwrap(ViewController.shared())
+        let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 400, height: 300))
+        editor.viewDelegate = vc
+
+        let project = try XCTUnwrap(AppEnvironment.current.storage.getRootProject())
+        let noteURL = project.url.appendingPathComponent("appearance-repro.md")
+        try "# Repro\n".write(to: noteURL, atomically: true, encoding: .utf8)
+        defer { try? FileManager.default.removeItem(at: noteURL) }
+        let note = Note(url: noteURL, with: project)
+        EditTextView.note = note
+
+        editor.appearance = NSAppearance(named: .darkAqua)
+        editor.applySystemAppearance()
+        XCTAssertTrue(AppEnvironment.current.userData.isDark)
+
+        // A real Dark -> Light flip arriving immediately (<0.3s) must never be
+        // silently swallowed by a time-only debounce.
+        editor.appearance = NSAppearance(named: .aqua)
+        editor.applySystemAppearance()
+        XCTAssertFalse(AppEnvironment.current.userData.isDark)
+
+        // Even with no active note selected, a system switch must still update isDark.
+        EditTextView.note = nil
+        editor.appearance = NSAppearance(named: .darkAqua)
+        editor.applySystemAppearance()
+        XCTAssertTrue(AppEnvironment.current.userData.isDark)
+    }
+
+    @MainActor
+    func testPreviewBackgroundFollowsLiveSystemAppearanceEvenIfCachedIsDarkIsStale() throws {
+        let appDelegate = try XCTUnwrap(NSApp.delegate as? AppDelegate)
+        let previousType = UserDefaultsManagement.appearanceType
+        let previousDark = AppEnvironment.current.userData.isDark
+        defer {
+            UserDefaultsManagement.appearanceType = previousType
+            AppEnvironment.current.userData.isDark = previousDark
+        }
+
+        UserDefaultsManagement.appearanceType = .System
+        let systemIsDark = NSApp.effectiveAppearance.isDark
+        AppEnvironment.current.userData.isDark = !systemIsDark
+
+        let project = try XCTUnwrap(AppEnvironment.current.storage.getRootProject())
+        let noteURL = project.url.appendingPathComponent("preview-appearance-repro.md")
+        try "# Repro\n".write(to: noteURL, atomically: true, encoding: .utf8)
+        defer { try? FileManager.default.removeItem(at: noteURL) }
+        let note = Note(url: noteURL, with: project)
+        let preview = MPreviewView(frame: NSRect(x: 0, y: 0, width: 400, height: 300), note: note, closure: {})
+
+        appDelegate.syncSystemAppearanceIfNeeded()
+        preview.updateAppearance()
+
+        let expected = systemIsDark ? Theme.previewDarkBackgroundColor : Theme.backgroundColor
+        XCTAssertEqual(AppEnvironment.current.userData.isDark, systemIsDark)
+        XCTAssertEqual(preview.determineBackgroundColor(), expected)
+    }
 }

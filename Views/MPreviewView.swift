@@ -1390,6 +1390,13 @@ class MPreviewView: WKWebView, WKUIDelegate {
 
     @MainActor
     private func handleApplicationDidBecomeActive() {
+        if UserDefaultsManagement.appearanceType == .System {
+            let liveDark = (window?.effectiveAppearance ?? NSApp.effectiveAppearance).isDark
+            if AppEnvironment.current.userData.isDark != liveDark {
+                AppEnvironment.current.userData.isDark = liveDark
+                updateAppearance()
+            }
+        }
         guard hasLoadedTemplate else { return }
         guard HtmlManager.ensurePreviewResourcesAvailable() else { return }
         guard let note = inPlaceNote ?? note else { return }

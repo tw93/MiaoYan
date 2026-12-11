@@ -1285,6 +1285,13 @@ final class ShellWindowController: NSWindowController, NSWindowDelegate, NSMenuI
     /// MainWindowController's rule: a Custom appearance keeps its own colours
     /// whatever the system switches to. Light and Dark only change through
     /// Settings, which this follows.
+    func syncSystemAppearanceIfNeeded() {
+        guard let window, UserDefaultsManagement.appearanceType == .System else { return }
+        if AppEnvironment.current.userData.isDark != window.effectiveAppearance.isDark {
+            appearanceDidChange()
+        }
+    }
+
     private func appearanceDidChange() {
         guard let window, UserDefaultsManagement.appearanceType != .Custom else { return }
         AppEnvironment.current.userData.isDark = window.effectiveAppearance.isDark

@@ -144,8 +144,9 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
     }
     // Tracks whether the last ESC key press was consumed by the IME
     var shouldIgnoreEscapeNavigation = false
-    // Debounce appearance changes to avoid flashing
+    // Coalesce identical back-to-back appearance callbacks without dropping a real dark/light flip.
     private var lastAppearanceChangeTime: TimeInterval = 0
+    private var lastAppliedAppearanceState: (isDark: Bool, type: AppearanceType)?
     override var textContainerOrigin: NSPoint {
         var origin = super.textContainerOrigin
         if bottomPadding > 0 {
@@ -1192,24 +1193,42 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
     }
 
     override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
         applySystemAppearance()
     }
 
-    public func applySystemAppearance() {
+    public func applySystemAppearance(force: Bool = false) {
+        let appearanceType = UserDefaultsManagement.appearanceType
+        let resolvedDark: Bool
+        switch appearanceType {
+        case .Light:
+            resolvedDark = false
+        case .Dark:
+            resolvedDark = true
+        case .System:
+            resolvedDark = effectiveAppearance.isDark
+        case .Custom:
+            resolvedDark = AppEnvironment.current.userData.isDark
+        }
+
+        if appearanceType == .System {
+            AppEnvironment.current.userData.isDark = resolvedDark
+        }
+
         guard let note = EditTextView.note else { return }
         guard getViewController() != nil else { return }
 
-        // Debounce appearance changes to prevent flashing (allow only once per 0.3 seconds)
+        // Only coalesce identical back-to-back callbacks; never drop a real
+        // dark/light flip or explicit Settings change.
         let now = Date().timeIntervalSince1970
-        let timeSinceLastChange = now - lastAppearanceChangeTime
-        if timeSinceLastChange < 0.3 {
+        let sameState =
+            lastAppliedAppearanceState?.isDark == resolvedDark
+            && lastAppliedAppearanceState?.type == appearanceType
+        if !force, sameState, now - lastAppearanceChangeTime < 0.3 {
             return
         }
         lastAppearanceChangeTime = now
-
-        if UserDefaultsManagement.appearanceType == .System {
-            UserDataService.instance.isDark = effectiveAppearance.isDark
-        }
+        lastAppliedAppearanceState = (resolvedDark, appearanceType)
 
         NotesTextProcessor.hl = nil
         NotesTextProcessor.highlight(note: note)
@@ -1217,7 +1236,7 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
         if viewDelegate?.updatePreviewAppearanceInPlace(for: note) == true { return }
 
         // Don't toggle preview mode on theme change - just refresh the preview content
-        if isPreviewModeActive && UserDefaultsManagement.appearanceType == .System {
+        if isPreviewModeActive && appearanceType == .System {
             viewDelegate?.refillEditArea(previewOnly: true, force: true)
         } else {
             viewDelegate?.refillEditArea()

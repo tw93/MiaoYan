@@ -38,9 +38,17 @@ class AboutViewController: NSViewController {
     }
 
     private var mobileLink: NSButton?
+    private var appearanceObservation: NSKeyValueObservation?
 
     override func viewDidAppear() {
         super.viewDidAppear()
+        if appearanceObservation == nil {
+            appearanceObservation = view.observe(\.effectiveAppearance, options: [.new]) { [weak self] _, _ in
+                Task { @MainActor [weak self] in
+                    self?.updateAppearance()
+                }
+            }
+        }
         updateAppearance()
     }
 
