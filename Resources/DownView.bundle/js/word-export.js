@@ -279,6 +279,14 @@
         }
       });
 
+      // Remove inline alert SVGs (WPS/Pages/Quick Look show empty fallback boxes for raw SVG blips)
+      // and give alert callouts a colored left accent bar matching their title color.
+      each(box, '.markdown-alert-icon', function (icon) { icon.remove(); });
+      var alertAccents = Array.prototype.slice.call(box.querySelectorAll('.markdown-alert')).map(function (el) {
+        var title = el.querySelector('.markdown-alert-title');
+        return [el, title ? win.getComputedStyle(title).color : ''];
+      });
+
       // Snapshot computed styles before mutating elements.
       var all = [box].concat(Array.prototype.slice.call(box.querySelectorAll('*'))).filter(function (el) {
         return el.namespaceURI !== SVG_NS && el.namespaceURI !== MATH_NS;
@@ -298,6 +306,10 @@
         } else {
           el.style.removeProperty('font-family');
         }
+      });
+
+      alertAccents.forEach(function (a) {
+        if (a[1]) a[0].style.borderLeft = '3px solid ' + a[1];
       });
 
       bars.forEach(function (b) {

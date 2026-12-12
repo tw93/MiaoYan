@@ -946,6 +946,9 @@ final class MermaidExportTests: XCTestCase {
 
             > Warm quote line with `inlineCode`
 
+            > [!TIP]
+            > Callout body line
+
             ![Local picture](/i/sample.png)
 
             ![Lazy second picture](/i/second.png)
@@ -1004,6 +1007,8 @@ final class MermaidExportTests: XCTestCase {
         XCTAssertFalse(stylesXML.contains("Helvetica Neue"), "macOS-only Helvetica Neue breaks ASCII metrics in WPS Cloud")
         XCTAssertFalse(documentXML.contains("Menlo"), "macOS-only Menlo breaks code metrics in WPS Cloud")
         XCTAssertTrue(documentXML.contains("Courier New"), "Inline code should use universal Courier New")
+        XCTAssertTrue(documentXML.contains("Callout body line"), "GitHub Alert body should be preserved")
+        XCTAssertFalse(documentXML.contains("svgBlip"), "GitHub Alert inline SVG icon should be stripped so WPS/Quick Look never shows blank fallback boxes")
 
         let mediaDir = unzipDir.appendingPathComponent("word/media", isDirectory: true)
         let mediaFiles = (try? FileManager.default.contentsOfDirectory(atPath: mediaDir.path)) ?? []

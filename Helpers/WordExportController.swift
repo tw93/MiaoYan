@@ -293,17 +293,47 @@ final class WordExportController: NSObject {
         return ["US", "CA", "MX"].contains(region) ? "letter" : "a4"
     }
 
-    /// Keeps Word-native image formats (PNG, JPEG, non-placeholder GIF, BMP)
-    /// untouched and transcodes WebP, HEIC, AVIF or TIFF via ImageIO so Word,
-    /// WPS, Pages and Quick Look always render them cleanly.
+    nonisolated private static let maxWordImageDimension = 1600
+    nonisolated private static let passthroughByteLimit = 512 * 1024
+
+    /// Keeps upright, compact Word-native images (PNG, JPEG, non-placeholder GIF,
+    /// BMP) untouched. Transcodes WebP/HEIC/AVIF/TIFF, bakes non-upright EXIF
+    /// orientations (so portrait iPhone photos never render sideways in Word/WPS),
+    /// and caps huge photos at 1600px (255 DPI on A4) to keep `.docx` files crisp
+    /// and lightweight.
     nonisolated static func normalizeImageForWord(_ data: Data) -> Data? {
         guard !data.isEmpty, data.count <= maxRemoteImageBytes else { return nil }
-        if isWordNativeImage(data) {
-            return isTransparentPlaceholderGif(data) ? nil : data
+        if isTransparentPlaceholderGif(data) { return nil }
+        let native = isWordNativeImage(data)
+        if native, isGif(data) { return data }
+
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else {
+            return native ? data : nil
         }
-        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
-            let cgImage = CGImageSourceCreateImageAtIndex(source, 0, nil)
-        else { return nil }
+        let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
+        let orientation = (props?[kCGImagePropertyOrientation] as? Int) ?? 1
+        let pixelWidth = (props?[kCGImagePropertyPixelWidth] as? Int) ?? 0
+        let pixelHeight = (props?[kCGImagePropertyPixelHeight] as? Int) ?? 0
+        let maxSide = max(pixelWidth, pixelHeight)
+        let needsResize = maxSide > maxWordImageDimension && (!native || data.count > passthroughByteLimit)
+
+        if native, orientation == 1, !needsResize {
+            return data
+        }
+
+        let cgImage: CGImage?
+        if needsResize || orientation != 1 {
+            let thumbOptions: [CFString: Any] = [
+                kCGImageSourceCreateThumbnailFromImageAlways: true,
+                kCGImageSourceCreateThumbnailWithTransform: true,
+                kCGImageSourceThumbnailMaxPixelSize: min(maxSide > 0 ? maxSide : maxWordImageDimension, maxWordImageDimension),
+            ]
+            cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, thumbOptions as CFDictionary)
+        } else {
+            cgImage = CGImageSourceCreateImageAtIndex(source, 0, nil)
+        }
+        guard let cgImage else { return native ? data : nil }
+
         let hasAlpha: Bool
         switch cgImage.alphaInfo {
         case .none, .noneSkipFirst, .noneSkipLast:
@@ -314,12 +344,17 @@ final class WordExportController: NSObject {
         let targetType = (hasAlpha ? UTType.png : UTType.jpeg).identifier as CFString
         let output = NSMutableData()
         guard let destination = CGImageDestinationCreateWithData(output, targetType, 1, nil) else { return nil }
-        let options: CFDictionary? = hasAlpha ? nil : ([kCGImageDestinationLossyCompressionQuality: 0.9] as CFDictionary)
-        CGImageDestinationAddImage(destination, cgImage, options)
+        let encodeOptions: CFDictionary? = hasAlpha ? nil : ([kCGImageDestinationLossyCompressionQuality: 0.88] as CFDictionary)
+        CGImageDestinationAddImage(destination, cgImage, encodeOptions)
         guard CGImageDestinationFinalize(destination), output.length > 0, output.length <= maxRemoteImageBytes else {
             return nil
         }
         return output as Data
+    }
+
+    nonisolated private static func isGif(_ data: Data) -> Bool {
+        let bytes = [UInt8](data.prefix(6))
+        return bytes.count >= 6 && bytes[0] == 0x47 && bytes[1] == 0x49 && bytes[2] == 0x46 && bytes[3] == 0x38
     }
 
     nonisolated private static func isWordNativeImage(_ data: Data) -> Bool {
