@@ -11,7 +11,14 @@ Every other diagram, formula and slide is rendered locally.
 ## Preview and slides
 
 These files ship in `DownView.bundle`, the page MiaoYan uses for the preview,
-the presentation mode, the slides and HTML, PDF and image export.
+the presentation mode, the slides and HTML, PDF, Word and image export.
+
+### docx 9.15.3
+
+- **Source:** <https://github.com/dolanmiu/docx>
+- **Copyright:** Copyright (c) 2016-2025 Dolan Miu and contributors
+- **License:** MIT License
+- **Bundled files:** `js/docx.min.js`
 
 ### KaTeX 0.16.47
 

@@ -6,6 +6,7 @@ import MiaoYanCore
 extension ShellModel {
     enum ExportFormat {
         case pdf
+        case word
         case image
         case html
         /// The Reveal.js deck, one slide a page.
@@ -37,6 +38,10 @@ extension ShellModel {
             MPreviewView.exportHtml()
             return
         }
+        if format == .word {
+            MPreviewView.exportWord()
+            return
+        }
         if editorMode == .edit {
             restoreEditAfterExport = true
             setMode(.preview)
@@ -51,7 +56,7 @@ extension ShellModel {
             switch format {
             case .pdf: preview.exportPdf()
             case .image: preview.exportImage()
-            case .html, .ppt: break
+            case .html, .word, .ppt: break
             }
         }
     }

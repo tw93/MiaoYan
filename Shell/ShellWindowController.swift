@@ -550,6 +550,7 @@ final class ShellWindowController: NSWindowController, NSWindowDelegate, NSMenuI
     // MARK: Export
 
     @IBAction func exportPdf(_ sender: Any?) { model.export(.pdf) }
+    @IBAction func exportWord(_ sender: Any?) { model.export(.word) }
     @IBAction func exportImage(_ sender: Any?) { model.export(.image) }
     @IBAction func exportHtml(_ sender: Any?) { model.export(.html) }
 
@@ -581,6 +582,7 @@ final class ShellWindowController: NSWindowController, NSWindowDelegate, NSMenuI
     static func exportFormatsMenu() -> NSMenu {
         let menu = NSMenu()
         menu.addItem(withTitle: "PDF", action: #selector(exportPdf(_:)), keyEquivalent: "")
+        menu.addItem(withTitle: "Word", action: #selector(exportWord(_:)), keyEquivalent: "")
         menu.addItem(withTitle: I18n.str("Image"), action: #selector(exportImage(_:)), keyEquivalent: "")
         menu.addItem(withTitle: "HTML", action: #selector(exportHtml(_:)), keyEquivalent: "")
         menu.addItem(withTitle: I18n.str("MiaoYan PPT PDF"), action: #selector(exportMiaoYanPPT(_:)), keyEquivalent: "")
@@ -663,7 +665,7 @@ final class ShellWindowController: NSWindowController, NSWindowDelegate, NSMenuI
         case #selector(moveMenu(_:)):
             // Notes in the Trash can move back out by this menu too.
             return hasNote && !model.isPresenting && !model.isExporting
-        case #selector(exportPdf(_:)), #selector(exportImage(_:)),
+        case #selector(exportPdf(_:)), #selector(exportWord(_:)), #selector(exportImage(_:)),
             #selector(exportHtml(_:)), #selector(exportMenu(_:)):
             return hasNote && !model.isExporting
         case #selector(finderMenu(_:)):
@@ -760,6 +762,10 @@ final class ShellWindowController: NSWindowController, NSWindowDelegate, NSMenuI
         case kVK_ANSI_H where flags == [.control, .shift]:
             guard hasNote, !model.isExporting else { return event }
             model.export(.html)
+            return nil
+        case kVK_ANSI_W where flags == [.control, .shift]:
+            guard hasNote, !model.isExporting, !model.isPPT else { return event }
+            model.export(.word)
             return nil
         // The storyboard list's export keys: PDF, image and the PPT deck, from
         // the list only, as in NotesTableView.keyUp. Text keeps them

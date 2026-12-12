@@ -137,6 +137,15 @@
       "sha256": "40ba3d1e3c2c5f0b82a51a8c76767a6a8838f2b2fcdcc79e72cb7292a7585963",
       "purpose": "DOM renderer companion to markmap.min.js.",
       "version_source": "no banner."
+    },
+    {
+      "name": "docx.min.js",
+      "version": "9.15.3",
+      "source_url": "https://github.com/dolanmiu/docx",
+      "license": "MIT",
+      "sha256": "32706f12e03acf0a0b89fa24ec82ab93b62f26f763e957c64d0c3bd739bc0996",
+      "purpose": "On-demand Word (.docx) document generation with native headings, lists, tables, checkboxes, images, and OMML equations.",
+      "version_source": "esbuild bundle built from docx 9.15.3 (matching miaoyan.app/tools/markdown-to-word/)."
     }
   ],
   "project_local": {
@@ -147,7 +156,8 @@
       "diagram-handler.js",
       "frame-fallback.js",
       "theme-config.js",
-      "theme-manager.js"
+      "theme-manager.js",
+      "word-export.js"
     ]
   },
   "refresh_workflow": [

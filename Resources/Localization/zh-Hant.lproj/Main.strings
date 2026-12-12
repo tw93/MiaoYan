@@ -559,6 +559,9 @@
 /* Class = "NSMenuItem"; title = "PDF"; ObjectID = "UcZ-Ne-qv1"; */
 "UcZ-Ne-qv1.title" = "PDF";
 
+/* Class = "NSMenuItem"; title = "Word"; ObjectID = "Wrd-Ex-Mnu"; */
+"Wrd-Ex-Mnu.title" = "Word";
+
 /* Class = "NSMenu"; title = "File"; ObjectID = "uMZ-sI-7ja"; */
 "uMZ-sI-7ja.title" = "檔案";
 

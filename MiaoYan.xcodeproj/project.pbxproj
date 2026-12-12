@@ -65,6 +65,7 @@
 		27A0774E2E714C43008A5483 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 27A0774D2E714C43008A5483 /* Sparkle */; };
 		27A077542E7152C9008A5483 /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; productRef = 27A077532E7152C9008A5483 /* KeyboardShortcuts */; };
 		27A1B2C32E681510006BC2AC /* PdfExportController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27A1B2C42E681510006BC2AC /* PdfExportController.swift */; };
+		27D0C1012E681510006BC2AC /* WordExportController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27D0C1022E681510006BC2AC /* WordExportController.swift */; };
 		33E33702D3C4CFD25C132B1F /* PdfFinisher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8963572AD0F03CE09C5E71DA /* PdfFinisher.swift */; };
 		27B4A5AA2E6924CC00C89EFF /* ViewController+Action.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27B4A5A82E6924CC00C89EFF /* ViewController+Action.swift */; };
 		27B4A5AB2E6924CC00C89EFF /* ViewController+Data.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27B4A5A92E6924CC00C89EFF /* ViewController+Data.swift */; };
@@ -319,6 +320,7 @@
 		2795956327B12CDC000B754C /* MiaoYan.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MiaoYan.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		2799407B218484C900727B20 /* TitleBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TitleBarView.swift; sourceTree = "<group>"; };
 		27A1B2C42E681510006BC2AC /* PdfExportController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PdfExportController.swift; sourceTree = "<group>"; };
+		27D0C1022E681510006BC2AC /* WordExportController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordExportController.swift; sourceTree = "<group>"; };
 		8963572AD0F03CE09C5E71DA /* PdfFinisher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PdfFinisher.swift; sourceTree = "<group>"; };
 		27B4A5A82E6924CC00C89EFF /* ViewController+Action.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ViewController+Action.swift"; sourceTree = "<group>"; };
 		27B4A5A92E6924CC00C89EFF /* ViewController+Data.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ViewController+Data.swift"; sourceTree = "<group>"; };
@@ -797,6 +799,7 @@
 				275F9F5A2E68150E006BC2AC /* EditorMenuManager.swift */,
 				275F9F5B2E68150E006BC2AC /* ImagePreviewManager.swift */,
 				27A1B2C42E681510006BC2AC /* PdfExportController.swift */,
+				27D0C1022E681510006BC2AC /* WordExportController.swift */,
 				8963572AD0F03CE09C5E71DA /* PdfFinisher.swift */,
 				6F13BB3820FEDE230005E120 /* UserDataService.swift */,
 				D7470D062170E890006B2A92 /* CustomTextStorage.swift */,
@@ -1186,6 +1189,7 @@
 				97351EFBB6A58AE3E70BCB13 /* S3Uploader.swift in Sources */,
 				275F9F5E2E68150E006BC2AC /* ImagePreviewManager.swift in Sources */,
 				27A1B2C32E681510006BC2AC /* PdfExportController.swift in Sources */,
+				27D0C1012E681510006BC2AC /* WordExportController.swift in Sources */,
 				33E33702D3C4CFD25C132B1F /* PdfFinisher.swift in Sources */,
 				D7153E092285EC6100A2C20F /* TitleTextField.swift in Sources */,
 				D7D372F4207B5B0F00AFBD9F /* SidebarNotesView.swift in Sources */,

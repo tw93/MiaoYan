@@ -648,6 +648,11 @@ class NotesTableView: NSTableView {
             return
         }
 
+        if event.modifierFlags.contains(.control), !event.modifierFlags.contains(.option), event.modifierFlags.contains(.shift), event.keyCode == kVK_ANSI_W {
+            vc?.exportWord(self)
+            return
+        }
+
         if event.modifierFlags.contains(.option), event.modifierFlags.contains(.control), event.modifierFlags.contains(.shift), event.keyCode == kVK_ANSI_P {
             vc?.exportMiaoYanPPT(self)
             return

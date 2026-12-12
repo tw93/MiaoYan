@@ -895,6 +895,99 @@ final class MermaidExportTests: XCTestCase {
             hasSourceFallback: try XCTUnwrap(dictionary["hasSourceFallback"] as? Bool)
         )
     }
+
+    /// Word (.docx) export runs offscreen in light mode (even when MiaoYan is in
+    /// dark mode), strips frontmatter, embeds local `/i/` images and rendered
+    /// Mermaid diagrams, and writes native Word headings + editable OMML math.
+    @MainActor
+    func testWordExportProducesValidDocxWithHeadingsEquationsLocalImageAndMermaid() async throws {
+        let previousDark = AppEnvironment.current.userData.isDark
+        AppEnvironment.current.userData.isDark = true
+        defer { AppEnvironment.current.userData.isDark = previousDark }
+
+        let imageDir = tempDirectory.appendingPathComponent("i", isDirectory: true)
+        try FileManager.default.createDirectory(at: imageDir, withIntermediateDirectories: true)
+        // Minimal valid 1x1 red PNG
+        let tinyPNG = Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")!
+        let imageURL = imageDir.appendingPathComponent("sample.png")
+        try tinyPNG.write(to: imageURL)
+
+        let markdown = """
+            ---
+            title: FrontmatterShouldNotLeak
+            tags: [secret]
+            ---
+
+            # Word Export Heading
+
+            Inline formula $E = mc^2$ and a [[Linked Note|visible alias]].
+
+            $$a^2 + b^2 = c^2$$
+
+            ## Checklist and Table
+
+            - [x] Shipped feature
+            - [ ] Next task
+
+            | Col A | Col B |
+            | --- | --- |
+            | Cell One | Cell Two |
+
+            > Warm quote line
+
+            ![Local picture](/i/sample.png)
+
+            ```mermaid
+            flowchart LR
+                A[Write] --> B[Word]
+            ```
+            """
+        let project = Project(url: tempDirectory, label: "word-export-test", isRoot: true)
+        let noteURL = tempDirectory.appendingPathComponent("word-test.md")
+        try markdown.write(to: noteURL, atomically: true, encoding: .utf8)
+        let note = Note(url: noteURL, with: project)
+        note.reload()
+
+        let controller = WordExportController(
+            note: note,
+            title: "Word Export Title",
+            baseURL: HtmlManager.previewBundleURL(),
+            host: nil
+        )
+        let docxData: Data? = await withCheckedContinuation { continuation in
+            controller.run { data in
+                continuation.resume(returning: data)
+            }
+        }
+
+        let data = try XCTUnwrap(docxData, "WordExportController should return valid .docx bytes")
+        XCTAssertTrue(WordExportController.isValidDocxData(data))
+
+        let docxURL = tempDirectory.appendingPathComponent("output.docx")
+        try data.write(to: docxURL)
+        let unzipDir = tempDirectory.appendingPathComponent("unzipped", isDirectory: true)
+        try FileManager.default.createDirectory(at: unzipDir, withIntermediateDirectories: true)
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/unzip")
+        process.arguments = ["-qq", docxURL.path, "-d", unzipDir.path]
+        try process.run()
+        process.waitUntilExit()
+        XCTAssertEqual(process.terminationStatus, 0, "Generated .docx must be a valid ZIP archive")
+
+        let documentXML = try String(contentsOf: unzipDir.appendingPathComponent("word/document.xml"), encoding: .utf8)
+        XCTAssertTrue(documentXML.contains("Word Export Heading"))
+        XCTAssertTrue(documentXML.contains("Heading1"))
+        XCTAssertTrue(documentXML.contains("Heading2"))
+        XCTAssertTrue(documentXML.contains("Cell One"))
+        XCTAssertTrue(documentXML.contains("visible alias"))
+        XCTAssertTrue(documentXML.contains("m:oMath"), "KaTeX formulas should export as native Word OMML equations")
+        XCTAssertFalse(documentXML.contains("FrontmatterShouldNotLeak"), "YAML frontmatter must be stripped")
+        XCTAssertFalse(documentXML.contains("[[Linked Note"), "Wikilinks must be flattened for export")
+
+        let mediaDir = unzipDir.appendingPathComponent("word/media", isDirectory: true)
+        let mediaFiles = (try? FileManager.default.contentsOfDirectory(atPath: mediaDir.path)) ?? []
+        XCTAssertGreaterThanOrEqual(mediaFiles.count, 2, "Expected both the local /i/ image and rendered Mermaid PNG in word/media, got \(mediaFiles)")
+    }
 }
 
 @available(macOS 12.0, *)

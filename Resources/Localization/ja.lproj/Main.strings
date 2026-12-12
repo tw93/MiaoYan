@@ -386,6 +386,9 @@
 /* Class = "NSMenuItem"; title = "PDF"; ObjectID = "UcZ-Ne-qv1"; */
 "UcZ-Ne-qv1.title" = "PDF";
 
+/* Class = "NSMenuItem"; title = "Word"; ObjectID = "Wrd-Ex-Mnu"; */
+"Wrd-Ex-Mnu.title" = "Word";
+
 /* Class = "NSMenuItem"; title = "Hover"; ObjectID = "Vgd-TL-GH7"; */
 "Vgd-TL-GH7.title" = "Hover";
 

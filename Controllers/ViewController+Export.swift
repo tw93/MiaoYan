@@ -28,6 +28,11 @@ extension ViewController {
             return
         }
 
+        if type == "Word" {
+            MPreviewView.exportWord()
+            return
+        }
+
         if !shouldShowPreview {
             enablePreview()
             shouldRestorePreviewAfterExport = true

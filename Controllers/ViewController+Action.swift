@@ -755,6 +755,10 @@ extension ViewController {
         exportFile(type: "PDF")
     }
 
+    @IBAction func exportWord(_ sender: Any) {
+        exportFile(type: "Word")
+    }
+
     @IBAction func exportMiaoYanPPT(_ sender: Any) {
         guard isMiaoYanPPT(), !sessionIsExportingPPT, !MPreviewView.isExporting else { return }
 
@@ -1427,6 +1431,11 @@ extension ViewController {
 
         if event.modifierFlags.contains(.shift), event.modifierFlags.contains(.control), event.keyCode == kVK_ANSI_H {
             exportHtml(self)
+            return false
+        }
+
+        if event.modifierFlags.contains(.shift), event.modifierFlags.contains(.control), !event.modifierFlags.contains(.option), event.keyCode == kVK_ANSI_W {
+            exportWord(self)
             return false
         }
 

@@ -1222,6 +1222,12 @@ CA
                                             <action selector="exportPdf:" target="XfG-lQ-9wD" id="DiT-Ue-MTm"/>
                                         </connections>
                                     </menuItem>
+                                    <menuItem title="Word" alternate="YES" keyEquivalent="W" id="Wrd-Ex-Mnu">
+                                        <modifierMask key="keyEquivalentModifierMask" control="YES"/>
+                                        <connections>
+                                            <action selector="exportWord:" target="XfG-lQ-9wD" id="Wrd-Ex-Act"/>
+                                        </connections>
+                                    </menuItem>
                                     <menuItem title="MiaoYan PPT PDF" alternate="YES" id="DhD-mk-T1u">
                                         <modifierMask key="keyEquivalentModifierMask"/>
                                         <connections>

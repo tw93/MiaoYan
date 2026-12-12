@@ -744,6 +744,32 @@ extension MPreviewView {
         }
     }
 
+    private static var activeWordExportController: WordExportController?
+
+    /// Word (`.docx`) export renders the note offscreen in light mode and
+    /// needs no open preview pane, so it works straight from Edit, Split, or
+    /// Preview mode without disturbing dark mode or scroll position.
+    public static func exportWord() {
+        guard let (vc, note) = ExportHosts.target() else { return }
+        guard claimExport(vc) else { return }
+
+        vc.toastPersistent(message: "\(I18n.str("Exporting...")) 15%")
+        let title = note.getExportTitle()
+        let controller = WordExportController(note: note, title: title, baseURL: HtmlManager.previewBundleURL(), host: vc)
+        activeWordExportController = controller
+        controller.run { data in
+            activeWordExportController = nil
+            vc.toastDismiss()
+            isExporting = false
+            exportStartTime = nil
+            guard let data else {
+                vc.toastExport(status: false)
+                return
+            }
+            saveToDownloadsWithFilename(data: data, extension: "docx", filename: title, viewController: vc)
+        }
+    }
+
     private func handleImageExportSuccess(image: NSImage, note: Note, viewController: ExportHost) {
         guard let tiffData = image.tiffRepresentation,
             let bitmapImage = NSBitmapImageRep(data: tiffData),

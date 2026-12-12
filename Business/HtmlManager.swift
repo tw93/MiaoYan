@@ -1060,7 +1060,7 @@ class HtmlManager {
     }
 
     @MainActor
-    static func htmlFromTemplate(_ htmlString: String, css: String, currentName: String) throws -> String {
+    static func htmlFromTemplate(_ htmlString: String, css: String, currentName: String, forceLightMode: Bool = false) throws -> String {
         guard let bundle = getDownViewBundle(),
             let baseURL = getBaseURL(bundle: bundle)
         else {
@@ -1070,7 +1070,7 @@ class HtmlManager {
         let template = try String(contentsOf: baseURL, encoding: .utf8)
 
         let downMeta = UserDefaultsManagement.isOnExportHtml ? "<base href=\"\(cdnBaseURL)/DownView.bundle/\">" : ""
-        let customCSS = UserDataService.instance.isDark ? "darkmode" : "lightmode"
+        let customCSS = (!forceLightMode && UserDataService.instance.isDark) ? "darkmode" : "lightmode"
 
         var replacements: [String: String] = [
             "DOWN_CSS": css,
