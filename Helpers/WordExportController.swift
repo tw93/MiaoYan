@@ -1,6 +1,8 @@
 import AppKit
 import Foundation
+import ImageIO
 import MiaoYanCore
+import UniformTypeIdentifiers
 import WebKit
 
 /// Renders a note to a styled `.docx` archive offscreen in light mode using the
@@ -244,15 +246,17 @@ final class WordExportController: NSObject {
         return await Task.detached(priority: .userInitiated) {
             var map: [String: String] = [:]
             for item in localFiles {
-                if let data = try? Data(contentsOf: item.fileURL), !data.isEmpty, data.count <= Self.maxRemoteImageBytes {
-                    map[item.src] = data.base64EncodedString()
+                if let raw = try? Data(contentsOf: item.fileURL),
+                    let normalized = Self.normalizeImageForWord(raw)
+                {
+                    map[item.src] = normalized.base64EncodedString()
                 }
             }
             guard !remoteURLs.isEmpty else { return map }
 
             let config = URLSessionConfiguration.ephemeral
-            config.timeoutIntervalForRequest = 6
-            config.timeoutIntervalForResource = 10
+            config.timeoutIntervalForRequest = 10
+            config.timeoutIntervalForResource = 20
             let session = URLSession(configuration: config)
             defer { session.invalidateAndCancel() }
 
@@ -261,15 +265,19 @@ final class WordExportController: NSObject {
                     group.addTask {
                         var request = URLRequest(url: item.url)
                         request.cachePolicy = .returnCacheDataElseLoad
+                        request.setValue("image/png,image/jpeg,image/gif,*/*;q=0.8", forHTTPHeaderField: "Accept")
+                        request.setValue(
+                            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)",
+                            forHTTPHeaderField: "User-Agent"
+                        )
                         guard let (data, response) = try? await session.data(for: request),
                             let http = response as? HTTPURLResponse,
                             (200..<300).contains(http.statusCode),
-                            !data.isEmpty,
-                            data.count <= Self.maxRemoteImageBytes
+                            let normalized = Self.normalizeImageForWord(data)
                         else {
                             return (item.src, nil)
                         }
-                        return (item.src, data.base64EncodedString())
+                        return (item.src, normalized.base64EncodedString())
                     }
                 }
                 for await (src, b64) in group {
@@ -283,6 +291,59 @@ final class WordExportController: NSObject {
     private static func preferredPageSize() -> String {
         let region = Locale.current.regionCode?.uppercased() ?? ""
         return ["US", "CA", "MX"].contains(region) ? "letter" : "a4"
+    }
+
+    /// Keeps Word-native image formats (PNG, JPEG, non-placeholder GIF, BMP)
+    /// untouched and transcodes WebP, HEIC, AVIF or TIFF via ImageIO so Word,
+    /// WPS, Pages and Quick Look always render them cleanly.
+    nonisolated static func normalizeImageForWord(_ data: Data) -> Data? {
+        guard !data.isEmpty, data.count <= maxRemoteImageBytes else { return nil }
+        if isWordNativeImage(data) {
+            return isTransparentPlaceholderGif(data) ? nil : data
+        }
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+            let cgImage = CGImageSourceCreateImageAtIndex(source, 0, nil)
+        else { return nil }
+        let hasAlpha: Bool
+        switch cgImage.alphaInfo {
+        case .none, .noneSkipFirst, .noneSkipLast:
+            hasAlpha = false
+        default:
+            hasAlpha = true
+        }
+        let targetType = (hasAlpha ? UTType.png : UTType.jpeg).identifier as CFString
+        let output = NSMutableData()
+        guard let destination = CGImageDestinationCreateWithData(output, targetType, 1, nil) else { return nil }
+        let options: CFDictionary? = hasAlpha ? nil : ([kCGImageDestinationLossyCompressionQuality: 0.9] as CFDictionary)
+        CGImageDestinationAddImage(destination, cgImage, options)
+        guard CGImageDestinationFinalize(destination), output.length > 0, output.length <= maxRemoteImageBytes else {
+            return nil
+        }
+        return output as Data
+    }
+
+    nonisolated private static func isWordNativeImage(_ data: Data) -> Bool {
+        let bytes = [UInt8](data.prefix(8))
+        if bytes.count >= 8, bytes[0] == 0x89, bytes[1] == 0x50, bytes[2] == 0x4E, bytes[3] == 0x47 {
+            return true
+        }
+        if bytes.count >= 3, bytes[0] == 0xFF, bytes[1] == 0xD8, bytes[2] == 0xFF {
+            return true
+        }
+        if bytes.count >= 6, bytes[0] == 0x47, bytes[1] == 0x49, bytes[2] == 0x46, bytes[3] == 0x38 {
+            return true
+        }
+        if bytes.count >= 2, bytes[0] == 0x42, bytes[1] == 0x4D {
+            return true
+        }
+        return false
+    }
+
+    nonisolated private static func isTransparentPlaceholderGif(_ data: Data) -> Bool {
+        guard data.count <= 64, data.count >= 10 else { return false }
+        let b = [UInt8](data.prefix(10))
+        return b[0] == 0x47 && b[1] == 0x49 && b[2] == 0x46 && b[3] == 0x38
+            && b[6] == 0x01 && b[7] == 0x00 && b[8] == 0x01 && b[9] == 0x00
     }
 
     /// A `.docx` file is an Open XML ZIP archive starting with `PK\x03\x04`.

@@ -907,10 +907,21 @@ final class MermaidExportTests: XCTestCase {
 
         let imageDir = tempDirectory.appendingPathComponent("i", isDirectory: true)
         try FileManager.default.createDirectory(at: imageDir, withIntermediateDirectories: true)
-        // Minimal valid 1x1 red PNG
+        // Minimal valid 1x1 red PNG + 2nd lazy PNG + 3rd non-Word TIFF image
         let tinyPNG = Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")!
+        let secondPNG = Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAEklEQVR42mNk+M9QzwAEjDAGACCKAoF4N2lQAAAAAElFTkSuQmCC")!
         let imageURL = imageDir.appendingPathComponent("sample.png")
+        let secondURL = imageDir.appendingPathComponent("second.png")
+        let thirdURL = imageDir.appendingPathComponent("third.tiff")
         try tinyPNG.write(to: imageURL)
+        try secondPNG.write(to: secondURL)
+        let tiffData = try XCTUnwrap(NSImage(data: secondPNG)?.tiffRepresentation)
+        try tiffData.write(to: thirdURL)
+        // Verify ImageIO normalization rejects the 1x1 lazy GIF placeholder and transcodes TIFF.
+        let lazyGif = Data(base64Encoded: "R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7")!
+        XCTAssertNil(WordExportController.normalizeImageForWord(lazyGif))
+        let transcoded = try XCTUnwrap(WordExportController.normalizeImageForWord(tiffData))
+        XCTAssertTrue(transcoded.prefix(4) == Data([0x89, 0x50, 0x4E, 0x47]) || transcoded.prefix(3) == Data([0xFF, 0xD8, 0xFF]))
 
         let markdown = """
             ---
@@ -933,9 +944,13 @@ final class MermaidExportTests: XCTestCase {
             | --- | --- |
             | Cell One | Cell Two |
 
-            > Warm quote line
+            > Warm quote line with `inlineCode`
 
             ![Local picture](/i/sample.png)
+
+            ![Lazy second picture](/i/second.png)
+
+            ![Transcoded third picture](/i/third.tiff)
 
             ```mermaid
             flowchart LR
@@ -975,6 +990,7 @@ final class MermaidExportTests: XCTestCase {
         XCTAssertEqual(process.terminationStatus, 0, "Generated .docx must be a valid ZIP archive")
 
         let documentXML = try String(contentsOf: unzipDir.appendingPathComponent("word/document.xml"), encoding: .utf8)
+        let stylesXML = try String(contentsOf: unzipDir.appendingPathComponent("word/styles.xml"), encoding: .utf8)
         XCTAssertTrue(documentXML.contains("Word Export Heading"))
         XCTAssertTrue(documentXML.contains("Heading1"))
         XCTAssertTrue(documentXML.contains("Heading2"))
@@ -983,10 +999,16 @@ final class MermaidExportTests: XCTestCase {
         XCTAssertTrue(documentXML.contains("m:oMath"), "KaTeX formulas should export as native Word OMML equations")
         XCTAssertFalse(documentXML.contains("FrontmatterShouldNotLeak"), "YAML frontmatter must be stripped")
         XCTAssertFalse(documentXML.contains("[[Linked Note"), "Wikilinks must be flattened for export")
+        XCTAssertTrue(stylesXML.contains("Arial"), "ASCII font must use universal Arial for WPS/Windows compatibility")
+        XCTAssertTrue(stylesXML.contains("PingFang SC"))
+        XCTAssertFalse(stylesXML.contains("Helvetica Neue"), "macOS-only Helvetica Neue breaks ASCII metrics in WPS Cloud")
+        XCTAssertFalse(documentXML.contains("Menlo"), "macOS-only Menlo breaks code metrics in WPS Cloud")
+        XCTAssertTrue(documentXML.contains("Courier New"), "Inline code should use universal Courier New")
 
         let mediaDir = unzipDir.appendingPathComponent("word/media", isDirectory: true)
         let mediaFiles = (try? FileManager.default.contentsOfDirectory(atPath: mediaDir.path)) ?? []
-        XCTAssertGreaterThanOrEqual(mediaFiles.count, 2, "Expected both the local /i/ image and rendered Mermaid PNG in word/media, got \(mediaFiles)")
+        XCTAssertFalse(mediaFiles.contains { $0.hasSuffix(".gif") }, "Lazy 1x1 placeholder GIF must never be embedded: \(mediaFiles)")
+        XCTAssertGreaterThanOrEqual(mediaFiles.count, 4, "Expected eager PNG, lazy PNG, transcoded TIFF, and Mermaid PNG in word/media, got \(mediaFiles)")
     }
 }
 

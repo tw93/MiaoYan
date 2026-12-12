@@ -12,7 +12,7 @@
   var MATH_NS = 'http://www.w3.org/1998/Math/MathML';
   var INHERITED = [
     'color', 'font-family', 'font-size', 'font-style', 'font-weight',
-    'line-height', 'letter-spacing', 'text-align', 'text-indent',
+    'line-height', 'text-align', 'text-indent',
     'word-break', 'overflow-wrap', 'white-space'
   ];
   var SIDES = ['top', 'right', 'bottom', 'left'];
@@ -27,13 +27,18 @@
     'baseline': 1, 'visible': 1, 'separate': 1
   };
 
+  // Cross-platform faces with universal glyph metrics across Microsoft Word,
+  // WPS (macOS, Windows, and Cloud/DingTalk), Apple Pages, and Quick Look.
+  // macOS-only faces like Helvetica Neue or Menlo collapse ASCII advance width
+  // to zero in WPS Cloud / DingTalk.
   var WORD_FONT = {
-    ascii: 'Helvetica Neue',
-    hAnsi: 'Helvetica Neue',
-    cs: 'Helvetica Neue',
+    ascii: 'Arial',
+    hAnsi: 'Arial',
+    cs: 'Arial',
     eastAsia: 'PingFang SC'
   };
-  var WORD_CODE_FONT = 'Menlo';
+  var WORD_CODE_FONT = 'Courier New';
+  var LAZY_PLACEHOLDER_PREFIX = 'data:image/gif;base64,R0lGODlhAQAB';
   var PAGE_A4 = { width: 11906, height: 16838, text: 601 };
   var PAGE_LETTER = { width: 12240, height: 15840, text: 624 };
 
@@ -147,13 +152,29 @@
     });
   }
 
+  function unlazyImages(root) {
+    each(root, 'img[data-src]', function (img) {
+      var real = (img.getAttribute('data-src') || '').trim();
+      if (real) {
+        img.setAttribute('src', real);
+      }
+      img.removeAttribute('data-src');
+      img.classList.remove('lazy-image', 'media-pending', 'media-reserve');
+    });
+  }
+
+  function isLazyPlaceholder(src) {
+    return src.indexOf(LAZY_PLACEHOLDER_PREFIX) === 0;
+  }
+
   function collectImageSources() {
     var write = document.getElementById('write') || document.body;
     if (!write) return [];
+    unlazyImages(write);
     var seen = {};
     var out = [];
     each(write, 'img[src]', function (img) {
-      var src = img.getAttribute('src') || '';
+      var src = (img.getAttribute('src') || '').trim();
       if (!src || /^data:/i.test(src) || seen[src]) return;
       seen[src] = true;
       out.push(src);
@@ -197,6 +218,7 @@
       '.heading-anchor, .toc-hover-trigger, .toc-pin-btn, #toc-red-dot-hint, .toc-nav, .footnote-popover, .code-copy-btn, .copy-code-btn, .mermaid-zoom-btn',
       function (el) { el.remove(); }
     );
+    unlazyImages(box);
     ensureLeadingTitle(box, title);
 
     var diagramNodes = Array.prototype.slice.call(
@@ -239,10 +261,10 @@
         }
       });
 
-      // Strip or replace images that have neither a data URI nor preloaded bytes so docx never crashes.
+      // Strip or replace images that have neither a real data URI nor preloaded bytes so docx never embeds 1x1 placeholders or crashes.
       each(box, 'img', function (img) {
-        var src = img.getAttribute('src') || '';
-        if (!src) {
+        var src = (img.getAttribute('src') || '').trim();
+        if (!src || isLazyPlaceholder(src)) {
           img.remove();
           return;
         }
