@@ -887,10 +887,18 @@ MORE_APPS_TITLE = {
     "ko": "다른 앱", "de": "Weitere Apps", "fr": "Autres apps", "es": "Más apps",
 }
 MORE_APPS = (
-    ("Mole", "鼹", "zh-Hans", "https://mole.fit"),
-    ("Yado", "宿", "zh-Hant", "https://yado.house"),
-    ("Pake", "殼", "zh-Hant", "https://pake.run"),
-    ("Kaku", "書", "zh-Hant", "https://kaku.fun"),
+    ("Mole", "鼹", "zh-Hans", "https://mole.fit", {
+        "zh": "/zh/", "tw": "/tw/", "ja": "/ja/", "ko": "/ko/", "de": "/de/", "fr": "/fr/", "es": "/es/",
+    }),
+    ("Yado", "宿", "zh-Hant", "https://yado.house", {
+        "zh": "/zh/", "tw": "/tw/", "de": "/de/", "fr": "/fr/", "es": "/es/",
+    }),
+    ("Pake", "殼", "zh-Hant", "https://pake.run", {
+        "zh": "/zh", "tw": "/tw", "de": "/de", "fr": "/fr",
+    }),
+    ("Kaku", "書", "zh-Hant", "https://kaku.fun", {
+        "zh": "/zh", "tw": "/zh",
+    }),
 )
 
 
@@ -932,8 +940,8 @@ def footer_html(key, *, faq_href="#faq", tools_new_tab=False):
         f'<a href="{tool_path(key, "netnewswire-theme")}"{tab}>{esc(NNW_LABEL[key])}</a></div>'
         f'<div class="foot-col"><p class="foot-col-title">{esc(MORE_APPS_TITLE[key])}</p>'
         + "".join(
-            f'<a href="{url}"{ext}>{name} <span class="foot-cn" lang="{han_lang}">{han}</span></a>'
-            for name, han, han_lang, url in MORE_APPS
+            f'<a href="{url}{routes.get(key, "")}"{ext}>{name} <span class="foot-cn" lang="{han_lang}">{han}</span></a>'
+            for name, han, han_lang, url, routes in MORE_APPS
         )
         + "</div>"
     )
