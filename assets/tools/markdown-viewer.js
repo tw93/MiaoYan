@@ -732,6 +732,9 @@
       }
 
       // Read every style before any element changes.
+      if (word) {
+        each(box, ".markdown-alert-icon", function (icon) { icon.remove(); });
+      }
       var all = [box].concat(Array.prototype.slice.call(box.querySelectorAll("*"))).filter(function (el) {
         return el.namespaceURI !== SVG_NS && el.namespaceURI !== "http://www.w3.org/1998/Math/MathML";
       });
@@ -740,6 +743,10 @@
         var bar = win.getComputedStyle(q, "::before");
         return [q, bar.width, bar.backgroundColor, parseFloat(win.getComputedStyle(q).paddingLeft) || 0];
       });
+      var alertAccents = word ? Array.prototype.slice.call(box.querySelectorAll(".markdown-alert")).map(function (el) {
+        var title = el.querySelector(".markdown-alert-title");
+        return [el, title ? win.getComputedStyle(title).color : ""];
+      }) : [];
       var secondary = win.getComputedStyle(box).getPropertyValue("--text-secondary").trim();
       all.forEach(function (el, i) { el.setAttribute("style", styles[i]); });
       // Word takes one font name per run, the first it knows of a list, and
@@ -748,6 +755,10 @@
       if (word) all.forEach(function (el) {
         if (el.closest("pre") || /^(CODE|KBD|SAMP)$/.test(el.tagName)) el.style.fontFamily = WORD_CODE_FONT;
         else el.style.removeProperty("font-family");
+        el.style.removeProperty("letter-spacing");
+      });
+      alertAccents.forEach(function (a) {
+        if (a[1]) a[0].style.borderLeft = "3px solid " + a[1];
       });
 
       bars.forEach(function (b) {
@@ -845,6 +856,36 @@
   // save. Pictures from other sites are fetched for their bytes; one a site
   // will not hand over (no CORS) or a relative path stays out, and the status
   // line says how many.
+  function isWordNativeBytes(b) {
+    if (!b || b.length < 4) return false;
+    if (b.length >= 8 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47) return true;
+    if (b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF) return true;
+    if (b.length >= 6 && b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x38) return true;
+    if (b[0] === 0x42 && b[1] === 0x4D) return true;
+    return false;
+  }
+
+  function normalizeWordImage(buffer, contentType) {
+    var bytes = new Uint8Array(buffer);
+    if (isWordNativeBytes(bytes)) return Promise.resolve(bytes);
+    if (typeof createImageBitmap !== "function") return Promise.resolve(bytes);
+    var blob = new Blob([bytes], { type: contentType || "application/octet-stream" });
+    return createImageBitmap(blob).then(function (bitmap) {
+      var scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height, 1));
+      var canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      if (bitmap.close) bitmap.close();
+      return new Promise(function (resolve, reject) {
+        canvas.toBlob(function (png) {
+          if (!png) { reject(new Error("image")); return; }
+          png.arrayBuffer().then(function (ab) { resolve(new Uint8Array(ab)); }, reject);
+        }, "image/png");
+      });
+    });
+  }
+
   function imageBytes(html) {
     var doc = new DOMParser().parseFromString(html, "text/html");
     var srcs = [];
@@ -858,14 +899,17 @@
       if (!/^https?:/i.test(src)) { missed++; return null; }
       return fetch(src, { mode: "cors", credentials: "omit", referrerPolicy: "no-referrer" }).then(function (r) {
         if (!r.ok) throw new Error("image");
-        return r.arrayBuffer();
-      }).then(function (buffer) { map[src] = new Uint8Array(buffer); }, function () { missed++; });
+        var type = r.headers.get("content-type") || "";
+        return r.arrayBuffer().then(function (buffer) { return normalizeWordImage(buffer, type); });
+      }).then(function (bytes) { map[src] = bytes; }, function () { missed++; });
     })).then(function () { return { map: map, missed: missed }; });
   }
 
-  // MiaoYan's preview faces; Word on a machine without them substitutes its own.
-  var WORD_FONT = { ascii: "Helvetica Neue", hAnsi: "Helvetica Neue", cs: "Helvetica Neue", eastAsia: "PingFang SC" };
-  var WORD_CODE_FONT = "Menlo";
+  // Universal cross-platform faces so Word, WPS Cloud/DingTalk, and Pages
+  // all have exact ASCII/digit glyph metrics (macOS-only Helvetica Neue / Menlo
+  // collapse ASCII width to zero in WPS Cloud).
+  var WORD_FONT = { ascii: "Arial", hAnsi: "Arial", cs: "Arial", eastAsia: "PingFang SC" };
+  var WORD_CODE_FONT = "Courier New";
   // A4 for the Chinese page and US Letter for the English one, one-inch
   // margins; text is the width between them in CSS pixels (1in = 96px), sizes
   // in twentieths of a point.
