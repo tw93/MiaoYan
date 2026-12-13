@@ -7,6 +7,27 @@
     <description>Guides to writing in Markdown and keeping Markdown notes as local files on Mac, iPhone and iPad.</description>
     <language>en</language>
     <item>
+      <title>Roam Research alternative for Mac: local Markdown notes with MiaoYan</title>
+      <link>https://miaoyan.app/blog/roam-research-alternative-mac/</link>
+      <guid isPermaLink="true">https://miaoyan.app/blog/roam-research-alternative-mac/</guid>
+      <pubDate>Sun, 13 Dec 2026 01:00:00 +0000</pubDate>
+      <description>Leaving Roam Research&#x27;s $15/mo cloud graph? Compare MiaoYan&#x27;s local .md files, wikilinks, backlinks and one-time pricing, plus how to clean and migrate a Roam export.</description>
+    </item>
+    <item>
+      <title>Logseq alternative for Mac: plain Markdown documents with MiaoYan</title>
+      <link>https://miaoyan.app/blog/logseq-alternative-mac/</link>
+      <guid isPermaLink="true">https://miaoyan.app/blog/logseq-alternative-mac/</guid>
+      <pubDate>Sun, 13 Dec 2026 01:00:00 +0000</pubDate>
+      <description>Want local Markdown files and wikilinks without bullet outliner overhead or database graphs? Compare Logseq with native Swift MiaoYan and clean Logseq exports.</description>
+    </item>
+    <item>
+      <title>Notion alternative for Mac: offline local Markdown notes with MiaoYan</title>
+      <link>https://miaoyan.app/blog/notion-alternative-mac/</link>
+      <guid isPermaLink="true">https://miaoyan.app/blog/notion-alternative-mac/</guid>
+      <pubDate>Sun, 13 Dec 2026 01:00:00 +0000</pubDate>
+      <description>Replace Notion for personal notes with fast, offline .md files on Mac, iPhone and iPad, plus a browser-local cleaner for Notion ZIP exports, UUIDs and images.</description>
+    </item>
+    <item>
       <title>Automate Markdown notes with Apple Shortcuts, Siri and URLs</title>
       <link>https://miaoyan.app/blog/apple-shortcuts-and-siri-markdown-notes/</link>
       <guid isPermaLink="true">https://miaoyan.app/blog/apple-shortcuts-and-siri-markdown-notes/</guid>

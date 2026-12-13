@@ -256,6 +256,22 @@
     "lede": "把 Markdown 实时转成干净的语义化 HTML 片段，或一键包裹为内联妙言暖纸样式的独立网页文件，支持切换预览、复制与下载 .html。",
     "description": "免费的 Markdown 转 HTML 在线工具，浏览器本地运行，支持干净语义片段与内联妙言样式的完整页面双模式切换，保留代码高亮并可实时预览与下载 .html。"
    }
+  },
+  {
+   "slug": "notes-to-markdown",
+   "date": "2026-12-13",
+   "en": {
+    "title": "Roam & Notion to Markdown",
+    "head_title": "Roam, Notion & Logseq to Markdown: clean exported notes online",
+    "lede": "Clean Roam Research, Notion, Logseq or Obsidian exports into plain Markdown in your browser: fix TODO syntax, callouts, dates, UUID filenames and image paths, single file or full .zip.",
+    "description": "A free browser cleaner for Roam Research, Notion, Logseq and Obsidian exports: strip Notion 32-character UUIDs, convert <aside> callouts, Roam {{[[TODO]]}} tasks and natural dates, tidy Logseq properties and batch-clean full .zip archives locally."
+   },
+   "zh": {
+    "title": "Roam / Notion 转标准 Markdown",
+    "head_title": "Roam、Notion 与 Logseq 转标准 Markdown：在线清理导出笔记和 ZIP",
+    "lede": "在浏览器本地把 Roam Research、Notion、Logseq 或 Obsidian 导出的单篇笔记或整个 .zip 清理成干净的标准 Markdown，自动去 UUID、转提示块、任务框、日期与图片路径。",
+    "description": "免费的在线笔记迁移清理工具，全程浏览器本地运行：自动去掉 Notion 导出文件和文件夹的 32 位 UUID、转换 <aside> 提示块与图片路径，清理 Roam {{[[TODO]]}}、英文日期与 Logseq 属性，支持单篇和整包 .zip 批量清理。"
+   }
   }
  ]
 }

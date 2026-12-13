@@ -61,7 +61,7 @@ Clicking any backlink title in the popover opens that note directly.
 
 Use standard Markdown links when the notes will be read outside MiaoYan, such as a GitHub repository, a static site or a README. Use wikilinks for a personal knowledge base that lives in one app, where short titles make linking fast. Mixing both is fine, since MiaoYan renders both.
 
-Related reading: [Local-first Markdown notes](/blog/local-first-markdown-notes/) covers title-as-filename and folder structure, [Markdown notes from the terminal](/blog/markdown-notes-from-terminal/) shows `miao open` with titles, and [an Obsidian alternative for Mac](/blog/obsidian-alternative-mac/) lists what carries over from a vault.
+Related reading: [Local-first Markdown notes](/blog/local-first-markdown-notes/) covers title-as-filename and folder structure, [Markdown notes from the terminal](/blog/markdown-notes-from-terminal/) shows `miao open` with titles, [an Obsidian alternative for Mac](/blog/obsidian-alternative-mac/) lists what carries over from a vault, and [Roam Research alternative for Mac](/blog/roam-research-alternative-mac/) plus [Logseq alternative for Mac](/blog/logseq-alternative-mac/) cover moving out of outliner graphs with the browser [Roam & Notion to Markdown cleaner](/tools/notes-to-markdown/).
 
 MiaoYan for Mac is open source on [GitHub](https://github.com/tw93/MiaoYan), and the [App Store](https://apps.apple.com/app/id6759252269) version covers Mac, iPhone and iPad.
 

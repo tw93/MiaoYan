@@ -25,8 +25,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=c00f26585144" crossorigin fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=fc65217f5aac" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=6c7078242be9" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=d9c9d9c0f53a" crossorigin fetchpriority="high">
 <style id="site-css">
 /* MiaoYan site. Tokens and type follow mole.fit so the two read as one family;
    the accent is MiaoYan's own green and the footer its dark paper. */
@@ -109,14 +109,14 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=c00f26585144") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=6c7078242be9") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=fc65217f5aac") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=d9c9d9c0f53a") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1096,6 +1096,7 @@ td[data-align="right"] .table-cell { text-align: right; font-variant-numeric: ta
 }
 /* Markdown to HTML: editor on left, monospace HTML code or sandboxed iframe preview on right. */
 .html-tool.is-drop .tool-editor { border-color: var(--brand); }
+.notes-tool.is-drop .tool-editor { border-color: var(--brand); }
 .html-out-wrap {
   height: var(--tool-h); overflow: hidden; display: flex; flex-direction: column;
   background: var(--ivory); border: 1px solid var(--line); border-radius: 14px;
@@ -1575,7 +1576,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
   </div>
   <nav class="blog-related" aria-labelledby="tool-related-title">
     <h2 class="blog-related-title" id="tool-related-title">更多 Markdown 工具</h2>
-    <ul class="blog-related-list"><li><a href="/zh/tools/markdown-to-html/"><span class="blog-related-name">妙言 Markdown 转 HTML</span><span class="blog-related-meta">把 Markdown 实时转成干净的语义化 HTML 片段，或一键包裹为内联妙言暖纸样式的独立网页文件，支持切换预览、复制与下载 .html。</span></a></li><li><a href="/zh/tools/markdown-viewer/"><span class="blog-related-name">Markdown 在线预览</span><span class="blog-related-meta">打开或粘贴 Markdown，按妙言的预览样式实时显示，公式、代码和 Mermaid 图都会画出来，写完一键复制到公众号，也能存成 Word、PDF、HTML 和 Markdown。</span></a></li><li><a href="/zh/tools/markdown-to-word/"><span class="blog-related-name">Markdown 转 Word</span><span class="blog-related-meta">写或粘贴 Markdown，下载一份 Word 文档，标题、列表、表格、代码和任务框都在，公式变成 Word 公式，Mermaid 图变成图片。</span></a></li></ul>
+    <ul class="blog-related-list"><li><a href="/zh/tools/notes-to-markdown/"><span class="blog-related-name">Roam / Notion 转标准 Markdown</span><span class="blog-related-meta">在浏览器本地把 Roam Research、Notion、Logseq 或 Obsidian 导出的单篇笔记或整个 .zip 清理成干净的标准 Markdown，自动去 UUID、转提示块、任务框、日期与图片路径。</span></a></li><li><a href="/zh/tools/markdown-to-html/"><span class="blog-related-name">妙言 Markdown 转 HTML</span><span class="blog-related-meta">把 Markdown 实时转成干净的语义化 HTML 片段，或一键包裹为内联妙言暖纸样式的独立网页文件，支持切换预览、复制与下载 .html。</span></a></li><li><a href="/zh/tools/markdown-viewer/"><span class="blog-related-name">Markdown 在线预览</span><span class="blog-related-meta">打开或粘贴 Markdown，按妙言的预览样式实时显示，公式、代码和 Mermaid 图都会画出来，写完一键复制到公众号，也能存成 Word、PDF、HTML 和 Markdown。</span></a></li></ul>
   </nav>
   <section class="tool-app" aria-labelledby="tool-app-title">
     <div class="tool-app-text">

@@ -1161,6 +1161,48 @@
         "title": "用快捷指令、Siri 和 URL 自动化管理 Markdown 笔记",
         "description": "在 iPhone、iPad 和 Mac 上配合妙言快捷指令动作、Siri 语音、控制中心按钮与 miaoyan:// 链接，快速新建、追加和搜索 .md 笔记。"
       }
+    },
+    {
+      "slug": "roam-research-alternative-mac",
+      "date": "2026-12-13",
+      "modified": "2026-12-13",
+      "category": "notes",
+      "en": {
+        "title": "Roam Research alternative for Mac: local Markdown notes with MiaoYan",
+        "description": "Leaving Roam Research's $15/mo cloud graph? Compare MiaoYan's local .md files, wikilinks, backlinks and one-time pricing, plus how to clean and migrate a Roam export."
+      },
+      "zh": {
+        "title": "Mac 上的 Roam Research 轻量替代品：回归本地 Markdown 双链笔记",
+        "description": "不想再为 Roam Research 每月 $15 的云端订阅买单？对比妙言的本地 .md 文件、双链与反向链接、买断制价格，附 Roam 导出清理与迁移步骤。"
+      }
+    },
+    {
+      "slug": "logseq-alternative-mac",
+      "date": "2026-12-13",
+      "modified": "2026-12-13",
+      "category": "notes",
+      "en": {
+        "title": "Logseq alternative for Mac: plain Markdown documents with MiaoYan",
+        "description": "Want local Markdown files and wikilinks without bullet outliner overhead or database graphs? Compare Logseq with native Swift MiaoYan and clean Logseq exports."
+      },
+      "zh": {
+        "title": "Mac 上的 Logseq 轻量替代品：回到纯文本 Markdown 文档",
+        "description": "想要本地 Markdown 文件与双链，又嫌块级大纲和数据库转型太重？对比 Logseq 与原生妙言，附 Logseq 属性行清理与目录迁移方法。"
+      }
+    },
+    {
+      "slug": "notion-alternative-mac",
+      "date": "2026-12-13",
+      "modified": "2026-12-13",
+      "category": "notes",
+      "en": {
+        "title": "Notion alternative for Mac: offline local Markdown notes with MiaoYan",
+        "description": "Replace Notion for personal notes with fast, offline .md files on Mac, iPhone and iPad, plus a browser-local cleaner for Notion ZIP exports, UUIDs and images."
+      },
+      "zh": {
+        "title": "Mac 上的 Notion 本地 Markdown 替代品：离线快写的妙言",
+        "description": "把个人笔记从 Notion 迁回 Mac、iPhone 和 iPad 本地纯 .md 文件，对比优缺点，附 Notion ZIP 导出自动去 UUID、转提示块与整理图片的迁移方法。"
+      }
     }
   ]
 }

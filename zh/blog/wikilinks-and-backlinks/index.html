@@ -29,8 +29,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=c00f26585144" crossorigin fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=fc65217f5aac" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=6c7078242be9" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=d9c9d9c0f53a" crossorigin fetchpriority="high">
 <style id="site-css">
 /* MiaoYan site. Tokens and type follow mole.fit so the two read as one family;
    the accent is MiaoYan's own green and the footer its dark paper. */
@@ -113,14 +113,14 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=c00f26585144") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=6c7078242be9") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=fc65217f5aac") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=d9c9d9c0f53a") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1100,6 +1100,7 @@ td[data-align="right"] .table-cell { text-align: right; font-variant-numeric: ta
 }
 /* Markdown to HTML: editor on left, monospace HTML code or sandboxed iframe preview on right. */
 .html-tool.is-drop .tool-editor { border-color: var(--brand); }
+.notes-tool.is-drop .tool-editor { border-color: var(--brand); }
 .html-out-wrap {
   height: var(--tool-h); overflow: hidden; display: flex; flex-direction: column;
   background: var(--ivory); border: 1px solid var(--line); border-radius: 14px;
@@ -1599,7 +1600,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </ul>
 <h2 id="什么时候用普通链接">什么时候用普通链接</h2>
 <p>笔记要在妙言之外阅读时，比如 GitHub 仓库、静态站点或 README，用标准 Markdown 链接。个人知识库只在一个应用里使用时，用 wikilink，标题短，写起来快。两种混用也没问题，妙言都能渲染。</p>
-<p>相关阅读，<a href="/zh/blog/local-first-markdown-notes/">本地优先的 Markdown 笔记</a> 讲了标题就是文件名和文件夹结构，<a href="/zh/blog/markdown-notes-from-terminal/">在终端里使用 Markdown 笔记</a> 演示了用标题的 <code>miao open</code>，<a href="/zh/blog/obsidian-alternative-mac/">Mac 上的 Obsidian 替代品</a> 列出了从 vault 迁移时能带走什么。</p>
+<p>相关阅读，<a href="/zh/blog/local-first-markdown-notes/">本地优先的 Markdown 笔记</a> 讲了标题就是文件名和文件夹结构，<a href="/zh/blog/markdown-notes-from-terminal/">在终端里使用 Markdown 笔记</a> 演示了用标题的 <code>miao open</code>，<a href="/zh/blog/obsidian-alternative-mac/">Mac 上的 Obsidian 替代品</a> 列出了从 vault 迁移时能带走什么，<a href="/zh/blog/roam-research-alternative-mac/">Roam Research 替代品</a> 与 <a href="/zh/blog/logseq-alternative-mac/">Logseq 替代品</a> 说明了如何借助 <a href="/zh/tools/notes-to-markdown/">Roam / Notion 转标准 Markdown 工具</a> 从大纲工具迁入妙言。</p>
 <p>妙言 Mac 版在 <a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a> 开源，<a href="https://apps.apple.com/app/id6759252269" target="_blank" rel="noopener">App Store</a> 版本覆盖 Mac、iPhone 和 iPad。</p>
 <h2 id="常见问题">常见问题</h2>
 <h3 id="妙言的-wikilink-需要写-md-扩展名吗">妙言的 wikilink 需要写 .md 扩展名吗？</h3>

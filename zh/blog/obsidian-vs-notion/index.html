@@ -29,8 +29,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=c00f26585144" crossorigin fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=fc65217f5aac" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=6c7078242be9" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=d9c9d9c0f53a" crossorigin fetchpriority="high">
 <style id="site-css">
 /* MiaoYan site. Tokens and type follow mole.fit so the two read as one family;
    the accent is MiaoYan's own green and the footer its dark paper. */
@@ -113,14 +113,14 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=c00f26585144") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=6c7078242be9") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=fc65217f5aac") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=d9c9d9c0f53a") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1100,6 +1100,7 @@ td[data-align="right"] .table-cell { text-align: right; font-variant-numeric: ta
 }
 /* Markdown to HTML: editor on left, monospace HTML code or sandboxed iframe preview on right. */
 .html-tool.is-drop .tool-editor { border-color: var(--brand); }
+.notes-tool.is-drop .tool-editor { border-color: var(--brand); }
 .html-out-wrap {
   height: var(--tool-h); overflow: hidden; display: flex; flex-direction: column;
   background: var(--ivory); border: 1px solid var(--line); border-radius: 14px;
@@ -1586,7 +1587,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <h2 id="手机应用">手机应用</h2>
 <p>Obsidian 有 iOS、iPadOS 和 Android 的应用，编辑时屏幕底部有可自定义的工具栏，从顶部下拉可以触发一个快捷操作。Notion 有桌面端、手机端和网页端。手机上的编辑体验好不好，拿自己的笔记各试一下最准。</p>
 <h2 id="两个都不需要的时候">两个都不需要的时候</h2>
-<p>如果你其实只是写笔记、再把它们找出来，两个工具都超出了需要，一个纯 Markdown 的文件夹应用就够了。<a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">妙言</a>就是这样一个 Mac 原生应用，笔记是你选的文件夹里的 <code>.md</code>、<code>.markdown</code> 或 <code>.txt</code> 文件，有分栏编辑和预览、带反向链接的双链、版本历史，以及 LaTeX、Mermaid、PlantUML 和 Markmap 渲染。它没有插件、关系图谱和数据库。Mac 版源码以 MIT 协议放在 GitHub，<a href="https://apps.apple.com/app/id6759252269" target="_blank" rel="noopener">App Store</a> 版买一次覆盖 Mac、iPhone 和 iPad。已经在用 Obsidian、想在同一个文件夹上换个轻一点的应用，可以看 <a href="/zh/blog/obsidian-alternative-mac/">Mac 上的 Obsidian 替代品</a>，里面写了哪些内容能带过去。</p>
+<p>如果你其实只是写笔记、再把它们找出来，两个工具都超出了需要，一个纯 Markdown 的文件夹应用就够了。<a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">妙言</a>就是这样一个 Mac 原生应用，笔记是你选的文件夹里的 <code>.md</code>、<code>.markdown</code> 或 <code>.txt</code> 文件，有分栏编辑和预览、带反向链接的双链、版本历史，以及 LaTeX、Mermaid、PlantUML 和 Markmap 渲染。它没有插件、关系图谱和数据库。Mac 版源码以 MIT 协议放在 GitHub，<a href="https://apps.apple.com/app/id6759252269" target="_blank" rel="noopener">App Store</a> 版买一次覆盖 Mac、iPhone 和 iPad。已经在用 Obsidian、想在同一个文件夹上换个轻一点的应用，可以看 <a href="/zh/blog/obsidian-alternative-mac/">Mac 上的 Obsidian 替代品</a>，里面写了哪些内容能带过去；想把个人笔记从 Notion 迁到本地文件，可以看 <a href="/zh/blog/notion-alternative-mac/">Mac 上的 Notion 替代品</a> 并用 <a href="/zh/tools/notes-to-markdown/">Roam / Notion 转标准 Markdown 工具</a> 一键清理导出包。</p>
 <h2 id="常见问题">常见问题</h2>
 <h3 id="obsidian-免费吗">Obsidian 免费吗？</h3>
 <p>定价页写应用本身免费且不受限制，也不用注册。Sync、Publish 和商用许可是付费的，截至 2026 年 11 月，商用许可不是必须购买的。</p>

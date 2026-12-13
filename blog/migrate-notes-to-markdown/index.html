@@ -111,14 +111,14 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=c00f26585144") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=6c7078242be9") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=fc65217f5aac") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=d9c9d9c0f53a") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1098,6 +1098,7 @@ td[data-align="right"] .table-cell { text-align: right; font-variant-numeric: ta
 }
 /* Markdown to HTML: editor on left, monospace HTML code or sandboxed iframe preview on right. */
 .html-tool.is-drop .tool-editor { border-color: var(--brand); }
+.notes-tool.is-drop .tool-editor { border-color: var(--brand); }
 .html-out-wrap {
   height: var(--tool-h); overflow: hidden; display: flex; flex-direction: column;
   background: var(--ivory); border: 1px solid var(--line); border-radius: 14px;
@@ -1555,7 +1556,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <h3 id="what-evernote-loses">What Evernote loses</h3>
 <p>The Yarle README lists what it handles: text, tags, links, code blocks, inline images, attachments and web clips. Neither README promises how tables or complex layouts come out, so open your most heavily formatted notes first. Yarle's README also warns that duplicate note names can make links between notes convert wrongly, and suggests creating a table-of-contents note and exporting it together with the notebook.</p>
 <h2 id="clean-up-the-folder">Clean up the folder</h2>
-<p>Do this before importing, while the folder is small enough to check by eye.</p>
+<p>Do this before importing, while the folder is small enough to check by eye. If you exported a <code>.zip</code> from Notion, Roam Research or Logseq, you can also drop it straight into MiaoYan's browser-local <a href="/tools/notes-to-markdown/">Roam &amp; Notion to Markdown cleaner</a> to strip 32-character IDs, convert <code>&lt;aside&gt;</code> callouts and <code>{{[[TODO]]}}</code> tasks, rewrite internal links and organize images into <code>i/</code> without touching the terminal. For app-specific tradeoffs, see <a href="/blog/notion-alternative-mac/">Notion alternative for Mac</a>, <a href="/blog/roam-research-alternative-mac/">Roam Research alternative for Mac</a> and <a href="/blog/logseq-alternative-mac/">Logseq alternative for Mac</a>.</p>
 <p><strong>Rename files.</strong> MiaoYan lists a note by its file name without the extension, so whatever trails the name is the title you will read. If your Notion names end in a 32-character hexadecimal ID, this loop prints the renames it would make. Delete <code>echo</code> once the list looks right; <code>-n</code> stops <code>mv</code> overwriting a file on a name clash:</p>
 <pre><code class="language-bash">for f in *.md; do
   n=$(printf '%s' &quot;$f&quot; | sed -E 's/ [0-9a-f]{32}\.md$/.md/')

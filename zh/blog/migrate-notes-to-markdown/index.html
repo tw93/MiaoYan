@@ -29,8 +29,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=c00f26585144" crossorigin fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=fc65217f5aac" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=6c7078242be9" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=d9c9d9c0f53a" crossorigin fetchpriority="high">
 <style id="site-css">
 /* MiaoYan site. Tokens and type follow mole.fit so the two read as one family;
    the accent is MiaoYan's own green and the footer its dark paper. */
@@ -113,14 +113,14 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=c00f26585144") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=6c7078242be9") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=fc65217f5aac") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=d9c9d9c0f53a") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1100,6 +1100,7 @@ td[data-align="right"] .table-cell { text-align: right; font-variant-numeric: ta
 }
 /* Markdown to HTML: editor on left, monospace HTML code or sandboxed iframe preview on right. */
 .html-tool.is-drop .tool-editor { border-color: var(--brand); }
+.notes-tool.is-drop .tool-editor { border-color: var(--brand); }
 .html-out-wrap {
   height: var(--tool-h); overflow: hidden; display: flex; flex-direction: column;
   background: var(--ivory); border: 1px solid var(--line); border-radius: 14px;
@@ -1557,7 +1558,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <h3 id="evernote-会丢掉什么">Evernote 会丢掉什么</h3>
 <p>Yarle 的 README 列出它处理的内容有文字、标签、链接、代码块、行内图片、附件和网页剪藏，两个 README 都没有承诺表格和复杂排版会转成什么样，所以先打开排版最复杂的几条笔记看看。Yarle 的 README 还提到，笔记重名会让笔记之间的链接转错，建议先建一条目录笔记，和整个笔记本一起导出。</p>
 <h2 id="清理文件夹">清理文件夹</h2>
-<p>趁文件夹还小，能一眼检查完，在导入前做完。</p>
+<p>趁文件夹还小，能一眼检查完，在导入前做完。如果手里是 Notion、Roam Research 或 Logseq 导出的 <code>.zip</code>，也可以直接拖进浏览器本地运行的 <a href="/zh/tools/notes-to-markdown/">Roam / Notion 转标准 Markdown 工具</a>，一键去掉 32 位 ID、转换 <code>&lt;aside&gt;</code> 提示块与 <code>{{[[TODO]]}}</code> 任务框、整理内部链接和 <code>i/</code> 图片目录，不用手写命令。具体应用的迁移取舍见 <a href="/zh/blog/notion-alternative-mac/">Mac 上的 Notion 替代品</a>、<a href="/zh/blog/roam-research-alternative-mac/">Roam Research 替代品</a> 与 <a href="/zh/blog/logseq-alternative-mac/">Logseq 替代品</a>。</p>
 <p><strong>改文件名。</strong> 妙言按去掉扩展名的文件名显示笔记，名字后面拖着什么，你看到的标题就是什么。如果 Notion 的文件名末尾带 32 位十六进制 ID，下面这个循环只会打印将要执行的改名，确认列表没问题后删掉 <code>echo</code>，<code>-n</code> 能避免重名时覆盖文件：</p>
 <pre><code class="language-bash">for f in *.md; do
   n=$(printf '%s' &quot;$f&quot; | sed -E 's/ [0-9a-f]{32}\.md$/.md/')

@@ -61,7 +61,7 @@ Obsidian 文档里有显示文字用的 `[[Example|Custom name]]`，链接到标
 
 笔记要在妙言之外阅读时，比如 GitHub 仓库、静态站点或 README，用标准 Markdown 链接。个人知识库只在一个应用里使用时，用 wikilink，标题短，写起来快。两种混用也没问题，妙言都能渲染。
 
-相关阅读，[本地优先的 Markdown 笔记](/zh/blog/local-first-markdown-notes/) 讲了标题就是文件名和文件夹结构，[在终端里使用 Markdown 笔记](/zh/blog/markdown-notes-from-terminal/) 演示了用标题的 `miao open`，[Mac 上的 Obsidian 替代品](/zh/blog/obsidian-alternative-mac/) 列出了从 vault 迁移时能带走什么。
+相关阅读，[本地优先的 Markdown 笔记](/zh/blog/local-first-markdown-notes/) 讲了标题就是文件名和文件夹结构，[在终端里使用 Markdown 笔记](/zh/blog/markdown-notes-from-terminal/) 演示了用标题的 `miao open`，[Mac 上的 Obsidian 替代品](/zh/blog/obsidian-alternative-mac/) 列出了从 vault 迁移时能带走什么，[Roam Research 替代品](/zh/blog/roam-research-alternative-mac/) 与 [Logseq 替代品](/zh/blog/logseq-alternative-mac/) 说明了如何借助 [Roam / Notion 转标准 Markdown 工具](/zh/tools/notes-to-markdown/) 从大纲工具迁入妙言。
 
 妙言 Mac 版在 [GitHub](https://github.com/tw93/MiaoYan) 开源，[App Store](https://apps.apple.com/app/id6759252269) 版本覆盖 Mac、iPhone 和 iPad。
 

@@ -44,11 +44,11 @@
   <!-- blog:start -->
   <url>
     <loc>https://miaoyan.app/blog/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/zh/blog/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/blog/markdown-editor-for-mac/</loc>
@@ -714,15 +714,39 @@
     <loc>https://miaoyan.app/zh/blog/apple-shortcuts-and-siri-markdown-notes/</loc>
     <lastmod>2026-12-01</lastmod>
   </url>
+  <url>
+    <loc>https://miaoyan.app/blog/roam-research-alternative-mac/</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://miaoyan.app/zh/blog/roam-research-alternative-mac/</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://miaoyan.app/blog/logseq-alternative-mac/</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://miaoyan.app/zh/blog/logseq-alternative-mac/</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://miaoyan.app/blog/notion-alternative-mac/</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://miaoyan.app/zh/blog/notion-alternative-mac/</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
   <!-- blog:end -->
   <!-- tools:start -->
   <url>
     <loc>https://miaoyan.app/tools/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/zh/tools/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/tools/mermaid-editor/</loc>
@@ -851,6 +875,14 @@
   <url>
     <loc>https://miaoyan.app/zh/tools/markdown-to-html/</loc>
     <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://miaoyan.app/tools/notes-to-markdown/</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://miaoyan.app/zh/tools/notes-to-markdown/</loc>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <!-- tools:end -->
   <!-- learn:start -->

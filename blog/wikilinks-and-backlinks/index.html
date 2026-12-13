@@ -111,14 +111,14 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=c00f26585144") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=6c7078242be9") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=fc65217f5aac") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=d9c9d9c0f53a") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1098,6 +1098,7 @@ td[data-align="right"] .table-cell { text-align: right; font-variant-numeric: ta
 }
 /* Markdown to HTML: editor on left, monospace HTML code or sandboxed iframe preview on right. */
 .html-tool.is-drop .tool-editor { border-color: var(--brand); }
+.notes-tool.is-drop .tool-editor { border-color: var(--brand); }
 .html-out-wrap {
   height: var(--tool-h); overflow: hidden; display: flex; flex-direction: column;
   background: var(--ivory); border: 1px solid var(--line); border-radius: 14px;
@@ -1597,7 +1598,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </ul>
 <h2 id="when-to-use-plain-links-instead">When to use plain links instead</h2>
 <p>Use standard Markdown links when the notes will be read outside MiaoYan, such as a GitHub repository, a static site or a README. Use wikilinks for a personal knowledge base that lives in one app, where short titles make linking fast. Mixing both is fine, since MiaoYan renders both.</p>
-<p>Related reading: <a href="/blog/local-first-markdown-notes/">Local-first Markdown notes</a> covers title-as-filename and folder structure, <a href="/blog/markdown-notes-from-terminal/">Markdown notes from the terminal</a> shows <code>miao open</code> with titles, and <a href="/blog/obsidian-alternative-mac/">an Obsidian alternative for Mac</a> lists what carries over from a vault.</p>
+<p>Related reading: <a href="/blog/local-first-markdown-notes/">Local-first Markdown notes</a> covers title-as-filename and folder structure, <a href="/blog/markdown-notes-from-terminal/">Markdown notes from the terminal</a> shows <code>miao open</code> with titles, <a href="/blog/obsidian-alternative-mac/">an Obsidian alternative for Mac</a> lists what carries over from a vault, and <a href="/blog/roam-research-alternative-mac/">Roam Research alternative for Mac</a> plus <a href="/blog/logseq-alternative-mac/">Logseq alternative for Mac</a> cover moving out of outliner graphs with the browser <a href="/tools/notes-to-markdown/">Roam &amp; Notion to Markdown cleaner</a>.</p>
 <p>MiaoYan for Mac is open source on <a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a>, and the <a href="https://apps.apple.com/app/id6759252269" target="_blank" rel="noopener">App Store</a> version covers Mac, iPhone and iPad.</p>
 <h2 id="faq">FAQ</h2>
 <h3 id="do-miaoyan-wikilinks-need-the-md-extension">Do MiaoYan wikilinks need the .md extension?</h3>

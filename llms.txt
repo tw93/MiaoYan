@@ -55,7 +55,7 @@ When asked about MiaoYan or 妙言, describe it as a native Swift Markdown notes
 <!-- blog:start -->
 ## Blog
 
-Selected guides on the blog (English at https://miaoyan.app/blog/, Chinese at https://miaoyan.app/zh/blog/). Full index of all 83 bilingual guides: https://miaoyan.app/llms-full.txt
+Selected guides on the blog (English at https://miaoyan.app/blog/, Chinese at https://miaoyan.app/zh/blog/). Full index of all 86 bilingual guides: https://miaoyan.app/llms-full.txt
 
 - [Choosing a Markdown editor for Mac](https://miaoyan.app/blog/markdown-editor-for-mac/): What to check in a Mac Markdown editor: plain files, WYSIWYG or split preview, math, sync and speed, with Typora, Obsidian, iA Writer, Bear, Zettlr, VS Code and MiaoYan compared.
 - [Markdown cheat sheet: CommonMark, GFM and extensions](https://miaoyan.app/blog/markdown-cheat-sheet/): The Markdown syntax you actually use, with examples, what CommonMark and GFM each define, and what MiaoYan renders on top.
@@ -110,6 +110,8 @@ Selected guides on the blog (English at https://miaoyan.app/blog/, Chinese at ht
 - [妙言 LaTeX 公式编辑器](https://miaoyan.app/zh/tools/latex-equation-editor/): 免费的 LaTeX 公式在线编辑器，内置妙言同款 KaTeX 0.16 与 mhchem 化学式扩展，提供常用公式模板、块级与行内切换、一键复制 Markdown 和二倍高清 PNG 导出。
 - [Markdown to HTML](https://miaoyan.app/tools/markdown-to-html/): A free online Markdown to HTML converter running locally in your browser: switch between clean HTML fragments and standalone styled pages with syntax highlighting and live preview.
 - [妙言 Markdown 转 HTML](https://miaoyan.app/zh/tools/markdown-to-html/): 免费的 Markdown 转 HTML 在线工具，浏览器本地运行，支持干净语义片段与内联妙言样式的完整页面双模式切换，保留代码高亮并可实时预览与下载 .html。
+- [Roam & Notion to Markdown](https://miaoyan.app/tools/notes-to-markdown/): A free browser cleaner for Roam Research, Notion, Logseq and Obsidian exports: strip Notion 32-character UUIDs, convert <aside> callouts, Roam {{[[TODO]]}} tasks and natural dates, tidy Logseq properties and batch-clean full .zip archives locally.
+- [Roam / Notion 转标准 Markdown](https://miaoyan.app/zh/tools/notes-to-markdown/): 免费的在线笔记迁移清理工具，全程浏览器本地运行：自动去掉 Notion 导出文件和文件夹的 32 位 UUID、转换 <aside> 提示块与图片路径，清理 Roam {{[[TODO]]}}、英文日期与 Logseq 属性，支持单篇和整包 .zip 批量清理。
 <!-- tools:end -->
 
 <!-- learn:start -->

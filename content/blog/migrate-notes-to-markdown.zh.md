@@ -51,7 +51,7 @@ Yarle 的 README 列出它处理的内容有文字、标签、链接、代码块
 
 ## 清理文件夹
 
-趁文件夹还小，能一眼检查完，在导入前做完。
+趁文件夹还小，能一眼检查完，在导入前做完。如果手里是 Notion、Roam Research 或 Logseq 导出的 `.zip`，也可以直接拖进浏览器本地运行的 [Roam / Notion 转标准 Markdown 工具](/zh/tools/notes-to-markdown/)，一键去掉 32 位 ID、转换 `<aside>` 提示块与 `{{[[TODO]]}}` 任务框、整理内部链接和 `i/` 图片目录，不用手写命令。具体应用的迁移取舍见 [Mac 上的 Notion 替代品](/zh/blog/notion-alternative-mac/)、[Roam Research 替代品](/zh/blog/roam-research-alternative-mac/) 与 [Logseq 替代品](/zh/blog/logseq-alternative-mac/)。
 
 **改文件名。** 妙言按去掉扩展名的文件名显示笔记，名字后面拖着什么，你看到的标题就是什么。如果 Notion 的文件名末尾带 32 位十六进制 ID，下面这个循环只会打印将要执行的改名，确认列表没问题后删掉 `echo`，`-n` 能避免重名时覆盖文件：
 

@@ -63,7 +63,7 @@ Obsidian 有 iOS、iPadOS 和 Android 的应用，编辑时屏幕底部有可自
 
 ## 两个都不需要的时候
 
-如果你其实只是写笔记、再把它们找出来，两个工具都超出了需要，一个纯 Markdown 的文件夹应用就够了。[妙言](https://github.com/tw93/MiaoYan)就是这样一个 Mac 原生应用，笔记是你选的文件夹里的 `.md`、`.markdown` 或 `.txt` 文件，有分栏编辑和预览、带反向链接的双链、版本历史，以及 LaTeX、Mermaid、PlantUML 和 Markmap 渲染。它没有插件、关系图谱和数据库。Mac 版源码以 MIT 协议放在 GitHub，[App Store](https://apps.apple.com/app/id6759252269) 版买一次覆盖 Mac、iPhone 和 iPad。已经在用 Obsidian、想在同一个文件夹上换个轻一点的应用，可以看 [Mac 上的 Obsidian 替代品](/zh/blog/obsidian-alternative-mac/)，里面写了哪些内容能带过去。
+如果你其实只是写笔记、再把它们找出来，两个工具都超出了需要，一个纯 Markdown 的文件夹应用就够了。[妙言](https://github.com/tw93/MiaoYan)就是这样一个 Mac 原生应用，笔记是你选的文件夹里的 `.md`、`.markdown` 或 `.txt` 文件，有分栏编辑和预览、带反向链接的双链、版本历史，以及 LaTeX、Mermaid、PlantUML 和 Markmap 渲染。它没有插件、关系图谱和数据库。Mac 版源码以 MIT 协议放在 GitHub，[App Store](https://apps.apple.com/app/id6759252269) 版买一次覆盖 Mac、iPhone 和 iPad。已经在用 Obsidian、想在同一个文件夹上换个轻一点的应用，可以看 [Mac 上的 Obsidian 替代品](/zh/blog/obsidian-alternative-mac/)，里面写了哪些内容能带过去；想把个人笔记从 Notion 迁到本地文件，可以看 [Mac 上的 Notion 替代品](/zh/blog/notion-alternative-mac/) 并用 [Roam / Notion 转标准 Markdown 工具](/zh/tools/notes-to-markdown/) 一键清理导出包。
 
 ## 常见问题
 

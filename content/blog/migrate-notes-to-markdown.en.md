@@ -51,7 +51,7 @@ The Yarle README lists what it handles: text, tags, links, code blocks, inline i
 
 ## Clean up the folder
 
-Do this before importing, while the folder is small enough to check by eye.
+Do this before importing, while the folder is small enough to check by eye. If you exported a `.zip` from Notion, Roam Research or Logseq, you can also drop it straight into MiaoYan's browser-local [Roam & Notion to Markdown cleaner](/tools/notes-to-markdown/) to strip 32-character IDs, convert `<aside>` callouts and `{{[[TODO]]}}` tasks, rewrite internal links and organize images into `i/` without touching the terminal. For app-specific tradeoffs, see [Notion alternative for Mac](/blog/notion-alternative-mac/), [Roam Research alternative for Mac](/blog/roam-research-alternative-mac/) and [Logseq alternative for Mac](/blog/logseq-alternative-mac/).
 
 **Rename files.** MiaoYan lists a note by its file name without the extension, so whatever trails the name is the title you will read. If your Notion names end in a 32-character hexadecimal ID, this loop prints the renames it would make. Delete `echo` once the list looks right; `-n` stops `mv` overwriting a file on a name clash:
 

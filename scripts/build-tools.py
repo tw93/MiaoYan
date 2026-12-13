@@ -425,6 +425,51 @@ UI = {
                 "oldBrowser": "This browser cannot open diagram links. Update it, or open the link in another browser.",
             },
         },
+        "notes_clean": {
+            "open": "Open .md / .zip",
+            "preset_label": "Example",
+            "presets": {"roam": "Roam Research", "notion": "Notion", "logseq": "Logseq / Obsidian"},
+            "flatten": "Flatten bullets",
+            "wikilinks": "[[Wikilinks]]",
+            "code": "Exported note",
+            "output": "Cleaned Markdown",
+            "copy": "Copy Markdown",
+            "download": "Download .md",
+            "app_title": "Open the cleaned folder in MiaoYan",
+            "app_text": "MiaoYan is a native Markdown notebook for Mac, iPhone and iPad. Point Note Location at your cleaned folder and keep wikilinks, backlinks, #tag search, iCloud sync and version history with no subscription.",
+            "app_alt": "MiaoYan on a Mac, with Markdown on the left and its preview on the right",
+            "app_shot": "split",
+            "samples": {
+                "roam": "- {{[[TODO]]}} Review [[January 2nd, 2026]] notes #[[Product Plan]]\n    - {{[[DONE]]}} Highlight ^^local-first Markdown^^ notes\n    - Author:: [[Tw93]]\n    - Check cloud asset ![](https://firebasestorage.googleapis.com/v0/b/roam/photo.png)\n- Keep code blocks untouched: `{{[[TODO]]}}`",
+                "notion": "# Weekly Plan\n\n<aside>\n💡 Keep notes as plain .md files so any editor or AI tool can read them.\n</aside>\n\nSee [Roadmap](Roadmap%20a1b2c3d4e5f678901234567890abcdef.md) and [Q1 Notes](Work%2000112233445566778899aabbccddeeff/Q1%20Notes%2011223344556677889900aabbccddeeff.md).\n\n![Diagram](Weekly%20Plan%20a1b2c3d4e5f678901234567890abcdef/arch.png)",
+                "logseq": "- TODO Migrate local notes\n  id:: 65f0a1b2-3c4d-5e6f-7a8b-9c0d1e2f3a4b\n  collapsed:: true\n- DONE Verify backlinks in [[Project Plan#^blk123|plan]]\n- ![[diagram.png|600]]",
+            },
+            "strings": {
+                "changed": "{n} items cleaned.",
+                "changedOne": "1 item cleaned.",
+                "clean": "Already standard Markdown.",
+                "statTasks": "{n} tasks",
+                "statLinks": "{n} links",
+                "statDates": "{n} dates",
+                "statCallouts": "{n} callouts",
+                "statImages": "{n} images",
+                "warnRefs": "{n} Roam block reference(s) left for manual review.",
+                "warnRemote": "{n} Roam cloud image URL(s) still hosted on Firebase.",
+                "opened": "Opened {name}.",
+                "openedRenamed": "Opened {name} (download name: {clean}).",
+                "readingZip": "Cleaning ZIP archive locally…",
+                "zipDone": "Cleaned {notes} notes ({changes} fixes, {images} images organized into i/).",
+                "zipCsvs": "Kept {n} CSV database file(s).",
+                "zipTooBig": "Open a .zip archive under 60 MB.",
+                "zipFailed": "Could not read this ZIP archive.",
+                "fileType": "Open a .md, .txt (under 5 MB) or .zip archive (under 60 MB).",
+                "downloadMd": "Download .md",
+                "downloadZip": "Download .zip",
+                "copied": "Copied.",
+                "copyFailed": "This browser does not allow copying.",
+                "exportFailed": "This browser cannot save the file.",
+            },
+        },
     },
     "zh": {
         "home_name": "妙言",
@@ -803,6 +848,51 @@ UI = {
                 "oldBrowser": "这个浏览器打不开图表链接，更新一下或者换个浏览器打开。",
             },
         },
+        "notes_clean": {
+            "open": "打开 .md / .zip",
+            "preset_label": "示例",
+            "presets": {"roam": "Roam Research", "notion": "Notion", "logseq": "Logseq / Obsidian"},
+            "flatten": "展平顶层大纲",
+            "wikilinks": "保留 [[双链]]",
+            "code": "导出的原文",
+            "output": "清理后的 Markdown",
+            "copy": "复制 Markdown",
+            "download": "下载 .md",
+            "app_title": "用妙言打开清理好的文件夹",
+            "app_text": "妙言是 Mac、iPhone 和 iPad 原生 Markdown 笔记本，直接把笔记位置指到整理好的文件夹即可，支持双链、反向链接、#标签搜索、iCloud 同步与版本历史，一次买断无订阅。",
+            "app_alt": "Mac 上的妙言，左边是 Markdown，右边是它的预览",
+            "app_shot": "split",
+            "samples": {
+                "roam": "- {{[[TODO]]}} 整理 [[January 2nd, 2026]] 会议记录 #[[产品计划]]\n    - {{[[DONE]]}} 标记 ^^本地优先 Markdown^^ 迁移清单\n    - 作者:: [[Tw93]]\n    - 检查云端图片 ![](https://firebasestorage.googleapis.com/v0/b/roam/photo.png)\n- 行内代码保持不动：`{{[[TODO]]}}`",
+                "notion": "# 本周计划\n\n<aside>\n💡 把笔记存成普通 .md 文件，任何编辑器和 AI 工具都能直接读写。\n</aside>\n\n关联文档：[路线图](%E8%B7%AF%E7%BA%BF%E5%9B%BE%20a1b2c3d4e5f678901234567890abcdef.md) 与 [Q1 复盘](Work%2000112233445566778899aabbccddeeff/Q1%20%E5%A4%8D%E7%9B%98%2011223344556677889900aabbccddeeff.md)。\n\n![架构图](%E6%9C%AC%E5%91%A8%E8%AE%A1%E5%88%92%20a1b2c3d4e5f678901234567890abcdef/arch.png)",
+                "logseq": "- TODO 迁移本地笔记\n  id:: 65f0a1b2-3c4d-5e6f-7a8b-9c0d1e2f3a4b\n  collapsed:: true\n- DONE 核对 [[项目计划#^blk123|计划]] 里的反向链接\n- ![[diagram.png|600]]",
+            },
+            "strings": {
+                "changed": "已清理 {n} 处。",
+                "changedOne": "已清理 1 处。",
+                "clean": "已是标准 Markdown。",
+                "statTasks": "{n} 处任务",
+                "statLinks": "{n} 处链接",
+                "statDates": "{n} 处日期",
+                "statCallouts": "{n} 处提示块",
+                "statImages": "{n} 处图片路径",
+                "warnRefs": "检测到 {n} 处 Roam 块引用，建议手动检查。",
+                "warnRemote": "检测到 {n} 张 Roam 云端图片，取消订阅前记得先下载到本地。",
+                "opened": "已打开 {name}。",
+                "openedRenamed": "已打开 {name}（下载文件名：{clean}）。",
+                "readingZip": "正在浏览器本地清理 ZIP 压缩包…",
+                "zipDone": "已清理 {notes} 篇笔记（修正 {changes} 处，整理 {images} 张图片到 i/）。",
+                "zipCsvs": "已原样保留 {n} 个 CSV 数据库文件。",
+                "zipTooBig": "请打开 60 MB 以内的 .zip 压缩包。",
+                "zipFailed": "无法读取这个 ZIP 压缩包。",
+                "fileType": "支持 5 MB 以内的 .md/.txt，或 60 MB 以内的 .zip 导出包。",
+                "downloadMd": "下载 .md",
+                "downloadZip": "下载清理后的 .zip",
+                "copied": "已复制。",
+                "copyFailed": "这个浏览器不允许复制。",
+                "exportFailed": "这个浏览器存不了这个文件。",
+            },
+        },
     },
 }
 
@@ -981,6 +1071,7 @@ SAVE_SOURCE = {
     "markdown-slides": ("#ppt-code", ""),
     "html-to-markdown": ("#h2m-code", ""),
     "chinese-typography-cleaner": ("#typography-code", ""),
+    "notes-to-markdown": ("#notes-output", ""),
 }
 SAVE_COPY = {
     "en": {"label": "Save to MiaoYan", "missing": "Don't have MiaoYan yet? Get it from the App Store, then save again.",
@@ -1773,6 +1864,42 @@ def typography_page(tool, lang):
                      before=("assets/tools/md-highlight.js", "assets/tools/typography-cleaner.js"))
 
 
+def notes_clean_page(tool, lang):
+    """Roam Research, Notion, Logseq & Obsidian export cleaner: single note or full .zip."""
+    ui = UI[lang]["notes_clean"]
+    sample = ui["samples"]["roam"]
+    options = "".join(f'<option value="{esc(k)}">{esc(v)}</option>' for k, v in ui["presets"].items())
+    data = {"samples": ui["samples"], "strings": ui["strings"]}
+    tool_html = f"""  <div class="tool notes-tool" id="notes-tool">
+    <div class="table-bar">
+      <label class="tool-chip viewer-open">{esc(ui["open"])}<input type="file" id="notes-file" accept=".md,.markdown,.mdown,.mkd,.txt,.zip,text/markdown,text/plain,application/zip" class="visually-hidden"></label>
+      <select id="notes-preset" class="tool-chip tool-select" aria-label="{esc(ui["preset_label"])}">{options}</select>
+      <button type="button" class="tool-chip" id="notes-flatten" aria-pressed="true">{esc(ui["flatten"])}</button>
+      <button type="button" class="tool-chip" id="notes-wikilinks" aria-pressed="true">{esc(ui["wikilinks"])}</button>
+    </div>
+    <div class="tool-grid">
+      <div class="tool-editor">
+        <label class="visually-hidden" for="notes-code">{esc(ui["code"])}</label>
+        <textarea id="notes-code" class="tool-code viewer-code" data-highlight spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="soft">{esc(sample)}</textarea>
+      </div>
+      <div class="tool-editor">
+        <label class="visually-hidden" for="notes-output">{esc(ui["output"])}</label>
+        <textarea id="notes-output" class="tool-code viewer-code" data-highlight readonly spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="soft"></textarea>
+      </div>
+    </div>
+    <div class="tool-foot">
+      <p class="tool-status" id="notes-status" role="status" aria-live="polite"></p>
+    </div>
+    <div class="tool-actions">
+      <button type="button" class="btn btn-primary" data-action="copy">{esc(ui["copy"])}</button>
+      <button type="button" class="btn btn-ghost" data-action="download">{esc(ui["download"])}</button>
+    </div>
+  </div>"""
+    return tool_page(tool, lang, category="UtilitiesApplication", tool_html=tool_html,
+                     data_id="notes-data", data=data, script="assets/tools/notes-to-markdown.js",
+                     before=("assets/tools/md-highlight.js", "assets/tools/notes-to-markdown-core.js"))
+
+
 def h2m_page(tool, lang):
     """HTML to Markdown: rich text pasted or opened shows on the left as it
     looked, and the right holds the Markdown MiaoYan's paste would write."""
@@ -1860,7 +1987,7 @@ def nnw_page(tool, lang):
 # you want to finish before listing tools).
 HUB_GROUPS = (
     ("write", ("mermaid-editor", "markdown-table-generator", "markdown-viewer", "markmap-editor", "chinese-typography-cleaner", "markdown-word-counter", "markdown-diff", "latex-equation-editor")),
-    ("convert", ("html-to-markdown", "markdown-to-html", "markdown-to-pdf", "markdown-to-wechat", "markdown-to-word", "markdown-to-image", "markdown-slides", "netnewswire-theme")),
+    ("convert", ("html-to-markdown", "notes-to-markdown", "markdown-to-html", "markdown-to-pdf", "markdown-to-wechat", "markdown-to-word", "markdown-to-image", "markdown-slides", "netnewswire-theme")),
 )
 
 RELATED_TOOLS = {
@@ -1872,7 +1999,8 @@ RELATED_TOOLS = {
     "markdown-word-counter": ("markdown-diff", "chinese-typography-cleaner", "markdown-viewer"),
     "markdown-diff": ("markdown-word-counter", "chinese-typography-cleaner", "markdown-viewer"),
     "latex-equation-editor": ("mermaid-editor", "markdown-viewer", "markdown-to-pdf"),
-    "html-to-markdown": ("markdown-to-html", "markdown-viewer", "markdown-to-word"),
+    "html-to-markdown": ("notes-to-markdown", "markdown-to-html", "markdown-viewer"),
+    "notes-to-markdown": ("html-to-markdown", "markdown-viewer", "chinese-typography-cleaner"),
     "markdown-to-html": ("html-to-markdown", "markdown-to-pdf", "markdown-to-wechat"),
     "markdown-to-pdf": ("markdown-to-word", "markdown-to-html", "markdown-slides"),
     "markdown-to-wechat": ("chinese-typography-cleaner", "markdown-to-image", "markdown-word-counter"),
@@ -1996,8 +2124,8 @@ def llms_block(tools):
     return "\n" + "\n".join(lines) + "\n"
 
 
-PAGES = {"mermaid-editor": mermaid_page, "markdown-table-generator": table_page, "markdown-viewer": viewer_page, "markmap-editor": markmap_page, "chinese-typography-cleaner": typography_page, "markdown-word-counter": counter_page, "markdown-diff": diff_page, "latex-equation-editor": latex_page, "html-to-markdown": h2m_page, "markdown-to-html": m2h_page, "markdown-to-pdf": viewer_page, "markdown-to-wechat": viewer_page, "markdown-to-word": viewer_page, "markdown-to-image": viewer_page, "markdown-slides": ppt_page, "netnewswire-theme": nnw_page}
-PAGE_KEY = {"mermaid-editor": "mermaid", "markdown-table-generator": "table", "markdown-viewer": "viewer", "markmap-editor": "markmap", "chinese-typography-cleaner": "typography", "markdown-word-counter": "counter", "markdown-diff": "diff", "latex-equation-editor": "latex", "html-to-markdown": "h2m", "markdown-to-html": "m2h", "markdown-to-pdf": "pdf", "markdown-to-wechat": "wechat", "markdown-to-word": "word", "markdown-to-image": "image", "markdown-slides": "ppt", "netnewswire-theme": "nnw"}
+PAGES = {"mermaid-editor": mermaid_page, "markdown-table-generator": table_page, "markdown-viewer": viewer_page, "markmap-editor": markmap_page, "chinese-typography-cleaner": typography_page, "markdown-word-counter": counter_page, "markdown-diff": diff_page, "latex-equation-editor": latex_page, "html-to-markdown": h2m_page, "notes-to-markdown": notes_clean_page, "markdown-to-html": m2h_page, "markdown-to-pdf": viewer_page, "markdown-to-wechat": viewer_page, "markdown-to-word": viewer_page, "markdown-to-image": viewer_page, "markdown-slides": ppt_page, "netnewswire-theme": nnw_page}
+PAGE_KEY = {"mermaid-editor": "mermaid", "markdown-table-generator": "table", "markdown-viewer": "viewer", "markmap-editor": "markmap", "chinese-typography-cleaner": "typography", "markdown-word-counter": "counter", "markdown-diff": "diff", "latex-equation-editor": "latex", "html-to-markdown": "h2m", "notes-to-markdown": "notes_clean", "markdown-to-html": "m2h", "markdown-to-pdf": "pdf", "markdown-to-wechat": "wechat", "markdown-to-word": "word", "markdown-to-image": "image", "markdown-slides": "ppt", "netnewswire-theme": "nnw"}
 
 
 def outputs(tools):
