@@ -1350,6 +1350,25 @@ final class ShellModel {
         refreshNow(selecting: target)
     }
 
+    func adoptImportedArchives(_ results: [ArchiveImportResult]) {
+        var lastProject: Project?
+        for imported in results {
+            lastProject = storage.registerImportedFolder(
+                at: imported.destinationFolder,
+                noteURLs: imported.importedNoteURLs)
+        }
+        AppEnvironment.current.wikilinkIndex.rebuildFromAllNotes(in: storage)
+        searchText = ""
+        isSearchOpen = false
+        reload()
+        if let project = lastProject {
+            _ = revealFolder(atPath: project.url.path)
+            scope = .project(project.url)
+        }
+        refreshNow(selecting: results.last?.importedNoteURLs.first)
+        host?.toast(message: ArchiveNoteImporter.summaryToastMessage(for: results), style: .success)
+    }
+
     /// Finder files dropped on the list (into the chosen folder) or on a
     /// folder row: the Markdown files, and those inside dropped folders,
     /// imported as File ▸ Import does. Notes already in the library, such

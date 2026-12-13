@@ -593,6 +593,25 @@ class Storage {
         return added
     }
 
+    /// Registers a freshly imported folder tree (for example from a Notion or
+    /// Roam `.zip` export), its nested non-attachment subfolders, and all
+    /// written note files so the sidebar and search see them immediately.
+    @MainActor
+    public func registerImportedFolder(at folderURL: URL, noteURLs: [URL]) -> Project {
+        let main = getMainProject()
+        let rootProject = Project(url: folderURL, label: folderURL.lastPathComponent, parent: main)
+        _ = add(project: rootProject)
+        _ = registerLibraryFolders(under: rootProject)
+        for url in noteURLs where getBy(url: url) == nil {
+            if let note = initNote(url: url) {
+                note.load()
+                note.loadModifiedLocalAt()
+                add(note)
+            }
+        }
+        return rootProject
+    }
+
     private func startAccessingSecurityScopedResourceIfNeeded(_ url: URL, bookmarkData: Data?) {
         guard bookmarkData != nil else {
             return

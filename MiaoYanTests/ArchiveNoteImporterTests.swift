@@ -1,0 +1,344 @@
+import Compression
+import Foundation
+import XCTest
+
+@testable import MiaoYan
+
+final class ArchiveNoteImporterTests: XCTestCase {
+
+    // MARK: - Helpers to build real STORE and DEFLATE ZIP archives in memory
+
+    private func crc32(_ data: Data) -> UInt32 {
+        var crc: UInt32 = 0xFFFF_FFFF
+        for byte in data {
+            crc ^= UInt32(byte)
+            for _ in 0..<8 {
+                crc = (crc & 1) != 0 ? (0xEDB8_8320 ^ (crc >> 1)) : (crc >> 1)
+            }
+        }
+        return crc ^ 0xFFFF_FFFF
+    }
+
+    private func deflateRaw(_ data: Data) -> Data {
+        guard !data.isEmpty else { return Data() }
+        let dstCap = max(data.count * 2, 1024)
+        let dst = UnsafeMutablePointer<UInt8>.allocate(capacity: dstCap)
+        defer { dst.deallocate() }
+        let encodedSize = data.withUnsafeBytes { srcRaw -> Int in
+            guard let srcPtr = srcRaw.bindMemory(to: UInt8.self).baseAddress else { return 0 }
+            return compression_encode_buffer(dst, dstCap, srcPtr, data.count, nil, COMPRESSION_ZLIB)
+        }
+        XCTAssertGreaterThan(encodedSize, 0)
+        return Data(bytes: dst, count: encodedSize)
+    }
+
+    private struct ZipFixtureEntry {
+        let path: String
+        let data: Data
+        let deflate: Bool
+    }
+
+    private func makeZip(entries: [ZipFixtureEntry]) -> Data {
+        var localParts = Data()
+        var centralParts = Data()
+        var offset: UInt32 = 0
+
+        func appendU16(_ buf: inout Data, _ value: UInt16) {
+            var le = value.littleEndian
+            buf.append(Data(bytes: &le, count: 2))
+        }
+        func appendU32(_ buf: inout Data, _ value: UInt32) {
+            var le = value.littleEndian
+            buf.append(Data(bytes: &le, count: 4))
+        }
+
+        for entry in entries {
+            let nameData = Data(entry.path.utf8)
+            let method: UInt16 = entry.deflate ? 8 : 0
+            let payload = entry.deflate ? deflateRaw(entry.data) : entry.data
+            let checksum = crc32(entry.data)
+
+            var local = Data()
+            appendU32(&local, 0x0403_4B50)
+            appendU16(&local, 20)
+            appendU16(&local, 0x0800)  // UTF-8
+            appendU16(&local, method)
+            appendU16(&local, 0)
+            appendU16(&local, 0)
+            appendU32(&local, checksum)
+            appendU32(&local, UInt32(payload.count))
+            appendU32(&local, UInt32(entry.data.count))
+            appendU16(&local, UInt16(nameData.count))
+            appendU16(&local, 0)
+            local.append(nameData)
+            local.append(payload)
+
+            var central = Data()
+            appendU32(&central, 0x0201_4B50)
+            appendU16(&central, 20)
+            appendU16(&central, 20)
+            appendU16(&central, 0x0800)
+            appendU16(&central, method)
+            appendU16(&central, 0)
+            appendU16(&central, 0)
+            appendU32(&central, checksum)
+            appendU32(&central, UInt32(payload.count))
+            appendU32(&central, UInt32(entry.data.count))
+            appendU16(&central, UInt16(nameData.count))
+            appendU16(&central, 0)
+            appendU16(&central, 0)
+            appendU16(&central, 0)
+            appendU16(&central, 0)
+            appendU32(&central, 0)
+            appendU32(&central, offset)
+            central.append(nameData)
+
+            localParts.append(local)
+            centralParts.append(central)
+            offset += UInt32(local.count)
+        }
+
+        var eocd = Data()
+        appendU32(&eocd, 0x0605_4B50)
+        appendU16(&eocd, 0)
+        appendU16(&eocd, 0)
+        appendU16(&eocd, UInt16(entries.count))
+        appendU16(&eocd, UInt16(entries.count))
+        appendU32(&eocd, UInt32(centralParts.count))
+        appendU32(&eocd, offset)
+        appendU16(&eocd, 0)
+
+        var archive = Data()
+        archive.append(localParts)
+        archive.append(centralParts)
+        archive.append(eocd)
+        return archive
+    }
+
+    private func makeTempDir() throws -> URL {
+        let dir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("MiaoYanArchiveTests-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        addTeardownBlock { try? FileManager.default.removeItem(at: dir) }
+        return dir
+    }
+
+    // MARK: - Notion Double-ZIP Import
+
+    func testNotionDoubleZipStripsUUIDsRewritesLinksMovesAssetsAndConvertsFrontmatter() throws {
+        let workDir = try makeTempDir()
+        let destLibrary = workDir.appendingPathComponent("Library", isDirectory: true)
+        try FileManager.default.createDirectory(at: destLibrary, withIntermediateDirectories: true)
+
+        let uuidPlan = "a1b2c3d4e5f678901234567890abcdef"
+        let uuidDup1 = "11111111111111111111111111111111"
+        let uuidDup2 = "22222222222222222222222222222222"
+        let uuidDir = "00112233445566778899aabbccddeeff"
+
+        let planMD = """
+            # Weekly Plan
+
+            Status: In Progress
+            Tags: Work, Planning
+
+            <aside>
+            💡 Keep notes as plain Markdown.
+            </aside>
+
+            <aside>
+            ⚠️ Watch database exports.
+            </aside>
+
+            Links: [First](Notes%20\(uuidDup1).md) and [Second](Notes%20\(uuidDup2).md).
+            Image: ![Arch](Weekly%20Plan%20\(uuidPlan)/arch%20diagram.png)
+            Doc: [Spec](Weekly%20Plan%20\(uuidPlan)/Q1%20Spec.pdf)
+
+            ```html
+            <aside>Leave code fences untouched</aside>
+            ```
+            """
+
+        let innerZip = makeZip(entries: [
+            ZipFixtureEntry(path: "Work \(uuidDir)/Weekly Plan \(uuidPlan).md", data: Data(planMD.utf8), deflate: true),
+            ZipFixtureEntry(path: "Work \(uuidDir)/Notes \(uuidDup1).md", data: Data("# Notes A\n".utf8), deflate: true),
+            ZipFixtureEntry(path: "Work \(uuidDir)/Notes \(uuidDup2).md", data: Data("# Notes B\n".utf8), deflate: true),
+            ZipFixtureEntry(
+                path: "Work \(uuidDir)/Weekly Plan \(uuidPlan)/arch diagram.png",
+                data: Data([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]),
+                deflate: false
+            ),
+            ZipFixtureEntry(
+                path: "Work \(uuidDir)/Weekly Plan \(uuidPlan)/Q1 Spec.pdf",
+                data: Data("%PDF-1.4\n".utf8),
+                deflate: true
+            ),
+            ZipFixtureEntry(
+                path: "Work \(uuidDir)/Tasks \(uuidDir).csv",
+                data: Data("Name,Status\nShip,Done\n".utf8),
+                deflate: true
+            ),
+            ZipFixtureEntry(path: "__MACOSX/._junk.md", data: Data("junk".utf8), deflate: false),
+        ])
+
+        let outerZip = makeZip(entries: [
+            ZipFixtureEntry(path: "ExportPart-1.zip", data: innerZip, deflate: false)
+        ])
+        let zipURL = workDir.appendingPathComponent("Export-98765432-abcd.zip")
+        try outerZip.write(to: zipURL)
+
+        let result = try ArchiveNoteImporter.importArchive(at: zipURL, into: destLibrary)
+        XCTAssertEqual(result.source, .notion)
+        XCTAssertEqual(result.destinationFolder.lastPathComponent, "Work")
+        XCTAssertEqual(result.noteCount, 3)
+        XCTAssertEqual(result.imageCount, 1)
+        XCTAssertEqual(result.attachmentCount, 1)
+        XCTAssertEqual(result.csvCount, 1)
+
+        let importedPlan = result.destinationFolder.appendingPathComponent("Weekly Plan.md")
+        let planText = try String(contentsOf: importedPlan, encoding: .utf8)
+        XCTAssertTrue(planText.hasPrefix("---\nStatus: In Progress\ntags: [Work, Planning]\n---"), planText)
+        XCTAssertTrue(planText.contains("> [!TIP]\n> Keep notes as plain Markdown."), planText)
+        XCTAssertTrue(planText.contains("> [!WARNING]\n> Watch database exports."), planText)
+        // Duplicate filenames deduplicate to Notes and Notes 2, and UUID-matched links stay exact.
+        XCTAssertTrue(planText.contains("[[Notes|First]]"), planText)
+        XCTAssertTrue(planText.contains("[[Notes 2|Second]]"), planText)
+        XCTAssertTrue(planText.contains("![Arch](/i/arch-diagram.png)"), planText)
+        XCTAssertTrue(planText.contains("[Spec](/files/Q1-Spec.pdf)"), planText)
+        XCTAssertTrue(planText.contains("<aside>Leave code fences untouched</aside>"), planText)
+
+        XCTAssertTrue(FileManager.default.fileExists(atPath: result.destinationFolder.appendingPathComponent("i/arch-diagram.png").path))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: result.destinationFolder.appendingPathComponent("files/Q1-Spec.pdf").path))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: result.destinationFolder.appendingPathComponent("Tasks.csv").path))
+    }
+
+    // MARK: - Roam Research Export
+
+    func testRoamZipConvertsTasksDatesHighlightsAndProtectsInlineCode() throws {
+        let workDir = try makeTempDir()
+        let destLibrary = workDir.appendingPathComponent("Library", isDirectory: true)
+        try FileManager.default.createDirectory(at: destLibrary, withIntermediateDirectories: true)
+
+        let roamNote = """
+            - {{[[TODO]]}} Review [[January 2nd, 2026]] #[[Product Plan]]
+                - {{[[DONE]]}} Highlight ^^local-first Markdown^^
+                - Author:: [[Tw93]]
+                - Ref ((AbCd12345)) and ![](https://firebasestorage.googleapis.com/v0/b/roam/img.png)
+            - Inline code stays raw: `{{[[TODO]]}} ^^raw^^`
+            """
+
+        let zipData = makeZip(entries: [
+            ZipFixtureEntry(path: "January 5th, 2026.md", data: Data(roamNote.utf8), deflate: true)
+        ])
+        let zipURL = workDir.appendingPathComponent("Roam-Export-1734000000.zip")
+        try zipData.write(to: zipURL)
+
+        let result = try ArchiveNoteImporter.importArchive(at: zipURL, into: destLibrary)
+        XCTAssertEqual(result.source, .roam)
+        XCTAssertEqual(result.destinationFolder.lastPathComponent, "Roam Import")
+        XCTAssertEqual(result.noteCount, 1)
+        XCTAssertEqual(result.blockRefWarnings, 1)
+        XCTAssertEqual(result.remoteImageWarnings, 1)
+
+        let dailyURL = result.destinationFolder.appendingPathComponent("2026-01-05.md")
+        let text = try String(contentsOf: dailyURL, encoding: .utf8)
+        XCTAssertTrue(text.contains("- [ ] Review [[2026-01-02]] [[Product Plan]]"), text)
+        XCTAssertTrue(text.contains("- [x] Highlight ==local-first Markdown=="), text)
+        XCTAssertTrue(text.contains("**Author:** [[Tw93]]"), text)
+        XCTAssertTrue(text.contains("`{{[[TODO]]}} ^^raw^^`"), text)
+    }
+
+    // MARK: - Logseq & Obsidian Cleanup
+
+    func testLogseqAndObsidianSyntaxCleanup() {
+        let input = """
+            - TODO Ship release
+              id:: 65f0a1b2-3c4d-5e6f-7a8b-9c0d1e2f3a4b
+              collapsed:: true
+            - DONE Verify [[Project Plan#^blk123|plan]] and ![[Screen Shot.png|600]]
+            """
+        let cleaned = ArchiveNoteImporter.cleanMarkdown(input, source: .logseq, flattenBullets: false)
+        XCTAssertFalse(cleaned.text.contains("id::"))
+        XCTAssertFalse(cleaned.text.contains("collapsed::"))
+        XCTAssertTrue(cleaned.text.contains("- [ ] Ship release"), cleaned.text)
+        XCTAssertTrue(cleaned.text.contains("[[Project Plan|plan]]"), cleaned.text)
+        XCTAssertTrue(cleaned.text.contains("![Screen Shot.png](/i/Screen-Shot.png)"), cleaned.text)
+    }
+
+    // MARK: - Security & Edge Cases
+
+    func testRejectsPathTraversalEntriesAndInvalidArchives() throws {
+        let workDir = try makeTempDir()
+        let destLibrary = workDir.appendingPathComponent("Library", isDirectory: true)
+        try FileManager.default.createDirectory(at: destLibrary, withIntermediateDirectories: true)
+
+        let traversalZip = makeZip(entries: [
+            ZipFixtureEntry(path: "../../escaped.md", data: Data("# Bad\n".utf8), deflate: false),
+            ZipFixtureEntry(path: "Safe.md", data: Data("# Safe\n".utf8), deflate: false),
+        ])
+        let zipURL = workDir.appendingPathComponent("Mixed.zip")
+        try traversalZip.write(to: zipURL)
+
+        let result = try ArchiveNoteImporter.importArchive(at: zipURL, into: destLibrary)
+        XCTAssertEqual(result.noteCount, 1)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: workDir.appendingPathComponent("escaped.md").path))
+
+        let badURL = workDir.appendingPathComponent("Broken.zip")
+        try Data("not a zip".utf8).write(to: badURL)
+        XCTAssertThrowsError(try ArchiveNoteImporter.importArchive(at: badURL, into: destLibrary))
+    }
+
+    // MARK: - Real /usr/bin/zip Compatibility + Live Storage & WikilinkIndex Registration
+
+    @MainActor
+    func testRealSystemZipArchiveRegistersProjectsAndBuildsBacklinks() async throws {
+        let workDir = try makeTempDir()
+        let stageDir = workDir.appendingPathComponent("Stage", isDirectory: true)
+        let uuidHub = "abcdef0123456789abcdef0123456789"
+        let uuidChild = "fedcba9876543210fedcba9876543210"
+        let folder = stageDir.appendingPathComponent("Product \(uuidHub)", isDirectory: true)
+        let subAssetDir = folder.appendingPathComponent("Overview \(uuidHub)", isDirectory: true)
+        try FileManager.default.createDirectory(at: subAssetDir, withIntermediateDirectories: true)
+
+        let overviewMD = """
+            # Overview
+
+            See [Roadmap](Roadmap%20\(uuidChild).md) and ![Logo](Overview%20\(uuidHub)/logo.png).
+            """
+        try overviewMD.write(
+            to: folder.appendingPathComponent("Overview \(uuidHub).md"),
+            atomically: true,
+            encoding: .utf8)
+        try "# Roadmap\n\nShip v5.\n".write(
+            to: folder.appendingPathComponent("Roadmap \(uuidChild).md"),
+            atomically: true,
+            encoding: .utf8)
+        try Data([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]).write(
+            to: subAssetDir.appendingPathComponent("logo.png"))
+
+        let realZipURL = workDir.appendingPathComponent("NotionReal.zip")
+        let proc = Process()
+        proc.executableURL = URL(fileURLWithPath: "/usr/bin/zip")
+        proc.currentDirectoryURL = stageDir
+        proc.arguments = ["-r", "-q", realZipURL.path, "Product \(uuidHub)"]
+        try proc.run()
+        proc.waitUntilExit()
+        XCTAssertEqual(proc.terminationStatus, 0)
+
+        let storage = AppEnvironment.current.storage
+        let mainURL = storage.getMainProject().url
+        let imported = try ArchiveNoteImporter.importArchive(at: realZipURL, into: mainURL)
+        addTeardownBlock { try? FileManager.default.removeItem(at: imported.destinationFolder) }
+
+        let project = storage.registerImportedFolder(
+            at: imported.destinationFolder,
+            noteURLs: imported.importedNoteURLs)
+        XCTAssertEqual(project.url.standardizedFileURL, imported.destinationFolder.standardizedFileURL)
+        XCTAssertNotNil(storage.getBy(url: imported.destinationFolder.appendingPathComponent("Overview.md")))
+        XCTAssertNotNil(storage.getBy(url: imported.destinationFolder.appendingPathComponent("Roadmap.md")))
+
+        let wikilinks = AppEnvironment.current.wikilinkIndex
+        wikilinks.rebuildFromAllNotes(in: storage)
+        await wikilinks.waitForRebuild()
+        XCTAssertTrue(wikilinks.getBacklinks(for: "Roadmap").contains("Overview"))
+    }
+}

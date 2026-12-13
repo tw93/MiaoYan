@@ -286,8 +286,7 @@ final class ShellWindowController: NSWindowController, NSWindowDelegate, NSMenuI
         UserDefaultsManagement.clearRecentSingleLocations()
     }
 
-    /// File ▸ Import: Markdown files, or every note inside picked folders,
-    /// copied into the main folder.
+    /// File ▸ Import: Markdown files, folders, or Notion/Roam `.zip` exports.
     @IBAction func importFiles(_ sender: Any?) {
         guard let window else { return }
         let panel = NSOpenPanel()
@@ -295,23 +294,50 @@ final class ShellWindowController: NSWindowController, NSWindowDelegate, NSMenuI
         panel.canChooseDirectories = true
         panel.canChooseFiles = true
         panel.canCreateDirectories = false
-        panel.message = I18n.str("Select Markdown files or folders to import")
+        panel.message = I18n.str("Select Markdown files, folders, or Notion/Roam .zip exports to import")
         panel.beginSheetModal(for: window) { [weak self] result in
             guard result == .OK else { return }
             let picked = panel.urls
-            let extensions = AppEnvironment.current.storage.allowedExtensions
-            // A picked folder can be huge; scan it off the main thread. Only the
-            // scan leaves it, so self never crosses into the detached task.
+            let storage = AppEnvironment.current.storage
+            let extensions = storage.allowedExtensions
+            let mainFolderURL = storage.getMainProject().url
+            // Scanning folders and extracting ZIP archives can be heavy; only
+            // that work leaves the main thread.
             Task { @MainActor [weak self] in
-                let files = await Task.detached(priority: .userInitiated) {
-                    ViewController.collectImportableFiles(from: picked, allowedExtensions: extensions)
+                let outcome = await Task.detached(priority: .userInitiated) {
+                    let (archives, others) = ArchiveNoteImporter.partitionImportSelection(picked)
+                    var archiveResults: [ArchiveImportResult] = []
+                    var archiveErrors: [Error] = []
+                    for zipURL in archives {
+                        do {
+                            let imported = try ArchiveNoteImporter.importArchive(at: zipURL, into: mainFolderURL)
+                            archiveResults.append(imported)
+                        } catch {
+                            archiveErrors.append(error)
+                        }
+                    }
+                    let files = ViewController.collectImportableFiles(from: others, allowedExtensions: extensions)
+                    return (archiveResults, archiveErrors, files)
                 }.value
                 guard let self else { return }
-                guard !files.isEmpty else {
-                    self.model.host?.toast(message: I18n.str("No Markdown files to import"), style: .failure)
+                let (archiveResults, archiveErrors, files) = outcome
+                for error in archiveErrors {
+                    AppDelegate.trackError(error, context: "ArchiveNoteImporter.importArchive")
+                }
+                guard !archiveResults.isEmpty || !files.isEmpty else {
+                    let msg =
+                        archiveErrors.isEmpty
+                        ? I18n.str("No Markdown files to import")
+                        : I18n.str("Could not import this ZIP archive")
+                    self.model.host?.toast(message: msg, style: .failure)
                     return
                 }
-                self.model.importNotes(files)
+                if !archiveResults.isEmpty {
+                    self.model.adoptImportedArchives(archiveResults)
+                }
+                if !files.isEmpty {
+                    self.model.importNotes(files)
+                }
             }
         }
     }

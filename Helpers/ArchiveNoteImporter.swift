@@ -1,0 +1,1357 @@
+import Compression
+import Foundation
+import MiaoYanCore
+
+enum ArchiveImportSource: String, Sendable {
+    case notion
+    case roam
+    case logseq
+    case generic
+}
+
+struct ArchiveImportResult: Sendable {
+    let source: ArchiveImportSource
+    let destinationFolder: URL
+    let importedNoteURLs: [URL]
+    let importedFolderURLs: [URL]
+    let noteCount: Int
+    let imageCount: Int
+    let attachmentCount: Int
+    let csvCount: Int
+    let blockRefWarnings: Int
+    let remoteImageWarnings: Int
+}
+
+enum ArchiveImportError: LocalizedError {
+    case invalidArchive
+    case unsupportedCompression(UInt16)
+    case archiveTooLarge
+    case noMarkdownFiles
+    case failedToDecompress
+
+    var errorDescription: String? {
+        switch self {
+        case .invalidArchive: return "Invalid ZIP archive"
+        case .unsupportedCompression(let method): return "Unsupported ZIP compression method (\(method))"
+        case .archiveTooLarge: return "Archive exceeds safety limits"
+        case .noMarkdownFiles: return "No Markdown files found in archive"
+        case .failedToDecompress: return "Failed to decompress ZIP entry"
+        }
+    }
+}
+
+/// Imports Notion, Roam Research, Logseq, or generic Markdown `.zip` exports into
+/// a clean local folder inside MiaoYan's library without shelling out or needing
+/// network access (App Sandbox safe).
+enum ArchiveNoteImporter {
+    private static let maxEntryCount = 20_000
+    private static let maxTotalUncompressedBytes = 1_073_741_824  // 1 GiB
+    private static let maxNestedZipDepth = 2
+
+    private static let markdownExtensions: Set<String> = ["md", "markdown", "mdown", "mkd"]
+    private static let imageExtensions: Set<String> = [
+        "png", "jpg", "jpeg", "gif", "webp", "svg", "avif", "bmp", "ico", "heic", "tif", "tiff",
+    ]
+    private static let months: [String: String] = [
+        "january": "01", "jan": "01",
+        "february": "02", "feb": "02",
+        "march": "03", "mar": "03",
+        "april": "04", "apr": "04",
+        "may": "05",
+        "june": "06", "jun": "06",
+        "july": "07", "jul": "07",
+        "august": "08", "aug": "08",
+        "september": "09", "sep": "09", "sept": "09",
+        "october": "10", "oct": "10",
+        "november": "11", "nov": "11",
+        "december": "12", "dec": "12",
+    ]
+
+    struct RawZipEntry {
+        let path: String
+        let data: Data
+    }
+
+    struct CleanedMarkdown {
+        let text: String
+        let blockRefWarnings: Int
+        let remoteImageWarnings: Int
+    }
+
+    // MARK: - Public Entry Point
+
+    /// Extracts and cleans a Notion, Roam Research, Logseq, or Markdown `.zip`
+    /// archive into a fresh unique subfolder under `parentDirectory`.
+    static func importArchive(
+        at zipURL: URL,
+        into parentDirectory: URL
+    ) throws -> ArchiveImportResult {
+        let rawData = try Data(contentsOf: zipURL)
+        let entries = try extractEntriesRecursively(from: rawData, depth: 0)
+        guard !entries.isEmpty else {
+            throw ArchiveImportError.noMarkdownFiles
+        }
+
+        let mdEntries = entries.filter { isMarkdownFile($0.path) }
+        guard !mdEntries.isEmpty else {
+            throw ArchiveImportError.noMarkdownFiles
+        }
+
+        let source = detectSource(entries: entries, markdownEntries: mdEntries)
+        let rootName = preferredRootFolderName(zipURL: zipURL, entries: entries, source: source)
+        let destinationRoot = uniqueDirectoryURL(named: rootName, in: parentDirectory)
+        let commonSingleRoot = singleTopLevelDirectory(in: entries)
+
+        // Pass 1: Build clean paths, global UUID -> title map, and asset relocation map.
+        var usedPaths = Set<String>()
+        var uuidToTitle: [String: String] = [:]
+        var rawPathToTitle: [String: String] = [:]
+        var rawAssetToMiaoYanPath: [String: String] = [:]
+
+        struct PlannedFile {
+            enum Kind { case markdown, image, attachment, csv, other }
+            let kind: Kind
+            let rawPath: String
+            let relativePath: String
+            let data: Data
+        }
+
+        var planned: [PlannedFile] = []
+
+        // Plan Markdown files first so their unique titles are finalized before link rewriting.
+        for entry in entries where isMarkdownFile(entry.path) {
+            let trimmed = stripCommonRoot(entry.path, root: commonSingleRoot)
+            let segments = trimmed.split(separator: "/").map(String.init)
+            guard let fileName = segments.last else { continue }
+            let dirSegments = segments.dropLast().map { sanitizeSegment(stripNotionUUID($0)) }.filter { !$0.isEmpty }
+            let cleanedName = cleanFileName(fileName, isMarkdown: true)
+            let relPath = uniqueRelativePath(dirSegments: dirSegments, fileName: cleanedName, used: &usedPaths)
+            let finalTitle = ((relPath as NSString).lastPathComponent as NSString).deletingPathExtension
+
+            let rawStem = (fileName as NSString).deletingPathExtension
+            if let uuid = extractNotionUUID(from: rawStem) {
+                uuidToTitle[uuid] = finalTitle
+            }
+            rawPathToTitle[normalizedLookupPath(trimmed)] = finalTitle
+            rawPathToTitle[normalizedLookupPath(entry.path)] = finalTitle
+
+            planned.append(PlannedFile(kind: .markdown, rawPath: entry.path, relativePath: relPath, data: entry.data))
+        }
+
+        // Plan non-Markdown files (images, PDFs/attachments, CSVs).
+        for entry in entries where !isMarkdownFile(entry.path) {
+            let trimmed = stripCommonRoot(entry.path, root: commonSingleRoot)
+            let segments = trimmed.split(separator: "/").map(String.init)
+            guard let fileName = segments.last else { continue }
+            let rawDirs = Array(segments.dropLast())
+            let ext = (fileName as NSString).pathExtension.lowercased()
+
+            let isImage = imageExtensions.contains(ext)
+            let isCSV = ext == "csv"
+            let inNotionAssetDir =
+                !rawDirs.isEmpty && extractNotionUUID(from: rawDirs[rawDirs.count - 1]) != nil
+
+            if isImage, inNotionAssetDir {
+                let parentCleanDirs = rawDirs.dropLast().map { sanitizeSegment(stripNotionUUID($0)) }.filter { !$0.isEmpty }
+                let safeFile = AttachmentFile.normalizedName(fileName, fallbackExtension: "")
+                let relPath = uniqueRelativePath(dirSegments: parentCleanDirs + ["i"], fileName: safeFile, used: &usedPaths)
+                let finalName = (relPath as NSString).lastPathComponent
+                rawAssetToMiaoYanPath[normalizedLookupPath(trimmed)] = "/i/\(finalName)"
+                rawAssetToMiaoYanPath[normalizedLookupPath(entry.path)] = "/i/\(finalName)"
+                planned.append(PlannedFile(kind: .image, rawPath: entry.path, relativePath: relPath, data: entry.data))
+            } else if !isCSV, inNotionAssetDir {
+                let parentCleanDirs = rawDirs.dropLast().map { sanitizeSegment(stripNotionUUID($0)) }.filter { !$0.isEmpty }
+                let safeFile = AttachmentFile.normalizedName(fileName, fallbackExtension: "")
+                let relPath = uniqueRelativePath(dirSegments: parentCleanDirs + ["files"], fileName: safeFile, used: &usedPaths)
+                let finalName = (relPath as NSString).lastPathComponent
+                rawAssetToMiaoYanPath[normalizedLookupPath(trimmed)] = "/files/\(finalName)"
+                rawAssetToMiaoYanPath[normalizedLookupPath(entry.path)] = "/files/\(finalName)"
+                planned.append(PlannedFile(kind: .attachment, rawPath: entry.path, relativePath: relPath, data: entry.data))
+            } else {
+                let cleanDirs = rawDirs.map { sanitizeSegment(stripNotionUUID($0)) }.filter { !$0.isEmpty }
+                let cleanedName = cleanFileName(fileName, isMarkdown: false)
+                let relPath = uniqueRelativePath(dirSegments: cleanDirs, fileName: cleanedName, used: &usedPaths)
+                let kind: PlannedFile.Kind = isCSV ? .csv : (isImage ? .image : .other)
+                planned.append(PlannedFile(kind: kind, rawPath: entry.path, relativePath: relPath, data: entry.data))
+            }
+        }
+
+        // Pass 2: Clean Markdown content and write everything to disk; roll back on error.
+        let fm = FileManager.default
+        do {
+            try fm.createDirectory(at: destinationRoot, withIntermediateDirectories: true)
+
+            var importedNotes: [URL] = []
+            var createdDirs = Set<URL>([destinationRoot])
+            var imageCount = 0
+            var attachmentCount = 0
+            var csvCount = 0
+            var blockRefWarnings = 0
+            var remoteImageWarnings = 0
+
+            let shouldFlatten = (source == .roam || source == .logseq)
+
+            for item in planned {
+                let targetURL = destinationRoot.appendingPathComponent(item.relativePath)
+                let parentDir = targetURL.deletingLastPathComponent()
+                if !fm.fileExists(atPath: parentDir.path) {
+                    try fm.createDirectory(at: parentDir, withIntermediateDirectories: true)
+                }
+                if item.kind == .markdown {
+                    var cursor = parentDir
+                    while cursor.path.hasPrefix(destinationRoot.path), cursor.path != destinationRoot.path {
+                        createdDirs.insert(cursor)
+                        cursor = cursor.deletingLastPathComponent()
+                    }
+                    let rawText = decodeUTF8(item.data)
+                    let rawBaseDir = (stripCommonRoot(item.rawPath, root: commonSingleRoot) as NSString)
+                        .deletingLastPathComponent
+                    let cleaned = cleanMarkdown(
+                        rawText,
+                        source: source,
+                        flattenBullets: shouldFlatten,
+                        context: CleanContext(
+                            rawBaseDirectory: rawBaseDir,
+                            uuidToTitle: uuidToTitle,
+                            rawPathToTitle: rawPathToTitle,
+                            rawAssetToMiaoYanPath: rawAssetToMiaoYanPath))
+                    try cleaned.text.write(to: targetURL, atomically: true, encoding: .utf8)
+                    importedNotes.append(targetURL)
+                    blockRefWarnings += cleaned.blockRefWarnings
+                    remoteImageWarnings += cleaned.remoteImageWarnings
+                } else {
+                    try item.data.write(to: targetURL, options: .atomic)
+                    switch item.kind {
+                    case .image: imageCount += 1
+                    case .attachment: attachmentCount += 1
+                    case .csv: csvCount += 1
+                    case .markdown, .other: break
+                    }
+                }
+            }
+
+            let sortedFolders = createdDirs.sorted { $0.path.count < $1.path.count }
+            return ArchiveImportResult(
+                source: source,
+                destinationFolder: destinationRoot,
+                importedNoteURLs: importedNotes.sorted { $0.path < $1.path },
+                importedFolderURLs: sortedFolders,
+                noteCount: importedNotes.count,
+                imageCount: imageCount,
+                attachmentCount: attachmentCount,
+                csvCount: csvCount,
+                blockRefWarnings: blockRefWarnings,
+                remoteImageWarnings: remoteImageWarnings)
+        } catch {
+            try? fm.removeItem(at: destinationRoot)
+            throw error
+        }
+    }
+
+    struct CleanContext {
+        let rawBaseDirectory: String
+        let uuidToTitle: [String: String]
+        let rawPathToTitle: [String: String]
+        let rawAssetToMiaoYanPath: [String: String]
+
+        static let empty = CleanContext(
+            rawBaseDirectory: "",
+            uuidToTitle: [:],
+            rawPathToTitle: [:],
+            rawAssetToMiaoYanPath: [:])
+    }
+
+    // MARK: - Markdown Cleaning (Testable Pure Logic)
+
+    static func cleanMarkdown(
+        _ input: String,
+        source: ArchiveImportSource = .generic,
+        flattenBullets: Bool = false,
+        context: CleanContext = .empty
+    ) -> CleanedMarkdown {
+        var text = input.replacingOccurrences(of: "\r\n", with: "\n")
+            .replacingOccurrences(of: "\r", with: "\n")
+        if text.hasPrefix("\u{FEFF}") {
+            text.removeFirst()
+        }
+
+        if source == .notion {
+            text = convertNotionLeadingPropertiesToFrontmatter(text)
+        }
+
+        let segments = splitFencedCodeBlocks(text)
+        var blockRefWarnings = 0
+        var remoteImageWarnings = 0
+
+        let cleanedSegments = segments.map { segment -> String in
+            guard !segment.isCode else { return segment.text }
+            var body = segment.text
+
+            // 1. Notion <aside> callouts -> GitHub / MiaoYan callout blockquotes.
+            body = convertNotionAsides(body)
+
+            // 2. Line-level rules: Logseq properties, Roam/Logseq tasks, Roam attributes.
+            body = cleanLines(body)
+
+            // 3. Inline syntax transformations (skipping inline code spans).
+            body = transformOutsideInlineCode(body) { chunk in
+                cleanInlineChunk(
+                    chunk,
+                    context: context,
+                    blockRefWarnings: &blockRefWarnings,
+                    remoteImageWarnings: &remoteImageWarnings)
+            }
+
+            // 4. Optional top-level outliner bullet flattening (Roam / Logseq).
+            if flattenBullets {
+                body = flattenOutlinerLines(body)
+            }
+
+            return body
+        }
+
+        var output = cleanedSegments.joined(separator: "\n")
+        output = output.replacingOccurrences(of: #"\n{3,}"#, with: "\n\n", options: .regularExpression)
+        output = output.replacingOccurrences(of: #"[ \t]+(?=\n|$)"#, with: "", options: .regularExpression)
+        return CleanedMarkdown(
+            text: output,
+            blockRefWarnings: blockRefWarnings,
+            remoteImageWarnings: remoteImageWarnings)
+    }
+
+    // MARK: - Notion Leading Properties -> YAML Frontmatter
+
+    /// Notion database row pages export as:
+    /// ```
+    /// # Page Title
+    ///
+    /// Status: In Progress
+    /// Tags: Work, Planning
+    /// Created: December 13, 2026
+    ///
+    /// Body paragraph...
+    /// ```
+    /// Converts that property block into YAML front matter so MiaoYan hides it
+    /// in preview and indexes `tags:` for `#tag` search.
+    static func convertNotionLeadingPropertiesToFrontmatter(_ text: String) -> String {
+        guard !text.hasPrefix("---\n") else { return text }
+        let lines = text.components(separatedBy: "\n")
+        guard lines.count >= 4, lines[0].hasPrefix("# ") else { return text }
+
+        var idx = 1
+        while idx < lines.count, lines[idx].trimmingCharacters(in: .whitespaces).isEmpty {
+            idx += 1
+        }
+        let propStart = idx
+        var props: [(key: String, value: String)] = []
+
+        while idx < lines.count {
+            let line = lines[idx]
+            if line.trimmingCharacters(in: .whitespaces).isEmpty { break }
+            guard let pair = parseNotionPropertyLine(line) else { return text }
+            props.append(pair)
+            idx += 1
+        }
+
+        guard !props.isEmpty else { return text }
+        // Require a blank line or EOF after the property block so we don't eat normal prose.
+        if idx < lines.count, !lines[idx].trimmingCharacters(in: .whitespaces).isEmpty {
+            return text
+        }
+
+        var yamlLines = ["---"]
+        for prop in props {
+            let normalizedKey = prop.key.lowercased()
+            if normalizedKey == "tags" || normalizedKey == "tag" || prop.key == "标签" {
+                let items = prop.value
+                    .split(separator: ",")
+                    .map { $0.trimmingCharacters(in: .whitespaces) }
+                    .filter { !$0.isEmpty }
+                if !items.isEmpty {
+                    let rendered = items.map(yamlScalar).joined(separator: ", ")
+                    yamlLines.append("tags: [\(rendered)]")
+                    continue
+                }
+            }
+            yamlLines.append("\(yamlKey(prop.key)): \(yamlScalar(prop.value))")
+        }
+        yamlLines.append("---")
+
+        let remainder = idx < lines.count ? Array(lines[idx...]) : []
+        let rebuilt = yamlLines + ["", lines[0]] + remainder
+        // Avoid trailing blank-line duplication when propStart had extra spacing.
+        _ = propStart
+        return rebuilt.joined(separator: "\n")
+    }
+
+    private static func parseNotionPropertyLine(_ line: String) -> (key: String, value: String)? {
+        guard !line.hasPrefix("- "), !line.hasPrefix("* "), !line.hasPrefix("#"), !line.hasPrefix(">") else {
+            return nil
+        }
+        guard let colonRange = line.range(of: ": ") else { return nil }
+        let key = String(line[..<colonRange.lowerBound]).trimmingCharacters(in: .whitespaces)
+        let value = String(line[colonRange.upperBound...]).trimmingCharacters(in: .whitespaces)
+        guard !key.isEmpty, key.count <= 32, !value.isEmpty else { return nil }
+        // Reject URLs or Markdown syntax in keys.
+        guard !key.contains("http"), !key.contains("["), !key.contains("*"), !key.contains("`") else {
+            return nil
+        }
+        return (key, value)
+    }
+
+    private static func yamlKey(_ raw: String) -> String {
+        let trimmed = raw.trimmingCharacters(in: .whitespaces)
+        let safe = trimmed.replacingOccurrences(of: " ", with: "_")
+        if safe.range(of: #"^[A-Za-z0-9_\-\u4e00-\u9fff]+$"#, options: .regularExpression) != nil {
+            return safe
+        }
+        return yamlScalar(trimmed)
+    }
+
+    private static func yamlScalar(_ raw: String) -> String {
+        let escaped =
+            raw
+            .replacingOccurrences(of: "\\", with: "\\\\")
+            .replacingOccurrences(of: "\"", with: "\\\"")
+        if raw.range(of: #"[:#\[\]{}&*!|>'\"%@`]"#, options: .regularExpression) != nil || raw.contains(",") {
+            return "\"\(escaped)\""
+        }
+        return raw
+    }
+
+    // MARK: - Block & Line Rules
+
+    private struct CodeSegment {
+        let isCode: Bool
+        let text: String
+    }
+
+    private static func splitFencedCodeBlocks(_ text: String) -> [CodeSegment] {
+        let lines = text.components(separatedBy: "\n")
+        var segments: [CodeSegment] = []
+        var buffer: [String] = []
+        var inFence = false
+        var fenceChar: Character = "`"
+        var fenceLength = 0
+
+        func flush(_ isCode: Bool) {
+            guard !buffer.isEmpty else { return }
+            segments.append(CodeSegment(isCode: isCode, text: buffer.joined(separator: "\n")))
+            buffer.removeAll(keepingCapacity: true)
+        }
+
+        for line in lines {
+            if !inFence {
+                if let match = firstRegexMatch(in: line, pattern: #"^[ \t]{0,3}(`{3,}|~{3,})"#),
+                    let range = Range(match.range(at: 1), in: line)
+                {
+                    flush(false)
+                    inFence = true
+                    let marker = line[range]
+                    fenceChar = marker.first ?? "`"
+                    fenceLength = marker.count
+                    buffer.append(line)
+                } else {
+                    buffer.append(line)
+                }
+            } else {
+                buffer.append(line)
+                if let match = firstRegexMatch(in: line, pattern: #"^[ \t]{0,3}(`{3,}|~{3,})[ \t]*$"#),
+                    let range = Range(match.range(at: 1), in: line)
+                {
+                    let marker = line[range]
+                    if marker.first == fenceChar, marker.count >= fenceLength {
+                        flush(true)
+                        inFence = false
+                        fenceLength = 0
+                    }
+                }
+            }
+        }
+        flush(inFence)
+        return segments
+    }
+
+    private static func convertNotionAsides(_ text: String) -> String {
+        replaceRegex(
+            in: text,
+            pattern: #"<aside\b[^>]*>([\s\S]*?)</aside>"#,
+            options: [.caseInsensitive]
+        ) { match, source in
+            guard let innerRange = Range(match.range(at: 1), in: source) else {
+                return String(source[Range(match.range, in: source)!])
+            }
+            var inner = String(source[innerRange])
+            inner = inner.replacingOccurrences(
+                of: #"<img\b[^>]*notion\.so/icons/[^>]*>"#,
+                with: "",
+                options: [.regularExpression, .caseInsensitive])
+            inner = inner.trimmingCharacters(in: .whitespacesAndNewlines)
+
+            let (kind, body) = calloutKindAndText(from: inner)
+            let quoteLines = body.components(separatedBy: "\n").map { line -> String in
+                let trimmed = line.trimmingCharacters(in: .whitespaces)
+                return trimmed.isEmpty ? ">" : "> \(trimmed)"
+            }
+            return "> [!\(kind)]\n" + quoteLines.joined(separator: "\n")
+        }
+    }
+
+    private static func calloutKindAndText(from text: String) -> (String, String) {
+        let mappings: [(prefixes: [String], kind: String)] = [
+            (["💡", "👉", "✨", "🚀"], "TIP"),
+            (["⚠️", "⚠", "🚨", "❗", "⚡"], "WARNING"),
+            (["🔥", "🛑", "❌", "🚫"], "CAUTION"),
+            (["📌", "⭐", "📣", "🎯"], "IMPORTANT"),
+            (["ℹ️", "ℹ", "📝", "💬", "📎"], "NOTE"),
+        ]
+        for mapping in mappings {
+            for prefix in mapping.prefixes where text.hasPrefix(prefix) {
+                let rest = text.dropFirst(prefix.count).trimmingCharacters(in: .whitespaces)
+                return (mapping.kind, rest)
+            }
+        }
+        return ("NOTE", text)
+    }
+
+    private static func cleanLines(_ text: String) -> String {
+        let lines = text.components(separatedBy: "\n")
+        var result: [String] = []
+        result.reserveCapacity(lines.count)
+
+        for rawLine in lines {
+            var line = rawLine
+
+            // Drop Logseq internal block property lines (id::, collapsed::, logseq.*::)
+            if firstRegexMatch(
+                in: line,
+                pattern: #"^[ \t]*(?:id|collapsed|heading|logseq\.[a-z-]+)::[ \t]*.*$"#,
+                options: [.caseInsensitive]
+            ) != nil {
+                continue
+            }
+
+            // Roam tasks at the start of a block: "- {{[[TODO]]}} ..." or "{{[[DONE]]}} ..."
+            if firstRegexMatch(
+                in: line,
+                pattern: #"^[ \t]*(?:[-*]\s+)?\{\{\s*\[\[?(?:TODO|DONE)\]?\]\s*\}\}"#,
+                options: [.caseInsensitive]
+            ) != nil {
+                line = line.replacingOccurrences(
+                    of: #"^([ \t]*[-*]\s+)\{\{\s*\[\[?TODO\]?\]\s*\}\}\s*"#,
+                    with: "$1[ ] ",
+                    options: [.regularExpression, .caseInsensitive])
+                line = line.replacingOccurrences(
+                    of: #"^([ \t]*[-*]\s+)\{\{\s*\[\[?DONE\]?\]\s*\}\}\s*"#,
+                    with: "$1[x] ",
+                    options: [.regularExpression, .caseInsensitive])
+                line = line.replacingOccurrences(
+                    of: #"^([ \t]*)\{\{\s*\[\[?TODO\]?\]\s*\}\}\s*"#,
+                    with: "$1- [ ] ",
+                    options: [.regularExpression, .caseInsensitive])
+                line = line.replacingOccurrences(
+                    of: #"^([ \t]*)\{\{\s*\[\[?DONE\]?\]\s*\}\}\s*"#,
+                    with: "$1- [x] ",
+                    options: [.regularExpression, .caseInsensitive])
+            }
+
+            // Logseq tasks: "- TODO ..." / "- DOING ..." / "- DONE ..."
+            line = line.replacingOccurrences(
+                of: #"^([ \t]*[-*]\s+)(?:TODO|DOING|NOW|LATER|WAITING)\s+"#,
+                with: "$1[ ] ",
+                options: .regularExpression)
+            line = line.replacingOccurrences(
+                of: #"^([ \t]*[-*]\s+)(?:DONE|CANCELED)\s+"#,
+                with: "$1[x] ",
+                options: .regularExpression)
+
+            // Roam attributes: "Author:: [[Tw93]]" -> "**Author:** [[Tw93]]"
+            line = replaceRegex(
+                in: line,
+                pattern: #"^([ \t]*(?:[-*]\s+)?)([A-Za-z\u4e00-\u9fff][A-Za-z0-9_\u4e00-\u9fff -]{0,30})::[ \t]+(.+)$"#
+            ) { match, source in
+                guard let prefixR = Range(match.range(at: 1), in: source),
+                    let keyR = Range(match.range(at: 2), in: source),
+                    let valR = Range(match.range(at: 3), in: source)
+                else { return String(source[Range(match.range, in: source)!]) }
+                let key = String(source[keyR]).trimmingCharacters(in: .whitespaces)
+                if key.lowercased() == "http" || key.lowercased() == "https" {
+                    return String(source[Range(match.range, in: source)!])
+                }
+                return "\(source[prefixR])**\(key):** \(source[valR])"
+            }
+
+            result.append(line)
+        }
+        return result.joined(separator: "\n")
+    }
+
+    private static func flattenOutlinerLines(_ text: String) -> String {
+        let lines = text.components(separatedBy: "\n")
+        var bulletLines = 0
+        var nonEmpty = 0
+        for line in lines where !line.trimmingCharacters(in: .whitespaces).isEmpty {
+            nonEmpty += 1
+            if firstRegexMatch(in: line, pattern: #"^[ \t]*[-*]\s+"#) != nil {
+                bulletLines += 1
+            }
+        }
+        guard nonEmpty > 0, Double(bulletLines) / Double(nonEmpty) >= 0.45 else { return text }
+
+        var indentUnit = 4
+        for line in lines {
+            if let match = firstRegexMatch(in: line, pattern: #"^( +)[-*]\s+"#),
+                let range = Range(match.range(at: 1), in: line)
+            {
+                let count = line[range].count
+                if count >= 2, count < indentUnit {
+                    indentUnit = count
+                }
+            }
+        }
+        let spacesPrefix = String(repeating: " ", count: indentUnit)
+
+        return lines.map { line -> String in
+            if firstRegexMatch(in: line, pattern: #"^[-*]\s+\[[ xX]\]\s+"#) != nil {
+                return line
+            }
+            if firstRegexMatch(in: line, pattern: #"^[-*]\s+"#) != nil {
+                return line.replacingOccurrences(of: #"^[-*]\s+"#, with: "", options: .regularExpression)
+            }
+            if line.hasPrefix("\t") {
+                return String(line.dropFirst())
+            }
+            if line.hasPrefix(spacesPrefix) {
+                return String(line.dropFirst(indentUnit))
+            }
+            return line
+        }.joined(separator: "\n")
+    }
+
+    // MARK: - Inline Rules
+
+    private static func transformOutsideInlineCode(_ text: String, transform: (String) -> String) -> String {
+        let chars = Array(text)
+        let count = chars.count
+        var output = ""
+        var idx = 0
+        var plainStart = 0
+
+        while idx < count {
+            if chars[idx] == "`" {
+                var ticks = 1
+                while idx + ticks < count, chars[idx + ticks] == "`" {
+                    ticks += 1
+                }
+                if let closeIdx = findClosingBackticks(in: chars, from: idx + ticks, tickCount: ticks) {
+                    if idx > plainStart {
+                        output += transform(String(chars[plainStart..<idx]))
+                    }
+                    output += String(chars[idx..<(closeIdx + ticks)])
+                    idx = closeIdx + ticks
+                    plainStart = idx
+                    continue
+                }
+                idx += ticks
+            } else {
+                idx += 1
+            }
+        }
+        if plainStart < count {
+            output += transform(String(chars[plainStart..<count]))
+        }
+        return output
+    }
+
+    private static func findClosingBackticks(in chars: [Character], from start: Int, tickCount: Int) -> Int? {
+        let count = chars.count
+        var idx = start
+        while idx <= count - tickCount {
+            if chars[idx] == "`" {
+                var run = 1
+                while idx + run < count, chars[idx + run] == "`" {
+                    run += 1
+                }
+                if run == tickCount {
+                    return idx
+                }
+                idx += run
+            } else {
+                idx += 1
+            }
+        }
+        return nil
+    }
+
+    private static func cleanInlineChunk(
+        _ chunk: String,
+        context: CleanContext,
+        blockRefWarnings: inout Int,
+        remoteImageWarnings: inout Int
+    ) -> String {
+        var text = chunk
+
+        // Roam #[[Multi-word Page]] -> [[Multi-word Page]]
+        text = text.replacingOccurrences(of: #"#\[\[([^\]]+)\]\]"#, with: "[[$1]]", options: .regularExpression)
+
+        // Roam ^^highlight^^ -> ==highlight==
+        text = text.replacingOccurrences(of: #"\^\^([^\n^]+)\^\^"#, with: "==$1==", options: .regularExpression)
+
+        // Obsidian embeds: ![[photo.png|400]] or ![[Other Note]]
+        text = replaceRegex(in: text, pattern: #"!\[\[([^\]|#]+)(?:#[^\]|]+)?(?:\|([^\]]+))?\]\]"#) { match, source in
+            guard let targetR = Range(match.range(at: 1), in: source) else {
+                return String(source[Range(match.range, in: source)!])
+            }
+            let target = String(source[targetR]).trimmingCharacters(in: .whitespaces)
+            let alias = Range(match.range(at: 2), in: source).map { String(source[$0]).trimmingCharacters(in: .whitespaces) }
+            let ext = (target as NSString).pathExtension.lowercased()
+            if imageExtensions.contains(ext) {
+                let base = (target as NSString).lastPathComponent
+                let safeName = AttachmentFile.normalizedName(base, fallbackExtension: "")
+                let alt: String
+                if let alias, alias.range(of: #"^\d+(?:x\d+)?$"#, options: .regularExpression) == nil {
+                    alt = alias
+                } else {
+                    alt = base
+                }
+                return "![\(alt)](/i/\(safeName))"
+            }
+            if let alias, !alias.isEmpty {
+                return "[[\(target)|\(alias)]]"
+            }
+            return "[[\(target)]]"
+        }
+
+        // Obsidian block links: [[Note#^block-id|alias]] -> [[Note|alias]]
+        text = replaceRegex(in: text, pattern: #"\[\[([^\]|#]+)#\^[A-Za-z0-9_-]+(?:\|([^\]]+))?\]\]"#) { match, source in
+            guard let targetR = Range(match.range(at: 1), in: source) else {
+                return String(source[Range(match.range, in: source)!])
+            }
+            let target = String(source[targetR]).trimmingCharacters(in: .whitespaces)
+            if let aliasR = Range(match.range(at: 2), in: source) {
+                return "[[\(target)|\(source[aliasR].trimmingCharacters(in: .whitespaces))]]"
+            }
+            return "[[\(target)]]"
+        }
+
+        // Roam natural-language date wikilinks: [[January 2nd, 2026]] -> [[2026-01-02]]
+        text = replaceRegex(in: text, pattern: #"\[\[([^\]]+)\]\]"#) { match, source in
+            guard let innerR = Range(match.range(at: 1), in: source) else {
+                return String(source[Range(match.range, in: source)!])
+            }
+            let inner = String(source[innerR])
+            let parts = inner.split(separator: "|", maxSplits: 1).map(String.init)
+            guard let iso = parseRoamDate(parts[0]) else {
+                return String(source[Range(match.range, in: source)!])
+            }
+            if parts.count > 1 {
+                return "[[\(iso)|\(parts[1])]]"
+            }
+            return "[[\(iso)]]"
+        }
+
+        // Rewrite images (and count Roam Firebase remote images)
+        text = replaceRegex(in: text, pattern: #"!\[([^\]]*)\]\(([^)\s]+)\)"#) { match, source in
+            guard let altR = Range(match.range(at: 1), in: source),
+                let hrefR = Range(match.range(at: 2), in: source)
+            else { return String(source[Range(match.range, in: source)!]) }
+            let alt = String(source[altR])
+            let href = String(source[hrefR])
+            if href.lowercased().hasPrefix("http://") || href.lowercased().hasPrefix("https://") || href.lowercased().hasPrefix("data:") {
+                if href.lowercased().contains("firebasestorage.googleapis.com") {
+                    remoteImageWarnings += 1
+                }
+                return String(source[Range(match.range, in: source)!])
+            }
+            let decoded = href.removingPercentEncoding ?? href
+            let resolved = resolveRelativeRawPath(decoded, baseDirectory: context.rawBaseDirectory)
+            if let mapped = context.rawAssetToMiaoYanPath[normalizedLookupPath(resolved)]
+                ?? context.rawAssetToMiaoYanPath[normalizedLookupPath(decoded)]
+            {
+                return "![\(alt)](\(mapped))"
+            }
+            let segs = decoded.split(separator: "/").map(String.init)
+            if segs.count > 1, segs.dropLast().contains(where: { extractNotionUUID(from: $0) != nil }),
+                let base = segs.last
+            {
+                let safe = AttachmentFile.normalizedName(base, fallbackExtension: "")
+                return "![\(alt.isEmpty ? base : alt)](/i/\(safe))"
+            }
+            return String(source[Range(match.range, in: source)!])
+        }
+
+        // Rewrite Notion internal .md links and relocated attachments ([Label](...))
+        text = replaceRegex(in: text, pattern: #"(^|[^!])\[([^\]]+)\]\(([^)\s]+)\)"#) { match, source in
+            guard let leadR = Range(match.range(at: 1), in: source),
+                let labelR = Range(match.range(at: 2), in: source),
+                let hrefR = Range(match.range(at: 3), in: source)
+            else { return String(source[Range(match.range, in: source)!]) }
+            let lead = String(source[leadR])
+            let label = String(source[labelR])
+            let href = String(source[hrefR])
+            guard !href.lowercased().hasPrefix("http://"),
+                !href.lowercased().hasPrefix("https://"),
+                !href.lowercased().hasPrefix("mailto:"),
+                !href.hasPrefix("#")
+            else { return String(source[Range(match.range, in: source)!]) }
+
+            let decoded = href.removingPercentEncoding ?? href
+            let resolved = resolveRelativeRawPath(decoded, baseDirectory: context.rawBaseDirectory)
+
+            // 1. Relocated non-image attachment (e.g. PDF inside Notion UUID folder)
+            if let mappedAsset = context.rawAssetToMiaoYanPath[normalizedLookupPath(resolved)]
+                ?? context.rawAssetToMiaoYanPath[normalizedLookupPath(decoded)]
+            {
+                return "\(lead)[\(label)](\(mappedAsset))"
+            }
+
+            // 2. Notion .md page link -> [[Exact Deduplicated Title]]
+            guard decoded.lowercased().hasSuffix(".md") else {
+                return String(source[Range(match.range, in: source)!])
+            }
+            let fileName = (decoded as NSString).lastPathComponent
+            let rawStem = (fileName as NSString).deletingPathExtension
+            let uuid = extractNotionUUID(from: rawStem)
+            let pathHasUUID = decoded.split(separator: "/").contains {
+                extractNotionUUID(from: (String($0) as NSString).deletingPathExtension) != nil
+            }
+            guard uuid != nil || pathHasUUID || context.rawPathToTitle[normalizedLookupPath(resolved)] != nil else {
+                return String(source[Range(match.range, in: source)!])
+            }
+
+            let resolvedTitle =
+                uuid.flatMap { context.uuidToTitle[$0] }
+                ?? context.rawPathToTitle[normalizedLookupPath(resolved)]
+                ?? context.rawPathToTitle[normalizedLookupPath(decoded)]
+                ?? stripNotionUUID(rawStem)
+
+            let trimmedLabel = label.trimmingCharacters(in: .whitespaces)
+            if trimmedLabel.isEmpty || trimmedLabel.lowercased() == resolvedTitle.lowercased() {
+                return "\(lead)[[\(resolvedTitle)]]"
+            }
+            return "\(lead)[[\(resolvedTitle)|\(trimmedLabel)]]"
+        }
+
+        // Count unresolved Roam block references ((9-char-id))
+        if let regex = try? NSRegularExpression(pattern: #"\(\([A-Za-z0-9_-]{8,12}\)\)"#) {
+            let range = NSRange(text.startIndex..<text.endIndex, in: text)
+            blockRefWarnings += regex.numberOfMatches(in: text, range: range)
+        }
+
+        return text
+    }
+
+    // MARK: - Path, Date & UUID Helpers
+
+    static func parseRoamDate(_ value: String) -> String? {
+        let trimmed = value.trimmingCharacters(in: .whitespaces)
+        guard
+            let match = firstRegexMatch(
+                in: trimmed,
+                pattern: #"^(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\s+(\d{1,2})(?:st|nd|rd|th)?,\s*(\d{4})$"#,
+                options: [.caseInsensitive]
+            ),
+            let monthR = Range(match.range(at: 1), in: trimmed),
+            let dayR = Range(match.range(at: 2), in: trimmed),
+            let yearR = Range(match.range(at: 3), in: trimmed),
+            let month = months[String(trimmed[monthR]).lowercased()],
+            let day = Int(trimmed[dayR]),
+            (1...31).contains(day)
+        else { return nil }
+        return String(format: "%@-%@-%02d", String(trimmed[yearR]), month, day)
+    }
+
+    static func extractNotionUUID(from segment: String) -> String? {
+        guard
+            let match = firstRegexMatch(
+                in: segment,
+                pattern: #"(?:^|[ \t])([0-9a-f]{32})$"#,
+                options: [.caseInsensitive]
+            ),
+            let range = Range(match.range(at: 1), in: segment)
+        else { return nil }
+        return String(segment[range]).lowercased()
+    }
+
+    static func stripNotionUUID(_ segment: String) -> String {
+        let cleaned = segment.replacingOccurrences(
+            of: #"[ \t]+[0-9a-f]{32}$"#,
+            with: "",
+            options: [.regularExpression, .caseInsensitive]
+        ).trimmingCharacters(in: .whitespaces)
+        return cleaned.isEmpty ? segment : cleaned
+    }
+
+    static func cleanFileName(_ name: String, isMarkdown: Bool) -> String {
+        let raw = name.trimmingCharacters(in: .whitespaces)
+        guard !raw.isEmpty else { return isMarkdown ? "Untitled.md" : "file" }
+        let ext = (raw as NSString).pathExtension
+        var stem = ext.isEmpty ? raw : (raw as NSString).deletingPathExtension
+        stem = stripNotionUUID(stem)
+        if isMarkdown, let iso = parseRoamDate(stem) {
+            stem = iso
+        }
+        stem = sanitizeSegment(stem)
+        if stem.isEmpty { stem = isMarkdown ? "Untitled" : "file" }
+        return ext.isEmpty ? stem : "\(stem).\(ext)"
+    }
+
+    private static func sanitizeSegment(_ segment: String) -> String {
+        let cleaned =
+            segment
+            .replacingOccurrences(of: #"[\\/:*?"<>|\u0000-\u001F]+"#, with: " ", options: .regularExpression)
+            .replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        return cleaned
+    }
+
+    private static func isMarkdownFile(_ path: String) -> Bool {
+        markdownExtensions.contains((path as NSString).pathExtension.lowercased())
+    }
+
+    private static func detectSource(entries: [RawZipEntry], markdownEntries: [RawZipEntry]) -> ArchiveImportSource {
+        var notionScore = 0
+        var roamScore = 0
+        var logseqScore = 0
+
+        for entry in entries.prefix(200) {
+            for seg in entry.path.split(separator: "/") {
+                let stem = (String(seg) as NSString).deletingPathExtension
+                if extractNotionUUID(from: stem) != nil {
+                    notionScore += 2
+                }
+                if parseRoamDate(stem) != nil {
+                    roamScore += 2
+                }
+            }
+        }
+
+        for entry in markdownEntries.prefix(30) {
+            let text = decodeUTF8(entry.data)
+            if text.contains("<aside") { notionScore += 3 }
+            if firstRegexMatch(in: text, pattern: #"\{\{\s*\[\[?(?:TODO|DONE)\]?\]\s*\}\}|\^\^[^\n]+\^\^|#\[\[[^\]]+\]\]"#) != nil {
+                roamScore += 3
+            }
+            if firstRegexMatch(in: text, pattern: #"^[ \t]*(?:id|collapsed|logseq\.[a-z-]+)::"#, options: [.anchorsMatchLines]) != nil {
+                logseqScore += 3
+            }
+        }
+
+        if notionScore >= roamScore, notionScore >= logseqScore, notionScore > 0 { return .notion }
+        if roamScore >= logseqScore, roamScore > 0 { return .roam }
+        if logseqScore > 0 { return .logseq }
+        return .generic
+    }
+
+    private static func singleTopLevelDirectory(in entries: [RawZipEntry]) -> String? {
+        var top: String?
+        for entry in entries {
+            let parts = entry.path.split(separator: "/")
+            guard parts.count >= 2 else { return nil }
+            let first = String(parts[0])
+            if let existing = top {
+                if existing != first { return nil }
+            } else {
+                top = first
+            }
+        }
+        return top
+    }
+
+    private static func stripCommonRoot(_ path: String, root: String?) -> String {
+        guard let root, path.hasPrefix(root + "/") else { return path }
+        return String(path.dropFirst(root.count + 1))
+    }
+
+    private static func preferredRootFolderName(
+        zipURL: URL,
+        entries: [RawZipEntry],
+        source: ArchiveImportSource
+    ) -> String {
+        if let singleRoot = singleTopLevelDirectory(in: entries) {
+            let cleaned = sanitizeSegment(stripNotionUUID(singleRoot))
+            if !cleaned.isEmpty,
+                cleaned.range(of: #"^Export-[0-9a-f-]+$"#, options: [.regularExpression, .caseInsensitive]) == nil,
+                cleaned.range(of: #"^ExportPart-\d+$"#, options: [.regularExpression, .caseInsensitive]) == nil
+            {
+                return cleaned
+            }
+        }
+        let stem = sanitizeSegment(stripNotionUUID(zipURL.deletingPathExtension().lastPathComponent))
+        let isGenericExportName =
+            stem.isEmpty
+            || stem.range(of: #"^Export-[0-9a-f-]+$"#, options: [.regularExpression, .caseInsensitive]) != nil
+            || stem.range(of: #"^Roam-Export-\d+$"#, options: [.regularExpression, .caseInsensitive]) != nil
+        if !isGenericExportName {
+            return stem
+        }
+        switch source {
+        case .notion: return "Notion Import"
+        case .roam: return "Roam Import"
+        case .logseq: return "Logseq Import"
+        case .generic: return "Imported Notes"
+        }
+    }
+
+    private static func uniqueDirectoryURL(named baseName: String, in parent: URL) -> URL {
+        let fm = FileManager.default
+        let first = parent.appendingPathComponent(baseName, isDirectory: true)
+        if !fm.fileExists(atPath: first.path) { return first }
+        var index = 2
+        while true {
+            let candidate = parent.appendingPathComponent("\(baseName) \(index)", isDirectory: true)
+            if !fm.fileExists(atPath: candidate.path) { return candidate }
+            index += 1
+        }
+    }
+
+    private static func uniqueRelativePath(
+        dirSegments: [String],
+        fileName: String,
+        used: inout Set<String>
+    ) -> String {
+        let dirPrefix = dirSegments.isEmpty ? "" : dirSegments.joined(separator: "/") + "/"
+        let initial = dirPrefix + fileName
+        if used.insert(initial.lowercased()).inserted {
+            return initial
+        }
+        let ext = (fileName as NSString).pathExtension
+        let stem = ext.isEmpty ? fileName : (fileName as NSString).deletingPathExtension
+        var index = 2
+        while true {
+            let numbered = ext.isEmpty ? "\(stem) \(index)" : "\(stem) \(index).\(ext)"
+            let candidate = dirPrefix + numbered
+            if used.insert(candidate.lowercased()).inserted {
+                return candidate
+            }
+            index += 1
+        }
+    }
+
+    private static func normalizedLookupPath(_ path: String) -> String {
+        path.replacingOccurrences(of: "\\", with: "/")
+            .trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+            .precomposedStringWithCanonicalMapping
+            .lowercased()
+    }
+
+    private static func resolveRelativeRawPath(_ href: String, baseDirectory: String) -> String {
+        var components: [String] = baseDirectory.isEmpty ? [] : baseDirectory.split(separator: "/").map(String.init)
+        for seg in href.split(separator: "/").map(String.init) {
+            if seg == "." || seg.isEmpty { continue }
+            if seg == ".." {
+                if !components.isEmpty { components.removeLast() }
+            } else {
+                components.append(seg)
+            }
+        }
+        return components.joined(separator: "/")
+    }
+
+    private static func decodeUTF8(_ data: Data) -> String {
+        // swiftlint:disable:next optional_data_string_conversion
+        String(data: data, encoding: .utf8) ?? NoteText.decode(data) ?? String(decoding: data, as: UTF8.self)
+    }
+
+    // MARK: - Regex Helpers
+
+    private static func firstRegexMatch(
+        in text: String,
+        pattern: String,
+        options: NSRegularExpression.Options = []
+    ) -> NSTextCheckingResult? {
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: options) else { return nil }
+        return regex.firstMatch(in: text, range: NSRange(text.startIndex..<text.endIndex, in: text))
+    }
+
+    private static func replaceRegex(
+        in text: String,
+        pattern: String,
+        options: NSRegularExpression.Options = [],
+        replacement: (NSTextCheckingResult, String) -> String
+    ) -> String {
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: options) else { return text }
+        let matches = regex.matches(in: text, range: NSRange(text.startIndex..<text.endIndex, in: text))
+        guard !matches.isEmpty else { return text }
+        var output = ""
+        var cursor = text.startIndex
+        for match in matches {
+            guard let fullRange = Range(match.range, in: text) else { continue }
+            output += text[cursor..<fullRange.lowerBound]
+            output += replacement(match, text)
+            cursor = fullRange.upperBound
+        }
+        output += text[cursor..<text.endIndex]
+        return output
+    }
+
+    // MARK: - Pure-Swift Sandboxed ZIP Reader
+
+    static func extractEntriesRecursively(from data: Data, depth: Int) throws -> [RawZipEntry] {
+        let entries = try readZipEntries(from: data)
+        let filtered = entries.filter { entry in
+            !entry.path.hasPrefix("__MACOSX/")
+                && !entry.path.hasSuffix("/.DS_Store")
+                && entry.path != ".DS_Store"
+                && !((entry.path as NSString).lastPathComponent.hasPrefix("._"))
+        }
+        let nestedZips = filtered.filter { $0.path.lowercased().hasSuffix(".zip") }
+        if depth < maxNestedZipDepth, !nestedZips.isEmpty, nestedZips.count == filtered.count {
+            var merged: [RawZipEntry] = []
+            for zipEntry in nestedZips {
+                let inner = try extractEntriesRecursively(from: zipEntry.data, depth: depth + 1)
+                merged.append(contentsOf: inner)
+            }
+            return merged
+        }
+        return filtered
+    }
+
+    static func readZipEntries(from data: Data) throws -> [RawZipEntry] {
+        let count = data.count
+        guard count >= 22 else { throw ArchiveImportError.invalidArchive }
+
+        // Locate End of Central Directory (0x06054b50)
+        let minOffset = max(0, count - 65_557)
+        var eocdOffset: Int?
+        var scan = count - 22
+        while scan >= minOffset {
+            if readUInt32LE(data, at: scan) == 0x0605_4b50 {
+                eocdOffset = scan
+                break
+            }
+            scan -= 1
+        }
+        guard let eocd = eocdOffset else { throw ArchiveImportError.invalidArchive }
+
+        var entryCount = Int(readUInt16LE(data, at: eocd + 10))
+        var cdOffset = Int(readUInt32LE(data, at: eocd + 16))
+
+        // Support ZIP64 EOCD when standard fields overflow to 0xFFFF / 0xFFFFFFFF.
+        if entryCount == 0xFFFF || cdOffset == Int(UInt32.max), eocd >= 20 {
+            let locatorOffset = eocd - 20
+            if readUInt32LE(data, at: locatorOffset) == 0x0706_4b50 {
+                let zip64Offset = Int(readUInt64LE(data, at: locatorOffset + 8))
+                if zip64Offset >= 0, zip64Offset + 56 <= count,
+                    readUInt32LE(data, at: zip64Offset) == 0x0606_4b50
+                {
+                    entryCount = Int(readUInt64LE(data, at: zip64Offset + 32))
+                    cdOffset = Int(readUInt64LE(data, at: zip64Offset + 48))
+                }
+            }
+        }
+
+        guard entryCount <= maxEntryCount else { throw ArchiveImportError.archiveTooLarge }
+        guard cdOffset >= 0, cdOffset <= count else { throw ArchiveImportError.invalidArchive }
+
+        var results: [RawZipEntry] = []
+        var totalUncompressed = 0
+        var pos = cdOffset
+
+        for _ in 0..<entryCount {
+            guard pos + 46 <= count, readUInt32LE(data, at: pos) == 0x0201_4b50 else {
+                throw ArchiveImportError.invalidArchive
+            }
+            let method = readUInt16LE(data, at: pos + 10)
+            var compSize = UInt64(readUInt32LE(data, at: pos + 20))
+            var uncompSize = UInt64(readUInt32LE(data, at: pos + 24))
+            let nameLen = Int(readUInt16LE(data, at: pos + 28))
+            let extraLen = Int(readUInt16LE(data, at: pos + 30))
+            let commentLen = Int(readUInt16LE(data, at: pos + 32))
+            var localOffset = UInt64(readUInt32LE(data, at: pos + 42))
+
+            let nameStart = pos + 46
+            let extraStart = nameStart + nameLen
+            let nextPos = extraStart + extraLen + commentLen
+            guard nextPos <= count else { throw ArchiveImportError.invalidArchive }
+
+            // Parse ZIP64 extra field (header ID 0x0001) when sizes or offsets overflow.
+            if compSize == UInt64(UInt32.max) || uncompSize == UInt64(UInt32.max) || localOffset == UInt64(UInt32.max) {
+                parseZip64Extra(
+                    in: data,
+                    range: extraStart..<(extraStart + extraLen),
+                    uncompSize: &uncompSize,
+                    compSize: &compSize,
+                    localOffset: &localOffset)
+            }
+
+            let rawNameData = data.subdata(in: nameStart..<(nameStart + nameLen))
+            let rawName =
+                String(data: rawNameData, encoding: .utf8)
+                ?? String(data: rawNameData, encoding: .isoLatin1)
+                ?? ""
+            pos = nextPos
+
+            if rawName.isEmpty || rawName.hasSuffix("/") { continue }
+            guard let safePath = sanitizedZipEntryPath(rawName) else { continue }
+
+            let lOffset = Int(localOffset)
+            guard lOffset >= 0, lOffset + 30 <= count, readUInt32LE(data, at: lOffset) == 0x0403_4b50 else {
+                continue
+            }
+            let localNameLen = Int(readUInt16LE(data, at: lOffset + 26))
+            let localExtraLen = Int(readUInt16LE(data, at: lOffset + 28))
+            let dataStart = lOffset + 30 + localNameLen + localExtraLen
+            let dataEnd = dataStart + Int(compSize)
+            guard dataStart >= 0, dataEnd <= count else { throw ArchiveImportError.invalidArchive }
+
+            let compressedSlice = data.subdata(in: dataStart..<dataEnd)
+            let entryData: Data
+            switch method {
+            case 0:
+                entryData = compressedSlice
+            case 8:
+                entryData = try inflateRawDeflate(compressedSlice, maxOutputBytes: maxTotalUncompressedBytes - totalUncompressed)
+            default:
+                throw ArchiveImportError.unsupportedCompression(method)
+            }
+
+            totalUncompressed += entryData.count
+            guard totalUncompressed <= maxTotalUncompressedBytes else {
+                throw ArchiveImportError.archiveTooLarge
+            }
+            results.append(RawZipEntry(path: safePath, data: entryData))
+        }
+
+        return results
+    }
+
+    private static func parseZip64Extra(
+        in data: Data,
+        range: Range<Int>,
+        uncompSize: inout UInt64,
+        compSize: inout UInt64,
+        localOffset: inout UInt64
+    ) {
+        var cursor = range.lowerBound
+        while cursor + 4 <= range.upperBound {
+            let headerID = readUInt16LE(data, at: cursor)
+            let size = Int(readUInt16LE(data, at: cursor + 2))
+            cursor += 4
+            guard cursor + size <= range.upperBound else { break }
+            if headerID == 0x0001 {
+                var fieldPos = cursor
+                if uncompSize == UInt64(UInt32.max), fieldPos + 8 <= cursor + size {
+                    uncompSize = readUInt64LE(data, at: fieldPos)
+                    fieldPos += 8
+                }
+                if compSize == UInt64(UInt32.max), fieldPos + 8 <= cursor + size {
+                    compSize = readUInt64LE(data, at: fieldPos)
+                    fieldPos += 8
+                }
+                if localOffset == UInt64(UInt32.max), fieldPos + 8 <= cursor + size {
+                    localOffset = readUInt64LE(data, at: fieldPos)
+                }
+                break
+            }
+            cursor += size
+        }
+    }
+
+    private static func sanitizedZipEntryPath(_ raw: String) -> String? {
+        let normalized = raw.replacingOccurrences(of: "\\", with: "/")
+        guard !normalized.contains("\0") else { return nil }
+        let parts = normalized.split(separator: "/").map(String.init)
+        guard !parts.isEmpty else { return nil }
+        for part in parts {
+            if part == ".." || part == "." { return nil }
+        }
+        return parts.joined(separator: "/")
+    }
+
+    private static func inflateRawDeflate(_ compressed: Data, maxOutputBytes: Int) throws -> Data {
+        if compressed.isEmpty { return Data() }
+        let dummyDst = UnsafeMutablePointer<UInt8>.allocate(capacity: 1)
+        let dummySrc = UnsafeMutablePointer<UInt8>.allocate(capacity: 1)
+        defer {
+            dummyDst.deallocate()
+            dummySrc.deallocate()
+        }
+        var stream = compression_stream(
+            dst_ptr: dummyDst,
+            dst_size: 0,
+            src_ptr: UnsafePointer(dummySrc),
+            src_size: 0,
+            state: nil)
+        guard compression_stream_init(&stream, COMPRESSION_STREAM_DECODE, COMPRESSION_ZLIB) == COMPRESSION_STATUS_OK else {
+            throw ArchiveImportError.failedToDecompress
+        }
+        defer { compression_stream_destroy(&stream) }
+
+        let chunkSize = 65_536
+        let outBuffer = UnsafeMutablePointer<UInt8>.allocate(capacity: chunkSize)
+        defer { outBuffer.deallocate() }
+
+        var output = Data()
+        try compressed.withUnsafeBytes { rawBuffer in
+            guard let base = rawBuffer.bindMemory(to: UInt8.self).baseAddress else { return }
+            stream.src_ptr = base
+            stream.src_size = compressed.count
+
+            while true {
+                stream.dst_ptr = outBuffer
+                stream.dst_size = chunkSize
+                let status = compression_stream_process(&stream, Int32(COMPRESSION_STREAM_FINALIZE.rawValue))
+                let produced = chunkSize - stream.dst_size
+                if produced > 0 {
+                    guard output.count + produced <= maxOutputBytes else {
+                        throw ArchiveImportError.archiveTooLarge
+                    }
+                    output.append(outBuffer, count: produced)
+                }
+                if status == COMPRESSION_STATUS_END {
+                    break
+                }
+                if status != COMPRESSION_STATUS_OK {
+                    throw ArchiveImportError.failedToDecompress
+                }
+            }
+        }
+        return output
+    }
+
+    private static func readUInt16LE(_ data: Data, at offset: Int) -> UInt16 {
+        UInt16(data[offset]) | (UInt16(data[offset + 1]) << 8)
+    }
+
+    private static func readUInt32LE(_ data: Data, at offset: Int) -> UInt32 {
+        UInt32(data[offset])
+            | (UInt32(data[offset + 1]) << 8)
+            | (UInt32(data[offset + 2]) << 16)
+            | (UInt32(data[offset + 3]) << 24)
+    }
+
+    private static func readUInt64LE(_ data: Data, at offset: Int) -> UInt64 {
+        let low = UInt64(readUInt32LE(data, at: offset))
+        let high = UInt64(readUInt32LE(data, at: offset + 4))
+        return low | (high << 32)
+    }
+
+    /// Splits a mixed open-panel pick into `.zip` export archives and regular
+    /// files/folders.
+    static func partitionImportSelection(_ urls: [URL]) -> (archives: [URL], others: [URL]) {
+        var archives: [URL] = []
+        var others: [URL] = []
+        let fm = FileManager.default
+        for url in urls {
+            var isDir: ObjCBool = false
+            guard fm.fileExists(atPath: url.path, isDirectory: &isDir) else { continue }
+            if !isDir.boolValue, url.pathExtension.lowercased() == "zip" {
+                archives.append(url)
+            } else {
+                others.append(url)
+            }
+        }
+        return (archives, others)
+    }
+
+    @MainActor
+    static func summaryToastMessage(for results: [ArchiveImportResult]) -> String {
+        let notes = results.reduce(0) { $0 + $1.noteCount }
+        let assets = results.reduce(0) { $0 + $1.imageCount + $1.attachmentCount }
+        if assets > 0 {
+            return String(format: I18n.str("Imported %d notes and %d attachments"), notes, assets)
+        }
+        return String(format: I18n.str("Imported %d notes"), notes)
+    }
+}

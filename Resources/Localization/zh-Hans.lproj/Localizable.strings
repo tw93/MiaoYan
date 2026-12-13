@@ -243,7 +243,11 @@
 "Note \"%@\" already exists" = "笔记“%@”已存在";
 "Please select default storage directory" = "请选择默认存储目录";
 "Select Markdown files or folders to import" = "选择要导入的 Markdown 文件或文件夹";
+"Select Markdown files, folders, or Notion/Roam .zip exports to import" = "选择要导入的 Markdown 文件、文件夹或 Notion/Roam 导出 .zip";
 "No Markdown files to import" = "没有可导入的 Markdown 文件";
+"Could not import this ZIP archive" = "无法导入这个 ZIP 压缩包";
+"Imported %d notes and %d attachments" = "已导入 %d 篇笔记和 %d 个附件";
+"Imported %d notes" = "已导入 %d 篇笔记";
 "Could not use this folder" = "无法使用这个文件夹";
 "Selected storage folder is not a folder." = "所选存储位置不是文件夹。";
 "MiaoYan cannot write to this folder. Choose a writable folder or enable offline access in the cloud drive app." = "妙言无法写入这个文件夹，换一个可写的文件夹，或在云盘应用中开启离线访问。";

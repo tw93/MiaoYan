@@ -236,7 +236,11 @@
 "Note \"%@\" already exists" = "La nota «%@» ya existe";
 "Please select default storage directory" = "Por favor, selecciona el directorio de almacenamiento por defecto";
 "Select Markdown files or folders to import" = "Selecciona archivos Markdown o carpetas para importar";
+"Select Markdown files, folders, or Notion/Roam .zip exports to import" = "Selecciona archivos Markdown, carpetas o archivos .zip de Notion/Roam para importar";
 "No Markdown files to import" = "No se encontraron archivos Markdown importables";
+"Could not import this ZIP archive" = "No se pudo importar este archivo ZIP";
+"Imported %d notes and %d attachments" = "Se importaron %d notas y %d adjuntos";
+"Imported %d notes" = "Se importaron %d notas";
 "Could not use this folder" = "No se pudo usar esta carpeta";
 "Selected storage folder is not a folder." = "La ubicación seleccionada no es una carpeta.";
 "MiaoYan cannot write to this folder. Choose a writable folder or enable offline access in the cloud drive app." = "MiaoYan no puede escribir en esta carpeta. Elige una carpeta editable o activa el acceso sin conexión en la app de la nube.";

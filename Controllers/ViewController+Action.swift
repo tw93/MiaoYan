@@ -155,24 +155,65 @@ extension ViewController {
         panel.canChooseDirectories = true
         panel.canChooseFiles = true
         panel.canCreateDirectories = false
-        panel.message = I18n.str("Select Markdown files or folders to import")
+        panel.message = I18n.str("Select Markdown files, folders, or Notion/Roam .zip exports to import")
         panel.begin { result in
             guard result == NSApplication.ModalResponse.OK else { return }
-            let extensions = AppEnvironment.current.storage.allowedExtensions
+            let storage = AppEnvironment.current.storage
+            let extensions = storage.allowedExtensions
+            let mainFolderURL = storage.getMainProject().url
             let pickedUrls = panel.urls
-            // The recursive scan is unbounded (a picked folder can be huge);
-            // keep it off the main thread. The md copies in importNotes stay
-            // on main: they are bounded by the scan result and entangled with
-            // the FS watcher's focusOnImport timing.
+            // Scanning folders and extracting ZIP archives can be heavy;
+            // keep both off the main thread.
             DispatchQueue.global(qos: .userInitiated).async {
-                let files = ViewController.collectImportableFiles(from: pickedUrls, allowedExtensions: extensions)
+                let (archives, others) = ArchiveNoteImporter.partitionImportSelection(pickedUrls)
+                var archiveResults: [ArchiveImportResult] = []
+                var archiveErrors: [Error] = []
+                for zipURL in archives {
+                    do {
+                        let imported = try ArchiveNoteImporter.importArchive(at: zipURL, into: mainFolderURL)
+                        archiveResults.append(imported)
+                    } catch {
+                        archiveErrors.append(error)
+                    }
+                }
+                let files = ViewController.collectImportableFiles(from: others, allowedExtensions: extensions)
                 DispatchQueue.main.async {
-                    guard !files.isEmpty else {
-                        ViewController.shared()?.toast(message: I18n.str("No Markdown files to import"), style: .failure)
+                    for error in archiveErrors {
+                        AppDelegate.trackError(error, context: "ArchiveNoteImporter.importArchive")
+                    }
+                    guard !archiveResults.isEmpty || !files.isEmpty else {
+                        let msg =
+                            archiveErrors.isEmpty
+                            ? I18n.str("No Markdown files to import")
+                            : I18n.str("Could not import this ZIP archive")
+                        ViewController.shared()?.toast(message: msg, style: .failure)
                         return
                     }
-                    guard let appDelegate = NSApplication.shared.delegate as? AppDelegate else { return }
-                    appDelegate.importNotes(urls: files)
+                    if !archiveResults.isEmpty {
+                        let env = AppEnvironment.current
+                        var lastProject: Project?
+                        for imported in archiveResults {
+                            lastProject = env.storage.registerImportedFolder(
+                                at: imported.destinationFolder,
+                                noteURLs: imported.importedNoteURLs)
+                        }
+                        env.wikilinkIndex.rebuildFromAllNotes(in: env.storage)
+                        if let vc = ViewController.shared() {
+                            vc.storageOutlineView.reloadSidebar()
+                            if let project = lastProject, let items = vc.storageOutlineView.sidebarItems,
+                                let item = items.first(where: { ($0 as? SidebarItem)?.project == project })
+                            {
+                                let row = vc.storageOutlineView.row(forItem: item)
+                                if row >= 0 {
+                                    vc.storageOutlineView.selectRowIndexes([row], byExtendingSelection: false)
+                                }
+                            }
+                            vc.toast(message: ArchiveNoteImporter.summaryToastMessage(for: archiveResults), style: .success)
+                        }
+                    }
+                    if !files.isEmpty, let appDelegate = NSApplication.shared.delegate as? AppDelegate {
+                        appDelegate.importNotes(urls: files)
+                    }
                 }
             }
         }
