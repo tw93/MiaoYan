@@ -29,8 +29,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=6c7078242be9" crossorigin fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=d9c9d9c0f53a" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=d6a6620fae73" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=f200146108db" crossorigin fetchpriority="high">
 <style id="site-css">
 /* MiaoYan site. Tokens and type follow mole.fit so the two read as one family;
    the accent is MiaoYan's own green and the footer its dark paper. */
@@ -113,14 +113,14 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=6c7078242be9") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=d6a6620fae73") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=d9c9d9c0f53a") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=f200146108db") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1504,7 +1504,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Mac 上的 Logseq 轻量替代品：回到纯文本 Markdown 文档", "item": "https://miaoyan.app/zh/blog/logseq-alternative-mac/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/logseq-alternative-mac/#article", "headline": "Mac 上的 Logseq 轻量替代品：回到纯文本 Markdown 文档", "description": "想要本地 Markdown 文件与双链，又嫌块级大纲和数据库转型太重？对比 Logseq 与原生妙言，附 Logseq 属性行清理与目录迁移方法。", "url": "https://miaoyan.app/zh/blog/logseq-alternative-mac/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/logseq-alternative-mac/", "datePublished": "2026-12-13", "dateModified": "2026-12-13", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/logseq-alternative-mac.webp", "timeRequired": "PT5M", "articleSection": "笔记管理", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "妙言可以直接打开现有的 Logseq pages/ 和 journals/ 吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以。这两个目录里本来就是 .md 文件，把妙言指向副本文件夹后侧栏会直接列出来，.git 这类隐藏目录会自动跳过。"}}, {"@type": "Question", "name": "Logseq 里的 id:: 和 collapsed:: 属性行怎么办？", "acceptedAnswer": {"@type": "Answer", "text": "不清理的话会在正文中显示为普通文本。用浏览器本地运行的 Roam / Notion 转标准 Markdown 工具 可以一键批量删掉这些属性行，同时跳过代码块内容。"}}, {"@type": "Question", "name": "妙言在 iPhone 和 iPad 上同步要额外付费吗？", "acceptedAnswer": {"@type": "Answer", "text": "不需要单独买同步服务。把笔记目录放在 iCloud 云盘里，Mac、iPhone 和 iPad 打开同一份文件夹，由系统 iCloud 自动同步。"}}, {"@type": "Question", "name": "能同时用 Logseq 和妙言打开同一个文件夹吗？", "acceptedAnswer": {"@type": "Answer", "text": "纯 Markdown 模式的 Logseq 目录两边都能读，但 Logseq 要求每段正文带大纲圆点。如果决定回到无圆点的纯文档写作，建议在副本上独立迁移到妙言，避免两边格式互相覆盖。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Mac 上的 Logseq 轻量替代品：回到纯文本 Markdown 文档", "item": "https://miaoyan.app/zh/blog/logseq-alternative-mac/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/logseq-alternative-mac/#article", "headline": "Mac 上的 Logseq 轻量替代品：回到纯文本 Markdown 文档", "description": "想要本地 Markdown 文件与双链，又嫌块级大纲和数据库转型太重？对比 Logseq 与原生妙言，附 Logseq 属性行清理与目录迁移方法。", "url": "https://miaoyan.app/zh/blog/logseq-alternative-mac/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/logseq-alternative-mac/", "datePublished": "2026-12-13", "dateModified": "2026-12-13", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/logseq-alternative-mac.webp", "timeRequired": "PT5M", "articleSection": "笔记管理", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "妙言可以直接打开现有的 Logseq pages/ 和 journals/ 吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以。这两个目录里本来就是 .md 文件，把妙言指向副本文件夹后侧栏会直接列出来，.git 这类隐藏目录会自动跳过。"}}, {"@type": "Question", "name": "Logseq 里的 id:: 和 collapsed:: 属性行怎么办？", "acceptedAnswer": {"@type": "Answer", "text": "不清理的话会在正文中显示为普通文本。用浏览器本地运行的 Roam / Notion 转标准 Markdown 工具 可以一次批量删掉这些属性行，同时跳过代码块内容。"}}, {"@type": "Question", "name": "妙言在 iPhone 和 iPad 上同步要额外付费吗？", "acceptedAnswer": {"@type": "Answer", "text": "不需要单独买同步服务。把笔记目录放在 iCloud 云盘里，Mac、iPhone 和 iPad 打开同一份文件夹，由系统 iCloud 自动同步。"}}, {"@type": "Question", "name": "能同时用 Logseq 和妙言打开同一个文件夹吗？", "acceptedAnswer": {"@type": "Answer", "text": "纯 Markdown 模式的 Logseq 目录两边都能读，但 Logseq 要求每段正文带大纲圆点。如果决定回到无圆点的纯文档写作，建议在副本上独立迁移到妙言，避免两边格式互相覆盖。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1528,36 +1528,36 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
     <p class="blog-meta"><span><a href="/zh/blog/#topic-notes">笔记管理</a></span><span><time datetime="2026-12-13">2026年12月13日</time></span><span>约 5 分钟</span></p>
     <figure class="blog-cover" aria-hidden="true"><img src="/img/blog/cards/logseq-alternative-mac.webp" width="1600" height="900" alt="" fetchpriority="high"></figure>
     <div class="blog-body">
-<p>如果你在 Mac 上用 Logseq 是看中本地 Markdown 文件和双链，但日常写作时觉得全篇圆点大纲、满屏 <code>id::</code> / <code>collapsed::</code> 块属性或者新版的数据库化转型比你需要的更重，妙言是一个更轻的原生苹果生态替代品。它直接打开普通 <code>.md</code> 文件夹，自带 <code>[[双链]]</code> 实时补全、反向链接、<code>#标签</code> 与 <code>todo:</code> 筛选、版本历史，以及 Word、PDF、HTML 和 PPT 导出。它不是块级大纲，刻意不做块引用、Datalog 查询、闪卡和 PDF 批注。</p>
+<p>如果你在 Mac 上用 Logseq 是看中本地 Markdown 文件和双链，但日常写作时觉得全篇圆点大纲、满屏 <code>id::</code> 和 <code>collapsed::</code> 块属性或者新版的数据库化转型比你需要的更重，妙言是一个更轻的原生苹果生态替代品。它直接打开普通 <code>.md</code> 文件夹，自带 <code>[[双链]]</code> 实时补全、反向链接、<code>#标签</code> 与 <code>todo:</code> 筛选、版本历史，以及 Word、PDF、HTML 和 PPT 导出。它不是块级大纲，刻意不做块引用、Datalog 查询、闪卡和 PDF 批注。</p>
 <h2 id="为什么部分-logseq-用户会想换更轻的工具">为什么部分 Logseq 用户会想换更轻的工具</h2>
 <p>Logseq 作为开源、本地优先的 Roam 替代品口碑一直不错，但真正拿来长期写文档时，有三个问题很常见：</p>
 <ul>
-<li><strong>大纲语法侵入纯文本文件。</strong> 每段话都带缩进圆点，还经常夹着 <code>id::</code>、<code>collapsed::</code> 这类内部属性行，放到别的编辑器、GitHub 或静态博客里时，往往得先洗一遍格式。</li>
-<li><strong>对数据库化转型的顾虑。</strong> Logseq 为了性能和同步在推进数据库图谱架构；不少当初专门为了「打开访达就是干净 <code>.md</code> 文件」而来的人，更希望工具永远只读写纯文本 Markdown。</li>
-<li><strong>Electron 与原生体验的差异。</strong> 如果你主力设备本来就是 Mac、iPhone 和 iPad，原生 Swift 应用启动更快、内存占用低，也能无缝接上 iCloud 云盘、访达空格快速预览和跨设备接力。</li>
+<li><strong>大纲语法混进纯文本文件。</strong> 每段话都带缩进圆点，还经常夹着 <code>id::</code>、<code>collapsed::</code> 这类内部属性行，放到别的编辑器、GitHub 或静态博客里时，往往得先洗一遍格式。</li>
+<li><strong>对数据库化转型的顾虑。</strong> Logseq 为了性能和同步在推进数据库图谱架构；不少当初专门为了「打开访达就是干净 <code>.md</code> 文件」而来的人，更希望工具一直只读写纯文本 Markdown。</li>
+<li><strong>Electron 和原生应用的差别。</strong> 如果你主力设备本来就是 Mac、iPhone 和 iPad，原生 Swift 应用启动更快、内存占用低，也能直接接上 iCloud 云盘、访达空格快速预览和跨设备接力。</li>
 </ul>
 <h2 id="从-logseq-搬进妙言哪些能直接保留">从 Logseq 搬进妙言，哪些能直接保留</h2>
 <ul>
 <li><strong>本地 <code>.md</code> 文件夹。</strong> 把 <code>pages/</code> 和 <code>journals/</code> 放进本地目录或 iCloud 云盘，妙言直接读取。见 <a href="/zh/blog/local-first-markdown-notes/">本地优先的 Markdown 笔记</a>。</li>
-<li><strong>双链与反向链接。</strong> 支持 <code>[[标题]]</code>、<code>[[标题|别名]]</code>、<code>[[标题#小节]]</code>、输入 <code>[[</code> 实时补全、妙言内改名自动同步入链，反向链接在文档信息（<code>⌘⌥I</code>）里可点击跳转。见 <a href="/zh/blog/wikilinks-and-backlinks/">Markdown 笔记里的 Wikilink 与反向链接</a>。</li>
-<li><strong>搜索与任务管理。</strong> 支持全文搜索、<code>#标签</code> 筛选（同时索引正文与 YAML <code>tags:</code>）以及 <code>todo:</code> 过滤未完成复选框。</li>
-<li><strong>内置渲染与导出。</strong> 左右分栏实时预览（<code>⌘\</code>）、KaTeX 数学与化学公式、Mermaid / PlantUML / Markmap 导图、PPT 模式（<code>⌘4</code>），以及一键导出 Word（<code>.docx</code>）、PDF、HTML 和长图。</li>
+<li><strong>双链与反向链接。</strong> 支持 <code>[[标题]]</code>、<code>[[标题|别名]]</code>、<code>[[标题#小节]]</code>、输入 <code>[[</code> 实时补全、妙言内改名自动同步入链，按 <code>⌘⌥I</code> 打开文档信息就能点开反向链接跳转。见 <a href="/zh/blog/wikilinks-and-backlinks/">Markdown 笔记里的 Wikilink 与反向链接</a>。</li>
+<li><strong>搜索与任务管理。</strong> 支持全文搜索、<code>#标签</code> 筛选同时索引正文与 YAML <code>tags:</code>，以及 <code>todo:</code> 过滤未完成复选框。</li>
+<li><strong>内置渲染与导出。</strong> 按 <code>⌘\</code> 左右分栏实时预览，支持 KaTeX 数学与化学公式、Mermaid / PlantUML / Markmap 导图、按 <code>⌘4</code> 进入 PPT 模式，以及直接导出 <code>.docx</code> 格式 Word、PDF、HTML 和长图。</li>
 <li><strong>Mac、iPhone 与 iPad 三端原生。</strong> Mac 版在 GitHub 上 MIT 开源免费，App Store 一次买断覆盖三端，直接走 iCloud 同步，不收额外同步订阅费。</li>
 </ul>
 <h2 id="哪些功能会留在-logseq">哪些功能会留在 Logseq</h2>
 <p>切换前确认一下你是否离不开这些能力：</p>
 <ul>
 <li><strong>块级大纲与 <code>((块ID))</code> 引用。</strong> 妙言以文章文档为单位编辑，不做块级图谱。</li>
-<li><strong>查询语句（<code>{{query ...}}</code>）与多态任务（<code>LATER</code>、<code>NOW</code>、<code>WAITING</code>）。</strong> 妙言采用标准 Markdown <code>- [ ]</code> / <code>- [x]</code> 任务框与 <code>todo:</code> 搜索。</li>
+<li><strong>查询语句 <code>{{query ...}}</code> 与多态任务 <code>LATER</code>、<code>NOW</code>、<code>WAITING</code>。</strong> 妙言采用标准 Markdown <code>- [ ]</code> / <code>- [x]</code> 任务框与 <code>todo:</code> 搜索。</li>
 <li><strong>内置 PDF 批注与间隔重复闪卡。</strong> 妙言不提供。</li>
 <li><strong>插件市场与 Windows / Linux 桌面端。</strong> 妙言专注苹果生态，不做插件系统。</li>
 </ul>
-<p>如果你每天都在用 Logseq 做论文 PDF 批注、闪卡复习或复杂查询，留在 Logseq 最合适；如果你本质上是在写文档、整理知识和做轻量双链，妙言会干净顺手得多。</p>
+<p>如果你每天都在用 Logseq 做论文 PDF 批注、闪卡复习或复杂查询，留在 Logseq 最合适；如果平时主要就是写文档、整理笔记和做轻量双链，妙言会干净顺手得多。</p>
 <h2 id="如何把-logseq-目录迁进妙言">如何把 Logseq 目录迁进妙言</h2>
 <ol>
 <li><strong>先在访达里复制一份副本。</strong> 在副本上操作，原图谱完全不动。</li>
-<li><strong>清理 Logseq 专有语法（可选但推荐）。</strong> 把单篇 <code>.md</code> 或打包后的 <code>pages/</code>、<code>journals/</code> 压缩包拖进浏览器本地运行的 <a href="/zh/tools/notes-to-markdown/">Roam / Notion 转标准 Markdown 工具</a>，自动删掉 <code>id::</code>、<code>collapsed::</code> 属性行，把 <code>TODO</code> / <code>DOING</code> / <code>DONE</code> 转成标准 <code>- [ ]</code> / <code>- [x]</code>，并可按需把顶层大纲圆点展平成普通段落。</li>
-<li><strong>检查日记文件名。</strong> Logseq 默认用下划线命名日记（如 <code>2026_12_13.md</code>），妙言可以直接打开；如果想和标准 ISO 日期统一，改成 <code>2026-12-13.md</code> 更清爽，见 <a href="/zh/blog/daily-notes-markdown/">用普通 Markdown 文件写每日笔记</a>。</li>
+<li><strong>清理 Logseq 专有语法。</strong> 这一步不是必须，但洗一遍会干净很多。把单篇 <code>.md</code> 或打包后的 <code>pages/</code>、<code>journals/</code> 压缩包拖进浏览器本地运行的 <a href="/zh/tools/notes-to-markdown/">Roam / Notion 转标准 Markdown 工具</a>，自动删掉 <code>id::</code>、<code>collapsed::</code> 属性行，把 <code>TODO</code>、<code>DOING</code>、<code>DONE</code> 转成标准 <code>- [ ]</code> / <code>- [x]</code>，也能按需把顶层大纲圆点展平成普通段落。</li>
+<li><strong>检查日记文件名。</strong> Logseq 默认用下划线命名日记，比如 <code>2026_12_13.md</code>，妙言可以直接打开；如果想和标准 ISO 日期统一，改成 <code>2026-12-13.md</code> 更清爽，见 <a href="/zh/blog/daily-notes-markdown/">用普通 Markdown 文件写每日笔记</a>。</li>
 <li><strong>把妙言指向新文件夹。</strong> 按 <code>⌘,</code> 打开设置，点「笔记位置」旁的「更改」选中副本文件夹，重启即可。</li>
 </ol>
 <h2 id="并排对照">并排对照</h2>
@@ -1587,23 +1587,23 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </tr>
 <tr>
 <td>图表与导出</td>
-<td>依赖插件；基础导出</td>
+<td>依赖插件，基础导出</td>
 <td>内置 Mermaid、Markmap、KaTeX，导出 Word、PDF、HTML、PPT</td>
 </tr>
 <tr>
 <td>平台与价格</td>
-<td>全平台；开源（AGPL），Sync 另行订阅</td>
-<td>Mac、iPhone、iPad 原生 Swift 6；Mac 版 MIT 开源免费，App Store ¥88（美区 $12.99）一次买断</td>
+<td>全平台，AGPL 开源，Sync 另行订阅</td>
+<td>Mac、iPhone、iPad 原生 Swift 6，Mac 版 MIT 开源免费，App Store ¥88 或美区 $12.99 一次买断</td>
 </tr>
 </tbody>
 </table>
 <p>Logseq 的特性与协议基于 2026 年 12 月核对的公开文档。</p>
-<p>Mac 版在 <a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a> 以 MIT 开源免费提供（支持 <code>brew install --cask miaoyan</code>），<a href="https://apps.apple.com/app/id6759252269" target="_blank" rel="noopener">App Store</a> 通用版 ¥88（美区 $12.99）一次买断覆盖 Mac、iPhone 和 iPad，无订阅。</p>
+<p>Mac 版在 <a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a> 以 MIT 开源免费提供，也支持 <code>brew install --cask miaoyan</code>；<a href="https://apps.apple.com/app/id6759252269" target="_blank" rel="noopener">App Store</a> 通用版 ¥88、美区 $12.99 一次买断覆盖 Mac、iPhone 和 iPad，无订阅。</p>
 <h2 id="常见问题">常见问题</h2>
 <h3 id="妙言可以直接打开现有的-logseq-pages-和-journals-吗">妙言可以直接打开现有的 Logseq <code>pages/</code> 和 <code>journals/</code> 吗？</h3>
 <p>可以。这两个目录里本来就是 <code>.md</code> 文件，把妙言指向副本文件夹后侧栏会直接列出来，<code>.git</code> 这类隐藏目录会自动跳过。</p>
 <h3 id="logseq-里的-id-和-collapsed-属性行怎么办">Logseq 里的 <code>id::</code> 和 <code>collapsed::</code> 属性行怎么办？</h3>
-<p>不清理的话会在正文中显示为普通文本。用浏览器本地运行的 <a href="/zh/tools/notes-to-markdown/">Roam / Notion 转标准 Markdown 工具</a> 可以一键批量删掉这些属性行，同时跳过代码块内容。</p>
+<p>不清理的话会在正文中显示为普通文本。用浏览器本地运行的 <a href="/zh/tools/notes-to-markdown/">Roam / Notion 转标准 Markdown 工具</a> 可以一次批量删掉这些属性行，同时跳过代码块内容。</p>
 <h3 id="妙言在-iphone-和-ipad-上同步要额外付费吗">妙言在 iPhone 和 iPad 上同步要额外付费吗？</h3>
 <p>不需要单独买同步服务。把笔记目录放在 iCloud 云盘里，Mac、iPhone 和 iPad 打开同一份文件夹，由系统 iCloud 自动同步。</p>
 <h3 id="能同时用-logseq-和妙言打开同一个文件夹吗">能同时用 Logseq 和妙言打开同一个文件夹吗？</h3>

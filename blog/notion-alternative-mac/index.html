@@ -111,14 +111,14 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=6c7078242be9") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=d6a6620fae73") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=d9c9d9c0f53a") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=f200146108db") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1528,41 +1528,41 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
     <div class="blog-body">
 <p>If you use Notion mostly for personal notes, drafts and a private knowledge base, and want something faster, offline by default and stored as plain <code>.md</code> files on your own Mac, MiaoYan is a native Apple alternative. Every note is an ordinary Markdown file in a folder you choose, with split editor and preview, <code>[[wikilinks]]</code>, backlinks, <code>#tag</code> and <code>todo:</code> search, version history, Finder Quick Look and Word, PDF, HTML and PPT export. MiaoYan does not try to replace Notion's relational databases, permissions or team workspaces; it replaces the personal writing half with local files and one-time pricing.</p>
 <h2 id="why-solo-writers-leave-notion">Why solo writers leave Notion</h2>
-<p>Notion shines for team wikis, shared roadmaps and relational databases. For personal note-taking on a Mac, five complaints come up again and again:</p>
+<p>Notion works well for team wikis, shared roadmaps and relational databases. For personal note-taking on a Mac, five complaints come up again and again:</p>
 <ul>
 <li><strong>Offline reliability and startup speed.</strong> Notion is built around a cloud workspace. Even with offline downloads enabled on paid plans, opening a heavy Electron/web workspace feels noticeably slower than opening a local <code>.md</code> file from disk.</li>
 <li><strong>Data ownership and AI workflows.</strong> Notes live in Notion's proprietary block format on Notion's servers. You cannot point Git, Time Machine, <code>ripgrep</code> or local coding agents such as Claude Code and Codex directly at a folder of your own notes.</li>
 <li><strong>Messy exports.</strong> Notion's Markdown &amp; CSV export appends 32-character hexadecimal IDs to every file and folder, writes callouts as raw <code>&lt;aside&gt;</code> HTML and puts images inside UUID-suffixed subfolders.</li>
-<li><strong>Block friction when writing.</strong> Editing long prose across hundreds of independent blocks makes selecting across paragraphs, formatting code or moving text feel heavier than plain Markdown.</li>
-<li><strong>Ongoing subscription.</strong> Solo power features (longer version history, larger uploads, automatic offline pages) sit behind monthly plans ($10 to $20 per member per month as of late 2026).</li>
+<li><strong>Block overhead when writing.</strong> Editing long prose across hundreds of independent blocks makes selecting across paragraphs, formatting code or moving text feel heavier than plain Markdown.</li>
+<li><strong>Ongoing subscription.</strong> Longer version history, larger uploads and automatic offline pages sit behind monthly plans, priced around $10 to $20 per member per month billed annually as of late 2026.</li>
 </ul>
 <h2 id="what-miaoyan-gives-you-instead">What MiaoYan gives you instead</h2>
 <ul>
 <li><strong>Plain local files on Mac, iPhone and iPad.</strong> Notes live as <code>.md</code>, <code>.markdown</code> or <code>.txt</code> files in any folder you choose. Place the folder in iCloud Drive and the iPhone and iPad apps open the exact same notes with Handoff across devices. See <a href="/blog/local-first-markdown-notes/">Local-first Markdown notes</a>.</li>
-<li><strong>Instant native Swift speed.</strong> No Electron wrapper and no waiting for a server round trip before typing. Press Space on any <code>.md</code> file in Finder to read it with MiaoYan's native Quick Look extension.</li>
-<li><strong>Wikilinks, backlinks and search.</strong> Type <code>[[</code> for live title completion, rename a note and let MiaoYan rewrite incoming links automatically, view clickable backlinks in Note Info (<code>⌘⌥I</code>), and filter by <code>#tag</code> or <code>todo:</code>. See <a href="/blog/wikilinks-and-backlinks/">Wikilinks and backlinks</a>.</li>
-<li><strong>Built-in math, diagrams and publishing.</strong> Split source editor and synced preview (<code>⌘\</code>), KaTeX math and chemistry (<code>\ce</code>), Mermaid, PlantUML and Markmap diagrams, GitHub callouts (<code>&gt; [!NOTE]</code>), Reveal.js slides (<code>⌘4</code>), and native export to Word (<code>.docx</code>), PDF, HTML and image.</li>
-<li><strong>No subscription.</strong> The Mac app is free and MIT open source on GitHub, and one App Store purchase ($12.99 USD / ¥88 CNY) unlocks Mac, iPhone and iPad permanently.</li>
+<li><strong>Native Swift speed.</strong> No Electron wrapper and no waiting for a server round trip before typing. Press Space on any <code>.md</code> file in Finder to read it with MiaoYan's native Quick Look extension.</li>
+<li><strong>Wikilinks, backlinks and search.</strong> Type <code>[[</code> for live title completion, rename a note and let MiaoYan rewrite incoming links automatically, view clickable backlinks in Note Info at <code>⌘⌥I</code>, and filter by <code>#tag</code> or <code>todo:</code>. See <a href="/blog/wikilinks-and-backlinks/">Wikilinks and backlinks</a>.</li>
+<li><strong>Built-in math, diagrams and publishing.</strong> Split source editor and synced preview with <code>⌘\</code>, KaTeX math and <code>\ce</code> chemistry, Mermaid, PlantUML and Markmap diagrams, GitHub <code>&gt; [!NOTE]</code> callouts, Reveal.js slides with <code>⌘4</code>, and native export to <code>.docx</code> Word, PDF, HTML and image.</li>
+<li><strong>No subscription.</strong> The Mac app is free and MIT open source on GitHub, and one App Store purchase at $12.99 USD or ¥88 CNY unlocks Mac, iPhone and iPad permanently.</li>
 </ul>
 <h2 id="what-notion-still-does-better">What Notion still does better</h2>
-<p>Stay with Notion (or keep Notion solely for team work) if you rely on:</p>
+<p>Stay with Notion, or keep Notion for team work while moving personal notes out, if you rely on:</p>
 <ul>
 <li><strong>Relational databases and multi-view trackers.</strong> Kanban boards, calendars, rollups, formulas and filtered database views have no equivalent in a plain folder of Markdown files.</li>
-<li><strong>Live multiplayer editing and permissions.</strong> Shared teamspaces, inline comments, guest permissions and public web publishing are Notion's core strengths.</li>
+<li><strong>Live multiplayer editing and permissions.</strong> Shared teamspaces, inline comments, guest permissions and public web publishing are where Notion is hard to beat.</li>
 <li><strong>Windows, Linux or Android apps.</strong> MiaoYan is built natively for macOS, iOS and iPadOS only.</li>
 </ul>
 <p>For a broader look at cloud workspaces versus local vaults, see <a href="/blog/obsidian-vs-notion/">Obsidian vs Notion</a>.</p>
 <h2 id="how-to-export-from-notion-and-move-into-miaoyan">How to export from Notion and move into MiaoYan</h2>
-<p>Exporting raw Markdown from Notion leaves behind ugly 32-character UUIDs, broken relative links and <code>&lt;aside&gt;</code> HTML blocks. You can clean the entire export locally in three steps:</p>
+<p>Exporting raw Markdown from Notion leaves behind 32-character UUIDs, broken relative links and <code>&lt;aside&gt;</code> HTML blocks. You can clean the entire export locally in three steps:</p>
 <ol>
-<li><strong>Export Markdown &amp; CSV from Notion.</strong> Open a top-level page (or go to <strong>Settings &gt; General &gt; Export all workspace content</strong>), click <strong>Export</strong>, pick <strong>Markdown &amp; CSV</strong>, enable <strong>Include subpages</strong>, and download the <code>.zip</code>.</li>
-<li><strong>Clean the ZIP locally in your browser.</strong> Drop the downloaded <code>.zip</code> (even if Notion wrapped an inner <code>ExportPart-1.zip</code> inside it) into MiaoYan's <a href="/tools/notes-to-markdown/">Roam &amp; Notion to Markdown cleaner</a>. Everything runs 100% locally in your browser with zero uploads:
+<li><strong>Export Markdown &amp; CSV from Notion.</strong> Open a top-level page, or go to <strong>Settings &gt; General &gt; Export all workspace content</strong>, click <strong>Export</strong>, pick <strong>Markdown &amp; CSV</strong>, enable <strong>Include subpages</strong>, and download the <code>.zip</code>.</li>
+<li><strong>Clean the ZIP locally in your browser.</strong> Drop the downloaded <code>.zip</code> into MiaoYan's <a href="/tools/notes-to-markdown/">Roam &amp; Notion to Markdown cleaner</a>; it unpacks nested <code>ExportPart-1.zip</code> files automatically and runs locally in your browser with zero uploads:
    - Strips 32-character hexadecimal UUIDs from every folder and file name.
-   - Rewrites URL-encoded Notion internal links into clean <code>[[Wikilinks]]</code> (or standard relative <code>.md</code> links if you toggle Wikilinks off).
+   - Rewrites URL-encoded Notion internal links into clean <code>[[Wikilinks]]</code>, or standard relative <code>.md</code> links if you toggle Wikilinks off.
    - Converts <code>&lt;aside&gt;</code> callouts into standard <code>&gt; [!NOTE]</code>, <code>&gt; [!TIP]</code> or <code>&gt; [!WARNING]</code> blocks.
    - Moves page images out of UUID subfolders into a clean <code>i/</code> directory beside each note and updates every image path so MiaoYan renders them right away.
    - Keeps exported database <code>.csv</code> files alongside your notes with clean names.</li>
-<li><strong>Open the folder in MiaoYan.</strong> Unzip the cleaned archive into your notes directory (for example inside iCloud Drive), open MiaoYan Settings (<code>⌘,</code>), click <strong>Change</strong> next to <strong>Note Location</strong>, select the folder, and click <strong>Restart</strong>.</li>
+<li><strong>Open the folder in MiaoYan.</strong> Unzip the cleaned archive into your notes directory, such as inside iCloud Drive, press <code>⌘,</code> to open MiaoYan Settings, click <strong>Change</strong> next to <strong>Note Location</strong>, select the folder, and click <strong>Restart</strong>.</li>
 </ol>
 <p>For manual shell cleanup and Evernote comparisons, see <a href="/blog/migrate-notes-to-markdown/">Migrating notes to Markdown</a>.</p>
 <h2 id="side-by-side">Side by side</h2>
@@ -1582,33 +1582,33 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </tr>
 <tr>
 <td>Offline &amp; speed</td>
-<td>Partial offline cache; web/Electron runtime</td>
-<td>100% offline local files; native Swift 6</td>
+<td>Partial offline cache, web/Electron runtime</td>
+<td>Local offline files, native Swift 6</td>
 </tr>
 <tr>
 <td>Databases &amp; team sharing</td>
 <td>Relational databases, views, team permissions</td>
-<td>None (personal notes and writing)</td>
+<td>None, focused on personal notes and writing</td>
 </tr>
 <tr>
 <td>Links &amp; AI tools</td>
-<td>Cloud links; API required for tools</td>
-<td><code>[[Wikilinks]]</code>, backlinks; direct folder access for Git, <code>rg</code> and AI agents</td>
+<td>Cloud links, API required for tools</td>
+<td><code>[[Wikilinks]]</code>, backlinks, direct folder access for Git, <code>rg</code> and AI agents</td>
 </tr>
 <tr>
 <td>Export</td>
-<td>PDF, HTML, Markdown &amp; CSV (with UUIDs)</td>
-<td>Native Word (<code>.docx</code>), PDF, HTML, image, PPT</td>
+<td>PDF, HTML, Markdown &amp; CSV with UUIDs</td>
+<td>Native Word <code>.docx</code>, PDF, HTML, image, PPT</td>
 </tr>
 <tr>
 <td>Pricing</td>
-<td>Free tier; Plus $10/mo, Business $20/mo (annual)</td>
-<td>Free MIT Mac app (GitHub/Homebrew) or $12.99 one-time App Store universal purchase</td>
+<td>Free tier, Plus $10/mo, Business $20/mo billed annually</td>
+<td>Free MIT Mac app on GitHub/Homebrew or $12.99 one-time App Store universal purchase</td>
 </tr>
 </tbody>
 </table>
 <p>Notion's pricing and export behavior reflect its public documentation checked in December 2026.</p>
-<p>The Mac app is free and MIT open source on <a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a> (<code>brew install --cask miaoyan</code>), and the <a href="https://apps.apple.com/app/id6759252269" target="_blank" rel="noopener">App Store</a> version ($12.99 USD / ¥88 CNY one-time, no subscription) covers Mac, iPhone and iPad with one purchase.</p>
+<p>The Mac app is free and MIT open source on <a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a> and via <code>brew install --cask miaoyan</code>, and the <a href="https://apps.apple.com/app/id6759252269" target="_blank" rel="noopener">App Store</a> version at $12.99 USD or ¥88 CNY one-time covers Mac, iPhone and iPad with no subscription.</p>
 <h2 id="faq">FAQ</h2>
 <h3 id="how-do-i-remove-the-32-character-ids-from-a-notion-markdown-export">How do I remove the 32-character IDs from a Notion Markdown export?</h3>
 <p>Drop your exported Notion <code>.zip</code> directly into the browser-local <a href="/tools/notes-to-markdown/">Roam &amp; Notion to Markdown cleaner</a>. It strips the 32-character hexadecimal suffix from every folder and <code>.md</code> filename, updates internal links to match and moves page images into <code>i/</code> folders without uploading anything.</p>

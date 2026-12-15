@@ -29,8 +29,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=6c7078242be9" crossorigin fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=d9c9d9c0f53a" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=d6a6620fae73" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=f200146108db" crossorigin fetchpriority="high">
 <style id="site-css">
 /* MiaoYan site. Tokens and type follow mole.fit so the two read as one family;
    the accent is MiaoYan's own green and the footer its dark paper. */
@@ -113,14 +113,14 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=6c7078242be9") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=d6a6620fae73") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=d9c9d9c0f53a") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=f200146108db") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1504,7 +1504,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Mac 上的 Roam Research 轻量替代品：回归本地 Markdown 双链笔记", "item": "https://miaoyan.app/zh/blog/roam-research-alternative-mac/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/roam-research-alternative-mac/#article", "headline": "Mac 上的 Roam Research 轻量替代品：回归本地 Markdown 双链笔记", "description": "不想再为 Roam Research 每月 $15 的云端订阅买单？对比妙言的本地 .md 文件、双链与反向链接、买断制价格，附 Roam 导出清理与迁移步骤。", "url": "https://miaoyan.app/zh/blog/roam-research-alternative-mac/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/roam-research-alternative-mac/", "datePublished": "2026-12-13", "dateModified": "2026-12-13", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/roam-research-alternative-mac.webp", "timeRequired": "PT7M", "articleSection": "笔记管理", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "妙言能直接打开 Roam Research 导出的 Markdown 吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以，妙言直接读取任何 .md 文件夹。不过先过一遍浏览器本地运行的 Roam / Notion 转标准 Markdown 工具 会省心很多，能把 {{[[TODO]]}}、^^高亮^^、#[[标签]] 和英文日期文件名一次整理干净。"}}, {"@type": "Question", "name": "取消 Roam 订阅后，以前上传的图片还会显示吗？", "acceptedAnswer": {"@type": "Answer", "text": "不会长期保证。直接拖进 Roam 的图片存在 Roam 的 Firebase 服务器上，Markdown 导出里只留了远程网址。取消订阅前建议把重要图片下载到本地 i/ 目录。"}}, {"@type": "Question", "name": "妙言支持 Roam 的 ((块引用)) 或关系图谱吗？", "acceptedAnswer": {"@type": "Answer", "text": "不支持。妙言把链接粒度保持在整篇笔记（[[标题]]）和小节标题（[[标题#小节]]），在文档信息浮层（⌘⌥I）里以反向链接列表显示引用关系，不做可视化图谱。"}}, {"@type": "Question", "name": "价格上妙言和 Roam Research 差多少？", "acceptedAnswer": {"@type": "Answer", "text": "Roam Research 没有免费版，每月 $15（每年 $165）。妙言 Mac 版在 GitHub 上 MIT 开源免费，App Store 版 ¥88（美区 $12.99）一次买断即可同时在 Mac、iPhone 和 iPad 上使用，后续无任何订阅费。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Mac 上的 Roam Research 轻量替代品：回归本地 Markdown 双链笔记", "item": "https://miaoyan.app/zh/blog/roam-research-alternative-mac/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/roam-research-alternative-mac/#article", "headline": "Mac 上的 Roam Research 轻量替代品：回归本地 Markdown 双链笔记", "description": "不想再为 Roam Research 每月 $15 的云端订阅买单？对比妙言的本地 .md 文件、双链与反向链接、买断制价格，附 Roam 导出清理与迁移步骤。", "url": "https://miaoyan.app/zh/blog/roam-research-alternative-mac/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/roam-research-alternative-mac/", "datePublished": "2026-12-13", "dateModified": "2026-12-13", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/roam-research-alternative-mac.webp", "timeRequired": "PT7M", "articleSection": "笔记管理", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "妙言能直接打开 Roam Research 导出的 Markdown 吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以，妙言直接读取任何 .md 文件夹。不过先过一遍浏览器本地运行的 Roam / Notion 转标准 Markdown 工具 会省心很多，能把 {{[[TODO]]}}、^^高亮^^、#[[标签]] 和英文日期文件名一次整理干净。"}}, {"@type": "Question", "name": "取消 Roam 订阅后，以前上传的图片还会显示吗？", "acceptedAnswer": {"@type": "Answer", "text": "不会长期保证。直接拖进 Roam 的图片存在 Roam 的 Firebase 服务器上，Markdown 导出里只留了远程网址。取消订阅前建议把重要图片下载到本地 i/ 目录。"}}, {"@type": "Question", "name": "妙言支持 Roam 的 ((块引用)) 或关系图谱吗？", "acceptedAnswer": {"@type": "Answer", "text": "不支持。妙言把链接粒度保持在整篇笔记 [[标题]] 和小节标题 [[标题#小节]]，在按 ⌘⌥I 打开的文档信息里以反向链接列表显示引用关系，不做可视化图谱。"}}, {"@type": "Question", "name": "价格上妙言和 Roam Research 差多少？", "acceptedAnswer": {"@type": "Answer", "text": "Roam Research 没有免费版，每月 $15、每年 $165。妙言 Mac 版在 GitHub 上 MIT 开源免费，App Store 版 ¥88、美区 $12.99 一次买断就能同时在 Mac、iPhone 和 iPad 上用，后续没有任何订阅费。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1528,39 +1528,39 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
     <p class="blog-meta"><span><a href="/zh/blog/#topic-notes">笔记管理</a></span><span><time datetime="2026-12-13">2026年12月13日</time></span><span>约 7 分钟</span></p>
     <figure class="blog-cover" aria-hidden="true"><img src="/img/blog/cards/roam-research-alternative-mac.webp" width="1600" height="900" alt="" fetchpriority="high"></figure>
     <div class="blog-body">
-<p>如果你当年是因为双链和轻量记录开始用 Roam Research，现在不想继续付每月 $15（每年 $165）的订阅费，也想把笔记变成随时能给本地编辑器和 AI 工具读写的纯文本 <code>.md</code> 文件，妙言是一个更轻的原生 Mac、iPhone 和 iPad 替代选择。笔记就存在你自己选定的文件夹里，内置 <code>[[双链]]</code> 补全、反向链接、<code>#标签</code> 与 <code>todo:</code> 筛选、版本历史，以及 Word、PDF、HTML 和 PPT 导出。不过要先说清楚边界：妙言不是块级大纲工具，刻意不做 <code>((块ID))</code> 块引用、关系图谱、Datalog 查询和多人实时协作。</p>
+<p>如果你当年是因为双链和轻量记录开始用 Roam Research，现在不想继续付每月 $15、每年 $165 的订阅费，也想把笔记变成随时能给本地编辑器和 AI 工具读写的纯文本 <code>.md</code> 文件，妙言是一个更轻的原生 Mac、iPhone 和 iPad 替代选择。笔记就存在你自己选定的文件夹里，内置 <code>[[双链]]</code> 补全、反向链接、<code>#标签</code> 与 <code>todo:</code> 筛选、版本历史，以及 Word、PDF、HTML 和 PPT 导出。先说清楚边界：妙言不是块级大纲工具，刻意不做 <code>((块ID))</code> 块引用、关系图谱、Datalog 查询和多人实时协作。</p>
 <h2 id="为什么不少人想离开-roam-research">为什么不少人想离开 Roam Research</h2>
-<p>Roam Research 开创了现代双链笔记的范式：每日笔记、<code>[[页面双链]]</code>、块级引用和侧边栏大纲。重度大纲用户依然有理由留下，但更多人离开通常出于四个现实原因：</p>
+<p>Roam Research 带火了每日笔记、<code>[[页面双链]]</code>、块级引用和侧边栏大纲这套用法。重度大纲用户依然有理由留下，但更多人离开通常是因为四个现实问题：</p>
 <ul>
-<li><strong>订阅门槛高且没有免费版。</strong> Roam 定价 $15/月（$165/年），2020 年花 $500 买的五年 Believer 计划也在 2025 到 2026 年集中到期，每年续费成本不低。</li>
-<li><strong>云端数据库锁定，难接本地 AI 工作流。</strong> 笔记存在 Roam 的云端图数据库里，直接上传的图片托管在 Firebase 服务器。你没法在访达里直接管理 <code>.md</code> 文件，也没法直接让 Claude Code、Codex 或 <code>ripgrep</code> 扫描你的笔记目录。</li>
-<li><strong>Web 套壳性能与移动端摩擦。</strong> Roam 本质是网页应用，打开速度和苹果生态原生手感跟 Swift 原生应用有明显差距。</li>
-<li><strong>拿大纲写长文反而是负担。</strong> 每句话都嵌在圆点列表里，记碎片灵感很顺手，但一旦想整理成文章、技术文档或发给同事的 Word/PDF，反而要花时间去圆点和调格式。</li>
+<li><strong>订阅贵，而且没有免费版。</strong> Roam 定价 $15/月、年付 $165，2020 年花 $500 买的五年 Believer 计划也在 2025 到 2026 年集中到期，每年续费并不便宜。</li>
+<li><strong>云端数据库锁定，难接本地 AI 工具。</strong> 笔记存在 Roam 的云端图数据库里，直接上传的图片托管在 Firebase 服务器上。你没法在访达里直接管理 <code>.md</code> 文件，也没法让 Claude Code、Codex 或 <code>ripgrep</code> 直接扫描你的笔记目录。</li>
+<li><strong>Web 应用的手感和速度有限。</strong> Roam 本身是网页应用，打开速度和在 Mac、iPhone 上的原生手感跟 Swift 原生应用差着一截。</li>
+<li><strong>拿大纲写长文反而是负担。</strong> 每句话都嵌在圆点列表里，记碎片灵感顺手，真要整理成文章、技术文档或发给同事的 Word 和 PDF，反而要花时间去圆点、调格式。</li>
 </ul>
-<h2 id="哪些习惯能无缝搬进妙言">哪些习惯能无缝搬进妙言</h2>
-<p>如果你在 Roam 里 90% 的日常其实是写笔记、按标题互链、记日志和回头检索，妙言原生就覆盖了这些场景：</p>
+<h2 id="哪些习惯能直接带进妙言">哪些习惯能直接带进妙言</h2>
+<p>如果你在 Roam 里日常主要就是写笔记、按标题互链、记日志和回头搜内容，妙言原生就接得住：</p>
 <ul>
-<li><strong>纯本地 <code>.md</code> 文件夹。</strong> 每篇笔记就是普通 <code>.md</code>、<code>.markdown</code> 或 <code>.txt</code> 文件。把文件夹放在 iCloud 云盘里，iPhone 和 iPad 版妙言打开的是同一份文件，并支持三端接力（Handoff）。见 <a href="/zh/blog/local-first-markdown-notes/">本地优先的 Markdown 笔记</a>。</li>
-<li><strong>双链与反向链接。</strong> 输入 <code>[[</code> 弹出全库实时标题补全，支持 <code>[[标题]]</code>、<code>[[标题|别名]]</code> 与 <code>[[标题#小节]]</code>；在妙言里重命名笔记会自动更新所有入链；按 <code>⌘⌥I</code> 打开文档信息就能直接点击查看反向链接。见 <a href="/zh/blog/wikilinks-and-backlinks/">Markdown 笔记里的 Wikilink 与反向链接</a>。</li>
-<li><strong>快速搜索与待办筛选。</strong> 全文检索之外支持 <code>#标签</code>（同时匹配正文里的 <code>#标签</code> 和 YAML front matter 的 <code>tags:</code>）以及 <code>todo:</code> 筛选未完成任务。</li>
-<li><strong>开箱即用的写作与导出闭环。</strong> 左右分栏实时预览（<code>⌘\</code>）、KaTeX 数学与化学公式（<code>\ce</code>）、Mermaid / PlantUML / Markmap 图表、<code>==高亮==</code>、GitHub 风格提示块、PPT 演示模式（<code>⌘4</code>）、访达空格快速预览（Quick Look），以及直接导出 Word（<code>.docx</code>）、PDF、HTML 和长图。</li>
-<li><strong>对终端和 AI Agent 天然友好。</strong> 因为一切都是本地纯文本，自带的 <code>miao</code> 命令行工具和各类本地 AI 编程助手都能直接读取和检索。</li>
+<li><strong>纯本地 <code>.md</code> 文件夹。</strong> 每篇笔记就是普通 <code>.md</code>、<code>.markdown</code> 或 <code>.txt</code> 文件。把文件夹放在 iCloud 云盘里，iPhone 和 iPad 版妙言打开的是同一份文件，也支持三端接力 Handoff。见 <a href="/zh/blog/local-first-markdown-notes/">本地优先的 Markdown 笔记</a>。</li>
+<li><strong>双链与反向链接。</strong> 输入 <code>[[</code> 弹出全库实时标题补全，支持 <code>[[标题]]</code>、<code>[[标题|别名]]</code> 与 <code>[[标题#小节]]</code>；在妙言里重命名笔记会自动更新所有入链；按 <code>⌘⌥I</code> 打开文档信息就能直接点开反向链接。见 <a href="/zh/blog/wikilinks-and-backlinks/">Markdown 笔记里的 Wikilink 与反向链接</a>。</li>
+<li><strong>快速搜索与待办筛选。</strong> 除了全文检索，还支持 <code>#标签</code> 同时匹配正文里的 <code>#标签</code> 和 YAML front matter 里的 <code>tags:</code>，也支持用 <code>todo:</code> 筛出未完成任务。</li>
+<li><strong>内置预览与多格式导出。</strong> 按 <code>⌘\</code> 打开左右分栏实时预览，支持 KaTeX 数学与 <code>\ce</code> 化学公式、Mermaid / PlantUML / Markmap 图表、<code>==高亮==</code>、GitHub 风格提示块、按 <code>⌘4</code> 进入 PPT 演示模式、访达空格快速预览，也能直接导出 <code>.docx</code> 格式 Word、PDF、HTML 和长图。</li>
+<li><strong>终端和 AI Agent 直接读写。</strong> 所有笔记都是本地纯文本，自带的 <code>miao</code> 命令行工具和各类本地 AI 编程助手都能直接读取和检索。</li>
 </ul>
 <h2 id="妙言刻意不做的东西">妙言刻意不做的东西</h2>
-<p>迁移前把这些差异看清，避免踩坑：</p>
+<p>迁移前把这些差异看清，免得搬完才发现不顺手：</p>
 <ul>
 <li><strong>不是块级大纲编辑器。</strong> 妙言以文章和文档为中心，不强制每行都是圆点块。</li>
-<li><strong>没有 <code>((块ID))</code> 块引用与嵌入。</strong> 双链指向整篇笔记（<code>[[标题]]</code>）或标题小节（<code>[[标题#小节]]</code>）。</li>
+<li><strong>没有 <code>((块ID))</code> 块引用与嵌入。</strong> 双链指向整篇笔记 <code>[[标题]]</code> 或标题小节 <code>[[标题#小节]]</code>。</li>
 <li><strong>没有关系图谱和 Datalog 查询。</strong> 笔记关联通过反向链接列表呈现，查找靠全文搜索、<code>#标签</code> 和 <code>todo:</code>。</li>
 <li><strong>没有多人实时协作。</strong> 妙言面向个人写作和本地知识库。</li>
 </ul>
-<p>如果你的工作流强依赖块级嵌入、Discourse Graphs 或团队多人实时大纲，继续留在 Roam，或者转向 Logseq / Tana 会更合适。如果你只想摆脱订阅和折腾、回到安静顺手的原生本地写作，妙言是更轻的选择。</p>
+<p>如果你的工作流离不开块级嵌入、Discourse Graphs 或团队多人实时大纲，继续留在 Roam，或者换到 Logseq 和 Tana 会更合适。如果你只想摆脱订阅和折腾，回到安静顺手的原生本地写作，妙言轻得多。</p>
 <h2 id="如何从-roam-research-导出并迁入妙言">如何从 Roam Research 导出并迁入妙言</h2>
 <ol>
-<li><strong>在 Roam 里导出 Markdown。</strong> 点图谱右上角的 <code>•••</code> 菜单，选择 <strong>Export All</strong>，格式选 <strong>Markdown</strong> 下载 <code>.zip</code> 压缩包（建议顺手再导一份 JSON 留作原始冷备）。</li>
-<li><strong>清理 Roam 专有语法。</strong> Roam 导出的 Markdown 里混着 <code>{{[[TODO]]}}</code> / <code>{{[[DONE]]}}</code>、<code>#[[多词标签]]</code>、<code>^^高亮^^</code>、英文自然语言日期文件名（如 <code>January 2nd, 2026.md</code>）和全篇顶层圆点缩进。把导出的 <code>.zip</code> 或单篇 <code>.md</code> 直接拖进妙言官网的 <a href="/zh/tools/notes-to-markdown/">Roam / Notion 转标准 Markdown 工具</a>：全程浏览器本地运行不上传，一键把日期文件名改成 <code>YYYY-MM-DD.md</code>、转好任务框和高亮，并自动统计残留的 <code>((块引用))</code> 和 Firebase 云端图片链接。</li>
+<li><strong>在 Roam 里导出 Markdown。</strong> 点图谱右上角的 <code>•••</code> 菜单，选择 <strong>Export All</strong>，格式选 <strong>Markdown</strong> 下载 <code>.zip</code> 压缩包，顺手再导一份 JSON 留作原始备份更稳妥。</li>
+<li><strong>清理 Roam 专有语法。</strong> Roam 导出的 Markdown 里混着 <code>{{[[TODO]]}}</code>、<code>{{[[DONE]]}}</code>、<code>#[[多词标签]]</code>、<code>^^高亮^^</code>、像 <code>January 2nd, 2026.md</code> 这样的英文日期文件名，以及全篇顶层圆点缩进。把导出的 <code>.zip</code> 或单篇 <code>.md</code> 直接拖进妙言官网的 <a href="/zh/tools/notes-to-markdown/">Roam / Notion 转标准 Markdown 工具</a>，全程在浏览器本地跑，不上传服务器，一次把日期文件名改成 <code>YYYY-MM-DD.md</code>、转好任务框和高亮，并统计残留的 <code>((块引用))</code> 和 Firebase 云端图片链接。</li>
 <li><strong>停订前先保存云端图片。</strong> Roam 里直接上传的图片存在 <code>firebasestorage.googleapis.com</code>，退订后外链可能失效。工具提示检测到 Firebase 链接时，记得把需要的图片下载到笔记旁边的 <code>i/</code> 目录里。</li>
-<li><strong>用妙言打开清理后的文件夹。</strong> 把下载的干净 <code>.zip</code> 解压到笔记目录（例如 iCloud 云盘），在妙言里按 <code>⌘,</code> 打开设置，点「笔记位置」旁的「更改」选中该文件夹，然后重启即可。</li>
+<li><strong>用妙言打开清理后的文件夹。</strong> 把下载的干净 <code>.zip</code> 解压到笔记目录，比如 iCloud 云盘里，在妙言里按 <code>⌘,</code> 打开设置，点「笔记位置」旁的「更改」选中该文件夹，重启即可。</li>
 </ol>
 <p>迁入后如果想延续每天一篇日志的习惯，可以参考 <a href="/zh/blog/daily-notes-markdown/">用普通 Markdown 文件写每日笔记</a>。</p>
 <h2 id="并排对照">并排对照</h2>
@@ -1591,31 +1591,31 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <tr>
 <td>离线与 AI 兼容</td>
 <td>云端优先，需导出或接口</td>
-<td>100% 本地离线文件，<code>rg</code>、Git 与 AI Agent 直接读取</td>
+<td>本地离线文件，<code>rg</code>、Git 与 AI Agent 直接读取</td>
 </tr>
 <tr>
 <td>导出发布</td>
 <td>Markdown / JSON / EDN 导出</td>
-<td>原生导出 Word（<code>.docx</code>）、PDF、HTML、长图与 PPT</td>
+<td>原生导出 Word <code>.docx</code>、PDF、HTML、长图与 PPT</td>
 </tr>
 <tr>
 <td>架构与价格</td>
-<td>Web 应用；$15/月（$165/年），无免费版</td>
-<td>Swift 6 原生；Mac 版 MIT 开源免费（GitHub/Homebrew），App Store ¥88（美区 $12.99）一次买断覆盖 Mac、iPhone、iPad，无订阅</td>
+<td>Web 应用，$15/月或 $165/年，无免费版</td>
+<td>Swift 6 原生，Mac 版在 GitHub 和 Homebrew 开源免费，App Store ¥88 或美区 $12.99 一次买断覆盖三端，无订阅</td>
 </tr>
 </tbody>
 </table>
-<p>Roam Research 的价格与导出说明基于 2026 年 12 月核对的公开信息，最新条款请以其官网为准。</p>
-<p>Mac 版在 <a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a> 以 MIT 协议开源免费提供（支持 <code>brew install --cask miaoyan</code>），<a href="https://apps.apple.com/app/id6759252269" target="_blank" rel="noopener">App Store</a> 通用版 ¥88（美区 $12.99）一次买断覆盖 Mac、iPhone 和 iPad，无订阅。</p>
+<p>Roam Research 的价格与导出说明基于 2026 年 12 月核对的公开信息，最新条款以官网为准。</p>
+<p>Mac 版在 <a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a> 以 MIT 协议开源免费提供，也支持 <code>brew install --cask miaoyan</code>；<a href="https://apps.apple.com/app/id6759252269" target="_blank" rel="noopener">App Store</a> 通用版 ¥88、美区 $12.99 一次买断覆盖 Mac、iPhone 和 iPad，无订阅。</p>
 <h2 id="常见问题">常见问题</h2>
 <h3 id="妙言能直接打开-roam-research-导出的-markdown-吗">妙言能直接打开 Roam Research 导出的 Markdown 吗？</h3>
 <p>可以，妙言直接读取任何 <code>.md</code> 文件夹。不过先过一遍浏览器本地运行的 <a href="/zh/tools/notes-to-markdown/">Roam / Notion 转标准 Markdown 工具</a> 会省心很多，能把 <code>{{[[TODO]]}}</code>、<code>^^高亮^^</code>、<code>#[[标签]]</code> 和英文日期文件名一次整理干净。</p>
 <h3 id="取消-roam-订阅后以前上传的图片还会显示吗">取消 Roam 订阅后，以前上传的图片还会显示吗？</h3>
 <p>不会长期保证。直接拖进 Roam 的图片存在 Roam 的 Firebase 服务器上，Markdown 导出里只留了远程网址。取消订阅前建议把重要图片下载到本地 <code>i/</code> 目录。</p>
 <h3 id="妙言支持-roam-的-块引用-或关系图谱吗">妙言支持 Roam 的 <code>((块引用))</code> 或关系图谱吗？</h3>
-<p>不支持。妙言把链接粒度保持在整篇笔记（<code>[[标题]]</code>）和小节标题（<code>[[标题#小节]]</code>），在文档信息浮层（<code>⌘⌥I</code>）里以反向链接列表显示引用关系，不做可视化图谱。</p>
+<p>不支持。妙言把链接粒度保持在整篇笔记 <code>[[标题]]</code> 和小节标题 <code>[[标题#小节]]</code>，在按 <code>⌘⌥I</code> 打开的文档信息里以反向链接列表显示引用关系，不做可视化图谱。</p>
 <h3 id="价格上妙言和-roam-research-差多少">价格上妙言和 Roam Research 差多少？</h3>
-<p>Roam Research 没有免费版，每月 $15（每年 $165）。妙言 Mac 版在 GitHub 上 MIT 开源免费，App Store 版 ¥88（美区 $12.99）一次买断即可同时在 Mac、iPhone 和 iPad 上使用，后续无任何订阅费。</p>
+<p>Roam Research 没有免费版，每月 $15、每年 $165。妙言 Mac 版在 GitHub 上 MIT 开源免费，App Store 版 ¥88、美区 $12.99 一次买断就能同时在 Mac、iPhone 和 iPad 上用，后续没有任何订阅费。</p>
     </div>
   </article>
   <aside class="blog-cta" aria-label="在 Mac、iPhone 和 iPad 上用妙言写作">

@@ -1,19 +1,19 @@
-If you use Logseq on Mac because you want local Markdown files and bidirectional links, yet find the outliner format, block metadata (`id::`, `collapsed::`) or database-graph transition heavier than your writing actually needs, MiaoYan is a lighter native Apple alternative. It opens a plain folder of `.md` files with `[[wikilinks]]`, live title completion, backlinks, `#tag` and `todo:` search, version history and direct Word, PDF, HTML and PPT export. It is not a block outliner, so it intentionally omits block embeds, Datalog queries, spaced-repetition flashcards and PDF annotation.
+If you use Logseq on Mac because you want local Markdown files and bidirectional links, yet find the outliner format, `id::` and `collapsed::` block metadata or database-graph transition heavier than your writing needs, MiaoYan is a lighter native Apple alternative. It opens a plain folder of `.md` files with `[[wikilinks]]`, live title completion, backlinks, `#tag` and `todo:` search, version history and direct Word, PDF, HTML and PPT export. It is not a block outliner, so it intentionally omits block embeds, Datalog queries, spaced-repetition flashcards and PDF annotation.
 
 ## Why some Logseq users look for something simpler
 
-Logseq earned a loyal following as an open-source, local-first alternative to Roam Research. At the same time, three recurring points push writers toward a simpler document editor:
+Logseq earned a loyal following as an open-source, local-first alternative to Roam Research. At the same time, three recurring issues push writers toward a simpler document editor:
 
 - **Outliner formatting leaks into plain files.** Every paragraph lives as an indented bullet, often alongside `id::` or `collapsed::` property lines. Opening a Logseq `.md` file in another editor, GitHub or a static site generator usually requires cleanup first.
-- **Database transition concerns.** As Logseq invests in its database-backed graph architecture for performance and syncing, users who chose it specifically for simple, human-readable `.md` files on disk sometimes want an app whose only format will always be plain Markdown files.
-- **Electron footprint versus native Apple apps.** Logseq runs on Electron across desktop platforms; if you only use Mac, iPhone and iPad, a native Swift app starts faster, uses less memory and integrates with iCloud Drive, Finder Quick Look and Handoff.
+- **Database transition concerns.** As Logseq invests in its database-backed graph architecture for performance and syncing, users who chose it specifically for simple, human-readable `.md` files on disk sometimes want an app whose only format stays plain Markdown files.
+- **Electron footprint versus native Apple apps.** Logseq runs on Electron across desktop platforms; if you only use Mac, iPhone and iPad, a native Swift app starts faster, uses less memory and works with iCloud Drive, Finder Quick Look and Handoff.
 
 ## What carries over from Logseq to MiaoYan
 
 - **Local Markdown files in your own folder.** Put your `pages/` and `journals/` folders anywhere on disk or inside iCloud Drive and MiaoYan reads them directly. See [Local-first Markdown notes](/blog/local-first-markdown-notes/).
-- **Wikilinks and backlinks.** Standard `[[Note Title]]` links, `[[Title|alias]]`, `[[Title#Heading]]`, automatic link rewrites when you rename a note inside MiaoYan, and clickable backlinks in Note Info (`⌘⌥I`). See [Wikilinks and backlinks](/blog/wikilinks-and-backlinks/).
-- **Search and tasks.** Full-text search, `#tag` filtering (both inline `#tag` and YAML front matter `tags:`) and `todo:` to surface every note with open `- [ ]` checkboxes.
-- **Built-in publishing and diagrams.** Split source editor and live preview (`⌘\`), KaTeX math and chemistry, Mermaid, PlantUML and Markmap mind maps, PPT mode (`⌘4`), and one-click export to Word (`.docx`), PDF, HTML and image.
+- **Wikilinks and backlinks.** Standard `[[Note Title]]` links, `[[Title|alias]]`, `[[Title#Heading]]`, automatic link rewrites when you rename a note inside MiaoYan, and clickable backlinks in Note Info at `⌘⌥I`. See [Wikilinks and backlinks](/blog/wikilinks-and-backlinks/).
+- **Search and tasks.** Full-text search, `#tag` filtering across inline `#tag` and YAML front matter `tags:`, and `todo:` to list every note with open `- [ ]` checkboxes.
+- **Built-in publishing and diagrams.** Split source editor and live preview with `⌘\`, KaTeX math and chemistry, Mermaid, PlantUML and Markmap mind maps, PPT mode with `⌘4`, and direct export to `.docx` Word, PDF, HTML and image.
 - **Native Mac, iPhone and iPad.** One App Store purchase covers all three devices over iCloud Drive, while the Mac source stays free and MIT open source on GitHub.
 
 ## What stays behind in Logseq
@@ -21,18 +21,18 @@ Logseq earned a loyal following as an open-source, local-first alternative to Ro
 Before switching, check whether you rely on any of these Logseq features:
 
 - **Block-based outlining and `((block-id))` references.** MiaoYan edits documents, not bullet graphs.
-- **Queries (`{{query ...}}`) and task states (`LATER`, `NOW`, `WAITING`).** MiaoYan uses standard Markdown `- [ ]` / `- [x]` checkboxes and `todo:` search.
+- **Queries like `{{query ...}}` and task states `LATER`, `NOW`, `WAITING`.** MiaoYan uses standard Markdown `- [ ]` and `- [x]` checkboxes and `todo:` search.
 - **Built-in PDF annotation and flashcards.** Not in MiaoYan.
-- **Plugin marketplace and Linux/Windows desktop apps.** MiaoYan is Apple-only (macOS, iOS, iPadOS) with no plugin system.
+- **Plugin marketplace and Linux/Windows desktop apps.** MiaoYan is built for macOS, iOS and iPadOS with no plugin system.
 
-If you live inside Logseq queries, PDF highlights or flashcards, stay with Logseq. If you mainly write, link and read plain Markdown notes across Apple devices, MiaoYan removes a lot of daily friction.
+If you live inside Logseq queries, PDF highlights or flashcards, stay with Logseq. If you mainly write, link and read plain Markdown notes across Apple devices, MiaoYan stays out of your way.
 
 ## How to move a Logseq folder into MiaoYan
 
 1. **Duplicate your graph folder first.** Make a copy in Finder so your Logseq graph stays untouched while you test.
-2. **Clean Logseq-specific syntax (optional but tidy).** Logseq `.md` files often include `id::`, `collapsed::`, `TODO` / `DOING` / `DONE` bullets and top-level bullet indentation. Drop individual `.md` files or a zipped copy of `pages/` and `journals/` into MiaoYan's browser-local [Roam & Notion to Markdown cleaner](/tools/notes-to-markdown/) to strip block properties, convert tasks to `- [ ]` / `- [x]` and optionally flatten top-level bullets into clean prose.
-3. **Check daily note filenames.** Logseq names journal files `2026_12_13.md` by default (underscores) unless configured to `YYYY-MM-DD`. Either format opens fine in MiaoYan; renaming `_` to `-` matches ISO dates and works nicely with [Daily notes in Markdown](/blog/daily-notes-markdown/).
-4. **Point MiaoYan at the folder.** Open Settings (`⌘,`), click **Change** next to **Note Location**, select the copied folder, and click **Restart**.
+2. **Clean Logseq-specific syntax.** This step is optional, though it tidies up old files fast. Logseq `.md` files often include `id::`, `collapsed::`, `TODO` / `DOING` / `DONE` bullets and top-level bullet indentation. Drop individual `.md` files or a zipped copy of `pages/` and `journals/` into MiaoYan's browser-local [Roam & Notion to Markdown cleaner](/tools/notes-to-markdown/) to strip block properties, convert tasks to `- [ ]` and `- [x]` and optionally flatten top-level bullets into plain prose.
+3. **Check daily note filenames.** Logseq names journal files `2026_12_13.md` with underscores by default unless configured to `YYYY-MM-DD`. Either format opens fine in MiaoYan; renaming `_` to `-` matches ISO dates and works cleanly with [Daily notes in Markdown](/blog/daily-notes-markdown/).
+4. **Point MiaoYan at the folder.** Press `⌘,` to open Settings, click **Change** next to **Note Location**, select the copied folder, and click **Restart**.
 
 ## Side by side
 
@@ -41,18 +41,18 @@ If you live inside Logseq queries, PDF highlights or flashcards, stay with Logse
 | Storage | Local Markdown/Org files or DB graph | Local folder of plain `.md` files |
 | Editing model | Strict block outliner | Source editor with split live preview |
 | Links & backlinks | `[[Page]]`, `((block))`, queries, graph | `[[Title]]`, `[[Title\|alias]]`, `[[Title#Heading]]`, backlinks |
-| Diagrams & export | Plugins; basic export | Built-in Mermaid, Markmap, KaTeX, Word, PDF, HTML, PPT |
-| Platforms & price | macOS, Windows, Linux, iOS, Android; open source (AGPL), paid Sync | macOS, iOS, iPadOS; native Swift 6, free MIT Mac app or $12.99 one-time App Store purchase |
+| Diagrams & export | Plugins, basic export | Built-in Mermaid, Markmap, KaTeX, Word, PDF, HTML, PPT |
+| Platforms & price | macOS, Windows, Linux, iOS, Android; AGPL open source, paid Sync | macOS, iOS, iPadOS; native Swift 6, free MIT Mac app or $12.99 one-time App Store purchase |
 
 Logseq's features and licensing reflect its public documentation checked in December 2026.
 
-The Mac app is free and MIT open source on [GitHub](https://github.com/tw93/MiaoYan) (`brew install --cask miaoyan`), and the [App Store](https://apps.apple.com/app/id6759252269) version ($12.99 USD / ¥88 CNY one-time, no subscription) covers Mac, iPhone and iPad with one purchase.
+The Mac app is free and MIT open source on [GitHub](https://github.com/tw93/MiaoYan) and via `brew install --cask miaoyan`, and the [App Store](https://apps.apple.com/app/id6759252269) version at $12.99 USD or ¥88 CNY one-time covers Mac, iPhone and iPad with no subscription.
 
 ## FAQ
 
 ### Can MiaoYan open my existing Logseq `pages/` and `journals/` folders?
 
-Yes. Both folders contain ordinary `.md` files, so pointing MiaoYan at a copy of your Logseq directory shows them immediately in the sidebar, while skipping hidden folders such as `.git` or `logseq/`.
+Yes. Both folders contain ordinary `.md` files, so pointing MiaoYan at a copy of your Logseq directory shows them right away in the sidebar, while skipping hidden folders such as `.git` or `logseq/`.
 
 ### What happens to Logseq `id::` and `collapsed::` lines?
 
