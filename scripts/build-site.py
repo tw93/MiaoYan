@@ -889,16 +889,19 @@ MORE_APPS_TITLE = {
 MORE_APPS = (
     ("Mole", "鼹", "zh-Hans", "https://mole.fit", {
         "zh": "/zh/", "tw": "/tw/", "ja": "/ja/", "ko": "/ko/", "de": "/de/", "fr": "/fr/", "es": "/es/",
-    }),
+    }, ""),
     ("Yado", "宿", "zh-Hant", "https://yado.house", {
         "zh": "/zh/", "tw": "/tw/", "de": "/de/", "fr": "/fr/", "es": "/es/",
-    }),
+    }, ""),
+    ("Clam", "潮", "zh-Hans", "https://clam.day", {
+        "zh": "/zh/", "tw": "/zh/", "de": "/de/", "fr": "/fr/",
+    }, "foot-new"),
     ("Pake", "殼", "zh-Hant", "https://pake.run", {
         "zh": "/zh", "tw": "/tw", "de": "/de", "fr": "/fr",
-    }),
+    }, ""),
     ("Kaku", "書", "zh-Hant", "https://kaku.fun", {
         "zh": "/zh", "tw": "/zh",
-    }),
+    }, ""),
 )
 
 
@@ -940,8 +943,8 @@ def footer_html(key, *, faq_href="#faq", tools_new_tab=False):
         f'<a href="{tool_path(key, "netnewswire-theme")}"{tab}>{esc(NNW_LABEL[key])}</a></div>'
         f'<div class="foot-col"><p class="foot-col-title">{esc(MORE_APPS_TITLE[key])}</p>'
         + "".join(
-            f'<a href="{url}{routes.get(key, "")}"{ext}>{name} <span class="foot-cn" lang="{han_lang}">{han}</span></a>'
-            for name, han, han_lang, url, routes in MORE_APPS
+            f'<a{f" class=\"{cls}\"" if cls else ""} href="{url}{routes.get(key, "")}"{ext}>{name} <span class="foot-cn" lang="{han_lang}">{han}</span></a>'
+            for name, han, han_lang, url, routes, cls in MORE_APPS
         )
         + "</div>"
     )
