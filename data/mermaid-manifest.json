@@ -45,6 +45,7 @@
   "93c55caff49d": "sequenceDiagram\n    Alice->>John: Hello\n    Note right of John: Text in a note\n    Note over Alice,John: Spans both lifelines",
   "961783aa31ed": "flowchart TD\n    A[写笔记] --> B{需要图吗?}\n    B -->|需要| C[加一个 mermaid 块]\n    B -->|不需要| D[发布]\n    C --> D",
   "966f6d48a281": "classDiagram\n    class Folder {\n        +String name\n        +notes() List~Note~\n    }\n    class Note {\n        +String title\n        +Date modified\n        +save()\n    }\n    Folder \"1\" --> \"*\" Note : 包含",
+  "993e8acba00d": "timeline\n  Jan : First draft\n  Feb : Review : Revisions\n  Mar : Publish",
   "9a23dc3d00f4": "classDiagram\n    class Note {\n        +String title\n        -String body\n        #Date updatedAt\n        ~int revision\n        +save() bool\n        +render()* String\n        +fromFile(path String)$ Note\n    }\n    Note : +rename(newTitle String)",
   "9bf2df24b4d9": "flowchart LR\n    subgraph web [Web app]\n        direction TB\n        A[Form] --> B[Validate]\n    end\n    subgraph api [API]\n        C[Handler] --> D[(Database)]\n    end\n    B --> C",
   "9c6f8879fa3d": "stateDiagram-v2\n    [*] --> Draft\n    Draft --> Review : submit\n    Review --> Draft : changes requested\n    Review --> Published : approve\n    Published --> [*]",
@@ -82,6 +83,7 @@
   "fae0cf2d8713": "timeline\n    title History of a note app\n    2019 : First prototype\n    2021 : Public beta : Dark mode\n    2023 : Version 1.0",
   "fc9ec4b0963d": "sequenceDiagram\n    Alice->>Bob: Start a session\n    create participant Carl\n    Bob->>Carl: Hi Carl\n    destroy Carl\n    Bob-xCarl: We are too many",
   "fdb1e2385a30": "stateDiagram-v2\n    state \"草稿\" as Draft\n    state \"审阅中\" as Review\n    state \"已发布\" as Published\n    [*] --> Draft\n    Draft --> Review : 提交审阅\n    Review --> Draft : 退回修改\n    Review --> Published : 审核通过\n    Published --> [*]",
+  "fde5acd1de0b": "timeline\n  一月 : 写完初稿\n  二月 : 审阅 : 修改\n  三月 : 发布",
   "fe42d07845af": "mindmap\n  root((笔记))\n    写作\n      草稿\n      想法\n    阅读\n      书\n      文章\n    工作\n      会议"
  },
  "vendor": [

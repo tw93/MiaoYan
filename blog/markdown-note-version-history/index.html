@@ -21,7 +21,7 @@
 <meta property="og:description" content="How MiaoYan saves and restores note versions, where they live, their limits, and how Time Machine and git cover what it does not.">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/markdown-note-version-history.webp">
 <meta property="article:published_time" content="2026-10-19">
-<meta property="article:modified_time" content="2026-11-25">
+<meta property="article:modified_time" content="2026-12-19">
 <meta property="article:section" content="Managing notes">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -111,14 +111,14 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=d6a6620fae73") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=1a03ec830761") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=f200146108db") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=d768b0141033") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1503,7 +1503,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MiaoYan", "item": "https://miaoyan.app/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://miaoyan.app/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown note version history: MiaoYan, Time Machine, git", "item": "https://miaoyan.app/blog/markdown-note-version-history/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/blog/markdown-note-version-history/#article", "headline": "Markdown note version history: MiaoYan, Time Machine, git", "description": "How MiaoYan saves and restores note versions, where they live, their limits, and how Time Machine and git cover what it does not.", "url": "https://miaoyan.app/blog/markdown-note-version-history/", "mainEntityOfPage": "https://miaoyan.app/blog/markdown-note-version-history/", "datePublished": "2026-10-19", "dateModified": "2026-11-25", "inLanguage": "en", "image": "https://miaoyan.app/img/blog/cards/markdown-note-version-history.webp", "timeRequired": "PT7M", "articleSection": "Managing notes", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does MiaoYan save a version every time I type?", "acceptedAnswer": {"@type": "Answer", "text": "No. At most one every five minutes per note while editing, plus one when you leave the note."}}, {"@type": "Question", "name": "Can I turn version history off?", "acceptedAnswer": {"@type": "Answer", "text": "There is no setting for it in the app's preferences, so it is always on."}}, {"@type": "Question", "name": "Are versions stored in my notes folder?", "acceptedAnswer": {"@type": "Answer", "text": "No, in the app's support folder, so they do not appear in Finder next to your notes or sync with them."}}, {"@type": "Question", "name": "Can I recover a note I deleted?", "acceptedAnswer": {"@type": "Answer", "text": "Notes sent to the Trash can be recovered from the Trash. The history window looks the note up by its path, and the versions follow the note into the Trash and back when the delete is undone."}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MiaoYan", "item": "https://miaoyan.app/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://miaoyan.app/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown note version history: MiaoYan, Time Machine, git", "item": "https://miaoyan.app/blog/markdown-note-version-history/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/blog/markdown-note-version-history/#article", "headline": "Markdown note version history: MiaoYan, Time Machine, git", "description": "How MiaoYan saves and restores note versions, where they live, their limits, and how Time Machine and git cover what it does not.", "url": "https://miaoyan.app/blog/markdown-note-version-history/", "mainEntityOfPage": "https://miaoyan.app/blog/markdown-note-version-history/", "datePublished": "2026-10-19", "dateModified": "2026-12-19", "inLanguage": "en", "image": "https://miaoyan.app/img/blog/cards/markdown-note-version-history.webp", "timeRequired": "PT7M", "articleSection": "Managing notes", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does MiaoYan save a version every time I type?", "acceptedAnswer": {"@type": "Answer", "text": "No. At most one every five minutes per note while editing, plus one when you leave the note."}}, {"@type": "Question", "name": "Can I turn version history off?", "acceptedAnswer": {"@type": "Answer", "text": "There is no setting for it in the app's preferences, so it is always on."}}, {"@type": "Question", "name": "Are versions stored in my notes folder?", "acceptedAnswer": {"@type": "Answer", "text": "No, in the app's support folder, so they do not appear in Finder next to your notes or sync with them."}}, {"@type": "Question", "name": "Can I recover a note I deleted?", "acceptedAnswer": {"@type": "Answer", "text": "Notes sent to the Trash can be recovered from the Trash. The history window looks the note up by its path, and the versions follow the note into the Trash and back when the delete is undone."}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1602,6 +1602,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <li><strong>Attachments.</strong> Images in <code>i/</code> are not versioned.</li>
 <li><strong>External overwrites.</strong> If another tool or a sync conflict replaces a note, MiaoYan writes your unsaved editor text to a hidden <code>.miaoyan-conflicts</code> folder in the library root, which is a separate safety net, kept for the 100 newest files and anything under 30 days.</li>
 </ul>
+<p>If you already have two standalone drafts, use <a href="/blog/compare-two-markdown-drafts/">Markdown diff to compare them</a> before deciding which text to keep.</p>
 <h2 id="a-practical-setup">A practical setup</h2>
 <ol>
 <li>Leave MiaoYan's history on. It needs no configuration.</li>

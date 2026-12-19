@@ -21,7 +21,7 @@
 <meta property="og:description" content="流程图、时序图、甘特图和时间线的 Mermaid 写法示例，对比 PlantUML 与 Markmap，并说明妙言哪些图离线可用。">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/mermaid-diagrams-in-markdown.webp">
 <meta property="article:published_time" content="2026-10-19">
-<meta property="article:modified_time" content="2026-11-24">
+<meta property="article:modified_time" content="2026-12-19">
 <meta property="article:section" content="Markdown 写作">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -29,8 +29,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=d6a6620fae73" crossorigin fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=f200146108db" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=1a03ec830761" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=d768b0141033" crossorigin fetchpriority="high">
 <style id="site-css">
 /* MiaoYan site. Tokens and type follow mole.fit so the two read as one family;
    the accent is MiaoYan's own green and the footer its dark paper. */
@@ -113,14 +113,14 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=d6a6620fae73") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=1a03ec830761") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=f200146108db") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=d768b0141033") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1505,7 +1505,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown 里画 Mermaid 图：流程图、时序图、甘特图和时间线", "item": "https://miaoyan.app/zh/blog/mermaid-diagrams-in-markdown/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/mermaid-diagrams-in-markdown/#article", "headline": "Markdown 里画 Mermaid 图：流程图、时序图、甘特图和时间线", "description": "流程图、时序图、甘特图和时间线的 Mermaid 写法示例，对比 PlantUML 与 Markmap，并说明妙言哪些图离线可用。", "url": "https://miaoyan.app/zh/blog/mermaid-diagrams-in-markdown/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/mermaid-diagrams-in-markdown/", "datePublished": "2026-10-19", "dateModified": "2026-11-24", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/mermaid-diagrams-in-markdown.webp", "timeRequired": "PT7M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "没有网络能画图吗", "acceptedAnswer": {"@type": "Answer", "text": "在妙言里用 Mermaid 或 Markmap 可以，PlantUML 需要公共服务器。"}}, {"@type": "Question", "name": "先学哪个", "acceptedAnswer": {"@type": "Answer", "text": "先学 Mermaid，覆盖面最广、语法最短，包括 VS Code 内置预览在内的很多 Markdown 工具都能渲染。"}}, {"@type": "Question", "name": "别的编辑器能渲染同样的围栏吗", "acceptedAnswer": {"@type": "Answer", "text": "大多都可以，Typora 官网列了 Mermaid、flowchart.js 和时序图，VS Code 内置预览能渲染 mermaid 块，PlantUML 和 Markmap 的支持各家不一，搬笔记之前先确认。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown 里画 Mermaid 图：流程图、时序图、甘特图和时间线", "item": "https://miaoyan.app/zh/blog/mermaid-diagrams-in-markdown/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/mermaid-diagrams-in-markdown/#article", "headline": "Markdown 里画 Mermaid 图：流程图、时序图、甘特图和时间线", "description": "流程图、时序图、甘特图和时间线的 Mermaid 写法示例，对比 PlantUML 与 Markmap，并说明妙言哪些图离线可用。", "url": "https://miaoyan.app/zh/blog/mermaid-diagrams-in-markdown/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/mermaid-diagrams-in-markdown/", "datePublished": "2026-10-19", "dateModified": "2026-12-19", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/mermaid-diagrams-in-markdown.webp", "timeRequired": "PT7M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "没有网络能画图吗", "acceptedAnswer": {"@type": "Answer", "text": "在妙言里用 Mermaid 或 Markmap 可以，PlantUML 需要公共服务器。"}}, {"@type": "Question", "name": "先学哪个", "acceptedAnswer": {"@type": "Answer", "text": "先学 Mermaid，覆盖面最广、语法最短，包括 VS Code 内置预览在内的很多 Markdown 工具都能渲染。"}}, {"@type": "Question", "name": "别的编辑器能渲染同样的围栏吗", "acceptedAnswer": {"@type": "Answer", "text": "大多都可以，Typora 官网列了 Mermaid、flowchart.js 和时序图，VS Code 内置预览能渲染 mermaid 块，PlantUML 和 Markmap 的支持各家不一，搬笔记之前先确认。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1588,6 +1588,16 @@ timeline
 </code></pre>
 <figure class="mermaid-figure"><img src="/img/mermaid/4f34aac17f0c.svg" width="1190" height="642" alt="这段代码画出的时间线" loading="lazy" decoding="async"><figcaption><a href="/zh/tools/mermaid-editor/#m=VY1BCsIwEEX3nuKfoztRuhBEqAvX02S0gzEJk6nQ25sGUfqW_w1vTF4cJPIOFRMLjJuKSXyAMKb0bKKwM0kRR6W7tWXlRHEmXdDhMtsvstLzqF_VixaDmygba6nDwIVJ3QRTyZv6wG8p_8i5XXW4skvRw29-77NKqPKQ8gL2Yh8">在 Mermaid 编辑器里打开</a></figcaption></figure>
 <p>每行是一个时间段、一个冒号和一个事件，同一时间段有多个事件就继续加冒号，或者换行后以冒号开头接着写，时间段只是普通文字，不一定是日期，写 <code>Q1</code>、<code>第三周</code>、<code>草稿</code> 和写年份一样可以。<code>section</code> 把几个时间段归成一组，同组共用一种颜色，<code>title</code> 是图上方的标题。时间段按书写顺序从左往右排，写成 <code>timeline TD</code> 就改成从上往下排，在手机上或条目很多时更好读，这个写法是 Mermaid 11.14.0 才加的，妙言 V4.11.0 自带的就是这个版本，更旧的 Mermaid 不认。只在乎事情的先后时用时间线，要日期和时长就用上面的甘特图。完整写法和更多示例见 <a href="/zh/blog/mermaid-timeline/">Markdown 里的 Mermaid 时间线</a>。</p>
+<h2 id="在-markdown-里画一条时间线">在 Markdown 里画一条时间线</h2>
+<p>只想列几个里程碑，可以用 <code>timeline</code>。冒号前是日期或阶段，后面是发生的事。要看每项任务从哪天开始、到哪天结束，再用甘特图。</p>
+<pre><code class="language-markdown">```mermaid
+timeline
+  一月 : 写完初稿
+  二月 : 审阅 : 修改
+  三月 : 发布
+```
+</code></pre>
+<figure class="mermaid-figure"><img src="/img/mermaid/fde5acd1de0b.svg" width="990" height="467" alt="这段代码画出的时间线" loading="lazy" decoding="async"><figcaption><a href="/zh/tools/mermaid-editor/#m=K8nMTc3JzEvlUlB4sqPh2ZwOBSuFp20zn67redox9_mK_SDxXT1Q8XULX85oBTKe7F_3bMpOsJZOqFT_xKc7mgE">在 Mermaid 编辑器里打开</a></figcaption></figure>
 <h2 id="plantuml-和-markmap-作为补充">PlantUML 和 Markmap 作为补充</h2>
 <p>Mermaid 覆盖流程图、时序图、甘特图、类图等，语法也更简短。类图和 ER 图各有一篇单独的写法，见 <a href="/zh/blog/mermaid-class-diagram/">类图</a> 和 <a href="/zh/blog/mermaid-er-diagram/">ER 图</a>。PlantUML 在 UML 上历史更久，语法更啰嗦，手上已经有 PlantUML 源文件，或者需要 Mermaid 画不好的某种 UML 结构时选它。</p>
 <pre><code class="language-markdown">```plantuml
@@ -1611,6 +1621,7 @@ A -&gt; B: message
 <figure class="mermaid-figure"><img src="/img/markmap/61191f3986d8.svg" width="416" height="168" alt="这份大纲画出的思维导图" loading="lazy" decoding="async"><figcaption><a href="/zh/tools/markmap-editor/#m=U1YISs1JTSxOVSjISczj0lVwSS3OTM_jUlDQVQjPLEpNK0rMTS0GijuVZuakgIVdUzJL8ovAzICi1LLM1HIA">在 Markmap 编辑器里打开</a></figcaption></figure>
 <p>想梳理一棵树的时候用 Markmap，关心方框之间谁调用谁、谁接着谁的时候用 Mermaid。</p>
 <p>妙言里不用背这些围栏，输入 <code>/mermaid</code>、<code>/plantuml</code> 或 <code>/markmap</code> 再按 <code>Tab</code> 就会插入模板，也可以在菜单栏「格式」里选「Tab 快捷输入」。</p>
+<p>在 iPhone 或 iPad 上，输入 <code>/mermaid</code> 后点键盘上方的提示，接了实体键盘也可以按 Tab。回到阅读界面就能看图。</p>
 <h2 id="它实际是怎么工作的">它实际是怎么工作的</h2>
 <p>带语言名的围栏块对 Markdown 解析器来说只是文本，会输出一个带 <code>language-mermaid</code> 类名的 HTML code 元素。页面加载完以后，预览里的脚本去找这些类名，Mermaid 就调用打包的库把文本变成 SVG 并替换掉代码块，Markmap 用打包的 Markmap 和 d3 文件渲染在同一个位置，PlantUML 则是把文本编码进一个网址，作为图片地址指向 <code>https://www.plantuml.com/plantuml/svg/</code>，图片是从那台服务器取回来的。</p>
 <p>最后这一步是要特别留意的。文本是放在网址里传出去的，图里的任何内容，比如内部服务的名字，在预览渲染的时候都会离开你的 Mac。PlantUML 官方文档说可以自建服务器，但我在妙言的源码里看到公共地址是直接写在预览脚本里的，没有找到可以更改它的设置。私密的架构图就用 Mermaid。</p>

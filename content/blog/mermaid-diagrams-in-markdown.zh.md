@@ -73,6 +73,19 @@ timeline
 
 每行是一个时间段、一个冒号和一个事件，同一时间段有多个事件就继续加冒号，或者换行后以冒号开头接着写，时间段只是普通文字，不一定是日期，写 `Q1`、`第三周`、`草稿` 和写年份一样可以。`section` 把几个时间段归成一组，同组共用一种颜色，`title` 是图上方的标题。时间段按书写顺序从左往右排，写成 `timeline TD` 就改成从上往下排，在手机上或条目很多时更好读，这个写法是 Mermaid 11.14.0 才加的，妙言 V4.11.0 自带的就是这个版本，更旧的 Mermaid 不认。只在乎事情的先后时用时间线，要日期和时长就用上面的甘特图。完整写法和更多示例见 [Markdown 里的 Mermaid 时间线](/zh/blog/mermaid-timeline/)。
 
+## 在 Markdown 里画一条时间线
+
+只想列几个里程碑，可以用 `timeline`。冒号前是日期或阶段，后面是发生的事。要看每项任务从哪天开始、到哪天结束，再用甘特图。
+
+````markdown
+```mermaid
+timeline
+  一月 : 写完初稿
+  二月 : 审阅 : 修改
+  三月 : 发布
+```
+````
+
 ## PlantUML 和 Markmap 作为补充
 
 Mermaid 覆盖流程图、时序图、甘特图、类图等，语法也更简短。类图和 ER 图各有一篇单独的写法，见 [类图](/zh/blog/mermaid-class-diagram/) 和 [ER 图](/zh/blog/mermaid-er-diagram/)。PlantUML 在 UML 上历史更久，语法更啰嗦，手上已经有 PlantUML 源文件，或者需要 Mermaid 画不好的某种 UML 结构时选它。
@@ -103,6 +116,8 @@ Markmap 不太一样，它把普通的 Markdown 大纲变成可交互的思维�
 想梳理一棵树的时候用 Markmap，关心方框之间谁调用谁、谁接着谁的时候用 Mermaid。
 
 妙言里不用背这些围栏，输入 `/mermaid`、`/plantuml` 或 `/markmap` 再按 `Tab` 就会插入模板，也可以在菜单栏「格式」里选「Tab 快捷输入」。
+
+在 iPhone 或 iPad 上，输入 `/mermaid` 后点键盘上方的提示，接了实体键盘也可以按 Tab。回到阅读界面就能看图。
 
 ## 它实际是怎么工作的
 

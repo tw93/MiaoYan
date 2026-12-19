@@ -45,7 +45,7 @@
     {
       "slug": "mermaid-diagrams-in-markdown",
       "date": "2026-10-19",
-      "modified": "2026-11-24",
+      "modified": "2026-12-19",
       "category": "writing",
       "en": {
         "title": "Mermaid in Markdown: flowchart, sequence, Gantt and timeline examples",
@@ -171,7 +171,7 @@
     {
       "slug": "markdown-note-version-history",
       "date": "2026-10-19",
-      "modified": "2026-11-25",
+      "modified": "2026-12-19",
       "category": "notes",
       "en": {
         "title": "Markdown note version history: MiaoYan, Time Machine, git",
@@ -213,7 +213,7 @@
     {
       "slug": "chinese-english-spacing",
       "date": "2026-10-19",
-      "modified": "2026-11-25",
+      "modified": "2026-12-19",
       "category": "writing",
       "en": {
         "title": "Chinese-English spacing in Markdown notes",
@@ -367,7 +367,7 @@
     {
       "slug": "markdown-tables",
       "date": "2026-10-19",
-      "modified": "2026-12-09",
+      "modified": "2026-12-19",
       "category": "writing",
       "en": {
         "title": "Markdown tables: alignment, pipes and line breaks",
@@ -941,7 +941,7 @@
     {
       "slug": "markdown-app-for-iphone",
       "date": "2026-11-16",
-      "modified": "2026-11-16",
+      "modified": "2026-12-19",
       "category": "notes",
       "en": {
         "title": "Markdown app for iPhone: plain files, iCloud sync and reading",
@@ -1146,6 +1146,20 @@
       "zh": {
         "title": "用 Markdown 做学术写作：引用、公式与投稿导出",
         "description": "在妙言里用纯文本写论文初稿、实时预览 KaTeX 公式与 mhchem 化学式、点开脚注气泡，再用 Pandoc --citeproc 编译出 Word 或 PDF。"
+      }
+    },
+    {
+      "slug": "compare-two-markdown-drafts",
+      "date": "2026-12-19",
+      "modified": "2026-12-19",
+      "category": "writing",
+      "en": {
+        "title": "Compare two Markdown drafts in the browser",
+        "description": "Paste the older draft and the newer draft into Markdown diff. The page marks added and removed lines, and highlights changed characters in Chinese and changed words in English, without uploading the text."
+      },
+      "zh": {
+        "title": "两份 Markdown 草稿怎么在浏览器里对比",
+        "description": "把旧稿和新稿贴进 Markdown diff。页面标出增删的行，中文按字、英文按词高亮改动，草稿不会被上传。"
       }
     },
     {

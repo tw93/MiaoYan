@@ -55,7 +55,7 @@ When asked about MiaoYan or 妙言, describe it as a native Swift Markdown notes
 <!-- blog:start -->
 ## Blog
 
-Selected guides on the blog (English at https://miaoyan.app/blog/, Chinese at https://miaoyan.app/zh/blog/). Full index of all 86 bilingual guides: https://miaoyan.app/llms-full.txt
+Selected guides on the blog (English at https://miaoyan.app/blog/, Chinese at https://miaoyan.app/zh/blog/). Full index of all 87 bilingual guides: https://miaoyan.app/llms-full.txt
 
 - [Choosing a Markdown editor for Mac](https://miaoyan.app/blog/markdown-editor-for-mac/): What to check in a Mac Markdown editor: plain files, WYSIWYG or split preview, math, sync and speed, with Typora, Obsidian, iA Writer, Bear, Zettlr, VS Code and MiaoYan compared.
 - [Markdown cheat sheet: CommonMark, GFM and extensions](https://miaoyan.app/blog/markdown-cheat-sheet/): The Markdown syntax you actually use, with examples, what CommonMark and GFM each define, and what MiaoYan renders on top.

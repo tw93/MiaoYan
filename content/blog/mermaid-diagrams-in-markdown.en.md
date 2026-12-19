@@ -73,6 +73,19 @@ timeline
 
 Each line is a time period, a colon and an event. More events for the same period take more colons, or go on the next lines starting with a colon. Periods are plain text rather than dates, so `Q1`, `Week 3` or `Draft` work as well as years. `section` groups periods so they share one colour, and `title` sits above the chart. Periods run left to right in the order you write them; `timeline TD` stacks them top to bottom instead, which reads better on a phone or with a long list. `TD` arrived in Mermaid 11.14.0, the version MiaoYan V4.11.0 bundles, and older Mermaid versions do not accept it. Reach for a timeline when only the order of events matters, and for the Gantt chart above when dates and durations do. The full syntax and more examples are in [Mermaid timeline in Markdown](/blog/mermaid-timeline/).
 
+## A Mermaid timeline example
+
+Use `timeline` to put milestones in order. The text before the colon is the date or phase, and the text after it is the event. Use a Gantt chart when you also need to show when tasks start and finish.
+
+````markdown
+```mermaid
+timeline
+  Jan : First draft
+  Feb : Review : Revisions
+  Mar : Publish
+```
+````
+
 ## PlantUML and Markmap as alternatives
 
 Mermaid covers flowcharts, sequence diagrams, Gantt charts, class diagrams and more, with concise syntax. Class diagrams and ER diagrams have their own guides: [class diagrams](/blog/mermaid-class-diagram/) and [ER diagrams](/blog/mermaid-er-diagram/). PlantUML has a longer history with UML, and its syntax is more verbose. Choose it when you already have PlantUML sources or need a UML construct Mermaid draws poorly.
@@ -103,6 +116,8 @@ Markmap is different. It turns an ordinary Markdown outline into an interactive 
 Use Markmap to brainstorm a tree structure. Use Mermaid when relationships between boxes matter, such as who calls whom or what follows what.
 
 In MiaoYan you do not have to remember the fences. Type `/mermaid`, `/plantuml` or `/markmap` and press `Tab` to insert a template, or open the Format menu and choose Tab Quick Input.
+
+On iPhone or iPad, type `/mermaid` and tap the suggestion above the keyboard, or press Tab on a hardware keyboard. Open the note in the reader to see the diagram.
 
 ## How it actually works
 

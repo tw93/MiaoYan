@@ -54,6 +54,8 @@ A table in MiaoYan is still plain text, with no grid editor on top, but since V4
 - **Tab and Return move through cells.** Tab goes to the next cell and selects its words, Shift-Tab goes back, and Tab in a row's last cell goes on to the next row. Return goes to the first cell of the next row. At the end of the table both add a new row, and Return on an empty last row leaves the table, as it does for an empty list item. Shift-Return stays a plain line break.
 - **Format > Table** inserts a row above or below, a column left or right, deletes the row or column, and sets the column to Align Left, Align Center or Align Right, which writes `:--`, `:-:` or `--:`. The items are active only when the cursor is in a table, and each one rewrites the table with padded, lined-up cells.
 
+On iPhone and iPad, type `/table` and tap the suggestion above the keyboard to insert a table. With the cursor in a cell, Return advances to the next row and adds one if you are at the end. With a hardware keyboard, Tab moves between cells.
+
 ## Wide tables in MiaoYan
 
 On screen, MiaoYan wraps every table in a scrolling container. A table is at least as wide as the column, and when a cell contains something that cannot shrink, such as a long URL or a formula, the table grows past the column and scrolls sideways in its own box instead of widening the page. Text wraps at spaces, and a long unbroken token keeps its width and makes the table scroll instead of being cut in the middle of a word.

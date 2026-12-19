@@ -21,7 +21,7 @@
 <meta property="og:description" content="拆解 iOS 沙盒与 iCloud 占位文件机制，介绍妙言离线预下载、双击编辑与长图分享，并对比 iA Writer、Taio、Obsidian 与 Bear。">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/markdown-app-for-iphone.webp">
 <meta property="article:published_time" content="2026-11-16">
-<meta property="article:modified_time" content="2026-11-16">
+<meta property="article:modified_time" content="2026-12-19">
 <meta property="article:section" content="笔记管理">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -29,8 +29,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=d6a6620fae73" crossorigin fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=f200146108db" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=1a03ec830761" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=d768b0141033" crossorigin fetchpriority="high">
 <style id="site-css">
 /* MiaoYan site. Tokens and type follow mole.fit so the two read as one family;
    the accent is MiaoYan's own green and the footer its dark paper. */
@@ -113,14 +113,14 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=d6a6620fae73") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=1a03ec830761") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=f200146108db") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=d768b0141033") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1505,7 +1505,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "iPhone 上的 Markdown 笔记应用怎么选", "item": "https://miaoyan.app/zh/blog/markdown-app-for-iphone/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/markdown-app-for-iphone/#article", "headline": "iPhone 上的 Markdown 笔记应用怎么选", "description": "拆解 iOS 沙盒与 iCloud 占位文件机制，介绍妙言离线预下载、双击编辑与长图分享，并对比 iA Writer、Taio、Obsidian 与 Bear。", "url": "https://miaoyan.app/zh/blog/markdown-app-for-iphone/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/markdown-app-for-iphone/", "datePublished": "2026-11-16", "dateModified": "2026-11-16", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/markdown-app-for-iphone.webp", "timeRequired": "PT10M", "articleSection": "笔记管理", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "妙言 iPhone 版需要按月或按年订阅吗？", "acceptedAnswer": {"@type": "Answer", "text": "不需要，妙言在 App Store 采用一次买断的通用购买机制，没有任何订阅或额外内购，买一次就能同时在自己名下的 iPhone、iPad（需 iOS / iPadOS 18 及以上）和 Mac 上使用。"}}, {"@type": "Question", "name": "手机上可以用坚果云、Dropbox 同步的文件夹或已有 Obsidian 库吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以在「设置 > 笔记库 > 选择文件夹」里直接指向这些目录；如果某个第三方网盘在 iOS「文件」App 里默认只给只读预览权限，需要先在那个网盘自己的 App 里把笔记目录设为「离线可用」，或者直接把笔记库放在系统原生的 iCloud 云盘下。"}}, {"@type": "Question", "name": "看一半或写一半被 iOS 后台杀掉进程会丢进度吗？", "acceptedAnswer": {"@type": "Answer", "text": "不会，应用切到非活动状态时会立刻把 800 毫秒防抖窗口内还没落盘的文字强制写入磁盘，同时记下当前阅读的笔记和具体行号，下次在 iPhone 上点开妙言会直接回到那一行接着读。"}}, {"@type": "Question", "name": "为什么笔记里的 PlantUML 和 Markmap 代码块在手机上只显示源码？", "acceptedAnswer": {"@type": "Answer", "text": "手机和平板端的阅读器内置了离线 KaTeX 公式、highlight.js 代码高亮与 Mermaid 图表引擎，这三类都能离线直接画出来；PlantUML 和 Markmap 目前只在 Mac 版渲染，在 iPhone 上会保留原始代码块方便阅读和修改。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "iPhone 上的 Markdown 笔记应用怎么选", "item": "https://miaoyan.app/zh/blog/markdown-app-for-iphone/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/markdown-app-for-iphone/#article", "headline": "iPhone 上的 Markdown 笔记应用怎么选", "description": "拆解 iOS 沙盒与 iCloud 占位文件机制，介绍妙言离线预下载、双击编辑与长图分享，并对比 iA Writer、Taio、Obsidian 与 Bear。", "url": "https://miaoyan.app/zh/blog/markdown-app-for-iphone/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/markdown-app-for-iphone/", "datePublished": "2026-11-16", "dateModified": "2026-12-19", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/markdown-app-for-iphone.webp", "timeRequired": "PT10M", "articleSection": "笔记管理", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "妙言 iPhone 版需要按月或按年订阅吗？", "acceptedAnswer": {"@type": "Answer", "text": "不需要，妙言在 App Store 采用一次买断的通用购买机制，没有任何订阅或额外内购，买一次就能同时在自己名下的 iPhone、iPad（需 iOS / iPadOS 18 及以上）和 Mac 上使用。"}}, {"@type": "Question", "name": "手机上可以用坚果云、Dropbox 同步的文件夹或已有 Obsidian 库吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以在「设置 > 笔记库 > 选择文件夹」里直接指向这些目录；如果某个第三方网盘在 iOS「文件」App 里默认只给只读预览权限，需要先在那个网盘自己的 App 里把笔记目录设为「离线可用」，或者直接把笔记库放在系统原生的 iCloud 云盘下。"}}, {"@type": "Question", "name": "看一半或写一半被 iOS 后台杀掉进程会丢进度吗？", "acceptedAnswer": {"@type": "Answer", "text": "不会，应用切到非活动状态时会立刻把 800 毫秒防抖窗口内还没落盘的文字强制写入磁盘，同时记下当前阅读的笔记和具体行号，下次在 iPhone 上点开妙言会直接回到那一行接着读。"}}, {"@type": "Question", "name": "iPhone 上哪些图可以离线看？", "acceptedAnswer": {"@type": "Answer", "text": "iPhone 和 iPad 上的 Mermaid、Markmap、KaTeX 公式和代码高亮都在本机运行。PlantUML 会把图的源码发给公共 PlantUML 服务器渲染，需要联网。图里有不想发出设备的内容，可以用 Mermaid。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1565,10 +1565,10 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <tbody>
 <tr>
 <td>妙言</td>
-<td>「文件」可见的纯 <code>.md</code></td>
+<td>文件 App 可见的纯 <code>.md</code></td>
 <td>iCloud 云盘或自选目录</td>
-<td>开门见山看书排版、双击落行编辑、长图与 3:4 卡片分享、三端一次买断</td>
-<td>需 iOS 18 及以上，手机端不渲染 PlantUML 与 Markmap</td>
+<td>打开即阅读、双击对应行编辑、长图与 3:4 卡片分享、三端一次买断</td>
+<td>需 iOS 18 及以上，PlantUML 渲染需联网</td>
 </tr>
 <tr>
 <td>iA Writer</td>
@@ -1608,8 +1608,8 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <p>可以在「设置 &gt; 笔记库 &gt; 选择文件夹」里直接指向这些目录；如果某个第三方网盘在 iOS「文件」App 里默认只给只读预览权限，需要先在那个网盘自己的 App 里把笔记目录设为「离线可用」，或者直接把笔记库放在系统原生的 iCloud 云盘下。</p>
 <h3 id="看一半或写一半被-ios-后台杀掉进程会丢进度吗">看一半或写一半被 iOS 后台杀掉进程会丢进度吗？</h3>
 <p>不会，应用切到非活动状态时会立刻把 800 毫秒防抖窗口内还没落盘的文字强制写入磁盘，同时记下当前阅读的笔记和具体行号，下次在 iPhone 上点开妙言会直接回到那一行接着读。</p>
-<h3 id="为什么笔记里的-plantuml-和-markmap-代码块在手机上只显示源码">为什么笔记里的 PlantUML 和 Markmap 代码块在手机上只显示源码？</h3>
-<p>手机和平板端的阅读器内置了离线 KaTeX 公式、highlight.js 代码高亮与 Mermaid 图表引擎，这三类都能离线直接画出来；PlantUML 和 Markmap 目前只在 Mac 版渲染，在 iPhone 上会保留原始代码块方便阅读和修改。</p>
+<h3 id="iphone-上哪些图可以离线看">iPhone 上哪些图可以离线看？</h3>
+<p>iPhone 和 iPad 上的 Mermaid、Markmap、KaTeX 公式和代码高亮都在本机运行。PlantUML 会把图的源码发给公共 PlantUML 服务器渲染，需要联网。图里有不想发出设备的内容，可以用 Mermaid。</p>
     </div>
   </article>
   <aside class="blog-cta" aria-label="在 Mac、iPhone 和 iPad 上用妙言写作">

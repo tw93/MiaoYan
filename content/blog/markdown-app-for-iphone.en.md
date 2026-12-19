@@ -34,7 +34,7 @@ Editing plain files across devices eventually causes a race if you type on a pla
 
 | App | Storage | Sync path | Standout strength on iPhone | Main trade-off |
 | --- | --- | --- | --- | --- |
-| MiaoYan | Plain `.md` files in Files | iCloud Drive or chosen folder | Reader first, double-tap line edit, Share as Image cards, universal purchase | Requires iOS 18+; PlantUML and Markmap show as source text |
+| MiaoYan | Plain `.md` files in Files | iCloud Drive or chosen folder | Reader first, double-tap line edit, Share as Image cards, universal purchase | Requires iOS 18 or later. PlantUML rendering needs a network connection |
 | iA Writer | Plain files in Locations | iCloud Drive or Files providers | Focus Mode, Syntax Control parts-of-speech tinting, CMS publishing | No Mermaid rendering or `[[wikilink]]` backlink index |
 | Taio | Plain files in iCloud / Files | iCloud Drive or local folders | Clipboard manager plus JavaScript and Shortcuts text workflows | Freemium Pro tiers and denser utility toolbars |
 | Obsidian Mobile | Plain `.md` vault | iCloud Drive or paid Obsidian Sync | Community plugins, graph view, desktop vault parity | Slower startup if iCloud evicts `.obsidian` plugin files |
@@ -56,6 +56,6 @@ Yes, via `Settings > Library > Choose Folder`. If a third-party cloud provider e
 
 When MiaoYan becomes inactive on iPhone, it flushes pending edits inside its 800ms autosave window and saves the note and exact body line you were reading, reopening at that line next time.
 
-### Why do PlantUML or Markmap blocks show as raw code on my iPhone?
+### Which diagrams can MiaoYan render offline on iPhone?
 
-The mobile reader bundles KaTeX, highlight.js, and Mermaid offline, while PlantUML and Markmap currently render only on the Mac and appear as readable fenced source on iPhone and iPad.
+MiaoYan renders Mermaid and Markmap locally on iPhone and iPad, along with KaTeX math and code highlighting. PlantUML needs a connection because its source goes to the public PlantUML server for rendering. Use Mermaid for diagrams you want to keep on the device.

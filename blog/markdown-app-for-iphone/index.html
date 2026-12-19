@@ -21,7 +21,7 @@
 <meta property="og:description" content="How plain .md files and iCloud placeholders behave on iOS, how MiaoYan keeps notes offline and edits on double tap, and how iA Writer, Taio, Obsidian and Bear compare.">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/markdown-app-for-iphone.webp">
 <meta property="article:published_time" content="2026-11-16">
-<meta property="article:modified_time" content="2026-11-16">
+<meta property="article:modified_time" content="2026-12-19">
 <meta property="article:section" content="Managing notes">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -111,14 +111,14 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=d6a6620fae73") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=1a03ec830761") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=f200146108db") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=d768b0141033") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1503,7 +1503,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MiaoYan", "item": "https://miaoyan.app/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://miaoyan.app/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown app for iPhone: plain files, iCloud sync and reading", "item": "https://miaoyan.app/blog/markdown-app-for-iphone/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/blog/markdown-app-for-iphone/#article", "headline": "Markdown app for iPhone: plain files, iCloud sync and reading", "description": "How plain .md files and iCloud placeholders behave on iOS, how MiaoYan keeps notes offline and edits on double tap, and how iA Writer, Taio, Obsidian and Bear compare.", "url": "https://miaoyan.app/blog/markdown-app-for-iphone/", "mainEntityOfPage": "https://miaoyan.app/blog/markdown-app-for-iphone/", "datePublished": "2026-11-16", "dateModified": "2026-11-16", "inLanguage": "en", "image": "https://miaoyan.app/img/blog/cards/markdown-app-for-iphone.webp", "timeRequired": "PT6M", "articleSection": "Managing notes", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does MiaoYan for iPhone require a subscription?", "acceptedAnswer": {"@type": "Answer", "text": "No. MiaoYan on the App Store is a one-time universal purchase covering iPhone, iPad, and Mac, with no recurring subscription or extra in-app tiers, requiring iOS 18 or later on mobile."}}, {"@type": "Question", "name": "Can I open a Dropbox, Nutstore, or Obsidian folder in MiaoYan on iPhone?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, via Settings > Library > Choose Folder. If a third-party cloud provider exposes read-only previews in the Files app by default, mark that folder available offline inside the provider's own app first, or store the library in iCloud Drive."}}, {"@type": "Question", "name": "What happens if iOS terminates MiaoYan in the background?", "acceptedAnswer": {"@type": "Answer", "text": "When MiaoYan becomes inactive on iPhone, it flushes pending edits inside its 800ms autosave window and saves the note and exact body line you were reading, reopening at that line next time."}}, {"@type": "Question", "name": "Why do PlantUML or Markmap blocks show as raw code on my iPhone?", "acceptedAnswer": {"@type": "Answer", "text": "The mobile reader bundles KaTeX, highlight.js, and Mermaid offline, while PlantUML and Markmap currently render only on the Mac and appear as readable fenced source on iPhone and iPad."}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MiaoYan", "item": "https://miaoyan.app/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://miaoyan.app/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown app for iPhone: plain files, iCloud sync and reading", "item": "https://miaoyan.app/blog/markdown-app-for-iphone/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/blog/markdown-app-for-iphone/#article", "headline": "Markdown app for iPhone: plain files, iCloud sync and reading", "description": "How plain .md files and iCloud placeholders behave on iOS, how MiaoYan keeps notes offline and edits on double tap, and how iA Writer, Taio, Obsidian and Bear compare.", "url": "https://miaoyan.app/blog/markdown-app-for-iphone/", "mainEntityOfPage": "https://miaoyan.app/blog/markdown-app-for-iphone/", "datePublished": "2026-11-16", "dateModified": "2026-12-19", "inLanguage": "en", "image": "https://miaoyan.app/img/blog/cards/markdown-app-for-iphone.webp", "timeRequired": "PT6M", "articleSection": "Managing notes", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does MiaoYan for iPhone require a subscription?", "acceptedAnswer": {"@type": "Answer", "text": "No. MiaoYan on the App Store is a one-time universal purchase covering iPhone, iPad, and Mac, with no recurring subscription or extra in-app tiers, requiring iOS 18 or later on mobile."}}, {"@type": "Question", "name": "Can I open a Dropbox, Nutstore, or Obsidian folder in MiaoYan on iPhone?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, via Settings > Library > Choose Folder. If a third-party cloud provider exposes read-only previews in the Files app by default, mark that folder available offline inside the provider's own app first, or store the library in iCloud Drive."}}, {"@type": "Question", "name": "What happens if iOS terminates MiaoYan in the background?", "acceptedAnswer": {"@type": "Answer", "text": "When MiaoYan becomes inactive on iPhone, it flushes pending edits inside its 800ms autosave window and saves the note and exact body line you were reading, reopening at that line next time."}}, {"@type": "Question", "name": "Which diagrams can MiaoYan render offline on iPhone?", "acceptedAnswer": {"@type": "Answer", "text": "MiaoYan renders Mermaid and Markmap locally on iPhone and iPad, along with KaTeX math and code highlighting. PlantUML needs a connection because its source goes to the public PlantUML server for rendering. Use Mermaid for diagrams you want to keep on the device."}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1566,7 +1566,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <td>Plain <code>.md</code> files in Files</td>
 <td>iCloud Drive or chosen folder</td>
 <td>Reader first, double-tap line edit, Share as Image cards, universal purchase</td>
-<td>Requires iOS 18+; PlantUML and Markmap show as source text</td>
+<td>Requires iOS 18 or later. PlantUML rendering needs a network connection</td>
 </tr>
 <tr>
 <td>iA Writer</td>
@@ -1606,8 +1606,8 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <p>Yes, via <code>Settings &gt; Library &gt; Choose Folder</code>. If a third-party cloud provider exposes read-only previews in the Files app by default, mark that folder available offline inside the provider's own app first, or store the library in iCloud Drive.</p>
 <h3 id="what-happens-if-ios-terminates-miaoyan-in-the-background">What happens if iOS terminates MiaoYan in the background?</h3>
 <p>When MiaoYan becomes inactive on iPhone, it flushes pending edits inside its 800ms autosave window and saves the note and exact body line you were reading, reopening at that line next time.</p>
-<h3 id="why-do-plantuml-or-markmap-blocks-show-as-raw-code-on-my-iphone">Why do PlantUML or Markmap blocks show as raw code on my iPhone?</h3>
-<p>The mobile reader bundles KaTeX, highlight.js, and Mermaid offline, while PlantUML and Markmap currently render only on the Mac and appear as readable fenced source on iPhone and iPad.</p>
+<h3 id="which-diagrams-can-miaoyan-render-offline-on-iphone">Which diagrams can MiaoYan render offline on iPhone?</h3>
+<p>MiaoYan renders Mermaid and Markmap locally on iPhone and iPad, along with KaTeX math and code highlighting. PlantUML needs a connection because its source goes to the public PlantUML server for rendering. Use Mermaid for diagrams you want to keep on the device.</p>
     </div>
   </article>
   <aside class="blog-cta" aria-label="Try MiaoYan for Mac, iPhone and iPad">

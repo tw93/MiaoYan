@@ -7,6 +7,13 @@
     <description>在 Mac、iPhone 和 iPad 上用 Markdown 写作，把笔记存成本地文件的指南。</description>
     <language>zh-CN</language>
     <item>
+      <title>两份 Markdown 草稿怎么在浏览器里对比</title>
+      <link>https://miaoyan.app/zh/blog/compare-two-markdown-drafts/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/compare-two-markdown-drafts/</guid>
+      <pubDate>Sat, 19 Dec 2026 01:00:00 +0000</pubDate>
+      <description>把旧稿和新稿贴进 Markdown diff。页面标出增删的行，中文按字、英文按词高亮改动，草稿不会被上传。</description>
+    </item>
+    <item>
       <title>Mac 上的 Roam Research 轻量替代品：回归本地 Markdown 双链笔记</title>
       <link>https://miaoyan.app/zh/blog/roam-research-alternative-mac/</link>
       <guid isPermaLink="true">https://miaoyan.app/zh/blog/roam-research-alternative-mac/</guid>

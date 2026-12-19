@@ -44,11 +44,11 @@
   <!-- blog:start -->
   <url>
     <loc>https://miaoyan.app/blog/</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/zh/blog/</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/blog/markdown-editor-for-mac/</loc>
@@ -76,11 +76,11 @@
   </url>
   <url>
     <loc>https://miaoyan.app/blog/mermaid-diagrams-in-markdown/</loc>
-    <lastmod>2026-11-24</lastmod>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/zh/blog/mermaid-diagrams-in-markdown/</loc>
-    <lastmod>2026-11-24</lastmod>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/blog/markdown-to-slides/</loc>
@@ -148,11 +148,11 @@
   </url>
   <url>
     <loc>https://miaoyan.app/blog/markdown-note-version-history/</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/zh/blog/markdown-note-version-history/</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/blog/apple-notes-to-markdown/</loc>
@@ -172,11 +172,11 @@
   </url>
   <url>
     <loc>https://miaoyan.app/blog/chinese-english-spacing/</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/zh/blog/chinese-english-spacing/</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/blog/commonmark-vs-gfm/</loc>
@@ -260,11 +260,11 @@
   </url>
   <url>
     <loc>https://miaoyan.app/blog/markdown-tables/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/zh/blog/markdown-tables/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/blog/markdown-task-lists/</loc>
@@ -588,11 +588,11 @@
   </url>
   <url>
     <loc>https://miaoyan.app/blog/markdown-app-for-iphone/</loc>
-    <lastmod>2026-11-16</lastmod>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/zh/blog/markdown-app-for-iphone/</loc>
-    <lastmod>2026-11-16</lastmod>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/blog/markdown-to-wechat/</loc>
@@ -705,6 +705,14 @@
   <url>
     <loc>https://miaoyan.app/zh/blog/markdown-for-academic-writing/</loc>
     <lastmod>2026-11-30</lastmod>
+  </url>
+  <url>
+    <loc>https://miaoyan.app/blog/compare-two-markdown-drafts/</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://miaoyan.app/zh/blog/compare-two-markdown-drafts/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/blog/apple-shortcuts-and-siri-markdown-notes/</loc>

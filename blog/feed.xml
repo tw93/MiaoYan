@@ -7,6 +7,13 @@
     <description>Guides to writing in Markdown and keeping Markdown notes as local files on Mac, iPhone and iPad.</description>
     <language>en</language>
     <item>
+      <title>Compare two Markdown drafts in the browser</title>
+      <link>https://miaoyan.app/blog/compare-two-markdown-drafts/</link>
+      <guid isPermaLink="true">https://miaoyan.app/blog/compare-two-markdown-drafts/</guid>
+      <pubDate>Sat, 19 Dec 2026 01:00:00 +0000</pubDate>
+      <description>Paste the older draft and the newer draft into Markdown diff. The page marks added and removed lines, and highlights changed characters in Chinese and changed words in English, without uploading the text.</description>
+    </item>
+    <item>
       <title>Roam Research alternative for Mac: local Markdown notes with MiaoYan</title>
       <link>https://miaoyan.app/blog/roam-research-alternative-mac/</link>
       <guid isPermaLink="true">https://miaoyan.app/blog/roam-research-alternative-mac/</guid>

@@ -48,6 +48,8 @@ What MiaoYan's history does not cover:
 - **Attachments.** Images in `i/` are not versioned.
 - **External overwrites.** If another tool or a sync conflict replaces a note, MiaoYan writes your unsaved editor text to a hidden `.miaoyan-conflicts` folder in the library root, which is a separate safety net, kept for the 100 newest files and anything under 30 days.
 
+If you already have two standalone drafts, use [Markdown diff to compare them](/blog/compare-two-markdown-drafts/) before deciding which text to keep.
+
 ## A practical setup
 
 1. Leave MiaoYan's history on. It needs no configuration.
