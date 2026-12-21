@@ -11,10 +11,10 @@ struct ToastConfiguration: Sendable {
     var actionDuration: TimeInterval = 5
     /// After the pointer leaves a toast it stays this long before fading.
     var hoverLinger: TimeInterval = 1
-    var opacity: Float = 0.92
+    var opacity: Float = 1.0
     var cornerRadius: CGFloat = Theme.Metrics.floatingCornerRadius
-    var horizontalPadding: CGFloat = 12
-    var verticalPadding: CGFloat = 6
+    var horizontalPadding: CGFloat = 14
+    var verticalPadding: CGFloat = 7
     var minWidth: CGFloat = 80
     var maxWidth: CGFloat = 420
     var minHeight: CGFloat = 20
@@ -254,7 +254,8 @@ final class ToastManager {
 }
 
 /// The toast's own view: it reports the pointer entering and leaving, so a
-/// message being read stays put, and it lets an action button take a click.
+/// message being read stays put, keeps an arrow cursor over the editor's
+/// I-beam, absorbs background clicks, and lets an action button take a click.
 final class ToastContainerView: NSView {
     var onHoverChange: ((Bool) -> Void)?
 
@@ -262,6 +263,16 @@ final class ToastContainerView: NSView {
         super.updateTrackingAreas()
         trackingAreas.forEach(removeTrackingArea)
         addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect], owner: self))
+    }
+
+    override func resetCursorRects() {
+        super.resetCursorRects()
+        addCursorRect(bounds, cursor: .arrow)
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        // Absorb clicks on the pill surface so they never fall through into the
+        // editor underneath and move the caret or start a text selection.
     }
 
     override func mouseEntered(with event: NSEvent) { onHoverChange?(true) }
@@ -301,7 +312,8 @@ enum ToastFactory {
         }
     }
 
-    /// A one-line toast with a text button after the message (Undo).
+    /// A one-line toast with a subtle divider and an interactive action pill
+    /// after the message (Undo).
     @MainActor
     static func makeActionToast(
         message: String,
@@ -314,15 +326,33 @@ enum ToastFactory {
             let label = row.subviews.compactMap({ $0 as? NSTextField }).first
         else { return container }
 
+        label.textColor = Theme.toastTextColor.withAlphaComponent(0.92)
+
+        let divider = NSView()
+        divider.translatesAutoresizingMaskIntoConstraints = false
+        divider.wantsLayer = true
+        divider.layer = CALayer()
+        divider.layer?.backgroundColor = NSColor.white.withAlphaComponent(0.18).cgColor
+
         let button = ToastActionButton(title: actionTitle, action: action)
+        row.addSubview(divider)
         row.addSubview(button)
         if let trailing = row.constraints.first(where: { ($0.firstItem as? NSTextField) === label && $0.firstAttribute == .trailing }) {
             trailing.isActive = false
         }
+        if let rowTrailing = container.constraints.first(where: { ($0.firstItem as? NSView) === row && $0.firstAttribute == .trailing }) {
+            rowTrailing.constant = -8
+        }
         NSLayoutConstraint.activate([
-            button.leadingAnchor.constraint(equalTo: label.trailingAnchor, constant: 12),
+            divider.leadingAnchor.constraint(equalTo: label.trailingAnchor, constant: 10),
+            divider.centerYAnchor.constraint(equalTo: row.centerYAnchor),
+            divider.widthAnchor.constraint(equalToConstant: 1),
+            divider.heightAnchor.constraint(equalToConstant: 12),
+            button.leadingAnchor.constraint(equalTo: divider.trailingAnchor, constant: 6),
             button.trailingAnchor.constraint(equalTo: row.trailingAnchor),
-            button.firstBaselineAnchor.constraint(equalTo: label.firstBaselineAnchor),
+            button.centerYAnchor.constraint(equalTo: row.centerYAnchor),
+            button.topAnchor.constraint(greaterThanOrEqualTo: row.topAnchor),
+            button.bottomAnchor.constraint(lessThanOrEqualTo: row.bottomAnchor),
         ])
         return container
     }
@@ -478,27 +508,80 @@ enum ToastFactory {
     }
 }
 
-/// The text button inside an action toast. It runs its action once and
-/// closes the toast, the way a toast's Undo does on iPhone.
+/// The action chip inside an action toast (Undo). Uses a pointing-hand cursor
+/// and subtle hover/press pill fill instead of AppKit's default cell inversion,
+/// runs its action once, and closes the toast.
 final class ToastActionButton: NSButton {
     private var handler: (() -> Void)?
+    private var isHovered = false { didSet { updateBackground() } }
+    private var isPressed = false { didSet { updateBackground() } }
+    private let horizontalInset: CGFloat = 8
+    private let verticalInset: CGFloat = 3
 
     convenience init(title: String, action: @escaping () -> Void) {
         self.init(frame: .zero)
         translatesAutoresizingMaskIntoConstraints = false
         isBordered = false
-        setButtonType(.momentaryChange)
+        alignment = .center
+        setButtonType(.momentaryPushIn)
+        (cell as? NSButtonCell)?.highlightsBy = []
+        wantsLayer = true
+        layer?.cornerRadius = 6
+        layer?.masksToBounds = true
         handler = action
         attributedTitle = NSAttributedString(
             string: title,
             attributes: [
                 .font: NSFont.systemFont(ofSize: 13, weight: .semibold),
-                .foregroundColor: Theme.toastTextColor,
+                .foregroundColor: Theme.toastActionColor,
             ])
         setContentHuggingPriority(.required, for: .horizontal)
         setContentCompressionResistancePriority(.required, for: .horizontal)
         target = self
         self.action = #selector(run)
+        updateBackground()
+    }
+
+    override var intrinsicContentSize: NSSize {
+        let base = super.intrinsicContentSize
+        return NSSize(width: base.width + horizontalInset * 2, height: base.height + verticalInset * 2)
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        trackingAreas.forEach(removeTrackingArea)
+        addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect], owner: self))
+    }
+
+    override func resetCursorRects() {
+        super.resetCursorRects()
+        addCursorRect(bounds, cursor: .pointingHand)
+    }
+
+    override func mouseEntered(with event: NSEvent) {
+        isHovered = true
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        isHovered = false
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        isPressed = true
+        super.mouseDown(with: event)
+        isPressed = false
+    }
+
+    private func updateBackground() {
+        let alpha: CGFloat
+        if isPressed {
+            alpha = 0.22
+        } else if isHovered {
+            alpha = 0.14
+        } else {
+            alpha = 0.07
+        }
+        layer?.backgroundColor = NSColor.white.withAlphaComponent(alpha).cgColor
     }
 
     @objc private func run() {

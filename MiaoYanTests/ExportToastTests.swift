@@ -65,6 +65,21 @@ final class ExportToastTests: XCTestCase {
         XCTAssertEqual(host.finishPPTCount, 1)
         XCTAssertFalse(UserDefaultsManagement.isOnExportPPT)
     }
+
+    @MainActor
+    func testActionToastIsOpaqueAndUsesCustomButtonHighlight() throws {
+        XCTAssertEqual(ToastConfiguration.default.opacity, 1.0)
+        XCTAssertEqual(Theme.toastBackgroundColor.alphaComponent, 1.0)
+
+        var invoked = false
+        let toast = ToastFactory.makeActionToast(message: "Moved to Trash", actionTitle: "Undo") {
+            invoked = true
+        }
+        let button = try XCTUnwrap(toast.subviews.flatMap(\.subviews).compactMap { $0 as? ToastActionButton }.first)
+        XCTAssertEqual((button.cell as? NSButtonCell)?.highlightsBy, [])
+        button.performClick(nil)
+        XCTAssertTrue(invoked)
+    }
 }
 
 @MainActor

@@ -439,11 +439,16 @@ enum Theme {
     }
 
     static var toastBackgroundColor: Color {
-        NSColor(red: 0.1, green: 0.1, blue: 0.1, alpha: 0.95)
+        NSColor(srgbRed: 0.145, green: 0.145, blue: 0.141, alpha: 1.0)
     }
 
     static var toastTextColor: Color {
         .white
+    }
+
+    /// Action label tint on the dark toast pill (matches dark-mode brand green).
+    static var toastActionColor: Color {
+        NSColor(srgbRed: 0x54 / 255.0, green: 0xC5 / 255.0, blue: 0x9F / 255.0, alpha: 1.0)
     }
 
     static var dividerColor: Color {
