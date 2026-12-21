@@ -127,14 +127,14 @@
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=0046f5e398e9") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=f76c57a752d3") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=b0e9f97c4615") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=5766fe23fccf") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1545,7 +1545,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <li><strong>原生 Swift，打开就能写。</strong> 没有 Electron 运行时，不依赖网络。在访达里选中任何 <code>.md</code> 文件按空格键，就能通过妙言的原生 Quick Look 扩展直接排版预览。</li>
 <li><strong>双链、反向链接与快速筛选。</strong> 输入 <code>[[</code> 实时补全标题，在妙言内改名自动更新全库入链，按 <code>⌘⌥I</code> 打开文档信息能直接点击反向链接，搜索框支持 <code>#标签</code> 和 <code>todo:</code> 筛选。见 <a href="/zh/blog/wikilinks-and-backlinks/">Markdown 笔记里的 Wikilink 与反向链接</a>。</li>
 <li><strong>内置公式、图表与多格式导出。</strong> 按 <code>⌘\</code> 左右分栏同步预览，支持 KaTeX 数学与 <code>\ce</code> 化学公式、Mermaid / PlantUML / Markmap 导图、GitHub <code>&gt; [!NOTE]</code> 提示块、按 <code>⌘4</code> 进入 PPT 模式，以及直接导出 <code>.docx</code> 格式 Word、PDF、HTML 和长图。</li>
-<li><strong>一次买断无订阅。</strong> Mac 版在 GitHub 上 MIT 开源免费，App Store 版 ¥88、美区 $12.99 一次买断同时覆盖 Mac、iPhone 和 iPad。</li>
+<li><strong>一次买断无订阅。</strong> Mac 版在 GitHub 上 MIT 开源免费，App Store 版可先下载阅读并试写 5 篇，¥88、美区 $12.99 一次买断永久解锁 Mac、iPhone 和 iPad。</li>
 </ul>
 <h2 id="哪些场景依然更适合留在-notion">哪些场景依然更适合留在 Notion</h2>
 <p>如果你的日常离不开下面几项，继续用 Notion 更合适，或者把团队协作留在 Notion、个人笔记迁到妙言：</p>
@@ -1611,7 +1611,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </tbody>
 </table>
 <p>Notion 的定价与导出规则基于 2026 年 12 月查阅的公开文档。</p>
-<p>Mac 版在 <a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a> 以 MIT 开源免费提供，也支持 <code>brew install --cask miaoyan</code>；<a href="https://apps.apple.com/app/id6759252269" target="_blank" rel="noopener">App Store</a> 通用版 ¥88、美区 $12.99 一次买断覆盖 Mac、iPhone 和 iPad，无订阅。</p>
+<p>Mac 版在 <a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a> 以 MIT 开源免费提供，也支持 <code>brew install --cask miaoyan</code>；<a href="https://apps.apple.com/app/id6759252269" target="_blank" rel="noopener">App Store</a> 通用版支持先下载试写 5 篇，¥88、美区 $12.99 一次买断解锁 Mac、iPhone 和 iPad，无订阅。</p>
 <h2 id="常见问题">常见问题</h2>
 <h3 id="notion-导出的文件名里那一长串-32-位字符怎么批量去掉">Notion 导出的文件名里那一长串 32 位字符怎么批量去掉？</h3>
 <p>把 Notion 导出的 <code>.zip</code> 直接拖进浏览器本地运行的 <a href="/zh/tools/notes-to-markdown/">Roam / Notion 转标准 Markdown 工具</a> 即可。它会自动去掉所有文件夹和文件末尾的 32 位 ID，同步修正笔记之间的内部链接，并把图片整理到 <code>i/</code> 目录，全程不上传服务器。</p>
@@ -1626,7 +1626,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
   <aside class="blog-cta" aria-label="在 Mac、iPhone 和 iPad 上用妙言写作">
     <div class="blog-cta-copy">
       <p class="blog-cta-title">在 Mac、iPhone 和 iPad 上用妙言写作</p>
-      <p>把笔记存成自己文件夹里的普通 .md 文件，支持双链、反向链接与 iCloud 云盘同步。Mac 版 MIT 开源免费，App Store ¥88 一次买断覆盖三端，无订阅。</p>
+      <p>把笔记存成自己文件夹里的普通 .md 文件，支持双链、反向链接与 iCloud 云盘同步。Mac 版 MIT 开源免费，App Store 支持下载试写 5 篇，¥88 一次买断解锁三端，无订阅。</p>
     </div>
     <div class="blog-cta-actions">
       <a class="btn btn-ghost" href="https://apps.apple.com/cn/app/id6759252269" target="_blank" rel="noopener" data-store><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M11.18 8.5c-.02-1.6 1.31-2.37 1.37-2.41-.75-1.09-1.91-1.24-2.32-1.26-.99-.1-1.93.58-2.43.58-.5 0-1.27-.57-2.09-.55-1.08.02-2.07.62-2.62 1.58-1.12 1.94-.29 4.81.8 6.38.53.77 1.17 1.63 2 1.6.8-.03 1.11-.52 2.08-.52.97 0 1.25.52 2.1.5.87-.01 1.42-.78 1.95-1.55.61-.89.86-1.75.88-1.8-.02-.01-1.69-.65-1.72-2.55zM9.6 3.81c.44-.54.74-1.29.66-2.03-.64.03-1.41.43-1.87.96-.41.47-.77 1.23-.67 1.96.71.05 1.44-.36 1.88-.89z"/></svg>在 App Store 获取</a>
@@ -1635,7 +1635,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
   </aside>
   <nav class="blog-related" aria-labelledby="blog-related-title">
     <h2 class="blog-related-title" id="blog-related-title">继续阅读</h2>
-    <ul class="blog-related-list"><li><a href="/zh/blog/local-first-markdown-notes/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">本地优先的 Markdown 笔记怎么管</span><span class="blog-related-meta">约 8 分钟</span></a></li><li><a href="/zh/blog/logseq-alternative-mac/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">Mac 上的 Logseq 轻量替代品：回到纯文本 Markdown 文档</span><span class="blog-related-meta">约 5 分钟</span></a></li><li><a href="/zh/blog/roam-research-alternative-mac/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">Mac 上的 Roam Research 轻量替代品：回归本地 Markdown 双链笔记</span><span class="blog-related-meta">约 7 分钟</span></a></li></ul>
+    <ul class="blog-related-list"><li><a href="/zh/blog/local-first-markdown-notes/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">本地优先的 Markdown 笔记怎么管</span><span class="blog-related-meta">约 8 分钟</span></a></li><li><a href="/zh/blog/logseq-alternative-mac/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">Mac 上的 Logseq 轻量替代品：回到纯文本 Markdown 文档</span><span class="blog-related-meta">约 6 分钟</span></a></li><li><a href="/zh/blog/roam-research-alternative-mac/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">Mac 上的 Roam Research 轻量替代品：回归本地 Markdown 双链笔记</span><span class="blog-related-meta">约 7 分钟</span></a></li></ul>
   </nav>
 </main>
 </div>

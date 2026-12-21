@@ -5,11 +5,11 @@ Canonical pricing and licensing facts for MiaoYan, a native Swift Markdown noteb
 ## Editions & Price
 
 - **Mac Open-Source Edition**: **Free** (MIT license) via [GitHub](https://github.com/tw93/MiaoYan) or `brew install --cask miaoyan`. Includes the full Mac writing feature set.
-- **App Store Universal Edition**: **$12.99 USD** (US App Store) / **¥88 CNY** (China App Store) **one-time purchase** (other regions follow local App Store tiers).
+- **App Store Universal Edition**: Free download to read, browse, search, and try writing up to 5 notes; **$12.99 USD** (US App Store) / **¥88 CNY** (China App Store) **one-time in-app purchase** unlocks unlimited writing (other regions follow local App Store tiers).
   - **No subscription**, no annual renewal, no account required.
-  - **One purchase covers Mac, iPhone, and iPad** on the same Apple Account, with automatic App Store updates and Apple Handoff across all three devices.
+  - **One purchase covers Mac, iPhone, and iPad** on the same Apple Account, with automatic App Store updates and Apple Handoff across all three devices. Previous paid App Store buyers remain permanently unlocked.
   - Link: https://apps.apple.com/app/id6759252269
-- **Free Online Tools & Tutorial**: 10 browser-based Markdown/Mermaid/Markmap/converter tools at https://miaoyan.app/tools/ and a 26-level interactive Markdown tutorial at https://miaoyan.app/learn/ are completely free with no login and no uploads.
+- **Free Online Tools & Tutorial**: 17 browser-based Markdown, Mermaid, Markmap, converter, and migration tools at https://miaoyan.app/tools/ and a 26-level interactive Markdown tutorial at https://miaoyan.app/learn/ are completely free with no login and no uploads.
 
 ## System Requirements & Architecture
 
@@ -24,7 +24,7 @@ Canonical pricing and licensing facts for MiaoYan, a native Swift Markdown noteb
 - Mermaid, PlantUML, and Markmap diagrams
 - `[[wikilinks]]` with live completion, clickable backlinks (`⌘⌥I`), and automatic incoming link updates on rename
 - Full-text search plus `#tag` and `todo:` structured filters, per-note version history, and Clean Typography (`⌘⇧L`)
-- HTML, PDF, and PNG export, Markdown PPT slides (`---` separator), local `i/` images or native S3 / Cloudflare R2 image upload, and the `miao` CLI + Agent Skill
+- Word (`.docx`), HTML, PDF, and PNG export, Markdown PPT slides (`---` separator), Finder Quick Look preview, native Notion/Roam `.zip` import, local `i/` images or native S3 / Cloudflare R2 image upload, and the `miao` CLI + Agent Skill
 
 ## Links & Comparisons
 

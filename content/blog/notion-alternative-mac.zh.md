@@ -16,7 +16,7 @@ Notion 在团队 Wiki、项目协作和关系型数据库上很强，但只用�
 - **原生 Swift，打开就能写。** 没有 Electron 运行时，不依赖网络。在访达里选中任何 `.md` 文件按空格键，就能通过妙言的原生 Quick Look 扩展直接排版预览。
 - **双链、反向链接与快速筛选。** 输入 `[[` 实时补全标题，在妙言内改名自动更新全库入链，按 `⌘⌥I` 打开文档信息能直接点击反向链接，搜索框支持 `#标签` 和 `todo:` 筛选。见 [Markdown 笔记里的 Wikilink 与反向链接](/zh/blog/wikilinks-and-backlinks/)。
 - **内置公式、图表与多格式导出。** 按 `⌘\` 左右分栏同步预览，支持 KaTeX 数学与 `\ce` 化学公式、Mermaid / PlantUML / Markmap 导图、GitHub `> [!NOTE]` 提示块、按 `⌘4` 进入 PPT 模式，以及直接导出 `.docx` 格式 Word、PDF、HTML 和长图。
-- **一次买断无订阅。** Mac 版在 GitHub 上 MIT 开源免费，App Store 版 ¥88、美区 $12.99 一次买断同时覆盖 Mac、iPhone 和 iPad。
+- **一次买断无订阅。** Mac 版在 GitHub 上 MIT 开源免费，App Store 版可先下载阅读并试写 5 篇，¥88、美区 $12.99 一次买断永久解锁 Mac、iPhone 和 iPad。
 
 ## 哪些场景依然更适合留在 Notion
 
@@ -56,7 +56,7 @@ Notion 在团队 Wiki、项目协作和关系型数据库上很强，但只用�
 
 Notion 的定价与导出规则基于 2026 年 12 月查阅的公开文档。
 
-Mac 版在 [GitHub](https://github.com/tw93/MiaoYan) 以 MIT 开源免费提供，也支持 `brew install --cask miaoyan`；[App Store](https://apps.apple.com/app/id6759252269) 通用版 ¥88、美区 $12.99 一次买断覆盖 Mac、iPhone 和 iPad，无订阅。
+Mac 版在 [GitHub](https://github.com/tw93/MiaoYan) 以 MIT 开源免费提供，也支持 `brew install --cask miaoyan`；[App Store](https://apps.apple.com/app/id6759252269) 通用版支持先下载试写 5 篇，¥88、美区 $12.99 一次买断解锁 Mac、iPhone 和 iPad，无订阅。
 
 ## 常见问题
 

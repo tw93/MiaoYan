@@ -125,14 +125,14 @@
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=0046f5e398e9") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=f76c57a752d3") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=b0e9f97c4615") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=5766fe23fccf") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1543,7 +1543,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <li><strong>Native Swift speed.</strong> No Electron wrapper and no waiting for a server round trip before typing. Press Space on any <code>.md</code> file in Finder to read it with MiaoYan's native Quick Look extension.</li>
 <li><strong>Wikilinks, backlinks and search.</strong> Type <code>[[</code> for live title completion, rename a note and let MiaoYan rewrite incoming links automatically, view clickable backlinks in Note Info at <code>⌘⌥I</code>, and filter by <code>#tag</code> or <code>todo:</code>. See <a href="/blog/wikilinks-and-backlinks/">Wikilinks and backlinks</a>.</li>
 <li><strong>Built-in math, diagrams and publishing.</strong> Split source editor and synced preview with <code>⌘\</code>, KaTeX math and <code>\ce</code> chemistry, Mermaid, PlantUML and Markmap diagrams, GitHub <code>&gt; [!NOTE]</code> callouts, Reveal.js slides with <code>⌘4</code>, and native export to <code>.docx</code> Word, PDF, HTML and image.</li>
-<li><strong>No subscription.</strong> The Mac app is free and MIT open source on GitHub, and one App Store purchase at $12.99 USD or ¥88 CNY unlocks Mac, iPhone and iPad permanently.</li>
+<li><strong>No subscription.</strong> The Mac app is free and MIT open source on GitHub, and on the App Store you can download to read freely and try writing up to 5 notes before unlocking Mac, iPhone and iPad permanently for $12.99 USD or ¥88 CNY once.</li>
 </ul>
 <h2 id="what-notion-still-does-better">What Notion still does better</h2>
 <p>Stay with Notion, or keep Notion for team work while moving personal notes out, if you rely on:</p>
@@ -1609,7 +1609,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </tbody>
 </table>
 <p>Notion's pricing and export behavior reflect its public documentation checked in December 2026.</p>
-<p>The Mac app is free and MIT open source on <a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a> and via <code>brew install --cask miaoyan</code>, and the <a href="https://apps.apple.com/app/id6759252269" target="_blank" rel="noopener">App Store</a> version at $12.99 USD or ¥88 CNY one-time covers Mac, iPhone and iPad with no subscription.</p>
+<p>The Mac app is free and MIT open source on <a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a> and via <code>brew install --cask miaoyan</code>, and the <a href="https://apps.apple.com/app/id6759252269" target="_blank" rel="noopener">App Store</a> version lets you download to try up to 5 notes before unlocking Mac, iPhone and iPad once for $12.99 USD or ¥88 CNY with no subscription.</p>
 <h2 id="faq">FAQ</h2>
 <h3 id="how-do-i-remove-the-32-character-ids-from-a-notion-markdown-export">How do I remove the 32-character IDs from a Notion Markdown export?</h3>
 <p>Drop your exported Notion <code>.zip</code> directly into the browser-local <a href="/tools/notes-to-markdown/">Roam &amp; Notion to Markdown cleaner</a>. It strips the 32-character hexadecimal suffix from every folder and <code>.md</code> filename, updates internal links to match and moves page images into <code>i/</code> folders without uploading anything.</p>
@@ -1624,7 +1624,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
   <aside class="blog-cta" aria-label="Try MiaoYan for Mac, iPhone and iPad">
     <div class="blog-cta-copy">
       <p class="blog-cta-title">Try MiaoYan for Mac, iPhone and iPad</p>
-      <p>Keep your notes as ordinary .md files in your own folder with wikilinks, backlinks and iCloud Drive sync. Free and MIT open source on Mac, or one $12.99 App Store purchase covering Mac, iPhone and iPad.</p>
+      <p>Keep your notes as ordinary .md files in your own folder with wikilinks, backlinks and iCloud Drive sync. Free and MIT open source on Mac, or try up to 5 notes on the App Store and unlock Mac, iPhone and iPad once for $12.99.</p>
     </div>
     <div class="blog-cta-actions">
       <a class="btn btn-ghost" href="https://apps.apple.com/app/id6759252269" target="_blank" rel="noopener" data-store><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M11.18 8.5c-.02-1.6 1.31-2.37 1.37-2.41-.75-1.09-1.91-1.24-2.32-1.26-.99-.1-1.93.58-2.43.58-.5 0-1.27-.57-2.09-.55-1.08.02-2.07.62-2.62 1.58-1.12 1.94-.29 4.81.8 6.38.53.77 1.17 1.63 2 1.6.8-.03 1.11-.52 2.08-.52.97 0 1.25.52 2.1.5.87-.01 1.42-.78 1.95-1.55.61-.89.86-1.75.88-1.8-.02-.01-1.69-.65-1.72-2.55zM9.6 3.81c.44-.54.74-1.29.66-2.03-.64.03-1.41.43-1.87.96-.41.47-.77 1.23-.67 1.96.71.05 1.44-.36 1.88-.89z"/></svg>View in App Store</a>

@@ -83,7 +83,7 @@ Obsidian 一栏基于 2026-10-18 查阅的帮助页，妙言一栏来自 README 
 
 如果你用了无法替代的社区插件，靠图谱来思考，依赖嵌入和块引用，或者要在妙言不支持的平台上工作，就留下。如果你想要一个不碍事的原生 Mac 应用，笔记库只是文件，就迁过来。
 
-Mac 版在 [GitHub](https://github.com/tw93/MiaoYan) 以 MIT 开源免费提供（支持 `brew install --cask miaoyan`），[App Store](https://apps.apple.com/app/id6759252269) 版本 ¥88（美区 $12.99）一次买断、无订阅，覆盖 Mac、iPhone 和 iPad。
+Mac 版在 [GitHub](https://github.com/tw93/MiaoYan) 以 MIT 开源免费提供（支持 `brew install --cask miaoyan`），[App Store](https://apps.apple.com/app/id6759252269) 版本支持下载试写 5 篇，¥88（美区 $12.99）一次买断解锁 Mac、iPhone 和 iPad，无订阅。
 
 ## 常见问题
 

@@ -46,7 +46,7 @@ Logseq 作为开源、本地优先的 Roam 替代品口碑一直不错，但真�
 
 Logseq 的特性与协议基于 2026 年 12 月核对的公开文档。
 
-Mac 版在 [GitHub](https://github.com/tw93/MiaoYan) 以 MIT 开源免费提供，也支持 `brew install --cask miaoyan`；[App Store](https://apps.apple.com/app/id6759252269) 通用版 ¥88、美区 $12.99 一次买断覆盖 Mac、iPhone 和 iPad，无订阅。
+Mac 版在 [GitHub](https://github.com/tw93/MiaoYan) 以 MIT 开源免费提供，也支持 `brew install --cask miaoyan`；[App Store](https://apps.apple.com/app/id6759252269) 通用版支持先下载试写 5 篇，¥88、美区 $12.99 一次买断解锁 Mac、iPhone 和 iPad，无订阅。
 
 ## 常见问题
 

@@ -16,7 +16,7 @@ Notion works well for team wikis, shared roadmaps and relational databases. For 
 - **Native Swift speed.** No Electron wrapper and no waiting for a server round trip before typing. Press Space on any `.md` file in Finder to read it with MiaoYan's native Quick Look extension.
 - **Wikilinks, backlinks and search.** Type `[[` for live title completion, rename a note and let MiaoYan rewrite incoming links automatically, view clickable backlinks in Note Info at `⌘⌥I`, and filter by `#tag` or `todo:`. See [Wikilinks and backlinks](/blog/wikilinks-and-backlinks/).
 - **Built-in math, diagrams and publishing.** Split source editor and synced preview with `⌘\`, KaTeX math and `\ce` chemistry, Mermaid, PlantUML and Markmap diagrams, GitHub `> [!NOTE]` callouts, Reveal.js slides with `⌘4`, and native export to `.docx` Word, PDF, HTML and image.
-- **No subscription.** The Mac app is free and MIT open source on GitHub, and one App Store purchase at $12.99 USD or ¥88 CNY unlocks Mac, iPhone and iPad permanently.
+- **No subscription.** The Mac app is free and MIT open source on GitHub, and on the App Store you can download to read freely and try writing up to 5 notes before unlocking Mac, iPhone and iPad permanently for $12.99 USD or ¥88 CNY once.
 
 ## What Notion still does better
 
@@ -56,7 +56,7 @@ For manual shell cleanup and Evernote comparisons, see [Migrating notes to Markd
 
 Notion's pricing and export behavior reflect its public documentation checked in December 2026.
 
-The Mac app is free and MIT open source on [GitHub](https://github.com/tw93/MiaoYan) and via `brew install --cask miaoyan`, and the [App Store](https://apps.apple.com/app/id6759252269) version at $12.99 USD or ¥88 CNY one-time covers Mac, iPhone and iPad with no subscription.
+The Mac app is free and MIT open source on [GitHub](https://github.com/tw93/MiaoYan) and via `brew install --cask miaoyan`, and the [App Store](https://apps.apple.com/app/id6759252269) version lets you download to try up to 5 notes before unlocking Mac, iPhone and iPad once for $12.99 USD or ¥88 CNY with no subscription.
 
 ## FAQ
 

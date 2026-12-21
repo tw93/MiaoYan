@@ -46,7 +46,7 @@ If you live inside Logseq queries, PDF highlights or flashcards, stay with Logse
 
 Logseq's features and licensing reflect its public documentation checked in December 2026.
 
-The Mac app is free and MIT open source on [GitHub](https://github.com/tw93/MiaoYan) and via `brew install --cask miaoyan`, and the [App Store](https://apps.apple.com/app/id6759252269) version at $12.99 USD or ¥88 CNY one-time covers Mac, iPhone and iPad with no subscription.
+The Mac app is free and MIT open source on [GitHub](https://github.com/tw93/MiaoYan) and via `brew install --cask miaoyan`, and the [App Store](https://apps.apple.com/app/id6759252269) version lets you download to try up to 5 notes before unlocking Mac, iPhone and iPad once for $12.99 USD or ¥88 CNY with no subscription.
 
 ## FAQ
 

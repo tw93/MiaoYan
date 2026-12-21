@@ -58,7 +58,7 @@ Typora 把渲染后的视图当作编辑界面，保存时把 Markdown 写到磁
 
 ## 在哪里获取
 
-妙言的 Mac 版在 [github.com/tw93/MiaoYan](https://github.com/tw93/MiaoYan) 以 MIT 开源免费提供（也支持 `brew install --cask miaoyan`），[App Store](https://apps.apple.com/app/id6759252269) 通用版 ¥88（美区 $12.99）一次买断、无订阅，同时覆盖 Mac、iPhone 和 iPad。更全面的编辑器对比见 [Mac 上怎么选 Markdown 编辑器](/zh/blog/markdown-editor-for-mac/)。
+妙言的 Mac 版在 [github.com/tw93/MiaoYan](https://github.com/tw93/MiaoYan) 以 MIT 开源免费提供（也支持 `brew install --cask miaoyan`），[App Store](https://apps.apple.com/app/id6759252269) 通用版支持先下载试写 5 篇，¥88（美区 $12.99）一次买断解锁 Mac、iPhone 和 iPad，无订阅。更全面的编辑器对比见 [Mac 上怎么选 Markdown 编辑器](/zh/blog/markdown-editor-for-mac/)。
 
 ## 常见问题
 

@@ -52,7 +52,7 @@ Roam Research 带火了每日笔记、`[[页面双链]]`、块级引用和侧边
 
 Roam Research 的价格与导出说明基于 2026 年 12 月核对的公开信息，最新条款以官网为准。
 
-Mac 版在 [GitHub](https://github.com/tw93/MiaoYan) 以 MIT 协议开源免费提供，也支持 `brew install --cask miaoyan`；[App Store](https://apps.apple.com/app/id6759252269) 通用版 ¥88、美区 $12.99 一次买断覆盖 Mac、iPhone 和 iPad，无订阅。
+Mac 版在 [GitHub](https://github.com/tw93/MiaoYan) 以 MIT 协议开源免费提供，也支持 `brew install --cask miaoyan`；[App Store](https://apps.apple.com/app/id6759252269) 通用版支持下载阅读并试写 5 篇，¥88、美区 $12.99 一次买断解锁 Mac、iPhone 和 iPad，无订阅。
 
 ## 常见问题
 
@@ -70,4 +70,4 @@ Mac 版在 [GitHub](https://github.com/tw93/MiaoYan) 以 MIT 协议开源免费�
 
 ### 价格上妙言和 Roam Research 差多少？
 
-Roam Research 没有免费版，每月 $15、每年 $165。妙言 Mac 版在 GitHub 上 MIT 开源免费，App Store 版 ¥88、美区 $12.99 一次买断就能同时在 Mac、iPhone 和 iPad 上用，后续没有任何订阅费。
+Roam Research 没有免费版，每月 $15、每年 $165。妙言 Mac 版在 GitHub 上 MIT 开源免费，App Store 版可先下载试写 5 篇，¥88、美区 $12.99 一次买断即可永久解锁 Mac、iPhone 和 iPad 三端，后续没有任何订阅费。

@@ -58,7 +58,7 @@ Different renderers can disagree on edge cases, so test your own notes. The core
 
 ## Where to get it
 
-MiaoYan is free and MIT open source on Mac via [github.com/tw93/MiaoYan](https://github.com/tw93/MiaoYan) or `brew install --cask miaoyan`, and the [App Store](https://apps.apple.com/app/id6759252269) edition ($12.99 USD / ¥88 CNY one-time, no subscription) covers Mac, iPhone and iPad in one purchase. Broader comparison across editors is in [choosing a Markdown editor for Mac](/blog/markdown-editor-for-mac/).
+MiaoYan is free and MIT open source on Mac via [github.com/tw93/MiaoYan](https://github.com/tw93/MiaoYan) or `brew install --cask miaoyan`, and the [App Store](https://apps.apple.com/app/id6759252269) edition lets you download to try up to 5 notes before unlocking Mac, iPhone and iPad once for $12.99 USD / ¥88 CNY with no subscription. Broader comparison across editors is in [choosing a Markdown editor for Mac](/blog/markdown-editor-for-mac/).
 
 ## FAQ
 

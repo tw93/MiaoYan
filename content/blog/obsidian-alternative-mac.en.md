@@ -83,7 +83,7 @@ Obsidian's cells come from its help pages checked on 2026-10-18, MiaoYan's from 
 
 Stay if you use community plugins you cannot replace, if the graph view is central to how you organize notes, if you depend on embeds and block references, or if you work across platforms MiaoYan does not run on. Move if you want a native Mac app that stays out of the way and a library that is only ever files.
 
-The Mac app is free and MIT open source on [GitHub](https://github.com/tw93/MiaoYan) (`brew install --cask miaoyan`), and the [App Store](https://apps.apple.com/app/id6759252269) version ($12.99 USD / ¥88 CNY one-time, no subscription) covers Mac, iPhone and iPad with one purchase.
+The Mac app is free and MIT open source on [GitHub](https://github.com/tw93/MiaoYan) (`brew install --cask miaoyan`), and the [App Store](https://apps.apple.com/app/id6759252269) version lets you download to read and try up to 5 notes before unlocking Mac, iPhone and iPad permanently with one $12.99 USD / ¥88 CNY purchase and no subscription.
 
 ## FAQ
 
