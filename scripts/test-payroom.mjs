@@ -901,4 +901,39 @@ eq(JSON.stringify(q('/payroom', 'miaoyan_payroom_view=bogus%7CEUR').view), JSON.
   checks += 4;
 }
 
+// App-level isolation: account-wide Sales & Finance reports must ignore sibling
+// apps under the same vendorNumber (Yado, Clam, etc.) while keeping MiaoYan app
+// rows and MiaoYan IAP rows (whose Apple Identifier differs and Parent Identifier
+// carries com.tw93.miaoyan).
+{
+  const mixedSales = [
+    HEAD,
+    // MiaoYan free download
+    `APPLE\tUS\tcom.tw93.miaoyan\tx\tMiaoYan\t4.15.2\t1F\t1000\t0\t12/19/2026\t12/19/2026\tCNY\tCN\tCNY\t6759252269\t0.00\t \t \t \t \tProductivity\t \tiPhone\tiOS and macOS\t \t \t \t `,
+    // MiaoYan IAP unlock (own Apple Identifier, Parent Identifier = com.tw93.miaoyan)
+    `APPLE\tUS\tcom.tw93.miaoyan.unlock\tx\tMiaoYan Pro\t\tIA1-M\t1\t11.04\t12/19/2026\t12/19/2026\tUSD\tUS\tUSD\t6999999999\t12.99\t \tcom.tw93.miaoyan\t \t \tProductivity\t \tDesktop\tiOS and macOS\t \t \t \t `,
+    // Sibling app Yado free downloads & hypothetical paid IAP
+    `APPLE\tUS\tcom.tw93.yado\tx\tYado\t1.7.0\t1F\t85\t0\t12/19/2026\t12/19/2026\tCNY\tCN\tCNY\t6835864021\t0.00\t \t \t \t \tUtilities\t \tiPhone\tiOS\t \t \t \t `,
+    `APPLE\tUS\tcom.tw93.yado.pro\tx\tYado Pro\t\tIA1\t2\t8.50\t12/19/2026\t12/19/2026\tUSD\tUS\tUSD\t6888888888\t9.99\t \tcom.tw93.yado\t \t \tUtilities\t \tiPhone\tiOS\t \t \t \t `,
+    // Sibling app Clam free downloads
+    `APPLE\tUS\tcom.tw93.clam\tx\tClam\t0.11.0\t1F\t12\t0\t12/19/2026\t12/19/2026\tUSD\tUS\tUSD\t6841946043\t0.00\t \t \t \t \tDeveloper Tools\t \tiPhone\tiOS\t \t \t \t `,
+  ].join('\n');
+  const filteredSales = lib.salesRowsFromReport(mixedSales);
+  eq(filteredSales.length, 2, 'sales report keeps MiaoYan app + MiaoYan IAP and drops Yado/Clam rows');
+  eq(filteredSales[0][2], 1000, 'MiaoYan free download count excludes Yado and Clam');
+  eq(filteredSales[1][1], 'IA1-M', 'MiaoYan IAP row matched via Parent Identifier survives filter');
+
+  const mixedFinance = [
+    'Start Date\tEnd Date\tVendor Identifier\tQuantity\tExtended Partner Share\tPartner Share Currency\tApple Identifier\tCountry Of Sale\tProduct Type Identifier',
+    '11/01/2026\t11/28/2026\tcom.tw93.miaoyan\t3\t230.67\tCNY\t6759252269\tCN\t1F',
+    '11/01/2026\t11/28/2026\tcom.tw93.miaoyan.unlock\t1\t11.04\tUSD\t6999999999\tUS\tIA1-M',
+    '11/01/2026\t11/28/2026\tcom.tw93.yado.pro\t4\t34.00\tUSD\t6888888888\tUS\tIA1',
+    '11/01/2026\t11/28/2026\tcom.tw93.clam\t2\t10.00\tUSD\t6841946043\tUS\t1F',
+    'Total_Rows\t4',
+  ].join('\n');
+  const filteredFinance = lib.financeRowsFromReport(mixedFinance);
+  eq(filteredFinance.length, 2, 'finance report keeps MiaoYan app + MiaoYan IAP and drops sibling apps');
+  eq(filteredFinance.map((r) => r.quantity), [3, 1], 'finance quantities belong strictly to MiaoYan');
+}
+
 console.log(`payroom: ${checks} checks passed`);

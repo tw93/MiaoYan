@@ -10,6 +10,8 @@ const path = require('node:path');
 const zlib = require('node:zlib');
 
 const APP_ID = '6759252269';
+const APP_SKU = 'com.tw93.miaoyan';
+const SALES_APP_FILTER_VERSION = 2;
 const STATE_PATH = 'payroom/state.json.gz';
 const ASC = 'https://api.appstoreconnect.apple.com';
 const FIRST_SALES_LOOKBACK_DAYS = 365;
@@ -77,7 +79,7 @@ function emptyState() {
     v: 1,
     syncedAt: null,
     errors: [],
-    sales: { rows: [], dates: {} },
+    sales: { v: SALES_APP_FILTER_VERSION, rows: [], dates: {} },
     finance: { months: {} },
     analytics: { processed: {}, reports: {}, headers: {}, requests: 0 },
     store: { versions: [], submissions: [] },
@@ -223,10 +225,38 @@ function requireColumns(parsed, columns, what) {
 const SALES_COLUMNS = ['Begin Date', 'Product Type Identifier', 'Units', 'Developer Proceeds', 'Currency of Proceeds', 'Customer Price', 'Customer Currency', 'Country Code', 'Device'];
 const FINANCE_COLUMNS = ['Start Date', 'End Date', 'Quantity', 'Extended Partner Share', 'Partner Share Currency'];
 
+function isMiaoYanSalesRow(row, hasAppCols) {
+  if (!hasAppCols) return true;
+  const appId = String(row['Apple Identifier'] || '').trim();
+  const sku = String(row.SKU || '').trim();
+  const parent = String(row['Parent Identifier'] || '').trim();
+  return (
+    appId === APP_ID
+    || sku === APP_SKU
+    || sku.startsWith(`${APP_SKU}.`)
+    || parent === APP_SKU
+    || parent === APP_ID
+  );
+}
+
+function isMiaoYanFinanceRow(row, hasAppCols) {
+  if (!hasAppCols) return true;
+  const appId = String(row['Apple Identifier'] || '').trim();
+  const vendorId = String(row['Vendor Identifier'] || '').trim();
+  return appId === APP_ID || vendorId === APP_SKU || vendorId.startsWith(`${APP_SKU}.`);
+}
+
 function salesRowsFromReport(text) {
   const parsed = parseTsv(text);
   requireColumns(parsed, SALES_COLUMNS, '销售报表');
+  // Apple's daily sales summary is account-wide per vendorNumber; keep only
+  // MiaoYan's own app rows and IAP rows so other apps on the same account
+  // (Yado, Clam, etc.) never leak into MiaoYan's downloads or revenue.
+  const hasAppCols = parsed.header.includes('Apple Identifier')
+    || parsed.header.includes('SKU')
+    || parsed.header.includes('Parent Identifier');
   return parsed.rows.map((r) => {
+    if (!isMiaoYanSalesRow(r, hasAppCols)) return null;
     const date = usDate(r['Begin Date']);
     if (!date) return null;
     return [
@@ -243,10 +273,12 @@ function financeRowsFromReport(text) {
   const out = [];
   const parsed = parseTsv(text);
   requireColumns(parsed, FINANCE_COLUMNS, '财务报表');
+  const hasAppCols = parsed.header.includes('Apple Identifier') || parsed.header.includes('Vendor Identifier');
   for (const r of parsed.rows) {
     const start = usDate(r['Start Date']);
     const end = usDate(r['End Date']);
     if (!start || !end) continue;
+    if (!isMiaoYanFinanceRow(r, hasAppCols)) continue;
     out.push({
       start, end,
       quantity: Number(r.Quantity) || 0,
@@ -275,7 +307,7 @@ function compactAnalyticsRows(spec, parsed) {
 
 // ---- sync ----------------------------------------------------------------
 
-async function syncSales(state, vendor, today, errors, now = new Date(), { onlyYesterday = false } = {}) {
+async function syncSales(state, vendor, today, errors, now = new Date(), { onlyYesterday = false, recheckOk = false } = {}) {
   const dates = state.sales.dates;
   const seenAt = (state.sales.seenAt ||= {});
   const yesterday = addDays(today, -1);
@@ -283,7 +315,7 @@ async function syncSales(state, vendor, today, errors, now = new Date(), { onlyY
   for (let i = 0; i < (onlyYesterday ? 1 : FIRST_SALES_LOOKBACK_DAYS); i += 1) {
     const d = addDays(yesterday, -i);
     const seen = dates[d];
-    if (seen === 'ok') continue;
+    if (seen === 'ok' && !recheckOk) continue;
     if (seen === 'none' && i >= RECHECK_EMPTY_DAYS) continue;
     wanted.push(d);
   }
@@ -333,15 +365,16 @@ function fiscalPeriods(today, firstFiscalYear = 2026) {
   return out;
 }
 
-async function syncFinance(state, vendor, today, errors) {
+async function syncFinance(state, vendor, today, errors, { forceRefresh = false } = {}) {
   const months = state.finance.months;
-  const wanted = fiscalPeriods(today).filter((p) => !months[p]);
+  const wanted = fiscalPeriods(today).filter((p) => forceRefresh || !months[p]);
   await pool(wanted, 4, async (p) => {
     const q = `filter[reportType]=FINANCIAL&filter[regionCode]=ZZ&filter[reportDate]=${p}&filter[vendorNumber]=${vendor}`;
     const r = await asc(`/v1/financeReports?${q}`, { headers: { accept: 'application/a-gzip' } });
     if (r.status === 200) {
       const rows = financeRowsFromReport(r.text);
       if (rows.length) months[p] = rows;
+      else if (forceRefresh) delete months[p];
     }
     else if (r.status !== 404 && r.status !== 410) errors.push(`${p} 返回 ${r.status}`);
   });
@@ -1216,8 +1249,12 @@ async function runSync({ budgetMs = 200000, now = new Date() } = {}) {
     h.error = problems.join('；');
     if (!last || now.getTime() - last > stale) errors.push(`${label}没同步成功：${h.error}`);
   };
-  await part('sales', (p) => syncSales(state, vendor, today, p, now));
-  await part('finance', (p) => syncFinance(state, vendor, today, p));
+  const salesFilterUpgrade = state.sales.v !== SALES_APP_FILTER_VERSION;
+  await part('sales', (p) => syncSales(state, vendor, today, p, now, { recheckOk: salesFilterUpgrade }), { force: salesFilterUpgrade });
+  await part('finance', (p) => syncFinance(state, vendor, today, p, { forceRefresh: salesFilterUpgrade }), { force: salesFilterUpgrade });
+  if (salesFilterUpgrade && !(health.sales && health.sales.error) && !(health.finance && health.finance.error)) {
+    state.sales.v = SALES_APP_FILTER_VERSION;
+  }
   await part('store', () => syncStore(state));
   await part('fx', () => syncFx(state));
   await part('traffic', (p) => syncTraffic(state, today, p, now));
@@ -2060,6 +2097,8 @@ function salesFeed(state) {
 
 module.exports = {
   APP_ID,
+  APP_SKU,
+  SALES_APP_FILTER_VERSION,
   ANALYTICS_REPORTS,
   ASO_TERMS,
   addDays,
