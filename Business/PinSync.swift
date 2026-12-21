@@ -5,6 +5,8 @@ import Security
 extension Notification.Name {
     /// Another device pinned or unpinned a note; the note list re-sorts.
     static let pinsChangedElsewhere = Notification.Name("PinsChangedElsewhere")
+    /// Another device reordered top-level folders; the sidebar reloads.
+    static let folderOrderChangedElsewhere = Notification.Name("FolderOrderChangedElsewhere")
 }
 
 /// The Mac's side of `PinCloud`: pins follow a note in the iCloud Drive
@@ -61,11 +63,19 @@ enum PinSync {
         (try? url.resourceValues(forKeys: [.fileResourceIdentifierKey]))?.fileResourceIdentifier as? NSObject
     }
 
+    /// A folder was renamed or moved on disk; keep both synced pins and
+    /// top-level folder order aligned with its new path.
+    static func folderMoved(from old: URL, to new: URL) {
+        cloud.moved(from: old, to: new)
+        FolderOrderSync.moved(from: old, to: new)
+    }
+
     /// Once at launch, before the notes load, which read their pins through
     /// `isPinned`: names notes inside the iCloud Drive folder, listens for
     /// other devices, and merges this Mac's own pins the first time, from
     /// the attributes on disk rather than the notes loaded so far.
     static func start(storage: Storage) {
+        FolderOrderSync.configure(storage: storage)
         guard cloud.isShared, observer == nil, let library = UserDefaultsManagement.iCloudDocumentsContainer else { return }
         cloud.setLibrary(library)
         observer = NotificationCenter.default.addObserver(
@@ -89,6 +99,7 @@ enum PinSync {
     }
 
     private static func changedElsewhere(reason: Int?, storage: Storage) {
+        FolderOrderSync.changedElsewhere(reason: reason)
         let change = cloud.changedExternally(reason: reason)
         if change.needsMerge, let library = UserDefaultsManagement.iCloudDocumentsContainer {
             merge(library: library, storage: storage)
@@ -106,5 +117,44 @@ enum PinSync {
         }
         storage.pinned = count
         NotificationCenter.default.post(name: .pinsChangedElsewhere, object: nil)
+    }
+}
+
+/// The Mac's side of `FolderOrderCloud`: top-level folder order stays in
+/// `NSUbiquitousKeyValueStore` for the iCloud Drive library on App Store builds
+/// (shared with iPhone and iPad) and falls back to `UserDefaults` for local
+/// libraries and GitHub builds.
+@MainActor
+enum FolderOrderSync {
+    static let cloud = FolderOrderCloud(
+        store: PinSync.hasKeyValueStore ? NSUbiquitousKeyValueStore.default : nil,
+        localKey: "MiaoYan.FolderOrder.Local")
+
+    static func configure(storage: Storage) {
+        let iCloudLibrary = UserDefaultsManagement.iCloudDocumentsContainer
+        cloud.setCloudLibrary(iCloudLibrary)
+        if let root = storage.getRootProject()?.url ?? iCloudLibrary,
+            let legacy = UserDefaults.standard.object(forKey: "SidebarProjectOrder") as? [String]
+        {
+            cloud.mergeLegacyAbsoluteOrderIfNeeded(legacy, in: root)
+        }
+    }
+
+    static func saveOrder(_ urls: [URL], in library: URL) {
+        cloud.saveOrder(urls, in: library)
+    }
+
+    static func moved(from old: URL, to new: URL) {
+        cloud.moved(from: old, to: new)
+    }
+
+    static func removed(_ url: URL) {
+        cloud.removed(url)
+    }
+
+    static func changedElsewhere(reason: Int?) {
+        if cloud.changedExternally(reason: reason) {
+            NotificationCenter.default.post(name: .folderOrderChangedElsewhere, object: nil)
+        }
     }
 }

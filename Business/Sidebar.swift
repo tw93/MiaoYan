@@ -33,7 +33,17 @@ class Sidebar {
             }
         }
 
-        if let savedOrder = loadSidebarOrder() {
+        if let root = storage.getRootProject()?.url {
+            if let savedOrder = loadSidebarOrder() {
+                FolderOrderSync.cloud.mergeLegacyAbsoluteOrderIfNeeded(savedOrder, in: root)
+            }
+            categoryItems = FolderOrderSync.cloud.ordered(
+                categoryItems,
+                in: root,
+                url: { $0.project?.url ?? root },
+                name: { $0.name }
+            )
+        } else if let savedOrder = loadSidebarOrder() {
             categoryItems = applySavedOrder(to: categoryItems, savedOrder: savedOrder)
         }
 

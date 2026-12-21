@@ -1698,7 +1698,7 @@ extension ViewController {
         let result = attemptSave(note: note, title: newTitle, current: currentName)
         if case .success = result {
             note.title = newTitle
-            notesTableView.reloadRow(note: note)
+            notesTableView.refreshRowAfterTitleChange(note: note, storage: storage, filter: search.stringValue)
         }
     }
 
@@ -1714,7 +1714,7 @@ extension ViewController {
         switch result {
         case .success:
             updateTitle(newTitle: title)
-            notesTableView.reloadRow(note: note)
+            notesTableView.refreshRowAfterTitleChange(note: note, storage: storage, filter: search.stringValue)
             titleLabel.isEditable = true
         case .exists:
             updateTitle(newTitle: title)

@@ -60,7 +60,7 @@ class TitleTextField: NSTextField, NSTextFieldDelegate {
             let note = vc.notesTableView.getSelectedNote()
         else { return }
 
-        vc.notesTableView.reloadRow(note: note)
+        vc.notesTableView.refreshRowAfterTitleChange(note: note, storage: vc.storage, filter: vc.search.stringValue)
         vc.titleLabel.isEditable = true
     }
 

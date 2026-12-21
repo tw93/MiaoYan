@@ -91,6 +91,11 @@ final class ShellWindowController: NSWindowController, NSWindowDelegate, NSMenuI
         ) { [weak self] _ in
             MainActor.assumeIsolated { self?.model.refreshNotes(keepSelection: true) }
         }
+        folderOrderObserver = NotificationCenter.default.addObserver(
+            forName: .folderOrderChangedElsewhere, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.model.reload() }
+        }
         fontSetObserver = NotificationCenter.default.addObserver(
             forName: NSFont.fontSetChangedNotification, object: nil, queue: .main
         ) { [weak self] _ in
@@ -571,6 +576,7 @@ final class ShellWindowController: NSWindowController, NSWindowDelegate, NSMenuI
 
     private var settingsObserver: NSObjectProtocol?
     private var pinsObserver: NSObjectProtocol?
+    private var folderOrderObserver: NSObjectProtocol?
     private var fontSetObserver: NSObjectProtocol?
 
     // MARK: Export

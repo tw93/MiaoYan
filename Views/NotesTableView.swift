@@ -613,14 +613,24 @@ class NotesTableView: NSTableView {
         return i
     }
 
+    /// Computes where `note` belongs in `list` under the active sort order.
+    func sortedInsertionIndex(for note: Note, in list: [Note], storage: Storage, filter: String) -> Int {
+        let resorted = storage.sortNotes(noteList: list + [note], filter: filter)
+        return resorted.firstIndex(where: { $0 === note }) ?? countVisiblePinned()
+    }
+
     public func insertNew(note: Note) {
         guard let vc = window?.contentViewController as? ViewController else {
             return
         }
 
-        let at = countVisiblePinned()
+        let filter = vc.search.stringValue
+        let at = sortedInsertionIndex(for: note, in: noteList, storage: vc.storage, filter: filter)
         noteList.insert(note, at: at)
-        vc.filteredNoteList?.insert(note, at: at)
+        if let filtered = vc.filteredNoteList {
+            let filteredAt = sortedInsertionIndex(for: note, in: filtered, storage: vc.storage, filter: filter)
+            vc.filteredNoteList?.insert(note, at: filteredAt)
+        }
 
         beginUpdates()
         insertRows(at: IndexSet(integer: at), withAnimation: .effectFade)
@@ -678,6 +688,65 @@ class NotesTableView: NSTableView {
         guard let row = noteList.firstIndex(where: { $0 === note }) else { return }
 
         reloadData(forRowIndexes: IndexSet(integer: row), columnIndexes: IndexSet(integer: 0))
+    }
+
+    /// Refreshes a note's row after its title changed and, when sorted by
+    /// title, immediately moves the row into its new sorted position instead
+    /// of waiting for a relaunch.
+    public func refreshRowAfterTitleChange(note: Note, storage: Storage, filter: String = "") {
+        let storedTitle = note.title
+
+        note.invalidateCache()
+        if note.title.isEmpty && !storedTitle.isEmpty {
+            note.title = storedTitle
+        }
+
+        guard let oldRow = noteList.firstIndex(where: { $0 === note }) else { return }
+
+        guard UserDefaultsManagement.sort == .title else {
+            reloadData(forRowIndexes: IndexSet(integer: oldRow), columnIndexes: IndexSet(integer: 0))
+            return
+        }
+
+        storage.noteList = storage.sortNotes(noteList: storage.noteList, filter: filter)
+        if let vc = window?.contentViewController as? ViewController, let filtered = vc.filteredNoteList {
+            vc.filteredNoteList = storage.sortNotes(noteList: filtered, filter: filter)
+        }
+
+        let resorted = storage.sortNotes(noteList: noteList, filter: filter)
+        guard let newRow = resorted.firstIndex(where: { $0 === note }) else {
+            reloadData(forRowIndexes: IndexSet(integer: oldRow), columnIndexes: IndexSet(integer: 0))
+            return
+        }
+
+        if newRow == oldRow {
+            noteList = resorted
+            reloadData(forRowIndexes: IndexSet(integer: oldRow), columnIndexes: IndexSet(integer: 0))
+            return
+        }
+
+        var singleMove = noteList
+        let movedNote = singleMove.remove(at: oldRow)
+        singleMove.insert(movedNote, at: newRow)
+        let isSingleRowMove = zip(singleMove, resorted).allSatisfy(===)
+        let wasSelected = selectedRowIndexes.contains(oldRow)
+        noteList = resorted
+
+        if isSingleRowMove, numberOfRows == resorted.count {
+            beginUpdates()
+            moveRow(at: oldRow, to: newRow)
+            endUpdates()
+            reloadData(forRowIndexes: IndexSet(integer: newRow), columnIndexes: IndexSet(integer: 0))
+            if wasSelected {
+                scrollRowToVisible(newRow)
+            }
+        } else {
+            reloadData()
+            if wasSelected {
+                selectRowIndexes(IndexSet(integer: newRow), byExtendingSelection: false)
+                scrollRowToVisible(newRow)
+            }
+        }
     }
 
     // MARK: - Scroll Position Memory

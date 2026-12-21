@@ -46,6 +46,7 @@ class ViewController:
     private var disablePreviewWorkItem: DispatchWorkItem?
     nonisolated(unsafe) private var fontSetObserver: NSObjectProtocol?
     nonisolated(unsafe) private var pinsObserver: NSObjectProtocol?
+    nonisolated(unsafe) private var folderOrderObserver: NSObjectProtocol?
     private var missingChosenFonts: Set<String> = []
     nonisolated(unsafe) var liveResizeObserver: NSObjectProtocol?
     var needsPreviewLayoutAfterLiveResize = false
@@ -403,6 +404,9 @@ class ViewController:
         if let observer = pinsObserver {
             NotificationCenter.default.removeObserver(observer)
         }
+        if let observer = folderOrderObserver {
+            NotificationCenter.default.removeObserver(observer)
+        }
     }
 
     /// A chosen face that was missing (TsangerJinKai02 picked before it is
@@ -434,6 +438,11 @@ class ViewController:
             forName: .pinsChangedElsewhere, object: nil, queue: .main
         ) { [weak self] _ in
             MainActor.assumeIsolated { self?.updateTable {} }
+        }
+        folderOrderObserver = NotificationCenter.default.addObserver(
+            forName: .folderOrderChangedElsewhere, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.storageOutlineView.reloadSidebar() }
         }
         appContext.bind(viewController: self)
         // Shown by updateEmptyEditArea once the list turns out empty.

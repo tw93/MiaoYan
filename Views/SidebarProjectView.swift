@@ -1351,6 +1351,7 @@ class SidebarProjectView: NSOutlineView,
 
     private func saveSidebarOrder(_ items: [Any]) {
         var projectPaths: [String] = []
+        var projectURLs: [URL] = []
 
         // Extract project paths from Category items, preserving order
         for item in items {
@@ -1359,11 +1360,15 @@ class SidebarProjectView: NSOutlineView,
                 let project = sidebarItem.project
             {
                 projectPaths.append(project.url.path)
+                projectURLs.append(project.url)
             }
         }
 
         UserDefaults.standard.set(projectPaths, forKey: "SidebarProjectOrder")
         UserDefaults.standard.synchronize()
+        if let root = storage.getRootProject()?.url {
+            FolderOrderSync.saveOrder(projectURLs, in: root)
+        }
     }
     private func getSubdirectories(for sidebarItem: SidebarItem) -> [SidebarItem] {
         guard let project = sidebarItem.project, sidebarItem.type == .Category else { return [] }

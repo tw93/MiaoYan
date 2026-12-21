@@ -105,7 +105,7 @@ class Storage {
         projects.filter {
             $0.parent == project
         }
-        .sorted(by: { $0.label.localizedCaseInsensitiveCompare($1.label) == .orderedAscending })
+        .sorted(by: { $0.label.localizedStandardCompare($1.label) == .orderedAscending })
     }
 
     /// A folder's subfolders, read from disk and registered as projects the
@@ -143,7 +143,7 @@ class Storage {
                 found.append(sub)
             }
         }
-        return found.sorted { $0.label.localizedCaseInsensitiveCompare($1.label) == .orderedAscending }
+        return found.sorted { $0.label.localizedStandardCompare($1.label) == .orderedAscending }
     }
 
     /// A folder in `folderTree(under:)`, with how many levels it sits below
@@ -186,7 +186,7 @@ class Storage {
     }
 
     public func getRootProjects() -> [Project] {
-        projects.filter(\.isRoot).sorted(by: { $0.label.localizedCaseInsensitiveCompare($1.label) == .orderedAscending })
+        projects.filter(\.isRoot).sorted(by: { $0.label.localizedStandardCompare($1.label) == .orderedAscending })
     }
 
     public func getDefaultTrash() -> Project? {
@@ -317,7 +317,7 @@ class Storage {
     public func relocateFolder(_ project: Project, to newURL: URL) {
         let oldURL = project.url
         let resolvedNewURL = newURL.resolvingSymlinksInPath()
-        PinSync.cloud.moved(from: oldURL, to: resolvedNewURL)
+        PinSync.folderMoved(from: oldURL, to: resolvedNewURL)
         WikilinkIndex.shared.relocate(from: oldURL, to: resolvedNewURL)
         let oldPath = oldURL.path
         let newPath = resolvedNewURL.path
@@ -892,7 +892,7 @@ class Storage {
             case .modificationDate, .none:
                 return sortDirection == .asc && note.modifiedLocalAt < next.modifiedLocalAt || sortDirection == .desc && note.modifiedLocalAt > next.modifiedLocalAt
             case .title:
-                let result = note.title.localizedCaseInsensitiveCompare(next.title)
+                let result = note.title.localizedStandardCompare(next.title)
                 return sortDirection == .asc && result == .orderedAscending || sortDirection == .desc && result == .orderedDescending
             }
         }
@@ -1975,6 +1975,7 @@ class Storage {
         flushPendingSaves(inside: project)
         try FileManager.default.moveItem(at: project.url, to: destination)
         pins.removed(project.url)
+        FolderOrderSync.removed(project.url)
         return destination
     }
 
@@ -1990,7 +1991,6 @@ class Storage {
         }
         return destination
     }
-
     deinit {
         for url in scopedURLs {
             url.stopAccessingSecurityScopedResource()
