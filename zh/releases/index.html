@@ -26,8 +26,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=d6a6620fae73" crossorigin fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=f200146108db" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=1a03ec830761" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=d768b0141033" crossorigin fetchpriority="high">
 <style id="site-css">
 /* MiaoYan site. Tokens and type follow mole.fit so the two read as one family;
    the accent is MiaoYan's own green and the footer its dark paper. */
@@ -110,28 +110,28 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=d6a6620fae73") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=1a03ec830761") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=f200146108db") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=d768b0141033") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=0046f5e398e9") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=f76c57a752d3") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=b0e9f97c4615") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=5766fe23fccf") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1522,6 +1522,10 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <main class="blog-index releases">
   <h1 class="section-title">更新日志</h1>
   <p class="section-lede">妙言 2020 年开源，持续维护至今，issue 和 PR 及时处理，iPhone 和 iPad 版最近在密集打磨书写和阅读体验</p>
+  <section class="release" id="v4-16-0">
+    <h2 class="release-title">V4.16.0 <span class="release-name">Lagiacrus</span> <time class="release-date" datetime="2026-12-21">2026-12-21</time></h2>
+    <div class="release-notes"><ol><li>新增 Word（.docx）导出，完整保留标题层级、表格、代码块、公式、提示块与本地及网络图片，并针对 WPS 与 macOS 预览优化字体和图片方向</li><li>一级文件夹支持在 Mac、iPhone 和 iPad 上直接拖拽调整顺序并通过 iCloud 自动同步，默认文件夹与标题排序改为自然数字顺序（1、2、10）</li></ol><h3 class="release-device">Mac</h3><ol><li>文件菜单支持直接导入 Notion、Roam Research 和 Logseq 的 .zip 导出包，自动整理图片附件与中文文件名；按标题排序时新建或改名笔记立即重排到位，不再需要重启</li><li>优化「已移到废纸篓 / 撤销」提示条的不透明底色、光标与按钮交互；修复外观跟随系统偶发卡深色、跨文件夹双向链接跳转落点偏差，并在设置与关于里加入手机同步扫码引导</li></ol><h3 class="release-device">iPhone 和 iPad</h3><ol><li>优化展开态 iPhone Duo 双栏布局与编辑时自动收起侧栏，搜索栏固定不遮挡列表并支持下滑收键盘；卡片与按钮加入轻柔的按下即响应反馈，修复 iOS 26 / iPadOS 26 键盘工具栏透字问题</li></ol></div>
+  </section>
   <section class="release" id="v4-14-0">
     <h2 class="release-title">V4.14.0 <span class="release-name">Zinogre</span> <time class="release-date" datetime="2026-12-07">2026-12-07</time></h2>
     <div class="release-notes"><h3 class="release-device">Mac</h3><ol><li>在访达选中任意 Markdown 文件按空格，即可用妙言的暖纸或深炭排版直接预览，支持代码高亮、待办方框、表格、高亮标记与相对路径图片提示</li><li>用「打开文件夹或文件」进入外部目录或单文件后，按 ⌘⇧W 可直接返回默认笔记库无需重启，新增「最近打开」历史菜单，支持外部子目录切换、空目录与搜索状态，退出后保留默认库选中位置与窗口大小</li><li>优化浅深色预览与访达预览的表格表头层次、列对齐和宽表横向滚动，深色单元格内的行内代码清晰可见；表格内按 Tab 优先切换单元格，网址与代码块内不再误触快捷展开，标题栏中文组字按 Tab 也不再串入正文</li><li>修复笔记库多层嵌套子文件夹里的笔记未进入搜索索引、跨显示器拖动窗口时侧栏变宽，以及编辑或撤销后自动链接高亮丢失的问题</li></ol><h3 class="release-device">iPhone 和 iPad</h3><ol><li>编辑时输入 / 弹出 /table、/task、/time、/fold、/mermaid 等快捷命令候选条，外接键盘支持按 Tab 展开；表格单元格选中时按回车直接新建下一行，阅读器表格铺满整列并支持宽表横滚，新增折叠块样式</li><li>修复中文输入法编辑与修改表格后点完成或退后台偶发保存旧内容的问题，自动保存不再打断拼音组字；改完标题立即生效并静默完成更新，新建笔记顶栏转场更平稳，标题按下一项直切正文且返回即刷新列表</li></ol></div>

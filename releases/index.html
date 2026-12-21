@@ -108,28 +108,28 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=d6a6620fae73") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=1a03ec830761") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=f200146108db") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=d768b0141033") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=0046f5e398e9") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=f76c57a752d3") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=b0e9f97c4615") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=5766fe23fccf") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1520,6 +1520,10 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <main class="blog-index releases">
   <h1 class="section-title">Release Notes</h1>
   <p class="section-lede">MiaoYan has been open source since 2020 and maintained ever since, with issues and pull requests handled promptly, and the iPhone and iPad versions have lately had concentrated work on writing and reading.</p>
+  <section class="release" id="v4-16-0">
+    <h2 class="release-title">V4.16.0 <span class="release-name">Lagiacrus</span> <time class="release-date" datetime="2026-12-21">2026-12-21</time></h2>
+    <div class="release-notes"><ol><li>Export notes to Word (.docx) with headings, tables, code blocks, math, callout alerts, and local or remote images, tuned for WPS and macOS Quick Look</li><li>Drag top-level folders directly on Mac, iPhone, and iPad to reorder them with automatic iCloud sync, and sort folders and titles in natural numeric order (1, 2, 10)</li><li>Fixed a fresh App Store install issue where Settings could briefly show Unlocked before StoreKit confirmed ownership; existing paid buyers stay permanently unlocked</li></ol><h3 class="release-device">Mac</h3><ol><li>Import Notion, Roam Research, and Logseq .zip archives from File &gt; Import with attachments preserved; creating or renaming a note under Title sort now moves it into place immediately without restarting</li><li>Refined the Moved to Trash / Undo toast with an opaque pill, proper pointer cursors, and a clearer Undo action; fixed Follow System appearance drift and cross-folder wikilink landing, and added a QR sync guide for iPhone and iPad</li></ol><h3 class="release-device">iPhone and iPad</h3><ol><li>Refined unfolded iPhone Duo two-column ergonomics with automatic editor focus and anchored search; added subtle pointer-down feedback across cards and controls, interactive keyboard dismissal in Search, and an opaque paper backdrop for the iOS 26 / iPadOS 26 insert bar</li></ol></div>
+  </section>
   <section class="release" id="v4-14-0">
     <h2 class="release-title">V4.14.0 <span class="release-name">Zinogre</span> <time class="release-date" datetime="2026-12-07">2026-12-07</time></h2>
     <div class="release-notes"><h3 class="release-device">Mac</h3><ol><li>Press Space on any Markdown file in Finder to preview it in MiaoYan&#x27;s warm paper or charcoal dark layout, with syntax-highlighted code blocks, task checkboxes, tables, highlight marks, and quiet pills for local images</li><li>Switch back from any opened external folder or single file to your default library with ⌘⇧W without restarting, reopen past locations from File &gt; Open Recent, browse external subfolders and empty states cleanly, and keep your default library selection and window frame across quits</li><li>Refined light and dark preview and Quick Look tables with distinct headers, preserved column alignment, horizontal scrolling, and readable inline code in dark cells; Tab in a table moves between cells first, shortcut expansion skips URLs and code blocks, and pressing Tab while composing a CJK title stays in the title field</li><li>Fixed deeply nested library subfolders missing from search and All Notes, sidebar width drifting when dragging windows across displays, and auto-link highlights dropping after edits or undo</li></ol><h3 class="release-device">iPhone and iPad</h3><ol><li>Type / in the editor for a quick-insert strip of /table, /task, /time, /fold, /mermaid and more (with Tab support on hardware keyboards); pressing Return on a selected table cell adds the next row cleanly, reader tables span full width with horizontal scroll, and folded details blocks now render styled</li><li>Fixed edits and table changes made with Chinese/Japanese input methods occasionally saving stale text on Done or backgrounding without interrupting active composition; title renames appear immediately and sync quietly in the background, New Note navigation bar stays steady on push, Next jumps straight to the body, and going back refreshes the note list immediately</li></ol></div>
