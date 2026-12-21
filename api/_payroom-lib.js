@@ -1257,15 +1257,24 @@ async function runSync({ budgetMs = 200000, now = new Date() } = {}) {
 
 // ---- aggregation ---------------------------------------------------------
 
+const IAP_SALE_TYPES = new Set(['IA1', 'IA1-M', 'FI1']);
+const APP_DOWNLOAD_TYPES = new Set(['F1', '1', '1F', '1T']);
+
+function isIapType(type) {
+  return IAP_SALE_TYPES.has(String(type || ''));
+}
+
 function kindOf(type, price) {
   const t = String(type || '');
   if (t === 'F3' || t.startsWith('3')) return 'redownload';
   if (t === 'F7' || t.startsWith('7')) return 'update';
-  if (t === 'F1' || t === '1' || t === '1F' || t === '1T') return price > 0 ? 'sale' : 'free';
+  if (IAP_SALE_TYPES.has(t)) return price > 0 ? 'sale' : 'other';
+  if (APP_DOWNLOAD_TYPES.has(t)) return price > 0 ? 'sale' : 'free';
   return 'other';
 }
 
 function deviceLabel(device) {
+  if (!device) return '其他';
   return device === 'Desktop' ? 'Mac' : device;
 }
 
@@ -1374,16 +1383,25 @@ function buildAnalytics(state, from, to, convertUsd) {
       return {
         ...row,
         viewRate: row.impressions ? row.pageViews / row.impressions : null,
+        downloadRate: row.pageViews ? row.firstDownloads / row.pageViews : null,
+        unlockRate: row.firstDownloads ? row.purchases / row.firstDownloads : null,
         purchaseRate: row.pageViews ? row.purchases / row.pageViews : null,
       };
     })
-    .sort((a, b) => b.purchases - a.purchases || b.pageViews - a.pageViews || b.impressions - a.impressions);
+    .sort((a, b) => b.purchases - a.purchases || b.firstDownloads - a.firstDownloads || b.pageViews - a.pageViews || b.impressions - a.impressions);
   return {
     available: Object.keys(reports).some((k) => Object.keys(reports[k]).length),
     coverage: analyticsCoverage(reports.downloads || reports.purchases || reports.discovery),
     pending: (state.analytics && state.analytics.pending) || 0,
     sources: [...sources.entries()]
-      .map(([type, v]) => ({ type, purchases: 0, downloads: 0, impressions: 0, pageViews: 0, proceeds: 0, ...v }))
+      .map(([type, v]) => {
+        const row = { type, purchases: 0, downloads: 0, impressions: 0, pageViews: 0, proceeds: 0, ...v };
+        return {
+          ...row,
+          downloadRate: row.pageViews ? row.downloads / row.pageViews : null,
+          unlockRate: row.downloads ? row.purchases / row.downloads : null,
+        };
+      })
       .sort((a, b) => b.purchases - a.purchases || b.downloads - a.downloads || b.pageViews - a.pageViews),
     devices,
     funnel: {
@@ -1392,6 +1410,8 @@ function buildAnalytics(state, from, to, convertUsd) {
       firstDownloads,
       purchases,
       viewRate: impressions ? pageViews / impressions : null,
+      downloadRate: pageViews ? firstDownloads / pageViews : null,
+      unlockRate: firstDownloads ? purchases / firstDownloads : null,
       purchaseRate: pageViews ? purchases / pageViews : null,
     },
     territories: Object.fromEntries(territories),
@@ -1495,8 +1515,14 @@ function buildTraffic(state, from, to) {
 function buildRecent(state, convert, { from, to, today, latestSalesDate }) {
   const byDay = new Map();
   const mix = new Map();
-  for (const [date, type, units, proceeds, proceedsCur, price, , country, device] of state.sales.rows) {
-    if (date < from || date > to || kindOf(type, price) !== 'sale') continue;
+  for (const [date, type, units, proceeds, proceedsCur, price, , country, device, promo] of state.sales.rows) {
+    if (date < from || date > to) continue;
+    const kind = kindOf(type, price);
+    if (kind === 'free' && units > 0 && !String(promo || '').trim()) {
+      sumByKey(byDay, date, { free: units });
+      continue;
+    }
+    if (kind !== 'sale') continue;
     const net = convert(proceeds, proceedsCur);
     const patch = { proceeds: (net || 0) * units };
     if (units > 0) {
@@ -1529,14 +1555,15 @@ function buildRecent(state, convert, { from, to, today, latestSalesDate }) {
     const v = byDay.get(date) || {};
     return {
       date, known,
+      free: v.free || 0,
       sold: v.sold || 0, refunded: v.refunded || 0, proceeds: v.proceeds || 0,
       mix: mixOf(date),
       estimate: known ? null : estimate(date),
       sessions: date > latestVisit ? null : (days[date] ? days[date][0] : 0),
     };
   };
-  // Days with income or a refund, plus recent days Apple has not reported: a
-  // quiet day says nothing, and an unreported one must not read as quiet.
+  // Days with income, refund or free downloads, plus recent days Apple has not
+  // reported: a quiet day says nothing, and an unreported one must not read as quiet.
   const wanted = new Set([...byDay.keys()].filter((d) => d < today));
   for (let i = 0; i < RECENT_DAYS; i += 1) {
     const date = addDays(today, -1 - i);
@@ -1558,12 +1585,17 @@ function latestIncome(state, convert) {
   const date = sales[sales.length - 1][0];
   let units = 0;
   let proceeds = 0;
+  let free = 0;
   for (const r of rows) {
     if (r[0] !== date) continue;
     if (r[2] > 0) units += r[2];
     proceeds += (convert(r[3], r[4]) || 0) * r[2];
   }
-  return { date, units, proceeds };
+  for (const r of state.sales.rows) {
+    if (r[0] !== date || r[2] <= 0) continue;
+    if (kindOf(r[1], r[5]) === 'free' && !String(r[9] || '').trim()) free += r[2];
+  }
+  return { date, units, proceeds, free };
 }
 
 function salesSum(rows, convert, from, to) {
@@ -1753,16 +1785,29 @@ function buildView(state, { range = 'all', currency = 'CNY', today = pacificToda
   const { from, to } = rangeBounds(range, today, firstDate);
   const convert = converter(state.fx, currency);
 
-  const totals = { sold: 0, refunded: 0, gross: 0, refundAmount: 0, proceeds: 0, free: 0, redownload: 0, update: 0, unconverted: 0 };
+  const totals = {
+    sold: 0, iapSold: 0, appSold: 0,
+    refunded: 0, gross: 0, refundAmount: 0, proceeds: 0,
+    free: 0, freeDownloads: 0, promo: 0, redownload: 0, update: 0, unconverted: 0,
+  };
   const devices = new Map();
   const countries = new Map();
   const series = new Map();
   const refunds = [];
 
-  for (const [date, type, units, proceeds, proceedsCur, price, cur, country, device, , version] of allRows) {
+  for (const [date, type, units, proceeds, proceedsCur, price, cur, country, device, promo, version] of allRows) {
     if (date < from || date > to) continue;
     const kind = kindOf(type, price);
-    if (kind === 'free') { totals.free += units; continue; }
+    if (kind === 'free') {
+      totals.free += units;
+      if (String(promo || '').trim()) {
+        totals.promo += units;
+      } else {
+        totals.freeDownloads += units;
+        if (units > 0) sumByKey(series, date, { free: units });
+      }
+      continue;
+    }
     if (kind === 'redownload') { totals.redownload += units; continue; }
     if (kind === 'update') { totals.update += units; continue; }
     if (kind !== 'sale') continue;
@@ -1777,6 +1822,8 @@ function buildView(state, { range = 'all', currency = 'CNY', today = pacificToda
     totals.proceeds += net;
     if (units > 0) {
       totals.sold += units;
+      if (isIapType(type)) totals.iapSold += units;
+      else totals.appSold += units;
       totals.gross += amount;
       sumByKey(devices, label, { sold: units, gross: amount, proceeds: net });
       sumByKey(countries, country, { sold: units, gross: amount, proceeds: net });
@@ -1867,6 +1914,7 @@ function buildView(state, { range = 'all', currency = 'CNY', today = pacificToda
     // the chart breaks its line there instead of drawing it down to the axis.
     series: [...points.entries()].sort().map(([key, v]) => ({
       key,
+      free: v.free || 0,
       sold: v.sold || 0,
       refunded: v.refunded || 0,
       proceeds: v.proceeds || 0,
@@ -1977,8 +2025,15 @@ function buildStore(state) {
 function salesFeed(state) {
   const convert = converter(state.fx, 'USD');
   const days = {};
-  for (const [date, type, units, , , price, cur] of state.sales.rows) {
-    if (units <= 0 || kindOf(type, price) !== 'sale') continue;
+  const freeDays = {};
+  for (const [date, type, units, , , price, cur, , , promo] of state.sales.rows) {
+    if (units <= 0) continue;
+    const kind = kindOf(type, price);
+    if (kind === 'free' && !String(promo || '').trim()) {
+      freeDays[date] = (freeDays[date] || 0) + units;
+      continue;
+    }
+    if (kind !== 'sale') continue;
     const usd = convert(price, cur);
     const cell = (days[date] ||= [0, 0]);
     cell[0] += units;
@@ -1993,7 +2048,14 @@ function salesFeed(state) {
       if (!dates[d]) (days[d] ||= [0, 0])[2] = 1;
     }
   }
-  return { product: 'miaoyan', timeZone: 'America/Los_Angeles', generatedAt: state.syncedAt || null, through, days };
+  return {
+    product: 'miaoyan',
+    timeZone: 'America/Los_Angeles',
+    generatedAt: state.syncedAt || null,
+    through,
+    days,
+    ...(Object.keys(freeDays).length ? { freeDays } : {}),
+  };
 }
 
 module.exports = {

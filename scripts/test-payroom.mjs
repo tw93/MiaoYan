@@ -821,4 +821,84 @@ eq(JSON.stringify(q('/payroom', 'miaoyan_payroom_view=bogus%7CEUR').view), JSON.
   checks += 1;
 }
 
+// ---- IAP unlock (IA1 / IA1-M / FI1) & free-trial two-stage funnel --------
+{
+  const iapState = lib.emptyState();
+  iapState.fx = { rates: { USD: 1, CNY: 7 } };
+  iapState.syncedAt = '2026-12-21T02:00:00.000Z';
+  const iapReport = [
+    HEAD,
+    // Upfront paid download before the flip
+    row({ type: '1F', units: 1, proceeds: '76.89', date: '12/18/2026', cur: 'CNY', country: 'CN', price: '88.00', device: 'iPhone' }),
+    // Free-download + IAP era starts 12/19
+    row({ type: '1F', units: 60, proceeds: '0', date: '12/19/2026', cur: 'CNY', country: 'CN', price: '0.00', device: 'iPhone' }),
+    row({ type: 'F1', units: 20, proceeds: '0', date: '12/19/2026', cur: 'USD', country: 'US', price: '0.00', device: 'Desktop' }),
+    row({ type: 'F1', units: 2, proceeds: '0', date: '12/19/2026', cur: 'USD', country: 'US', price: '0.00', device: 'Desktop', promo: 'CR-RW' }),
+    // 12/19 has 0 IAP unlocks yet (still appears in daily table because of free downloads)
+    // 12/20 has iOS IA1 + Mac IA1-M + legacy Mac FI1 unlocks, plus an IA1 refund
+    row({ type: '1F', units: 45, proceeds: '0', date: '12/20/2026', cur: 'CNY', country: 'CN', price: '0.00', device: 'iPhone' }),
+    row({ type: 'IA1', units: 2, proceeds: '76.89', date: '12/20/2026', cur: 'CNY', country: 'CN', price: '88.00', device: 'iPhone' }),
+    row({ type: 'IA1-M', units: 1, proceeds: '11.04', date: '12/20/2026', cur: 'USD', country: 'US', price: '12.99', device: 'Desktop' }),
+    row({ type: 'FI1', units: 1, proceeds: '11.04', date: '12/20/2026', cur: 'USD', country: 'US', price: '12.99', device: 'Desktop' }),
+    row({ type: 'IA1', units: -1, proceeds: '76.89', date: '12/20/2026', cur: 'CNY', country: 'CN', price: '-88.00', device: 'iPhone' }),
+  ].join('\n');
+  iapState.sales.rows = lib.salesRowsFromReport(iapReport).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+  iapState.sales.dates = { '2026-12-18': 'ok', '2026-12-19': 'ok', '2026-12-20': 'ok' };
+  iapState.analytics.reports = {
+    discovery: {
+      '2026-12-20': [
+        ['Impressions', 'App Store Search', 'iPhone', 'CN', 1000],
+        ['Product Page Views', 'App Store Search', 'iPhone', 'CN', 200],
+        ['Impressions', 'App Store Search', 'Desktop', 'US', 400],
+        ['Product Page Views', 'App Store Search', 'Desktop', 'US', 80],
+      ],
+    },
+    downloads: {
+      '2026-12-20': [
+        ['First-time download', 'App Store Search', '', 'iPhone', 'CN', 50],
+        ['First-time download', 'App Store Search', '', 'Desktop', 'US', 20],
+      ],
+    },
+    purchases: {
+      '2026-12-20': [
+        ['App Store Search', '', 'iPhone', 'CN', 2, 22, 25.14],
+        ['App Store Search', '', 'Desktop', 'US', 2, 22.08, 25.98],
+      ],
+    },
+  };
+
+  const iapView = lib.buildView(iapState, { range: '7d', currency: 'CNY', today: '2026-12-21' });
+  eq([iapView.totals.sold, iapView.totals.appSold, iapView.totals.iapSold, iapView.totals.refunded], [5, 1, 4, 1], 'IA1, IA1-M and FI1 count as IAP sales and refunds net cleanly');
+  eq([iapView.totals.free, iapView.totals.freeDownloads, iapView.totals.promo], [127, 125, 2], 'organic free downloads stay separate from promo codes');
+  near(iapView.totals.proceeds, 2 * 76.89 + 2 * 11.04 * 7, 'IAP refund subtracts proceeds just like app refunds');
+  eq([iapView.latest.date, iapView.latest.units, iapView.latest.free], ['2026-12-20', 4, 45], 'latest income carries IAP units and same-day free downloads');
+
+  // Daily table keeps a free-download-only day (12/19) visible alongside IAP unlock day (12/20)
+  const iapRecent = Object.fromEntries(iapView.recent.map((d) => [d.date, d]));
+  eq([iapRecent['2026-12-19'].free, iapRecent['2026-12-19'].sold], [80, 0], 'free-only day stays in daily table without counting promo codes');
+  eq([iapRecent['2026-12-20'].free, iapRecent['2026-12-20'].sold, iapRecent['2026-12-20'].refunded], [45, 4, 1], 'IAP day carries both free downloads and IAP unlocks');
+
+  // Two-stage funnel metrics
+  near(iapView.analytics.funnel.downloadRate, 70 / 280, 'funnel download rate is firstDownloads / pageViews');
+  near(iapView.analytics.funnel.unlockRate, 4 / 70, 'funnel unlock rate is purchases / firstDownloads');
+  const macDev = iapView.analytics.devices.find((d) => d.device === 'Mac');
+  near(macDev.downloadRate, 20 / 80, 'device download rate');
+  near(macDev.unlockRate, 2 / 20, 'device unlock rate');
+
+  // salesFeed for Mole includes IA1/IA1-M/FI1 revenue and exports organic freeDays separately
+  const iapFeed = lib.salesFeed(iapState);
+  eq(iapFeed.days['2026-12-18'], [1, 1257], 'pre-flip upfront app sale');
+  eq(iapFeed.days['2026-12-19'], undefined, 'free-only day does not add paid units to Mole');
+  eq(iapFeed.days['2026-12-20'], [4, Math.round((88 / 7) * 2 * 100) + Math.round(12.99 * 100) + Math.round(12.99 * 100)], 'IA1, IA1-M and FI1 flow into Mole sales feed');
+  eq(iapFeed.freeDays, { '2026-12-19': 80, '2026-12-20': 45 }, 'organic freeDays exclude promo codes');
+
+  // Rendered HTML includes all upgraded surfaces
+  const iapHtml = page.renderDashboard(iapView);
+  assert.ok(iapHtml.includes('试用到付费') && iapHtml.includes('免费 45') && iapHtml.includes('内购解锁 4 份 · 买断下载 1 份'), 'top KPI cards show trial-to-paid, latest free count, and IAP split title');
+  assert.ok(iapHtml.includes('<th scope="col">免费</th>') && iapHtml.includes('<td>80</td>'), 'daily sales table renders free downloads column and free-only day');
+  assert.ok(iapHtml.includes('<th scope="col">首次下载</th>') && iapHtml.includes('<th scope="col">解锁率</th>'), 'device funnel renders first downloads and unlock rate');
+  assert.ok(iapHtml.includes('<td>免费下载</td><td>125</td>') && iapHtml.includes('<td>兑换码</td><td>2</td>'), 'other downloads splits free downloads and promo codes');
+  checks += 4;
+}
+
 console.log(`payroom: ${checks} checks passed`);

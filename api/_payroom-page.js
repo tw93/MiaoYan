@@ -368,18 +368,20 @@ function pageCellHTML(row) {
 
 function recentSection(view) {
   if (!view.recent.length) return '';
+  const hasFree = view.recent.some((d) => d.free > 0);
   const rows = view.recent.map((d, i) => {
     const date = view.from.slice(0, 4) !== view.to.slice(0, 4) ? d.date.slice(2) : d.date.slice(5);
     if (d.known) {
       const mix = d.mix.length ? ` <small>${esc(dayMix(d.mix))}</small>` : '';
-      return `<tr${fold('day', i)}><td>${esc(date)}${mix}</td>${cell(d.sold)}${cell(d.refunded, 'refund')}<td>${money(d.proceeds, view.currency)}</td></tr>`;
+      const proceedsCell = d.sold || d.refunded ? money(d.proceeds, view.currency) : '';
+      return `<tr${fold('day', i)}><td>${esc(date)}${mix}</td>${hasFree ? cell(d.free) : ''}${cell(d.sold)}${cell(d.refunded, 'refund')}<td>${proceedsCell}</td></tr>`;
     }
     if (d.estimate) {
-      return `<tr${fold('day', i)}><td>${esc(date)} <small>按渠道报告估算</small></td><td>约 ${int(d.estimate.purchases)}</td><td></td><td>约 ${money(d.estimate.proceeds, view.currency)}</td></tr>`;
+      return `<tr${fold('day', i)}><td>${esc(date)} <small>按渠道报告估算</small></td>${hasFree ? '<td></td>' : ''}<td>约 ${int(d.estimate.purchases)}</td><td></td><td>约 ${money(d.estimate.proceeds, view.currency)}</td></tr>`;
     }
-    return `<tr${fold('day', i)}><td>${esc(date)} <small>等 Apple 报表</small></td><td></td><td></td><td></td></tr>`;
+    return `<tr${fold('day', i)}><td>${esc(date)} <small>等 Apple 报表</small></td>${hasFree ? '<td></td>' : ''}<td></td><td></td><td></td></tr>`;
   }).join('');
-  return `<section class="panel day span-5"><h2>每天销量</h2><div class="foldable"><div class="scroll"><table><thead><tr><th scope="col">日期</th><th scope="col">售出</th><th scope="col">退款</th><th scope="col">到手</th></tr></thead><tbody>${rows}</tbody></table></div>${moreButton('day', view.recent.length, '天')}</div></section>`;
+  return `<section class="panel day span-5"><h2>每天销量</h2><div class="foldable"><div class="scroll"><table><thead><tr><th scope="col">日期</th>${hasFree ? '<th scope="col">免费</th>' : ''}<th scope="col">售出</th><th scope="col">退款</th><th scope="col">到手</th></tr></thead><tbody>${rows}</tbody></table></div>${moreButton('day', view.recent.length, '天')}</div></section>`;
 }
 
 const sourceName = (s) => (s === '(direct)' ? '直接打开' : s === '(not set)' ? '未知' : s);
@@ -581,7 +583,7 @@ function chart(view) {
     const rels = Array.isArray(p.releases) && p.releases.length ? p.releases : [];
     const relDot = rels.length ? '<i class="chart-rel-dot" aria-hidden="true"></i>' : '';
     const relNote = rels.length ? ` · 发版 ${rels.map((v) => `V${v}`).join(' / ')}` : '';
-    const title = (p.pending ? `${p.key} 等 Apple 报表` : `${p.key} 售出 ${p.sold}${p.refunded ? `，退款 ${p.refunded}` : ''}，到手 ${money(p.proceeds, view.currency)}`) + relNote;
+    const title = (p.pending ? `${p.key} 等 Apple 报表` : `${p.key} 售出 ${p.sold}${p.refunded ? `，退款 ${p.refunded}` : ''}${p.free ? `，免费下载 ${p.free}` : ''}，到手 ${money(p.proceeds, view.currency)}`) + relNote;
     return `<div class="chart-col" title="${esc(title)}">${relDot}<div class="chart-up">${up}${value}</div><div class="chart-down">${down}</div><span class="chart-tick${i % (every * 2) ? ' alt' : ''}">${tick}</span></div>`;
   }).join('');
   const rec = view.records;
@@ -633,25 +635,39 @@ function channels(view) {
   const u = a.usage;
   const hasPurchases = f.purchases > 0;
   const viewRate = f.viewRate !== undefined ? f.viewRate : (f.impressions ? f.pageViews / f.impressions : null);
+  const downloadRate = f.downloadRate !== undefined ? f.downloadRate : (f.pageViews ? f.firstDownloads / f.pageViews : null);
+  const unlockRate = f.unlockRate !== undefined ? f.unlockRate : (f.firstDownloads ? f.purchases / f.firstDownloads : null);
   const purchaseRate = f.purchaseRate !== undefined ? f.purchaseRate : (f.pageViews ? f.purchases / f.pageViews : null);
+  const hasFreeEra = view.totals.freeDownloads > 0 || f.firstDownloads > f.purchases;
   const cards = (f.impressions || f.pageViews || u.installs) ? `<div class="mini">
     <article><span>App Store 曝光</span><strong>${int(f.impressions)}</strong><em>${viewRate !== null ? `进页率 ${percent(viewRate)}` : '暂无进页率'}</em></article>
-    <article><span>产品页浏览</span><strong>${int(f.pageViews)}</strong><em>首次下载 ${int(f.firstDownloads)}</em></article>
-    <article><span>产品页转化</span><strong>${purchaseRate !== null ? percent(purchaseRate) : '--'}</strong><em>购买 ${int(f.purchases)} 份</em></article>
+    <article><span>产品页浏览</span><strong>${int(f.pageViews)}</strong><em>首次下载 ${int(f.firstDownloads)}${downloadRate !== null ? ` · 下载率 ${percent(downloadRate)}` : ''}</em></article>
+    ${hasFreeEra
+      ? `<article><span>试用到付费</span><strong>${unlockRate !== null ? percent(unlockRate) : '--'}</strong><em>解锁 ${int(f.purchases)} 份${purchaseRate !== null ? ` · 浏览转化 ${percent(purchaseRate)}` : ''}</em></article>`
+      : `<article><span>产品页转化</span><strong>${purchaseRate !== null ? percent(purchaseRate) : '--'}</strong><em>购买 ${int(f.purchases)} 份</em></article>`}
     <article><span>安装与活跃</span><strong>${int(u.installs)}</strong><em>卸载 ${int(u.deletions)} · 打开 ${int(u.sessions)} 次</em></article>
   </div>` : '';
-  const devRows = (a.devices || []).filter((d) => d.impressions || d.pageViews || d.purchases || d.installs || d.sessions).map((d) =>
-    `<tr><td>${esc(d.device)}</td><td>${int(d.impressions)}</td><td>${int(d.pageViews)}</td><td class="wide-only">${d.viewRate === null ? '--' : percent(d.viewRate)}</td><td>${int(d.purchases)}</td><td>${d.purchaseRate === null ? '--' : percent(d.purchaseRate)}</td><td class="wide-only">${int(d.installs)}</td><td class="wide-only">${int(d.deletions)}</td><td class="wide-only">${int(d.sessions)}</td></tr>`
-  ).join('');
+  const hasDevDownloads = (a.devices || []).some((d) => d.firstDownloads > 0);
+  const devRows = (a.devices || []).filter((d) => d.impressions || d.pageViews || d.firstDownloads || d.purchases || d.installs || d.sessions).map((d) => {
+    const devDownloadRate = d.downloadRate !== undefined ? d.downloadRate : (d.pageViews ? d.firstDownloads / d.pageViews : null);
+    const devUnlockRate = d.unlockRate !== undefined ? d.unlockRate : (d.firstDownloads ? d.purchases / d.firstDownloads : null);
+    const convCell = hasDevDownloads && hasFreeEra
+      ? `<td${d.purchaseRate !== null ? ` title="${esc(`浏览转化 ${percent(d.purchaseRate)}`)}"` : ''}>${devUnlockRate === null ? '--' : percent(devUnlockRate)}</td>`
+      : `<td>${d.purchaseRate === null ? '--' : percent(d.purchaseRate)}</td>`;
+    return `<tr><td>${esc(d.device)}</td><td>${int(d.impressions)}</td><td>${int(d.pageViews)}</td><td class="wide-only">${d.viewRate === null ? '--' : percent(d.viewRate)}</td>${hasDevDownloads ? `<td>${int(d.firstDownloads)}</td><td class="wide-only">${devDownloadRate === null ? '--' : percent(devDownloadRate)}</td>` : ''}<td>${int(d.purchases)}</td>${convCell}<td class="wide-only">${int(d.installs)}</td><td class="wide-only">${int(d.deletions)}</td><td class="wide-only">${int(d.sessions)}</td></tr>`;
+  }).join('');
   const deviceBlock = devRows
-    ? `<div class="sub-block"><div class="sub-head"><h3>按设备漏斗<em>iPhone / iPad / Mac 转化对比</em></h3></div><div class="scroll"><table><thead><tr><th scope="col">设备</th><th scope="col">曝光</th><th scope="col">产品页浏览</th><th scope="col" class="wide-only">进页率</th><th scope="col">购买</th><th scope="col">转化率</th><th scope="col" class="wide-only">安装</th><th scope="col" class="wide-only">卸载</th><th scope="col" class="wide-only">打开</th></tr></thead><tbody>${devRows}</tbody></table></div></div>`
+    ? `<div class="sub-block"><div class="sub-head"><h3>按设备漏斗<em>iPhone / iPad / Mac 转化对比</em></h3></div><div class="scroll"><table><thead><tr><th scope="col">设备</th><th scope="col">曝光</th><th scope="col">产品页浏览</th><th scope="col" class="wide-only">进页率</th>${hasDevDownloads ? '<th scope="col">首次下载</th><th scope="col" class="wide-only">下载率</th>' : ''}<th scope="col">${hasFreeEra ? '付费' : '购买'}</th><th scope="col">${hasDevDownloads && hasFreeEra ? '解锁率' : '转化率'}</th><th scope="col" class="wide-only">安装</th><th scope="col" class="wide-only">卸载</th><th scope="col" class="wide-only">打开</th></tr></thead><tbody>${devRows}</tbody></table></div></div>`
     : '';
   const srcRows = a.sources.filter((s) => s.purchases || s.downloads || s.pageViews).map((s) => {
-    const rate = s.pageViews ? percent(s.purchases / s.pageViews) : '--';
-    return `<tr><td>${esc(sourceLabel(s.type))}</td><td>${int(s.impressions)}</td><td>${int(s.pageViews)}</td><td>${int(s.downloads)}</td><td>${int(s.purchases)}</td><td class="wide-only">${rate}</td>${hasPurchases ? `<td>${money(s.proceeds, view.currency)}</td>` : ''}</tr>`;
+    const dlRate = s.pageViews ? percent(s.downloads / s.pageViews) : '--';
+    const rate = hasFreeEra
+      ? (s.downloads ? percent(s.purchases / s.downloads) : '--')
+      : (s.pageViews ? percent(s.purchases / s.pageViews) : '--');
+    return `<tr><td>${esc(sourceLabel(s.type))}</td><td>${int(s.impressions)}</td><td>${int(s.pageViews)}</td><td>${int(s.downloads)}</td><td class="wide-only">${dlRate}</td><td>${int(s.purchases)}</td><td class="wide-only">${rate}</td>${hasPurchases ? `<td>${money(s.proceeds, view.currency)}</td>` : ''}</tr>`;
   }).join('');
   const sourceBlock = srcRows
-    ? `<div class="sub-block"><div class="sub-head"><h3>按来源渠道</h3></div><div class="scroll"><table><thead><tr><th scope="col">渠道</th><th scope="col">曝光</th><th scope="col">产品页浏览</th><th scope="col">首次下载</th><th scope="col">购买</th><th scope="col" class="wide-only">转化率</th>${hasPurchases ? '<th scope="col">到手</th>' : ''}</tr></thead><tbody>${srcRows}</tbody></table></div></div>`
+    ? `<div class="sub-block"><div class="sub-head"><h3>按来源渠道</h3></div><div class="scroll"><table><thead><tr><th scope="col">渠道</th><th scope="col">曝光</th><th scope="col">产品页浏览</th><th scope="col">首次下载</th><th scope="col" class="wide-only">下载率</th><th scope="col">${hasFreeEra ? '付费' : '购买'}</th><th scope="col" class="wide-only">${hasFreeEra ? '解锁率' : '转化率'}</th>${hasPurchases ? '<th scope="col">到手</th>' : ''}</tr></thead><tbody>${srcRows}</tbody></table></div></div>`
     : '<p class="empty">这段时间 Apple 的渠道报告里没有记录</p>';
   const coverage = a.coverage ? `<p class="line">渠道报告覆盖 ${esc(a.coverage.from)} 到 ${esc(a.coverage.to)}${a.pending ? `，还有 ${int(a.pending)} 份待下次同步` : ''}</p>` : '';
   return `<section class="panel span-12"><div class="head"><div><h2>App Store 渠道与漏斗</h2></div></div>${cards}${deviceBlock}${sourceBlock}${coverage}</section>`;
@@ -765,7 +781,9 @@ function storeSection(view) {
 
 function otherDownloadsSection(view) {
   const t = view.totals;
-  const others = [['兑换码和免费', t.free], ['重新下载', t.redownload], ['更新', t.update]].filter(([, n]) => n);
+  const freeDownloads = t.freeDownloads !== undefined ? t.freeDownloads : t.free;
+  const promo = t.promo || 0;
+  const others = [['免费下载', freeDownloads], ['兑换码', promo], ['重新下载', t.redownload], ['更新', t.update]].filter(([, n]) => n);
   if (!others.length) return '';
   return `<section class="panel span-6"><h2>其他下载</h2><div class="scroll"><table><thead><tr><th scope="col">类型</th><th scope="col">次数</th></tr></thead><tbody>${others.map(([k, n]) => `<tr><td>${esc(k)}</td><td>${int(n)}</td></tr>`).join('')}</tbody></table></div></section>`;
 }
@@ -805,20 +823,32 @@ function renderDashboard(view) {
   if (view.syncStale) warnings.push('超过 3 小时没有同步成功，下面的数字可能不是最新的');
   if (t.unconverted) warnings.push(`有 ${t.unconverted} 份的货币没有汇率，金额里没算`);
   const warn = warnings.length ? `<div class="note">${warnings.map((w) => `<div>${esc(w)}</div>`).join('')}</div>` : '';
-  const metric = (label, value, note = '') => `<article class="metric"><span>${esc(label)}</span><strong>${value}</strong><em>${note}</em></article>`;
+  const metric = (label, value, note = '', title = '') => `<article class="metric"${title ? ` title="${esc(title)}"` : ''}><span>${esc(label)}</span><strong>${value}</strong><em>${note}</em></article>`;
   const isAll = view.range === 'all';
   const latest = view.latest;
   const p = view.pulse;
   const delta = (prev, what = p.prevLabel) => `${what} ${prev}`;
   const lead = (text, rest) => (rest ? `<span class="wide-only">${text} · </span>${rest}` : text);
   const f = view.analytics.funnel;
+  const soldTitle = t.iapSold > 0
+    ? (t.appSold > 0 ? `内购解锁 ${int(t.iapSold)} 份 · 买断下载 ${int(t.appSold)} 份` : `内购解锁 ${int(t.iapSold)} 份`)
+    : '';
+  const hasFreeConv = t.freeDownloads > 0 && f.firstDownloads > 0;
+  const convCard = hasFreeConv
+    ? metric(
+      '试用到付费',
+      f.unlockRate !== null ? percent(f.unlockRate) : '没有',
+      `下载 ${int(f.firstDownloads)}${f.downloadRate !== null ? ` (${percent(f.downloadRate)})` : ''} · 解锁 ${int(f.purchases)}`,
+      f.pageViews ? `产品页浏览 ${int(f.pageViews)} · 端到端转化 ${f.purchaseRate !== null ? percent(f.purchaseRate) : '--'}` : '',
+    )
+    : metric('产品页转化', f.pageViews ? percent(f.purchases / f.pageViews) : '没有', f.pageViews ? `浏览 ${int(f.pageViews)} · 购买 ${int(f.purchases)}` : '');
   const metrics = [
-    metric('最新到手', latest ? money(latest.proceeds, view.currency) : '没有', latest ? `${esc(latest.date.slice(5))} 售出 ${int(latest.units)} 份` : ''),
+    metric('最新到手', latest ? money(latest.proceeds, view.currency) : '没有', latest ? `${esc(latest.date.slice(5))} 售出 ${int(latest.units)} 份${latest.free ? ` · 免费 ${int(latest.free)}` : ''}` : ''),
     metric(isAll ? '累计到手' : '到手', money(t.proceeds, view.currency), p.prev ? lead(`销售额 ${money(t.net, view.currency)}`, delta(money(p.prev.proceeds, view.currency))) : `销售额 ${money(t.net, view.currency)}${isAll ? `<span class="wide-only"> · 自 ${esc(view.from.slice(2))}</span>` : ''}`),
-    metric(isAll ? '累计售出' : '售出', `${int(t.sold)} 份`, p.prev ? lead(`退款 ${int(t.refunded)}`, delta(`${int(p.prev.sold)} 份`)) : (t.refunded ? `退款 ${int(t.refunded)} 份 · ${percent(t.refundRate)}` : '没有退款')),
+    metric(isAll ? '累计售出' : '售出', `${int(t.sold)} 份`, p.prev ? lead(`退款 ${int(t.refunded)}`, delta(`${int(p.prev.sold)} 份`)) : (t.refunded ? `退款 ${int(t.refunded)} 份 · ${percent(t.refundRate)}` : '没有退款'), soldTitle),
     settledMetric(view, metric),
     metric('日均到手', p.daily ? money(p.daily.proceeds, view.currency) : '没有', p.daily ? `日均 ${p.daily.sold.toFixed(1).replace(/\.0$/, '')} 份` : ''),
-    metric('产品页转化', f.pageViews ? percent(f.purchases / f.pageViews) : '没有', f.pageViews ? `浏览 ${int(f.pageViews)} · 购买 ${int(f.purchases)}` : ''),
+    convCard,
     metric('App Store 曝光', f.impressions ? int(f.impressions) : '没有', f.impressions ? `点进产品页 ${percent(f.pageViews / f.impressions)}` : ''),
     metric(isAll ? '官网累计访问' : '官网访问', view.traffic.available ? int(view.traffic.sessions) : '没有', view.traffic.available ? (p.trafficPrev ? lead(`页面浏览 ${int(view.traffic.views)}`, delta(int(p.trafficPrev.sessions))) : `页面浏览 ${int(view.traffic.views)}`) : ''),
   ].join('');
