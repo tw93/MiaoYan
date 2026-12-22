@@ -954,6 +954,40 @@ final class MermaidExportTests: XCTestCase {
         XCTFail("timed out waiting for \(condition)")
     }
 
+    /// Mermaid sizes a node for its label in a drawing of its own, then the
+    /// diagram goes into a code block of the note, whose text rules must not
+    /// change the label: it stood small in the box's top-left corner.
+    @MainActor
+    func testAMermaidLabelFillsTheRoomMeasuredForIt() async throws {
+        let html = try XCTUnwrap(
+            renderMarkdownHTML(markdown: "```mermaid\nflowchart LR\n  A[第一行文字<br>second line] --> B[one<br>two longer<br>three]\n```", useGithubLineBreak: false))
+        let page = try HtmlManager.htmlFromTemplate(html, css: HtmlManager.previewStyle(notePage: true), currentName: "Label", notePage: true)
+        let url = downViewBundleURL.appendingPathComponent("label-\(UUID().uuidString).html")
+        try page.write(to: url, atomically: true, encoding: .utf8)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let webView = makeWebView()
+        webView.loadFileURL(url, allowingReadAccessTo: URL(fileURLWithPath: "/"))
+        try await waitFor(webView, "document.querySelector('.language-mermaid')?.dataset.mermaidRendered === 'true'")
+        let gaps =
+            try await webView.evaluateJavaScript(
+                """
+                JSON.stringify(Array.from(document.querySelectorAll('.node')).map((node) => {
+                  const box = node.querySelector('foreignObject').getBoundingClientRect();
+                  const text = node.querySelector('foreignObject p');
+                  const range = document.createRange();
+                  range.selectNodeContents(text);
+                  const drawn = range.getBoundingClientRect();
+                  const first = document.createRange();
+                  first.selectNode(text.firstChild);
+                  const line = first.getBoundingClientRect();
+                  return [box.width - drawn.width, box.height - drawn.height, line.left + line.right - drawn.left - drawn.right];
+                }))
+                """) as? String
+        let values = try JSONDecoder().decode([[Double]].self, from: Data(XCTUnwrap(gaps).utf8))
+        XCTAssertEqual(values.count, 2)
+        for value in values.flatMap({ $0 }) { XCTAssertEqual(value, 0, accuracy: 3, "\(values)") }
+    }
+
     @MainActor
     private func makeWebView() -> WKWebView {
         let configuration = WKWebViewConfiguration()
@@ -1292,6 +1326,15 @@ final class MermaidExportTests: XCTestCase {
             """)
         let share = Locale.current.regionCode.map { ["US", "CA", "MX"].contains($0) } == true ? 187 : 180
         XCTAssertEqual(try shownWidths(word.xml), [200, share, 100, 400])
+    }
+
+    /// The note's own files do not travel with the document, so a link to one
+    /// is plain text there, as in a PDF; it opened nothing in Word.
+    @MainActor
+    func testWordExportWritesLinksToTheNotesFilesAsText() async throws {
+        let word = try await exportedWord("[Report](/files/report.pdf) [other](other.md) [site](https://miaoyan.app)")
+        XCTAssertEqual(word.xml.components(separatedBy: "<w:hyperlink").count, 2, word.xml)
+        for text in ["Report", "other", "site"] { XCTAssertTrue(word.xml.contains(text), text) }
     }
 
     /// 15 MB is the limit for a download. A picture on disk over it is scaled

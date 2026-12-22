@@ -76,9 +76,15 @@ const DiagramHandler = {
       const elementId = 'mermaid-' + Math.random().toString(36).substr(2, 9);
       const loader = this.createLoadingIndicator('Mermaid diagram');
       element.parentNode.insertBefore(loader, element);
+      // Mermaid measures its labels where it draws, so it draws where the
+      // page's label size applies: left to itself it measured a larger one.
+      const bench = document.createElement('div');
+      bench.className = 'mermaid';
+      bench.style.cssText = 'position:absolute;top:0;left:0;visibility:hidden';
+      (element.closest('.heti') || document.body).appendChild(bench);
 
       try {
-        const { svg } = await mermaid.render(elementId, content);
+        const { svg } = await mermaid.render(elementId, content, bench);
         this._svgCache.set(hash, svg);
         element.innerHTML = svg;
         element.dataset.mermaidRendered = 'true';
@@ -94,6 +100,7 @@ const DiagramHandler = {
           pre.classList.add('mermaid-source-fallback');
         }
       } finally {
+        bench.remove();
         if (loader.parentNode) {
           loader.remove();
         }

@@ -107,6 +107,11 @@ pre:has(.language-mermaid) {
   stroke: none !important;
 }
 
+/* A label's lines are centred by Mermaid, not set left as a paragraph. */
+.heti .language-mermaid foreignObject p {
+  text-align: inherit;
+}
+
 /* Edge label HTML span (htmlLabels: true): a warm hairline chip, light and
    dark through --border-color. */
 .language-mermaid .edgeLabel foreignObject div,

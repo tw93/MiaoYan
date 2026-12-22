@@ -473,8 +473,10 @@
       each(box, 'table, .table-scroll', function (el) {
         el.setAttribute('data-ignore-width', '');
       });
-      each(box, 'a[href^="#"]', function (a) {
-        a.removeAttribute('href');
+      // A document sent to someone else reaches neither the note's headings nor its files.
+      each(box, 'a[href]', function (a) {
+        var href = a.getAttribute('href');
+        if (!/^[a-z][a-z0-9+.-]*:/i.test(href) || /^(file:|miaoyan-file:|miaoyan:\/\/attachment\/)/i.test(href)) a.removeAttribute('href');
       });
       [box].concat(Array.prototype.slice.call(box.querySelectorAll('[class], [id], [data-line], [data-sourcepos], [data-mermaid], [target], [rel]'))).forEach(function (el) {
         ['class', 'id', 'data-line', 'data-sourcepos', 'data-mermaid', 'target', 'rel'].forEach(function (k) {

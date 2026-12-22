@@ -625,6 +625,9 @@ class HtmlManager {
                 continue
             }
 
+            // A picture embedded in the note needs no file.
+            if imageInfo.srcPath.lowercased().hasPrefix("data:") { continue }
+
             let cleanPath = cleanImagePath(imageInfo.srcPath)
 
             // Local images: apply lazy loading (except first image)

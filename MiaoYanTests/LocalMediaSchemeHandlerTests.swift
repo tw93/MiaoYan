@@ -226,6 +226,12 @@ final class LocalMediaSchemeHandlerTests: XCTestCase {
         XCTAssertTrue(HtmlManager.lightModeExportCSS().contains("--diagram-bg: #f7f7f7"))
     }
 
+    /// A picture written into the note itself was looked for on disk.
+    func testPreviewKeepsAPictureEmbeddedInTheNote() throws {
+        let html = try XCTUnwrap(renderMarkdownHTML(markdown: "![dot](data:image/png;base64,iVBORw0KGgo=)", useGithubLineBreak: false))
+        XCTAssertEqual(HtmlManager.processImages(in: html, imagesStorage: FileManager.default.temporaryDirectory), html)
+    }
+
     /// A note in a subfolder showing a picture from its parent's `i/`, and
     /// one pointing at a picture outside the library, render and export as
     /// they did in 4.12: the default iCloud library stores no `storageUrl`,
