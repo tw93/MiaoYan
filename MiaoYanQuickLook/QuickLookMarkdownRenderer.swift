@@ -616,8 +616,10 @@ enum QuickLookMarkdownRenderer {
 /// markup written here is this file's own; a note's tags never reach the page.
 enum QuickLookRawHTML {
     private static let omitted = "<!-- raw HTML omitted -->"
+    /// An attribute stops at `<` and the parts are counted, or a file of
+    /// unclosed tags read itself to the end again from each one.
     private static let tokenRegex = try? NSRegularExpression(
-        pattern: #"<!--[\s\S]*?(?:-->|$)|<[!?][^>]*(?:>|$)|<(/?)([A-Za-z][A-Za-z0-9-]*)((?:"[^"]*"|'[^']*'|[^'">]++)*+)>"#)
+        pattern: #"<!--[\s\S]*?(?:-->|$)|<[!?][^>]*(?:>|$)|<(/?)([A-Za-z][A-Za-z0-9-]*)((?:"[^"]*"|'[^']*'|[^'"<>]++){0,256}+)>"#)
     private static let attributeRegex = try? NSRegularExpression(
         pattern: #"([^\s=/"'>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?"#)
     private static let blockTags: Set<String> = [

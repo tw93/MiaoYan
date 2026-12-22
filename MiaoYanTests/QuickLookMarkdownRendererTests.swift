@@ -213,4 +213,13 @@ final class QuickLookMarkdownRendererTests: XCTestCase {
         XCTAssertTrue(html.contains("href=\"https://a.b/?q=1\""), html)
         XCTAssertTrue(html.contains(#"x \= 1"#), html)
     }
+
+    /// A file of unclosed tags read itself to the end again from each one.
+    func testUnclosedTagsDoNotHoldThePreview() throws {
+        for piece in ["<a ", "<a \""] {
+            let started = Date()
+            _ = try article("<div>" + String(repeating: piece, count: 40_000))
+            XCTAssertLessThan(Date().timeIntervalSince(started), 5, piece)
+        }
+    }
 }

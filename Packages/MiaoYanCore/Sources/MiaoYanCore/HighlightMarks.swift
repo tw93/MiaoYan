@@ -10,13 +10,7 @@ public enum HighlightMarks {
     private static let highlightAutolinkElementRegex = try? NSRegularExpression(
         pattern: #"<a\b[^>]*>\s*(?:https?|ftp|mailto):[^\s<]*</a\s*>"#,
         options: [.caseInsensitive])
-    /// The spans the preview's KaTeX renders (`common.js`): dollar and
-    /// backslash-paren or backslash-bracket math, inline and display.
-    private static let highlightMathRegex = try? NSRegularExpression(
-        pattern: #"\$\$[\s\S]+?\$\$|(?<![\\$])\$[^$\r\n]+?(?<!\\)\$|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]"#)
     private static let htmlTagTokenRegex = try? NSRegularExpression(pattern: #"<(/?)([A-Za-z0-9-]+)\b[^>]*>"#)
-    private static let highlightSpanRegex = try? NSRegularExpression(
-        pattern: #"(?<!=)==(?![=\s])([^\r\n]+?)(?<![=\s])==(?!=)"#)
     private static let highlightBlockTagNames: Set<String> = [
         "p", "div", "li", "ul", "ol", "blockquote", "h1", "h2", "h3", "h4", "h5", "h6",
         "table", "thead", "tbody", "tr", "td", "th", "hr", "section", "pre",
@@ -28,8 +22,7 @@ public enum HighlightMarks {
     public static func render(in html: String) -> String {
         guard html.contains("=="),
             let skipRegex = highlightSkipElementRegex,
-            let tagRegex = htmlTagTokenRegex,
-            let spanRegex = highlightSpanRegex
+            let tagRegex = htmlTagTokenRegex
         else { return html }
 
         let ns = html as NSString
@@ -60,13 +53,8 @@ public enum HighlightMarks {
         }
         // Math keeps its `==` as an operator; masked as text so a highlight
         // around a whole formula still closes.
-        if let mathRegex = highlightMathRegex {
-            for match in mathRegex.matches(in: withoutCode, range: fullRange) {
-                guard units[match.range.location] != 0x0A else { continue }
-                for idx in match.range.location..<NSMaxRange(match.range) where units[idx] != 0x0A {
-                    units[idx] = 0xFFFC
-                }
-            }
+        for range in mathRanges(in: Array(withoutCode.utf16)) where units[range.lowerBound] != 0x0A {
+            for idx in range where units[idx] != 0x0A { units[idx] = 0xFFFC }
         }
         for match in tagRegex.matches(in: html, range: fullRange) {
             guard units[match.range.location] != 0x0A else { continue }
@@ -77,18 +65,82 @@ public enum HighlightMarks {
             }
         }
 
-        let masked = String(utf16CodeUnits: units, count: units.count)
-        let matches = spanRegex.matches(in: masked, range: fullRange)
-        guard !matches.isEmpty else { return html }
+        let spans = spanRanges(in: units)
+        guard !spans.isEmpty else { return html }
 
         let result = NSMutableString(string: html)
-        for match in matches.reversed() {
-            let innerRange = match.range(at: 1)
-            let inner = result.substring(with: innerRange)
+        for span in spans.reversed() {
+            let inner = result.substring(with: NSRange(location: span.lowerBound + 2, length: span.count - 4))
             guard hasBalancedInlineTags(in: inner, tagRegex: tagRegex) else { continue }
-            result.replaceCharacters(in: match.range, with: "<mark>\(inner)</mark>")
+            result.replaceCharacters(in: NSRange(span), with: "<mark>\(inner)</mark>")
         }
         return result as String
+    }
+
+    /// The spans the preview's KaTeX renders (`common.js`): dollar and
+    /// backslash-paren or backslash-bracket math, inline and display. One pass:
+    /// a closer missing once is missing for every later opener, where a regex
+    /// read to the end again from each and a long file held Quick Look.
+    static func mathRanges(in text: [unichar]) -> [Range<Int>] {
+        let dollar: unichar = 0x24, slash: unichar = 0x5C
+        var ranges: [Range<Int>] = []
+        var missing = Set<unichar>()
+        /// Past the next `first``second` with something before it.
+        func end(_ first: unichar, _ second: unichar, from start: Int) -> Int? {
+            guard !missing.contains(second) else { return nil }
+            var at = start + 3
+            while at + 1 < text.count {
+                if text[at] == first, text[at + 1] == second { return at + 2 }
+                at += 1
+            }
+            missing.insert(second)
+            return nil
+        }
+        var at = 0
+        while at + 1 < text.count {
+            var close: Int?
+            if text[at] == slash, text[at + 1] == 0x28 {
+                close = end(slash, 0x29, from: at)
+            } else if text[at] == slash, text[at + 1] == 0x5B {
+                close = end(slash, 0x5D, from: at)
+            } else if text[at] == dollar, text[at + 1] == dollar {
+                close = end(dollar, dollar, from: at)
+            } else if text[at] == dollar, at == 0 || (text[at - 1] != slash && text[at - 1] != dollar) {
+                var next = at + 1
+                while next < text.count, text[next] != dollar, text[next] != 0x0A, text[next] != 0x0D { next += 1 }
+                if next < text.count, text[next] == dollar, text[next - 1] != slash { close = next + 1 }
+            }
+            if let close { ranges.append(at..<close) }
+            at = close ?? at + 1
+        }
+        return ranges
+    }
+
+    /// Each `==text==` on one line, its marks included: no space inside
+    /// either mark and no third `=` beside one. One pass, as above.
+    static func spanRanges(in text: [unichar]) -> [Range<Int>] {
+        func isGap(_ at: Int) -> Bool {
+            at < 0 || at >= text.count || text[at] == 0x3D || Unicode.Scalar(text[at])?.properties.isWhitespace == true
+        }
+        var ranges: [Range<Int>] = []
+        var open: Int?
+        var at = 0
+        while at < text.count {
+            if text[at] == 0x0A || text[at] == 0x0D { open = nil }
+            guard text[at] == 0x3D, at + 1 < text.count, text[at + 1] == 0x3D else {
+                at += 1
+                continue
+            }
+            if let start = open, at >= start + 3, !isGap(at - 1), at + 2 >= text.count || text[at + 2] != 0x3D {
+                ranges.append(start..<at + 2)
+                open = nil
+                at += 2
+                continue
+            }
+            if open == nil, at == 0 || text[at - 1] != 0x3D, at + 2 < text.count, !isGap(at + 2) { open = at }
+            at += 1
+        }
+        return ranges
     }
 
     private static func hasBalancedInlineTags(in fragment: String, tagRegex: NSRegularExpression) -> Bool {

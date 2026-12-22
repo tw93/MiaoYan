@@ -461,4 +461,31 @@ final class MiaoYanCorePropertyTests: XCTestCase {
         _ = AttachmentLinks.links(in: pathological)
         XCTAssertLessThan(CFAbsoluteTimeGetCurrent() - start, 0.2)
     }
+
+    /// The two scans answer as the regexes they replaced.
+    func testHighlightScansMatchTheirPatterns() throws {
+        let math = try NSRegularExpression(
+            pattern: #"\$\$[\s\S]+?\$\$|(?<![\\$])\$[^$\r\n]+?(?<!\\)\$|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]"#)
+        let span = try NSRegularExpression(pattern: #"(?<!=)==(?![=\s])([^\r\n]+?)(?<![=\s])==(?!=)"#)
+        let pieces = ["$", "$$", "\\", "\\(", "\\)", "\\[", "\\]", "=", "==", "a", " ", "\n", "\u{3000}", "\u{1F600}"]
+        var generator = SystemRandomNumberGenerator()
+        for _ in 0..<40_000 {
+            let text = (0..<Int.random(in: 1...16, using: &generator)).map { _ in pieces.randomElement(using: &generator)! }.joined()
+            let units = Array(text.utf16)
+            let whole = NSRange(location: 0, length: units.count)
+            XCTAssertEqual(
+                HighlightMarks.mathRanges(in: units).map { NSRange($0) }, math.matches(in: text, range: whole).map(\.range), text.debugDescription)
+            XCTAssertEqual(
+                HighlightMarks.spanRanges(in: units).map { NSRange($0) }, span.matches(in: text, range: whole).map(\.range), text.debugDescription)
+        }
+    }
+
+    /// 64 KB of openers with no closer took seconds, each reading to the end.
+    func testUnclosedMarksAreReadOnce() {
+        for piece in ["==a ", "\\( a ", "$$ \\[ "] {
+            let started = Date()
+            _ = HighlightMarks.render(in: "==" + String(repeating: piece, count: 60_000))
+            XCTAssertLessThan(Date().timeIntervalSince(started), 5, piece)
+        }
+    }
 }
