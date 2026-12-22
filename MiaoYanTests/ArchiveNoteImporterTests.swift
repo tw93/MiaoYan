@@ -287,6 +287,29 @@ final class ArchiveNoteImporterTests: XCTestCase {
         XCTAssertThrowsError(try ArchiveNoteImporter.importArchive(at: badURL, into: destLibrary))
     }
 
+    /// A parent step can be spelled so that it only appears once the name is
+    /// cleaned: a trailing space, a leading colon, a Notion id behind it.
+    @MainActor
+    func testNamesThatCleanIntoAParentStepStayInsideTheLibrary() throws {
+        let spellings = [".. ", ":..", "..  abcdef0123456789abcdef0123456789", " .. ", "..:"]
+        for (index, step) in spellings.enumerated() {
+            let workDir = try makeTempDir()
+            let library = workDir.appendingPathComponent("Library", isDirectory: true)
+            try FileManager.default.createDirectory(at: library, withIntermediateDirectories: true)
+            let zipURL = workDir.appendingPathComponent("Named.zip")
+            try makeZip(entries: [
+                ZipFixtureEntry(path: "\(step)/\(step)/escaped.md", data: Data("# Bad\n".utf8), deflate: false),
+                ZipFixtureEntry(path: "\(step)/\(step)/escaped.txt", data: Data("bad".utf8), deflate: false),
+                ZipFixtureEntry(path: "Safe.md", data: Data("# Safe\n[a](\(step)/\(step)/escaped.txt)\n".utf8), deflate: false),
+            ]).write(to: zipURL)
+
+            _ = try? ArchiveNoteImporter.importArchive(at: zipURL, into: library)
+
+            XCTAssertEqual(
+                try FileManager.default.contentsOfDirectory(atPath: workDir.path).sorted(), ["Library", "Named.zip"], "spelling \(index)")
+        }
+    }
+
     // MARK: - Real /usr/bin/zip Compatibility + Live Storage & WikilinkIndex Registration
 
     @MainActor

@@ -192,6 +192,7 @@ enum ArchiveNoteImporter {
             let shouldFlatten = (source == .roam || source == .logseq)
 
             for item in planned {
+                guard staysInside(item.relativePath, of: destinationRoot) else { throw ArchiveImportError.invalidArchive }
                 let targetURL = destinationRoot.appendingPathComponent(item.relativePath)
                 let parentDir = targetURL.deletingLastPathComponent()
                 if !fm.fileExists(atPath: parentDir.path) {
@@ -902,7 +903,18 @@ enum ArchiveNoteImporter {
             .replacingOccurrences(of: #"[\\/:*?"<>|\u0000-\u001F]+"#, with: " ", options: .regularExpression)
             .replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
             .trimmingCharacters(in: .whitespacesAndNewlines)
-        return cleaned
+        // `.. ` and `:..` pass the check on the raw entry name and only
+        // become a parent step here, once the cleaning is done.
+        return cleaned == "." || cleaned == ".." ? "" : cleaned
+    }
+
+    /// Whether `path` stays below `root` once every `.` and `..` is resolved.
+    /// Both sides start from the same standardised root: for a file not made
+    /// yet the system keeps a `/private` it drops from an existing folder.
+    static func staysInside(_ path: String, of root: URL) -> Bool {
+        let base = root.standardizedFileURL
+        let prefix = base.path.hasSuffix("/") ? base.path : base.path + "/"
+        return base.appendingPathComponent(path).standardizedFileURL.path.hasPrefix(prefix)
     }
 
     private static func isMarkdownFile(_ path: String) -> Bool {
