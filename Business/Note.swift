@@ -190,6 +190,7 @@ public class Note: NSObject {
     }
 
     func load() {
+        guard !keepsUnsavedText() else { return }
         if let read = readContent() {
             adoptReadContent(read.text, damaged: read.damaged, stamp: read.stamp, digest: read.digest)
             loadModifiedLocalAt()
@@ -199,12 +200,25 @@ public class Note: NSObject {
     }
 
     func loadAsync() async {
+        guard !keepsUnsavedText() else { return }
         if let read = await readContentAsync() {
+            // Typed while the file was being read.
+            guard !keepsUnsavedText() else { return }
             adoptReadContent(read.text, damaged: read.damaged, stamp: read.stamp, digest: read.digest)
             loadModifiedLocalAt()
             return
         }
+        // A failed read would refuse every save of what was typed meanwhile.
+        guard !keepsUnsavedText() else { return }
         markLoadFailure(context: "Note.loadAsync")
+    }
+
+    /// Text waiting to be saved is newer than the file, so a read never
+    /// replaces it.
+    private func keepsUnsavedText() -> Bool {
+        guard hasUnpersistedChanges, !isRetired else { return false }
+        isContentLoaded = true
+        return true
     }
 
     /// Every successful read goes through here, so a body changed on disk by
@@ -1195,11 +1209,20 @@ public class Note: NSObject {
     }
 
     public func invalidateCache() {
+        invalidateRowCache()
+        // Text not on disk yet stays the note's text: marked unread, the next
+        // load would put the old file over it.
+        if !hasUnpersistedChanges { isContentLoaded = false }
+    }
+
+    /// Forgets only what a list row shows. A rename or a new row date leaves
+    /// the body as it was, and marking it unread made the open note reload
+    /// its file over the typing that followed.
+    func invalidateRowCache() {
         imageUrl = nil
         preview = String()
         loadTitleFromFileName()
         isParsed = false
-        isContentLoaded = false
     }
 
     // Synchronous load. Blocks the calling thread for the entire file read; on

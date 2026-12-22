@@ -677,7 +677,7 @@ class NotesTableView: NSTableView {
     public func reloadRow(note: Note) {
         let storedTitle = note.title
 
-        note.invalidateCache()
+        note.invalidateRowCache()
         if note.title.isEmpty && !storedTitle.isEmpty {
             note.title = storedTitle
         }
@@ -696,7 +696,7 @@ class NotesTableView: NSTableView {
     public func refreshRowAfterTitleChange(note: Note, storage: Storage, filter: String = "") {
         let storedTitle = note.title
 
-        note.invalidateCache()
+        note.invalidateRowCache()
         if note.title.isEmpty && !storedTitle.isEmpty {
             note.title = storedTitle
         }

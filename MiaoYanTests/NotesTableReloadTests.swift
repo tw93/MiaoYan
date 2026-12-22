@@ -29,6 +29,37 @@ final class NotesTableReloadTests: XCTestCase {
         XCTAssertEqual(table.fullReloads, 0)
     }
 
+    /// A rename or a row refresh used to mark the open note's body unread, so
+    /// the next load put the file over text typed since and saved it back.
+    @MainActor
+    func testRefreshingARowKeepsTheTextTypedAfterwards() async throws {
+        let base = FileManager.default.temporaryDirectory.appendingPathComponent("MiaoYanRow-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: base) }
+        let project = Project(url: base, label: "row", isRoot: true)
+        for refresh in ["row", "title", "folder"] {
+            let url = base.appendingPathComponent("\(refresh).md")
+            try "old".write(to: url, atomically: true, encoding: .utf8)
+            let note = Note(url: url, with: project)
+            note.load()
+            let table = CountingTable(frame: .zero)
+            table.noteList = [note]
+
+            switch refresh {
+            case "row": table.reloadRow(note: note)
+            case "title": table.refreshRowAfterTitleChange(note: note, storage: Storage(loadsLibrary: false), filter: "")
+            default: note.invalidateCache()
+            }
+            if refresh != "folder" { XCTAssertTrue(note.isContentLoaded, refresh) }
+            note.save(attributed: NSAttributedString(string: "old and new"))
+            await note.loadAsync()
+            note.load()
+            XCTAssertEqual(note.content.string, "old and new", refresh)
+            XCTAssertTrue(note.flushPendingSave(globalStorage: false))
+            XCTAssertEqual(try String(contentsOf: url, encoding: .utf8), "old and new", refresh)
+        }
+    }
+
     @MainActor
     func testTitleSortUsesNaturalNumericOrderAndResortsImmediatelyOnRenameAndInsert() {
         let originalSort = UserDefaultsManagement.sort
