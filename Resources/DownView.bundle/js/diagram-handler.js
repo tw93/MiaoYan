@@ -76,15 +76,21 @@ const DiagramHandler = {
       const elementId = 'mermaid-' + Math.random().toString(36).substr(2, 9);
       const loader = this.createLoadingIndicator('Mermaid diagram');
       element.parentNode.insertBefore(loader, element);
-      // Mermaid measures its labels where it draws, so it draws where the
-      // page's label size applies: left to itself it measured a larger one.
-      const bench = document.createElement('div');
-      bench.className = 'mermaid';
-      bench.style.cssText = 'position:absolute;top:0;left:0;visibility:hidden';
+      // Mermaid measures its labels where it draws, so it draws in an empty
+      // copy of the block, as wide as the page: left to itself it measured
+      // other label sizes, and a gantt chart takes its width from there.
+      const bench = (element.closest('pre') || element).cloneNode(false);
+      const stage = element.cloneNode(false);
+      for (const copy of [bench, stage]) copy.removeAttribute('id');
+      // Neither a diagram waiting to be drawn nor one to draw again.
+      stage.setAttribute('data-processed', 'true');
+      delete stage.dataset.mermaidSource;
+      bench.appendChild(stage);
+      bench.style.cssText = 'position:absolute;top:0;left:0;right:0;visibility:hidden';
       (element.closest('.heti') || document.body).appendChild(bench);
 
       try {
-        const { svg } = await mermaid.render(elementId, content, bench);
+        const { svg } = await mermaid.render(elementId, content, stage);
         this._svgCache.set(hash, svg);
         element.innerHTML = svg;
         element.dataset.mermaidRendered = 'true';

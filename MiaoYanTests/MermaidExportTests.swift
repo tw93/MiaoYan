@@ -988,6 +988,53 @@ final class MermaidExportTests: XCTestCase {
         for value in values.flatMap({ $0 }) { XCTAssertEqual(value, 0, accuracy: 3, "\(values)") }
     }
 
+    /// Measured in a box of its own, a long label was given one line for the
+    /// three it wraps to, and a gantt chart drew 300pt wide.
+    @MainActor
+    func testAWrappedLabelAndAGanttKeepTheirRoom() async throws {
+        let source = """
+            ```mermaid
+            flowchart LR
+              A[This is a very long label that has to wrap somewhere past two hundred pixels wide] --> B[short]
+            ```
+
+            ```mermaid
+            gantt
+              dateFormat YYYY-MM-DD
+              section Plan
+              Wireframes and review :a1, 2026-01-01, 30d
+              Build :after a1, 60d
+            ```
+            """
+        let html = try XCTUnwrap(renderMarkdownHTML(markdown: source, useGithubLineBreak: false))
+        let page = try HtmlManager.htmlFromTemplate(html, css: HtmlManager.previewStyle(notePage: true), currentName: "Room", notePage: true)
+        let url = downViewBundleURL.appendingPathComponent("room-\(UUID().uuidString).html")
+        try page.write(to: url, atomically: true, encoding: .utf8)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let webView = makeWebView()
+        webView.loadFileURL(url, allowingReadAccessTo: URL(fileURLWithPath: "/"))
+        try await waitFor(webView, "document.querySelectorAll('.language-mermaid[data-mermaid-rendered=\"true\"]').length === 2")
+        let sizes =
+            try await webView.evaluateJavaScript(
+                """
+                (() => {
+                  const [flow, gantt] = document.querySelectorAll('.language-mermaid');
+                  const box = flow.querySelector('.node foreignObject');
+                  const range = document.createRange();
+                  range.selectNodeContents(box);
+                  const scale = box.getBoundingClientRect().width / box.width.baseVal.value;
+                  return [range.getBoundingClientRect().height / scale - box.height.baseVal.value, box.height.baseVal.value,
+                    gantt.querySelector('svg').viewBox.baseVal.width, gantt.getBoundingClientRect().width,
+                    document.querySelectorAll('.language-mermaid').length];
+                })()
+                """) as? [Double]
+        let values = try XCTUnwrap(sizes)
+        XCTAssertLessThan(values[0], 3, "the text fits its box: \(values)")
+        XCTAssertGreaterThan(values[1], 30, "more than one line")
+        XCTAssertGreaterThan(values[2], values[3] * 0.8, "as wide as the page: \(values)")
+        XCTAssertEqual(values[4], 2, "nothing left behind")
+    }
+
     @MainActor
     private func makeWebView() -> WKWebView {
         let configuration = WKWebViewConfiguration()
@@ -1260,11 +1307,14 @@ final class MermaidExportTests: XCTestCase {
     func testWordExportDrawsSVGImages() async throws {
         try Data("\u{FEFF}<?xml version=\"1.0\"?>\n\(Self.svg(120, 80))".utf8).write(to: tempDirectory.appendingPathComponent("chart.svg"))
         try Data("<svg xmlns=\"http://www.w3.org/2000/svg\"><rect".utf8).write(to: tempDirectory.appendingPathComponent("broken.svg"))
+        // Without its namespace it failed the whole export.
+        try Data("<svg width=\"10\" height=\"10\"><rect/></svg>".utf8).write(to: tempDirectory.appendingPathComponent("bare.svg"))
         let word = try await exportedWord(
-            "![Chart](chart.svg)\n\n![Broken drawing](broken.svg)\n\nEnd")
+            "![Chart](chart.svg)\n\n![Broken drawing](broken.svg)\n\n![Bare drawing](bare.svg)\n\nEnd")
         XCTAssertEqual(word.images.map(\.pixelsWide), [240])
         XCTAssertEqual(try shownWidths(word.xml), [120])
         XCTAssertTrue(word.xml.contains("[Broken drawing]"))
+        XCTAssertTrue(word.xml.contains("[Bare drawing]"))
         XCTAssertFalse(word.xml.contains("svgBlip"))
     }
 

@@ -236,7 +236,8 @@
   // An SVG image as a PNG with two pixels for each one it shows at in Word.
   function svgImage(img, xml, pageWidth) {
     var root = new DOMParser().parseFromString(xml, 'image/svg+xml').documentElement;
-    if (!root || root.localName !== 'svg' || root.querySelector('parsererror')) return Promise.resolve(null);
+    // Without its namespace it is no picture, and has no style to change.
+    if (!root || root.localName !== 'svg' || root.namespaceURI !== 'http://www.w3.org/2000/svg' || root.querySelector('parsererror')) return Promise.resolve(null);
     var w = svgLength(root.getAttribute('width'));
     var h = svgLength(root.getAttribute('height'));
     var box = (root.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
