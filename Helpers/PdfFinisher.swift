@@ -107,7 +107,9 @@ enum PdfFinisher {
     /// The page's links, each with where it leads in the new PDF. WebKit
     /// prints `href="#id"` as the printed HTML file plus the fragment: it
     /// leads to that id's place in this PDF, or it is left out, since the
-    /// file is gone once the export ends.
+    /// file is gone once the export ends. A link to one of the note's own
+    /// files is left out too: only MiaoYan answers that address, and only
+    /// while the note is open.
     private static func pageLinks(
         on page: PDFPage?, in reader: PDFDocument, printedFrom source: URL?, names: inout [String: Place]
     ) -> [(bounds: CGRect, target: Target)] {
@@ -116,6 +118,7 @@ enum PdfFinisher {
         var result: [(bounds: CGRect, target: Target)] = []
         for (number, link) in page.annotations.enumerated() where link.type == "Link" {
             if let url = link.url {
+                if isAttachmentLink(url) { continue }
                 if isLink(url, backTo: source) {
                     let id = url.fragment?.removingPercentEncoding ?? ""
                     if names[anchorName(id)] != nil { result.append((link.bounds, .name(anchorName(id)))) }
@@ -137,6 +140,11 @@ enum PdfFinisher {
     static func isLink(_ url: URL, backTo source: URL?) -> Bool {
         guard let source, url.isFileURL, source.isFileURL else { return false }
         return url.standardizedFileURL.resolvingSymlinksInPath().path == source.standardizedFileURL.resolvingSymlinksInPath().path
+    }
+
+    /// The preview writes `/files/report.pdf` as `miaoyan://attachment/…`.
+    static func isAttachmentLink(_ url: URL) -> Bool {
+        url.scheme == AppDelegate.HandledSchemes.miaoyan.rawValue && url.host == AppDelegate.MiaoYanRoutes.attachment.rawValue
     }
 
     /// The page number at the foot of the page, centred, as real text.

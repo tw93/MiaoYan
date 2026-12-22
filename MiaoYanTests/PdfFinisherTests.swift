@@ -76,6 +76,25 @@ final class PdfFinisherTests: XCTestCase {
         }.count
     }
 
+    /// The preview writes a link to one of the note's own files as
+    /// `miaoyan://attachment/…`, which leads nowhere for whoever gets the PDF.
+    func testALinkToTheNotesOwnFilesIsPlainTextInThePdf() throws {
+        let data = NSMutableData()
+        var box = Self.page
+        let context = try XCTUnwrap(CGDataConsumer(data: data).flatMap { CGContext(consumer: $0, mediaBox: &box, nil) })
+        context.beginPDFPage(nil)
+        let addresses = ["miaoyan://attachment/files/a.pdf", "miaoyan://goto/Note", "https://miaoyan.app/"]
+        for (index, address) in addresses.enumerated() {
+            context.setURL(try XCTUnwrap(URL(string: address)) as CFURL, for: CGRect(x: 72, y: 700 - index * 40, width: 90, height: 16))
+        }
+        context.endPDFPage()
+        context.closePDF()
+        let finished = PdfFinisher.finish(
+            pdfData: data as Data, title: "Links", marks: MPreviewView.HeadingExtractResult(items: [], totalHeight: 0), page: nil, pageNumbers: false)
+        let links = try XCTUnwrap(PDFDocument(data: finished)?.page(at: 0)).annotations.compactMap { $0.url?.absoluteString }
+        XCTAssertEqual(links.sorted(), ["https://miaoyan.app/", "miaoyan://goto/Note"])
+    }
+
     func testTheFinishedPdfIsWellFormedAndCarriesItsPageNumbersAsText() throws {
         let source = try printedPDF()
         XCTAssertEqual(Self.streamsWithoutLength(in: source), 0, "the fixture itself is well formed")

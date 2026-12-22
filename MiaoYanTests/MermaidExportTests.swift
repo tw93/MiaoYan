@@ -324,6 +324,27 @@ final class MermaidExportTests: XCTestCase {
         _ = try await preview.evaluateJavaScript("true")
         let rethemes = try await preview.evaluateJavaScript("window.__rethemes")
         XCTAssertEqual(rethemes as? Int, 1)
+    /// A deck's PDF is drawn from the page itself, so its links to the note's
+    /// own files are taken off for the drawing and put back.
+    @MainActor
+    func testADeckPdfCarriesNoLinkToTheNotesOwnFiles() async throws {
+        let webView = makeWebView()
+        webView.loadHTMLString(
+            "<!doctype html><body><a href=\"miaoyan://attachment/files/a.pdf\">File</a><p><a href=\"https://miaoyan.app/\">Site</a></p></body>",
+            baseURL: nil)
+        try await waitFor(webView, "document.readyState === 'complete' && document.links.length === 2")
+        func links() async throws -> [String] {
+            let data = try await webView.pdf(configuration: WKPDFConfiguration())
+            return try XCTUnwrap(PDFDocument(data: data)?.page(at: 0)).annotations.compactMap { $0.url?.absoluteString }.sorted()
+        }
+        let before = try await links()
+        XCTAssertEqual(before, ["https://miaoyan.app/", "miaoyan://attachment/files/a.pdf"])
+        _ = try await webView.evaluateJavaScript(MPreviewView.attachmentLinksOffScript)
+        let during = try await links()
+        XCTAssertEqual(during, ["https://miaoyan.app/"])
+        _ = try await webView.evaluateJavaScript(MPreviewView.attachmentLinksOnScript + "true")
+        let after = try await links()
+        XCTAssertEqual(after, before)
     }
 
     /// Dark HTML exported by 4.11 and earlier loads theme-manager.js from the

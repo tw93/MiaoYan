@@ -617,6 +617,21 @@ extension MPreviewView {
         }
     }
 
+    static let attachmentLinksOffScript = """
+        document.querySelectorAll('a[href^="miaoyan://attachment/"]').forEach(function(a) {
+            a.dataset.exportHref = a.getAttribute('href');
+            a.removeAttribute('href');
+        });
+        true;
+        """
+
+    static let attachmentLinksOnScript = """
+        document.querySelectorAll('a[data-export-href]').forEach(function(a) {
+            a.setAttribute('href', a.dataset.exportHref);
+            delete a.dataset.exportHref;
+        });
+        """
+
     /// Prints the deck once its page is ready (`deckReadyScript`).
     /// `awaitingPrintPage` says the caller has just reloaded the page for the
     /// export, which reloads itself again with `?print-pdf`; until then the
@@ -666,6 +681,10 @@ extension MPreviewView {
                 }
                 _ = await VideoPoster.swap(in: self) { LocalMediaSchemeHandler.file(for: $0) }
 
+                // As in the paginated PDF (`PdfFinisher.pageLinks`), a link to
+                // one of the note's own files goes out as plain text.
+                _ = try? await self.evaluateJavaScript(Self.attachmentLinksOffScript)
+
                 let pdfConfig = WKPDFConfiguration()
                 pdfConfig.rect = .null
 
@@ -685,6 +704,7 @@ extension MPreviewView {
                     UserDefaultsManagement.isOnExportPPT = false
                     self.hasPreparedPPTExport = false
                     self.evaluateJavaScript(VideoPoster.restoreScript, completionHandler: nil)
+                    self.evaluateJavaScript(Self.attachmentLinksOnScript, completionHandler: nil)
                     self.evaluateJavaScript(
                         """
                         document.documentElement.classList.remove('print-pdf');
