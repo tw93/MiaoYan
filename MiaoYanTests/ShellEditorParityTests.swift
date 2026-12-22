@@ -455,6 +455,39 @@ final class ShellEditorParityTests: XCTestCase {
         XCTAssertEqual(editor.string, body, "one undo takes the paste back")
     }
 
+    /// A picture whose copy could not be written left its empty line behind,
+    /// and the lines between dropped files were LF in a CRLF note.
+    @available(macOS 14, *)
+    @MainActor
+    func testAFileThatCannotBeKeptLeavesNoEmptyLineBetweenTheOthers() async throws {
+        let previousNote = EditTextView.note
+        defer { EditTextView.note = previousNote }
+        EditTextView.note = nil
+        let note = makeLoadedNote("drop-some-files.md", body: "first line\r\n")
+        defer { note.discardPendingSave() }
+        let controller = ShellEditorController()
+        controller.show(note)
+        let editor = controller.textView
+
+        let source = FileManager.default.temporaryDirectory.appendingPathComponent("MiaoYanDropSome-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: source, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: source) }
+        let files = ["a.png", "One.pdf", "b.png", "Two.pdf", "c.png"].map { source.appendingPathComponent($0) }
+        for file in files { try Data("%PDF-1.4".utf8).write(to: file) }
+        // A file where the pictures' folder goes: no picture can be written.
+        try Data().write(to: note.project.url.appendingPathComponent("i"))
+        let board = NSPasteboard(name: NSPasteboard.Name("miaoyan-drop-some-\(UUID().uuidString)"))
+        defer { board.releaseGlobally() }
+        board.clearContents()
+        board.writeObjects(files.map { $0 as NSURL })
+
+        let drop = ClipboardManager(textView: editor)
+        XCTAssertEqual(drop.dropFiles(from: board, at: 3), true)
+        for copy in drop.copies { await copy.value }
+        XCTAssertEqual(
+            editor.string, "first line\r\n[One.pdf](/files/One.pdf)\r\n\r\n[Two.pdf](/files/Two.pdf)\r\n")
+    }
+
     /// uPic and Picsee put an `uploading-…` placeholder in and trashed the
     /// local picture once they answered, whether or not the swap found the
     /// placeholder, so a link edited during the upload pointed at the Trash.
@@ -887,7 +920,7 @@ final class ShellEditorParityTests: XCTestCase {
 
         note.move(toProject: other)
         XCTAssertEqual(note.url.deletingLastPathComponent().standardizedFileURL, other.url.standardizedFileURL, "moved once the copy landed")
-        XCTAssertEqual(failures.count, 1)
+        XCTAssertEqual(failures.count, 1, "\(failures)")
         XCTAssertEqual(try Data(contentsOf: other.url.appendingPathComponent("files/Plan.pdf")), Data("%PDF-1.4".utf8), "the file went with it")
         let text = try String(contentsOf: other.url.appendingPathComponent("drop-move.md"), encoding: .utf8)
         XCTAssertTrue(text.contains("[Plan.pdf](/files/Plan.pdf)"), text)

@@ -158,14 +158,9 @@ class ClipboardManager {
         // `NSURL(from:)` reads one URL, so several files copied in Finder go in here.
         let files = Self.fileURLs(on: pasteboard)
         if files.count > 1 {
-            let gap = String(repeating: ListContinuation.lineBreak(in: textView.string as NSString), count: 2)
             textView.breakUndoCoalescing()
             textView.undoManager?.beginUndoGrouping()
-            var inserted = 0
-            for url in files {
-                if inserted > 0 { textView.insertText(gap, replacementRange: textView.selectedRange()) }
-                if saveFile(url: url, in: note) { inserted += 1 }
-            }
+            let inserted = insertFiles(files, after: nil, into: note, in: textView)
             textView.undoManager?.endUndoGrouping()
             return inserted > 0
         }
@@ -217,16 +212,8 @@ class ClipboardManager {
         textView.undoManager?.beginUndoGrouping()
         let lineBreak = beginDroppedLine(at: location, in: textView, storage: storage)
         let length = storage.length
-        var inserted = 0
-        for url in urls {
-            if inserted > 0 {
-                textView.insertText("\n\n", replacementRange: textView.selectedRange())
-            }
-            droppedLineBreak = inserted == 0 ? lineBreak.map { storage.mutableString.substring(with: $0) } : nil
-            if saveFile(url: url, in: note) {
-                inserted += 1
-            }
-        }
+        let inserted = insertFiles(
+            urls, after: lineBreak.map { storage.mutableString.substring(with: $0) }, into: note, in: textView)
         endDroppedLine(lineBreak, inserted: storage.length != length, in: textView)
         textView.undoManager?.endUndoGrouping()
         return inserted > 0
@@ -278,8 +265,8 @@ class ClipboardManager {
     private var droppedBreaksAfter = 0
 
     /// The line break `beginDroppedLine` put in front of the link about to
-    /// go in, while no link of the drop has, so a copy that fails later
-    /// takes the break out with its link (`copyFile`).
+    /// go in, or the empty line between it and the file before, so a copy
+    /// that fails later takes the break out with its link (`copyFile`).
     private var droppedLineBreak: String?
 
     /// A drag that carries no readable file: the files its source promises
@@ -369,16 +356,8 @@ class ClipboardManager {
         textView.undoManager?.beginUndoGrouping()
         let lineBreak = beginDroppedLine(at: caret, in: textView, storage: storage)
         let length = storage.length
-        var inserted = 0
-        for url in files {
-            if inserted > 0 {
-                textView.insertText("\n\n", replacementRange: textView.selectedRange())
-            }
-            droppedLineBreak = inserted == 0 ? lineBreak.map { storage.mutableString.substring(with: $0) } : nil
-            if saveFile(url: url, in: note) {
-                inserted += 1
-            }
-        }
+        _ = insertFiles(
+            files, after: lineBreak.map { storage.mutableString.substring(with: $0) }, into: note, in: textView)
         endDroppedLine(lineBreak, inserted: storage.length != length, in: textView)
         textView.undoManager?.endUndoGrouping()
     }
@@ -391,6 +370,29 @@ class ClipboardManager {
             (try? $0.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true
                 && FileManager.default.isReadableFile(atPath: $0.path)
         }
+    }
+
+    /// Puts each file in at the caret with an empty line between two, in the
+    /// note's own line ending, and returns how many went in. A file that put
+    /// nothing in takes its empty line back; `saveFile` answers true for a
+    /// picture whose file could not be written, so the text's length decides.
+    private func insertFiles(_ files: [URL], after lineBreak: String?, into note: Note, in textView: EditTextView) -> Int {
+        let gap = String(repeating: ListContinuation.lineBreak(in: textView.string as NSString), count: 2)
+        let gapLength = (gap as NSString).length
+        var inserted = 0
+        for url in files {
+            let start = textView.selectedRange()
+            if inserted > 0 { textView.insertText(gap, replacementRange: start) }
+            let caret = textView.selectedRange()
+            droppedLineBreak = inserted == 0 ? lineBreak : gap
+            if saveFile(url: url, in: note), textView.selectedRange() != caret {
+                inserted += 1
+            } else if inserted > 0 {
+                textView.insertText("", replacementRange: NSRange(location: start.location, length: gapLength))
+            }
+        }
+        droppedLineBreak = nil
+        return inserted
     }
 
     /// Puts the file at `url` into the note at the caret. An image is read,
