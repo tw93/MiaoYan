@@ -30,7 +30,8 @@ heavy.
   `js/mermaid-layout-elk*.js`, `ppt/`) from every grep and read; the bundle's own
   code is `index.html`, `ppt.html`, the other `js/*.js` and `css/*.css`.
 - Run the mechanical checks first and hand their output to the agents:
-  `python3 scripts/check_incidents.py`, `swiftlint lint --strict`,
+  `python3 scripts/check_incidents.py`, `python3 scripts/check_guidance_budget.py`,
+  `python3 -m unittest discover -s scripts -p 'test_*.py'`, `swiftlint lint --strict`,
   `swift-format lint --recursive . --strict`.
 - Scope: the whole tree on the first run, after a release, or when the window
   touched more than about 40 source files; otherwise the window's files, their

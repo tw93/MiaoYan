@@ -25,10 +25,10 @@ Run `git diff --name-only` (and `python3 scripts/risk_tier.py <paths>`) and open
 | Touched area | Mandatory bug classes to check |
 |---|---|
 | `Business/Storage*`, `Business/Note*`, `Business/Pin*`, `Packages/MiaoYanCore/` | **Class 1** (Unloaded notes, `.icloud` placeholders, symlinks, Trash, `diskState`) |
-| `Business/Markdown*`, `Helpers/*Highlighter*`, `Resources/DownView.bundle/`, `Helpers/HtmlManager*` | **Class 2** (6-surface Markdown/preview parity) + **Class 3** (Export readiness & offline assets) |
+| `Business/Markdown*`, `Helpers/*Highlighter*`, `Resources/DownView.bundle/`, `Business/HtmlManager*`, `Helpers/WordExport*`, `MiaoYanQuickLook/` | **Class 2** (8-surface Markdown/preview parity) + **Class 3** (Export readiness & offline assets) |
 | `Views/EditTextView*`, `Controllers/ViewController+Editor*`, `Helpers/ShortcutTemplate*` | **Class 4** (`publishStorage` owner, `undoManager` brackets, `!hasMarkedText()`, UTF-16 ranges) |
 | `Controllers/AppDelegate*`, `Controllers/MainWindow*`, `Shell/` | **Class 5** (Cold launch, Handoff, preview/PPT split autosave races) + **Class 7** (Storyboard vs Shell parity) |
-| `Helpers/LocalMedia*`, `Helpers/S3*`, `Helpers/ImageUploader*`, `Info.plist` | **Class 6** (App Sandbox `file://` confinement, custom schemes, attachment-kind guards) |
+| `Views/LocalMedia*`, `Helpers/S3*`, `Helpers/ClipboardManager*`, `Info.plist` | **Class 6** (App Sandbox `file://` confinement, custom schemes, attachment-kind guards) |
 | Keystroke / mouse-move / regex / media sizing paths | **Class 8** (O(1) local guard before document scan, atomic regexes, image/video box reservation) |
 | `Resources/Localization/`, `Helpers/Localization*`, `project.pbxproj`, `.github/RELEASE_NOTES.md` | **Class 9** (4-locale `.lproj` symmetry, bundle-locale plural formatting, `MARKETING_VERSION == CURRENT_PROJECT_VERSION == tag`) |
 
@@ -37,7 +37,7 @@ If a sibling `MiaoYan-Pro` checkout sits beside this repository and has `.claude
 ### 2. Sibling-Surface Sweep (Never Fix One Site Alone)
 
 Before signing off on any fix, grep for every parallel surface that shares the same assumption:
-- **Markdown / Preview**: `EditTextView` highlighter, initial `MiaoYanCommon.renderPage()`, live split patch `MiaoYanCommon.renderBlocks()`, `showNoteInPlace`, `ppt.html`, and exported HTML (`cdn.miaoyan.app` compatibility).
+- **Markdown / Preview**: `EditTextView` highlighter, initial `MiaoYanCommon.renderPage()`, live split patch `MiaoYanCommon.renderBlocks()`, `showNoteInPlace`, `ppt.html`, exported HTML (`cdn.miaoyan.app` compatibility), Word export and Finder Quick Look.
 - **Mac Windows**: Both the AppKit Storyboard window (`ViewController` / `SidebarProjectView`) and the SwiftUI Shell (`-MiaoYanShell YES`, `ShellWindowController` / `ShellModel`).
 - **Storage Walks**: Root notes, unopened nested subfolders (up to `maxDepth = 15`), symlinked library roots (`/tmp` vs `/private/tmp`), `.Name.md.icloud` placeholders, and `Trash` exclusion.
 - **Localization**: All 4 translated `.lproj` folders (`zh-Hans`, `zh-Hant`, `ja`, `es`) plus `PBXVariantGroup` entries in `project.pbxproj`.

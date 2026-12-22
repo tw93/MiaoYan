@@ -27,6 +27,7 @@ TIERS = [
                 "(.claude/rules/release.md); verify_sparkle_signature.sh against the published ZIP before an "
                 "appcast push; packaging changes land in the maintainer's own build script too", [
         ".github/workflows/*", "scripts/build.sh", "scripts/release-ci/*", "Info.plist", "MiaoYan.entitlements",
+        "MiaoYanQuickLook/Info.plist", "MiaoYanQuickLook.entitlements",
     ]),
     ("installer", "bash -n and shellcheck, then the installer and `miao update` run once in a scratch prefix, "
                   "helpers defined above their first use", [
@@ -38,14 +39,17 @@ TIERS = [
         "Helpers/FileSystemEventManager.swift", "Helpers/FileWatcher*.swift", "Helpers/ClipboardManager.swift",
         "Helpers/TypographyCleaner.swift", "Views/EditTextView.swift", "Views/SidebarProjectView.swift",
         "Controllers/ViewController+Action.swift", "Shell/ShellModel+Folders.swift",
+        "Helpers/ArchiveNoteImporter.swift",
     ]),
     ("sync", "a run with iCloud unavailable and one through a symlinked library", [
         "Helpers/UserDefaultsManagement.swift", "Business/PinSync.swift",
         "Packages/MiaoYanCore/Sources/MiaoYanCore/PinCloud.swift",
+        "Packages/MiaoYanCore/Sources/MiaoYanCore/FolderOrderCloud.swift",
     ]),
     ("export", "Mermaid, images, PDF pagination and async readiness checked together, PNG export repeated", [
         "Business/HtmlManager.swift", "Helpers/PdfExportController.swift", "Extensions/MPreviewView+Export.swift",
-        "Shell/ShellModel+Export.swift", "Resources/DownView.bundle/*",
+        "Shell/ShellModel+Export.swift", "Helpers/WordExportController.swift", "Helpers/PdfFinisher.swift",
+        "Business/PdfTextRepair.swift", "Business/VideoPoster.swift", "Resources/DownView.bundle/*",
     ]),
     ("core", "swift test --package-path Packages/MiaoYanCore, with the public API kept stable for the iPhone app", [
         "Packages/MiaoYanCore/Sources/*",

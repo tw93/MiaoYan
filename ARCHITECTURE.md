@@ -141,7 +141,7 @@ Bundled JS used by the preview is vendored under
   `Storage.systemTrashDestination` (the volume's system Trash, falling back to
   the library Trash).
 - Symlinked directories: supported but indexed in a way that avoids recursion
-  loops (`Business/Storage.swift::checkSub`).
+  loops (`Business/Storage.swift::registerLibraryFolders`, 15 levels deep).
 - Version history: `Library/Application Support/com.tw93.miaoyan/Versions/<note name>-<path hash>/`,
   its file rules in `NoteVersionFiles` (MiaoYanCore) and its queue in `NoteVersionManager`,
   keyed by the note's path and moved along on rename, folder move and Trash.
