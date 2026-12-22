@@ -41,6 +41,22 @@ public enum NoteText {
         return String(data: data, encoding: encoding(.GB_18030_2000))
     }
 
+    /// The text of a note file that is on this device; nil for one iCloud
+    /// keeps only online, since reading it would download it. For passes over
+    /// the whole library (search, the link index), not for opening a note.
+    public static func readDownloaded(_ url: URL, isOnlineOnly: (URL) -> Bool = NoteText.isOnlineOnly) -> String? {
+        guard !isOnlineOnly(url) else { return nil }
+        return (try? Data(contentsOf: url)).flatMap(decode)
+    }
+
+    /// Whether the file's bytes are only online. The file system's own flag:
+    /// a URL's download status is cached and costs more per note.
+    public static func isOnlineOnly(_ url: URL) -> Bool {
+        var info = stat()
+        guard stat(url.path, &info) == 0 else { return false }
+        return info.st_flags & UInt32(SF_DATALESS) != 0
+    }
+
     /// True when `data` is not valid UTF-8 but reads as UTF-8 text with a
     /// few bad bytes (a truncated write, a stray byte from a sync or a script),
     /// so `decode` shows it as UTF-8 with U+FFFD marks: it holds well-formed

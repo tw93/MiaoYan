@@ -777,6 +777,29 @@ final class WikilinkIndexTests: XCTestCase {
         XCTAssertTrue(resolvedDeep.first?.url.path.contains("/RenamedB/Deep/Weekly.md") == true)
     }
 
+    /// Indexing a note iCloud keeps only online by its text downloaded the
+    /// whole evicted library at every launch.
+    @MainActor
+    func testANoteKeptOnlineIsIndexedByTitleOnly() async throws {
+        let root = try scratchFolder()
+        for name in ["Online", "Local", "Unlisted online"] {
+            try "See [[Target \(name)]].".write(to: root.appendingPathComponent("\(name).md"), atomically: true, encoding: .utf8)
+        }
+        let storage = Storage(loadsLibrary: false)
+        let project = Project(url: root, label: "root", isRoot: true, isDefault: true)
+        _ = storage.add(project: project)
+        for name in ["Online", "Local"] { storage.add(Note(url: root.appendingPathComponent("\(name).md"), with: project)) }
+        defer { for title in ["Online", "Local", "Unlisted online"] { index.removeNote(title: title) } }
+
+        index.rebuildFromAllNotes(in: storage, isOnlineOnly: { $0.lastPathComponent.contains("nline") })
+        await index.waitForRebuild()
+
+        XCTAssertEqual(index.getBacklinks(for: "Target Local"), ["Local"])
+        XCTAssertEqual(index.getBacklinks(for: "Target Online"), [])
+        XCTAssertEqual(index.getBacklinks(for: "Target Unlisted online"), [])
+        XCTAssertTrue(index.indexedTitleKeys.isSuperset(of: ["online", "local", "unlisted online"]))
+    }
+
     /// A note written without being opened (Command-N in a folder not on
     /// screen) is not resident, so a later rename's disk pass still rewrites
     /// its links; it stayed in the set and kept the old title on disk.

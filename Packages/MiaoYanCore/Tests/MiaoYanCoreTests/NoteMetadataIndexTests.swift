@@ -168,4 +168,55 @@ final class NoteMetadataIndexTests: XCTestCase {
             NoteContentMatcher.match(candidates, terms: ["#facade"], limit: 10, isCancelled: { false }).map(\.index),
             [0])
     }
+
+    /// The check that spares a body the parse must never change the answer:
+    /// it is held against the tags the parse finds.
+    func testTagSearchAnswersAsTheFullParseDoes() {
+        let bodies = [
+            "#Work/MiaoYan and more", "#work/miaoyan", "#WORK", "#workshop", "work without a tag", "`#work`", "",
+            "#\u{5468}\u{62A5}/2026 text", "#\u{5468}\u{62A5}", "---\ntags: [Caf\u{E9}, \u{5468}\u{62A5}]\n---\n", "#cafe\u{301}/menu", "#CAF\u{C9}",
+            "#\u{212A}elvin", "#\u{1112}\u{1161}\u{11AB}", "#\u{304B}\u{3099}", "#\u{F900}", "#work\u{200C}x", "#\u{939}\u{93F}\u{902}\u{926}\u{940}",
+            "#\u{10400}bc", "#\u{130}stanbul", "#\u{39F}\u{394}\u{39F}\u{3A3}",
+        ]
+        let queries = [
+            "work", "Work/MiaoYan", "miaoyan", "workshop", "\u{5468}\u{62A5}", "\u{5468}\u{62A5}/2026", "caf\u{E9}", "cafe\u{301}", "cafe", "kelvin",
+            "\u{D55C}", "\u{304C}", "\u{8C48}", "\u{939}\u{93F}\u{902}\u{926}\u{940}", "\u{10428}bc", "\u{10400}bc", "\u{130}stanbul", "istanbul",
+            "\u{3BF}\u{3B4}\u{3BF}\u{3C2}", "\u{39F}\u{394}\u{39F}\u{3A3}",
+        ]
+        var held = 0
+        for query in queries {
+            let needle = query.lowercased()
+            for body in bodies {
+                let expected = NoteMetadataIndex.extractTags(from: body).contains {
+                    $0.lowercased() == needle || $0.lowercased().hasPrefix(needle + "/")
+                }
+                if expected { held += 1 }
+                XCTAssertEqual(NoteMetadataIndex.hasTag(query, in: body), expected, "\(query) in \(body)")
+            }
+        }
+        XCTAssertGreaterThan(held, queries.count, "the samples hold matches of every kind")
+    }
+
+    /// Reading a note only online downloads it, so a search matches it by
+    /// title and leaves its text alone, for words and for `#tag` alike.
+    func testSearchLeavesNotesKeptOnlineAlone() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("OnlineOnly-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let candidates = try ["online", "local"].enumerated().map { index, name in
+            let url = folder.appendingPathComponent("\(name).md")
+            try "budget #work".write(to: url, atomically: true, encoding: .utf8)
+            return NoteSearchCandidate(index: index, title: name, url: url, loadedText: nil)
+        }
+        func match(_ terms: [String]) -> [Int] {
+            NoteContentMatcher.match(
+                candidates, terms: terms, limit: 50, isOnlineOnly: { $0.lastPathComponent == "online.md" }, isCancelled: { false }
+            ).map(\.index)
+        }
+        XCTAssertEqual(match(["budget"]), [1])
+        XCTAssertEqual(match(["#work"]), [1])
+        XCTAssertEqual(match(["online"]), [0], "its title is still found")
+        XCTAssertFalse(NoteText.isOnlineOnly(candidates[1].url), "a file on this Mac is read")
+        XCTAssertNil(NoteText.readDownloaded(candidates[1].url, isOnlineOnly: { _ in true }))
+    }
 }

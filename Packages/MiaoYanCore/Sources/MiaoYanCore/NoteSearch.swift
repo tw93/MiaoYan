@@ -26,11 +26,13 @@ public enum NoteContentMatcher {
     /// note whose title holds all the terms is kept, since those rank first
     /// and cost no file read; body matches then fill up to `limit`. Stopping
     /// at `limit` in list order used to drop an exact title match that sat
-    /// after a hundred body matches. Runs off the main thread.
+    /// after a hundred body matches. A note only online is matched by its
+    /// title, so a search never downloads the library. Runs off the main thread.
     public static func match(
         _ candidates: [NoteSearchCandidate],
         terms: [String],
         limit: Int,
+        isOnlineOnly: (URL) -> Bool = NoteText.isOnlineOnly,
         isCancelled: () -> Bool
     ) -> [(index: Int, priority: Int)] {
         guard !terms.isEmpty else { return candidates.map { ($0.index, 0) } }
@@ -41,7 +43,7 @@ public enum NoteContentMatcher {
                 if matches.count >= limit { break }
                 if isCancelled() { return [] }
                 let body = {
-                    candidate.loadedText ?? (try? Data(contentsOf: candidate.url)).flatMap(NoteText.decode) ?? ""
+                    candidate.loadedText ?? NoteText.readDownloaded(candidate.url, isOnlineOnly: isOnlineOnly) ?? ""
                 }
                 guard let score = structuredPriority(title: candidate.title, body: body, parsed: parsed) else {
                     continue
@@ -63,7 +65,7 @@ public enum NoteContentMatcher {
             if matches.count >= limit { break }
             if isCancelled() { return [] }
             let body = {
-                candidate.loadedText ?? (try? Data(contentsOf: candidate.url)).flatMap(NoteText.decode) ?? ""
+                candidate.loadedText ?? NoteText.readDownloaded(candidate.url, isOnlineOnly: isOnlineOnly) ?? ""
             }
             guard let priority = plainPriority(title: candidate.title, body: body, terms: plainTerms) else { continue }
             matches.append((candidate.index, priority))

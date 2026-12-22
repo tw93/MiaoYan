@@ -136,13 +136,31 @@ public enum NoteMetadataIndex {
 
     /// True when `markdown` carries `queryTag` or a child tag under `queryTag/`.
     static func hasTag(_ queryTag: String, in markdown: String) -> Bool {
-        guard let needle = normalizeTagToken(queryTag)?.lowercased() else { return false }
+        guard let needle = normalizeTagToken(queryTag)?.lowercased(), mayHold(needle, in: markdown) else { return false }
         let prefix = needle + "/"
         for tag in extractTags(from: markdown) {
             let lower = tag.lowercased()
             if lower == needle || lower.hasPrefix(prefix) { return true }
         }
         return false
+    }
+
+    /// False only when `needle`, lowercased, is nowhere in the text, which
+    /// spares most bodies the parse. Tags in scripts where a text search and
+    /// `lowercased()` can disagree (Indic, Deseret) are always parsed.
+    private static func mayHold(_ needle: String, in markdown: String) -> Bool {
+        let comparable = needle.unicodeScalars.allSatisfy {
+            switch $0.value {
+            case 0x21...0x24F, 0x3041...0x3096, 0x30A1...0x30FA, 0x3400...0x9FFF, 0xAC00...0xD7A3: return true
+            default: return false
+            }
+        }
+        guard comparable else { return true }
+        // The plain search matches composed and decomposed spellings; the
+        // literal one a tag followed by a character that joins onto it.
+        let text = markdown as NSString
+        return text.range(of: needle, options: .caseInsensitive).location != NSNotFound
+            || text.range(of: needle, options: [.caseInsensitive, .literal]).location != NSNotFound
     }
 
     /// Aggregates the most frequent tags across note bodies, preserving first

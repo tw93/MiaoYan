@@ -74,7 +74,7 @@ final class WikilinkIndex: ObservableObject {
     /// The library roots are also walked on disk to find folders added since
     /// the library was loaded. Saves keep the index current through
     /// updateNote afterwards.
-    func rebuildFromAllNotes(in storage: Storage) {
+    func rebuildFromAllNotes(in storage: Storage, isOnlineOnly: @escaping @Sendable (URL) -> Bool = { NoteText.isOnlineOnly($0) }) {
         rebuildTask?.cancel()
         let notes = storage.noteList.filter { !$0.isTrash() && !$0.project.isExternal }
         let listed = notes.map { ListedNote(title: $0.title, url: $0.url, text: $0.isContentLoaded ? $0.content.string : nil) }
@@ -83,7 +83,8 @@ final class WikilinkIndex: ObservableObject {
         let extensions = storage.allowedExtensions
         rebuildTask = Task {
             let reader = Task.detached(priority: .utility) {
-                Self.readEntries(listed: listed, roots: roots, trashPaths: trashPaths, allowedExtensions: extensions)
+                Self.readEntries(
+                    listed: listed, roots: roots, trashPaths: trashPaths, allowedExtensions: extensions, isOnlineOnly: isOnlineOnly)
             }
             // A newer rebuild cancels this one; the walk stops with it.
             let entries = await withTaskCancellationHandler {
@@ -109,13 +110,15 @@ final class WikilinkIndex: ObservableObject {
     nonisolated private static let maxWalkedNotes = 20_000
 
     nonisolated private static func readEntries(
-        listed: [ListedNote], roots: [URL], trashPaths: Set<String>, allowedExtensions: [String]
+        listed: [ListedNote], roots: [URL], trashPaths: Set<String>, allowedExtensions: [String], isOnlineOnly: (URL) -> Bool
     ) -> [Entry] {
         func links(_ text: String) -> Set<String> {
             rawTargets(in: text)
         }
+        // A note only online keeps its title and no links: reading it here
+        // downloaded an evicted library at every launch.
         func read(_ url: URL) -> String {
-            (try? Data(contentsOf: url)).flatMap(NoteText.decode) ?? ""
+            NoteText.readDownloaded(url, isOnlineOnly: isOnlineOnly) ?? ""
         }
         var entries: [Entry] = []
         var seen = Set<String>()

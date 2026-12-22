@@ -538,6 +538,8 @@ extension ViewController {
         return NoteContentMatcher.priority(
             title: note.searchTitle,
             body: {
+                // Matched by title alone while iCloud keeps it online.
+                guard note.isContentLoaded || !NoteText.isOnlineOnly(note.url) else { return "" }
                 note.ensureContentLoaded()
                 return note.content.string
             },

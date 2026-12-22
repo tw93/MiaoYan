@@ -854,7 +854,7 @@ final class ShellModel {
                 bodies.reserveCapacity(snapshots.count)
                 var anyOpenTodo = false
                 for item in snapshots {
-                    guard let text = item.loaded ?? (try? Data(contentsOf: item.url)).flatMap(NoteText.decode) else {
+                    guard let text = item.loaded ?? NoteText.readDownloaded(item.url) else {
                         continue
                     }
                     if !anyOpenTodo, NoteMetadataIndex.hasOpenTask(in: text) {
