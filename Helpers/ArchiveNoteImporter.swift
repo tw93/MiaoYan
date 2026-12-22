@@ -44,8 +44,6 @@ enum ArchiveImportError: LocalizedError {
 /// a clean local folder inside MiaoYan's library without shelling out or needing
 /// network access (App Sandbox safe).
 enum ArchiveNoteImporter {
-    private static let maxEntryCount = 20_000
-    private static let maxTotalUncompressedBytes = 1_073_741_824  // 1 GiB
     private static let maxNestedZipDepth = 2
 
     private static let markdownExtensions: Set<String> = ["md", "markdown", "mdown", "mkd"]
@@ -67,6 +65,13 @@ enum ArchiveNoteImporter {
         "december": "12", "dec": "12",
     ]
 
+    /// What one import may still unpack, shared by the archive and every ZIP
+    /// inside it.
+    struct UnpackBudget {
+        var entries = 20_000
+        var bytes = 1_073_741_824  // 1 GiB
+    }
+
     struct RawZipEntry {
         let path: String
         let data: Data
@@ -87,7 +92,8 @@ enum ArchiveNoteImporter {
         into parentDirectory: URL
     ) throws -> ArchiveImportResult {
         let rawData = try Data(contentsOf: zipURL)
-        let entries = try extractEntriesRecursively(from: rawData, depth: 0)
+        var budget = UnpackBudget()
+        let entries = try extractEntriesRecursively(from: rawData, depth: 0, budget: &budget)
         guard !entries.isEmpty else {
             throw ArchiveImportError.noMarkdownFiles
         }
@@ -1022,9 +1028,14 @@ enum ArchiveNoteImporter {
         fileName: String,
         used: inout Set<String>
     ) -> String {
+        // One key for the names a Mac volume takes as the same file: composed
+        // or decomposed accents, upper or lower case.
+        func key(_ path: String) -> String {
+            path.precomposedStringWithCanonicalMapping.folding(options: .caseInsensitive, locale: nil)
+        }
         let dirPrefix = dirSegments.isEmpty ? "" : dirSegments.joined(separator: "/") + "/"
         let initial = dirPrefix + fileName
-        if used.insert(initial.lowercased()).inserted {
+        if used.insert(key(initial)).inserted {
             return initial
         }
         let ext = (fileName as NSString).pathExtension
@@ -1033,7 +1044,7 @@ enum ArchiveNoteImporter {
         while true {
             let numbered = ext.isEmpty ? "\(stem) \(index)" : "\(stem) \(index).\(ext)"
             let candidate = dirPrefix + numbered
-            if used.insert(candidate.lowercased()).inserted {
+            if used.insert(key(candidate)).inserted {
                 return candidate
             }
             index += 1
@@ -1099,8 +1110,8 @@ enum ArchiveNoteImporter {
 
     // MARK: - Pure-Swift Sandboxed ZIP Reader
 
-    static func extractEntriesRecursively(from data: Data, depth: Int) throws -> [RawZipEntry] {
-        let entries = try readZipEntries(from: data)
+    static func extractEntriesRecursively(from data: Data, depth: Int, budget: inout UnpackBudget) throws -> [RawZipEntry] {
+        let entries = try readZipEntries(from: data, budget: &budget)
         let filtered = entries.filter { entry in
             !entry.path.hasPrefix("__MACOSX/")
                 && !entry.path.hasSuffix("/.DS_Store")
@@ -1111,7 +1122,10 @@ enum ArchiveNoteImporter {
         if depth < maxNestedZipDepth, !nestedZips.isEmpty, nestedZips.count == filtered.count {
             var merged: [RawZipEntry] = []
             for zipEntry in nestedZips {
-                let inner = try extractEntriesRecursively(from: zipEntry.data, depth: depth + 1)
+                // Only what is imported counts: a nested ZIP gives back its own
+                // size, or a large Notion export would be counted twice.
+                budget.bytes += zipEntry.data.count
+                let inner = try extractEntriesRecursively(from: zipEntry.data, depth: depth + 1, budget: &budget)
                 merged.append(contentsOf: inner)
             }
             return merged
@@ -1119,7 +1133,7 @@ enum ArchiveNoteImporter {
         return filtered
     }
 
-    static func readZipEntries(from data: Data) throws -> [RawZipEntry] {
+    static func readZipEntries(from data: Data, budget: inout UnpackBudget) throws -> [RawZipEntry] {
         let count = data.count
         guard count >= 22 else { throw ArchiveImportError.invalidArchive }
 
@@ -1143,27 +1157,28 @@ enum ArchiveNoteImporter {
         if entryCount == 0xFFFF || cdOffset == Int(UInt32.max), eocd >= 20 {
             let locatorOffset = eocd - 20
             if readUInt32LE(data, at: locatorOffset) == 0x0706_4b50 {
-                let zip64Offset = Int(readUInt64LE(data, at: locatorOffset + 8))
-                if zip64Offset >= 0, zip64Offset + 56 <= count,
+                let zip64Offset = try checkedInt(readUInt64LE(data, at: locatorOffset + 8))
+                if zip64Offset <= count - 56,
                     readUInt32LE(data, at: zip64Offset) == 0x0606_4b50
                 {
-                    entryCount = Int(readUInt64LE(data, at: zip64Offset + 32))
-                    cdOffset = Int(readUInt64LE(data, at: zip64Offset + 48))
+                    entryCount = try checkedInt(readUInt64LE(data, at: zip64Offset + 32))
+                    cdOffset = try checkedInt(readUInt64LE(data, at: zip64Offset + 48))
                 }
             }
         }
 
-        guard entryCount <= maxEntryCount else { throw ArchiveImportError.archiveTooLarge }
-        guard cdOffset >= 0, cdOffset <= count else { throw ArchiveImportError.invalidArchive }
+        guard entryCount <= budget.entries else { throw ArchiveImportError.archiveTooLarge }
+        budget.entries -= entryCount
+        guard cdOffset <= count else { throw ArchiveImportError.invalidArchive }
 
         var results: [RawZipEntry] = []
-        var totalUncompressed = 0
         var pos = cdOffset
 
         for _ in 0..<entryCount {
             guard pos + 46 <= count, readUInt32LE(data, at: pos) == 0x0201_4b50 else {
                 throw ArchiveImportError.invalidArchive
             }
+            let namesAreUTF8 = readUInt16LE(data, at: pos + 8) & 0x0800 != 0
             let method = readUInt16LE(data, at: pos + 10)
             var compSize = UInt64(readUInt32LE(data, at: pos + 20))
             var uncompSize = UInt64(readUInt32LE(data, at: pos + 24))
@@ -1188,24 +1203,22 @@ enum ArchiveNoteImporter {
             }
 
             let rawNameData = data.subdata(in: nameStart..<(nameStart + nameLen))
-            let rawName =
-                String(data: rawNameData, encoding: .utf8)
-                ?? String(data: rawNameData, encoding: .isoLatin1)
-                ?? ""
+            let rawName = decodeEntryName(rawNameData, flaggedUTF8: namesAreUTF8)
             pos = nextPos
 
             if rawName.isEmpty || rawName.hasSuffix("/") { continue }
             guard let safePath = sanitizedZipEntryPath(rawName) else { continue }
 
-            let lOffset = Int(localOffset)
-            guard lOffset >= 0, lOffset + 30 <= count, readUInt32LE(data, at: lOffset) == 0x0403_4b50 else {
-                continue
+            let lOffset = try checkedInt(localOffset)
+            guard lOffset <= count - 30, readUInt32LE(data, at: lOffset) == 0x0403_4b50 else {
+                throw ArchiveImportError.invalidArchive
             }
             let localNameLen = Int(readUInt16LE(data, at: lOffset + 26))
             let localExtraLen = Int(readUInt16LE(data, at: lOffset + 28))
             let dataStart = lOffset + 30 + localNameLen + localExtraLen
-            let dataEnd = dataStart + Int(compSize)
-            guard dataStart >= 0, dataEnd <= count else { throw ArchiveImportError.invalidArchive }
+            let storedSize = try checkedInt(compSize)
+            guard dataStart <= count, storedSize <= count - dataStart else { throw ArchiveImportError.invalidArchive }
+            let dataEnd = dataStart + storedSize
 
             let compressedSlice = data.subdata(in: dataStart..<dataEnd)
             let entryData: Data
@@ -1213,19 +1226,32 @@ enum ArchiveNoteImporter {
             case 0:
                 entryData = compressedSlice
             case 8:
-                entryData = try inflateRawDeflate(compressedSlice, maxOutputBytes: maxTotalUncompressedBytes - totalUncompressed)
+                entryData = try inflateRawDeflate(compressedSlice, maxOutputBytes: budget.bytes)
             default:
                 throw ArchiveImportError.unsupportedCompression(method)
             }
 
-            totalUncompressed += entryData.count
-            guard totalUncompressed <= maxTotalUncompressedBytes else {
+            guard entryData.count <= budget.bytes else {
                 throw ArchiveImportError.archiveTooLarge
             }
+            budget.bytes -= entryData.count
             results.append(RawZipEntry(path: safePath, data: entryData))
         }
 
         return results
+    }
+
+    private static func checkedInt(_ value: UInt64) throws -> Int {
+        guard let number = Int(exactly: value) else { throw ArchiveImportError.invalidArchive }
+        return number
+    }
+
+    /// Chinese Windows tools write names in GBK without setting the UTF-8 flag.
+    private static func decodeEntryName(_ bytes: Data, flaggedUTF8: Bool) -> String {
+        if let name = String(data: bytes, encoding: .utf8) { return name }
+        let gb18030 = CFStringConvertEncodingToNSStringEncoding(CFStringEncoding(CFStringEncodings.GB_18030_2000.rawValue))
+        if !flaggedUTF8, let name = String(data: bytes, encoding: String.Encoding(rawValue: gb18030)) { return name }
+        return String(data: bytes, encoding: .isoLatin1) ?? ""
     }
 
     private static func parseZip64Extra(

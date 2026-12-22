@@ -36,6 +36,8 @@ final class ArchiveNoteImporterTests: XCTestCase {
         let path: String
         let data: Data
         let deflate: Bool
+        /// The name's bytes as an older tool wrote them, without the UTF-8 flag.
+        var legacyName: Data?
     }
 
     private func makeZip(entries: [ZipFixtureEntry]) -> Data {
@@ -53,7 +55,8 @@ final class ArchiveNoteImporterTests: XCTestCase {
         }
 
         for entry in entries {
-            let nameData = Data(entry.path.utf8)
+            let nameData = entry.legacyName ?? Data(entry.path.utf8)
+            let flags: UInt16 = entry.legacyName == nil ? 0x0800 : 0
             let method: UInt16 = entry.deflate ? 8 : 0
             let payload = entry.deflate ? deflateRaw(entry.data) : entry.data
             let checksum = crc32(entry.data)
@@ -61,7 +64,7 @@ final class ArchiveNoteImporterTests: XCTestCase {
             var local = Data()
             appendU32(&local, 0x0403_4B50)
             appendU16(&local, 20)
-            appendU16(&local, 0x0800)  // UTF-8
+            appendU16(&local, flags)
             appendU16(&local, method)
             appendU16(&local, 0)
             appendU16(&local, 0)
@@ -77,7 +80,7 @@ final class ArchiveNoteImporterTests: XCTestCase {
             appendU32(&central, 0x0201_4B50)
             appendU16(&central, 20)
             appendU16(&central, 20)
-            appendU16(&central, 0x0800)
+            appendU16(&central, flags)
             appendU16(&central, method)
             appendU16(&central, 0)
             appendU16(&central, 0)
@@ -121,6 +124,15 @@ final class ArchiveNoteImporterTests: XCTestCase {
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         addTeardownBlock { try? FileManager.default.removeItem(at: dir) }
         return dir
+    }
+
+    private func importZip(_ zip: Data, named name: String = "Vault.zip") throws -> ArchiveImportResult {
+        let workDir = try makeTempDir()
+        let library = workDir.appendingPathComponent("Library", isDirectory: true)
+        try FileManager.default.createDirectory(at: library, withIntermediateDirectories: true)
+        let zipURL = workDir.appendingPathComponent(name)
+        try zip.write(to: zipURL)
+        return try ArchiveNoteImporter.importArchive(at: zipURL, into: library)
     }
 
     // MARK: - Notion Double-ZIP Import
@@ -262,6 +274,83 @@ final class ArchiveNoteImporterTests: XCTestCase {
         XCTAssertTrue(cleaned.text.contains("- [ ] Ship release"), cleaned.text)
         XCTAssertTrue(cleaned.text.contains("[[Project Plan|plan]]"), cleaned.text)
         XCTAssertTrue(cleaned.text.contains("![Screen Shot.png](/i/Screen-Shot.png)"), cleaned.text)
+    }
+
+    // MARK: - Names
+
+    func testNamesWithoutTheUTF8FlagReadAsChinese() throws {
+        let gb18030 = String.Encoding(
+            rawValue: CFStringConvertEncodingToNSStringEncoding(CFStringEncoding(CFStringEncodings.GB_18030_2000.rawValue)))
+        let body = Data("# x\n".utf8)
+        let zip = makeZip(entries: [
+            ZipFixtureEntry(path: "", data: body, deflate: false, legacyName: "学习笔记.md".data(using: gb18030)),
+            ZipFixtureEntry(path: "", data: body, deflate: false, legacyName: "café.md".data(using: .isoLatin1)),
+            ZipFixtureEntry(path: "", data: body, deflate: false, legacyName: Data("周报.md".utf8)),
+        ])
+        let names = try importZip(zip).importedNoteURLs.map(\.lastPathComponent)
+        XCTAssertEqual(Set(names), ["学习笔记.md", "café.md", "周报.md"])
+    }
+
+    // MARK: - Damaged and oversized archives
+
+    private func littleEndian(_ value: UInt64, bytes: Int) -> Data {
+        Data((0..<bytes).map { UInt8(truncatingIfNeeded: value >> (8 * UInt64($0))) })
+    }
+
+    func testZip64NumbersOutOfRangeAreAnInvalidArchive() throws {
+        func assertInvalid(_ zip: Data, _ label: String) {
+            var budget = ArchiveNoteImporter.UnpackBudget()
+            XCTAssertThrowsError(try ArchiveNoteImporter.readZipEntries(from: zip, budget: &budget), label) { error in
+                guard case ArchiveImportError.invalidArchive = error else { return XCTFail("\(label): \(error)") }
+            }
+        }
+        let plain = makeZip(entries: [ZipFixtureEntry(path: "a.md", data: Data("hello".utf8), deflate: false)])
+        let end = plain.count - 22
+        let directory = 30 + 4 + 5
+        for value in [UInt64.max, UInt64(Int64.max), UInt64(Int64.max) - 20, 1 << 40] {
+            // The size, then the offset, moved to a ZIP64 field of the entry.
+            for field in [20, 42] {
+                var zip = plain
+                zip.replaceSubrange(end + 16..<end + 20, with: littleEndian(UInt64(directory), bytes: 4))
+                zip.replaceSubrange(directory + field..<directory + field + 4, with: Data(repeating: 0xFF, count: 4))
+                zip.replaceSubrange(directory + 30..<directory + 32, with: littleEndian(12, bytes: 2))
+                zip.insert(
+                    contentsOf: littleEndian(1, bytes: 2) + littleEndian(8, bytes: 2) + littleEndian(value, bytes: 8), at: end)
+                assertInvalid(zip, "field \(field) value \(value)")
+            }
+            // The directory's offset, and the place of the ZIP64 record itself.
+            var record = Data(littleEndian(0x0606_4B50, bytes: 4)) + Data(repeating: 0, count: 52)
+            record.replaceSubrange(32..<40, with: littleEndian(1, bytes: 8))
+            record.replaceSubrange(48..<56, with: littleEndian(value, bytes: 8))
+            for recordOffset in [UInt64(end), value] {
+                var zip = plain.prefix(end) + record
+                zip += littleEndian(0x0706_4B50, bytes: 4) + littleEndian(0, bytes: 4) + littleEndian(recordOffset, bytes: 8)
+                zip += littleEndian(1, bytes: 4)
+                var tail = Data(plain.suffix(22))
+                tail.replaceSubrange(16..<20, with: Data(repeating: 0xFF, count: 4))
+                assertInvalid(Data(zip + tail), "record at \(recordOffset), directory at \(value)")
+            }
+        }
+    }
+
+    func testNestedZipsShareOneBudget() throws {
+        func inner(_ name: String) -> Data {
+            makeZip(entries: [ZipFixtureEntry(path: name, data: Data(repeating: 0x61, count: 50_000), deflate: true)])
+        }
+        let zip = makeZip(entries: [
+            ZipFixtureEntry(path: "1.zip", data: inner("a.md"), deflate: false),
+            ZipFixtureEntry(path: "2.zip", data: inner("b.md"), deflate: false),
+        ])
+        func unpack(entries: Int, bytes: Int) throws -> Int {
+            var budget = ArchiveNoteImporter.UnpackBudget(entries: entries, bytes: bytes)
+            return try ArchiveNoteImporter.extractEntriesRecursively(from: zip, depth: 0, budget: &budget).count
+        }
+        XCTAssertEqual(try unpack(entries: 4, bytes: 100_000), 2)
+        for (entries, bytes) in [(4, 99_999), (3, 100_000)] {
+            XCTAssertThrowsError(try unpack(entries: entries, bytes: bytes)) { error in
+                guard case ArchiveImportError.archiveTooLarge = error else { return XCTFail("\(error)") }
+            }
+        }
     }
 
     // MARK: - Security & Edge Cases
