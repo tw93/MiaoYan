@@ -1070,7 +1070,7 @@ class SidebarProjectView: NSOutlineView,
         else { return }
 
         MiaoYanAlert.confirm(
-            message: String(format: I18n.str("Move the folder \u{201C}%@\u{201D} and everything in it to the Trash?"), project.label),
+            message: project.deleteQuestion,
             confirmTitle: I18n.str("Move to Trash"),
             for: w
         ) { [weak vc, weak v] confirmed in

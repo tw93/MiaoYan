@@ -307,6 +307,7 @@
 "Used for MiaoYan PPT slides" = "用於妙言 PPT 投影片";
 "All Notes" = "全部";
 "Move the folder “%@” and everything in it to the Trash?" = "將「%@」檔案夾連同裡面的內容一起移到垃圾桶？";
+"Move the link “%@” to the Trash? The folder it opens stays where it is." = "將「%@」這個連結移到垃圾桶？它指向的檔案夾會保留。";
 "Move %d unused attachment(s) to Trash?" = "將 %d 個未使用的附件移到垃圾桶？";
 "No unused attachments" = "沒有未使用的附件";
 "Title not saved. Click it again to rename" = "標題未儲存，再點一次標題即可重新命名";

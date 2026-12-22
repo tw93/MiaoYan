@@ -331,6 +331,7 @@
 /* Kept in English: the local name overflows the sidebar at its default width. */
 "All Notes" = "すべてのノート";
 "Move the folder “%@” and everything in it to the Trash?" = "フォルダ「%@」とその中のすべてのファイルをゴミ箱に移動しますか？";
+"Move the link “%@” to the Trash? The folder it opens stays where it is." = "リンク「%@」をゴミ箱に移動しますか？リンク先のフォルダはそのまま残ります。";
 "Move %d unused attachment(s) to Trash?" = "未使用の添付ファイル %d 件をゴミ箱に移動しますか？";
 "No unused attachments" = "未使用の添付ファイルはありません";
 "Title not saved. Click it again to rename" = "タイトルは保存されていません。もう一度クリックすると名前を変更できます";

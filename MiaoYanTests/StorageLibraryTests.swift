@@ -151,6 +151,7 @@ final class StorageLibraryTests: XCTestCase {
         note.load()
         note.save(attributed: NSAttributedString(string: "typed just now"))
 
+        XCTAssertTrue(folder.deleteQuestion.contains(I18n.str("Move the link \u{201C}%@\u{201D} to the Trash? The folder it opens stays where it is.").suffix(8)), folder.deleteQuestion)
         let trashed = try XCTUnwrap(storage.trashFolder(folder))
         addTeardownBlock { try? FileManager.default.removeItem(at: trashed) }
         storage.removeBy(project: folder)

@@ -137,7 +137,7 @@ extension ShellModel {
     func confirmDeleteFolder(_ project: Project) {
         guard !project.isDefault, !project.isRoot, !isExporting, let window = host?.view.window else { return }
         MiaoYanAlert.confirm(
-            message: String(format: I18n.str("Move the folder \u{201C}%@\u{201D} and everything in it to the Trash?"), project.label),
+            message: project.deleteQuestion,
             confirmTitle: I18n.str("Move to Trash"),
             for: window
         ) { [weak self] confirmed in

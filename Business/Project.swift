@@ -62,6 +62,16 @@ public class Project: Equatable {
     /// The folder as it sits in the library: the link for a linked folder.
     var listedURL: URL { linkURL ?? url }
 
+    /// What Move to Trash asks: only the link of a linked folder goes.
+    @MainActor
+    var deleteQuestion: String {
+        let question =
+            linkURL == nil
+            ? I18n.str("Move the folder \u{201C}%@\u{201D} and everything in it to the Trash?")
+            : I18n.str("Move the link \u{201C}%@\u{201D} to the Trash? The folder it opens stays where it is.")
+        return String(format: question, label)
+    }
+
     func fileExist(fileName: String, ext: String) -> Bool {
         let fileURL = url.appendingPathComponent(fileName + "." + ext)
         return FileManager.default.fileExists(atPath: fileURL.path)
