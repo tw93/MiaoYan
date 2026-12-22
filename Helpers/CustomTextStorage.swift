@@ -1,4 +1,5 @@
 import AppKit
+import MiaoYanCore
 
 extension NSTextStorage: @retroactive @preconcurrency NSTextStorageDelegate {
     @MainActor public func textStorage(
@@ -9,6 +10,7 @@ extension NSTextStorage: @retroactive @preconcurrency NSTextStorageDelegate {
     ) {
         guard editedMask != .editedAttributes else { return }
         EditTextView.textEdits &+= 1
+        codeLines.textChanged(from: editedRange.location)
         process(textStorage: textStorage, range: editedRange, changeInLength: delta)
     }
 
@@ -297,5 +299,22 @@ extension NSTextStorage: @retroactive @preconcurrency NSTextStorageDelegate {
                 loadImage(attachment: attachment, url: url, range: range)
             }
         }
+    }
+}
+
+extension NSTextStorage {
+    @MainActor private static let codeLinesByStorage = NSMapTable<NSTextStorage, CodeLines>(
+        keyOptions: [.weakMemory, .objectPointerPersonality], valueOptions: .strongMemory)
+
+    /// Where this text's fences and formulas stand, kept from one key to the
+    /// next. The delegate above reports the edits, so a storage without it
+    /// starts afresh; an edit still inside `beginEditing` has not reached the
+    /// delegate and is taken from `editedRange`.
+    @MainActor var codeLines: CodeLines {
+        guard delegate === self else { return CodeLines() }
+        let known = Self.codeLinesByStorage.object(forKey: self) ?? CodeLines()
+        Self.codeLinesByStorage.setObject(known, forKey: self)
+        if editedMask.contains(.editedCharacters) { known.textChanged(from: editedRange.location) }
+        return known
     }
 }

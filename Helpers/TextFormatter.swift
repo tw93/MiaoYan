@@ -267,8 +267,7 @@ public class TextFormatter {
     /// cells and rows instead of indenting or breaking the row.
     @discardableResult
     public func tableEdit(_ command: TableEditing.Command) -> Bool {
-        let text = storage.string as NSString
-        guard let edit = TableEditing.edit(command, in: text, selection: textView.selectedRange) else { return false }
+        guard let edit = TableEditing.edit(command, in: storage.mutableString, selection: textView.selectedRange, codeLines: storage.codeLines) else { return false }
         if edit.range.length > 0 || !edit.replacement.isEmpty {
             insertText(edit.replacement, replacementRange: edit.range)
         }

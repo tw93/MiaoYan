@@ -93,7 +93,7 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
     var wikilinkPopup: WikilinkCompletionPopup?
     var dismissedWikilinkOpenOffset: Int?
     var cachedWikilinkOpenOffset: Int?
-    var cachedWikilinkBaseTitles: [String] = []
+    var cachedWikilinkCandidates: WikilinkEditing.Candidates?
     /// Character edits in the editors' storage (their delegate counts them).
     static var textEdits = 0
     /// The last task box the pointer was over: telling a box in code from
@@ -795,7 +795,7 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
         splitViewUpdateTimer = nil
         publishStorage(NSAttributedString(), owner: nil)
         cachedWikilinkOpenOffset = nil
-        cachedWikilinkBaseTitles = []
+        cachedWikilinkCandidates = nil
         MacHandoffCoordinator.shared.advertise(note: nil)
         markdownView?.pauseAllMedia()
         markdownView?.isHidden = true

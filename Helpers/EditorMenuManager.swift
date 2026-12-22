@@ -235,7 +235,7 @@ extension EditTextView {
     override func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
         if let action = menuItem.action, let command = EditTextView.tableCommands[action] {
             guard isEditable, !hasMarkedText(), let storage = textStorage else { return false }
-            return TableEditing.edit(command, in: storage.string as NSString, selection: selectedRange()) != nil
+            return TableEditing.edit(command, in: storage.mutableString, selection: selectedRange(), codeLines: storage.codeLines) != nil
         }
         return super.validateMenuItem(menuItem)
     }

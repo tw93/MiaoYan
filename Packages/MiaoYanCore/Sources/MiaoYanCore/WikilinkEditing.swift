@@ -33,6 +33,11 @@ public enum WikilinkEditing {
     /// Returns the open `[[...` query at `caret`, or `nil` when `caret` is outside
     /// a wikilink target, after a `|` alias bar, or inside fenced/inline code.
     public static func activeQuery(in text: NSString, caret: Int) -> ActiveQuery? {
+        activeQuery(in: text, caret: caret, codeLines: CodeLines())
+    }
+
+    /// The same, with what `codeLines` remembers of the text above the caret.
+    public static func activeQuery(in text: NSString, caret: Int, codeLines: CodeLines) -> ActiveQuery? {
         guard caret >= 2, caret <= text.length else { return nil }
         let lineRange = SourceLines.range(around: caret, in: text)
         guard caret >= lineRange.location + 2 else { return nil }
@@ -74,7 +79,7 @@ public enum WikilinkEditing {
         let lineLead = text.substring(with: lineRange).drop { $0 == " " || $0 == "\t" }
         guard !lineLead.hasPrefix("```"), !lineLead.hasPrefix("~~~"),
             !isInsideInlineCode(in: text, lineRange: lineRange, offset: open),
-            !TableEditing.codeLineStarts(in: text, covering: lineRange).contains(lineRange.location)
+            !codeLines.isCode(lineStart: lineRange.location, in: text)
         else { return nil }
 
         let queryRange = NSRange(location: open + 2, length: caret - (open + 2))
@@ -117,6 +122,25 @@ public enum WikilinkEditing {
         return nil
     }
 
+    /// Note titles ready to be ranked: trimmed, without repeats or titles a
+    /// link cannot name, and folded at the first letter typed, so the keys
+    /// after it only compare them.
+    public final class Candidates {
+        fileprivate let titles: [String]
+        fileprivate lazy var folded = titles.map { (text: fold($0), length: $0.count) }
+
+        public init(titles: [String]) {
+            var seen = Set<String>()
+            self.titles = titles.compactMap { raw in
+                let title = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+                // `[`, `]` and `|` cannot sit in a link's target: `[[Plan [v2]]]`
+                // reads as no link, so such a title is not offered.
+                guard !title.isEmpty, !cannotBeLinked(title), seen.insert(title).inserted else { return nil }
+                return title
+            }
+        }
+    }
+
     /// Ranks note `titles` against `query`. When `query` is empty, preserves the
     /// caller's ordering (so recent notes surface first).
     public static func rankCandidates(
@@ -125,30 +149,26 @@ public enum WikilinkEditing {
         excluding currentTitle: String? = nil,
         limit: Int = 8
     ) -> [String] {
+        rankCandidates(Candidates(titles: titles), query: query, excluding: currentTitle, limit: limit)
+    }
+
+    /// The same for titles prepared once and ranked again at every key.
+    public static func rankCandidates(
+        _ candidates: Candidates, query: String, excluding currentTitle: String? = nil, limit: Int = 8
+    ) -> [String] {
         guard limit > 0 else { return [] }
         let trimmedQuery = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        var seen = Set<String>()
-        var unique: [String] = []
-        unique.reserveCapacity(titles.count)
-        for raw in titles {
-            let title = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-            // `[`, `]` and `|` cannot sit in a link's target: `[[Plan [v2]]]`
-            // reads as no link, so such a title is not offered.
-            guard !title.isEmpty, !cannotBeLinked(title), seen.insert(title).inserted else { continue }
-            if let currentTitle, title == currentTitle, trimmedQuery.caseInsensitiveCompare(title) != .orderedSame {
-                continue
-            }
-            unique.append(title)
-        }
+        // The open note is offered only once its whole title is typed.
+        let hidden = currentTitle.flatMap { trimmedQuery.caseInsensitiveCompare($0) == .orderedSame ? nil : $0 }
 
         if trimmedQuery.isEmpty {
-            return Array(unique.prefix(limit))
+            return Array(candidates.titles.lazy.filter { $0 != hidden }.prefix(limit))
         }
 
         let needle = fold(trimmedQuery)
         var scored: [ScoredTitle] = []
-        for (index, title) in unique.enumerated() {
-            let hay = fold(title)
+        for (index, title) in candidates.titles.enumerated() where title != hidden {
+            let (hay, length) = candidates.folded[index]
             let tier: Int
             if hay == needle {
                 tier = 0
@@ -161,7 +181,7 @@ public enum WikilinkEditing {
             } else {
                 continue
             }
-            scored.append(ScoredTitle(tier: tier, length: title.count, order: index, title: title))
+            scored.append(ScoredTitle(tier: tier, length: length, order: index, title: title))
         }
 
         scored.sort { lhs, rhs in

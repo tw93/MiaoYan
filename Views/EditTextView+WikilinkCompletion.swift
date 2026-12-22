@@ -14,9 +14,15 @@ extension EditTextView {
         super.viewWillMove(toWindow: newWindow)
     }
 
+    private func activeWikilinkQuery() -> WikilinkEditing.ActiveQuery? {
+        guard let storage = textStorage else { return nil }
+        return WikilinkEditing.activeQuery(
+            in: storage.mutableString, caret: selectedRange().location, codeLines: storage.codeLines)
+    }
+
     func handleWikilinkCompletionKeyDown(_ event: NSEvent) -> Bool {
         guard isWikilinkCompletionVisible, !hasMarkedText() else { return false }
-        guard WikilinkEditing.activeQuery(in: string as NSString, caret: selectedRange().location) != nil else {
+        guard activeWikilinkQuery() != nil else {
             hideWikilinkCompletion(dismissedByUser: false)
             return false
         }
@@ -44,25 +50,26 @@ extension EditTextView {
 
     func candidateWikilinkTitles(for query: String, openOffset: Int? = nil) -> [String] {
         let currentTitle = storageNote?.title ?? EditTextView.note?.title
-        let allTitles: [String]
-        if let openOffset, cachedWikilinkOpenOffset == openOffset, !cachedWikilinkBaseTitles.isEmpty {
-            allTitles = cachedWikilinkBaseTitles
+        let candidates: WikilinkEditing.Candidates
+        if let openOffset, cachedWikilinkOpenOffset == openOffset, let cachedWikilinkCandidates {
+            candidates = cachedWikilinkCandidates
         } else {
             let recent = storage.noteList
                 .filter { !$0.isTrash() && !$0.project.isExternal }
                 .sorted { $0.modifiedLocalAt > $1.modifiedLocalAt }
                 .map(\.title)
-            let indexed = AppEnvironment.current.wikilinkIndex.allIndexedTitles.sorted {
+            // Listed notes are in the index too, and sorting them only to drop them took longest.
+            let indexed = Set(AppEnvironment.current.wikilinkIndex.allIndexedTitles).subtracting(recent).sorted {
                 $0.localizedStandardCompare($1) == .orderedAscending
             }
-            allTitles = recent + indexed
+            candidates = WikilinkEditing.Candidates(titles: recent + indexed)
             if let openOffset {
                 cachedWikilinkOpenOffset = openOffset
-                cachedWikilinkBaseTitles = allTitles
+                cachedWikilinkCandidates = candidates
             }
         }
         return WikilinkEditing.rankCandidates(
-            titles: allTitles,
+            candidates,
             query: query,
             excluding: currentTitle,
             limit: 24)
@@ -84,11 +91,11 @@ extension EditTextView {
 
         let caret = selectedRange().location
         guard selectedRange().length == 0,
-            let active = WikilinkEditing.activeQuery(in: string as NSString, caret: caret)
+            let active = activeWikilinkQuery()
         else {
             dismissedWikilinkOpenOffset = nil
             cachedWikilinkOpenOffset = nil
-            cachedWikilinkBaseTitles = []
+            cachedWikilinkCandidates = nil
             hideWikilinkCompletion(dismissedByUser: false)
             return
         }
@@ -120,7 +127,7 @@ extension EditTextView {
 
     func hideWikilinkCompletion(dismissedByUser: Bool) {
         if dismissedByUser,
-            let active = WikilinkEditing.activeQuery(in: string as NSString, caret: selectedRange().location)
+            let active = activeWikilinkQuery()
         {
             dismissedWikilinkOpenOffset = active.openLocation
         } else if !dismissedByUser {
@@ -132,7 +139,7 @@ extension EditTextView {
     @discardableResult
     func acceptWikilinkCompletion(chosenTitle: String? = nil) -> Bool {
         guard let targetTitle = chosenTitle ?? wikilinkPopup?.selectedTitle,
-            let active = WikilinkEditing.activeQuery(in: string as NSString, caret: selectedRange().location)
+            let active = activeWikilinkQuery()
         else {
             hideWikilinkCompletion(dismissedByUser: false)
             return false

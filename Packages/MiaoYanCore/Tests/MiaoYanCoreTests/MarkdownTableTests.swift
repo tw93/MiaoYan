@@ -468,6 +468,37 @@ final class MarkdownTableTests: XCTestCase {
         XCTAssertGreaterThan(tables, 150, "the texts did hold tables")
     }
 
+    /// `CodeLines` kept through random edits answers as a scan from the top
+    /// does, with fences and formulas opened, closed and broken above it, and
+    /// line starts moved by a `\n` typed after a `\r`.
+    func testCodeLinesKeptThroughEditsAnswerAsAFreshScan() {
+        var seed: UInt64 = 20_261_222
+        func random(_ bound: Int) -> Int {
+            seed = seed &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+            return Int((seed >> 33) % UInt64(bound))
+        }
+        let pieces = [
+            "```\n", "~~~\r\n", "$$\n", "\r", "\n", "`", "$", "~", "  ```swift\n", "    ```\n", "x = 1 $$\n", "$$ a $$\n",
+            "| a | b |\n", "[[link", "\u{4E2D}\u{6587} words\r\n", String(repeating: "a long line ", count: 60) + "\n",
+        ]
+        for _ in 0..<12 {
+            let text = NSMutableString(string: (0..<160).map { _ in pieces[random(pieces.count)] }.joined())
+            let kept = CodeLines(stride: 24)
+            for step in 0..<120 {
+                let at = random(text.length + 1)
+                let length = min(random(3) == 0 ? random(40) : 0, text.length - at)
+                text.replaceCharacters(in: NSRange(location: at, length: length), with: random(4) == 0 ? "" : pieces[random(pieces.count)])
+                kept.textChanged(from: at)
+                for _ in 0..<3 {
+                    let line = SourceLines.range(around: random(text.length + 1), in: text).location
+                    let fresh = TableEditing.codeLineStarts(in: text, covering: NSRange(location: line, length: 1)).contains(line)
+                    guard line < text.length else { continue }
+                    XCTAssertEqual(kept.isCode(lineStart: line, in: text), fresh, "step \(step), line at \(line)")
+                }
+            }
+        }
+    }
+
     func testTheTablesOfALongNoteAreReadInOnePass() {
         let table = "| a | b |\n| --- | --- |\n| c | d |\n\n"
         let prose = String(repeating: "A line of prose with a | pipe in it.\n", count: 40)

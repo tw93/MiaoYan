@@ -59,7 +59,12 @@ public enum TableEditing {
     /// nothing to act on there, like deleting the header row or a table's
     /// only column.
     public static func edit(_ command: Command, in text: NSString, selection: NSRange) -> Edit? {
-        guard let located = locate(in: text, selection: selection) else { return nil }
+        edit(command, in: text, selection: selection, codeLines: CodeLines())
+    }
+
+    /// The same, with what `codeLines` remembers of the text above the table.
+    public static func edit(_ command: Command, in text: NSString, selection: NSRange, codeLines: CodeLines) -> Edit? {
+        guard let located = locate(in: text, selection: selection, codeLines: codeLines) else { return nil }
         // Return before a row's first pipe pushes the row down, as anywhere else.
         if command == .nextRow, selection.length == 0, located.atRowStart { return nil }
         var table = located.table
@@ -189,7 +194,7 @@ public enum TableEditing {
         let hasDelimiter: Bool
     }
 
-    static func locate(in text: NSString, selection: NSRange) -> Located? {
+    static func locate(in text: NSString, selection: NSRange, codeLines: CodeLines = CodeLines()) -> Located? {
         guard selection.location >= 0, NSMaxRange(selection) <= text.length else { return nil }
         let caretSpan = line(at: selection.location, in: text)
         guard NSMaxRange(selection) <= NSMaxRange(caretSpan.contents) else { return nil }
@@ -244,7 +249,7 @@ public enum TableEditing {
             if let stop = lines[caret...].firstIndex(where: { !typed($0) }) { lines.removeSubrange(stop...) }
         }
         let rows = Array(lines[start...])
-        guard let headerLine = rows.first, let lastLine = rows.last, !isCode(headerLine, in: text) else { return nil }
+        guard let headerLine = rows.first, let lastLine = rows.last, !isCode(headerLine, in: text, codeLines) else { return nil }
         let bodyLines = rows.dropFirst(hasDelimiter ? 2 : 1)
         let width = max(rows.enumerated().filter { !(hasDelimiter && $0.offset == 1) }.map(\.element.cells.count).max() ?? 1, 1)
         func padded(_ cells: [String]) -> [String] { cells + Array(repeating: "", count: width - cells.count) }
@@ -287,20 +292,8 @@ public enum TableEditing {
     /// and not a table at all: indented four columns or more, inside a
     /// fence of backticks or tildes (one never closed runs to the end, as
     /// the preview draws it), or between two `$$` lines.
-    private static func isCode(_ header: Row, in text: NSString) -> Bool {
-        if isIndentedCode(header, in: text) { return true }
-        let limit = header.range.location
-        let above = NSRange(location: 0, length: limit)
-        func appears(_ mark: String) -> Bool { text.range(of: mark, options: .literal, range: above).location != NSNotFound }
-        // The common note has none of these and is not read any further.
-        guard appears("```") || appears("~~~") || appears("$$") else { return false }
-        var state = CodeState()
-        SourceLines.forEach(in: text) { _, range in
-            guard range.location < limit else { return false }
-            state.take(text.substring(with: range))
-            return true
-        }
-        return state.isCode
+    private static func isCode(_ header: Row, in text: NSString, _ codeLines: CodeLines) -> Bool {
+        isIndentedCode(header, in: text) || codeLines.isCode(lineStart: header.range.location, in: text)
     }
 
     /// The end, without its line ending, of the line that closes the fence
@@ -404,7 +397,7 @@ public enum TableEditing {
     }
 
     /// Whether the lines read so far leave a fence or a `$$` formula open.
-    private struct CodeState {
+    struct CodeState {
         private struct Fence {
             let mark: Character
             let count: Int
@@ -414,6 +407,12 @@ public enum TableEditing {
         private var inMath = false
 
         var isCode: Bool { fence != nil || inMath }
+
+        /// Whether a line whose first character past its indent is `unit`
+        /// can open or close anything, so the others are not read.
+        func mayChange(at unit: unichar) -> Bool {
+            inMath || unit == 0x60 || unit == 0x7E || unit == 0x24
+        }
 
         mutating func take(_ raw: String) {
             let line = raw.drop { $0 == " " || $0 == "\t" }
@@ -462,6 +461,11 @@ public enum TableEditing {
     /// read for a few lines, each header is checked against the lines above
     /// it, as the commands check it, so both name the same tables.
     public static func layouts(in text: NSString, lines: NSRange? = nil) -> [Layout] {
+        layouts(in: text, lines: lines, codeLines: CodeLines())
+    }
+
+    /// The same, with what `codeLines` remembers of the text above `lines`.
+    public static func layouts(in text: NSString, lines: NSRange?, codeLines: CodeLines) -> [Layout] {
         var found: [Layout] = []
         var run: [(row: Row, inCode: Bool)] = []
         var state = CodeState()
@@ -473,7 +477,7 @@ public enum TableEditing {
             let rows = run[(delimiter - 1)...].map(\.row)
             guard let header = rows.first, let last = rows.last, header.cells.count == rows[1].cells.count else { return }
             guard !isIndentedCode(header, in: text) else { return }
-            guard !(lines == nil ? run[delimiter - 1].inCode : isCode(header, in: text)) else { return }
+            guard !(lines == nil ? run[delimiter - 1].inCode : isCode(header, in: text, codeLines)) else { return }
             let starts = rows.map { row -> [Int] in
                 let cuts = separators(in: text.substring(with: row.range)).map { row.range.location + $0 }
                 return row.leads ? cuts : [row.range.location + (row.indent as NSString).length] + cuts
@@ -696,5 +700,57 @@ public enum TableEditing {
             range: NSRange(location: range.location + head, length: old.length - head - tail),
             replacement: fresh.substring(with: NSRange(location: head, length: fresh.length - head - tail)),
             selection: NSRange(location: range.location + selection.location, length: selection.length))
+    }
+}
+
+/// Which lines of one text stand in a fence or a `$$` formula, remembered
+/// from one key to the next. Telling it means reading every line above, which
+/// took 14 ms a key at the end of a note of a million characters; with the
+/// state kept every few thousand characters, a key reads on from the nearest
+/// one. Whoever keeps one must report every edit through `textChanged(from:)`
+/// before asking again.
+public final class CodeLines {
+    private let stride: Int
+    /// The state in front of a line start, in ascending order.
+    private var marks: [(location: Int, state: TableEditing.CodeState)] = []
+
+    public convenience init() { self.init(stride: 4096) }
+
+    init(stride: Int) { self.stride = stride }
+
+    /// The text from `offset` on is no longer what was read; what stands
+    /// before it is unchanged.
+    public func textChanged(from offset: Int) {
+        while let last = marks.last, last.location >= offset { marks.removeLast() }
+    }
+
+    /// Whether the line starting at `lineStart` begins inside code.
+    func isCode(lineStart: Int, in text: NSString) -> Bool {
+        let limit = min(lineStart, text.length)
+        let known = marks.last { $0.location <= limit }
+        var state = known?.state ?? TableEditing.CodeState()
+        let from = known?.location ?? 0
+        guard from < limit else { return state.isCode }
+        // Copied out once: asking the text for each character is a call each.
+        var units = [unichar](repeating: 0, count: limit - from)
+        text.getCharacters(&units, range: NSRange(location: from, length: units.count))
+        units.withUnsafeBufferPointer { units in
+            var start = 0
+            while start < units.count {
+                var end = start
+                while end < units.count, units[end] != 0x0A, units[end] != 0x0D { end += 1 }
+                var first = start
+                while first < end, units[first] == 0x20 || units[first] == 0x09 { first += 1 }
+                if first < end, state.mayChange(at: units[first]) {
+                    state.take(text.substring(with: NSRange(location: from + start, length: end - start)))
+                }
+                let crlf = end + 1 < units.count && units[end] == 0x0D && units[end + 1] == 0x0A
+                start = end + (crlf ? 2 : 1)
+                if start <= units.count, from + start >= (marks.last?.location ?? 0) + stride {
+                    marks.append((from + start, state))
+                }
+            }
+        }
+        return state.isCode
     }
 }

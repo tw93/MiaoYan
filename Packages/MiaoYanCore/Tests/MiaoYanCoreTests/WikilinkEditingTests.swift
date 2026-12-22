@@ -147,4 +147,16 @@ final class WikilinkEditingTests: XCTestCase {
         XCTAssertEqual(try accept("[[Pro^ and [[Other]]"), "[[Bar]]^ and [[Other]]")
         XCTAssertEqual(try accept("[[Pro^ tail | x\n]]"), "[[Bar]]^ tail | x\n]]")
     }
+
+    func testPreparedTitlesRankAsThePlainOnes() {
+        let titles = [" Plan ", "Plan", "Current", "Überplan", "p l a n", "A|B", "", "current", "Weekly plan"]
+        let ready = WikilinkEditing.Candidates(titles: titles)
+        for query in ["", "plan", "uber", "current", "zzz"] {
+            XCTAssertEqual(
+                WikilinkEditing.rankCandidates(ready, query: query, excluding: "Current"),
+                WikilinkEditing.rankCandidates(titles: titles, query: query, excluding: "Current"), query)
+        }
+        XCTAssertEqual(WikilinkEditing.rankCandidates(ready, query: "", excluding: "Current"), ["Plan", "Überplan", "p l a n", "current", "Weekly plan"])
+        XCTAssertEqual(WikilinkEditing.rankCandidates(ready, query: "uber"), ["Überplan"])
+    }
 }

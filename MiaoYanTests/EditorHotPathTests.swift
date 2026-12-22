@@ -1,4 +1,5 @@
 import Carbon.HIToolbox
+import MiaoYanCore
 import XCTest
 
 @testable import MiaoYan
@@ -368,6 +369,54 @@ final class EditorHotPathTests: XCTestCase {
             XCTAssertTrue(text.hasSuffix(after), "\(body) became \(text)")
             XCTAssertEqual(text.substring(with: editor.selectedRange()), I18n.str(typed.hasSuffix("table") ? "Column 1" : "Start"), body)
         }
+    }
+
+    /// Below a fence every key in `[[` or a table read the note from the top.
+    /// The state above is kept, and an edit above the caret, one that keeps
+    /// the length and one still inside `beginEditing` included, is seen.
+    @MainActor
+    func testKeysBelowAFenceDoNotRescanTheNoteAndSeeEveryEditAbove() throws {
+        let previousNote = EditTextView.note
+        defer { EditTextView.note = previousNote }
+        EditTextView.note = nil
+        let row = "| a | b |\n| --- | --- |\n| c | d |"
+        let storage = NSTextStorage(string: "```\nfence on line 1\n```\n\n" + Self.chapters(1700) + "\n\n" + row + "\n\nsee [[Pro")
+        storage.delegate = storage
+        let text = storage.mutableString
+        XCTAssertGreaterThan(text.length, 1_000_000)
+        func opensLink() -> Bool {
+            WikilinkEditing.activeQuery(in: text, caret: text.length, codeLines: storage.codeLines) != nil
+        }
+        func inTable() -> Bool {
+            let cell = text.range(of: "| c |", options: .backwards).location + 2
+            return TableEditing.edit(.nextCell, in: text, selection: NSRange(location: cell, length: 0), codeLines: storage.codeLines) != nil
+        }
+        XCTAssertTrue(opensLink())
+        XCTAssertTrue(inTable())
+        let perKey = Self.milliseconds(20) {
+            storage.replaceCharacters(in: NSRange(location: text.length, length: 0), with: "j")
+            _ = opensLink()
+        }
+        let perCell = Self.milliseconds(20) { _ = inTable() }
+        print("[[ at the end of a 1M-character note under a fence: \(String(format: "%.3f", perKey)) ms per key, a table key \(String(format: "%.3f", perCell)) ms")
+        XCTAssertLessThan(perKey, 2, "a key in [[ does not read the note from the top")
+        XCTAssertLessThan(perCell, 2, "nor does one in a table")
+
+        // A fence of tildes on line 1 is closed nowhere, so all below is code.
+        let opening = NSRange(location: 0, length: 3)
+        storage.replaceCharacters(in: opening, with: "~~~")
+        XCTAssertFalse(opensLink())
+        XCTAssertFalse(inTable())
+        storage.beginEditing()
+        storage.replaceCharacters(in: opening, with: "```")
+        XCTAssertTrue(opensLink(), "an edit the delegate has not heard of yet")
+        storage.replaceCharacters(in: opening, with: "~~~")
+        XCTAssertFalse(opensLink())
+        storage.endEditing()
+        XCTAssertFalse(inTable())
+        storage.replaceCharacters(in: opening, with: "```")
+        XCTAssertTrue(opensLink())
+        XCTAssertTrue(inTable())
     }
 
     @MainActor

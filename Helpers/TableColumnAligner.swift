@@ -98,7 +98,7 @@ enum TableColumnAligner {
         }
         var plan = Plan()
         if isOn, hasPipe(range), lines <= longestTable + 8 {
-            for layout in TableEditing.layouts(in: text, lines: range) { draw(layout, in: storage, into: &plan) }
+            for layout in TableEditing.layouts(in: text, lines: range, codeLines: storage.codeLines) { draw(layout, in: storage, into: &plan) }
         }
         guard !plan.quiet.isEmpty || holdsMarks(storage, in: range) else { return }
         commit(plan, in: range, to: storage)
