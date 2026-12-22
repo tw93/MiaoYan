@@ -7,15 +7,23 @@ public enum WikilinkEditing {
     public struct ActiveQuery: Equatable, Sendable {
         /// UTF-16 offset of the opening `[[`.
         public let openLocation: Int
-        /// Full range from `[[` through the caret (plus any paired closing `]}`/`]]` right after the caret).
+        /// Full range from `[[` through the caret, or through the `]]` of a link already closed.
         public let replaceRange: NSRange
         /// Text typed between `[[` and `caret`.
         public let query: String
+        /// The `#heading` and `|label` of a link that was already closed,
+        /// which stay when its target is replaced.
+        public let kept: String
 
         public init(openLocation: Int, replaceRange: NSRange, query: String) {
+            self.init(openLocation: openLocation, replaceRange: replaceRange, query: query, kept: "")
+        }
+
+        init(openLocation: Int, replaceRange: NSRange, query: String, kept: String) {
             self.openLocation = openLocation
             self.replaceRange = replaceRange
             self.query = query
+            self.kept = kept
         }
     }
 
@@ -72,19 +80,41 @@ public enum WikilinkEditing {
         let queryRange = NSRange(location: open + 2, length: caret - (open + 2))
         let query = text.substring(with: queryRange)
 
-        var trailingClose = 0
-        if caret + 2 <= NSMaxRange(lineRange),
-            text.character(at: caret) == 0x5D,
-            text.character(at: caret + 1) == 0x5D
-        {
-            trailingClose = 2
-        } else if caret + 1 <= NSMaxRange(lineRange),
-            text.character(at: caret) == 0x5D
-        {
-            trailingClose = 1
+        if let rest = restOfLink(from: caret, to: NSMaxRange(lineRange), in: text) {
+            return ActiveQuery(
+                openLocation: open, replaceRange: NSRange(location: open, length: rest.end - open), query: query, kept: rest.kept)
         }
+        let trailingClose = caret < NSMaxRange(lineRange) && text.character(at: caret) == 0x5D ? 1 : 0
         let replaceRange = NSRange(location: open, length: (caret - open) + trailingClose)
         return ActiveQuery(openLocation: open, replaceRange: replaceRange, query: query)
+    }
+
+    /// The end of the `]]` that closes the link holding `caret`, and what
+    /// stands between its target and that `]]`; nil when nothing closes it
+    /// before another bracket or the end of the line.
+    private static func restOfLink(from caret: Int, to lineEnd: Int, in text: NSString) -> (end: Int, kept: String)? {
+        var cursor = caret
+        var keptFrom: Int?
+        while cursor < lineEnd {
+            switch text.character(at: cursor) {
+            case 0x5B:
+                return nil
+            case 0x5D:
+                guard cursor + 1 < lineEnd, text.character(at: cursor + 1) == 0x5D else { return nil }
+                let from = keptFrom ?? cursor
+                return (cursor + 2, text.substring(with: NSRange(location: from, length: cursor - from)))
+            case 0x23, 0x7C:
+                if keptFrom == nil {
+                    // `\|` is how a table row writes the bar, so the backslash stays with it.
+                    let escaped = text.character(at: cursor) == 0x7C && cursor > caret && text.character(at: cursor - 1) == 0x5C
+                    keptFrom = escaped ? cursor - 1 : cursor
+                }
+            default:
+                break
+            }
+            cursor += 1
+        }
+        return nil
     }
 
     /// Ranks note `titles` against `query`. When `query` is empty, preserves the
@@ -155,9 +185,10 @@ public enum WikilinkEditing {
         title.contains { $0 == "[" || $0 == "]" || $0 == "|" }
     }
 
-    /// Replacement edit that inserts `[[title]]` and places the caret right after `]]`.
+    /// Replacement edit that inserts `[[title]]`, with the heading and label a
+    /// link already had, and places the caret right after `]]`.
     public static func completionEdit(for title: String, query: ActiveQuery) -> LineEdits.Edit {
-        let replacement = "[[\(title)]]"
+        let replacement = "[[\(title)\(query.kept)]]"
         let newCaret = query.replaceRange.location + (replacement as NSString).length
         return LineEdits.Edit(
             range: query.replaceRange,

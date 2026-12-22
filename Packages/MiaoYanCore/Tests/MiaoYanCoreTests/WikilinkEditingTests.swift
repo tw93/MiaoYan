@@ -126,4 +126,25 @@ final class WikilinkEditingTests: XCTestCase {
             WikilinkEditing.flattenForExport(in: indentedFence),
             "- item\n    ```\n    [[Target]]\n    ```\nSee label and `[[CodeSpan]]` and Other.")
     }
+
+    /// Picking a note inside a link already closed wrote a second `]]` in
+    /// front of the rest: `[[|label]]` became `[[Bar]]|label]]`.
+    func testAcceptingInsideAClosedLinkReplacesOnlyItsTarget() throws {
+        func accept(_ text: String) throws -> String {
+            let caret = (text as NSString).range(of: "^").location
+            let note = (text as NSString).replacingOccurrences(of: "^", with: "") as NSString
+            let query = try XCTUnwrap(WikilinkEditing.activeQuery(in: note, caret: caret), text)
+            let edit = WikilinkEditing.completionEdit(for: "Bar", query: query)
+            let result = note.replacingCharacters(in: edit.range, with: edit.replacement) as NSString
+            return result.replacingCharacters(in: edit.selection, with: "^")
+        }
+        XCTAssertEqual(try accept("a [[^|label]] b"), "a [[Bar|label]]^ b")
+        XCTAssertEqual(try accept("a [[Pro^ Plan]] b"), "a [[Bar]]^ b")
+        XCTAssertEqual(try accept("[[Fo^o#Part one|label]]\r\nnext"), "[[Bar#Part one|label]]^\r\nnext")
+        XCTAssertEqual(try accept("| [[Fo^o\\|label]] |"), "| [[Bar\\|label]]^ |", "the bar as a table row writes it")
+        XCTAssertEqual(try accept("[[Pro^]"), "[[Bar]]^")
+        // Nothing closes this one: what follows it is not its own.
+        XCTAssertEqual(try accept("[[Pro^ and [[Other]]"), "[[Bar]]^ and [[Other]]")
+        XCTAssertEqual(try accept("[[Pro^ tail | x\n]]"), "[[Bar]]^ tail | x\n]]")
+    }
 }

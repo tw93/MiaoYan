@@ -169,6 +169,8 @@ extension EditTextView {
     }
 
     func syncPreviewOwnedBuffer(for note: Note, previewOnly: Bool) {
+        // The page now covers the editor, a presentation included.
+        hideWikilinkCompletion(dismissedByUser: false)
         guard !previewOnly, storageNote === note else { return }
         if note.isMarkdown(), let copy = note.content.mutableCopy() as? NSMutableAttributedString {
             publishStorage(copy, owner: note)

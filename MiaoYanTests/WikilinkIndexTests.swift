@@ -501,6 +501,67 @@ final class WikilinkIndexTests: XCTestCase {
         XCTAssertEqual(editor.string, "Link [[Second Note]]")
     }
 
+    /// Escape did not hold for Chinese or Japanese: composing cleared the
+    /// dismissal and the list came back with the word. Nor did anything hide
+    /// the list when the title took the focus or a presentation began.
+    @MainActor
+    func testTheLinkListStaysDismissedThroughCompositionAndLeavesWithTheEditor() throws {
+        let previousNote = EditTextView.note
+        defer { EditTextView.note = previousNote }
+        EditTextView.note = nil
+        index.updateNote(title: "\u{8BA1}\u{5212}", content: "")
+        defer { index.removeNote(title: "\u{8BA1}\u{5212}") }
+        let window = NSWindow(
+            contentRect: NSRect(x: -3000, y: -3000, width: 480, height: 320), styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        let content = NSView(frame: NSRect(x: 0, y: 0, width: 480, height: 320))
+        let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 480, height: 280))
+        let title = NSTextField(frame: NSRect(x: 0, y: 285, width: 200, height: 24))
+        content.addSubview(editor)
+        content.addSubview(title)
+        window.contentView = content
+        window.orderBack(nil)
+        defer { window.orderOut(nil) }
+        editor.isShellHosted = true
+        let none = NSRange(location: NSNotFound, length: 0)
+        func open() {
+            XCTAssertTrue(window.makeFirstResponder(editor))
+            editor.string = ""
+            editor.hideWikilinkCompletion(dismissedByUser: false)
+            editor.insertText("[[", replacementRange: none)
+            XCTAssertTrue(editor.isWikilinkCompletionVisible, "typing [[ opens the list")
+        }
+
+        open()
+        editor.hideWikilinkCompletion(dismissedByUser: true)
+        editor.setMarkedText("ji", selectedRange: NSRange(location: 2, length: 0), replacementRange: none)
+        XCTAssertFalse(editor.isWikilinkCompletionVisible)
+        editor.insertText("\u{8BA1}", replacementRange: none)
+        XCTAssertEqual(editor.string, "[[\u{8BA1}")
+        XCTAssertFalse(editor.isWikilinkCompletionVisible, "Escape holds for the word composed after it")
+
+        open()
+        editor.setMarkedText("ji", selectedRange: NSRange(location: 2, length: 0), replacementRange: none)
+        XCTAssertFalse(editor.isWikilinkCompletionVisible, "hidden while composing")
+        editor.insertText("\u{8BA1}", replacementRange: none)
+        XCTAssertTrue(editor.isWikilinkCompletionVisible, "and back with the word when it was not dismissed")
+
+        XCTAssertTrue(window.makeFirstResponder(title))
+        XCTAssertFalse(editor.isWikilinkCompletionVisible, "the title took the focus")
+        editor.insertText("\u{5212}", replacementRange: none)
+        XCTAssertFalse(editor.isWikilinkCompletionVisible, "an edit made without the focus opens nothing")
+
+        open()
+        let dir = FileManager.default.temporaryDirectory
+        let note = Note(url: dir.appendingPathComponent("present.md"), with: Project(url: dir, label: "test", isRoot: true))
+        editor.syncPreviewOwnedBuffer(for: note, previewOnly: true)
+        XCTAssertFalse(editor.isWikilinkCompletionVisible, "a presentation covers the editor")
+
+        open()
+        editor.removeFromSuperview()
+        XCTAssertFalse(editor.isWikilinkCompletionVisible, "the shell takes the editor out of the window")
+    }
+
     @MainActor
     func testRenamingOneDuplicateTitledNoteLeavesWikilinksForRemainingSibling() throws {
         resetIndex()

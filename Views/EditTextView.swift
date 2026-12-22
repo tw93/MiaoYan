@@ -233,6 +233,11 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
         return shouldBecomeFirstResponder
     }
 
+    override func resignFirstResponder() -> Bool {
+        hideWikilinkCompletion(dismissedByUser: false)
+        return super.resignFirstResponder()
+    }
+
     override func updateInsertionPointStateAndRestartTimer(_ restartFlag: Bool) {
         super.updateInsertionPointStateAndRestartTimer(true)
         if let range = selectedRanges[0] as? NSRange, range.length > 0, range != initRange {
@@ -888,11 +893,7 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
     override func didChangeText() {
         super.didChangeText()
         editorJustReplacedRanges = []
-        if hasMarkedText() {
-            hideWikilinkCompletion(dismissedByUser: false)
-        } else {
-            refreshWikilinkCompletion()
-        }
+        refreshWikilinkCompletion()
         if editorSearchBar != nil, !editorLastSearchText.isEmpty {
             handleSearchInput(editorLastSearchText, jumpToFirstMatch: false)
         }
@@ -934,9 +935,7 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
 
     override func setMarkedText(_ string: Any, selectedRange: NSRange, replacementRange: NSRange) {
         super.setMarkedText(string, selectedRange: selectedRange, replacementRange: replacementRange)
-        if hasMarkedText() {
-            hideWikilinkCompletion(dismissedByUser: false)
-        }
+        if hasMarkedText() { wikilinkPopup?.hide() }
     }
 
     override func setSelectedRanges(

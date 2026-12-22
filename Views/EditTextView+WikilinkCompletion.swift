@@ -8,6 +8,12 @@ extension EditTextView {
         wikilinkPopup?.isVisible == true
     }
 
+    /// The SwiftUI window takes the editor out for a preview or a presentation, which asks no responder to resign.
+    override func viewWillMove(toWindow newWindow: NSWindow?) {
+        if newWindow == nil { hideWikilinkCompletion(dismissedByUser: false) }
+        super.viewWillMove(toWindow: newWindow)
+    }
+
     func handleWikilinkCompletionKeyDown(_ event: NSEvent) -> Bool {
         guard isWikilinkCompletionVisible, !hasMarkedText() else { return false }
         guard WikilinkEditing.activeQuery(in: string as NSString, caret: selectedRange().location) != nil else {
@@ -63,8 +69,14 @@ extension EditTextView {
     }
 
     func refreshWikilinkCompletion() {
-        guard isEditable, !isPreviewModeActive, !hasMarkedText(),
-            let hostWindow = window, hostWindow.isVisible
+        // Composing only hides the list: clearing the dismissal as well
+        // brought it back after Escape at every word committed.
+        if hasMarkedText() {
+            wikilinkPopup?.hide()
+            return
+        }
+        guard isEditable, !isPreviewModeActive,
+            let hostWindow = window, hostWindow.isVisible, hostWindow.firstResponder === self
         else {
             hideWikilinkCompletion(dismissedByUser: false)
             return
