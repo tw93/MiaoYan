@@ -171,8 +171,7 @@ final class GeneralPrefsViewController: BasePrefsViewController {
 
         if let vc = ViewController.shared() {
             vc.applyModernChromeStyling()
-            vc.editArea.applySystemAppearance(force: true)
-            vc.editArea.recreatePreviewView()
+            vc.editArea.applyChosenAppearance()
 
             let sidebarSelectedRows = vc.storageOutlineView.selectedRowIndexes
             let notesSelectedRows = vc.notesTableView.selectedRowIndexes

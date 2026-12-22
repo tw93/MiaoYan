@@ -326,6 +326,19 @@ final class MermaidExportTests: XCTestCase {
         _ = try await preview.evaluateJavaScript("true")
         let rethemes = try await preview.evaluateJavaScript("window.__rethemes")
         XCTAssertEqual(rethemes as? Int, 1)
+
+        // Light or Dark picked in Settings built a new preview instead.
+        UserDefaultsManagement.appearanceType = .Light
+        UserDataService.instance.isDark = false
+        editor.applyChosenAppearance()
+        XCTAssertTrue(editor.markdownView === preview, "the preview stays")
+        try await waitFor(preview, "!document.documentElement.classList.contains('darkmode')")
+        let chosenRaw = try await preview.evaluateJavaScript("({ same: window.__samePage === true, y: window.scrollY })")
+        let chosen = try XCTUnwrap(chosenRaw as? [String: Any])
+        XCTAssertEqual(chosen["same"] as? Bool, true)
+        XCTAssertEqual(chosen["y"] as? Double, scrolled)
+    }
+
     /// The find bar showed 0/0 for a query with no match but kept the count of
     /// the one before, so Return moved on to "2/3".
     @MainActor

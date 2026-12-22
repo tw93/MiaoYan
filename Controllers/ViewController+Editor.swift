@@ -1447,14 +1447,17 @@ extension ViewController {
     /// again for its own colours, leaving the page alone. Returns false when
     /// the page has to be loaded again (none loaded yet, slides).
     func updatePreviewAppearanceInPlace(for note: Note) -> Bool {
-        guard shouldShowPreview, let preview = editArea.markdownView, !preview.isHidden,
-            preview.canUpdateAppearanceInPlace(showing: note)
-        else { return false }
+        guard canSwitchPreviewInPlace(for: note), let preview = editArea.markdownView else { return false }
         preview.updateAppearance()
         if sessionSplitMode {
             refillEditArea(keepPreviewPage: true)
         }
         return true
+    }
+
+    func canSwitchPreviewInPlace(for note: Note) -> Bool {
+        guard shouldShowPreview, let preview = editArea.markdownView, !preview.isHidden else { return false }
+        return preview.canUpdateAppearanceInPlace(showing: note)
     }
 
     // MARK: - Editor Content Management

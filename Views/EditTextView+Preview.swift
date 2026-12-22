@@ -179,6 +179,17 @@ extension EditTextView {
         }
     }
 
+    /// Settings chose another appearance. A page that can switch in place
+    /// stays, so the reader keeps their place; a custom background, slides or
+    /// a page still loading needs a new one.
+    func applyChosenAppearance() {
+        let keepsPage =
+            UserDefaultsManagement.appearanceType != .Custom
+            && EditTextView.note.map { viewDelegate?.canSwitchPreviewInPlace(for: $0) == true } ?? false
+        applySystemAppearance(force: true)
+        if !keepsPage { recreatePreviewView() }
+    }
+
     public func recreatePreviewView() {
         guard let viewController = getViewController() else { return }
         if let existingView = markdownView {
