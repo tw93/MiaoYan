@@ -315,6 +315,9 @@ public enum SlashShortcut {
             let beforeSlash = text.substring(
                 with: NSRange(location: lineRange.location, length: replaceRange.location - lineRange.location)
             )
+            if let marker = LineMarker(beforeSlash) {
+                return markerEdit(for: command, expanded: expanded, after: marker, replacing: replaceRange, in: text)
+            }
             if beforeSlash.contains(where: { !$0.isWhitespace }) {
                 // Trim horizontal spaces right before `/` so the preceding line stays clean.
                 var trimStart = replaceRange.location
@@ -356,6 +359,83 @@ public enum SlashShortcut {
             range: replaceRange,
             replacement: content,
             selection: NSRange(location: replaceRange.location + prefixLength + offset, length: selectionLength)
+        )
+    }
+
+    /// What stands before the `/` when it is only quote, list and task marks:
+    /// `> `, `- `, `  1. `, `> - [ ] `.
+    private struct LineMarker {
+        /// The quote marks, ending in a space; empty outside a quote.
+        let quote: String
+        let indent: String
+
+        private static let regex = try? NSRegularExpression(
+            pattern: #"^((?: {0,3}>[ \t]?)*)([ \t]*)((?:(?:[-*+]|\d{1,9}[.)])[ \t]+(?:\[[ xX]\][ \t]+)?)*)$"#)
+
+        init?(_ words: String) {
+            let text = words as NSString
+            guard let match = Self.regex?.firstMatch(in: words, range: NSRange(location: 0, length: text.length)),
+                match.range(at: 1).length + match.range(at: 3).length > 0
+            else { return nil }
+            let quote = text.substring(with: match.range(at: 1))
+            self.quote = quote.hasSuffix(">") ? quote + " " : quote
+            indent = text.substring(with: match.range(at: 2))
+        }
+
+        /// The quote marks alone, for an empty line that keeps the quote whole.
+        var emptyLine: String {
+            var line = quote
+            while line.last?.isWhitespace == true { line.removeLast() }
+            return line
+        }
+    }
+
+    /// A block typed right after a marker takes the list or task mark's
+    /// place, and in a quote every line of it carries the quote. Set apart
+    /// from the marker instead, a lone `-` was left under the line above,
+    /// which Markdown reads as a heading's underline.
+    private static func markerEdit(
+        for command: SlashCommand, expanded: SlashExpansion, after marker: LineMarker, replacing query: NSRange, in text: NSString
+    ) -> SlashEdit {
+        let line = text.lineRange(for: NSRange(location: query.location, length: 0))
+        let lineBreak = ListContinuation.lineBreak(in: text)
+        // Tasks stay where the item stood in its list; any other block starts the line.
+        let lead = marker.quote + (command == .task ? marker.indent : "")
+        func carried(_ part: String) -> String {
+            lead + part.components(separatedBy: lineBreak).joined(separator: lineBreak + lead)
+        }
+
+        /// Whether the line at `location` has words that would join the block.
+        func joins(_ location: Int) -> Bool {
+            var words = text.substring(with: text.lineRange(for: NSRange(location: location, length: 0)))
+            if !marker.quote.isEmpty {
+                guard let mark = words.range(of: #"^(?: {0,3}>[ \t]?)+"#, options: .regularExpression) else { return false }
+                words.removeSubrange(mark)
+            }
+            if command == .task, words.range(of: #"^[ \t]*(?:[-*+]|\d{1,9}[.)])[ \t]"#, options: .regularExpression) != nil { return false }
+            return words.contains { !$0.isWhitespace }
+        }
+
+        let above = command != .task && line.location > 0 && joins(line.location - 1) ? marker.emptyLine + lineBreak : ""
+
+        var range = NSRange(location: line.location, length: NSMaxRange(query) - line.location)
+        var contentsEnd = 0
+        text.getLineStart(nil, end: nil, contentsEnd: &contentsEnd, for: NSRange(location: line.location, length: 0))
+        let rest = text.substring(with: NSRange(location: NSMaxRange(range), length: max(0, contentsEnd - NSMaxRange(range))))
+        var below = ""
+        if rest.contains(where: { !$0.isWhitespace }) {
+            below = lineBreak + marker.emptyLine + lineBreak + marker.quote
+        } else {
+            range.length = contentsEnd - range.location
+            if NSMaxRange(line) < text.length, joins(NSMaxRange(line)) { below = lineBreak + marker.emptyLine }
+        }
+
+        let content = expanded.content as NSString
+        let selectionStart = above + carried(content.substring(to: expanded.cursorOffset))
+        return SlashEdit(
+            range: range,
+            replacement: above + carried(expanded.content) + below,
+            selection: NSRange(location: range.location + (selectionStart as NSString).length, length: expanded.cursorLength)
         )
     }
 

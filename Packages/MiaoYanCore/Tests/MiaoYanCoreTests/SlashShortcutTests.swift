@@ -112,4 +112,40 @@ final class SlashShortcutTests: XCTestCase {
         XCTAssertFalse(result.replacingOccurrences(of: "\r\n", with: "").contains("\n"), "one kind of line ending")
         XCTAssertEqual(result.substring(with: edit.selection), "Start")
     }
+
+    /// The marker went on a line of its own above the block: `-` under a
+    /// paragraph is a heading's underline, and `- [ ]` an empty task.
+    func testABlockTypedAfterAMarkerTakesItsPlace() throws {
+        let table = SlashShortcut.expansion(for: .table, strings: SlashTemplateStrings(tableHeaders: ["A"])).content
+        let tasks = ["- [ ] Task 1", "- [ ] Task 2", "- [x] Finished task"]
+        struct Case {
+            let body: String
+            let command: SlashCommand
+            let expected: String
+            init(_ body: String, _ command: SlashCommand, _ expected: String) { (self.body, self.command, self.expected) = (body, command, expected) }
+        }
+        let cases = [
+            Case("Intro\n- /table", .table, "Intro\n\n" + table),
+            Case("- one\n1. /table\n- two", .table, "- one\n\n" + table + "\n\n- two"),
+            Case("- one\n\n  - /table\n\nend", .table, "- one\n\n" + table + "\n\nend"),
+            Case("- /table words", .table, table + "\n\n words"),
+            Case("- [ ] /task", .task, tasks.joined(separator: "\n")),
+            Case("- [ ] a\n- [ ] /task\n- [ ] b", .task, "- [ ] a\n" + tasks.joined(separator: "\n") + "\n- [ ] b"),
+            Case("- a\n  - /task\nend", .task, "- a\n  " + tasks.joined(separator: "\n  ") + "\n\nend"),
+            Case("> q\n> /table\n> r", .table, "> q\n>\n> " + table.replacingOccurrences(of: "\n", with: "\n> ") + "\n>\n> r"),
+            Case("> - /task", .task, "> " + tasks.joined(separator: "\n> ")),
+            Case("> q\r\n> /table\r\n> r", .table, "> q\r\n>\r\n> " + table.replacingOccurrences(of: "\n", with: "\r\n> ") + "\r\n>\r\n> r"),
+        ]
+        for item in cases {
+            let (body, command) = (item.body, item.command)
+            let note = body as NSString
+            let caret = NSMaxRange(note.range(of: "/" + command.rawValue))
+            let query = try XCTUnwrap(SlashShortcut.activeQuery(in: note, caret: caret), body)
+            let edit = SlashShortcut.completionEdit(
+                for: command, query: query, in: note, strings: SlashTemplateStrings(tableHeaders: ["A"]))
+            let result = note.replacingCharacters(in: edit.range, with: edit.replacement) as NSString
+            XCTAssertEqual(result as String, item.expected, body)
+            XCTAssertEqual(result.substring(with: edit.selection), command == .table ? "A" : "Task 1", body)
+        }
+    }
 }
