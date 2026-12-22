@@ -97,4 +97,98 @@ final class QuickLookMarkdownRendererTests: XCTestCase {
         XCTAssertFalse(html.contains("<del>900/多</del>"), html)
         XCTAssertFalse(html.contains("<del>foo</del>"), html)
     }
+
+    private func article(_ markdown: String) throws -> String {
+        let html = QuickLookMarkdownRenderer.renderDocument(markdown: markdown, title: "Raw")
+        let start = try XCTUnwrap(html.range(of: "<article id=\"write\" class=\"heti\">"))
+        let end = try XCTUnwrap(html.range(of: "</article>"))
+        return html[start.upperBound..<end.lowerBound].trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// cmark leaves a comment where a note has HTML, so its pictures, videos
+    /// and tables were missing from Finder without a word.
+    func testRawHTMLShowsItsPicturesAsPillsAndItsText() throws {
+        let html = try article(
+            """
+            Before <img src="a&amp;b.png" alt='Shot' width=200> after<br>next <kbd>Cmd</kbd>
+
+            <p align="center"><img src=https://miaoyan.app/logo.png onerror="alert(1)"></p>
+
+            <video controls>
+              <source src="clip.mov">
+              <source src="clip.webm">
+            </video>
+
+            <table>
+            <tr><td>One</td><td>Two</td></tr>
+            <tr><td>Fish &amp; <b>chips</b></td></tr>
+            </table>
+
+            | A | B |
+            | --- | --- |
+            | x<br>y | <img src="cell.png"> |
+
+            <!-- a comment -->
+            <div>
+
+            **Inside**
+
+            </div>
+            """)
+        XCTAssertTrue(html.contains("</svg>Shot · a&amp;b.png</span> after<br />next Cmd</p>"), html)
+        XCTAssertTrue(html.contains("</svg>https://miaoyan.app/logo.png</span></p>"), html)
+        XCTAssertTrue(html.contains("</svg>clip.mov</span>"), html)
+        XCTAssertFalse(html.contains("clip.webm"), html)
+        XCTAssertTrue(html.contains("<p>One Two<br />\nFish &amp; chips</p>"), html)
+        XCTAssertTrue(html.contains("<td>x<br />y</td>"), html)
+        XCTAssertTrue(html.contains("</svg>cell.png</span></td>"), html)
+        XCTAssertTrue(html.contains("<strong>Inside</strong>"), html)
+        for gone in ["raw HTML omitted", "onerror", "a comment", "<img", "<video", "<div>"] {
+            XCTAssertFalse(html.contains(gone), "\(gone) in \(html)")
+        }
+    }
+
+    func testScriptAndStyleContentsNeverShow() throws {
+        let html = try article(
+            """
+            Start <script>inline()</script> middle <STYLE>a{b:c}</STYLE> end
+
+            <script>
+            block()
+
+            stillBlock()
+            </script>
+
+            <div><script>
+
+            opened **bold** ![pic](shown.png) `code`
+
+            </script></div>
+
+            <p title="</p><script>x">quoted</p><scr<script>y</script>ipt>z
+
+            A <style> tag that is never closed keeps the rest.
+            """)
+        for gone in ["inline()", "a{b:c}", "block()", "stillBlock", "opened", "bold", "shown.png", "code", "<script", "<style", "<scr"] {
+            XCTAssertFalse(html.contains(gone), "\(gone) in \(html)")
+        }
+        XCTAssertTrue(html.contains("Start  middle  end"), html)
+        XCTAssertTrue(html.contains("tag that is never closed keeps the rest."), html)
+    }
+
+    /// HTML inside an image's alt has no comment of its own, so what follows
+    /// must not slip by one.
+    func testRawHTMLInAnAltDoesNotShiftTheRest() throws {
+        let html = try article("![a<br>b](https://miaoyan.app/a.png) then<br>here")
+        XCTAssertTrue(html.contains("alt=\"a&lt;br&gt;b\" /> then<br />here"), html)
+    }
+
+    /// The preview's rule: a comparison, an address or code is no highlight.
+    func testHighlightsFollowThePreviewsRule() throws {
+        let html = try article("if a == b and c == d\n\n[x](https://a.b/==c==) `==d==` ==see [y](u?a=1)==")
+        XCTAssertTrue(html.contains("if a == b and c == d"), html)
+        XCTAssertTrue(html.contains("href=\"https://a.b/==c==\""), html)
+        XCTAssertTrue(html.contains("<code>==d==</code>"), html)
+        XCTAssertTrue(html.contains("<mark>see <a href=\"u?a=1\">y</a></mark>"), html)
+    }
 }

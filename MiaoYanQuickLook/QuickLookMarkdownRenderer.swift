@@ -18,7 +18,7 @@ enum QuickLookMarkdownRenderer {
         let rawHTML = convertMarkdownToHTML(bodyMarkdown)
         let highlightedHTML = QuickLookSyntaxHighlighter.highlightCodeBlocks(in: rawHTML)
         let alertsHTML = transformGitHubAlerts(in: highlightedHTML)
-        let marksHTML = renderHighlightMarks(in: alertsHTML)
+        let marksHTML = HighlightMarks.render(in: alertsHTML)
         let cjkHTML = Emphasis.markCJK(in: marksHTML, hanLanguage: "zh")
         let tablesHTML = wrapTablesForScroll(in: cjkHTML)
         let bodyHTML = replaceLocalImagesWithPlaceholders(in: tablesHTML)
@@ -72,12 +72,14 @@ enum QuickLookMarkdownRenderer {
         }
         defer { cmark_node_free(document) }
 
-        // Omit CMARK_OPT_UNSAFE so raw HTML / scripts in arbitrary files on disk stay escaped.
+        // A file on disk may hold any HTML, so CMARK_OPT_UNSAFE stays off: cmark then writes
+        // a comment in place of each piece of raw HTML, and what is safe to show goes there.
+        let rawHTML = QuickLookRawHTML.fragments(in: document)
         guard let cString = cmark_render_html(document, CMARK_OPT_DEFAULT, nil) else {
             return "<pre>\(escapeHTML(markdown))</pre>"
         }
         defer { free(cString) }
-        return String(cString: cString)
+        return QuickLookRawHTML.fill(String(cString: cString), with: rawHTML)
     }
 
     private static func extractFrontmatter(markdown: String, bodyStart: String.Index) -> String? {
@@ -184,32 +186,6 @@ enum QuickLookMarkdownRenderer {
         return "<svg class=\"markdown-alert-icon\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"\(path)\"/></svg>"
     }
 
-    private static func renderHighlightMarks(in html: String) -> String {
-        // Split around code/pre tags so `==literal==` inside code stays untouched.
-        let segments = html.components(separatedBy: "<code")
-        guard segments.count > 1 else {
-            return replaceHighlights(in: html)
-        }
-        var rebuilt = replaceHighlights(in: segments[0])
-        for segment in segments.dropFirst() {
-            if let closeRange = segment.range(of: "</code>") {
-                let codePart = segment[..<closeRange.upperBound]
-                let tailPart = String(segment[closeRange.upperBound...])
-                rebuilt += "<code" + codePart + replaceHighlights(in: tailPart)
-            } else {
-                rebuilt += "<code" + segment
-            }
-        }
-        return rebuilt
-    }
-
-    private static func replaceHighlights(in text: String) -> String {
-        let pattern = #"==([^=\n]+)=="#
-        guard let regex = try? NSRegularExpression(pattern: pattern, options: []) else { return text }
-        let range = NSRange(text.startIndex..., in: text)
-        return regex.stringByReplacingMatches(in: text, options: [], range: range, withTemplate: "<mark>$1</mark>")
-    }
-
     private static func wrapTablesForScroll(in html: String) -> String {
         guard html.contains("<table") else { return html }
         return
@@ -241,10 +217,14 @@ enum QuickLookMarkdownRenderer {
             let tagText = String(output[fullRange])
             let altText = extractAltText(from: tagText)
             let label = altText.isEmpty ? rawSrc : "\(altText) · \(rawSrc)"
-            let pill = "<span class=\"ql-img-pill\">\(imageIconSVG)\(escapeHTML(label))</span>"
+            let pill = mediaPill(escapedLabel: escapeHTML(label))
             output.replaceSubrange(fullRange, with: pill)
         }
         return output
+    }
+
+    static func mediaPill(escapedLabel: String) -> String {
+        "<span class=\"ql-img-pill\">\(imageIconSVG)\(escapedLabel)</span>"
     }
 
     private static func isRelativeLocalImageSource(_ rawSrc: String) -> Bool {
@@ -609,4 +589,197 @@ enum QuickLookMarkdownRenderer {
         }
         .ql-brand { font-weight: 500; color: var(--accent); }
         """
+}
+
+/// The raw HTML of a note as Quick Look shows it: `<img>` and `<video>` as the
+/// pill an image gets, `<br>` as a break, the text between other tags. The
+/// markup written here is this file's own; a note's tags never reach the page.
+enum QuickLookRawHTML {
+    private static let omitted = "<!-- raw HTML omitted -->"
+    private static let tokenRegex = try? NSRegularExpression(
+        pattern: #"<!--[\s\S]*?(?:-->|$)|<[!?][^>]*(?:>|$)|<(/?)([A-Za-z][A-Za-z0-9-]*)((?:"[^"]*"|'[^']*'|[^'">]++)*+)>"#)
+    private static let attributeRegex = try? NSRegularExpression(
+        pattern: #"([^\s=/"'>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?"#)
+    private static let blockTags: Set<String> = [
+        "address", "article", "aside", "blockquote", "center", "dd", "details", "div", "dl", "dt", "figcaption", "figure",
+        "footer", "h1", "h2", "h3", "h4", "h5", "h6", "header", "hr", "li", "main", "nav", "ol", "p", "pre", "section",
+        "summary", "table", "tbody", "tfoot", "thead", "tr", "ul",
+    ]
+
+    /// Raw HTML in the document, or text that may lie inside a `<script>`.
+    private struct Piece {
+        let node: UnsafeMutablePointer<cmark_node>
+        var html: String?
+        var isBlock = false
+    }
+
+    /// What each piece of raw HTML in the document shows as, in the order cmark
+    /// writes its comments. Text between a `<script>` or `<style>` and its end
+    /// leaves the document, since a blank line inside one makes it Markdown.
+    static func fragments(in document: UnsafeMutablePointer<cmark_node>) -> [String] {
+        var nodes: [Piece] = []
+        guard let iterator = cmark_iter_new(document) else { return [] }
+        var image: UnsafeMutablePointer<cmark_node>?
+        while true {
+            let event = cmark_iter_next(iterator)
+            guard event != CMARK_EVENT_DONE, let node = cmark_iter_get_node(iterator) else { break }
+            // An image's own text is its alt, where cmark writes no comment.
+            if let current = image {
+                if event == CMARK_EVENT_EXIT, node == current { image = nil }
+                continue
+            }
+            guard event == CMARK_EVENT_ENTER else { continue }
+            let type = cmark_node_get_type(node)
+            if type == CMARK_NODE_HTML_BLOCK || type == CMARK_NODE_HTML_INLINE {
+                let html = cmark_node_get_literal(node).map { String(cString: $0) } ?? ""
+                nodes.append(Piece(node: node, html: html, isBlock: type == CMARK_NODE_HTML_BLOCK))
+            } else if type == CMARK_NODE_IMAGE {
+                image = node
+                nodes.append(Piece(node: node))
+            } else if type == CMARK_NODE_TEXT || type == CMARK_NODE_CODE || type == CMARK_NODE_CODE_BLOCK {
+                nodes.append(Piece(node: node))
+            }
+        }
+        cmark_iter_free(iterator)
+
+        // The last place each hidden element ends, so one never closed hides nothing.
+        var lastEnd: [String: Int] = [:]
+        for (index, item) in nodes.enumerated() {
+            guard let html = item.html else { continue }
+            for name in ["script", "style"] where html.range(of: "</\(name)", options: .caseInsensitive) != nil {
+                lastEnd[name] = index
+            }
+        }
+        var reader = Reader()
+        var result: [String] = []
+        for (index, item) in nodes.enumerated() {
+            if let html = item.html {
+                result.append(reader.read(html, isBlock: item.isBlock))
+                if let name = reader.hiding, lastEnd[name] ?? -1 <= index { reader.hiding = nil }
+            } else if reader.hiding != nil {
+                cmark_node_unlink(item.node)
+                cmark_node_free(item.node)
+            }
+        }
+        return result
+    }
+
+    static func fill(_ html: String, with fragments: [String]) -> String {
+        guard !fragments.isEmpty else { return html }
+        let pieces = html.components(separatedBy: omitted)
+        guard pieces.count == fragments.count + 1 else { return html }
+        return zip(pieces, fragments + [""]).map { $0 + $1 }.joined()
+    }
+
+    private struct Reader {
+        /// The `script` or `style` open at the end of what was read.
+        var hiding: String?
+        /// A `<video>` with no `src` of its own takes its first `<source>`.
+        private var videoNeedsSource = false
+
+        mutating func read(_ html: String, isBlock: Bool) -> String {
+            guard let tokenRegex = QuickLookRawHTML.tokenRegex else { return "" }
+            let source = html as NSString
+            var cursor = 0
+            if let name = hiding {
+                guard let end = Self.end(of: name, in: source, from: 0) else { return "" }
+                hiding = nil
+                cursor = end
+            }
+            var lines: [String] = []
+            var line = ""
+            var preformatted = false
+
+            func endLine(keepEmpty: Bool = false) {
+                let text = line.trimmingCharacters(in: .whitespaces)
+                if keepEmpty || !text.isEmpty { lines.append(text) }
+                line = ""
+            }
+            func add(_ text: String) {
+                for (index, part) in (preformatted ? text.components(separatedBy: .newlines) : [text]).enumerated() {
+                    if index > 0 { endLine() }
+                    let words = part.replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
+                    line += QuickLookRawHTML.escape(line.hasSuffix(" ") ? String(words.drop { $0 == " " }) : words)
+                }
+            }
+
+            for match in tokenRegex.matches(in: html, range: NSRange(location: 0, length: source.length)) {
+                guard match.range.location >= cursor else { continue }
+                add(source.substring(with: NSRange(location: cursor, length: match.range.location - cursor)))
+                cursor = NSMaxRange(match.range)
+                guard match.range(at: 2).location != NSNotFound else { continue }
+                let name = source.substring(with: match.range(at: 2)).lowercased()
+                let isEnd = match.range(at: 1).length > 0
+                switch name {
+                case "script" where !isEnd, "style" where !isEnd:
+                    if let end = Self.end(of: name, in: source, from: cursor) {
+                        cursor = end
+                    } else {
+                        hiding = name
+                        cursor = source.length
+                    }
+                case "br":
+                    endLine(keepEmpty: true)
+                    if !isBlock { return "<br />" }
+                case "img" where !isEnd, "video" where !isEnd, "source" where videoNeedsSource && !isEnd:
+                    let values = QuickLookRawHTML.attributes(source.substring(with: match.range(at: 3)))
+                    let address = values["src"] ?? ""
+                    videoNeedsSource = name == "video" && address.isEmpty
+                    if !videoNeedsSource { line += QuickLookRawHTML.pill(alt: values["alt"] ?? "", source: address) }
+                case "video":
+                    videoNeedsSource = false
+                case "td", "th":
+                    if !line.hasSuffix(" ") { line += " " }
+                default:
+                    if QuickLookRawHTML.blockTags.contains(name) { endLine() }
+                    if name == "pre" { preformatted = !isEnd }
+                }
+            }
+            if cursor < source.length { add(source.substring(from: cursor)) }
+            guard isBlock else { return line }
+            endLine()
+            while lines.last?.isEmpty == true { lines.removeLast() }
+            let shown = lines.drop(while: \.isEmpty)
+            return shown.isEmpty ? "" : "<p>\(shown.joined(separator: "<br />\n"))</p>"
+        }
+
+        /// The offset after `</name …>`, or nil when it is not in `source`.
+        private static func end(of name: String, in source: NSString, from start: Int) -> Int? {
+            let rest = NSRange(location: start, length: source.length - start)
+            let opening = source.range(of: "</\(name)", options: .caseInsensitive, range: rest)
+            guard opening.location != NSNotFound else { return nil }
+            let after = NSRange(location: NSMaxRange(opening), length: source.length - NSMaxRange(opening))
+            let close = source.range(of: ">", range: after)
+            return close.location == NSNotFound ? source.length : NSMaxRange(close)
+        }
+    }
+
+    private static func pill(alt: String, source: String) -> String {
+        // The bytes of an embedded picture are no name for it.
+        let name = source.lowercased().hasPrefix("data:") ? "" : source
+        let label = [alt, name].map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+        guard !label.isEmpty || !source.isEmpty else { return "" }
+        return QuickLookMarkdownRenderer.mediaPill(escapedLabel: escape(label.joined(separator: " · ")))
+    }
+
+    /// The first value of each attribute in a tag, still escaped as written.
+    private static func attributes(_ text: String) -> [String: String] {
+        guard let attributeRegex else { return [:] }
+        let source = text as NSString
+        var values: [String: String] = [:]
+        for match in attributeRegex.matches(in: text, range: NSRange(location: 0, length: source.length)) {
+            let name = source.substring(with: match.range(at: 1)).lowercased()
+            let value = (2...4).map { match.range(at: $0) }.first { $0.location != NSNotFound }
+            if values[name] == nil { values[name] = value.map(source.substring(with:)) ?? "" }
+        }
+        return values
+    }
+
+    /// Text from raw HTML already writes its entities, so `&` stays.
+    private static func escape(_ text: String) -> String {
+        text
+            .replacingOccurrences(of: "<", with: "&lt;")
+            .replacingOccurrences(of: ">", with: "&gt;")
+            .replacingOccurrences(of: "\"", with: "&quot;")
+    }
 }
