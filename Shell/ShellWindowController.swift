@@ -338,7 +338,9 @@ final class ShellWindowController: NSWindowController, NSWindowDelegate, NSMenuI
                     return
                 }
                 if !archiveResults.isEmpty {
-                    self.model.adoptImportedArchives(archiveResults)
+                    self.model.adoptImportedArchives(archiveResults, failedCount: archiveErrors.count)
+                } else if !archiveErrors.isEmpty {
+                    self.model.host?.toast(message: I18n.str("Could not import this ZIP archive"), style: .failure)
                 }
                 if !files.isEmpty {
                     self.model.importNotes(files)

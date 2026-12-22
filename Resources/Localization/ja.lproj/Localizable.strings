@@ -238,6 +238,7 @@
 "Could not import this ZIP archive" = "この ZIP アーカイブを読み込めませんでした";
 "Imported %d notes and %d attachments" = "%d 件のノートと %d 件の添付ファイルを読み込みました";
 "Imported %d notes" = "%d 件のノートを読み込みました";
+"Imported %d notes, but some ZIP archives could not be imported" = "%d 件のノートを読み込みましたが、一部の ZIP アーカイブは読み込めませんでした";
 "Could not use this folder" = "このフォルダを使用できません";
 "Selected storage folder is not a folder." = "選択した保存先はフォルダではありません。";
 "MiaoYan cannot write to this folder. Choose a writable folder or enable offline access in the cloud drive app." = "MiaoYan はこのフォルダに書き込めません。書き込み可能なフォルダを選ぶか、クラウドドライブアプリでオフラインアクセスを有効にしてください。";

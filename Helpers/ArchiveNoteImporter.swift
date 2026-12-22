@@ -1541,12 +1541,15 @@ enum ArchiveNoteImporter {
     }
 
     @MainActor
-    static func summaryToastMessage(for results: [ArchiveImportResult]) -> String {
+    static func summaryToast(for results: [ArchiveImportResult], failedCount: Int) -> (message: String, style: ToastStyle) {
         let notes = results.reduce(0) { $0 + $1.noteCount }
+        if failedCount > 0 {
+            return (String(format: I18n.str("Imported %d notes, but some ZIP archives could not be imported"), notes), .failure)
+        }
         let assets = results.reduce(0) { $0 + $1.imageCount + $1.attachmentCount }
         if assets > 0 {
-            return String(format: I18n.str("Imported %d notes and %d attachments"), notes, assets)
+            return (String(format: I18n.str("Imported %d notes and %d attachments"), notes, assets), .success)
         }
-        return String(format: I18n.str("Imported %d notes"), notes)
+        return (String(format: I18n.str("Imported %d notes"), notes), .success)
     }
 }

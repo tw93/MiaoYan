@@ -503,6 +503,17 @@ final class ArchiveNoteImporterTests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testTheToastSaysWhenSomeArchivesFailed() throws {
+        let result = try importZip([("a.md", "x")])
+        let clean = ArchiveNoteImporter.summaryToast(for: [result], failedCount: 0)
+        let partial = ArchiveNoteImporter.summaryToast(for: [result], failedCount: 1)
+        XCTAssertEqual(clean.style, .success)
+        XCTAssertEqual(partial.style, .failure)
+        XCTAssertNotEqual(clean.message, partial.message)
+        XCTAssertTrue(partial.message.contains("1"), partial.message)
+    }
+
     // MARK: - Security & Edge Cases
 
     func testRejectsPathTraversalEntriesAndInvalidArchives() throws {

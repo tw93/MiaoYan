@@ -239,6 +239,7 @@
 "Could not import this ZIP archive" = "无法导入这个 ZIP 压缩包";
 "Imported %d notes and %d attachments" = "已导入 %d 篇笔记和 %d 个附件";
 "Imported %d notes" = "已导入 %d 篇笔记";
+"Imported %d notes, but some ZIP archives could not be imported" = "已导入 %d 篇笔记，部分 ZIP 压缩包无法导入";
 "Could not use this folder" = "无法使用这个文件夹";
 "Selected storage folder is not a folder." = "所选存储位置不是文件夹。";
 "MiaoYan cannot write to this folder. Choose a writable folder or enable offline access in the cloud drive app." = "妙言无法写入这个文件夹，换一个可写的文件夹，或在云盘应用中开启离线访问。";

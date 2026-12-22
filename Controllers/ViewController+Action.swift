@@ -208,8 +208,11 @@ extension ViewController {
                                     vc.storageOutlineView.selectRowIndexes([row], byExtendingSelection: false)
                                 }
                             }
-                            vc.toast(message: ArchiveNoteImporter.summaryToastMessage(for: archiveResults), style: .success)
+                            let summary = ArchiveNoteImporter.summaryToast(for: archiveResults, failedCount: archiveErrors.count)
+                            vc.toast(message: summary.message, style: summary.style)
                         }
+                    } else if !archiveErrors.isEmpty {
+                        ViewController.shared()?.toast(message: I18n.str("Could not import this ZIP archive"), style: .failure)
                     }
                     if !files.isEmpty, let appDelegate = NSApplication.shared.delegate as? AppDelegate {
                         appDelegate.importNotes(urls: files)

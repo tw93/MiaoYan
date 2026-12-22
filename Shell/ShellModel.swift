@@ -1350,7 +1350,7 @@ final class ShellModel {
         refreshNow(selecting: target)
     }
 
-    func adoptImportedArchives(_ results: [ArchiveImportResult]) {
+    func adoptImportedArchives(_ results: [ArchiveImportResult], failedCount: Int) {
         var lastProject: Project?
         for imported in results {
             lastProject = storage.registerImportedFolder(
@@ -1366,7 +1366,8 @@ final class ShellModel {
             scope = .project(project.url)
         }
         refreshNow(selecting: results.last?.importedNoteURLs.first)
-        host?.toast(message: ArchiveNoteImporter.summaryToastMessage(for: results), style: .success)
+        let summary = ArchiveNoteImporter.summaryToast(for: results, failedCount: failedCount)
+        host?.toast(message: summary.message, style: summary.style)
     }
 
     /// Finder files dropped on the list (into the chosen folder) or on a
