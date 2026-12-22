@@ -85,4 +85,16 @@ final class QuickLookMarkdownRendererTests: XCTestCase {
         XCTAssertTrue(html.contains("</table></div>"))
         XCTAssertTrue(html.contains(".heti th:not([align]), .heti td:not([align])"))
     }
+
+    func testSingleTildeStaysLiteralWhileDoubleTildeStrikesThrough() {
+        let html = QuickLookMarkdownRenderer.renderDocument(
+            markdown: "预计 ~900/多~，另 ~5kg~，以及 ~~已删除~~ 与 ~foo~。",
+            title: "Strikethrough"
+        )
+        XCTAssertTrue(html.contains("预计 ~900/多~，另 ~5kg~"), html)
+        XCTAssertTrue(html.contains("~foo~"), html)
+        XCTAssertTrue(html.contains("<del>已删除</del>"), html)
+        XCTAssertFalse(html.contains("<del>900/多</del>"), html)
+        XCTAssertFalse(html.contains("<del>foo</del>"), html)
+    }
 }

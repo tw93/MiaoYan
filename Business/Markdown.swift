@@ -399,7 +399,7 @@ private func maskMarkdownCodeBlocks(
     mask: inout [Bool]
 ) {
     cmark_gfm_core_extensions_ensure_registered()
-    guard let parser = cmark_parser_new(CMARK_OPT_FOOTNOTES) else { return }
+    guard let parser = cmark_parser_new(CMARK_OPT_FOOTNOTES | CMARK_OPT_STRIKETHROUGH_DOUBLE_TILDE) else { return }
     defer { cmark_parser_free(parser) }
     for extensionName in markdownExtensionNames {
         if let syntaxExtension = cmark_find_syntax_extension(extensionName) {
@@ -464,7 +464,7 @@ private func scalarRunLength(
 func renderMarkdownHTML(markdown: String, useGithubLineBreak: Bool, documentLanguage: String? = nil) -> String? {
     cmark_gfm_core_extensions_ensure_registered()
 
-    guard let parser = cmark_parser_new(CMARK_OPT_FOOTNOTES) else { return nil }
+    guard let parser = cmark_parser_new(CMARK_OPT_FOOTNOTES | CMARK_OPT_STRIKETHROUGH_DOUBLE_TILDE) else { return nil }
     defer { cmark_parser_free(parser) }
 
     for extensionName in markdownExtensionNames {

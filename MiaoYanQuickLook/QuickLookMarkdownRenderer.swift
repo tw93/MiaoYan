@@ -55,7 +55,7 @@ enum QuickLookMarkdownRenderer {
 
     private static func convertMarkdownToHTML(_ markdown: String) -> String {
         cmark_gfm_core_extensions_ensure_registered()
-        guard let parser = cmark_parser_new(CMARK_OPT_FOOTNOTES) else {
+        guard let parser = cmark_parser_new(CMARK_OPT_FOOTNOTES | CMARK_OPT_STRIKETHROUGH_DOUBLE_TILDE) else {
             return "<pre>\(escapeHTML(markdown))</pre>"
         }
         defer { cmark_parser_free(parser) }

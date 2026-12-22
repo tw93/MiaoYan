@@ -235,4 +235,17 @@ final class GitHubAlertsTests: XCTestCase {
         XCTAssertTrue(html.contains("class=\"footnote-ref\""), html)
         XCTAssertTrue(html.contains("Grounded source."), html)
     }
+
+    func testSingleTildeStaysLiteralWhileDoubleTildeStrikesThrough() {
+        let html = renderMarkdownHTML(
+            markdown: "预计 ~900/多~，另 ~5kg~，以及 ~~已删除~~ 与 ~foo~。",
+            useGithubLineBreak: false
+        )!
+        XCTAssertTrue(html.contains("预计 ~900/多~，另 ~5kg~"), html)
+        XCTAssertTrue(html.contains("~foo~"), html)
+        XCTAssertTrue(html.contains("<del>已删除</del>"), html)
+        XCTAssertFalse(html.contains("<del>900/多</del>"), html)
+        XCTAssertFalse(html.contains("<del>5kg</del>"), html)
+        XCTAssertFalse(html.contains("<del>foo</del>"), html)
+    }
 }
