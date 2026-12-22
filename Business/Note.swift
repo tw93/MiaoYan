@@ -521,16 +521,6 @@ public class Note: NSObject {
         url.path.replacingOccurrences(of: UserDefaultsManagement.storagePath!, with: "")
     }
 
-    /// The file watcher adopts this text without going through `load()`, so
-    /// the read also decides whether the note is damaged, both ways.
-    func getContent() -> NSAttributedString? {
-        guard let read = readContent() else { return nil }
-        hasDamagedText = read.damaged
-        return read.text
-    }
-
-    /// The file's text, and whether it is UTF-8 with invalid bytes, which
-    /// `NoteText.decode` shows as U+FFFD and the note must not write back.
     /// A file read: its text, whether it was damaged UTF-8, its stamp taken
     /// before the read (a change landing during it then shows as one) and
     /// its digest.
@@ -542,7 +532,9 @@ public class Note: NSObject {
     }
 
     /// The file's text and what it was read from, for a caller that adopts
-    /// it itself (the file watcher).
+    /// it itself without `load()` (the file watcher), so the read also
+    /// decides whether the note is damaged, both ways: UTF-8 with invalid
+    /// bytes, which `NoteText.decode` shows as U+FFFD, is not written back.
     func readFile() -> FileRead? {
         guard let read = readContent() else { return nil }
         hasDamagedText = read.damaged

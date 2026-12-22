@@ -64,6 +64,7 @@ miao update              # CLI 업데이트
 - [마크다운 문법 가이드](Resources/Initial/MiaoYan%20Markdown%20Syntax%20Guide.md) - 수식과 다이어그램을 포함한 문법 레퍼런스
 - [PPT 프레젠테이션 모드](Resources/Initial/MiaoYan%20PPT.md) - `---` 슬라이드 구분선을 활용한 발표 가이드
 - [MiaoYan Agent Skill](skills/miaoyan) - 에이전트에게 MiaoYan 문법, 첨부파일, PPT 및 CLI 워크플로 학습
+- [MiaoYan Markdown Viewer(Chrome 확장 프로그램)](https://chromewebstore.google.com/detail/miaoyan-markdown-viewer-r/jfbhohfabjdpiinkigocnlgkhaopnaee) - 로컬 `.md` 파일과 Markdown 원문 URL을 오프라인으로 미리보기, [무료 온라인 Markdown 도구](https://miaoyan.app/tools/)도 제공
 
 `npx skills add tw93/MiaoYan/skills/miaoyan -g` 명령어로 공식 Skill을 설치할 수 있습니다. Claude Code에서는 `/plugin install miaoyan --marketplace tw93/MiaoYan`으로도 설치할 수 있습니다.
 

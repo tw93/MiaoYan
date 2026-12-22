@@ -15,10 +15,8 @@
 /* No comment provided by engineer. */
 
 /* No comment provided by engineer. */
-"Copy Link" = "リンクをコピー";
 
 /* No comment provided by engineer. */
-"Copy Plain Text" = "プレーンテキストをコピー";
 
 /* No comment provided by engineer. */
 
@@ -88,10 +86,8 @@
 "OK" = "はい";
 
 /* Edit area */
-"Please enter image title:" = "画像のタイトルを入力してください：";
 
 /* No comment provided by engineer. */
-"Please enter project name:" = "フォルダ名を入力してください：";
 
 /* No comment provided by engineer. */
 "Please try again" = "もう一度お試しください";
@@ -119,7 +115,6 @@
 "Sort by" = "並び替え";
 
 /* No comment provided by engineer. */
-"Strikethrough" = "取り消し線";
 
 /* Delete menu */
 
@@ -138,7 +133,6 @@
 "Untitled Note" = "名称未設定";
 
 /* No comment provided by engineer. */
-"URL has been copied to clipboard" = "URLがクリップボードにコピーされました。";
 
 /* Menu */
 "View" = "表示";
@@ -196,7 +190,6 @@
 "Hold ⌘ Command key to preview images" = "⌘ Command キーを押しながら画像をプレビュー";
 
 /* Missing translations */
-"Code Background:" = "コード背景：";
 
 /* Preview Search Bar */
 "Previous" = "前へ";
@@ -215,7 +208,6 @@
 /* Export Messages */
 "Exporting..." = "書き出し中";
 "Export failed" = "書き出しに失敗しました";
-"System version too low" = "システムバージョンが低すぎます";
 "Enter title" = "タイトルを入力";
 "Save Failed" = "保存に失敗しました";
 "Critical Error" = "重大なエラー";
@@ -241,7 +233,6 @@
 "Duplicate note name" = "ノート名が重複しています";
 "Note \"%@\" already exists" = "ノート「%@」は既に存在します";
 "Please select default storage directory" = "デフォルトの保存先ディレクトリを選択してください";
-"Select Markdown files or folders to import" = "読み込む Markdown ファイルまたはフォルダを選択してください";
 "Select Markdown files, folders, or Notion/Roam .zip exports to import" = "読み込む Markdown ファイル、フォルダ、または Notion/Roam の .zip を選択してください";
 "No Markdown files to import" = "読み込める Markdown ファイルが見つかりませんでした。";
 "Could not import this ZIP archive" = "この ZIP アーカイブを読み込めませんでした";
@@ -397,8 +388,6 @@
 "Todo" = "ToDo";
 
 /* Content width and external folder switching */
-"Content Width" = "本文の幅";
-"Maximum width for editing and preview" = "編集とプレビューで本文が広がる最大幅";
 "Open" = "開く";
 "Choose a Markdown file or folder to open" = "開く Markdown ファイルまたはフォルダを選択";
 "Folder or file no longer exists" = "フォルダまたはファイルが見つかりません";

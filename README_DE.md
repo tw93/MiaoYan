@@ -64,6 +64,7 @@ Editor und Vorschau stehen nebeneinander. Drücke `⌘\`, um die geteilte Ansich
 - [Markdown-Syntaxanleitung](Resources/Initial/MiaoYan%20Markdown%20Syntax%20Guide.md) - Syntaxübersicht mit Formeln und Diagrammen
 - [PPT-Präsentationsmodus](Resources/Initial/MiaoYan%20PPT.md) - Anleitung zur Folienerstellung mit `---`-Trennlinien
 - [MiaoYan Agent Skill](skills/miaoyan) - Bringt KI-Agenten MiaoYan-Syntax, Anhänge, PPT-Strukturen und CLI-Abläufe bei
+- [MiaoYan Markdown Viewer (Chrome-Erweiterung)](https://chromewebstore.google.com/detail/miaoyan-markdown-viewer-r/jfbhohfabjdpiinkigocnlgkhaopnaee) - Offline-Vorschau für lokale `.md`-Dateien und Markdown-URLs, dazu [kostenlose Online-Tools für Markdown](https://miaoyan.app/tools/)
 
 Installiere den offiziellen Skill mit `npx skills add tw93/MiaoYan/skills/miaoyan -g`, in Claude Code auch mit `/plugin install miaoyan --marketplace tw93/MiaoYan`.
 

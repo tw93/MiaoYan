@@ -153,13 +153,13 @@ final class NoteSaveDebounceTests: XCTestCase {
         XCTAssertFalse(synchronous.loadFailed, "a clean read makes the note writable again")
         XCTAssertNil(synchronous.readOnlyNotice)
 
-        // The file watcher reads through getContent() and adopts the text
+        // The file watcher reads through readFile() and adopts the text
         // itself, so a sync that damages an open note makes it read-only too.
         try bytes.write(to: url)
-        XCTAssertEqual(synchronous.getContent()?.string, "# 你好世界\u{FFFD}\n")
+        XCTAssertEqual(synchronous.readFile()?.text.string, "# 你好世界\u{FFFD}\n")
         XCTAssertTrue(synchronous.loadFailed, "a damaged file read by the watcher is read-only")
         try Data("# 你好\n".utf8).write(to: url)
-        _ = synchronous.getContent()
+        _ = synchronous.readFile()
         XCTAssertFalse(synchronous.loadFailed)
     }
 

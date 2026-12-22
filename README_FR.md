@@ -64,6 +64,7 @@ miao update                # Mettre à jour le CLI
 - [Guide de syntaxe Markdown](Resources/Initial/MiaoYan%20Markdown%20Syntax%20Guide.md) - Référence de syntaxe avec formules et diagrammes
 - [Mode présentation PPT](Resources/Initial/MiaoYan%20PPT.md) - Guide de création de présentations avec séparateurs `---`
 - [MiaoYan Agent Skill](skills/miaoyan) - Enseigne aux agents la syntaxe MiaoYan, la gestion des pièces jointes, les présentations et le CLI
+- [MiaoYan Markdown Viewer (extension Chrome)](https://chromewebstore.google.com/detail/miaoyan-markdown-viewer-r/jfbhohfabjdpiinkigocnlgkhaopnaee) - Aperçu hors ligne des fichiers `.md` locaux et des URL Markdown, avec des [outils Markdown gratuits en ligne](https://miaoyan.app/tools/)
 
 Installez le skill officiel avec `npx skills add tw93/MiaoYan/skills/miaoyan -g`, ou dans Claude Code avec `/plugin install miaoyan --marketplace tw93/MiaoYan`.
 

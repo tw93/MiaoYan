@@ -14,10 +14,8 @@
 /* No comment provided by engineer. */
 
 /* No comment provided by engineer. */
-"Copy Link" = "Copiar enlace";
 
 /* No comment provided by engineer. */
-"Copy Plain Text" = "Copiar texto sin formato";
 
 /* No comment provided by engineer. */
 
@@ -87,10 +85,8 @@
 "OK" = "Aceptar";
 
 /* Edit area */
-"Please enter image title:" = "Por favor ingresa el título de la imagen:";
 
 /* No comment provided by engineer. */
-"Please enter project name:" = "Por favor ingresa el nombre de la carpeta:";
 
 /* No comment provided by engineer. */
 "Please try again" = "Por favor inténtalo de nuevo";
@@ -117,7 +113,6 @@
 "Sort by" = "Ordenar por";
 
 /* No comment provided by engineer. */
-"Strikethrough" = "Tachado";
 
 /* Delete menu */
 
@@ -136,7 +131,6 @@
 "Untitled Note" = "Nota sin título";
 
 /* No comment provided by engineer. */
-"URL has been copied to clipboard" = "La URL se ha copiado al portapapeles";
 
 /* Menu */
 "View" = "Ver";
@@ -191,7 +185,6 @@
 "Hold ⌘ Command key to preview images" = "Mantén la tecla ⌘ Command para previsualizar imágenes";
 
 /* Missing translations */
-"Code Background:" = "Fondo de código:";
 
 /* Preview Search Bar */
 "Previous" = "Anterior";
@@ -209,7 +202,6 @@
 /* Export Messages */
 "Exporting..." = "Exportando...";
 "Export failed" = "Exportación fallida";
-"System version too low" = "Versión del sistema demasiado baja";
 "Enter title" = "Ingresar título";
 "Save Failed" = "Error al guardar";
 "Critical Error" = "Error crítico";
@@ -235,7 +227,6 @@
 "Duplicate note name" = "Nombre de nota duplicado";
 "Note \"%@\" already exists" = "La nota «%@» ya existe";
 "Please select default storage directory" = "Por favor, selecciona el directorio de almacenamiento por defecto";
-"Select Markdown files or folders to import" = "Selecciona archivos Markdown o carpetas para importar";
 "Select Markdown files, folders, or Notion/Roam .zip exports to import" = "Selecciona archivos Markdown, carpetas o archivos .zip de Notion/Roam para importar";
 "No Markdown files to import" = "No se encontraron archivos Markdown importables";
 "Could not import this ZIP archive" = "No se pudo importar este archivo ZIP";
@@ -391,8 +382,6 @@
 "Todo" = "Tareas";
 
 /* Content width and external folder switching */
-"Content Width" = "Ancho del contenido";
-"Maximum width for editing and preview" = "Ancho máximo al editar y previsualizar";
 "Open" = "Abrir";
 "Choose a Markdown file or folder to open" = "Elige un archivo Markdown o una carpeta para abrir";
 "Folder or file no longer exists" = "La carpeta o el archivo ya no existe";

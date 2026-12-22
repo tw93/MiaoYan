@@ -54,10 +54,8 @@
 /* No comment provided by engineer. */
 
 /* No comment provided by engineer. */
-"Copy Link" = "拷貝連結";
 
 /* No comment provided by engineer. */
-"Copy Plain Text" = "拷貝純文字";
 
 /* No comment provided by engineer. */
 
@@ -164,16 +162,11 @@
 "New Subfolder" = "新增子檔案夾";
 "Notes" = "妙言";
 "OK" = "好的";
-"Please enter image title:" = "請輸入圖片標題：";
-"Please enter project name:" = "請輸入名稱：";
 "Please try again" = "請再試一次";
 "Quit MiaoYan" = "退出妙言";
 "Search" = "搜尋";
-"Strikethrough" = "刪除線";
 "Toggle Preview" = "切換預覽";
 "Underline" = "底線";
-"URL has been copied to clipboard" = "連結已拷貝到剪貼簿";
-"Code Background:" = "程式碼背景：";
 
 /* Preview Search Bar */
 "Previous" = "上一個";
@@ -192,7 +185,6 @@
 /* Export Messages */
 "Exporting..." = "正在匯出";
 "Export failed" = "匯出失敗";
-"System version too low" = "系統版本過低";
 "Save Failed" = "儲存失敗";
 "Critical Error" = "嚴重錯誤";
 "Failed to initialize main window. Please restart the application." = "初始化主視窗失敗，請重新啟動應用程式。";
@@ -218,7 +210,6 @@
 "Duplicate note name" = "筆記名稱重複";
 "Note \"%@\" already exists" = "筆記「%@」已存在";
 "Please select default storage directory" = "請選擇預設儲存目錄";
-"Select Markdown files or folders to import" = "選擇要匯入的 Markdown 檔案或檔案夾";
 "Select Markdown files, folders, or Notion/Roam .zip exports to import" = "選擇要匯入的 Markdown 檔案、檔案夾或 Notion/Roam 匯出 .zip";
 "No Markdown files to import" = "沒有找到可匯入的 Markdown 檔案";
 "Could not import this ZIP archive" = "無法匯入這個 ZIP 壓縮檔";
@@ -373,8 +364,6 @@
 "Todo" = "待辦事項";
 
 /* Content width and external folder switching */
-"Content Width" = "內容寬度";
-"Maximum width for editing and preview" = "編輯和預覽中內文的最大寬度";
 "Open" = "打開";
 "Choose a Markdown file or folder to open" = "選擇要打開的 Markdown 檔案或資料夾";
 "Folder or file no longer exists" = "資料夾或檔案已不存在";
