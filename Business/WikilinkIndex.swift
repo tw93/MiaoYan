@@ -269,8 +269,16 @@ final class WikilinkIndex: ObservableObject {
         rebuildInlinksForTitle(title)
     }
 
+    /// A change on disk whose links are to be read; one that lands while the
+    /// last is being read has another number, so the file is read again.
+    private struct Arrival: Equatable {
+        let number: Int
+        var url: URL
+    }
+
     /// Notes indexed by title whose links are still to be read, by key.
-    private var unreadArrivals: [String: URL] = [:]
+    private var unreadArrivals: [String: Arrival] = [:]
+    private var lastArrival = 0
     private var arrivalsTask: Task<Void, Never>?
 
     /// Indexes a note file that appeared or changed on disk without opening it:
@@ -281,13 +289,14 @@ final class WikilinkIndex: ObservableObject {
         let key = Self.sourceKey(title: title, url: url)
         sources[key] = IndexedSource(title: title, url: url, rawLinks: sources[key]?.rawLinks ?? [], resolvedLinks: [])
         derivedStale = true
-        unreadArrivals[key] = url
+        lastArrival += 1
+        unreadArrivals[key] = Arrival(number: lastArrival, url: url)
         guard arrivalsTask == nil else { return }
         arrivalsTask = Task {
             while !unreadArrivals.isEmpty {
                 let batch = unreadArrivals
                 let read = await Task.detached(priority: .utility) {
-                    batch.mapValues { Self.rawTargets(in: NoteText.readDownloaded($0) ?? "") }
+                    batch.mapValues { Self.rawTargets(in: NoteText.readDownloaded($0.url) ?? "") }
                 }.value
                 for (key, links) in read where unreadArrivals[key] == batch[key] {
                     unreadArrivals.removeValue(forKey: key)
@@ -396,8 +405,9 @@ final class WikilinkIndex: ObservableObject {
     /// An arrival renamed or moved before its links were read is read at its
     /// new place.
     private func arrivalMoved(from oldKey: String, to newKey: String, at url: URL) {
-        guard unreadArrivals.removeValue(forKey: oldKey) != nil else { return }
-        unreadArrivals[newKey] = url
+        guard var arrival = unreadArrivals.removeValue(forKey: oldKey) else { return }
+        arrival.url = url
+        unreadArrivals[newKey] = arrival
     }
 
     /// Updates indexed file URLs after a note or folder move/rename so links
