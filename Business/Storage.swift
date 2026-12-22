@@ -606,13 +606,7 @@ class Storage {
         let rootProject = Project(url: folderURL, label: folderURL.lastPathComponent, parent: main)
         _ = add(project: rootProject)
         _ = registerLibraryFolders(under: rootProject)
-        for url in noteURLs where getBy(url: url) == nil {
-            if let note = initNote(url: url) {
-                note.load()
-                note.loadModifiedLocalAt()
-                add(note)
-            }
-        }
+        addImportedNotes(noteURLs)
         return rootProject
     }
 
@@ -860,17 +854,19 @@ class Storage {
     }
 
     func sortNotes(noteList: [Note], filter: String, project: Project? = nil, operation: Operation? = nil) -> [Note] {
+        let precedes = noteOrder(filter: filter)
+        return noteList.sorted { operation?.isCancelled == true ? false : precedes($0, $1) }
+    }
+
+    /// Whether the first note is listed before the second.
+    func noteOrder(filter: String) -> (Note, Note) -> Bool {
         let hasFilter = !filter.isEmpty
         // Read once per sort: the comparator runs n log n times and each
         // UserDefaults read costs more than the comparison itself.
         let sort = UserDefaultsManagement.sort
         let sortDirection: SortDirection = UserDefaultsManagement.sortDirection ? .desc : .asc
 
-        return noteList.sorted(by: {
-            if let operation = operation, operation.isCancelled {
-                return false
-            }
-
+        return { [self] in
             if hasFilter {
                 let firstMatch = $0.title.range(of: filter, options: [.caseInsensitive, .anchored]) != nil
                 if firstMatch {
@@ -883,7 +879,7 @@ class Storage {
             }
 
             return sortQuery(note: $0, next: $1, sort: sort, sortDirection: sortDirection)
-        })
+        }
     }
 
     private func sortQuery(note: Note, next: Note, sort: SortBy, sortDirection: SortDirection) -> Bool {
@@ -990,7 +986,9 @@ class Storage {
         let documents = result.items
         // One set instead of scanning the whole list for every file.
         let loadedPaths = Set(noteList.map { $0.url.path })
-        let loadedResolvedPaths = Set(noteList.map { $0.url.resolvingSymlinksInPath().path })
+        // Built for the first document not found by its path: resolving every
+        // note's links held each folder click in a large iCloud library.
+        lazy var loadedResolvedPaths = Set(noteList.map { $0.url.resolvingSymlinksInPath().path })
 
         for document in documents {
             let url = Self.resolvingFolder(of: document.url)
@@ -1230,35 +1228,23 @@ class Storage {
             return nil
         }
 
-        // Every file event lands here. Matching the exact path first handles
-        // case-sensitive volumes holding both README.md and readme.md, then
-        // falls back to case-insensitive path matching without system calls.
-        let exactPath = url.path
-        if let note = noteList.first(where: { $0.url.path == exactPath }) {
-            return note
-        }
-        let path = exactPath.lowercased()
-        if let note = noteList.first(where: { $0.url.path.lowercased() == path }) {
-            return note
-        }
-
-        // A miss (every new file a pull brings in) used to resolve every note
-        // too. Directory symlinks never change the file name, so check those
-        // first before any symlinked note file whose name differs from target.
-        let exactResolved = url.resolvingSymlinksInPath().path
-        let resolvedPath = exactResolved.lowercased()
+        // Every file event lands here, and a pull brings thousands of files
+        // that are not listed. No link to a folder changes a file's name, so
+        // the names alone settle those, without a path built per note.
         let name = url.lastPathComponent.lowercased()
-        if let note = noteList.first(where: {
-            $0.url.lastPathComponent == url.lastPathComponent
-                && $0.url.resolvingSymlinksInPath().path == exactResolved
-        }) {
-            return note
-        }
-        return
-            noteList.first(where: {
-                $0.url.lastPathComponent.lowercased() == name
-                    && $0.url.resolvingSymlinksInPath().path.lowercased() == resolvedPath
-            })
+        let named = noteList.filter { $0.name.lowercased() == name }
+        guard !named.isEmpty else { return nil }
+
+        // The exact path first handles case-sensitive volumes holding both
+        // README.md and readme.md, then the path in any case, then the path
+        // with links resolved.
+        let exactPath = url.path
+        if let note = named.first(where: { $0.url.path == exactPath }) { return note }
+        let path = exactPath.lowercased()
+        if let note = named.first(where: { $0.url.path.lowercased() == path }) { return note }
+        let resolvedPath = url.resolvingSymlinksInPath().path
+        return named.first(where: { $0.url.resolvingSymlinksInPath().path == resolvedPath })
+            ?? named.first(where: { $0.url.resolvingSymlinksInPath().path.lowercased() == resolvedPath.lowercased() })
     }
 
     func getBy(name: String) -> Note? {

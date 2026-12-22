@@ -800,6 +800,35 @@ final class WikilinkIndexTests: XCTestCase {
         XCTAssertTrue(index.indexedTitleKeys.isSuperset(of: ["online", "local", "unlisted online"]))
     }
 
+    /// A new title resolved every note's links again for each note of a
+    /// batch; an arrival renamed or saved before it was read is kept right.
+    @MainActor
+    func testABatchOfArrivalsRebuildsOnceAndFollowsChanges() async throws {
+        let root = try scratchFolder()
+        let urls = try (1...20).map { number in
+            let url = root.appendingPathComponent("Arrival \(number).md")
+            try "See [[Arrival \(number + 1)#Part]].".write(to: url, atomically: true, encoding: .utf8)
+            return url
+        }
+        _ = index.indexedTitleKeys
+        let before = index.derivedRebuilds
+        for (offset, url) in urls.enumerated() { index.noteArrived(title: "Arrival \(offset + 1)", url: url) }
+        let moved = root.appendingPathComponent("Moved.md")
+        try FileManager.default.moveItem(at: urls[0], to: moved)
+        index.relocate(from: urls[0], to: moved, newTitle: "Moved")
+        index.updateNote(title: "Arrival 2", content: "See [[Typed]].", url: urls[1])
+        index.removeNote(title: "Arrival 3", url: urls[2])
+        await index.waitForArrivals()
+        defer { for title in ["Moved"] + (1...20).map({ "Arrival \($0)" }) { index.removeNote(title: title) } }
+
+        XCTAssertEqual(index.getBacklinks(for: "Arrival 2"), ["Moved"])
+        XCTAssertEqual(index.getBacklinks(for: "Typed"), ["Arrival 2"])
+        XCTAssertEqual(index.getBacklinks(for: "Arrival 3"), [])
+        XCTAssertEqual(index.getBacklinks(for: "Arrival 4"), [], "a removed note links to nothing")
+        XCTAssertEqual(index.getBacklinks(for: "Arrival 20"), ["Arrival 19"])
+        XCTAssertEqual(index.derivedRebuilds - before, 1)
+    }
+
     /// A note written without being opened (Command-N in a folder not on
     /// screen) is not resident, so a later rename's disk pass still rewrites
     /// its links; it stayed in the set and kept the old title on disk.

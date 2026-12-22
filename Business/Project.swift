@@ -81,12 +81,15 @@ public class Project: Equatable {
         }
     }
 
+    /// Asked once per run, not for every folder a launch registers. Its own
+    /// copy, as `UserDefaultsManagement`'s belongs to the main actor.
+    private static let iCloudDocuments = FileManager.default
+        .url(forUbiquityContainerIdentifier: nil)?
+        .appendingPathComponent("Documents")
+        .resolvingSymlinksInPath()
+
     private func isCloudDriveFolder(url: URL) -> Bool {
-        if let iCloudDocumentsURL = FileManager.default
-            .url(forUbiquityContainerIdentifier: nil)?
-            .appendingPathComponent("Documents")
-            .resolvingSymlinksInPath()
-        {
+        if let iCloudDocumentsURL = Self.iCloudDocuments {
             if FileManager.default.fileExists(atPath: iCloudDocumentsURL.path, isDirectory: nil),
                 url.path.contains(iCloudDocumentsURL.path)
             {

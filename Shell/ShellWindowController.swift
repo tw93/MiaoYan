@@ -1458,7 +1458,7 @@ extension ShellWindowController: FileSystemEventHost {
         reloadCoalescer.request(selecting: note, completion: completion)
     }
 
-    func fsInsert(_ note: Note) { model.refreshNow() }
+    func fsInsert(_ notes: [Note]) { model.refreshNow() }
     func fsReloadSidebar() { model.reload() }
 
     func fsSelectFirstNote() {

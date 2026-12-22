@@ -892,6 +892,52 @@ final class NoteSaveDebounceTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: deletedURL.path))
     }
 
+    /// A pull brings many files, one event each: the list and the sidebar
+    /// are told once, and no note is read on the main thread for it.
+    @MainActor
+    func testManyNewFilesAreShownTogetherWithoutBeingRead() async throws {
+        let folder = tempDir.resolvingSymlinksInPath()
+        let storage = Storage(loadsLibrary: false)
+        let project = Project(url: folder, label: "test", isRoot: true, isDefault: true)
+        _ = storage.add(project: project)
+        defer { storage.removeBy(project: project) }
+        let host = FileEventHostStub()
+        var sidebarReloads = 0
+        let shown = expectation(description: "the sidebar reloads")
+        shown.assertForOverFulfill = false
+        host.onReloadSidebar = {
+            sidebarReloads += 1
+            shown.fulfill()
+        }
+        let manager = FileSystemEventManager(storage: storage, delegate: host)
+        let created = UInt32(kFSEventStreamEventFlagItemIsFile) | UInt32(kFSEventStreamEventFlagItemCreated)
+        let index = AppEnvironment.current.wikilinkIndex
+        _ = index.indexedTitleKeys
+        let before = index.derivedRebuilds
+        for number in 1...25 {
+            let url = folder.appendingPathComponent("Pulled \(number).md")
+            try "See [[Pulled \(number + 1)]].".write(to: url, atomically: true, encoding: .utf8)
+            manager.handleFileSystemEvent(FileWatcherEvent(1, url.path, created))
+        }
+        XCTAssertEqual(storage.noteList.count, 25, "listed at once, for the next event to find")
+        await fulfillment(of: [shown], timeout: 2)
+        await index.waitForArrivals()
+
+        XCTAssertEqual(host.inserts.map(\.count), [25])
+        XCTAssertEqual(sidebarReloads, 1)
+        XCTAssertFalse(storage.noteList.contains(where: \.isContentLoaded))
+        XCTAssertEqual(index.getBacklinks(for: "Pulled 2"), ["Pulled 1"])
+        XCTAssertEqual(index.derivedRebuilds - before, 1)
+
+        // Changed on disk while closed, its links are read again.
+        let first = try XCTUnwrap(storage.getBy(url: folder.appendingPathComponent("Pulled 1.md")))
+        try "See [[Elsewhere]].".write(to: first.url, atomically: true, encoding: .utf8)
+        manager.recheckNote(first)
+        await index.waitForArrivals()
+        XCTAssertEqual(index.getBacklinks(for: "Elsewhere"), ["Pulled 1"])
+        XCTAssertFalse(first.isContentLoaded)
+    }
+
     /// iCloud keeps one version when two devices wrote at once; the Mac
     /// showed no trace of the other. Each is copied into history once.
     @MainActor
@@ -1659,7 +1705,8 @@ private final class FileEventHostStub: FileSystemEventHost {
     var onReloadSidebar: (() -> Void)?
 
     func fsReloadList(selecting note: Note?, completion: (@MainActor @Sendable () -> Void)?) { completion?() }
-    func fsInsert(_ note: Note) {}
+    var inserts: [[Note]] = []
+    func fsInsert(_ notes: [Note]) { inserts.append(notes) }
     func fsReloadSidebar() { onReloadSidebar?() }
     func fsSelectFirstNote() {}
     func fsRemove(_ notes: [Note]) { onRemove?(notes) }

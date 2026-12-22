@@ -615,26 +615,35 @@ class NotesTableView: NSTableView {
 
     /// Computes where `note` belongs in `list` under the active sort order.
     func sortedInsertionIndex(for note: Note, in list: [Note], storage: Storage, filter: String) -> Int {
-        let resorted = storage.sortNotes(noteList: list + [note], filter: filter)
-        return resorted.firstIndex(where: { $0 === note }) ?? countVisiblePinned()
+        storage.inserting([note], into: list, filter: filter).rows.first ?? list.count
     }
 
     public func insertNew(note: Note) {
+        insertNew(notes: [note])
+    }
+
+    /// Puts every note of a batch in its place with one pass over the list.
+    func insertNew(notes: [Note]) {
         guard let vc = window?.contentViewController as? ViewController else {
             return
         }
 
         let filter = vc.search.stringValue
-        let at = sortedInsertionIndex(for: note, in: noteList, storage: vc.storage, filter: filter)
-        noteList.insert(note, at: at)
-        if let filtered = vc.filteredNoteList {
-            let filteredAt = sortedInsertionIndex(for: note, in: filtered, storage: vc.storage, filter: filter)
-            vc.filteredNoteList?.insert(note, at: filteredAt)
+        // A list reloaded since they arrived already holds them.
+        let missing = { (list: [Note]) -> [Note] in
+            let listed = Set(list.map(ObjectIdentifier.init))
+            return notes.filter { !listed.contains(ObjectIdentifier($0)) }
         }
+        if let filtered = vc.filteredNoteList {
+            vc.filteredNoteList = vc.storage.inserting(missing(filtered), into: filtered, filter: filter).list
+        }
+        let inserted = vc.storage.inserting(missing(noteList), into: noteList, filter: filter)
+        guard !inserted.rows.isEmpty else { return }
+        noteList = inserted.list
 
         beginUpdates()
-        insertRows(at: IndexSet(integer: at), withAnimation: .effectFade)
-        reloadData(forRowIndexes: IndexSet(integer: at), columnIndexes: [0])
+        insertRows(at: inserted.rows, withAnimation: .effectFade)
+        reloadData(forRowIndexes: inserted.rows, columnIndexes: [0])
         endUpdates()
         // A note that arrives without being opened (undo, a file from Finder
         // or iCloud) still ends the empty state.
@@ -708,9 +717,14 @@ class NotesTableView: NSTableView {
             return
         }
 
-        storage.noteList = storage.sortNotes(noteList: storage.noteList, filter: filter)
+        // Only the shown list is sorted again; the others just move the note.
+        let moved = { (list: [Note]) -> [Note] in
+            guard list.contains(where: { $0 === note }) else { return list }
+            return storage.inserting([note], into: list.filter { $0 !== note }, filter: filter).list
+        }
+        storage.noteList = moved(storage.noteList)
         if let vc = window?.contentViewController as? ViewController, let filtered = vc.filteredNoteList {
-            vc.filteredNoteList = storage.sortNotes(noteList: filtered, filter: filter)
+            vc.filteredNoteList = moved(filtered)
         }
 
         let resorted = storage.sortNotes(noteList: noteList, filter: filter)

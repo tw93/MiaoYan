@@ -176,6 +176,27 @@ final class StorageLibraryTests: XCTestCase {
         XCTAssertNotNil(loadLibrary(rootURL).getBy(url: linkedNote))
     }
 
+    /// The rescan compares paths first and resolves links only for a file it
+    /// does not find: a note loaded under another spelling is still one note.
+    func testARescanFindsNotesLoadedUnderAnotherSpelling() throws {
+        let rootURL = try makeLibrary()
+        let real = try makeNote("Real.md", under: rootURL.deletingLastPathComponent())
+        try FileManager.default.createSymbolicLink(at: rootURL.appendingPathComponent("Alias.md"), withDestinationURL: real)
+        let plain = try makeNote("Plain.md", under: rootURL)
+        let storage = Storage(loadsLibrary: false)
+        let root = Project(url: rootURL, isRoot: true, isDefault: true)
+        _ = storage.add(project: root)
+        storage.noteList = [real, URL(fileURLWithPath: "/private" + plain.path)].map { Note(url: $0, with: root) }
+
+        storage.loadMissingNotes(for: root)
+        XCTAssertEqual(storage.noteList.count, 2)
+
+        let added = try makeNote("Added.md", under: rootURL)
+        storage.loadMissingNotes(for: root)
+        XCTAssertEqual(storage.noteList.map(\.url.path).filter { $0 == added.path }.count, 1)
+        XCTAssertEqual(storage.noteList.count, 3)
+    }
+
     /// Notes left behind by the last folder counted as open, so a rename
     /// skipped them on disk and their links kept the old title.
     func testSwitchingFoldersLetsGoOfTheLastOnesOpenNotes() async throws {
@@ -205,6 +226,33 @@ final class StorageLibraryTests: XCTestCase {
         defaults.isSingleMode = false
         storage.reconfigureForLibrary()
         XCTAssertFalse(storage.residentNotePaths.contains(other.path))
+    }
+
+    /// Importing read every note on the main thread and rebuilt the whole
+    /// link index once per note.
+    func testAnImportedFolderIsListedWithoutReadingItsNotes() async throws {
+        let rootURL = try makeLibrary()
+        let storage = loadLibrary(rootURL)
+        var urls: [URL] = []
+        for number in 1...30 {
+            let url = try makeNote("Import/Part \(number % 3)/Page \(number).md", under: rootURL)
+            try "See [[Page \(number % 30 + 1)]].".write(to: url, atomically: true, encoding: .utf8)
+            urls.append(url)
+        }
+        let index = WikilinkIndex.shared
+        defer { for number in 1...30 { index.removeNote(title: "Page \(number)") } }
+        _ = index.indexedTitleKeys
+        let before = index.derivedRebuilds
+
+        _ = storage.registerImportedFolder(at: rootURL.appendingPathComponent("Import"), noteURLs: urls + urls)
+        index.rebuildFromAllNotes(in: storage)
+        await index.waitForRebuild()
+
+        XCTAssertEqual(storage.noteList.count, 30)
+        XCTAssertFalse(storage.noteList.contains(where: \.isContentLoaded))
+        XCTAssertEqual(storage.getBy(url: urls[0])?.project.label, "Part 1")
+        XCTAssertEqual(index.getBacklinks(for: "Page 2"), ["Page 1"])
+        XCTAssertEqual(index.derivedRebuilds - before, 1)
     }
 
     private func makeLinkedFolder() throws -> (root: URL, note: URL) {

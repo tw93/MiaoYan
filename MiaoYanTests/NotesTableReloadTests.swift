@@ -101,4 +101,49 @@ final class NotesTableReloadTests: XCTestCase {
         let insertionIndex = table.sortedInsertionIndex(for: inserted, in: table.noteList, storage: storage, filter: "")
         XCTAssertEqual(insertionIndex, 2)
     }
+
+    private final class CountingStorage: Storage {
+        var sorts = 0
+        override func sortNotes(noteList: [Note], filter: String, project: Project? = nil, operation: Operation? = nil) -> [Note] {
+            sorts += 1
+            return super.sortNotes(noteList: noteList, filter: filter, project: project, operation: operation)
+        }
+    }
+
+    /// A rename sorted the whole library once per list it is in, and every
+    /// arriving file sorted the shown list again to find one row.
+    @MainActor
+    func testARenameSortsOnceAndArrivalsTakeTheirPlacesInOnePass() {
+        let original = (UserDefaultsManagement.sort, UserDefaultsManagement.sortDirection)
+        defer { (UserDefaultsManagement.sort, UserDefaultsManagement.sortDirection) = original }
+        UserDefaultsManagement.sort = .title
+        UserDefaultsManagement.sortDirection = false
+        let base = URL(fileURLWithPath: "/tmp/miaoyan-one-sort-\(UUID().uuidString)")
+        let project = Project(url: base, label: "sort", isRoot: true)
+        func note(_ title: String) -> Note { Note(url: base.appendingPathComponent("\(title).md"), with: project) }
+        let storage = CountingStorage(loadsLibrary: false)
+        let renamed = note("Zoo")
+        storage.noteList = ["Ant", "Bee", "Cat", "Dog"].map(note) + [renamed]
+        let table = CountingTable(frame: .zero)
+        table.noteList = storage.noteList
+
+        renamed.url = base.appendingPathComponent("Bird.md")
+        renamed.title = "Bird"
+        table.refreshRowAfterTitleChange(note: renamed, storage: storage)
+        XCTAssertEqual(storage.sorts, 1)
+        for list in [table.noteList, storage.noteList] {
+            XCTAssertEqual(list.map(\.title), ["Ant", "Bee", "Bird", "Cat", "Dog"])
+        }
+
+        let pinned = note("Yak")
+        pinned.isPinned = true
+        let arrivals = ["Eel", "Bee", "Aardvark"].map(note) + [pinned]
+        let inserted = storage.inserting(arrivals, into: table.noteList, filter: "")
+        XCTAssertEqual(storage.sorts, 1)
+        XCTAssertEqual(inserted.list.map(\.title), ["Yak", "Aardvark", "Ant", "Bee", "Bee", "Bird", "Cat", "Dog", "Eel"])
+        XCTAssertEqual(inserted.rows, IndexSet([0, 1, 4, 8]))
+        XCTAssertTrue(inserted.list[4] === arrivals[1], "equals keep the order they came in")
+        XCTAssertEqual(inserted.list.map(\.title), storage.sortNotes(noteList: table.noteList + arrivals, filter: "").map(\.title))
+        XCTAssertEqual(storage.inserting([note("Fox")], into: [], filter: "").rows, [0])
+    }
 }

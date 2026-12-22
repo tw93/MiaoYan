@@ -22,8 +22,8 @@ final class WikilinkIndex: ObservableObject {
     /// Each indexed title's files, keyed lowercased, so a link to a note in
     /// a folder storage has not listed yet can still be opened.
     private var titleURLs: [String: [URL]] = [:]
-    /// Set by a removal or a move instead of rebuilding at once: deleting or
-    /// moving many notes rebuilt every note's links once per note, which on
+    /// Set by a removal, a move or a new title instead of rebuilding at once:
+    /// deleting, moving or importing many notes rebuilt every note's links once per note, which on
     /// a large library held the main thread for seconds. The next read builds.
     private var derivedStale = false
 
@@ -46,8 +46,13 @@ final class WikilinkIndex: ObservableObject {
         return "t:" + title
     }
 
+    /// Whole rebuilds so far, for tests: one per read after a batch of
+    /// arrivals, not one per note.
+    private(set) var derivedRebuilds = 0
+
     private func rebuildDerivedIndexes() {
         derivedStale = false
+        derivedRebuilds += 1
         inlinks.removeAll()
         titleKeys.removeAll()
         titleURLs.removeAll()
@@ -239,14 +244,19 @@ final class WikilinkIndex: ObservableObject {
 
     func updateNote(title: String, content: String, url: URL? = nil) {
         guard !title.isEmpty else { return }
-        ensureDerivedIndexes()
-        if let url {
+        if url != nil {
             sources.removeValue(forKey: Self.sourceKey(title: title, url: nil))
         }
         let key = Self.sourceKey(title: title, url: url)
         let raw = Self.rawTargets(in: content)
-        let hadTitleKey = titleKeys.contains(title.lowercased())
-        titleKeys.insert(title.lowercased())
+        unreadArrivals.removeValue(forKey: key)
+        // A new title can change what other notes' links mean, so everything
+        // is resolved again, once, when the index is next read.
+        guard !derivedStale, titleKeys.contains(title.lowercased()) else {
+            sources[key] = IndexedSource(title: title, url: url, rawLinks: raw, resolvedLinks: [])
+            derivedStale = true
+            return
+        }
         if let url {
             let existing = titleURLs[title.lowercased()] ?? []
             let resolvedPath = url.resolvingSymlinksInPath().path
@@ -256,11 +266,41 @@ final class WikilinkIndex: ObservableObject {
         }
         let links = resolve(raw)
         sources[key] = IndexedSource(title: title, url: url, rawLinks: raw, resolvedLinks: links)
-        if !hadTitleKey {
-            rebuildDerivedIndexes()
-            return
-        }
         rebuildInlinksForTitle(title)
+    }
+
+    /// Notes indexed by title whose links are still to be read, by key.
+    private var unreadArrivals: [String: URL] = [:]
+    private var arrivalsTask: Task<Void, Never>?
+
+    /// Indexes a note file that appeared or changed on disk without opening it:
+    /// its title at once, its links read off the main thread with the others of its
+    /// batch. A note opened, saved or removed meanwhile keeps what that wrote.
+    func noteArrived(title: String, url: URL) {
+        guard !title.isEmpty else { return }
+        let key = Self.sourceKey(title: title, url: url)
+        sources[key] = IndexedSource(title: title, url: url, rawLinks: sources[key]?.rawLinks ?? [], resolvedLinks: [])
+        derivedStale = true
+        unreadArrivals[key] = url
+        guard arrivalsTask == nil else { return }
+        arrivalsTask = Task {
+            while !unreadArrivals.isEmpty {
+                let batch = unreadArrivals
+                let read = await Task.detached(priority: .utility) {
+                    batch.mapValues { Self.rawTargets(in: NoteText.readDownloaded($0) ?? "") }
+                }.value
+                for (key, links) in read where unreadArrivals[key] == batch[key] {
+                    unreadArrivals.removeValue(forKey: key)
+                    sources[key]?.rawLinks = links
+                }
+                derivedStale = true
+            }
+            arrivalsTask = nil
+        }
+    }
+
+    func waitForArrivals() async {
+        await arrivalsTask?.value
     }
 
     private func rebuildInlinksForTitle(_ sourceTitle: String) {
@@ -353,6 +393,13 @@ final class WikilinkIndex: ObservableObject {
         let source: IndexedSource
     }
 
+    /// An arrival renamed or moved before its links were read is read at its
+    /// new place.
+    private func arrivalMoved(from oldKey: String, to newKey: String, at url: URL) {
+        guard unreadArrivals.removeValue(forKey: oldKey) != nil else { return }
+        unreadArrivals[newKey] = url
+    }
+
     /// Updates indexed file URLs after a note or folder move/rename so links
     /// into unexpanded subfolders keep opening at their new path.
     func relocate(from oldURL: URL, to newURL: URL, newTitle: String? = nil) {
@@ -366,7 +413,9 @@ final class WikilinkIndex: ObservableObject {
             source.url = newURL
             if let newTitle, !newTitle.isEmpty { source.title = newTitle }
             sources.removeValue(forKey: exactKey)
-            sources[Self.sourceKey(title: source.title, url: newURL)] = source
+            let newKey = Self.sourceKey(title: source.title, url: newURL)
+            sources[newKey] = source
+            arrivalMoved(from: exactKey, to: newKey, at: newURL)
             derivedStale = true
             return
         }
@@ -394,6 +443,7 @@ final class WikilinkIndex: ObservableObject {
         }
         for item in updates {
             sources[item.newKey] = item.source
+            if let url = item.source.url { arrivalMoved(from: item.oldKey, to: item.newKey, at: url) }
         }
         derivedStale = true
     }
@@ -831,6 +881,45 @@ extension Storage {
         return paths.map { path in
             folders.first { $0.url.path == path }?.listedURL ?? URL(fileURLWithPath: path, isDirectory: true)
         }
+    }
+
+    /// Lists the notes an import wrote without reading their text: the link
+    /// index reads it off the main thread, and opening a note reads it anyway.
+    @MainActor
+    func addImportedNotes(_ urls: [URL]) {
+        var listed = Set(noteList.map(\.url.path))
+        var folders: [String: Project] = [:]
+        for url in urls {
+            let url = Self.resolvingFolder(of: url)
+            let folder = url.deletingLastPathComponent().path
+            guard listed.insert(url.path).inserted, let project = folders[folder] ?? getProjectBy(url: url) else { continue }
+            folders[folder] = project
+            let note = Note(url: url, with: project)
+            note.loadMetadataFromDisk()
+            if note.isPinned { pinned += 1 }
+            noteList.append(note)
+        }
+    }
+
+    /// `list`, already in order, with `arrivals` put in their places, and the
+    /// rows they took. One pass, however many arrive.
+    @MainActor
+    func inserting(_ arrivals: [Note], into list: [Note], filter: String) -> (list: [Note], rows: IndexSet) {
+        let precedes = noteOrder(filter: filter)
+        var waiting = arrivals.sorted(by: precedes)[...]
+        var merged: [Note] = []
+        merged.reserveCapacity(list.count + arrivals.count)
+        var rows = IndexSet()
+        for note in list {
+            while let next = waiting.first, precedes(next, note) {
+                rows.insert(merged.count)
+                merged.append(next)
+                waiting = waiting.dropFirst()
+            }
+            merged.append(note)
+        }
+        rows.insert(integersIn: merged.count..<(merged.count + waiting.count))
+        return (merged + waiting, rows)
     }
 
     /// Thread-safe set of resolved note paths currently loaded in memory on

@@ -7,7 +7,7 @@ import Foundation
 protocol FileSystemEventHost: AnyObject {
     /// Re-runs the list query, then selects `note` if given.
     func fsReloadList(selecting note: Note?, completion: (@MainActor @Sendable () -> Void)?)
-    func fsInsert(_ note: Note)
+    func fsInsert(_ notes: [Note])
     func fsReloadSidebar()
     func fsSelectFirstNote()
     func fsRemove(_ notes: [Note])
@@ -27,6 +27,9 @@ class FileSystemEventManager {
     /// another replaces it.
     private var recheckTokens: [ObjectIdentifier: Int] = [:]
     private var lastRecheckToken = 0
+    /// Notes imported since the windows were last told, shown together: a
+    /// folder copied in or a pull brings thousands, one event each.
+    private var arrivedNotes: [Note] = []
     /// Deferred re-checks that ran, for tests.
     private(set) var deferredRecheckRuns = 0
     private var observedFolders: [String] {
@@ -231,11 +234,13 @@ class FileSystemEventManager {
 
     private func checkFile(url: URL, pathList: [String]) -> Bool {
         let parentPath = url.deletingLastPathComponent().resolvingSymlinksInPath().path
-        let resolvedPathList = pathList.map { URL(fileURLWithPath: $0).resolvingSymlinksInPath().path }
         return FileManager.default.fileExists(atPath: url.path)
             && storage.allowedExtensions.contains(url.pathExtension.lowercased())
             && storage.isValidUTI(url: url)
-            && resolvedPathList.contains(parentPath)
+            // Folders are registered resolved, so resolving each again is
+            // only for one that is not.
+            && (pathList.contains(parentPath)
+                || pathList.contains { URL(fileURLWithPath: $0).resolvingSymlinksInPath().path == parentPath })
     }
 
     private func importNote(_ url: URL) {
@@ -254,12 +259,18 @@ class FileSystemEventManager {
 
         PinSync.followRename(to: processedURL)
         guard let note = storage.initNote(url: processedURL) else { return }
-        note.load()
-        note.loadModifiedLocalAt()
+        note.loadMetadataFromDisk()
+        if note.isPinned { storage.pinned += 1 }
         storage.add(note)
+        if !note.isTrash() {
+            AppEnvironment.current.wikilinkIndex.noteArrived(title: note.title, url: note.url)
+        }
 
-        Task { @MainActor [weak self] in
-            self?.updateUIForNewNote(note)
+        arrivedNotes.append(note)
+        if arrivedNotes.count == 1 {
+            Task { @MainActor [weak self] in
+                self?.showArrivedNotes()
+            }
         }
 
         if note.name == "MiaoYan - Readme.md" {
@@ -279,7 +290,9 @@ class FileSystemEventManager {
     }
 
     @MainActor
-    private func updateUIForNewNote(_ note: Note) {
+    private func showArrivedNotes() {
+        let notes = arrivedNotes
+        arrivedNotes.removeAll()
         if let focusURL = UserDataService.instance.focusOnImport,
             let focusNote = storage.getBy(url: focusURL)
         {
@@ -288,9 +301,10 @@ class FileSystemEventManager {
                 self.delegate?.fsReloadSidebar()
             }
         } else {
-            if !note.isTrash() {
-                delegate?.fsInsert(note)
-            }
+            // One removed again before its turn is not listed.
+            let listed = Set(storage.noteList.map(ObjectIdentifier.init))
+            let shown = notes.filter { !$0.isTrash() && listed.contains(ObjectIdentifier($0)) }
+            if !shown.isEmpty { delegate?.fsInsert(shown) }
             delegate?.fsReloadSidebar()
         }
     }
@@ -346,6 +360,11 @@ class FileSystemEventManager {
         // called every such note changed, so each iCloud touch loaded bodies
         // and reloaded the list, which dropped the selection.
         guard note.isContentLoaded else {
+            // The index reads it, off the main thread: a note indexed by its
+            // title while only online gets its links once downloaded.
+            if !note.isTrash(), !note.project.isExternal {
+                AppEnvironment.current.wikilinkIndex.noteArrived(title: note.title, url: note.url)
+            }
             delegate?.fsReload(note)
             return
         }

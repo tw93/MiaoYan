@@ -714,8 +714,8 @@ extension ViewController: FileSystemEventHost {
         }
     }
 
-    func fsInsert(_ note: Note) {
-        notesTableView.insertNew(note: note)
+    func fsInsert(_ notes: [Note]) {
+        notesTableView.insertNew(notes: notes)
     }
 
     func fsReloadSidebar() {
