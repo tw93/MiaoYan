@@ -750,6 +750,84 @@ final class MermaidExportTests: XCTestCase {
         return value
     }
 
+    private static let hostileHTML = """
+        # Mine
+
+        <details open><summary>More</summary><b id="kept">kept</b></details>
+
+        <script>window.__ran = 'script';</script>
+
+        <img src="missing.png" onerror="window.__ran = 'onerror'">
+
+        <svg onload="window.__ran = 'svg'"></svg>
+
+        <iframe srcdoc="<script>parent.__ran = 'srcdoc'</script>"></iframe>
+
+        <a id="js" href="javascript:window.__ran = 'link'">x</a>
+
+        <script src="data:text/javascript,window.__ran='src'" x="
+        """
+
+    /// A note's own scripts stay still in the page, after a live update and in
+    /// the copy an export prints, while its other HTML and the page's own
+    /// scripts work.
+    @MainActor
+    func testANotesScriptsDoNotRunInThePreviewOrItsCopies() async throws {
+        let body = try XCTUnwrap(renderMarkdownHTML(markdown: Self.hostileHTML + "\n\n```mermaid\ngraph TD; A-->B\n```", useGithubLineBreak: false))
+        var page = try HtmlManager.htmlFromTemplate(body, css: HtmlManager.previewStyle(), currentName: "t")
+        for copy in ["page", "outerHTML"] {
+            let index = try XCTUnwrap(HtmlManager.createTemporaryBundle(pageHTMLString: page))
+            addTeardownBlock { try? FileManager.default.removeItem(at: index) }
+            let webView = makeWebView()
+            webView.loadFileURL(index, allowingReadAccessTo: index.deletingLastPathComponent())
+            try await waitFor(webView, "document.readyState === 'complete' && !!window.MiaoYanCommon && !!window.mermaid && !!window.katex")
+            _ = try await webView.evaluateJavaScript("document.getElementById('js').click(); true")
+            if copy == "page" {
+                _ = try await webView.evaluateJavaScript(
+                    "document.getElementById('write').insertAdjacentHTML('beforeend', '<img src=x onerror=\"window.__ran = 1\">'); true")
+            }
+            try await Task.sleep(nanoseconds: 500_000_000)
+            let ran = try await webView.evaluateJavaScript("String(window.__ran)") as? String
+            XCTAssertEqual(ran, "undefined", copy)
+            let kept = try await webView.evaluateJavaScript("document.getElementById('kept').textContent") as? String
+            XCTAssertEqual(kept, "kept", copy)
+            let copied = try await webView.evaluateJavaScript("document.documentElement.outerHTML") as? String
+            page = try XCTUnwrap(copied)
+        }
+    }
+
+    /// `</script>` in a slide used to close the block the deck's text sits in,
+    /// and what followed ran in the page.
+    @MainActor
+    func testANotesScriptsDoNotRunInSlidesAndSlideMathDraws() async throws {
+        let deck =
+            "<!--\ndependencies: [x]\ndependencies.0.src: data:text/javascript,window.__ran='dependency'\n"
+            + "katex.local: data:text/javascript,window.__ran='katex'//\npostMessage: true\ntransition: fade\n-->\n# One\n\nUse </script/ and `</script` here\n\n"
+            + "</script><script>window.__ran = 'closed'</script>\n\n<img src=x onerror=\"window.__ran = 'onerror'\">\n\n---\n\n## Two\n\n$$x^2$$"
+        let (webView, window) = try loadSlides(deck)
+        defer { window.orderOut(nil) }
+        try await waitFor(webView, "document.querySelectorAll('.slides h1, .slides h2').length === 2")
+        try await waitFor(webView, "!!document.querySelector('.slides .katex')")
+        let ran = try await webView.evaluateJavaScript("String(window.__ran)") as? String
+        XCTAssertEqual(ran, "undefined")
+        let options = try await webView.evaluateJavaScript("Reveal.getConfig().transition + ',' + Reveal.getConfig().postMessage") as? String
+        XCTAssertEqual(options, "fade,false")
+    }
+
+    /// The policy must let an exported page reach its styles on the CDN.
+    @MainActor
+    func testAnExportedPageKeepsItsCDNBase() async throws {
+        let previous = UserDefaultsManagement.isOnExportHtml
+        UserDefaultsManagement.isOnExportHtml = true
+        defer { UserDefaultsManagement.isOnExportHtml = previous }
+        let page = try HtmlManager.htmlFromTemplate("<p>x</p>", css: "", currentName: "t")
+        let file = tempDirectory.appendingPathComponent("export.html")
+        try page.write(to: file, atomically: true, encoding: .utf8)
+        let webView = makeWebView()
+        webView.loadFileURL(file, allowingReadAccessTo: tempDirectory)
+        try await waitFor(webView, "document.baseURI === 'https://cdn.miaoyan.app/Resources/DownView.bundle/'")
+    }
+
     /// The deck page MPreviewView loads for `markdown`, in a window off
     /// screen so reveal lays it out and its diagrams draw. `printing` renders
     /// it as a PPT export does, and the page reloads itself with `?print-pdf`.

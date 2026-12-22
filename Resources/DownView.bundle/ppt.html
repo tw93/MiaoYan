@@ -153,6 +153,12 @@
 
       function assignNestedOption (path, value) {
         const segments = path.split('.');
+        // These name scripts to load, or reach outside the options; the
+        // rest of Reveal's options stay the note's to set.
+        if (/^(dependencies|plugins|katex|math)/i.test(segments[0]) ||
+            segments.some((s) => ['__proto__', 'constructor', 'prototype'].includes(s.trim()))) {
+          return;
+        }
         let current = inlineConfig;
 
         segments.forEach((segment, index) => {
@@ -291,6 +297,9 @@
       deepMerge({}, defaultRevealOptions),
       inlineRevealOptions,
     );
+
+    // Or a page embedded in a slide could call Reveal, `initialize` included.
+    mergedRevealOptions.postMessage = false;
 
     Reveal.initialize(mergedRevealOptions);
 

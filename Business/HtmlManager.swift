@@ -996,6 +996,10 @@ class HtmlManager {
             .replacingOccurrences(of: "\\", with: "\\\\")
             .replacingOccurrences(of: "$", with: "\\$")
             .replacingOccurrences(of: "](/i/", with: "](./i/")
+            // The slides' text sits in a <script> of its own, which this tag
+            // would close; Reveal's markdown plugin turns the mark back.
+            .replacingOccurrences(of: "</script\\s*>", with: "__SCRIPT_END__", options: [.regularExpression, .caseInsensitive])
+            .replacingOccurrences(of: "</script(?=[\\s/]|$)", with: "&lt;/script", options: [.regularExpression, .caseInsensitive])
     }
 
     static func prepareMarkdownForPPT(_ content: String) -> String {
@@ -1059,6 +1063,25 @@ class HtmlManager {
         return result
     }
 
+    /// Lets only the template's own scripts run. A note may hold any HTML and
+    /// may come from anyone, so its `<script>`, `on…` handlers and
+    /// `javascript:` links are refused by the page's Content-Security-Policy;
+    /// the rest of its HTML shows as before. The nonce goes in before the
+    /// note's text does, and lasts for one page. `strict-dynamic` is for the
+    /// scripts ours load, such as the slides' KaTeX, and `unsafe-eval` for
+    /// Reveal's plugins, which call `Function("return this")` as they start;
+    /// neither lets text in the note begin a script. `file:` stands in for
+    /// `strict-dynamic` on macOS 12.0 to 12.2, whose WebKit does not know it.
+    static func withScriptPolicy(_ template: String, exporting: Bool, slides: Bool) -> String {
+        let nonce = UUID().uuidString
+        let base = exporting ? "\(cdnBaseURL)/" : "'none'"
+        let policy = "script-src 'nonce-\(nonce)' 'strict-dynamic'\(slides ? " 'unsafe-eval' file:" : ""); base-uri \(base)"
+        return
+            template
+            .replacingOccurrences(of: "<script", with: "<script nonce=\"\(nonce)\"")
+            .replacingOccurrences(of: "<head>", with: "<head>\n  <meta http-equiv=\"Content-Security-Policy\" content=\"\(policy)\">")
+    }
+
     @MainActor
     static func htmlFromTemplate(_ htmlString: String, css: String, currentName: String, forceLightMode: Bool = false) throws -> String {
         guard let bundle = getDownViewBundle(),
@@ -1067,7 +1090,9 @@ class HtmlManager {
             return ""
         }
 
-        let template = try String(contentsOf: baseURL, encoding: .utf8)
+        let template = withScriptPolicy(
+            try String(contentsOf: baseURL, encoding: .utf8),
+            exporting: UserDefaultsManagement.isOnExportHtml, slides: UserDefaultsManagement.magicPPT)
 
         let downMeta = UserDefaultsManagement.isOnExportHtml ? "<base href=\"\(cdnBaseURL)/DownView.bundle/\">" : ""
         let customCSS = (!forceLightMode && UserDataService.instance.isDark) ? "darkmode" : "lightmode"
