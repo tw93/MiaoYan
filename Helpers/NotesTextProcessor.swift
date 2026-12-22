@@ -792,6 +792,14 @@ public class NotesTextProcessor {
         }
     }
 
+    /// Links of a note just put in the editor. The full highlighter marked
+    /// them on the way in, and a second pass, which leaves the same marks,
+    /// took longer than all the rest; plain text and a long note have none yet.
+    func highlightLinks(opening note: Note) {
+        guard !note.isMarkdown() || Self.shouldUseSimplifiedHighlighting else { return }
+        highlightLinks()
+    }
+
     public func highlightLinks() {
         guard let storage = storage, let range = range else {
             return

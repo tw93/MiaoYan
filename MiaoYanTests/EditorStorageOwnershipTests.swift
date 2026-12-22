@@ -212,6 +212,7 @@ final class EditorStorageOwnershipTests: XCTestCase {
         XCTAssertTrue(note.isContentLoaded)
         let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 480, height: 320))
         editor.isShellHosted = true
+        editor.textStorage?.delegate = editor.textStorage
         editor.fill(note: note)
 
         let storage = try XCTUnwrap(editor.textStorage)
@@ -430,5 +431,49 @@ final class EditorStorageOwnershipTests: XCTestCase {
 
         note.undoManager.undo()
         assertAllLinksHighlighted("after Command-Z undo")
+    }
+
+    /// Opening a note marked its links twice. The highlighter's own pass
+    /// leaves the note exactly as a second one does, `<img>` addresses
+    /// included, and a text file and a long note still get their links.
+    @MainActor
+    func testOneLinkPassOnOpeningLeavesWhatTwoDid() async throws {
+        let previousNote = EditTextView.note
+        defer { EditTextView.note = previousNote }
+        let links = """
+            ---
+            source: https://front.example/a
+            ---
+            # Title https://head.example/b
+            Bare https://bare.example/c?x=1&y=2, www.bare.example and miaoyan://goto/Plan
+            <https://auto.example/d> and [text](https://inline.example/e) and [f](/files/a.pdf)
+            ![](/i/pic.png) [[Note]] `https://code.example` [https://in.example](https://out.example)
+            > quote https://quote.example [ref]: https://ref.example
+            <img src="https://img.example/one.png" width="800"><img src="/i/two.png"> <a href="https://a.example">x</a>
+            | https://cell.example | ==https://mark.example== **https://bold.example** |
+            | --- | --- |
+
+            ```html
+            <img src="https://fence.example/three.png">
+            ```
+
+            """
+        let long = links + String(repeating: "a line of prose under the links\n", count: 2100)
+        for (name, body) in [("links.md", links), ("links.txt", links), ("long.md", long)] {
+            let note = makeNote(name, body: body)
+            await note.ensureContentLoadedAsync()
+            let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 640, height: 480))
+            editor.isShellHosted = true
+            editor.textStorage?.delegate = editor.textStorage
+            editor.fill(note: note)
+            let storage = try XCTUnwrap(editor.textStorage)
+            let once = NSAttributedString(attributedString: storage)
+            for address in ["https://bare.example/c", "https://img.example/one.png", "/i/two.png"] {
+                let at = storage.mutableString.range(of: address).location
+                XCTAssertNotNil(once.attribute(.link, at: at, effectiveRange: nil), "\(address) in \(name)")
+            }
+            NotesTextProcessor(storage: storage, range: NSRange(location: 0, length: storage.length)).highlightLinks()
+            XCTAssertTrue(once.isEqual(to: storage), "\(name): a second pass changes nothing")
+        }
     }
 }

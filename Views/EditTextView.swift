@@ -765,7 +765,7 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
             isHighlighted = true
         }
         // Links in this same pass: deferred, an <img> URL flashed the code colour first.
-        NotesTextProcessor(storage: storage, range: NSRange(0..<storage.length)).highlightLinks()
+        NotesTextProcessor(storage: storage, range: NSRange(0..<storage.length)).highlightLinks(opening: note)
         textStorage?.updateParagraphStyle()
         // publishStorage took the typing attributes from the text before it
         // had a line height, so text typed or expanded (`/video`) before the
