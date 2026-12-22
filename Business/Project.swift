@@ -2,6 +2,10 @@ import Foundation
 
 public class Project: Equatable {
     var url: URL
+    /// The link in the library when this folder is one. `url` is then the
+    /// folder it points to, often outside the library, so a rename, a delete
+    /// and the sidebar's order go by the link (`listedURL`).
+    var linkURL: URL?
     var isTrash: Bool
     var isCloudDrive: Bool = false
     var isRoot: Bool
@@ -30,6 +34,11 @@ public class Project: Equatable {
         isExternal: Bool = false
     ) {
         self.url = url.resolvingSymlinksInPath()
+        if Storage.isLink(url) {
+            // Never spelled as a directory: a trailing slash follows the link.
+            linkURL = url.deletingLastPathComponent().resolvingSymlinksInPath()
+                .appendingPathComponent(url.lastPathComponent, isDirectory: false)
+        }
         self.isTrash = isTrash
         self.isRoot = isRoot
         self.parent = parent
@@ -49,6 +58,9 @@ public class Project: Equatable {
         isCloudDrive = isCloudDriveFolder(url: url)
         loadSettings()  // Override defaults from cloud/local settings if available
     }
+
+    /// The folder as it sits in the library: the link for a linked folder.
+    var listedURL: URL { linkURL ?? url }
 
     func fileExist(fileName: String, ext: String) -> Bool {
         let fileURL = url.appendingPathComponent(fileName + "." + ext)

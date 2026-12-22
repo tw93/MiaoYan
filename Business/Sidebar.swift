@@ -40,7 +40,7 @@ class Sidebar {
             categoryItems = FolderOrderSync.cloud.ordered(
                 categoryItems,
                 in: root,
-                url: { $0.project?.url ?? root },
+                url: { $0.project?.listedURL ?? root },
                 name: { $0.name }
             )
         } else if let savedOrder = loadSidebarOrder() {

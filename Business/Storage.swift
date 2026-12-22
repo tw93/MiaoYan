@@ -327,6 +327,7 @@ class Storage {
             return newPath + path.dropFirst(oldPath.count)
         }
         for folder in projects {
+            if let path = folder.linkURL.flatMap({ moved($0.path) }) { folder.linkURL = URL(fileURLWithPath: path, isDirectory: false) }
             guard let path = moved(folder.url.path) else { continue }
             if let info = loadedProjectInfo.removeValue(forKey: folder.url.path) {
                 loadedProjectInfo[path] = info
@@ -357,19 +358,21 @@ class Storage {
         }
     }
 
-    /// Renames a folder in place for both sidebars. Returns nil when the name
+    /// Renames a folder in place for both sidebars, a linked one by its link:
+    /// the folder it points to keeps its name. Returns nil when the name
     /// is empty, unchanged, reserved (`.` / `i` / `files` / root `Trash`), or
     /// would reach outside the parent folder.
     func renameFolder(_ project: Project, to name: String) throws -> URL? {
         let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let oldURL = project.listedURL
         guard !name.isEmpty,
-            name != project.url.lastPathComponent,
+            name != oldURL.lastPathComponent,
             !name.contains("/"),
             !name.hasPrefix("."),
             !Self.attachmentDirectoryNames.contains(name.lowercased()),
             Note.fileNameFits(name, ext: "")
         else { return nil }
-        let parentPath = project.url.deletingLastPathComponent().resolvingSymlinksInPath().path
+        let parentPath = oldURL.deletingLastPathComponent().resolvingSymlinksInPath().path
         let isUnderRoot = getRootProjects().contains { $0.url.resolvingSymlinksInPath().path == parentPath }
         if isUnderRoot, name.caseInsensitiveCompare("Trash") == .orderedSame {
             return nil
@@ -378,9 +381,10 @@ class Storage {
         // Renaming the library root or the Trash would leave the stored
         // location and its bookmark pointing at a folder that is gone.
         guard !project.isRoot, !project.isDefault, !project.isTrash else { throw FolderMoveError.protectedFolder }
-        let newURL = project.url.deletingLastPathComponent().appendingPathComponent(name, isDirectory: true)
-        try FileManager.default.moveItem(at: project.url, to: newURL)
-        relocateFolder(project, to: newURL)
+        let isLink = project.linkURL != nil
+        let newURL = oldURL.deletingLastPathComponent().appendingPathComponent(name, isDirectory: !isLink)
+        try FileManager.default.moveItem(at: oldURL, to: newURL)
+        if isLink { relocateLink(of: project, to: newURL) } else { relocateFolder(project, to: newURL) }
         return newURL
     }
 
@@ -719,6 +723,7 @@ class Storage {
 
         let project = addRootProject(url: rootUrl)
         loadProjects()
+        resetResidentNotePaths()
 
         // Sandbox fallback: in App Store builds the sandbox extension from
         // application:open: may not persist to the deferred directory enumeration
@@ -766,6 +771,7 @@ class Storage {
         addRootProject(url: url)
         checkLibraryTrash()
         loadProjects()
+        resetResidentNotePaths()
         loadDocuments {}
     }
 
@@ -1698,37 +1704,6 @@ class Storage {
         return notes
     }
 
-    /// A partial copy in a folder a copy is writing into now is skipped,
-    /// neither removed nor failed: the scan read the busy folders once before
-    /// the confirmation, and a file dropped while it was up would lose its
-    /// copy to the Trash.
-    public func removeAttachments(urls: [URL]) -> (removed: [URL], failed: [URL]) {
-        var removed = [URL]()
-        var failed = [URL]()
-        let manager = FileManager.default
-        let busy = ImagesProcessor.foldersWithCopiesUnderWay
-
-        for url in urls {
-            if ImagesProcessor.isPartialCopyName(url.lastPathComponent),
-                busy.contains(url.deletingLastPathComponent().resolvingSymlinksInPath().path)
-            {
-                continue
-            }
-            do {
-                var resultingItemUrl: NSURL?
-                try manager.trashItem(at: url, resultingItemURL: &resultingItemUrl)
-                removed.append(url)
-            } catch {
-                // No permanent-delete fallback: a volume without a Trash keeps
-                // the file and reports it, so cleanup stays recoverable.
-                failed.append(url)
-                AppDelegate.trackError(error, context: "Storage.cleanOrphanAttachments")
-            }
-        }
-
-        return (removed, failed)
-    }
-
     /// The note for a file opened from Finder: the library's own note when
     /// the file is in the library, otherwise one listed under Opened. Nil
     /// for a folder or a file that is gone.
@@ -1959,7 +1934,8 @@ class Storage {
     public func systemTrashDestination(for url: URL) -> URL? {
         guard
             let systemTrash = try? FileManager.default.url(
-                for: .trashDirectory, in: .allDomainsMask, appropriateFor: url, create: false),
+                for: .trashDirectory, in: .allDomainsMask,
+                appropriateFor: Self.isLink(url) ? url.deletingLastPathComponent() : url, create: false),
             FileManager.default.fileExists(atPath: systemTrash.path)
         else {
             return trashItem(url: url)
@@ -1969,11 +1945,14 @@ class Storage {
 
     @discardableResult
     func trashFolder(_ project: Project, pins: PinCloud = PinSync.cloud) throws -> URL? {
-        guard let destination = systemTrashDestination(for: project.url) else { return nil }
+        // A linked folder's link is what goes: the folder it points to, its
+        // notes and their pins stay.
+        let listedURL = project.listedURL
+        guard let destination = systemTrashDestination(for: listedURL) else { return nil }
         flushPendingSaves(inside: project)
-        try FileManager.default.moveItem(at: project.url, to: destination)
-        pins.removed(project.url)
-        FolderOrderSync.removed(project.url)
+        try FileManager.default.moveItem(at: listedURL, to: destination)
+        if project.linkURL == nil { pins.removed(project.url) }
+        FolderOrderSync.removed(listedURL)
         return destination
     }
 
@@ -1982,7 +1961,7 @@ class Storage {
         let fileExtension = url.pathExtension
         var destination = folder.appendingPathComponent(url.lastPathComponent)
         var index = 0
-        while FileManager.default.fileExists(atPath: destination.path) {
+        while FileManager.default.fileExists(atPath: destination.path) || isLink(destination) {
             let nextName = fileExtension.isEmpty ? "\(fileName)_\(index)" : "\(fileName)_\(index).\(fileExtension)"
             destination = folder.appendingPathComponent(nextName)
             index += 1

@@ -250,7 +250,7 @@ final class StorageRelocationTests: XCTestCase {
             let trashFolder = try XCTUnwrap(storageSource.range(of: "func trashFolder(_ project: Project"))
             let body = storageSource[trashFolder.upperBound...]
             let flush = try XCTUnwrap(body.range(of: "flushPendingSaves(inside: project)"))
-            let move = try XCTUnwrap(body.range(of: "try FileManager.default.moveItem(at: project.url, to: destination)"))
+            let move = try XCTUnwrap(body.range(of: "try FileManager.default.moveItem(at: listedURL, to: destination)"))
             XCTAssertLessThan(flush.lowerBound, move.lowerBound, "Storage.trashFolder flushes before the folder moves")
         }
     }

@@ -464,6 +464,37 @@ extension Storage {
         return orphaned
     }
 
+    /// A partial copy in a folder a copy is writing into now is skipped,
+    /// neither removed nor failed: the scan read the busy folders once before
+    /// the confirmation, and a file dropped while it was up would lose its
+    /// copy to the Trash.
+    public func removeAttachments(urls: [URL]) -> (removed: [URL], failed: [URL]) {
+        var removed = [URL]()
+        var failed = [URL]()
+        let manager = FileManager.default
+        let busy = ImagesProcessor.foldersWithCopiesUnderWay
+
+        for url in urls {
+            if ImagesProcessor.isPartialCopyName(url.lastPathComponent),
+                busy.contains(url.deletingLastPathComponent().resolvingSymlinksInPath().path)
+            {
+                continue
+            }
+            do {
+                var resultingItemUrl: NSURL?
+                try manager.trashItem(at: url, resultingItemURL: &resultingItemUrl)
+                removed.append(url)
+            } catch {
+                // No permanent-delete fallback: a volume without a Trash keeps
+                // the file and reports it, so cleanup stays recoverable.
+                failed.append(url)
+                AppDelegate.trackError(error, context: "Storage.cleanOrphanAttachments")
+            }
+        }
+
+        return (removed, failed)
+    }
+
     nonisolated private static func lastAttachmentChange(of url: URL) -> Date {
         let dates = try? url.resourceValues(forKeys: [.creationDateKey, .contentModificationDateKey])
         return [dates?.creationDate, dates?.contentModificationDate].compactMap { $0 }.max() ?? .distantFuture
@@ -765,6 +796,40 @@ extension Storage {
         return true
     }
 
+    /// After the list was rebuilt for another folder: the notes of the last
+    /// one are let go, and a path left behind made the rename pass skip its
+    /// note, whose links then kept the old title.
+    @MainActor
+    func resetResidentNotePaths() {
+        residentNotePaths.replace(with: Set(noteList.filter(\.isContentLoaded).map { $0.url.resolvingSymlinksInPath().path }))
+    }
+
+    /// Whether `url` is itself a symbolic link, its target there or not.
+    nonisolated static func isLink(_ url: URL) -> Bool {
+        (try? FileManager.default.destinationOfSymbolicLink(atPath: url.path)) != nil
+    }
+
+    /// After a linked folder's link moved: the notes keep their paths, which
+    /// run through the folder it points to, and so do their pins and history.
+    @MainActor
+    func relocateLink(of project: Project, to newURL: URL) {
+        let oldURL = project.listedURL
+        project.linkURL = newURL
+        project.label = newURL.lastPathComponent
+        FolderOrderSync.moved(from: oldURL, to: newURL)
+        AppEnvironment.current.wikilinkIndex.relocate(from: oldURL, to: newURL)
+    }
+
+    /// The folders at `paths` as the library lists them, linked ones by their
+    /// link, which is what the saved order names.
+    @MainActor
+    func listedFolderURLs(atPaths paths: [String]) -> [URL] {
+        let folders = getProjects()
+        return paths.map { path in
+            folders.first { $0.url.path == path }?.listedURL ?? URL(fileURLWithPath: path, isDirectory: true)
+        }
+    }
+
     /// Thread-safe set of resolved note paths currently loaded in memory on
     /// `@MainActor`, so a background rename pass skips notes opened since it
     /// began instead of racing their in-memory edits or saves.
@@ -774,6 +839,12 @@ extension Storage {
 
         nonisolated init(_ initial: Set<String> = []) {
             self.paths = initial
+        }
+
+        nonisolated func replace(with paths: Set<String>) {
+            lock.lock()
+            self.paths = paths
+            lock.unlock()
         }
 
         nonisolated func insert(_ path: String) {

@@ -259,7 +259,7 @@ extension ShellModel {
         else { return false }
         UserDefaults.standard.set(order, forKey: "SidebarProjectOrder")
         if let root = storage.getRootProject()?.url {
-            FolderOrderSync.saveOrder(order.map { URL(fileURLWithPath: $0, isDirectory: true) }, in: root)
+            FolderOrderSync.saveOrder(storage.listedFolderURLs(atPaths: order), in: root)
         }
         reload()
         return true

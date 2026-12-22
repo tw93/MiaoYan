@@ -1360,7 +1360,7 @@ class SidebarProjectView: NSOutlineView,
                 let project = sidebarItem.project
             {
                 projectPaths.append(project.url.path)
-                projectURLs.append(project.url)
+                projectURLs.append(project.listedURL)
             }
         }
 

@@ -198,11 +198,11 @@ class SidebarCellView: NSTableCellView, NSTextFieldDelegate {
 
         do {
             guard try storage.renameFolder(project, to: sender.stringValue) != nil else {
-                sender.stringValue = project.url.lastPathComponent
+                sender.stringValue = project.listedURL.lastPathComponent
                 return
             }
         } catch {
-            sender.stringValue = project.url.lastPathComponent
+            sender.stringValue = project.listedURL.lastPathComponent
             MiaoYanAlert.show(
                 message: I18n.str(error.localizedDescription),
                 style: .warning,
