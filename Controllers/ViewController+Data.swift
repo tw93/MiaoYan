@@ -715,7 +715,13 @@ extension ViewController: FileSystemEventHost {
     }
 
     func fsInsert(_ notes: [Note]) {
-        notesTableView.insertNew(notes: notes)
+        // Only those the list is showing: the open folder's, or a search's by title.
+        let shown = prepareSearchParameters(searchText: nil, sidebarItem: nil, projects: nil, suppressAutoSelection: false)
+        let terms = shown.filter.split(separator: " ")
+        notesTableView.insertNew(
+            notes: notes.filter { note in
+                isInScope(note: note, projects: shown.projects, type: shown.type) && terms.allSatisfy { note.searchTitle.contains($0) }
+            })
     }
 
     func fsReloadSidebar() {

@@ -411,6 +411,8 @@ class Storage {
         guard !project.isRoot, !project.isDefault, !project.isTrash, root.isRoot,
             projects.contains(where: { $0 === project })
         else { throw FolderMoveError.protectedFolder }
+        // What would move is the folder it points to, leaving the link broken.
+        guard project.linkURL == nil else { throw FolderMoveError.protectedFolder }
 
         isMovingFolder = true
         defer {

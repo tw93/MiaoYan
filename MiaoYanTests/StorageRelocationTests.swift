@@ -175,6 +175,22 @@ final class StorageRelocationTests: XCTestCase {
         }
     }
 
+    /// Moving a linked folder moved the folder it points to and left the link broken.
+    @MainActor
+    func testALinkedFolderIsNotMoved() async throws {
+        try await withMoveLibrary { storage, root, source, _ in
+            let nested = try XCTUnwrap(storage.getChildProjects(project: source).first)
+            nested.linkURL = root.url.appendingPathComponent("Alias", isDirectory: false)
+            do {
+                try await storage.moveFolder(nested, to: root.url)
+                XCTFail("a linked folder moved")
+            } catch {
+                XCTAssertEqual(error as? Storage.FolderMoveError, .protectedFolder)
+            }
+            XCTAssertTrue(FileManager.default.fileExists(atPath: source.url.appendingPathComponent("Nested").path))
+        }
+    }
+
     /// Deleting a folder dropped only its own notes: its registered
     /// subfolders stayed Move targets that recreated the deleted path.
     @MainActor
