@@ -348,6 +348,28 @@ final class EditorHotPathTests: XCTestCase {
         }
     }
 
+    /// `/table` right above a line of text took that line in as a row, and
+    /// after words on its own line the header row started mid-line.
+    @MainActor
+    func testABlockTemplateIsSetApartFromTheTextAroundIt() {
+        for (body, typed, before, after) in [
+            ("intro\n/table\nafter", "/table", "intro\n| ", " |\n\nafter"),
+            ("See /table\n\nafter", "/table", "See\n\n| ", " |\n\nafter"),
+            ("intro\r\ntable\r\nafter", "table", "intro\r\n| ", " |\r\n\r\nafter"),
+            ("See /mermaid\r\nafter", "/mermaid", "See\r\n\r\n```mermaid\r\n", "\r\n```\r\n\r\nafter"),
+        ] {
+            let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 480, height: 320))
+            editor.isShellHosted = true
+            editor.publishStorage(NSAttributedString(string: body), owner: nil)
+            editor.setSelectedRange(NSRange(location: (body as NSString).range(of: typed).upperBound, length: 0))
+            XCTAssertTrue(editor.handleShortcutExpansion(), body)
+            let text = editor.string as NSString
+            XCTAssertTrue(text.hasPrefix(before), "\(body) became \(text)")
+            XCTAssertTrue(text.hasSuffix(after), "\(body) became \(text)")
+            XCTAssertEqual(text.substring(with: editor.selectedRange()), I18n.str(typed.hasSuffix("table") ? "Column 1" : "Start"), body)
+        }
+    }
+
     @MainActor
     func testTemplateExpansionSkipsURLsCodeAndSelections() {
         let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 480, height: 320))

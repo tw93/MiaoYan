@@ -101,4 +101,15 @@ final class SlashShortcutTests: XCTestCase {
         let inlineResult = inline.replacingCharacters(in: inlineEdit.range, with: inlineEdit.replacement)
         XCTAssertEqual(inlineResult, "Updated 2023-11-14 22:13:20 now")
     }
+
+    func testABlockInACRLFNoteUsesItsLineEndings() throws {
+        let note = "See /mermaid\r\nNext line" as NSString
+        let query = try XCTUnwrap(SlashShortcut.activeQuery(in: note, caret: 12))
+        let edit = SlashShortcut.completionEdit(for: .mermaid, query: query, in: note)
+        let result = note.replacingCharacters(in: edit.range, with: edit.replacement) as NSString
+        XCTAssertTrue(result.hasPrefix("See\r\n\r\n```mermaid\r\n"), result as String)
+        XCTAssertTrue(result.hasSuffix("```\r\n\r\nNext line"), result as String)
+        XCTAssertFalse(result.replacingOccurrences(of: "\r\n", with: "").contains("\n"), "one kind of line ending")
+        XCTAssertEqual(result.substring(with: edit.selection), "Start")
+    }
 }

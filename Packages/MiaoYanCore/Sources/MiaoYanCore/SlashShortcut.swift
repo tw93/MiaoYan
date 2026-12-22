@@ -296,7 +296,16 @@ public enum SlashShortcut {
         now: Date = Date(),
         timeZone: TimeZone = .current
     ) -> SlashEdit {
-        let expanded = expansion(for: command, strings: strings, now: now, timeZone: timeZone)
+        var expanded = expansion(for: command, strings: strings, now: now, timeZone: timeZone)
+        let lineBreak = text.map(ListContinuation.lineBreak) ?? "\n"
+        if lineBreak != "\n" {
+            // A note written with CRLF keeps one kind of line ending; the
+            // words to select hold none, so only their place moves.
+            let lead = (expanded.content as NSString).substring(to: expanded.cursorOffset).replacingOccurrences(of: "\n", with: lineBreak)
+            expanded = SlashExpansion(
+                content: expanded.content.replacingOccurrences(of: "\n", with: lineBreak),
+                cursorOffset: (lead as NSString).length, cursorLength: expanded.cursorLength)
+        }
         var replaceRange = query.replaceRange
         var prefix = ""
         var suffix = ""
@@ -318,20 +327,20 @@ public enum SlashShortcut {
                     }
                 }
                 replaceRange = NSRange(location: trimStart, length: NSMaxRange(replaceRange) - trimStart)
-                prefix = "\n\n"
+                prefix = lineBreak + lineBreak
             }
 
             let afterEnd = NSMaxRange(replaceRange)
             if afterEnd < text.length {
                 let nextChar = text.character(at: afterEnd)
                 if nextChar != 0x0A && nextChar != 0x0D {
-                    suffix = "\n\n"
+                    suffix = lineBreak + lineBreak
                 } else {
                     let afterLineBreak = afterEnd + (nextChar == 0x0D && afterEnd + 1 < text.length && text.character(at: afterEnd + 1) == 0x0A ? 2 : 1)
                     if afterLineBreak < text.length {
                         let followingChar = text.character(at: afterLineBreak)
                         if followingChar != 0x0A && followingChar != 0x0D {
-                            suffix = "\n"
+                            suffix = lineBreak
                         }
                     }
                 }

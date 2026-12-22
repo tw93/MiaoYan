@@ -1,32 +1,6 @@
 import AppKit
 import MiaoYanCore
 
-// MARK: - Shortcut Template Structure
-struct ShortcutTemplate {
-    let content: String
-    let cursorOffset: Int
-    let cursorLength: Int
-
-    init(content: String, cursorOffset: Int, cursorLength: Int = 0) {
-        self.content = content
-        self.cursorOffset = cursorOffset
-        self.cursorLength = cursorLength
-    }
-
-    init(template: String) {
-        let parsed = SlashShortcut.parseTemplate(template)
-        self.content = parsed.content
-        self.cursorOffset = parsed.cursorOffset
-        self.cursorLength = parsed.cursorLength
-    }
-
-    init(_ expansion: SlashExpansion) {
-        self.content = expansion.content
-        self.cursorOffset = expansion.cursorOffset
-        self.cursorLength = expansion.cursorLength
-    }
-}
-
 // MARK: - Shortcut Template Manager
 @MainActor
 class ShortcutTemplateManager {
@@ -59,9 +33,13 @@ class ShortcutTemplateManager {
         )
     }
 
-    func getTemplate(for key: String) -> ShortcutTemplate? {
+    /// The template for `key` in place of `range`, a block one set apart from
+    /// the words around it as the iPhone writes it: a line of text right under
+    /// `/table` became one of its rows.
+    func edit(for key: String, replacing range: NSRange, in text: NSString) -> SlashEdit? {
         guard let command = SlashCommand(rawValue: key.lowercased()) else { return nil }
-        return ShortcutTemplate(SlashShortcut.expansion(for: command, strings: localizedStrings()))
+        let query = SlashQuery(slashLocation: range.location, replaceRange: range, query: key)
+        return SlashShortcut.completionEdit(for: command, query: query, in: text, strings: localizedStrings())
     }
 }
 
@@ -173,11 +151,7 @@ extension EditTextView {
     }
 
     private func expandShortcut(_ shortcut: String, at range: NSRange) -> Bool {
-        guard let template = ShortcutTemplateManager.shared.getTemplate(for: shortcut),
-            let textStorage = textStorage
-        else {
-            return false
-        }
+        guard let textStorage = textStorage else { return false }
 
         // The range to replace is the shortcut plus its "/" when one is typed.
         // A bare word at the start of a line ("img" then Tab) has no slash,
@@ -197,22 +171,24 @@ extension EditTextView {
             return false
         }
 
-        let replaceRange = NSRange(location: replaceStart, length: replaceLength)
+        guard
+            let edit = ShortcutTemplateManager.shared.edit(
+                for: shortcut, replacing: NSRange(location: replaceStart, length: replaceLength), in: textStorage.string as NSString)
+        else { return false }
 
         // Perform text replacement
-        replaceText(template.content, in: replaceRange)
+        replaceText(edit.replacement, in: edit.range)
 
         // Set cursor position based on template with bounds checking
-        let newCursorPosition = replaceRange.location + template.cursorOffset
         let finalLength = textStorage.length
-        let safeCursorPosition = min(newCursorPosition, finalLength)
-        let safeCursorLength = min(template.cursorLength, max(0, finalLength - safeCursorPosition))
+        let safeCursorPosition = min(edit.selection.location, finalLength)
+        let safeCursorLength = min(edit.selection.length, max(0, finalLength - safeCursorPosition))
 
         let newRange = NSRange(location: safeCursorPosition, length: safeCursorLength)
         setSelectedRange(newRange)
 
         // Links in the lines the template now covers; the rest of the note did not change.
-        let inserted = NSRange(location: replaceRange.location, length: min(template.content.utf16.count, finalLength - replaceRange.location))
+        let inserted = NSRange(location: edit.range.location, length: min(edit.replacement.utf16.count, finalLength - edit.range.location))
         fillHighlightLinks(range: textStorage.mutableString.paragraphRange(for: inserted))
 
         return true
