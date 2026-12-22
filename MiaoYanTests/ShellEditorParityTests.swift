@@ -414,6 +414,47 @@ final class ShellEditorParityTests: XCTestCase {
         XCTAssertEqual(editor.string, body, "no stray line break")
     }
 
+    /// Command-V after copying several files in Finder put in only the first.
+    @available(macOS 14, *)
+    @MainActor
+    func testPastingSeveralFilesPutsAllOfThemInAsOneUndoStep() throws {
+        let previousNote = EditTextView.note
+        defer { EditTextView.note = previousNote }
+        EditTextView.note = nil
+        let body = "first line\r\n"
+        let note = makeLoadedNote("paste-files.md", body: body)
+        defer { note.discardPendingSave() }
+        let controller = ShellEditorController()
+        controller.show(note)
+        let editor = controller.textView
+        let scroll = try XCTUnwrap(editor.enclosingScrollView)
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 480, height: 320), styleMask: [.titled], backing: .buffered, defer: true)
+        window.contentView = scroll
+        defer { window.contentView = nil }
+        let undo = try XCTUnwrap(editor.undoManager)
+        undo.groupsByEvent = false
+        defer { undo.groupsByEvent = true }
+        undo.removeAllActions()
+
+        let source = FileManager.default.temporaryDirectory.appendingPathComponent("MiaoYanPasteFiles-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: source, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: source) }
+        let files = ["One.pdf", "Two.pdf", "Three.pdf"].map { source.appendingPathComponent($0) }
+        for file in files { try Data("%PDF-1.4".utf8).write(to: file) }
+        let board = NSPasteboard(name: NSPasteboard.Name("miaoyan-paste-files-\(UUID().uuidString)"))
+        defer { board.releaseGlobally() }
+        board.clearContents()
+        board.writeObjects(files.map { $0 as NSURL })
+
+        editor.setSelectedRange(NSRange(location: (body as NSString).length, length: 0))
+        XCTAssertTrue(ClipboardManager(textView: editor).handlePaste(in: note, from: board))
+        XCTAssertEqual(
+            editor.string,
+            body + "[One.pdf](/files/One.pdf)\r\n\r\n[Two.pdf](/files/Two.pdf)\r\n\r\n[Three.pdf](/files/Three.pdf)")
+        undo.undo()
+        XCTAssertEqual(editor.string, body, "one undo takes the paste back")
+    }
+
     /// uPic and Picsee put an `uploading-…` placeholder in and trashed the
     /// local picture once they answered, whether or not the swap found the
     /// placeholder, so a link edited during the upload pointed at the Trash.

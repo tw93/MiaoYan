@@ -98,9 +98,11 @@ class ClipboardManager {
     /// lone heading copied from a web page comes in as its words, as a lone
     /// heading copied in the editor does (`handleCopy`): converted whole, it
     /// pasted "## Title" when only the title was wanted (maintainer, 2026-11-30).
-    nonisolated static func pastedMarkdown(fromHtml html: String) -> String? {
+    /// `opensBlock` is false where the words go in after others on the line.
+    nonisolated static func pastedMarkdown(fromHtml html: String, opensBlock: Bool = true) -> String? {
         guard let markdown = HtmlToMarkdown.convertIfStructured(html) else { return nil }
         guard let title = headingTitle(ofLine: markdown) else { return markdown }
+        guard opensBlock else { return title }
         // Words that would start a block stay words: the heading "1. Install"
         // pasted as a numbered list item.
         guard let regex = try? NSRegularExpression(pattern: #"^(\d{1,9})([.)])(?=[ \t]|$)|^([-+*>])(?=[ \t]|$)"#),
@@ -110,18 +112,27 @@ class ClipboardManager {
         return (title as NSString).replacingCharacters(in: NSRange(location: marker.location, length: 0), with: "\\")
     }
 
-    func handlePaste(in note: Note) -> Bool {
+    /// Whether words put in at `caret` would start a block: only the indent,
+    /// `>` or a list marker stands before them on their line. After `- `,
+    /// "1. Install" would be a list inside the item.
+    nonisolated static func opensBlock(at caret: Int, in text: NSString) -> Bool {
+        let line = SourceLines.range(around: caret, in: text)
+        let before = text.substring(with: NSRange(location: line.location, length: max(0, caret - line.location)))
+        return before.range(of: #"^(?:[ \t>]|(?:[-*+]|\d{1,9}[.)])[ \t])*$"#, options: .regularExpression) != nil
+    }
+
+    func handlePaste(in note: Note, from pasteboard: NSPasteboard = .general) -> Bool {
         guard let textView = textView else { return false }
 
-        let pasteboard = NSPasteboard.general
         if pasteboard.string(forType: NSPasteboard.PasteboardType.fileURL) == nil {
             // Rich text copied from a browser (AI answers, docs pages) arrives as
             // HTML; convert to markdown when it carries block structure. Editor
             // syntax-highlight HTML has no such tags, so code paste stays plain.
             var content = pasteboard.string(forType: NSPasteboard.PasteboardType.string)
-            if Self.shouldConvertHtml(caret: textView.selectedRange().location, in: textView.string as NSString),
+            let caret = textView.selectedRange().location
+            if Self.shouldConvertHtml(caret: caret, in: textView.string as NSString),
                 let html = pasteboard.string(forType: NSPasteboard.PasteboardType.html),
-                let markdown = Self.pastedMarkdown(fromHtml: html)
+                let markdown = Self.pastedMarkdown(fromHtml: html, opensBlock: Self.opensBlock(at: caret, in: textView.string as NSString))
             {
                 content = markdown
             }
@@ -138,20 +149,35 @@ class ClipboardManager {
             }
         }
 
-        return pasteImageFromClipboard(in: note)
+        return pasteImageFromClipboard(in: note, from: pasteboard)
     }
 
-    private func pasteImageFromClipboard(in note: Note) -> Bool {
+    private func pasteImageFromClipboard(in note: Note, from pasteboard: NSPasteboard) -> Bool {
         guard let textView = textView else { return false }
 
-        if let url = NSURL(from: NSPasteboard.general) {
+        // `NSURL(from:)` reads one URL, so several files copied in Finder go in here.
+        let files = Self.fileURLs(on: pasteboard)
+        if files.count > 1 {
+            let gap = String(repeating: ListContinuation.lineBreak(in: textView.string as NSString), count: 2)
+            textView.breakUndoCoalescing()
+            textView.undoManager?.beginUndoGrouping()
+            var inserted = 0
+            for url in files {
+                if inserted > 0 { textView.insertText(gap, replacementRange: textView.selectedRange()) }
+                if saveFile(url: url, in: note) { inserted += 1 }
+            }
+            textView.undoManager?.endUndoGrouping()
+            return inserted > 0
+        }
+
+        if let url = NSURL(from: pasteboard) {
             if !url.isFileURL {
                 return false
             }
             return saveFile(url: url as URL, in: note)
         }
 
-        if let clipboard = NSPasteboard.general.data(forType: .tiff),
+        if let clipboard = pasteboard.data(forType: .tiff),
             let image = NSImage(data: clipboard),
             let jpgData = image.jpgData
         {

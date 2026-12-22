@@ -44,6 +44,42 @@ final class ClipboardManagerUTF16Tests: XCTestCase {
         XCTAssertNil(ClipboardManager.pastedMarkdown(fromHtml: "<span>plain</span>"), "no block structure keeps the plain string")
     }
 
+    /// The heading "1. Install" pasted after `## ` or mid-sentence came in as
+    /// `1\\. Install`, where nothing would have made it a list.
+    @available(macOS 14, *)
+    @MainActor
+    func testAPastedHeadingIsEscapedOnlyWhereItWouldStartABlock() throws {
+        let previousNote = EditTextView.note
+        defer { EditTextView.note = previousNote }
+        let board = NSPasteboard(name: NSPasteboard.Name("miaoyan-paste-\(UUID().uuidString)"))
+        defer { board.releaseGlobally() }
+        board.clearContents()
+        board.setString("<h2>1. Install</h2>", forType: .html)
+        board.setString("1. Install", forType: .string)
+        for (line, pasted) in [
+            ("", "1\\. Install"), ("  ", "1\\. Install"), ("> ", "1\\. Install"), ("- ", "1\\. Install"),
+            ("## ", "1. Install"), ("see ", "1. Install"), ("- [ ] ", "1. Install"),
+        ] {
+            let body = "first\n" + line
+            let dir = FileManager.default.temporaryDirectory.appendingPathComponent("MiaoYanPaste-\(UUID().uuidString)")
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            defer { try? FileManager.default.removeItem(at: dir) }
+            let url = dir.appendingPathComponent("paste.md")
+            try body.write(to: url, atomically: true, encoding: .utf8)
+            let note = Note(url: url, with: Project(url: dir, label: "test", isRoot: true))
+            note.content = NSMutableAttributedString(string: body)
+            note.markContentAsLoaded()
+            defer { note.discardPendingSave() }
+            EditTextView.note = note
+            let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 480, height: 320))
+            editor.isShellHosted = true
+            editor.publishStorage(NSAttributedString(string: body), owner: note)
+            editor.setSelectedRange(NSRange(location: (body as NSString).length, length: 0))
+            XCTAssertTrue(ClipboardManager(textView: editor).handlePaste(in: note, from: board))
+            XCTAssertEqual(editor.string, body + pasted)
+        }
+    }
+
     @MainActor
     func testCopyStripsMarksOnlyForOneHeadingLineOutsideCode() {
         let textView = EditTextView(frame: NSRect(x: 0, y: 0, width: 400, height: 300))
