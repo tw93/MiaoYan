@@ -25,10 +25,13 @@ final class WordExportController: NSObject {
     private var timeoutWorkItem: DispatchWorkItem?
     private var finished = false
     private var mediaWaitAttempts = 0
+    private var startedAt = Date()
 
     private static let mediaWaitMaxAttempts = 80  // 80 * 120ms ≈ 9.6s
     private static let exportTimeout: TimeInterval = 30.0
     private static let pageSize = NSSize(width: 680, height: 900)
+    /// Kept back from the remote images for building the document.
+    private static let packingTime: TimeInterval = 5.0
     nonisolated private static let maxRemoteImageBytes = 15 * 1024 * 1024
 
     init(note: Note, title: String, baseURL: URL, host: ExportHost?) {
@@ -41,6 +44,7 @@ final class WordExportController: NSObject {
 
     func run(completion: @escaping (Data?) -> Void) {
         self.completion = completion
+        startedAt = Date()
         scheduleTimeout()
         buildOffscreenWebView()
         loadHTML()
@@ -50,7 +54,7 @@ final class WordExportController: NSObject {
 
     private func scheduleTimeout() {
         let item = DispatchWorkItem { [weak self] in
-            self?.finish(with: nil)
+            self?.fail("timeout", "The export took longer than \(Int(Self.exportTimeout)) seconds")
         }
         timeoutWorkItem = item
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.exportTimeout, execute: item)
@@ -85,15 +89,14 @@ final class WordExportController: NSObject {
         _ = HtmlManager.ensurePreviewResourcesAvailable()
         let html = Self.buildLightModeHTML(for: note, title: title)
         guard html.count > 50 else {
-            finish(with: nil)
+            fail("loadHTML", "The page template is missing")
             return
         }
         let url = baseURL.appendingPathComponent("word-export-\(UUID().uuidString).html")
         do {
             try html.write(to: url, atomically: true, encoding: .utf8)
         } catch {
-            AppDelegate.trackError(error, context: "WordExportController.loadHTML.write")
-            finish(with: nil)
+            fail("loadHTML.write", error)
             return
         }
         indexURL = url
@@ -114,8 +117,8 @@ final class WordExportController: NSObject {
                 documentLanguage: LanguageType.current.documentLanguage
             ) ?? plainWikilinks
         let withMedia = HtmlManager.processImages(in: rendered, imagesStorage: note.project.url)
-        let css = HtmlManager.previewStyle()
-        return (try? HtmlManager.htmlFromTemplate(withMedia, css: css, currentName: title, forceLightMode: true)) ?? ""
+        let css = HtmlManager.previewStyle(notePage: true)
+        return (try? HtmlManager.htmlFromTemplate(withMedia, css: css, currentName: title, forceLightMode: true, notePage: true)) ?? ""
     }
 
     // MARK: - Post-load pipeline
@@ -131,8 +134,12 @@ final class WordExportController: NSObject {
         }
     }
 
-    fileprivate func didFailNavigation() {
-        finish(with: nil)
+    fileprivate func didFailNavigation(_ error: Error) {
+        fail("navigation", error)
+    }
+
+    fileprivate func webProcessDidEnd() {
+        fail("webProcess", "The page's web process ended")
     }
 
     private func waitForMedia() {
@@ -182,7 +189,8 @@ final class WordExportController: NSObject {
                 let sources = rawSources as? [String] ?? []
 
                 self.host?.toastUpdate(message: "\(I18n.str("Exporting...")) 75%")
-                let images = await Self.resolveImageBytes(for: sources)
+                let remoteTime = Self.remoteImageTime(elapsed: Date().timeIntervalSince(self.startedAt))
+                let (images, svgs) = await Self.resolveImageBytes(for: sources, remoteTime: remoteTime)
                 guard !self.finished else { return }
 
                 self.host?.toastUpdate(message: "\(I18n.str("Exporting...")) 90%")
@@ -191,6 +199,7 @@ final class WordExportController: NSObject {
                     "title": self.title,
                     "pageSize": pageSize,
                     "images": images,
+                    "svgs": svgs,
                 ]
                 let result = try await web.callAsyncJavaScript(
                     "return await window.MiaoYanWordExport.exportDocx(options);",
@@ -203,13 +212,12 @@ final class WordExportController: NSObject {
                     let data = Data(base64Encoded: base64),
                     Self.isValidDocxData(data)
                 else {
-                    self.finish(with: nil)
+                    self.fail("generateDocx.result", "The document came back empty or unreadable")
                     return
                 }
                 self.finish(with: data)
             } catch {
-                AppDelegate.trackError(error, context: "WordExportController.generateDocx")
-                self.finish(with: nil)
+                self.fail("generateDocx", error)
             }
         }
     }
@@ -227,9 +235,13 @@ final class WordExportController: NSObject {
 
     /// Resolves local `miaoyan-file://` / `file://` images straight from disk
     /// and fetches remote `https?://` images via `URLSession` (bypassing browser
-    /// CORS blocks) off the main actor.
-    private static func resolveImageBytes(for sources: [String]) async -> [String: String] {
-        guard !sources.isEmpty else { return [:] }
+    /// CORS blocks) off the main actor. ImageIO cannot read SVG, so those files
+    /// come back apart, for the page to draw as PNG. A remote image that has not
+    /// arrived after `remoteTime` is left out, so a slow one costs only itself.
+    static func resolveImageBytes(
+        for sources: [String], remoteTime: TimeInterval
+    ) async -> (images: [String: String], svgs: [String: String]) {
+        guard !sources.isEmpty else { return ([:], [:]) }
         var localFiles: [(src: String, fileURL: URL)] = []
         var remoteURLs: [(src: String, url: URL)] = []
         for src in sources {
@@ -244,23 +256,27 @@ final class WordExportController: NSObject {
         }
 
         return await Task.detached(priority: .userInitiated) {
-            var map: [String: String] = [:]
-            for item in localFiles {
-                if let raw = try? Data(contentsOf: item.fileURL),
-                    let normalized = Self.normalizeImageForWord(raw)
-                {
-                    map[item.src] = normalized.base64EncodedString()
+            var images: [String: String] = [:]
+            var svgs: [String: String] = [:]
+            func add(_ raw: Data, for src: String) {
+                if Self.isSVG(raw) {
+                    svgs[src] = raw.base64EncodedString()
+                } else if let normalized = Self.normalizeImageForWord(raw) {
+                    images[src] = normalized.base64EncodedString()
                 }
             }
-            guard !remoteURLs.isEmpty else { return map }
+            for item in localFiles {
+                if let raw = try? Data(contentsOf: item.fileURL) { add(raw, for: item.src) }
+            }
+            guard !remoteURLs.isEmpty else { return (images, svgs) }
 
             let config = URLSessionConfiguration.ephemeral
-            config.timeoutIntervalForRequest = 10
-            config.timeoutIntervalForResource = 20
+            config.timeoutIntervalForRequest = min(10, remoteTime)
+            config.timeoutIntervalForResource = remoteTime
             let session = URLSession(configuration: config)
             defer { session.invalidateAndCancel() }
 
-            await withTaskGroup(of: (String, String?).self) { group in
+            await withTaskGroup(of: (String, Data?).self) { group in
                 for item in remoteURLs {
                     group.addTask {
                         var request = URLRequest(url: item.url)
@@ -273,19 +289,31 @@ final class WordExportController: NSObject {
                         guard let (data, response) = try? await session.data(for: request),
                             let http = response as? HTTPURLResponse,
                             (200..<300).contains(http.statusCode),
-                            let normalized = Self.normalizeImageForWord(data)
+                            data.count <= Self.maxRemoteImageBytes
                         else {
                             return (item.src, nil)
                         }
-                        return (item.src, normalized.base64EncodedString())
+                        return (item.src, data)
                     }
                 }
-                for await (src, b64) in group {
-                    if let b64 { map[src] = b64 }
+                for await (src, data) in group {
+                    if let data { add(data, for: src) }
                 }
             }
-            return map
+            return (images, svgs)
         }.value
+    }
+
+    /// What is left of the export's time for remote images, `elapsed` seconds in.
+    static func remoteImageTime(elapsed: TimeInterval) -> TimeInterval {
+        max(1, min(20, exportTimeout - packingTime - elapsed))
+    }
+
+    nonisolated static func isSVG(_ data: Data) -> Bool {
+        // Latin-1 reads any bytes, so a picture's own do not matter; the first may be a byte order mark.
+        let head = String(bytes: data.prefix(4096), encoding: .isoLatin1) ?? ""
+        return head.range(of: #"^(\u00EF\u00BB\u00BF)?\s*<"#, options: .regularExpression) != nil
+            && head.range(of: "<svg", options: .caseInsensitive) != nil
     }
 
     private static func preferredPageSize() -> String {
@@ -300,11 +328,11 @@ final class WordExportController: NSObject {
     /// BMP) untouched. Transcodes WebP/HEIC/AVIF/TIFF, bakes non-upright EXIF
     /// orientations (so portrait iPhone photos never render sideways in Word/WPS),
     /// and caps huge photos at 1600px (255 DPI on A4) to keep `.docx` files crisp
-    /// and lightweight.
+    /// and lightweight. A file over 15 MB never goes in as it is.
     nonisolated static func normalizeImageForWord(_ data: Data) -> Data? {
-        guard !data.isEmpty, data.count <= maxRemoteImageBytes else { return nil }
+        guard !data.isEmpty else { return nil }
         if isTransparentPlaceholderGif(data) { return nil }
-        let native = isWordNativeImage(data)
+        let native = isWordNativeImage(data) && data.count <= maxRemoteImageBytes
         if native, isGif(data) { return data }
 
         guard let source = CGImageSourceCreateWithData(data as CFData, nil) else {
@@ -388,6 +416,16 @@ final class WordExportController: NSObject {
 
     // MARK: - Teardown
 
+    private func fail(_ step: String, _ reason: String) {
+        fail(step, NSError(domain: "MiaoYanWordExport", code: 2, userInfo: [NSLocalizedDescriptionKey: reason]))
+    }
+
+    private func fail(_ step: String, _ error: Error) {
+        guard !finished else { return }
+        AppDelegate.trackError(error, context: "WordExportController.\(step)")
+        finish(with: nil)
+    }
+
     private func finish(with data: Data?) {
         guard !finished else { return }
         finished = true
@@ -425,13 +463,19 @@ final class WordExportController: NSObject {
 
         func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
             Task { @MainActor [weak self] in
-                self?.owner?.didFailNavigation()
+                self?.owner?.didFailNavigation(error)
             }
         }
 
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
             Task { @MainActor [weak self] in
-                self?.owner?.didFailNavigation()
+                self?.owner?.didFailNavigation(error)
+            }
+        }
+
+        func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+            Task { @MainActor [weak self] in
+                self?.owner?.webProcessDidEnd()
             }
         }
     }

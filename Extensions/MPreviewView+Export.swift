@@ -740,7 +740,7 @@ extension MPreviewView {
         UserDefaultsManagement.isOnExportHtml = true
         defer { UserDefaultsManagement.isOnExportHtml = false }
         let markdown = note.getPrettifiedContent()
-        let css = HtmlManager.previewStyle()
+        let css = HtmlManager.previewStyle(notePage: true)
         let useGithubLineBreak = UserDefaultsManagement.editorLineBreak == "Github"
         // A saved .html is opened from a file too, where YouTube shows Error
         // 153 without a Referer, so its frames go through the same relay as
@@ -748,7 +748,7 @@ extension MPreviewView {
         let rendered =
             renderMarkdownHTML(markdown: markdown, useGithubLineBreak: useGithubLineBreak, documentLanguage: LanguageType.current.documentLanguage)
             .map(PreviewMedia.relayedYouTubeFrames) ?? markdown
-        let page = (try? HtmlManager.htmlFromTemplate(rendered, css: css, currentName: vc.exportTitle)) ?? rendered
+        let page = (try? HtmlManager.htmlFromTemplate(rendered, css: css, currentName: vc.exportTitle, notePage: true)) ?? rendered
         let imagesStorage = note.project.url
         let filename = note.getExportTitle()
 

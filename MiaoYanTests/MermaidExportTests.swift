@@ -1,3 +1,5 @@
+import Network
+import PDFKit
 import WebKit
 import XCTest
 
@@ -1114,6 +1116,259 @@ final class MermaidExportTests: XCTestCase {
         XCTAssertFalse(mediaFiles.contains { $0.hasSuffix(".gif") }, "Lazy 1x1 placeholder GIF must never be embedded: \(mediaFiles)")
         XCTAssertGreaterThanOrEqual(mediaFiles.count, 4, "Expected eager PNG, lazy PNG, transcoded TIFF, and Mermaid PNG in word/media, got \(mediaFiles)")
     }
+
+    @MainActor
+    private func wordNote(_ markdown: String) throws -> Note {
+        let url = tempDirectory.appendingPathComponent("word-\(UUID().uuidString).md")
+        try markdown.write(to: url, atomically: true, encoding: .utf8)
+        let note = Note(url: url, with: Project(url: tempDirectory, label: "word-export-test", isRoot: true))
+        note.reload()
+        return note
+    }
+
+    @MainActor
+    private func runWordExport(_ note: Note) async -> Data? {
+        let controller = WordExportController(note: note, title: "Word", baseURL: HtmlManager.previewBundleURL(), host: nil)
+        return await withCheckedContinuation { continuation in
+            controller.run { continuation.resume(returning: $0) }
+        }
+    }
+
+    /// The document's XML and its pictures.
+    @MainActor
+    private func exportedWord(_ markdown: String) async throws -> (xml: String, images: [NSBitmapImageRep]) {
+        let exported = await runWordExport(try wordNote(markdown))
+        let folder = tempDirectory.appendingPathComponent("docx-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let file = folder.appendingPathComponent("note.docx")
+        try XCTUnwrap(exported).write(to: file)
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/unzip")
+        process.arguments = ["-qq", file.path, "-d", folder.path]
+        try process.run()
+        process.waitUntilExit()
+        let media = folder.appendingPathComponent("word/media", isDirectory: true)
+        let files = (try? FileManager.default.contentsOfDirectory(at: media, includingPropertiesForKeys: nil)) ?? []
+        let images = files.compactMap { url in (try? Data(contentsOf: url)).flatMap(NSBitmapImageRep.init(data:)) }
+        return (try String(contentsOf: folder.appendingPathComponent("word/document.xml"), encoding: .utf8), images)
+    }
+
+    /// The widths pictures show at in the document, in CSS pixels (9525 EMU each).
+    private func shownWidths(_ xml: String) throws -> [Int] {
+        let regex = try NSRegularExpression(pattern: #"<wp:extent cx="(\d+)""#)
+        return regex.matches(in: xml, range: NSRange(xml.startIndex..., in: xml)).compactMap { match in
+            Range(match.range(at: 1), in: xml).flatMap { Int(xml[$0]) }.map { Int((Double($0) / 9525).rounded()) }
+        }
+    }
+
+    private static func svg(_ width: Int, _ height: Int) -> String {
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"\(width)\" height=\"\(height)\"><rect width=\"\(width)\" height=\"\(height)\" fill=\"#1C5D33\"/></svg>"
+    }
+
+    /// ImageIO reads no SVG, so a `.svg` picture was left out of the Word file.
+    /// It goes in as a PNG of twice the size it shows at; one that cannot be
+    /// drawn leaves its alt text.
+    @MainActor
+    func testWordExportDrawsSVGImages() async throws {
+        try Data("\u{FEFF}<?xml version=\"1.0\"?>\n\(Self.svg(120, 80))".utf8).write(to: tempDirectory.appendingPathComponent("chart.svg"))
+        try Data("<svg xmlns=\"http://www.w3.org/2000/svg\"><rect".utf8).write(to: tempDirectory.appendingPathComponent("broken.svg"))
+        let word = try await exportedWord(
+            "![Chart](chart.svg)\n\n![Broken drawing](broken.svg)\n\nEnd")
+        XCTAssertEqual(word.images.map(\.pixelsWide), [240])
+        XCTAssertEqual(try shownWidths(word.xml), [120])
+        XCTAssertTrue(word.xml.contains("[Broken drawing]"))
+        XCTAssertFalse(word.xml.contains("svgBlip"))
+    }
+
+    /// A PlantUML block is an image from the server over its hidden source.
+    /// Word gets the drawing, or the source when it cannot be drawn.
+    @MainActor
+    func testWordExportKeepsPlantUMLAsAPictureOrItsSource() async throws {
+        for drawable in [true, false] {
+            let webView = makeWebView()
+            let js = downViewBundleURL.appendingPathComponent("js", isDirectory: true)
+            let scripts = ["docx.min.js", "word-export.js"].map { "<script src=\"\(js.appendingPathComponent($0).absoluteString)\"></script>" }.joined()
+            let page = """
+                <!doctype html><html><head><meta charset="utf-8">\(scripts)</head><body><div id="write"><p>Start</p>
+                <pre class="plantuml-container"><div class="diagram-loading">Loading</div><img class="plantuml-image" src="https://plantuml.invalid/a"><code
+                class="language-plantuml" style="display: none">Alice -> Bob: Hi</code></pre></div></body></html>
+                """
+            let url = tempDirectory.appendingPathComponent("plantuml-\(drawable).html")
+            try page.write(to: url, atomically: true, encoding: .utf8)
+            webView.loadFileURL(url, allowingReadAccessTo: URL(fileURLWithPath: "/"))
+            try await waitFor(webView, "document.readyState === 'complete' && !!window.MiaoYanWordExport")
+            let svgs = drawable ? ["https://plantuml.invalid/a": Data(Self.svg(90, 60).utf8).base64EncodedString()] : [:]
+            let result = try await webView.callAsyncJavaScript(
+                "return await window.MiaoYanWordExport.exportDocx(options);", arguments: ["options": ["title": "T", "images": [:], "svgs": svgs] as [String: Any]],
+                in: nil, contentWorld: .page)
+            let folder = tempDirectory.appendingPathComponent("plantuml-\(drawable)", isDirectory: true)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            let file = folder.appendingPathComponent("a.docx")
+            try XCTUnwrap((result as? String).flatMap { Data(base64Encoded: $0) }).write(to: file)
+            let process = Process()
+            process.executableURL = URL(fileURLWithPath: "/usr/bin/unzip")
+            process.arguments = ["-qq", file.path, "-d", folder.path]
+            try process.run()
+            process.waitUntilExit()
+            let xml = try String(contentsOf: folder.appendingPathComponent("word/document.xml"), encoding: .utf8)
+            XCTAssertEqual(try shownWidths(xml), drawable ? [90] : [])
+            XCTAssertEqual(xml.contains("Bob: Hi"), !drawable)
+            XCTAssertFalse(xml.contains("Loading"))
+        }
+    }
+
+    /// The width a note writes on an image, in pixels or as a share of the
+    /// text, was read by the page and lost on the way to Word.
+    @MainActor
+    func testWordExportKeepsAnImagesInlineWidth() async throws {
+        let bitmap = try XCTUnwrap(
+            NSBitmapImageRep(
+                bitmapDataPlanes: nil, pixelsWide: 400, pixelsHigh: 200, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+        try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(to: tempDirectory.appendingPathComponent("wide.png"))
+        let word = try await exportedWord(
+            """
+            <img src="wide.png" style="width:200px">
+
+            <img src="wide.png" style="width: 30%">
+
+            <img src="wide.png" width="100">
+
+            ![](wide.png)
+            """)
+        let share = Locale.current.regionCode.map { ["US", "CA", "MX"].contains($0) } == true ? 187 : 180
+        XCTAssertEqual(try shownWidths(word.xml), [200, share, 100, 400])
+    }
+
+    /// 15 MB is the limit for a download. A picture on disk over it is scaled
+    /// down like any other large one.
+    func testWordExportScalesDownALocalImageOverTheDownloadLimit() throws {
+        let side = 2400
+        let bitmap = try XCTUnwrap(
+            NSBitmapImageRep(
+                bitmapDataPlanes: nil, pixelsWide: side, pixelsHigh: side, bitsPerSample: 8, samplesPerPixel: 3, hasAlpha: false, isPlanar: false,
+                colorSpaceName: .deviceRGB, bytesPerRow: side * 3, bitsPerPixel: 24))
+        let tiff = try XCTUnwrap(bitmap.representation(using: .tiff, properties: [.compressionMethod: NSBitmapImageRep.TIFFCompression.none]))
+        XCTAssertGreaterThan(tiff.count, 15 * 1024 * 1024)
+        let data = try XCTUnwrap(WordExportController.normalizeImageForWord(tiff))
+        XCTAssertLessThan(data.count, 15 * 1024 * 1024)
+        XCTAssertEqual(NSBitmapImageRep(data: data)?.pixelsWide, 1600)
+    }
+
+    /// Word and HTML export write the note. While its slides were showing they
+    /// filled the slide template and took the slides' type size.
+    @MainActor
+    func testNoteExportsUseTheNotePageWhileSlidesShow() throws {
+        let previous = (UserDefaultsManagement.magicPPT, UserDefaultsManagement.presentation, UserDefaultsManagement.preview)
+        UserDefaultsManagement.magicPPT = true
+        UserDefaultsManagement.isOnExportHtml = true
+        defer {
+            UserDefaultsManagement.isOnExportHtml = false
+            UserDefaultsManagement.magicPPT = previous.0
+            UserDefaultsManagement.presentation = previous.1
+            UserDefaultsManagement.preview = previous.2
+        }
+        let css = HtmlManager.previewStyle(notePage: true)
+        XCTAssertTrue(css.contains("max-width: 760px"))
+        XCTAssertFalse(css.contains("--r-main-font"))
+        let page = try HtmlManager.htmlFromTemplate("<p>Body</p>", css: css, currentName: "Note", notePage: true)
+        XCTAssertTrue(page.contains("<p>Body</p>"))
+        XCTAssertFalse(page.contains("class=\"reveal\""))
+
+        UserDefaultsManagement.isOnExportHtml = false
+        let word = WordExportController.buildLightModeHTML(for: try wordNote("# Title\n\nBody"), title: "Note")
+        XCTAssertTrue(word.contains("id=\"write\""))
+        XCTAssertFalse(word.contains("class=\"reveal\""))
+    }
+
+    /// A web process that ended left the export waiting out its 30 seconds,
+    /// and no failure said why.
+    @MainActor
+    func testWordExportEndsAtOnceWhenItsWebProcessDoes() async throws {
+        let note = try wordNote("# Title\n\nBody")
+        let known = Set(NSApp.windows.map(ObjectIdentifier.init))
+        let controller = WordExportController(note: note, title: "Word", baseURL: HtmlManager.previewBundleURL(), host: nil)
+        let started = Date()
+        let data: Data? = await withCheckedContinuation { continuation in
+            controller.run { continuation.resume(returning: $0) }
+            let window = NSApp.windows.first { !known.contains(ObjectIdentifier($0)) && $0.contentView is WKWebView }
+            window?.contentView?.perform(NSSelectorFromString("_killWebContentProcess"))
+        }
+        XCTAssertNil(data)
+        XCTAssertLessThan(Date().timeIntervalSince(started), 10)
+        let library = try XCTUnwrap(FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask).first)
+        let log = try String(contentsOf: library.appendingPathComponent("Logs/MiaoYan/diagnostics.log"), encoding: .utf8)
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let entry = try XCTUnwrap(log.split(separator: "\n").last { $0.contains("WordExportController.webProcess") })
+        let fields = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(entry.utf8)) as? [String: String])
+        let recorded = try XCTUnwrap(fields["ts"].flatMap(formatter.date(from:)))
+        XCTAssertGreaterThan(recorded, started.addingTimeInterval(-0.01))
+    }
+
+    /// A picture whose server never finishes costs only itself: the download
+    /// stops with time left to build the document.
+    @MainActor
+    func testWordExportLeavesOutARemoteImageThatIsTooSlow() async throws {
+        for elapsed in [0.0, 10, 17, 24, 29] {
+            let time = WordExportController.remoteImageTime(elapsed: elapsed)
+            XCTAssertGreaterThanOrEqual(time, 1)
+            XCTAssertLessThanOrEqual(time, max(1, 25 - elapsed))
+        }
+        let listener = try NWListener(using: .tcp, on: .any)
+        listener.newConnectionHandler = { connection in
+            connection.start(queue: .global())
+            connection.send(content: Data("HTTP/1.1 200 OK\r\nContent-Length: 1000\r\n\r\n".utf8), completion: .idempotent)
+            Self.drip(into: connection)
+        }
+        listener.start(queue: .global())
+        defer { listener.cancel() }
+        while (listener.port?.rawValue ?? 0) == 0 { try await Task.sleep(nanoseconds: 20_000_000) }
+        let source = "http://127.0.0.1:\(try XCTUnwrap(listener.port).rawValue)/slow.png"
+        let started = Date()
+        let found = await WordExportController.resolveImageBytes(for: [source], remoteTime: 1.5)
+        XCTAssertTrue(found.images.isEmpty && found.svgs.isEmpty)
+        XCTAssertLessThan(Date().timeIntervalSince(started), 5)
+    }
+
+    nonisolated private static func drip(into connection: NWConnection) {
+        DispatchQueue.global().asyncAfter(deadline: .now() + 0.3) {
+            guard connection.state == .ready else { return }
+            connection.send(content: Data([0x89]), completion: .idempotent)
+            drip(into: connection)
+        }
+    }
+
+    /// Drawn as an image, a Markmap lost the styles its labels were measured
+    /// with: long labels lost their ends and formulas went missing, and inline
+    /// code stood one letter per line. `公式` keeps both nodes to their ends.
+    @MainActor
+    func testWordExportDrawsAMarkmapsLabelsWhole() async throws {
+        let word = try await exportedWord(
+            """
+            ```markmap
+            # 公式
+            ## 质能 $E=mc^2$
+            ## `inline code` 节点
+            ```
+            """)
+        let map = try XCTUnwrap(word.images.first)
+        /// Grey ink, which is text: the branches are green and purple.
+        func ink(_ xs: Range<Double>, _ ys: Range<Double>) -> Int {
+            var count = 0
+            for x in Int(xs.lowerBound * Double(map.pixelsWide))..<Int(xs.upperBound * Double(map.pixelsWide)) {
+                for y in Int(ys.lowerBound * Double(map.pixelsHigh))..<Int(ys.upperBound * Double(map.pixelsHigh)) {
+                    guard let color = map.colorAt(x: x, y: y)?.usingColorSpace(.sRGB), color.alphaComponent > 0.6 else { continue }
+                    let parts = [color.redComponent, color.greenComponent, color.blueComponent]
+                    if let high = parts.max(), let low = parts.min(), high < 0.4, high - low < 0.05 { count += 1 }
+                }
+            }
+            return count
+        }
+        XCTAssertGreaterThan(ink(0.62..<0.85, 0..<0.5), 100, "the formula")
+        XCTAssertGreaterThan(ink(0.83..<0.97, 0.5..<1), 100, "the word after the code")
+    }
+
 }
 
 @available(macOS 12.0, *)

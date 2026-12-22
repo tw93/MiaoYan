@@ -306,3 +306,12 @@ pre:has(.language-mermaid) {
   overflow-wrap: normal;
   word-break: normal;
 }
+
+/* The map sits in a code block, whose rules made inline code in a node a
+   block of its own, one letter per line. */
+.markmap-foreign :not(pre) > code:not(.hljs) {
+  display: inline;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}

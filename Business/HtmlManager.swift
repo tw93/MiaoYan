@@ -337,7 +337,7 @@ class HtmlManager {
     }()
 
     @MainActor
-    static func previewStyle() -> String {
+    static func previewStyle(notePage: Bool = false) -> String {
         // Add font configuration
         let previewFontName = UserDefaultsManagement.previewFontName
         let textStack = FontCatalog.fontStack(forStored: previewFontName)
@@ -346,14 +346,14 @@ class HtmlManager {
             ? textStack : "\"\(UserDefaultsManagement.codeFontName)\", \(codeFontStack)"
         let fontConfig = ":root { --text-font: \(textStack); --code-text-font: \(codeStack); }"
 
-        if UserDefaultsManagement.magicPPT {
+        if UserDefaultsManagement.magicPPT, !notePage {
             // ppt.html loads reveal's stylesheets, not base.css, so none of the
             // variables above have a consumer there. `--r-main-font` and
             // `--r-main-font-size` are the ones reveal reads (#588).
             return "\(fontConfig) :root { --r-main-font: \(textStack); --r-main-font-size: \(UserDefaultsManagement.presentationFontSize)px;}"
         }
 
-        if UserDefaultsManagement.presentation {
+        if UserDefaultsManagement.presentation, !notePage {
             return "html {font-size: \(UserDefaultsManagement.presentationFontSize)px} \(fontConfig) #write { max-width: 100%;}"
         } else {
             let paddingStyle = UserDefaultsManagement.isOnExportHtml ? " padding-top: 24px" : ""
@@ -1007,8 +1007,8 @@ class HtmlManager {
     }
 
     @MainActor
-    static func getBaseURL(bundle: Bundle) -> URL? {
-        let resourceName = UserDefaultsManagement.magicPPT ? "ppt" : "index"
+    static func getBaseURL(bundle: Bundle, slides: Bool = UserDefaultsManagement.magicPPT) -> URL? {
+        let resourceName = slides ? "ppt" : "index"
         return bundle.url(forResource: resourceName, withExtension: "html")
     }
 
@@ -1082,17 +1082,22 @@ class HtmlManager {
             .replacingOccurrences(of: "<head>", with: "<head>\n  <meta http-equiv=\"Content-Security-Policy\" content=\"\(policy)\">")
     }
 
+    /// `notePage` asks for the note's own page while its slides are showing,
+    /// here and in `previewStyle`: Word and HTML export write the note.
     @MainActor
-    static func htmlFromTemplate(_ htmlString: String, css: String, currentName: String, forceLightMode: Bool = false) throws -> String {
+    static func htmlFromTemplate(
+        _ htmlString: String, css: String, currentName: String, forceLightMode: Bool = false, notePage: Bool = false
+    ) throws -> String {
+        let slides = UserDefaultsManagement.magicPPT && !notePage
         guard let bundle = getDownViewBundle(),
-            let baseURL = getBaseURL(bundle: bundle)
+            let baseURL = getBaseURL(bundle: bundle, slides: slides)
         else {
             return ""
         }
 
         let template = withScriptPolicy(
             try String(contentsOf: baseURL, encoding: .utf8),
-            exporting: UserDefaultsManagement.isOnExportHtml, slides: UserDefaultsManagement.magicPPT)
+            exporting: UserDefaultsManagement.isOnExportHtml, slides: slides)
 
         let downMeta = UserDefaultsManagement.isOnExportHtml ? "<base href=\"\(cdnBaseURL)/DownView.bundle/\">" : ""
         let customCSS = (!forceLightMode && UserDataService.instance.isDark) ? "darkmode" : "lightmode"
@@ -1110,7 +1115,7 @@ class HtmlManager {
             replacements["DOWN_EXPORT_TYPE"] = "ppt"
         }
 
-        if UserDefaultsManagement.magicPPT {
+        if slides {
             replacements["DOWN_THEME"] = getPPTTheme()
             replacements["DOWN_RAW"] = prepareMarkdownForPPT(htmlString)
             return applyTemplateReplacements(template, replacements: replacements)

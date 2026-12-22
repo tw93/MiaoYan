@@ -109,10 +109,81 @@
     return out.join('; ');
   }
 
+  // Draws SVG text to a PNG `scale` times its size.
+  function rasterize(xml, w, h, scale) {
+    return new Promise(function (resolve) {
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var canvas = document.createElement('canvas');
+          canvas.width = Math.round(w * scale);
+          canvas.height = Math.round(h * scale);
+          var ctx = canvas.getContext('2d');
+          ctx.scale(scale, scale);
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve({ src: canvas.toDataURL('image/png'), width: w });
+        } catch (e) {
+          resolve(null);
+        }
+      };
+      img.onerror = function () { resolve(null); };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+    });
+  }
+
+  // Drawn as an image, a diagram loses the page's stylesheets. A Markmap's
+  // labels were measured with them, so without them they were cut and lost
+  // their formulas. Mermaid carries a sheet of its own; only the paper behind
+  // its line labels, a variable of the page, turned dark.
+  var LABEL_COLOURS = ['color', 'background-color'];
+  var MARKMAP_STYLES = LABEL_COLOURS.concat([
+    'display', 'visibility', 'opacity', 'fill', 'fill-opacity', 'stroke', 'stroke-width',
+    'stroke-dasharray', 'stroke-opacity', 'font-family', 'font-size', 'font-style', 'font-weight',
+    'letter-spacing', 'line-height', 'text-align', 'text-anchor', 'dominant-baseline', 'white-space',
+    'word-break', 'overflow-wrap', 'overflow', 'max-width', 'vertical-align', 'box-sizing',
+    'border-radius'
+  ]);
+  SIDES.forEach(function (s) {
+    MARKMAP_STYLES.push('margin-' + s, 'padding-' + s, 'border-' + s + '-width', 'border-' + s + '-style', 'border-' + s + '-color');
+  });
+
+  function keepStyles(from, to, selector, styles) {
+    var targets = to.querySelectorAll(selector);
+    each(from, selector, function (el, i) {
+      if (!targets[i].style || el.localName === 'style') return;
+      var cs = window.getComputedStyle(el);
+      styles.forEach(function (k) {
+        var v = cs.getPropertyValue(k);
+        if (v) targets[i].style.setProperty(k, v);
+      });
+    });
+  }
+
+  // Where a Markmap is drawn in its box. The box is as tall as the map might
+  // need and was fitted to the page's column, so Word gets the map alone.
+  function markmapBounds(svg) {
+    var g = svg.closest('.language-markmap') && svg.querySelector(':scope > g');
+    if (!g || svg.hasAttribute('viewBox')) return null;
+    var box = svg.getBoundingClientRect();
+    // A label reaches past its foreignObject, which the group's own box leaves out.
+    var rects = [g].concat(Array.prototype.slice.call(g.querySelectorAll('foreignObject *'))).map(function (el) {
+      return el.getBoundingClientRect();
+    }).filter(function (r) { return r.width > 0 && r.height > 0; });
+    if (!rects.length) return null;
+    function edge(pick, side) { return pick.apply(null, rects.map(function (r) { return r[side]; })); }
+    var left = edge(Math.min, 'left');
+    var top = edge(Math.min, 'top');
+    return [
+      left - box.left - 8, top - box.top - 8,
+      edge(Math.max, 'right') - left + 16, edge(Math.max, 'bottom') - top + 16
+    ];
+  }
+
   function diagramImage(svg) {
     var r = svg.getBoundingClientRect();
-    var w = Math.round(r.width);
-    var h = Math.round(r.height);
+    var map = markmapBounds(svg);
+    var w = Math.round(map ? map[2] : r.width);
+    var h = Math.round(map ? map[3] : r.height);
     if (!w || !h) {
       var vb = svg.getAttribute('viewBox');
       if (vb) {
@@ -129,27 +200,72 @@
     copy.setAttribute('width', w);
     copy.setAttribute('height', h);
     copy.style.maxWidth = 'none';
+    if (map) {
+      copy.setAttribute('viewBox', map.join(' '));
+      copy.style.width = w + 'px';
+      copy.style.height = h + 'px';
+      copy.style.minHeight = '0';
+      keepStyles(svg, copy, '*', MARKMAP_STYLES);
+    } else {
+      keepStyles(svg, copy, 'foreignObject *', LABEL_COLOURS);
+    }
     var xml = new XMLSerializer().serializeToString(copy);
-    return new Promise(function (resolve) {
-      var img = new Image();
-      img.onload = function () {
-        try {
-          var scale = Math.min(2, 2400 / Math.max(w, h, 1));
-          if (scale < 1) scale = 1;
-          var canvas = document.createElement('canvas');
-          canvas.width = Math.round(w * scale);
-          canvas.height = Math.round(h * scale);
-          var ctx = canvas.getContext('2d');
-          ctx.scale(scale, scale);
-          ctx.drawImage(img, 0, 0, w, h);
-          resolve({ src: canvas.toDataURL('image/png'), width: w });
-        } catch (e) {
-          resolve(null);
-        }
-      };
-      img.onerror = function () { resolve(null); };
-      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+    return rasterize(xml, w, h, Math.max(1, Math.min(2, 2400 / Math.max(w, h, 1))));
+  }
+
+  var SVG_UNITS = { px: 1, pt: 4 / 3, pc: 16, 'in': 96, cm: 96 / 2.54, mm: 96 / 25.4, em: 16, ex: 8 };
+
+  function svgLength(value) {
+    var m = /^\s*(\d*\.?\d+)\s*([a-z]*)\s*$/i.exec(value || '');
+    return m ? parseFloat(m[1]) * (m[2] ? SVG_UNITS[m[2].toLowerCase()] || 0 : 1) : 0;
+  }
+
+  // The text of an SVG image: the file the app read, or the data URL itself.
+  function svgText(src, svgs) {
+    if (svgs[src]) return svgs[src];
+    if (!/^data:image\/svg\+xml/i.test(src)) return null;
+    var comma = src.indexOf(',');
+    var body = src.slice(comma + 1);
+    try {
+      return /;base64$/i.test(src.slice(0, comma)) ? new TextDecoder().decode(decodeBase64(body)) : decodeURIComponent(body);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // An SVG image as a PNG with two pixels for each one it shows at in Word.
+  function svgImage(img, xml, pageWidth) {
+    var root = new DOMParser().parseFromString(xml, 'image/svg+xml').documentElement;
+    if (!root || root.localName !== 'svg' || root.querySelector('parsererror')) return Promise.resolve(null);
+    var w = svgLength(root.getAttribute('width'));
+    var h = svgLength(root.getAttribute('height'));
+    var box = (root.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+    var ratio = box.length === 4 && box[2] > 0 && box[3] > 0 ? box[2] / box[3] : 0;
+    if (!w && !h && ratio) { w = box[2]; h = box[3]; }
+    if (!w) w = h && ratio ? h * ratio : 300;
+    if (!h) h = ratio ? w / ratio : 150;
+    root.setAttribute('width', w);
+    root.setAttribute('height', h);
+    root.style.removeProperty('width');
+    root.style.removeProperty('height');
+
+    var loaded = img.complete && img.naturalWidth > 0 ? img.getBoundingClientRect().width : 0;
+    var shown = Math.min(Number(img.getAttribute('data-width')) || Number(img.getAttribute('width')) || loaded || w, pageWidth);
+    var scale = Math.min(2 * Math.max(1, shown / w), Math.sqrt(16e6 / (w * h)));
+    return rasterize(new XMLSerializer().serializeToString(root), w, h, scale).then(function (image) {
+      return image && { src: image.src, width: Math.max(1, Math.round(shown)) };
     });
+  }
+
+  // A PlantUML block holds its image and, hidden, its source; one of the two goes to Word.
+  function settlePlantuml(img, drawn) {
+    var block = img.parentNode;
+    var code = img.classList.contains('plantuml-image') && block.querySelector('code.language-plantuml');
+    if (!code) return;
+    each(block, '.diagram-loading', function (el) { el.remove(); });
+    img.style.display = drawn ? 'block' : 'none';
+    code.style.display = drawn ? 'none' : 'block';
+    if (!drawn) block.classList.remove('plantuml-container', 'plantuml-image-container');
   }
 
   function unlazyImages(root) {
@@ -194,7 +310,7 @@
     box.insertBefore(h1, box.firstChild);
   }
 
-  function buildStyledHTML(page, title, imageMap) {
+  function buildStyledHTML(page, title, imageMap, svgs) {
     var write = document.getElementById('write') || document.body;
     if (!write) return Promise.reject(new Error('No content container'));
 
@@ -227,7 +343,33 @@
       return arr.indexOf(svg) === idx;
     });
 
-    return Promise.all(diagramNodes.map(diagramImage)).then(function (rendered) {
+    // The width a note gives an image, in pixels or as a share of its column.
+    var images = Array.prototype.slice.call(box.querySelectorAll('img'));
+    images.forEach(function (img) {
+      var asked = img.style.width || (/%\s*$/.test(img.getAttribute('width') || '') ? 'share' : 'auto');
+      var width = win.getComputedStyle(img).width;
+      if (asked === 'auto' || !/px$/.test(width) || !(parseFloat(width) > 0)) return;
+      img.setAttribute('data-width', String(Math.min(Math.round(parseFloat(width)), page.text)));
+    });
+
+    var svgsDrawn = Promise.all(images.map(function (img) {
+      var xml = svgText((img.getAttribute('src') || '').trim(), svgs);
+      if (!xml) return null;
+      return svgImage(img, xml, page.text).then(function (image) {
+        if (!image) {
+          img.setAttribute('data-undrawn', '');
+          return;
+        }
+        img.src = image.src;
+        img.setAttribute('data-width', String(image.width));
+        if (img.classList.contains('plantuml-image')) img.setAttribute('data-centered', '');
+        settlePlantuml(img, true);
+      });
+    }));
+
+    return svgsDrawn.then(function () {
+      return Promise.all(diagramNodes.map(diagramImage));
+    }).then(function (rendered) {
       rendered.forEach(function (image, i) {
         var svg = diagramNodes[i];
         if (!image || !svg || !svg.parentNode) return;
@@ -235,6 +377,7 @@
         img.src = image.src;
         img.alt = '';
         img.setAttribute('data-width', String(Math.min(image.width, page.text)));
+        img.setAttribute('data-centered', '');
         svg.parentNode.replaceChild(img, svg);
       });
 
@@ -268,7 +411,8 @@
           img.remove();
           return;
         }
-        if (/^data:/i.test(src) || imageMap[src]) return;
+        if (!img.hasAttribute('data-undrawn') && (/^data:/i.test(src) || imageMap[src])) return;
+        settlePlantuml(img, false);
         var alt = (img.getAttribute('alt') || '').trim();
         if (alt) {
           var span = doc.createElement('span');
@@ -323,8 +467,8 @@
 
       each(box, 'img[data-width]', function (img) {
         img.style.width = img.getAttribute('data-width') + 'px';
-        img.style.margin = '0 auto';
-        img.removeAttribute('data-width');
+        if (img.hasAttribute('data-centered')) img.style.margin = '0 auto';
+        ['data-width', 'data-centered', 'width', 'height'].forEach(function (k) { img.removeAttribute(k); });
       });
       each(box, 'table, .table-scroll', function (el) {
         el.setAttribute('data-ignore-width', '');
@@ -364,6 +508,10 @@
     var title = typeof options.title === 'string' ? options.title.trim() : '';
     var rawImages = options.images || {};
     var imageMap = {};
+    var svgs = {};
+    Object.keys(options.svgs || {}).forEach(function (src) {
+      svgs[src] = new TextDecoder().decode(decodeBase64(options.svgs[src]));
+    });
     Object.keys(rawImages).forEach(function (src) {
       try {
         var b64 = rawImages[src];
@@ -375,7 +523,7 @@
       }
     });
 
-    return buildStyledHTML(page, title, imageMap).then(function (html) {
+    return buildStyledHTML(page, title, imageMap, svgs).then(function (html) {
       var children = docxHtml.htmlToContent(html, {
         images: imageMap,
         onWarning: function () {}
