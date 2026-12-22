@@ -892,6 +892,38 @@ final class NoteSaveDebounceTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: deletedURL.path))
     }
 
+    /// iCloud keeps one version when two devices wrote at once; the Mac
+    /// showed no trace of the other. Each is copied into history once.
+    @MainActor
+    func testConflictVersionsAreCopiedIntoHistoryOnce() async throws {
+        let (note, _) = try loadedNote("conflicted-\(UUID().uuidString).md", "this Mac")
+        let manager = NoteVersionManager.shared
+        defer {
+            manager.removeVersions(for: note)
+            manager.waitForPendingWork()
+        }
+        let unreadable = Set(["iPad|2"])
+        func list(_ ids: [String], offline: Set<String> = []) -> @Sendable (URL) -> [NoteVersionManager.ConflictVersion] {
+            { _ in ids.map { id in .init(id: id, text: { offline.contains(id) ? nil : "from \(id)" }) } }
+        }
+
+        let first = await manager.keepConflictVersions(of: note.url, list: list(["iPhone|1", "iPad|2"], offline: unreadable))
+        XCTAssertEqual(first, 1)
+        XCTAssertEqual(versionTexts(of: note), ["from iPhone|1"])
+        let second = await manager.keepConflictVersions(of: note.url, list: list(["iPhone|1", "iPad|2"]))
+        XCTAssertEqual(second, 1, "one that could not be read is tried on the next open")
+        let again = await manager.keepConflictVersions(of: note.url, list: list(["iPhone|1", "iPad|2"]))
+        XCTAssertEqual(again, 0)
+
+        // A rename takes the history along, and what was copied with it.
+        let renamed = note.url.deletingLastPathComponent().appendingPathComponent("renamed-\(UUID().uuidString).md")
+        XCTAssertTrue(note.move(to: renamed))
+        let afterRename = await manager.keepConflictVersions(of: renamed, list: list(["iPhone|1", "iPad|2", "Mac|3"]))
+        XCTAssertEqual(afterRename, 1)
+        XCTAssertEqual(Set(versionTexts(of: note)), ["from iPhone|1", "from iPad|2", "from Mac|3"])
+        XCTAssertTrue(NoteVersionManager.unresolvedVersions(of: renamed).isEmpty, "a file with no conflict has none")
+    }
+
     /// Each typing pause asks the watcher to re-check the open note; while
     /// its save was pending every request started its own delayed re-check,
     /// each ending in a main-thread read of the file.

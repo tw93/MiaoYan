@@ -589,7 +589,7 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
         let epoch = fillEpoch
         currentFillTask?.cancel()
 
-        note.invalidateIfChangedOnDisk()
+        note.checkDiskBeforeOpening()
         if note.isContentLoaded {
             applyNoteContent(note: note, options: options, viewController: viewController)
         } else {

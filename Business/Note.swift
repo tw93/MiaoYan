@@ -298,6 +298,17 @@ public class Note: NSObject {
         return true
     }
 
+    /// What every open does first: text changed elsewhere is read again, and
+    /// versions iCloud set aside when two devices wrote at once, which nothing
+    /// else on the Mac shows, are copied into version history.
+    func checkDiskBeforeOpening() {
+        invalidateIfChangedOnDisk()
+        Task {
+            guard await NoteVersionManager.shared.keepConflictVersions(of: url) > 0 else { return }
+            _ = Self.showFailure(I18n.str("This note changed elsewhere. That version is in version history"))
+        }
+    }
+
     func loadModifiedLocalAt() {
         guard let modifiedAt = getFileModifiedDate() else {
             modifiedLocalAt = Date()

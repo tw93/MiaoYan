@@ -59,27 +59,102 @@ final class NoteVersionManager: @unchecked Sendable {
                 return
             }
 
-            let dir = self.versionsRoot.appendingPathComponent(key)
-            let written: URL?
             do {
-                written = try NoteVersionFiles.save(text, in: dir, exact: exact)
+                _ = try self.write(text, key: key, exact: exact)
             } catch {
                 // Not marked as saved, so the next save tries again instead of
                 // skipping the whole interval without a snapshot.
                 DispatchQueue.main.async { AppDelegate.trackError(error, context: "NoteVersionManager.saveVersion") }
-                return
-            }
-            // The same text as the newest version writes nothing.
-            guard written != nil else { return }
-
-            self.lastSaved[key] = Date()
-            let size = Int64(text.utf8.count)
-            if let history = self.historySize, history + size <= NoteVersionFiles.budget {
-                self.historySize = history + size
-            } else {
-                self.historySize = NoteVersionFiles.keepWithinBudget(root: self.versionsRoot, budget: NoteVersionFiles.budget)
             }
         }
+    }
+
+    /// On `queue`. The same text as the newest version writes nothing and
+    /// returns false.
+    private func write(_ text: String, key: String, exact: Bool) throws -> Bool {
+        guard try NoteVersionFiles.save(text, in: versionsRoot.appendingPathComponent(key), exact: exact) != nil else { return false }
+        lastSaved[key] = Date()
+        let size = Int64(text.utf8.count)
+        if let history = historySize, history + size <= NoteVersionFiles.budget {
+            historySize = history + size
+        } else {
+            historySize = NoteVersionFiles.keepWithinBudget(root: versionsRoot, budget: NoteVersionFiles.budget)
+        }
+        return true
+    }
+
+    /// A version iCloud set aside when two devices wrote one note.
+    struct ConflictVersion {
+        /// Which save it is: the device's name and the save's date.
+        let id: String
+        /// Nil when it cannot be read now, such as offline.
+        let text: () -> String?
+    }
+
+    /// The unresolved versions copied so far, by note key and `id`: they stay
+    /// unresolved, for the iPhone to offer, and every open finds them again.
+    private static let copiedConflictsKey = "ConflictVersionsCopied"
+
+    private func copiedConflicts(_ key: String) -> [String] {
+        (UserDefaults.standard.dictionary(forKey: Self.copiedConflictsKey)?[key] as? [String]) ?? []
+    }
+
+    private func setCopiedConflicts(_ ids: [String]?, for key: String) {
+        var all = UserDefaults.standard.dictionary(forKey: Self.copiedConflictsKey) ?? [:]
+        guard ids != nil || all[key] != nil else { return }
+        all[key] = ids
+        UserDefaults.standard.set(all, forKey: Self.copiedConflictsKey)
+    }
+
+    /// Copies each unresolved conflict version of the note at `url` into its
+    /// history once and returns how many it added. The versions themselves are
+    /// neither resolved nor removed.
+    func keepConflictVersions(
+        of url: URL, list: @escaping @Sendable (URL) -> [ConflictVersion] = NoteVersionManager.unresolvedVersions
+    ) async -> Int {
+        let key = versionKey(for: url)
+        let copied = copiedConflicts(key)
+        // Read outside `queue`: a version still online would hold every save.
+        let (current, unread) = await Task.detached(priority: .utility) {
+            let versions = list(url)
+            return (
+                versions.map(\.id),
+                versions.filter { !copied.contains($0.id) }.compactMap { version in version.text().map { (id: version.id, text: $0) } }
+            )
+        }.value
+        guard !unread.isEmpty else { return 0 }
+        return await withCheckedContinuation { continuation in
+            queue.async { [self] in
+                // Another open may have copied them meanwhile; ones resolved
+                // since are forgotten.
+                var done = copiedConflicts(key)
+                var added = 0
+                for version in unread where !done.contains(version.id) {
+                    do {
+                        let isBlank = version.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                        if !isBlank, try write(version.text, key: key, exact: true) { added += 1 }
+                        done.append(version.id)
+                    } catch {
+                        DispatchQueue.main.async { AppDelegate.trackError(error, context: "NoteVersionManager.keepConflictVersions") }
+                    }
+                }
+                setCopiedConflicts(done.filter(current.contains), for: key)
+                continuation.resume(returning: added)
+            }
+        }
+    }
+
+    /// iCloud's own list, oldest first, as history orders versions by when
+    /// they were written into it. A file outside iCloud has none.
+    static func unresolvedVersions(of url: URL) -> [ConflictVersion] {
+        guard FileManager.default.isUbiquitousItem(at: url) else { return [] }
+        return (NSFileVersion.unresolvedConflictVersionsOfItem(at: url) ?? [])
+            .sorted { ($0.modificationDate ?? .distantPast) < ($1.modificationDate ?? .distantPast) }
+            .map { version in
+                ConflictVersion(
+                    id: "\(version.localizedNameOfSavingComputer ?? "")|\(version.modificationDate?.timeIntervalSinceReferenceDate ?? 0)",
+                    text: { (try? Data(contentsOf: version.url)).flatMap(NoteText.decode) })
+            }
     }
 
     /// A scripted run (UIScript) is a Debug or timing build typing into a
@@ -108,8 +183,10 @@ final class NoteVersionManager: @unchecked Sendable {
     @MainActor
     func removeVersions(for note: Note) {
         let dir = versionsRoot.appendingPathComponent(versionKey(for: note.url))
-        queue.async {
+        let key = versionKey(for: note.url)
+        queue.async { [self] in
             try? FileManager.default.removeItem(at: dir)
+            setCopiedConflicts(nil, for: key)
         }
     }
 
@@ -124,6 +201,10 @@ final class NoteVersionManager: @unchecked Sendable {
         let source = versionsRoot.appendingPathComponent(oldKey)
         let target = versionsRoot.appendingPathComponent(newKey)
         queue.async { [weak self] in
+            if let self, case let copied = self.copiedConflicts(oldKey), !copied.isEmpty {
+                self.setCopiedConflicts(copied, for: newKey)
+                self.setCopiedConflicts(nil, for: oldKey)
+            }
             let manager = FileManager.default
             guard manager.fileExists(atPath: source.path) else { return }
             if !manager.fileExists(atPath: target.path) {
