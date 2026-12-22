@@ -828,9 +828,39 @@ final class EditorMenuRoutingTests: XCTestCase {
         let pdf = folder.appendingPathComponent("report.pdf")
         try Data("%PDF-1.4".utf8).write(to: pdf)
 
-        XCTAssertTrue(AppDelegate.attachmentRunsCode(script))
-        XCTAssertTrue(AppDelegate.attachmentRunsCode(folder.appendingPathComponent("Tool.app")))
-        XCTAssertFalse(AppDelegate.attachmentRunsCode(pdf))
+        XCTAssertFalse(AppDelegate.attachmentOpensDirectly(script))
+        XCTAssertFalse(AppDelegate.attachmentOpensDirectly(folder.appendingPathComponent("Tool.app")))
+        XCTAssertTrue(AppDelegate.attachmentOpensDirectly(pdf))
+    }
+
+    /// Files that carry a command, install something or point elsewhere are
+    /// not executable and are not scripts to the system, so the list is of
+    /// what opens; documents and media stay one click away.
+    @MainActor
+    func testOnlyDocumentsAndMediaOpenFromANote() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("MiaoYanAttach-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        func opens(_ name: String) throws -> Bool {
+            let file = folder.appendingPathComponent(name)
+            try Data("x".utf8).write(to: file)
+            return AppDelegate.attachmentOpensDirectly(file)
+        }
+        let shown = [
+            "a.terminal", "a.inetloc", "a.fileloc", "a.webloc", "a.pkg", "a.mpkg", "a.dmg", "a.mobileconfig", "a.workflow", "a.shortcut",
+            "a.sh", "a.py", "a.jar", "a.scpt", "a.applescript", "a.plist", "a.TERMINAL", "a.unknownkind", "noextension",
+        ]
+        for name in shown { XCTAssertFalse(try opens(name), name) }
+        let opened = [
+            "a.pdf", "a.png", "a.jpg", "a.svg", "a.mov", "a.mp4", "a.mp3", "a.m4a", "a.txt", "a.md", "a.csv", "a.json", "a.html", "a.docx",
+            "a.xlsx", "a.pptx", "a.pages", "a.key", "a.numbers", "a.epub", "a.zip", "a.rtf", "a.eml", "a.srt", "a.tex", "a.ipynb",
+        ]
+        for name in opened { XCTAssertTrue(try opens(name), name) }
+        XCTAssertTrue(AppDelegate.attachmentOpensDirectly(folder), "a linked folder opens in Finder")
+
+        let link = folder.appendingPathComponent("link.pdf")
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: folder.appendingPathComponent("a.terminal"))
+        XCTAssertFalse(AppDelegate.attachmentOpensDirectly(link))
     }
 
     /// The editor always uses the full pane width with the standard margin so

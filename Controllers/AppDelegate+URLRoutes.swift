@@ -192,12 +192,19 @@ extension AppDelegate {
         guard let activeNote,
             let file = HtmlManager.noteAttachmentURL(forAttachmentLink: url, noteFolder: activeNote.project.url)
         else { return }
-        // Any page or app can send this address, so something that would run
-        // (an app, a script) is shown in Finder rather than started.
-        if Self.attachmentRunsCode(file) {
-            NSWorkspace.shared.activateFileViewerSelecting([file])
-        } else {
+        Self.openAttachment(file)
+    }
+
+    /// The one way a note's attachment is opened. A note can come from anyone
+    /// (an imported archive, a shared library) and any page or app can send
+    /// its address, so only documents and media open; anything else is shown
+    /// in Finder rather than started.
+    @MainActor
+    static func openAttachment(_ file: URL) {
+        if attachmentOpensDirectly(file) {
             NSWorkspace.shared.open(file)
+        } else {
+            NSWorkspace.shared.activateFileViewerSelecting([file])
         }
     }
 
@@ -209,15 +216,42 @@ extension AppDelegate {
         return URL(string: url.absoluteString.escapePlus()) ?? url
     }
 
-    static func attachmentRunsCode(_ file: URL) -> Bool {
-        let values = try? file.resourceValues(forKeys: [.contentTypeKey, .isExecutableKey, .isDirectoryKey, .isPackageKey])
-        if let type = values?.contentType,
-            type.conforms(to: .application) || type.conforms(to: .executable) || type.conforms(to: .script)
-                || type.conforms(to: .applicationBundle) || type.conforms(to: .unixExecutable)
-        {
-            return true
-        }
-        return values?.isExecutable == true && values?.isDirectory != true
+    /// Types that run, install, mount or point somewhere else. Several of
+    /// them are property lists, so they are turned away before `.text` below
+    /// lets them in: a Terminal settings file carries a command, an `.inetloc`
+    /// or `.fileloc` opens another file.
+    private static let attachmentTypesNeverOpened: [UTType] = [
+        .application, .executable, .script, .applicationBundle, .unixExecutable, .bundle, .propertyList,
+        .internetLocation, .diskImage, .aliasFile, .symbolicLink,
+    ]
+    private static let attachmentTypesOpened: [UTType] = [
+        .image, .audiovisualContent, .pdf, .text, .compositeContent, .spreadsheet, .presentation, .epub,
+        .zip, .gzip, .bz2, .folder,
+    ]
+    /// Documents whose type the system only knows once their app is installed.
+    private static let attachmentExtensionsOpened: Set<String> = [
+        "doc", "docx", "xls", "xlsx", "ppt", "pptx", "odt", "ods", "odp", "pages", "numbers", "key", "rtf", "csv",
+        "psd", "ai", "sketch", "fig", "xmind", "mobi", "azw3", "7z", "rar", "tar", "xz", "eml", "msg", "srt", "tex",
+        "drawio", "vsdx", "dwg", "stl", "ipynb",
+    ]
+    private static let attachmentExtensionsNeverOpened: Set<String> = [
+        "terminal", "command", "tool", "inetloc", "fileloc", "webloc", "url", "pkg", "mpkg", "dmg", "mobileconfig",
+        "workflow", "action", "shortcut", "jar", "jnlp", "scpt", "scptd", "applescript", "prefpane", "service",
+    ]
+
+    static func attachmentOpensDirectly(_ file: URL) -> Bool {
+        let ext = file.pathExtension.lowercased()
+        guard !attachmentExtensionsNeverOpened.contains(ext),
+            let values = try? file.resourceValues(forKeys: [
+                .contentTypeKey, .isSymbolicLinkKey,
+            ]),
+            values.isSymbolicLink != true
+        else { return false }
+        let type = values.contentType
+        if let type, attachmentTypesNeverOpened.contains(where: { type.conforms(to: $0) }) { return false }
+        if attachmentExtensionsOpened.contains(ext) { return true }
+        guard let type else { return false }
+        return attachmentTypesOpened.contains { type.conforms(to: $0) }
     }
 
     @MainActor

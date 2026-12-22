@@ -1179,6 +1179,10 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
             }
             if let url = (link as? URL) ?? (link as? String).flatMap({ URL(string: $0) }) {
                 if AppDelegate.openGuideLinkInProcess(url) { return }
+                if url.isFileURL {
+                    AppDelegate.openAttachment(url)
+                    return
+                }
                 let config = NSWorkspace.OpenConfiguration()
                 config.activates = false
                 NSWorkspace.shared.open(url, configuration: config)
@@ -1188,8 +1192,7 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
             return
         }
         guard let linkString = link as? String else { return }
-        let url = URL(fileURLWithPath: linkString)
-        NSWorkspace.shared.open(url)
+        AppDelegate.openAttachment(URL(fileURLWithPath: linkString))
     }
 
     override func viewDidChangeEffectiveAppearance() {

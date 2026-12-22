@@ -1001,16 +1001,22 @@ class MPreviewView: WKWebView, WKUIDelegate {
         if url.scheme == AppDelegate.HandledSchemes.miaoyan.rawValue,
             url.host == AppDelegate.MiaoYanRoutes.attachment.rawValue
         {
-            if let currentNote = displayedNote ?? note,
+            // Only a click in the note itself opens a file: a redirect gets
+            // here on its own, and a web page the note embeds can click its
+            // own links from a script.
+            if navigationAction.navigationType == .linkActivated, navigationAction.sourceFrame.isMainFrame,
+                let currentNote = displayedNote ?? note,
                 let file = HtmlManager.noteAttachmentURL(forAttachmentLink: url, noteFolder: currentNote.project.url)
             {
-                NSWorkspace.shared.open(file)
+                AppDelegate.openAttachment(file)
             }
             return .cancel
         }
 
+        let isWeb = ["http", "https"].contains(url.scheme?.lowercased() ?? "")
         switch navigationAction.navigationType {
         case .linkActivated:
+            guard isWeb || navigationAction.sourceFrame.isMainFrame else { return .cancel }
             if isFootNotes(url: url) {
                 return .cancel
             }
@@ -1020,12 +1026,19 @@ class MPreviewView: WKWebView, WKUIDelegate {
             if let currentNote = displayedNote ?? note,
                 let file = HtmlManager.noteAttachmentURL(for: url, noteFolder: currentNote.project.url)
             {
-                NSWorkspace.shared.open(file)
+                AppDelegate.openAttachment(file)
+                return .cancel
+            }
+            if url.isFileURL {
+                AppDelegate.openAttachment(url)
                 return .cancel
             }
             NSWorkspace.shared.open(url)
             return .cancel
         default:
+            // The preview never leaves the note: a `<meta refresh>` in it
+            // would put a web page, scripts and all, in the note's place.
+            if isWeb, navigationAction.targetFrame?.isMainFrame == true { return .cancel }
             return .allow
         }
     }
