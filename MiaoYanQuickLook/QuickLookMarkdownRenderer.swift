@@ -15,13 +15,13 @@ enum QuickLookMarkdownRenderer {
         let bodyMarkdown = String(bodySlice)
         let stats = NoteStatistics.measure(markdown)
 
-        let rawHTML = convertMarkdownToHTML(bodyMarkdown)
+        let rawHTML = renderKeepingEscapedEquals(bodyMarkdown)
         let highlightedHTML = QuickLookSyntaxHighlighter.highlightCodeBlocks(in: rawHTML)
         let alertsHTML = transformGitHubAlerts(in: highlightedHTML)
         let marksHTML = HighlightMarks.render(in: alertsHTML)
         let cjkHTML = Emphasis.markCJK(in: marksHTML, hanLanguage: "zh")
         let tablesHTML = wrapTablesForScroll(in: cjkHTML)
-        let bodyHTML = replaceLocalImagesWithPlaceholders(in: tablesHTML)
+        let bodyHTML = replaceLocalImagesWithPlaceholders(in: tablesHTML).replacingOccurrences(of: escapedEquals, with: "=")
 
         let pageTitle = escapeHTML((title?.isEmpty == false ? title : nil) ?? "MiaoYan")
         let frontmatterSection = renderFrontmatter(frontmatterRaw)
@@ -80,6 +80,25 @@ enum QuickLookMarkdownRenderer {
         }
         defer { free(cString) }
         return QuickLookRawHTML.fill(String(cString: cString), with: rawHTML)
+    }
+
+    /// `\==text==` stays the words `==text==`, as in the preview. cmark drops
+    /// the backslash, so a private character stands in for `\=` until the
+    /// highlights are found; code gets its backslash back at once.
+    private static let escapedEquals = "\u{E001}"
+    private static func renderKeepingEscapedEquals(_ markdown: String) -> String {
+        guard markdown.contains("\\="), !markdown.contains(escapedEquals),
+            let escape = try? NSRegularExpression(pattern: #"(?<!\\)((?:\\\\)*)\\="#),
+            let code = try? NSRegularExpression(pattern: #"<code\b[^>]*>[\s\S]*?</code>"#)
+        else { return convertMarkdownToHTML(markdown) }
+        let marked = escape.stringByReplacingMatches(
+            in: markdown, range: NSRange(markdown.startIndex..., in: markdown), withTemplate: "$1\(escapedEquals)")
+        let html = NSMutableString(string: convertMarkdownToHTML(marked))
+        for match in code.matches(in: html as String, range: NSRange(location: 0, length: html.length)).reversed() {
+            html.replaceOccurrences(of: escapedEquals, with: "\\=", range: match.range)
+        }
+        // In an address cmark writes the character as its bytes.
+        return html.replacingOccurrences(of: "%EE%80%81", with: "=")
     }
 
     private static func extractFrontmatter(markdown: String, bodyStart: String.Index) -> String? {
@@ -217,7 +236,8 @@ enum QuickLookMarkdownRenderer {
             let tagText = String(output[fullRange])
             let altText = extractAltText(from: tagText)
             let label = altText.isEmpty ? rawSrc : "\(altText) · \(rawSrc)"
-            let pill = mediaPill(escapedLabel: escapeHTML(label))
+            // Both come out of cmark's HTML, escaped already.
+            let pill = mediaPill(escapedLabel: label)
             output.replaceSubrange(fullRange, with: pill)
         }
         return output

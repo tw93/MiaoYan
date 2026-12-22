@@ -191,4 +191,26 @@ final class QuickLookMarkdownRendererTests: XCTestCase {
         XCTAssertTrue(html.contains("<code>==d==</code>"), html)
         XCTAssertTrue(html.contains("<mark>see <a href=\"u?a=1\">y</a></mark>"), html)
     }
+
+    /// A `&` in an image's name or alt showed as `&amp;`.
+    func testAnImagePillShowsItsNameAsWritten() throws {
+        let html = try article("![Fish & chips](a&b.png)")
+        XCTAssertTrue(html.contains("</svg>Fish &amp; chips · a&amp;b.png</span>"), html)
+    }
+
+    /// An escaped `\==` is no highlight, and code keeps the backslash.
+    func testAnEscapedHighlightStaysText() throws {
+        let html = try article(
+            #"""
+            \==plain== and ==marked== `\==code==` [l](https://a.b/?q\=1)
+
+            ```
+            x \= 1
+            ```
+            """#)
+        XCTAssertTrue(html.contains("==plain== and <mark>marked</mark>"), html)
+        XCTAssertTrue(html.contains(#"<code>\==code==</code>"#), html)
+        XCTAssertTrue(html.contains("href=\"https://a.b/?q=1\""), html)
+        XCTAssertTrue(html.contains(#"x \= 1"#), html)
+    }
 }
