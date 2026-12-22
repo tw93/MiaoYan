@@ -430,3 +430,36 @@ new menu item and `I18n` key in all four languages; 792 quoted tokens in the gui
 - Real-app checks: a full-window Magic PPT PDF from both windows with Mermaid and Markmap slides; a large video
   dropped, then ⌘Q during the copy; hovering a video link; on iPhone, the camera inside a note, New Note Done and
   Discard during an insert, and Move after Back while a video is still copying.
+
+## 2026-12-22 (after V4.16.0, whole tree, Mac, iPhone and iPad)
+
+- Audited: MiaoYan from `V4.16.0`, MiaoYan-Pro alongside it. Read-only reviews first, then the fixes, then three
+  fresh reviewers on the fixes, whose findings are fixed too.
+- Mechanical: `check_incidents.py` 178 rows, 0 problems; SwiftLint and swift-format `--strict` clean.
+- Next window from: `42fad009` (the last fix of this run).
+
+### Fixed
+
+- Behaviour: imports stay inside their folder and keep a note's text and links (`724b45f7`, `b9ba62ce`, `5de60b8c`,
+  `1f164b03`); typing after a rename is kept (`b461b29c`); iCloud conflict versions go into version history
+  (`5ea89625`); a linked folder is renamed, deleted and ordered by its link and never moved (`f75158ad`, `42fad009`);
+  links survive an offline note and a rebuild (`aacbd0e2`).
+- Editing: several pasted files, drops on the frontmatter, block templates and `[[` completion (`4ccbe6ea`,
+  `35eaf974`, `06427bb9`, `830c11ec`, `7fee7666`, `da710c07`).
+- Preview and export: only the app's own scripts run (`dc927922`); links open documents and media only (`6da98ad0`);
+  SVG, PlantUML and large photos in Word (`5186cd02`); Mermaid measured in its own block (`c91a912e`, `1e05e6c6`).
+- Performance: a pass over the library leaves online-only notes online (`2fe62a75`); Quick Look reads unclosed
+  tags, marks and formulas once (`27e71872`).
+- iPhone and iPad: a selection dragged past the edge scrolls at the finger's pace, and upward keeps its range.
+
+### Decided, do not re-report
+
+- The glass sidebar and a whole Liquid Glass redesign are not a direction (maintainer 2026-12-22).
+
+### Open
+
+- ZIP names without the UTF-8 flag from a Western system may read as Chinese; two `Key: value` lines opening a
+  Notion page become properties; `id::` in a plain ZIP reads as Logseq.
+- Links inside a note kept only in iCloud are not rewritten when the note they name is renamed.
+- Real-app checks: Quick Look on real notes in Finder, a ZIP import in the running app, renaming and deleting a
+  linked folder in both windows, arrivals by folder in the storyboard window, two iPad windows.
