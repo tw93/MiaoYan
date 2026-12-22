@@ -731,4 +731,57 @@ final class StorageRelocationTests: XCTestCase {
         XCTAssertNil(storage.folderNeedingAccess(for: plain), "a note with no local images asks nothing")
         XCTAssertNil(storage.folderNeedingAccess(for: inside), "a library note is read through the library's access")
     }
+
+    @MainActor
+    func testOpeningExternalNoteFolderPrunesOpenedNoteAndLoadsSiblings() throws {
+        let base = FileManager.default.temporaryDirectory.appendingPathComponent("MiaoYanOpenFolder-\(UUID().uuidString)")
+        let rootURL = base.appendingPathComponent("Library", isDirectory: true)
+        let folderA = base.appendingPathComponent("FolderA", isDirectory: true)
+        let folderB = base.appendingPathComponent("FolderB", isDirectory: true)
+        try FileManager.default.createDirectory(at: rootURL, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: folderA, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: folderB, withIntermediateDirectories: true)
+        let noteA1 = folderA.appendingPathComponent("First.md")
+        let noteA2 = folderA.appendingPathComponent("Second.md")
+        let noteB1 = folderB.appendingPathComponent("Other.md")
+        try "# First".write(to: noteA1, atomically: true, encoding: .utf8)
+        try "# Second".write(to: noteA2, atomically: true, encoding: .utf8)
+        try "# Other".write(to: noteB1, atomically: true, encoding: .utf8)
+
+        let wasSingleMode = UserDefaultsManagement.isSingleMode
+        let oldSinglePath = UserDefaultsManagement.singleModePath
+        let oldSingleBookmark = UserDefaultsManagement.singleModeBookmark
+        let oldAccessBookmark = UserDefaultsManagement.singleModeAccessBookmark
+        let oldRecent = UserDefaultsManagement.recentSingleLocations
+        let storage = Storage(loadsLibrary: false)
+        let root = Project(url: rootURL, isRoot: true, isDefault: true)
+        _ = storage.add(project: root)
+        defer {
+            UserDefaultsManagement.isSingleMode = wasSingleMode
+            UserDefaultsManagement.singleModePath = oldSinglePath
+            UserDefaultsManagement.singleModeBookmark = oldSingleBookmark
+            UserDefaultsManagement.singleModeAccessBookmark = oldAccessBookmark
+            UserDefaultsManagement.recentSingleLocations = oldRecent
+            try? FileManager.default.removeItem(at: base)
+        }
+
+        let openedA1 = try XCTUnwrap(storage.openFromFinder(noteA1))
+        let openedB1 = try XCTUnwrap(storage.openFromFinder(noteB1))
+        XCTAssertTrue(openedA1.project.isExternal)
+        XCTAssertEqual(storage.openedNotes.count, 2)
+
+        let menuItem = ViewController.makeOpenExternalFolderMenuItem(target: nil)
+        XCTAssertEqual(menuItem.identifier?.rawValue, "noteMenu.openFolder")
+        XCTAssertEqual(menuItem.action, #selector(ViewController.openExternalNoteFolder(_:)))
+
+        UserDefaultsManagement.beginSingleMode(for: noteA1)
+        storage.reconfigureForSingleMode(originalFileURL: noteA1, siblingFiles: [noteA1, noteA2])
+
+        XCTAssertEqual(storage.openedNotes.count, 1, "only external notes outside the opened folder stay in Opened")
+        XCTAssertTrue(storage.openedNotes.first === openedB1)
+        let folderNotes = storage.noteList.filter { !$0.project.isExternal }
+        XCTAssertEqual(Set(folderNotes.map(\.name)), Set(["First.md", "Second.md"]))
+        let matched = try XCTUnwrap(storage.getBy(url: noteA1.resolvingSymlinksInPath()))
+        XCTAssertFalse(matched.project.isExternal, "getBy(url:) must resolve to the loaded folder note, not a stale external copy")
+    }
 }

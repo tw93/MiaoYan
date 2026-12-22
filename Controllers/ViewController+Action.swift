@@ -1314,6 +1314,11 @@ extension ViewController {
             noteMenu.removeItem(prevHistory)
         }
 
+        let openFolderTitle = I18n.str("Open Containing Folder")
+        if let prevOpenFolder = noteMenu.item(withTitle: openFolderTitle) {
+            noteMenu.removeItem(prevOpenFolder)
+        }
+
         let moveMenuItem = NSMenuItem()
         moveMenuItem.title = I18n.str("Move")
         moveMenuItem.setIdentifier("noteMenu.move")
@@ -1338,8 +1343,14 @@ extension ViewController {
             noteMenu.addItem(historyItem)
         }
 
-        // A file opened from outside the library stays in its own folder.
-        guard !note.project.isExternal else { return }
+        // A file opened from outside the library stays in its own folder;
+        // offer a direct jump into that folder instead of Move (#597).
+        if note.project.isExternal {
+            if vc.notesTableView.selectedRowIndexes.count <= 1 {
+                noteMenu.addItem(Self.makeOpenExternalFolderMenuItem(target: vc))
+            }
+            return
+        }
         noteMenu.addItem(moveMenuItem)
         let moveMenu = NSMenu()
 
@@ -1386,6 +1397,50 @@ extension ViewController {
             guard let self else { return }
             let controller = VersionHistoryViewController(note: note)
             self.presentAsSheet(controller)
+        }
+    }
+
+    static func makeOpenExternalFolderMenuItem(target: AnyObject?) -> NSMenuItem {
+        let title = I18n.str("Open Containing Folder")
+        let item = NSMenuItem()
+        item.title = title
+        item.setIdentifier("noteMenu.openFolder")
+        item.target = target
+        item.action = #selector(ViewController.openExternalNoteFolder(_:))
+        if #available(macOS 11, *) {
+            let image = NSImage(systemSymbolName: "folder", accessibilityDescription: title)
+            image?.isTemplate = true
+            item.image = image
+        }
+        return item
+    }
+
+    @IBAction func openExternalNoteFolder(_ sender: Any) {
+        guard let note = notesTableView.getSelectedNote(), note.project.isExternal else { return }
+        let folder = note.project.url
+        guard FileManager.default.directoryExists(atUrl: folder) else {
+            toast(message: I18n.str("Folder or file no longer exists"), style: .failure)
+            return
+        }
+        if (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) != nil {
+            openSingleLocation(note.url)
+            return
+        }
+        guard let window = view.window else { return }
+        let panel = NSOpenPanel()
+        panel.directoryURL = folder
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
+        panel.canCreateDirectories = false
+        panel.message = I18n.str("Allow MiaoYan to open this folder")
+        panel.prompt = I18n.str("Allow")
+        panel.beginSheetModal(for: window) { [weak self] response in
+            guard let self, response == .OK, let grantedURL = panel.url else { return }
+            self.storage.rememberOpenedFolder(grantedURL)
+            let resolvedGranted = grantedURL.resolvingSymlinksInPath().standardizedFileURL.path
+            let resolvedFolder = folder.resolvingSymlinksInPath().standardizedFileURL.path
+            self.openSingleLocation(resolvedGranted == resolvedFolder ? note.url : grantedURL)
         }
     }
 

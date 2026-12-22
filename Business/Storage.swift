@@ -707,12 +707,10 @@ class Storage {
         let singleModeScopeBookmark = UserDefaultsManagement.singleModeAccessBookmark ?? UserDefaultsManagement.singleModeBookmark
         startAccessingSecurityScopedResourceIfNeeded(singleModeScopeURL, bookmarkData: singleModeScopeBookmark)
 
-        let rootUrl: URL
-        if FileManager.default.directoryExists(atUrl: singleModeUrl) {
-            rootUrl = singleModeUrl
-        } else {
-            rootUrl = singleModeUrl.deletingLastPathComponent()
-        }
+        let rootUrl =
+            FileManager.default.directoryExists(atUrl: singleModeUrl)
+            ? singleModeUrl : singleModeUrl.deletingLastPathComponent()
+        openedNotes.removeAll { $0.url.isInside(directory: rootUrl) }
 
         projects.removeAll()
         noteList.removeAll()

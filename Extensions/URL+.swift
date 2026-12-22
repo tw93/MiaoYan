@@ -111,4 +111,11 @@ extension URL {
         guard let fileUTI = fileUTType else { return false }
         return UTTypeConformsTo(fileUTI, kUTTypeImage)
     }
+
+    public func isInside(directory: URL) -> Bool {
+        let rootPath = directory.resolvingSymlinksInPath().standardizedFileURL.path
+        let prefix = rootPath.hasSuffix("/") ? rootPath : rootPath + "/"
+        let path = resolvingSymlinksInPath().standardizedFileURL.path
+        return path == rootPath || path.hasPrefix(prefix)
+    }
 }
