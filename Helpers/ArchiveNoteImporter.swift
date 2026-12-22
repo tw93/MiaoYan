@@ -108,11 +108,9 @@ enum ArchiveNoteImporter {
         let destinationRoot = uniqueDirectoryURL(named: rootName, in: parentDirectory)
         let commonSingleRoot = singleTopLevelDirectory(in: entries)
 
-        // Pass 1: Build clean paths, global UUID -> title map, and asset relocation map.
+        // Pass 1: Build clean paths and the global UUID -> title map.
         var usedPaths = Set<String>()
         var uuidToTitle: [String: String] = [:]
-        var rawPathToTitle: [String: String] = [:]
-        var rawAssetToMiaoYanPath: [String: String] = [:]
 
         struct PlannedFile {
             enum Kind { case markdown, image, attachment, csv, other }
@@ -138,8 +136,6 @@ enum ArchiveNoteImporter {
             if let uuid = extractNotionUUID(from: rawStem) {
                 uuidToTitle[uuid] = finalTitle
             }
-            rawPathToTitle[normalizedLookupPath(trimmed)] = finalTitle
-            rawPathToTitle[normalizedLookupPath(entry.path)] = finalTitle
 
             planned.append(PlannedFile(kind: .markdown, rawPath: entry.path, relativePath: relPath, data: entry.data))
         }
@@ -161,17 +157,11 @@ enum ArchiveNoteImporter {
                 let parentCleanDirs = rawDirs.dropLast().map { sanitizeSegment(stripNotionUUID($0)) }.filter { !$0.isEmpty }
                 let safeFile = AttachmentFile.normalizedName(fileName, fallbackExtension: "")
                 let relPath = uniqueRelativePath(dirSegments: parentCleanDirs + ["i"], fileName: safeFile, used: &usedPaths)
-                let finalName = (relPath as NSString).lastPathComponent
-                rawAssetToMiaoYanPath[normalizedLookupPath(trimmed)] = "/i/\(finalName)"
-                rawAssetToMiaoYanPath[normalizedLookupPath(entry.path)] = "/i/\(finalName)"
                 planned.append(PlannedFile(kind: .image, rawPath: entry.path, relativePath: relPath, data: entry.data))
             } else if !isCSV, inNotionAssetDir {
                 let parentCleanDirs = rawDirs.dropLast().map { sanitizeSegment(stripNotionUUID($0)) }.filter { !$0.isEmpty }
                 let safeFile = AttachmentFile.normalizedName(fileName, fallbackExtension: "")
                 let relPath = uniqueRelativePath(dirSegments: parentCleanDirs + ["files"], fileName: safeFile, used: &usedPaths)
-                let finalName = (relPath as NSString).lastPathComponent
-                rawAssetToMiaoYanPath[normalizedLookupPath(trimmed)] = "/files/\(finalName)"
-                rawAssetToMiaoYanPath[normalizedLookupPath(entry.path)] = "/files/\(finalName)"
                 planned.append(PlannedFile(kind: .attachment, rawPath: entry.path, relativePath: relPath, data: entry.data))
             } else {
                 let cleanDirs = rawDirs.map { sanitizeSegment(stripNotionUUID($0)) }.filter { !$0.isEmpty }
@@ -181,6 +171,24 @@ enum ArchiveNoteImporter {
                 planned.append(PlannedFile(kind: kind, rawPath: entry.path, relativePath: relPath, data: entry.data))
             }
         }
+
+        // Where each file went. A path without the common root wins over the
+        // same path written with it.
+        var titles = PathIndex()
+        var assets = PathIndex()
+        var assetNames = PathIndex()
+        for keepsRoot in [false, true] {
+            for item in planned {
+                let rawPath = keepsRoot ? item.rawPath : stripCommonRoot(item.rawPath, root: commonSingleRoot)
+                if item.kind == .markdown {
+                    titles.add(((item.relativePath as NSString).lastPathComponent as NSString).deletingPathExtension, for: rawPath)
+                } else {
+                    assets.add(item.relativePath, for: rawPath)
+                    assetNames.add(item.relativePath, for: (rawPath as NSString).lastPathComponent)
+                }
+            }
+        }
+        let databaseColumns = source == .notion ? notionDatabaseColumns(in: entries, commonRoot: commonSingleRoot) : [:]
 
         // Pass 2: Clean Markdown content and write everything to disk; roll back on error.
         let fm = FileManager.default
@@ -219,9 +227,12 @@ enum ArchiveNoteImporter {
                         flattenBullets: shouldFlatten,
                         context: CleanContext(
                             rawBaseDirectory: rawBaseDir,
+                            noteDirectory: (item.relativePath as NSString).deletingLastPathComponent,
                             uuidToTitle: uuidToTitle,
-                            rawPathToTitle: rawPathToTitle,
-                            rawAssetToMiaoYanPath: rawAssetToMiaoYanPath))
+                            titles: titles,
+                            assets: assets,
+                            assetNames: assetNames,
+                            databaseColumns: databaseColumns[notionDatabaseKey(rawBaseDir)] ?? []))
                     try cleaned.text.write(to: targetURL, atomically: true, encoding: .utf8)
                     importedNotes.append(targetURL)
                     blockRefWarnings += cleaned.blockRefWarnings
@@ -255,17 +266,34 @@ enum ArchiveNoteImporter {
         }
     }
 
-    struct CleanContext {
-        let rawBaseDirectory: String
-        let uuidToTitle: [String: String]
-        let rawPathToTitle: [String: String]
-        let rawAssetToMiaoYanPath: [String: String]
+    /// Looks up what an archive path became: the exact name first, then
+    /// without regard to case or Unicode form, as a link may be written.
+    struct PathIndex {
+        private var exact: [Data: String] = [:]
+        private var folded: [String: String] = [:]
 
-        static let empty = CleanContext(
-            rawBaseDirectory: "",
-            uuidToTitle: [:],
-            rawPathToTitle: [:],
-            rawAssetToMiaoYanPath: [:])
+        mutating func add(_ value: String, for path: String) {
+            let exactKey = Data(path.utf8)
+            if exact[exactKey] == nil { exact[exactKey] = value }
+            let foldedKey = normalizedLookupPath(path)
+            if folded[foldedKey] == nil { folded[foldedKey] = value }
+        }
+
+        subscript(path: String) -> String? {
+            exact[Data(path.utf8)] ?? folded[normalizedLookupPath(path)]
+        }
+    }
+
+    struct CleanContext {
+        var rawBaseDirectory = ""
+        var noteDirectory = ""
+        var uuidToTitle: [String: String] = [:]
+        var titles = PathIndex()
+        var assets = PathIndex()
+        var assetNames = PathIndex()
+        var databaseColumns: Set<String> = []
+
+        static let empty = CleanContext()
     }
 
     // MARK: - Markdown Cleaning (Testable Pure Logic)
@@ -283,43 +311,46 @@ enum ArchiveNoteImporter {
         }
 
         if source == .notion {
-            text = convertNotionLeadingPropertiesToFrontmatter(text)
+            text = convertNotionLeadingPropertiesToFrontmatter(text, databaseColumns: context.databaseColumns)
         }
 
         let segments = splitFencedCodeBlocks(text)
         var blockRefWarnings = 0
         var remoteImageWarnings = 0
 
-        let cleanedSegments = segments.map { segment -> String in
-            guard !segment.isCode else { return segment.text }
+        var cleanedSegments = segments.map { segment -> CodeSegment in
+            guard !segment.isCode else { return segment }
             var body = segment.text
 
             // 1. Notion <aside> callouts -> GitHub / MiaoYan callout blockquotes.
             body = convertNotionAsides(body)
 
             // 2. Line-level rules: Logseq properties, Roam/Logseq tasks, Roam attributes.
-            body = cleanLines(body)
+            if source == .roam || source == .logseq {
+                body = cleanLines(body)
+            }
 
             // 3. Inline syntax transformations (skipping inline code spans).
             body = transformOutsideInlineCode(body) { chunk in
                 cleanInlineChunk(
                     chunk,
+                    source: source,
                     context: context,
                     blockRefWarnings: &blockRefWarnings,
                     remoteImageWarnings: &remoteImageWarnings)
             }
 
-            // 4. Optional top-level outliner bullet flattening (Roam / Logseq).
-            if flattenBullets {
-                body = flattenOutlinerLines(body)
-            }
-
-            return body
+            return CodeSegment(isCode: false, text: body)
         }
 
-        var output = cleanedSegments.joined(separator: "\n")
-        output = output.replacingOccurrences(of: #"\n{3,}"#, with: "\n\n", options: .regularExpression)
-        output = output.replacingOccurrences(of: #"[ \t]+(?=\n|$)"#, with: "", options: .regularExpression)
+        // 4. Optional top-level outliner bullet flattening (Roam / Logseq).
+        if flattenBullets {
+            cleanedSegments = flattenOutlinerLines(cleanedSegments)
+        }
+
+        // Blank lines and trailing spaces stay as written: two spaces at the
+        // end of a line are a line break, and code keeps both.
+        let output = cleanedSegments.map(\.text).joined(separator: "\n")
         return CleanedMarkdown(
             text: output,
             blockRefWarnings: blockRefWarnings,
@@ -339,8 +370,10 @@ enum ArchiveNoteImporter {
     /// Body paragraph...
     /// ```
     /// Converts that property block into YAML front matter so MiaoYan hides it
-    /// in preview and indexes `tags:` for `#tag` search.
-    static func convertNotionLeadingPropertiesToFrontmatter(_ text: String) -> String {
+    /// in preview and indexes `tags:` for `#tag` search. A single line
+    /// (`Summary: text`) looks the same as an opening sentence, so it counts
+    /// only as a tag line or when the page's database has that column.
+    static func convertNotionLeadingPropertiesToFrontmatter(_ text: String, databaseColumns: Set<String> = []) -> String {
         guard !text.hasPrefix("---\n") else { return text }
         let lines = text.components(separatedBy: "\n")
         guard lines.count >= 4, lines[0].hasPrefix("# ") else { return text }
@@ -360,7 +393,12 @@ enum ArchiveNoteImporter {
             idx += 1
         }
 
-        guard !props.isEmpty else { return text }
+        let keys = props.map { $0.key.lowercased() }
+        let isPropertyBlock =
+            databaseColumns.isEmpty
+            ? keys.count > 1 || keys.contains(where: isTagKey)
+            : keys.contains { databaseColumns.contains($0) }
+        guard isPropertyBlock else { return text }
         // Require a blank line or EOF after the property block so we don't eat normal prose.
         if idx < lines.count, !lines[idx].trimmingCharacters(in: .whitespaces).isEmpty {
             return text
@@ -368,8 +406,7 @@ enum ArchiveNoteImporter {
 
         var yamlLines = ["---"]
         for prop in props {
-            let normalizedKey = prop.key.lowercased()
-            if normalizedKey == "tags" || normalizedKey == "tag" || prop.key == "标签" {
+            if isTagKey(prop.key.lowercased()) {
                 let items = prop.value
                     .split(separator: ",")
                     .map { $0.trimmingCharacters(in: .whitespaces) }
@@ -391,8 +428,35 @@ enum ArchiveNoteImporter {
         return rebuilt.joined(separator: "\n")
     }
 
+    private static func isTagKey(_ key: String) -> Bool {
+        key == "tags" || key == "tag" || key == "标签"
+    }
+
+    /// The column names of each exported database (`Tasks <id>.csv`), keyed by
+    /// the folder that holds its pages (`Tasks` or `Tasks <id>`).
+    private static func notionDatabaseColumns(in entries: [RawZipEntry], commonRoot: String?) -> [String: Set<String>] {
+        var columns: [String: Set<String>] = [:]
+        for entry in entries where (entry.path as NSString).pathExtension.lowercased() == "csv" {
+            var stem = (stripCommonRoot(entry.path, root: commonRoot) as NSString).deletingPathExtension
+            if stem.hasSuffix("_all") { stem.removeLast(4) }
+            let header = decodeUTF8(entry.data.prefix { $0 != 0x0A && $0 != 0x0D })
+            let names = header.split(separator: ",").map {
+                $0.trimmingCharacters(in: CharacterSet(charactersIn: "\u{FEFF}\" ")).lowercased()
+            }
+            columns[notionDatabaseKey(stem), default: []].formUnion(names)
+        }
+        return columns
+    }
+
+    private static func notionDatabaseKey(_ path: String) -> String {
+        let folder = (path as NSString).deletingLastPathComponent
+        return normalizedLookupPath((folder as NSString).appendingPathComponent(stripNotionUUID((path as NSString).lastPathComponent)))
+    }
+
     private static func parseNotionPropertyLine(_ line: String) -> (key: String, value: String)? {
-        guard !line.hasPrefix("- "), !line.hasPrefix("* "), !line.hasPrefix("#"), !line.hasPrefix(">") else {
+        guard !line.hasPrefix("- "), !line.hasPrefix("* "), !line.hasPrefix("#"), !line.hasPrefix(">"),
+            !line.hasSuffix("  ")
+        else {
             return nil
         }
         guard let colonRange = line.range(of: ": ") else { return nil }
@@ -433,6 +497,8 @@ enum ArchiveNoteImporter {
         let text: String
     }
 
+    /// A fence may sit at any depth of a list and open on the bullet's own
+    /// line (`- ```js`), as Logseq and Roam write it.
     private static func splitFencedCodeBlocks(_ text: String) -> [CodeSegment] {
         let lines = text.components(separatedBy: "\n")
         var segments: [CodeSegment] = []
@@ -449,7 +515,7 @@ enum ArchiveNoteImporter {
 
         for line in lines {
             if !inFence {
-                if let match = firstRegexMatch(in: line, pattern: #"^[ \t]{0,3}(`{3,}|~{3,})"#),
+                if let match = firstRegexMatch(in: line, pattern: #"^[ \t]*(?:(?:[-*+]|\d+[.)])[ \t]+)*(`{3,}(?=[^`]*$)|~{3,})"#),
                     let range = Range(match.range(at: 1), in: line)
                 {
                     flush(false)
@@ -463,7 +529,7 @@ enum ArchiveNoteImporter {
                 }
             } else {
                 buffer.append(line)
-                if let match = firstRegexMatch(in: line, pattern: #"^[ \t]{0,3}(`{3,}|~{3,})[ \t]*$"#),
+                if let match = firstRegexMatch(in: line, pattern: #"^[ \t]*(`{3,}|~{3,})[ \t]*$"#),
                     let range = Range(match.range(at: 1), in: line)
                 {
                     let marker = line[range]
@@ -493,15 +559,24 @@ enum ArchiveNoteImporter {
                 of: #"<img\b[^>]*notion\.so/icons/[^>]*>"#,
                 with: "",
                 options: [.regularExpression, .caseInsensitive])
-            inner = inner.trimmingCharacters(in: .whitespacesAndNewlines)
+            inner = removingCommonIndent(inner).trimmingCharacters(in: .whitespacesAndNewlines)
 
             let (kind, body) = calloutKindAndText(from: inner)
             let quoteLines = body.components(separatedBy: "\n").map { line -> String in
-                let trimmed = line.trimmingCharacters(in: .whitespaces)
-                return trimmed.isEmpty ? ">" : "> \(trimmed)"
+                line.trimmingCharacters(in: .whitespaces).isEmpty ? ">" : "> \(line)"
             }
             return "> [!\(kind)]\n" + quoteLines.joined(separator: "\n")
         }
+    }
+
+    /// Takes off the indentation every line shares, so a callout inside a list
+    /// is not read as code while the lists inside it keep their levels.
+    private static func removingCommonIndent(_ text: String) -> String {
+        let lines = text.components(separatedBy: "\n")
+        let indents = lines.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+            .map { $0.prefix { $0 == " " || $0 == "\t" }.count }
+        guard let shared = indents.min(), shared > 0 else { return text }
+        return lines.map { String($0.dropFirst(shared)) }.joined(separator: "\n")
     }
 
     private static func calloutKindAndText(from text: String) -> (String, String) {
@@ -593,8 +668,8 @@ enum ArchiveNoteImporter {
         return result.joined(separator: "\n")
     }
 
-    private static func flattenOutlinerLines(_ text: String) -> String {
-        let lines = text.components(separatedBy: "\n")
+    private static func flattenOutlinerLines(_ segments: [CodeSegment]) -> [CodeSegment] {
+        let lines = segments.filter { !$0.isCode }.flatMap { $0.text.components(separatedBy: "\n") }
         var bulletLines = 0
         var nonEmpty = 0
         for line in lines where !line.trimmingCharacters(in: .whitespaces).isEmpty {
@@ -603,7 +678,7 @@ enum ArchiveNoteImporter {
                 bulletLines += 1
             }
         }
-        guard nonEmpty > 0, Double(bulletLines) / Double(nonEmpty) >= 0.45 else { return text }
+        guard nonEmpty > 0, Double(bulletLines) / Double(nonEmpty) >= 0.45 else { return segments }
 
         var indentUnit = 4
         for line in lines {
@@ -618,21 +693,31 @@ enum ArchiveNoteImporter {
         }
         let spacesPrefix = String(repeating: " ", count: indentUnit)
 
-        return lines.map { line -> String in
-            if firstRegexMatch(in: line, pattern: #"^[-*]\s+\[[ xX]\]\s+"#) != nil {
-                return line
-            }
-            if firstRegexMatch(in: line, pattern: #"^[-*]\s+"#) != nil {
-                return line.replacingOccurrences(of: #"^[-*]\s+"#, with: "", options: .regularExpression)
-            }
+        func outdented(_ line: String) -> String {
             if line.hasPrefix("\t") {
                 return String(line.dropFirst())
             }
-            if line.hasPrefix(spacesPrefix) {
-                return String(line.dropFirst(indentUnit))
+            return line.hasPrefix(spacesPrefix) ? String(line.dropFirst(indentUnit)) : line
+        }
+
+        return segments.map { segment -> CodeSegment in
+            let segmentLines = segment.text.components(separatedBy: "\n")
+            if segment.isCode {
+                // A nested block moves up with its bullet, every line alike.
+                guard let opening = segmentLines.first, outdented(opening) != opening else { return segment }
+                return CodeSegment(isCode: true, text: segmentLines.map(outdented).joined(separator: "\n"))
             }
-            return line
-        }.joined(separator: "\n")
+            let flattened = segmentLines.map { line -> String in
+                if firstRegexMatch(in: line, pattern: #"^[-*]\s+\[[ xX]\]\s+"#) != nil {
+                    return line
+                }
+                if firstRegexMatch(in: line, pattern: #"^[-*]\s+"#) != nil {
+                    return line.replacingOccurrences(of: #"^[-*]\s+"#, with: "", options: .regularExpression)
+                }
+                return outdented(line)
+            }
+            return CodeSegment(isCode: false, text: flattened.joined(separator: "\n"))
+        }
     }
 
     // MARK: - Inline Rules
@@ -692,17 +777,22 @@ enum ArchiveNoteImporter {
 
     private static func cleanInlineChunk(
         _ chunk: String,
+        source: ArchiveImportSource,
         context: CleanContext,
         blockRefWarnings: inout Int,
         remoteImageWarnings: inout Int
     ) -> String {
         var text = chunk
 
-        // Roam #[[Multi-word Page]] -> [[Multi-word Page]]
-        text = text.replacingOccurrences(of: #"#\[\[([^\]]+)\]\]"#, with: "[[$1]]", options: .regularExpression)
+        if source == .roam || source == .logseq {
+            // Roam #[[Multi-word Page]] -> [[Multi-word Page]]
+            text = text.replacingOccurrences(of: #"#\[\[([^\]]+)\]\]"#, with: "[[$1]]", options: .regularExpression)
 
-        // Roam ^^highlight^^ -> ==highlight==
-        text = text.replacingOccurrences(of: #"\^\^([^\n^]+)\^\^"#, with: "==$1==", options: .regularExpression)
+            // Roam ^^highlight^^ -> ==highlight==
+            text = text.replacingOccurrences(of: #"\^\^([^\n^]+)\^\^"#, with: "==$1==", options: .regularExpression)
+        }
+
+        text = rewriteAssetLinks(text, context: context)
 
         // Obsidian embeds: ![[photo.png|400]] or ![[Other Note]]
         text = replaceRegex(in: text, pattern: #"!\[\[([^\]|#]+)(?:#[^\]|]+)?(?:\|([^\]]+))?\]\]"#) { match, source in
@@ -714,14 +804,19 @@ enum ArchiveNoteImporter {
             let ext = (target as NSString).pathExtension.lowercased()
             if imageExtensions.contains(ext) {
                 let base = (target as NSString).lastPathComponent
-                let safeName = AttachmentFile.normalizedName(base, fallbackExtension: "")
+                let resolved = resolveRelativeRawPath(target, baseDirectory: context.rawBaseDirectory)
+                // An embed names a file anywhere in the vault.
+                let link =
+                    (context.assets[resolved] ?? context.assets[target] ?? context.assetNames[base])
+                    .map { linkPath(to: $0, from: context.noteDirectory) }
+                    ?? "/i/\(AttachmentFile.normalizedName(base, fallbackExtension: ""))"
                 let alt: String
                 if let alias, alias.range(of: #"^\d+(?:x\d+)?$"#, options: .regularExpression) == nil {
                     alt = alias
                 } else {
                     alt = base
                 }
-                return "![\(alt)](/i/\(safeName))"
+                return "![\(alt)](\(link))"
             }
             if let alias, !alias.isEmpty {
                 return "[[\(target)|\(alias)]]"
@@ -757,7 +852,7 @@ enum ArchiveNoteImporter {
             return "[[\(iso)]]"
         }
 
-        // Rewrite images (and count Roam Firebase remote images)
+        // Images left without a file in the archive (and the Roam Firebase count)
         text = replaceRegex(in: text, pattern: #"!\[([^\]]*)\]\(([^)\s]+)\)"#) { match, source in
             guard let altR = Range(match.range(at: 1), in: source),
                 let hrefR = Range(match.range(at: 2), in: source)
@@ -771,12 +866,6 @@ enum ArchiveNoteImporter {
                 return String(source[Range(match.range, in: source)!])
             }
             let decoded = href.removingPercentEncoding ?? href
-            let resolved = resolveRelativeRawPath(decoded, baseDirectory: context.rawBaseDirectory)
-            if let mapped = context.rawAssetToMiaoYanPath[normalizedLookupPath(resolved)]
-                ?? context.rawAssetToMiaoYanPath[normalizedLookupPath(decoded)]
-            {
-                return "![\(alt)](\(mapped))"
-            }
             let segs = decoded.split(separator: "/").map(String.init)
             if segs.count > 1, segs.dropLast().contains(where: { extractNotionUUID(from: $0) != nil }),
                 let base = segs.last
@@ -787,7 +876,7 @@ enum ArchiveNoteImporter {
             return String(source[Range(match.range, in: source)!])
         }
 
-        // Rewrite Notion internal .md links and relocated attachments ([Label](...))
+        // Rewrite Notion internal .md links ([Label](...))
         text = replaceRegex(in: text, pattern: #"(^|[^!])\[([^\]]+)\]\(([^)\s]+)\)"#) { match, source in
             guard let leadR = Range(match.range(at: 1), in: source),
                 let labelR = Range(match.range(at: 2), in: source),
@@ -805,14 +894,7 @@ enum ArchiveNoteImporter {
             let decoded = href.removingPercentEncoding ?? href
             let resolved = resolveRelativeRawPath(decoded, baseDirectory: context.rawBaseDirectory)
 
-            // 1. Relocated non-image attachment (e.g. PDF inside Notion UUID folder)
-            if let mappedAsset = context.rawAssetToMiaoYanPath[normalizedLookupPath(resolved)]
-                ?? context.rawAssetToMiaoYanPath[normalizedLookupPath(decoded)]
-            {
-                return "\(lead)[\(label)](\(mappedAsset))"
-            }
-
-            // 2. Notion .md page link -> [[Exact Deduplicated Title]]
+            // Notion .md page link -> [[Exact Deduplicated Title]]
             guard decoded.lowercased().hasSuffix(".md") else {
                 return String(source[Range(match.range, in: source)!])
             }
@@ -822,14 +904,14 @@ enum ArchiveNoteImporter {
             let pathHasUUID = decoded.split(separator: "/").contains {
                 extractNotionUUID(from: (String($0) as NSString).deletingPathExtension) != nil
             }
-            guard uuid != nil || pathHasUUID || context.rawPathToTitle[normalizedLookupPath(resolved)] != nil else {
+            guard uuid != nil || pathHasUUID || context.titles[resolved] != nil else {
                 return String(source[Range(match.range, in: source)!])
             }
 
             let resolvedTitle =
                 uuid.flatMap { context.uuidToTitle[$0] }
-                ?? context.rawPathToTitle[normalizedLookupPath(resolved)]
-                ?? context.rawPathToTitle[normalizedLookupPath(decoded)]
+                ?? context.titles[resolved]
+                ?? context.titles[decoded]
                 ?? stripNotionUUID(rawStem)
 
             let trimmedLabel = label.trimmingCharacters(in: .whitespaces)
@@ -846,6 +928,81 @@ enum ArchiveNoteImporter {
         }
 
         return text
+    }
+
+    /// Points every link at an archived image or file to where that file was
+    /// written: Markdown links and images, reference definitions, HTML
+    /// attributes. A link that still reaches its file is left as written.
+    private static func rewriteAssetLinks(_ text: String, context: CleanContext) -> String {
+        let inline = replaceRegex(in: text, pattern: #"\]\(([^()\n]*(?:\([^()\n]*\)[^()\n]*)*)\)"#) { match, source in
+            let whole = String(source[Range(match.range, in: source)!])
+            guard let innerR = Range(match.range(at: 1), in: source) else { return whole }
+            let (href, title) = HtmlManager.linkDestination(String(source[innerR]))
+            return relocatedLink(href, context: context).map { "](\($0)\(title))" } ?? whole
+        }
+        let definitions = replaceRegex(
+            in: inline,
+            pattern: #"^( {0,3}\[[^\]^\n][^\]\n]*\]:[ \t]*)(?:<([^<>\n]+)>|([^<\s][^ \t\n]*))"#,
+            options: [.anchorsMatchLines]
+        ) { match, source in
+            let whole = String(source[Range(match.range, in: source)!])
+            guard let labelR = Range(match.range(at: 1), in: source),
+                let hrefR = Range(match.range(at: 2), in: source) ?? Range(match.range(at: 3), in: source)
+            else { return whole }
+            return relocatedLink(String(source[hrefR]), context: context).map { source[labelR] + $0 } ?? whole
+        }
+        return replaceRegex(
+            in: definitions,
+            pattern: #"(\s(?:src|href|poster)=)(?:"([^"\n]+)"|'([^'\n]+)')"#,
+            options: [.caseInsensitive]
+        ) { match, source in
+            let whole = String(source[Range(match.range, in: source)!])
+            guard let nameR = Range(match.range(at: 1), in: source),
+                let hrefR = Range(match.range(at: 2), in: source) ?? Range(match.range(at: 3), in: source)
+            else { return whole }
+            let href = source[hrefR].replacingOccurrences(of: "&amp;", with: "&")
+            return relocatedLink(href, context: context).map { "\(source[nameR])\"\($0)\"" } ?? whole
+        }
+    }
+
+    /// The link from the note to the file `href` named in the archive, or nil
+    /// when it names none or already reaches it.
+    private static func relocatedLink(_ href: String, context: CleanContext) -> String? {
+        let path = href.prefix { $0 != "#" && $0 != "?" }
+        // A name may hold a bare `#`, so the whole target is tried first.
+        for (candidate, suffix) in [(href, ""), (String(path), String(href[path.endIndex...]))] {
+            let decoded = candidate.removingPercentEncoding ?? candidate
+            guard !decoded.isEmpty,
+                let target = context.assets[resolveRelativeRawPath(decoded, baseDirectory: context.rawBaseDirectory)]
+                    ?? context.assets[decoded]
+            else { continue }
+            if resolveRelativeRawPath(decoded, baseDirectory: context.noteDirectory) == target { return nil }
+            return linkPath(to: target, from: context.noteDirectory) + suffix
+        }
+        return nil
+    }
+
+    /// `/i/a.png` and `/files/a.pdf` for the note's own attachment folders, a
+    /// relative path for anything else.
+    private static func linkPath(to target: String, from noteDirectory: String) -> String {
+        let base = noteDirectory.split(separator: "/")
+        let parts = target.split(separator: "/")
+        let shared = zip(base, parts.dropLast()).prefix { $0 == $1 }.count
+        let rest = parts.dropFirst(shared)
+        let ups = base.count - shared
+        var link = String(repeating: "../", count: ups) + rest.joined(separator: "/")
+        if ups == 0, rest.count == 2, rest.first == "i" || rest.first == "files" {
+            link = "/" + link
+        }
+        var escaped = ""
+        for scalar in link.unicodeScalars {
+            if scalar.properties.isWhitespace || "%()<>\"'#?`".unicodeScalars.contains(scalar) {
+                escaped += String(scalar).utf8.map { String(format: "%%%02X", $0) }.joined()
+            } else {
+                escaped.unicodeScalars.append(scalar)
+            }
+        }
+        return escaped
     }
 
     // MARK: - Path, Date & UUID Helpers

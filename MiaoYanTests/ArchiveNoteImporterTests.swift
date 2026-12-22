@@ -126,6 +126,10 @@ final class ArchiveNoteImporterTests: XCTestCase {
         return dir
     }
 
+    private func importZip(_ entries: [(String, String)], named name: String = "Vault.zip") throws -> ArchiveImportResult {
+        try importZip(makeZip(entries: entries.map { ZipFixtureEntry(path: $0.0, data: Data($0.1.utf8), deflate: false) }), named: name)
+    }
+
     private func importZip(_ zip: Data, named name: String = "Vault.zip") throws -> ArchiveImportResult {
         let workDir = try makeTempDir()
         let library = workDir.appendingPathComponent("Library", isDirectory: true)
@@ -133,6 +137,10 @@ final class ArchiveNoteImporterTests: XCTestCase {
         let zipURL = workDir.appendingPathComponent(name)
         try zip.write(to: zipURL)
         return try ArchiveNoteImporter.importArchive(at: zipURL, into: library)
+    }
+
+    private func text(_ path: String, in result: ArchiveImportResult) throws -> String {
+        try String(contentsOf: result.destinationFolder.appendingPathComponent(path), encoding: .utf8)
     }
 
     // MARK: - Notion Double-ZIP Import
@@ -276,6 +284,133 @@ final class ArchiveNoteImporterTests: XCTestCase {
         XCTAssertTrue(cleaned.text.contains("![Screen Shot.png](/i/Screen-Shot.png)"), cleaned.text)
     }
 
+    // MARK: - Content stays as written
+
+    func testAPlainZipKeepsItsTextAsWritten() throws {
+        let note = """
+            # Plain\u{20}\u{20}
+            first line\u{20}\u{20}
+            second line
+
+
+
+            ```python
+            a = 1\u{20}\u{20}
+
+
+
+            b = 2
+            ```
+
+                indented\u{20}\u{20}
+
+
+
+                code
+
+            Inline `a  ` stays.
+            - TODO keep this word
+            Note:: not an attribute
+            heading:: not a property
+            """
+        let result = try importZip([("Plain.md", note)])
+        XCTAssertEqual(result.source, .generic)
+        XCTAssertEqual(try text("Plain.md", in: result), note)
+    }
+
+    func testCalloutsKeepLineBreaksAndNestedLists() {
+        let cleaned = ArchiveNoteImporter.cleanMarkdown("<aside>\n  one  \n  two\n  - a\n      - b\n</aside>", source: .notion)
+        XCTAssertEqual(cleaned.text, "> [!NOTE]\n> one  \n> two\n> - a\n>     - b")
+    }
+
+    func testCodeInsideAnOutlinerBulletIsLeftAlone() {
+        let input = """
+            - Top
+            \t- ```md
+            \t  - TODO raw
+
+
+            \t  id:: raw
+            \t  ```
+            \t- TODO real
+            """
+        let cleaned = ArchiveNoteImporter.cleanMarkdown(input, source: .logseq, flattenBullets: true)
+        XCTAssertEqual(cleaned.text, "Top\n- ```md\n  - TODO raw\n\n\n  id:: raw\n  ```\n- [ ] real")
+    }
+
+    func testAnOpeningSentenceIsNotTakenForNotionProperties() throws {
+        let id = "a1b2c3d4e5f678901234567890abcdef"
+        let sentence = "# Page\n\nSummary: text\n\nBody\n"
+        let row = "# Row\n\nSummary: text\n\nBody\n"
+        let result = try importZip([
+            ("Page \(id).md", sentence),
+            ("Tasks \(id).csv", "\u{FEFF}Name,Summary\nRow,text\n"),
+            ("Tasks/Row \(id).md", row),
+        ])
+        XCTAssertEqual(result.source, .notion)
+        XCTAssertEqual(try text("Page.md", in: result), sentence)
+        XCTAssertEqual(try text("Tasks/Row.md", in: result), "---\nSummary: text\n---\n\n# Row\n\nBody\n")
+    }
+
+    // MARK: - Links to renamed files
+
+    /// Every local target in `note` has to name a file that exists.
+    private func assertLinksResolve(_ path: String, in result: ArchiveImportResult, count: Int, line: UInt = #line) throws {
+        let note = try text(path, in: result)
+        let folder = result.destinationFolder.appendingPathComponent(path).deletingLastPathComponent()
+        let regex = try NSRegularExpression(pattern: #"(?:\]\(|src="|\]: )([^) "\n#]+)"#)
+        let targets = regex.matches(in: note, range: NSRange(note.startIndex..., in: note))
+            .compactMap { Range($0.range(at: 1), in: note).map { String(note[$0]) } }
+        XCTAssertEqual(targets.count, count, note, line: line)
+        for target in targets {
+            let file = folder.appendingPathComponent(target.removingPercentEncoding ?? target).path
+            XCTAssertTrue(FileManager.default.fileExists(atPath: file), "\(target) in \(note)", line: line)
+        }
+    }
+
+    func testLinksFollowFilesWhoseNamesWereCleaned() throws {
+        let shot = "Screenshot 2026-12-01 at 10.11.12\u{202F}PM (1).png"
+        let encoded = try XCTUnwrap(shot.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed))
+        let unescaped = "shot\u{202F}2.png"
+        let note = """
+            ![](../assets/\(encoded))
+            ![a](<../assets/\(shot)> "Title")
+            ![b](../assets/\(unescaped))
+            [![c](../assets/\(encoded))](../assets/a%3Ab.pdf#page=2)
+            [`code`](../assets/a%3Ab.pdf)
+            <img src="../assets/\(encoded)" width="200">
+            [ref]: ../assets/a%3Ab.pdf
+            ![same](../assets/same%20name.png)
+            ![[\(shot)|300]]
+            `![](../assets/\(encoded))`
+            """
+        let result = try importZip([
+            ("Vault/notes/n.md", note),
+            ("Vault/assets/\(shot)", "x"),
+            ("Vault/assets/\(unescaped)", "x"),
+            ("Vault/assets/a:b.pdf", "x"),
+            ("Vault/assets/same name.png", "x"),
+        ])
+        XCTAssertEqual(result.source, .generic)
+        let cleaned = try text("notes/n.md", in: result)
+        XCTAssertTrue(cleaned.contains("![same](../assets/same%20name.png)"), cleaned)
+        XCTAssertTrue(cleaned.contains("a%20b.pdf#page=2)"), cleaned)
+        XCTAssertTrue(cleaned.contains(" \"Title\")"), cleaned)
+        XCTAssertTrue(cleaned.hasSuffix("`![](../assets/\(encoded))`"), cleaned)
+        let withoutCode = cleaned.replacingOccurrences(of: "`![](../assets/\(encoded))`", with: "")
+        try withoutCode.write(to: result.destinationFolder.appendingPathComponent("notes/n.md"), atomically: true, encoding: .utf8)
+        try assertLinksResolve("notes/n.md", in: result, count: 10)
+    }
+
+    func testLogseqAssetLinksFollowTheirFiles() throws {
+        let result = try importZip([
+            ("pages/n.md", "- One\n  id:: 65f0a1b2\n- ![x](../assets/pic\u{202F}1.png)\n"),
+            ("assets/pic\u{202F}1.png", "x"),
+        ])
+        XCTAssertEqual(result.source, .logseq)
+        try assertLinksResolve("pages/n.md", in: result, count: 1)
+    }
+
     // MARK: - Names
 
     func testNamesWithoutTheUTF8FlagReadAsChinese() throws {
@@ -289,6 +424,21 @@ final class ArchiveNoteImporterTests: XCTestCase {
         ])
         let names = try importZip(zip).importedNoteURLs.map(\.lastPathComponent)
         XCTAssertEqual(Set(names), ["学习笔记.md", "café.md", "周报.md"])
+    }
+
+    func testNamesAMacVolumeTakesAsOneAreKeptApart() throws {
+        let result = try importZip([
+            ("Caf\u{E9}.md", "composed"), ("Cafe\u{301}.md", "decomposed"),
+            ("Log.md", "upper"), ("log.md", "lower"),
+            ("\u{3C3}.md", "sigma"), ("\u{3C2}.md", "final sigma"),
+            ("A.png", "big"), ("a.png", "small"),
+            ("Links.md", "![](a.png)"),
+        ])
+        XCTAssertEqual(result.noteCount, 7)
+        let bodies = try result.importedNoteURLs.map { try String(contentsOf: $0, encoding: .utf8) }
+        XCTAssertEqual(
+            Set(bodies), ["composed", "decomposed", "upper", "lower", "sigma", "final sigma", "![](a%202.png)"])
+        XCTAssertEqual(try text("a 2.png", in: result), "small")
     }
 
     // MARK: - Damaged and oversized archives
