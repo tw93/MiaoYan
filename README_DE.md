@@ -20,11 +20,11 @@
 - **Fokussiert**: Ordner, Notizen und Editor in drei Spalten, mit Dark Mode und ohne Plugin-System, das gepflegt werden muss
 - **Nativ**: Mit Swift 6 gebaut, leichter als Web-Wrapper, geteilte Vorschau mit 60fps-Bildlaufsynchronisation
 - **Gut ausgestattet**: Wikilinks, LaTeX, Mermaid, Versionsverlauf, automatische Formatierung und PPT-Präsentationen integriert
-- **Unterwegs**: Die Apps für iPhone und iPad gibt es im [App Store](https://apps.apple.com/app/miaoyan/id6759252269), ein Kauf gilt auch für den Mac, und alle öffnen denselben Ordner in iCloud Drive, sodass du auf Handy und Tablet weiterschreiben, Notizen als Bild teilen und neue per Widget, Siri oder Kurzbefehl anlegen kannst
+- **Unterwegs**: Die Apps für iPhone und iPad gibt es im [App Store](https://apps.apple.com/app/miaoyan/id6759252269), eine Freischaltung gilt auch für den Mac, und alle öffnen denselben Ordner in iCloud Drive, sodass du auf Handy und Tablet weiterschreiben, Notizen als Bild teilen und neue per Widget, Siri oder Kurzbefehl anlegen kannst
 
 ## Installation
 
-Am besten über den App Store, ein Kauf für iPhone, iPad und Mac, mit automatischen Updates:
+Am besten über den App Store, fünf Notizen gratis, dann eine Freischaltung für iPhone, iPad und Mac, mit automatischen Updates:
 
 <a href="https://apps.apple.com/app/miaoyan/id6759252269"><img src="https://cdn.tw93.fun/uPic/C3Renh.png" width="160" alt="Laden im Mac App Store" /></a>
 

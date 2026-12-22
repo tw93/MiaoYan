@@ -20,11 +20,11 @@
 - **집중**: 폴더, 노트 목록, 편집기로 나뉜 3단 구성, 다크 모드 지원, 관리할 플러그인 시스템 없음
 - **네이티브**: Swift 6으로 만들어 웹 래퍼보다 가볍고, 분할 미리보기는 60fps 양방향 스크롤 동기화
 - **충분한 기능**: 양방향 링크, LaTeX 수식, Mermaid 다이어그램, 버전 기록, 자동 서식, PPT 프레젠테이션 내장
-- **어디서나**: iPhone과 iPad 버전은 [App Store](https://apps.apple.com/app/miaoyan/id6759252269)에 있고, Mac과 한 번 구매로 함께 쓰며, 같은 iCloud Drive 폴더를 열어 휴대폰과 태블릿에서도 이어서 쓸 수 있고, 노트를 이미지로 공유하거나 위젯, Siri, 단축어로 새 노트를 만들 수도 있음
+- **어디서나**: iPhone과 iPad 버전은 [App Store](https://apps.apple.com/app/miaoyan/id6759252269)에 있고, Mac과 한 번 잠금 해제로 함께 쓰며, 같은 iCloud Drive 폴더를 열어 휴대폰과 태블릿에서도 이어서 쓸 수 있고, 노트를 이미지로 공유하거나 위젯, Siri, 단축어로 새 노트를 만들 수도 있음
 
 ## 설치
 
-App Store에서 설치하는 것을 추천합니다. 한 번 구매로 iPhone, iPad, Mac 모두 사용하고 자동으로 업데이트됩니다:
+App Store에서 설치하는 것을 추천합니다. 노트 5개까지 무료이고, 한 번 잠금 해제로 iPhone, iPad, Mac 모두 사용하고 자동으로 업데이트됩니다:
 
 <a href="https://apps.apple.com/app/miaoyan/id6759252269"><img src="https://cdn.tw93.fun/uPic/C3Renh.png" width="160" alt="Download on the Mac App Store" /></a>
 

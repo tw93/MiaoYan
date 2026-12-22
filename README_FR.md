@@ -20,11 +20,11 @@
 - **Épuré** : dossiers, notes et éditeur sur trois colonnes, avec mode sombre et sans système d'extensions à maintenir
 - **Natif** : écrit en Swift 6, plus léger qu'un wrapper web, avec un défilement synchronisé à 60 fps dans l'aperçu divisé
 - **Bien équipé** : wikilinks, LaTeX, Mermaid, historique des versions, mise en forme automatique et présentations PPT intégrés
-- **Partout** : les apps iPhone et iPad sont sur l'[App Store](https://apps.apple.com/app/miaoyan/id6759252269), un seul achat couvre aussi le Mac, et elles ouvrent le même dossier iCloud Drive pour continuer à écrire sur téléphone et tablette, partager une note en image et en créer une depuis un widget, Siri ou Raccourcis
+- **Partout** : les apps iPhone et iPad sont sur l'[App Store](https://apps.apple.com/app/miaoyan/id6759252269), un seul déblocage couvre aussi le Mac, et elles ouvrent le même dossier iCloud Drive pour continuer à écrire sur téléphone et tablette, partager une note en image et en créer une depuis un widget, Siri ou Raccourcis
 
 ## Installation
 
-Le mieux est de passer par l'App Store, un seul achat pour iPhone, iPad et Mac, avec mises à jour automatiques :
+Le mieux est de passer par l'App Store, cinq notes gratuites, puis un seul déblocage pour iPhone, iPad et Mac, avec mises à jour automatiques :
 
 <a href="https://apps.apple.com/app/miaoyan/id6759252269"><img src="https://cdn.tw93.fun/uPic/C3Renh.png" width="160" alt="Télécharger sur le Mac App Store" /></a>
 

@@ -19,11 +19,11 @@
 - **专注**：文件夹、笔记列表和编辑器分成三栏，带深色模式，不用维护插件
 - **原生**：Swift 6 开发，比网页套壳更轻，分栏预览支持 60fps 双向滚动同步
 - **称手**：双链、LaTeX 公式、Mermaid 图表、版本历史、自动排版和 PPT 演示都内置
-- **随身**：iPhone 和 iPad 版在 [App Store](https://apps.apple.com/cn/app/miaoyan/id6759252269) 上，和 Mac 一次购买通用，打开同一个 iCloud 云盘笔记文件夹，在手机和平板上也能接着写，还能把笔记分享成图片，用小组件、Siri 和快捷指令新建笔记
+- **随身**：iPhone 和 iPad 版在 [App Store](https://apps.apple.com/cn/app/miaoyan/id6759252269) 上，和 Mac 一次解锁通用，打开同一个 iCloud 云盘笔记文件夹，在手机和平板上也能接着写，还能把笔记分享成图片，用小组件、Siri 和快捷指令新建笔记
 
 ## 安装使用
 
-推荐从 App Store 安装，一次购买 iPhone、iPad 和 Mac 都能用，自动更新：
+推荐从 App Store 安装，免费写 5 篇，一次解锁 iPhone、iPad 和 Mac 都能用，自动更新：
 
 <a href="https://apps.apple.com/cn/app/miaoyan/id6759252269"><img src="https://cdn.tw93.fun/uPic/C3Renh.png" width="160" alt="Download on the Mac App Store" /></a>
 

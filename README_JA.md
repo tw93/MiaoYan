@@ -20,11 +20,11 @@
 - **集中**: フォルダ、ノート一覧、エディタの3ペイン構成、ダークモード対応、プラグイン管理は不要
 - **ネイティブ**: Swift 6 製で Web ラッパーより軽量、2ペインプレビューは 60fps の双方向スクロール同期
 - **必要十分**: 双方向リンク、LaTeX 数式、Mermaid 図、バージョン履歴、自動整形、PPT プレゼンテーションを内蔵
-- **どこでも**: iPhone と iPad 版は [App Store](https://apps.apple.com/app/miaoyan/id6759252269) にあり、Mac と一度の購入で共通、同じ iCloud Drive のフォルダを開くので、スマホやタブレットでも続きを書けて、ノートを画像として共有したり、ウィジェットや Siri、ショートカットから新規作成したりもできる
+- **どこでも**: iPhone と iPad 版は [App Store](https://apps.apple.com/app/miaoyan/id6759252269) にあり、Mac と一度のロック解除で共通、同じ iCloud Drive のフォルダを開くので、スマホやタブレットでも続きを書けて、ノートを画像として共有したり、ウィジェットや Siri、ショートカットから新規作成したりもできる
 
 ## インストール
 
-App Store からのインストールがおすすめです。一度の購入で iPhone・iPad・Mac で使え、自動でアップデートされます:
+App Store からのインストールがおすすめです。5 件まで無料、一度のロック解除で iPhone・iPad・Mac で使え、自動でアップデートされます:
 
 <a href="https://apps.apple.com/app/miaoyan/id6759252269"><img src="https://cdn.tw93.fun/uPic/C3Renh.png" width="160" alt="Download on the Mac App Store" /></a>
 

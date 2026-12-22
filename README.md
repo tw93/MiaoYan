@@ -20,11 +20,11 @@
 - **Focused**: Folders, notes, and editor in three columns, with dark mode and no plugin system to maintain
 - **Native**: Built with Swift 6, lighter than web wrappers, with 60fps scroll sync in split preview
 - **Capable**: Wikilinks, LaTeX, Mermaid, version history, auto-formatting, and PPT presentations built in
-- **Portable**: The iPhone and iPad apps are on the [App Store](https://apps.apple.com/app/miaoyan/id6759252269), one purchase covers them and the Mac, and they open the same iCloud Drive folder, so you can keep writing on your phone and tablet, share a note as an image, or start one from a widget, Siri or Shortcuts
+- **Portable**: The iPhone and iPad apps are on the [App Store](https://apps.apple.com/app/miaoyan/id6759252269), one unlock covers them and the Mac, and they open the same iCloud Drive folder, so you can keep writing on your phone and tablet, share a note as an image, or start one from a widget, Siri or Shortcuts
 
 ## Installation
 
-Get it on the App Store, one purchase for iPhone, iPad and Mac, with automatic updates:
+Get it on the App Store, free with five notes, then one unlock for iPhone, iPad and Mac, with automatic updates:
 
 <a href="https://apps.apple.com/app/miaoyan/id6759252269"><img src="https://cdn.tw93.fun/uPic/C3Renh.png" width="160" alt="Download on the Mac App Store" /></a>
 
