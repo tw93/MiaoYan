@@ -40,6 +40,15 @@ public enum Frontmatter {
             : newlines
     }
 
+    /// The UTF-16 end of the closing `---` line, without its line ending, or
+    /// nil when the text has no frontmatter.
+    static func end(in text: NSString) -> Int? {
+        guard text.hasPrefix("---") else { return nil }
+        let markdown = text as String
+        let count = lineCount(of: markdown)
+        return count > 0 ? SourceLines.range(ofLine: count - 1, in: text).map(NSMaxRange) : nil
+    }
+
     /// True when the text opens with `---` and no later line closes it, as
     /// happens when a card reads only the first bytes of a long note.
     public static func opensUnclosedBlock(_ markdown: String) -> Bool {

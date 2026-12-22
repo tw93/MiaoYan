@@ -541,6 +541,28 @@ final class MarkdownEditingTests: XCTestCase {
         XCTAssertEqual(end(quote, at: "| a"), "> | a | b |\n> | - | - |\n> | 1 | 2 |")
     }
 
+    /// A link inside the frontmatter is no `key: value` line, so the preview
+    /// showed the whole block as body text. It goes after the closing `---`.
+    func testADropOnTheFrontmatterGoesAfterIt() {
+        func dropped(_ text: String, at needle: String) -> String {
+            let ns = text as NSString
+            let spot = DropPlacement.spot(around: ns.range(of: needle).location, in: ns)
+            let before = String(repeating: "\n", count: spot.breaksBefore)
+            let after = String(repeating: "\n", count: spot.breaksAfter)
+            return ns.replacingCharacters(in: NSRange(location: spot.offset, length: 0), with: before + "LINK" + after)
+        }
+        let yaml = "---\ntitle: x\n\ntags: y\n---"
+        for line in ["---", "title", "\ntags", "tags"] {
+            XCTAssertEqual(dropped(yaml + "\n\nBody", at: line), yaml + "\n\nLINK\n\nBody", line)
+        }
+        XCTAssertEqual(dropped(yaml + "\nBody", at: "title"), yaml + "\n\nLINK\n\nBody", "the body stays a paragraph of its own")
+        XCTAssertEqual(dropped(yaml, at: "title"), yaml + "\n\nLINK")
+        XCTAssertEqual(dropped(yaml + "\nBody", at: "Body"), yaml + "\nBody\nLINK")
+        XCTAssertEqual(dropped("---\nslide one\n---\ntwo", at: "slide"), "---\nslide one\nLINK\n---\ntwo", "a deck is not frontmatter")
+        let crlf = "---\r\ntitle: x\r\n---\r\nBody" as NSString
+        XCTAssertEqual(DropPlacement.lineEnd(around: 6, in: crlf), 18)
+    }
+
     /// The line breaks around a dropped link: cmark-gfm takes any line right
     /// under a table for one more row and one right under a quote for more
     /// of it, so those get an empty line; an empty line that kept two

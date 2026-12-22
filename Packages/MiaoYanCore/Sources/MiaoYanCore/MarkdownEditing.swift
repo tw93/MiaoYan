@@ -273,9 +273,9 @@ public enum ListContinuation {
 
 /// Where a file or picture dropped on the editor goes, the same on the Mac
 /// and the iPhone and iPad (maintainer 2026-11-26): after the line it was
-/// let go on, never splitting it, and after the whole table, quote, fenced
-/// code block or `$$` formula when it was let go inside one, where a link
-/// would have become a row of the table or a line of the code.
+/// let go on, never splitting it, and after the whole frontmatter, table,
+/// quote, fenced code block or `$$` formula when it was let go inside one,
+/// where a link would have become a row of the table or a line of the code.
 public enum DropPlacement {
     /// Where the link goes and the line breaks to write around it.
     public struct Spot: Equatable, Sendable {
@@ -292,13 +292,18 @@ public enum DropPlacement {
 
     /// The offset the dropped link's line goes after: the end, without its
     /// line ending, of the line holding `offset`, or of the table, quote,
-    /// fenced code block or formula holding that line.
+    /// fenced code block, formula or frontmatter holding that line.
     public static func lineEnd(around offset: Int, in text: NSString) -> Int {
         block(around: offset, in: text).end
     }
 
     public static func spot(around offset: Int, in text: NSString) -> Spot {
         let line = SourceLines.range(around: min(max(offset, 0), text.length), in: text)
+        if let frontmatter = Frontmatter.end(in: text), line.location <= frontmatter {
+            // The text right under the closing `---` stays out of the link's paragraph.
+            let below = SourceLines.range(ofLine: SourceLines.line(atOffset: frontmatter, in: text) + 1, in: text)
+            return Spot(offset: frontmatter, breaksBefore: 2, breaksAfter: below.map { !isBlank($0, in: text) } ?? false ? 1 : 0)
+        }
         // An empty line inside code is code, so the block is asked first.
         if let code = TableEditing.codeBlockEnd(holding: line.location, in: text) {
             return Spot(offset: code, breaksBefore: 1, breaksAfter: 0)
@@ -331,6 +336,8 @@ public enum DropPlacement {
 
     private static func block(around offset: Int, in text: NSString) -> (end: Int, needsEmptyLine: Bool) {
         let line = SourceLines.range(around: min(max(offset, 0), text.length), in: text)
+        // A line that is no `key: value` in it would show the whole block as body text.
+        if let frontmatter = Frontmatter.end(in: text), line.location <= frontmatter { return (frontmatter, true) }
         if let code = TableEditing.codeBlockEnd(holding: line.location, in: text) { return (code, false) }
         if let table = TableEditing.locate(in: text, selection: NSRange(location: line.location, length: 0)) {
             return (NSMaxRange(table.range), true)
