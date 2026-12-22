@@ -326,6 +326,47 @@ final class MermaidExportTests: XCTestCase {
         _ = try await preview.evaluateJavaScript("true")
         let rethemes = try await preview.evaluateJavaScript("window.__rethemes")
         XCTAssertEqual(rethemes as? Int, 1)
+    /// The find bar showed 0/0 for a query with no match but kept the count of
+    /// the one before, so Return moved on to "2/3".
+    @MainActor
+    func testTheFindBarForgetsItsCountWhenNothingMatches() async throws {
+        let project = Project(url: tempDirectory, label: "find-test", isRoot: true)
+        let note = Note(url: tempDirectory.appendingPathComponent("a.md"), with: project)
+        let preview = ExportTestPreviewView(frame: CGRect(x: 0, y: 0, width: 600, height: 400), note: note, closure: nil)
+        let window = PdfExportController.makeOffscreenWindow(contentRect: preview.frame)
+        window.contentView = preview
+        window.orderFrontRegardless()
+        defer { window.orderOut(nil) }
+        preview.loadHTMLString("<!doctype html><body><div id=\"write\"><p>foo foo foo</p></div></body>", baseURL: nil)
+        try await waitFor(preview, "document.readyState === 'complete' && document.querySelectorAll('p').length === 1")
+        preview.showSearchBar()
+        let bar = try XCTUnwrap(preview.subviews.compactMap { $0 as? PreviewSearchBar }.first)
+        func shown() -> [String] {
+            var stack: [NSView] = [bar]
+            var texts: [String] = []
+            while let view = stack.popLast() {
+                if let field = view as? NSTextField { texts.append(field.stringValue) }
+                stack.append(contentsOf: view.subviews)
+            }
+            return texts
+        }
+        func waitUntilShown(_ text: String) async throws {
+            let deadline = Date().addingTimeInterval(5)
+            while Date() < deadline, !shown().contains(text) { try await Task.sleep(nanoseconds: 25_000_000) }
+            XCTAssertTrue(shown().contains(text), "\(shown()) holds \(text)")
+        }
+        let field = try XCTUnwrap(bar.subviews.compactMap { $0 as? NSTextField }.first { $0.isEditable })
+        field.stringValue = "foo"
+        bar.onSearch?("foo")
+        try await waitUntilShown("1/3")
+        field.stringValue = "fooz"
+        bar.onSearch?("fooz")
+        try await waitUntilShown("0/0")
+        preview.findNext()
+        preview.findPrevious()
+        XCTAssertTrue(shown().contains("0/0"), "\(shown())")
+    }
+
     /// A deck's PDF is drawn from the page itself, so its links to the note's
     /// own files are taken off for the drawing and put back.
     @MainActor
@@ -1369,6 +1410,22 @@ final class MermaidExportTests: XCTestCase {
         XCTAssertGreaterThan(ink(0.83..<0.97, 0.5..<1), 100, "the word after the code")
     }
 
+    /// Only the app's own page posts here, but a value that was not text
+    /// ended the app.
+    @MainActor
+    func testTheSlideColourMessageTakesOnlyText() async throws {
+        let previous = AppContext.shared.viewController
+        let controller = ExportTestViewController()
+        AppContext.shared.viewController = controller
+        defer { AppContext.shared.viewController = previous }
+        let webView = makeWebView()
+        webView.configuration.userContentController.add(HandlerRevealBackgroundColor(), name: "colour")
+        webView.loadHTMLString("<p>x</p>", baseURL: nil)
+        try await waitFor(webView, "document.readyState === 'complete' && !!window.webkit.messageHandlers.colour")
+        _ = try await webView.evaluateJavaScript("[42, null, {}, []].forEach((v) => webkit.messageHandlers.colour.postMessage(v)); true")
+        let answered = try await webView.evaluateJavaScript("document.body.innerText.trim()") as? String
+        XCTAssertEqual(answered, "x")
+    }
 }
 
 @available(macOS 12.0, *)

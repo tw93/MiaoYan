@@ -96,8 +96,8 @@ class HandlerRevealBackgroundColor: NSObject, WKScriptMessageHandler {
         _ userContentController: WKUserContentController,
         didReceive message: WKScriptMessage
     ) {
-        guard let vc = AppContext.shared.viewController else { return }
-        let message = (message.body as! String).trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let body = message.body as? String, let vc = AppContext.shared.viewController else { return }
+        let message = body.trimmingCharacters(in: .whitespacesAndNewlines)
         if message == "" {
             vc.titleLabel.backgroundColor = Theme.backgroundColor
         } else {

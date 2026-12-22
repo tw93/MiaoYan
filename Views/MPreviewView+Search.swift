@@ -270,6 +270,8 @@ extension MPreviewView {
                 if result.matchFound {
                     self.countMatches(text, sequence: sequence, resetIndex: resetIndex)
                 } else {
+                    self.searchMatchCount = 0
+                    self.searchCurrentMatchIndex = 0
                     self.searchBar?.updateMatchInfo(current: 0, total: 0)
                 }
             }
