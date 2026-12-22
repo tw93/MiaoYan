@@ -86,6 +86,7 @@ final class WikilinkIndex: ObservableObject {
         let roots = storage.libraryNoteScanRoots()
         let trashPaths = Set(storage.getProjects().filter(\.isTrash).map { $0.url.resolvingSymlinksInPath().path })
         let extensions = storage.allowedExtensions
+        let before = sources
         rebuildTask = Task {
             let reader = Task.detached(priority: .utility) {
                 Self.readEntries(
@@ -98,7 +99,7 @@ final class WikilinkIndex: ObservableObject {
                 reader.cancel()
             }
             guard !Task.isCancelled else { return }
-            apply(entries)
+            apply(entries, startedFrom: before)
         }
     }
 
@@ -158,12 +159,20 @@ final class WikilinkIndex: ObservableObject {
     }
 
     /// Entries hold each note's raw link targets; they are resolved once all
-    /// titles are known.
-    private func apply(_ entries: [Entry]) {
+    /// titles are known. A note that arrived, changed or left since the walk
+    /// began (`before`) keeps what that wrote: the walk may have passed it.
+    private func apply(_ entries: [Entry], startedFrom before: [String: IndexedSource]? = nil) {
+        let current = sources
         sources.removeAll()
         for entry in entries where !entry.title.isEmpty {
             let key = Self.sourceKey(title: entry.title, url: entry.url)
             sources[key] = IndexedSource(title: entry.title, url: entry.url, rawLinks: entry.links, resolvedLinks: [])
+        }
+        if let before {
+            for key in Set(before.keys).union(current.keys) {
+                let (old, new) = (before[key], current[key])
+                if old?.title != new?.title || old?.rawLinks != new?.rawLinks { sources[key] = new }
+            }
         }
         rebuildDerivedIndexes()
     }
@@ -296,11 +305,12 @@ final class WikilinkIndex: ObservableObject {
             while !unreadArrivals.isEmpty {
                 let batch = unreadArrivals
                 let read = await Task.detached(priority: .utility) {
-                    batch.mapValues { Self.rawTargets(in: NoteText.readDownloaded($0.url) ?? "") }
+                    batch.mapValues { NoteText.readDownloaded($0.url).map { Self.rawTargets(in: $0) } }
                 }.value
                 for (key, links) in read where unreadArrivals[key] == batch[key] {
                     unreadArrivals.removeValue(forKey: key)
-                    sources[key]?.rawLinks = links
+                    // One that iCloud took offline keeps the links it was read with.
+                    if let links { sources[key]?.rawLinks = links }
                 }
                 derivedStale = true
             }

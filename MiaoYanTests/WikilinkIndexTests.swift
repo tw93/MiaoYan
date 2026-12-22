@@ -829,6 +829,43 @@ final class WikilinkIndexTests: XCTestCase {
         XCTAssertEqual(index.derivedRebuilds - before, 1)
     }
 
+    /// A file that cannot be read now, as one iCloud took offline, lost the
+    /// links it was read with.
+    @MainActor
+    func testAnArrivalThatCannotBeReadKeepsItsLinks() async throws {
+        let url = try scratchFolder().appendingPathComponent("Evicted.md")
+        index.updateNote(title: "Evicted", content: "See [[Kept target]].", url: url)
+        defer { index.removeNote(title: "Evicted", url: url) }
+        index.noteArrived(title: "Evicted", url: url)
+        await index.waitForArrivals()
+        XCTAssertEqual(index.getBacklinks(for: "Kept target"), ["Evicted"])
+    }
+
+    /// The launch index is walked off the main thread; what changed meanwhile
+    /// was replaced by what the walk had seen.
+    @MainActor
+    func testChangesDuringARebuildAreKept() async throws {
+        let root = try scratchFolder()
+        for name in ["Edited", "Gone"] {
+            try "See [[Old target]].".write(to: root.appendingPathComponent("\(name).md"), atomically: true, encoding: .utf8)
+        }
+        let storage = Storage(loadsLibrary: false)
+        _ = storage.add(project: Project(url: root, label: "root", isRoot: true, isDefault: true))
+        index.rebuildFromAllNotes(in: storage)
+        await index.waitForRebuild()
+        XCTAssertEqual(index.getBacklinks(for: "Old target"), ["Edited", "Gone"])
+
+        index.rebuildFromAllNotes(in: storage)
+        let late = root.deletingLastPathComponent().appendingPathComponent("Late \(UUID().uuidString).md")
+        index.updateNote(title: "Late", content: "See [[New target]].", url: late)
+        index.updateNote(title: "Edited", content: "See [[New target]].", url: root.appendingPathComponent("Edited.md"))
+        index.removeNote(title: "Gone", url: root.appendingPathComponent("Gone.md"))
+        await index.waitForRebuild()
+        defer { for title in ["Late", "Edited"] { index.removeNote(title: title) } }
+        XCTAssertEqual(index.getBacklinks(for: "New target"), ["Edited", "Late"])
+        XCTAssertEqual(index.getBacklinks(for: "Old target"), [])
+    }
+
     /// A note written without being opened (Command-N in a folder not on
     /// screen) is not resident, so a later rename's disk pass still rewrites
     /// its links; it stayed in the set and kept the old title on disk.
