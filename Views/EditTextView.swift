@@ -1301,7 +1301,8 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
         let lineHeight: CGFloat = 24
         let bottomPadding = lineHeight * 4
         self.bottomPadding = bottomPadding
-        textContainerInset.height += extraTopPadding + bottomPadding
+        // Not added to: a frame change above may already have run this whole update.
+        textContainerInset.height = defaultVerticalInset + extraTopPadding + bottomPadding
 
         // Keep the editor full width with the standard horizontal margin so wide
         // windows never hit an invisible wrap wall mid-pane while editing source.

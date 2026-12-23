@@ -888,6 +888,32 @@ final class EditorMenuRoutingTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(editor.textContainer?.containerSize.width), 1400 - margin * 2, accuracy: 0.5)
     }
 
+    /// Runs the update again as soon as the inset is cleared, as the view's
+    /// own frame change does when clearing it makes the view shorter.
+    private final class ShrinkingEditor: EditTextView {
+        private var isNested = false
+        override var textContainerInset: NSSize {
+            didSet {
+                guard !isNested, textContainerInset.height < oldValue.height else { return }
+                isNested = true
+                updateTextContainerInset()
+                isNested = false
+            }
+        }
+    }
+
+    /// The padding was added to what the nested update had already set, so a
+    /// note a little taller than its pane stood 104pt under the header.
+    @MainActor
+    func testTheTopPaddingIsCountedOnceWhenTheViewShrinksMeanwhile() {
+        let editor = ShrinkingEditor(frame: NSRect(x: 0, y: 0, width: 1400, height: 600))
+        editor.configureOnLoad()
+        editor.updateTextContainerInset()
+        let expected = editor.textContainerInset.height
+        editor.updateTextContainerInset()
+        XCTAssertEqual(editor.textContainerInset.height, expected)
+    }
+
     /// External folders/files opened via File > Open are deduplicated, capped,
     /// disambiguated when sharing a folder name, and cleared cleanly.
     @MainActor
