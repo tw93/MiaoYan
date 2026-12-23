@@ -25,9 +25,7 @@ final class PrefsWindowController: NSWindowController, NSWindowDelegate {
         window.titlebarAppearsTransparent = true
         // An empty unified toolbar makes the title bar the 52pt band the
         // tabs sit in, with the traffic lights centred on the same line.
-        window.toolbar = NSToolbar(identifier: "MiaoYanSettingsToolbar")
-        window.toolbarStyle = .unified
-        window.titlebarSeparatorStyle = .none
+        HeaderToolbar.install(on: window, identifier: "MiaoYanSettingsToolbar")
         window.standardWindowButton(.miniaturizeButton)?.isHidden = true
         window.standardWindowButton(.zoomButton)?.isHidden = true
 

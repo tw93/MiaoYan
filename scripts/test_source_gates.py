@@ -573,5 +573,14 @@ class MenuParityAndSwiftPunctuationGateTests(unittest.TestCase):
             )
 
 
+class HeaderToolbarGateTests(unittest.TestCase):
+    def test_every_window_toolbar_goes_through_the_header_toolbar(self):
+        made = re.compile(r"\bNSToolbar\s*\(")
+        owners = {str(p.relative_to(ROOT)) for p in prod_swift_files() if made.search(strip_swift_comments(p.read_text("utf-8")))}
+        self.assertEqual(owners, {"Helpers/HeaderToolbar.swift"})
+        for path in ("Controllers/MainWindowController.swift", "Controllers/PrefsWindowController.swift", "Shell/ShellWindowController.swift"):
+            self.assertRegex(strip_swift_comments(source(path)), r"\bHeaderToolbar\.install\(on: window, identifier: \"", path)
+
+
 if __name__ == "__main__":
     unittest.main()

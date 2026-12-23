@@ -26,9 +26,7 @@ class MainWindowController: NSWindowController, NSWindowDelegate, NSWindowRestor
         // column headers already have and centres the traffic lights in it,
         // so they, the new-folder button, the search field, the title and
         // the mode buttons sit on one line, as in the SwiftUI shell.
-        window?.toolbar = NSToolbar(identifier: "MiaoYanMainToolbar")
-        window?.toolbarStyle = .unified
-        window?.titlebarSeparatorStyle = .none
+        if let window { HeaderToolbar.install(on: window, identifier: "MiaoYanMainToolbar") }
         windowFrameAutosaveName = "myMainWindow"
         window?.restorationClass = MainWindowController.self
         window?.delegate = self

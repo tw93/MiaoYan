@@ -41,9 +41,7 @@ final class ShellWindowController: NSWindowController, NSWindowDelegate, NSMenuI
         // An empty unified toolbar gives the title bar Notes' 52pt height and
         // centres the traffic lights in it; the columns draw their own
         // controls on that line.
-        window.toolbar = NSToolbar(identifier: "MiaoYanShellToolbar")
-        window.toolbarStyle = .unified
-        window.titlebarSeparatorStyle = .none
+        HeaderToolbar.install(on: window, identifier: "MiaoYanShellToolbar")
         super.init(window: window)
 
         window.contentViewController = ShellSplitViewController(model: model)
