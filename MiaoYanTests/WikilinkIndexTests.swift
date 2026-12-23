@@ -866,6 +866,31 @@ final class WikilinkIndexTests: XCTestCase {
         XCTAssertEqual(index.getBacklinks(for: "Old target"), [])
     }
 
+    /// The folder watcher reports a new note while the walk is reading it: its
+    /// links, still to be read for the report, hid the ones the walk had read.
+    @MainActor
+    func testAnArrivalStillUnreadKeepsTheLinksARebuildRead() async throws {
+        let root = try scratchFolder()
+        let note = root.appendingPathComponent("Reported.md")
+        try "See [[Walked target]].".write(to: note, atomically: true, encoding: .utf8)
+        // Read in the same batch, it holds that batch back past the walk.
+        let slow = root.deletingLastPathComponent().appendingPathComponent("Slow \(UUID().uuidString).md")
+        try String(repeating: "Plain words and [[Slow target]].\n", count: 200_000).write(to: slow, atomically: true, encoding: .utf8)
+        defer { try? FileManager.default.removeItem(at: slow) }
+        let storage = Storage(loadsLibrary: false)
+        _ = storage.add(project: Project(url: root, label: "root", isRoot: true, isDefault: true))
+
+        index.rebuildFromAllNotes(in: storage)
+        index.noteArrived(title: "Reported", url: note)
+        index.noteArrived(title: "Slow", url: slow)
+        await index.waitForRebuild()
+        XCTAssertEqual(index.getBacklinks(for: "Walked target"), ["Reported"])
+        await index.waitForArrivals()
+        XCTAssertEqual(index.getBacklinks(for: "Walked target"), ["Reported"])
+        index.removeNote(title: "Reported", url: note)
+        index.removeNote(title: "Slow", url: slow)
+    }
+
     /// A note written without being opened (Command-N in a folder not on
     /// screen) is not resident, so a later rename's disk pass still rewrites
     /// its links; it stayed in the set and kept the old title on disk.

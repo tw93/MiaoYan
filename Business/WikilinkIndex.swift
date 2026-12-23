@@ -171,6 +171,8 @@ final class WikilinkIndex: ObservableObject {
         if let before {
             for key in Set(before.keys).union(current.keys) {
                 let (old, new) = (before[key], current[key])
+                // Reported but not read yet: it has no links of its own to keep.
+                if unreadArrivals[key] != nil, sources[key] != nil { continue }
                 if old?.title != new?.title || old?.rawLinks != new?.rawLinks { sources[key] = new }
             }
         }
