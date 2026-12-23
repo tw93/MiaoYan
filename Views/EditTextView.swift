@@ -654,7 +654,7 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
                 split: isSplitModeActive,
                 presentation: isPresentationModeActive || isMagicPPTModeActive,
                 options: options,
-                showsSameNote: markdownView?.displayedNote === note)
+                showsSameNote: markdownView?.displayedNote === note && markdownView?.pageStyleIsCurrent != false)
             let allowPreviewTransition =
                 options.animatePreview
                 && !isPreviewModeActive
@@ -824,51 +824,6 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
         // this view, and in the shell there is no ViewController to ask.
         guard let storage = textStorage else { return nil }
         return storage.mutableString.paragraphRange(for: selectedRange())
-    }
-
-    func toggleBoldFont(font: NSFont) -> NSFont {
-        guard let family = UserDefaultsManagement.noteFont.familyName else {
-            return UserDefaultsManagement.noteFont
-        }
-        var mask = 0
-        if font.isBold {
-            if font.isItalic {
-                mask = NSFontItalicTrait
-            }
-        } else {
-            if font.isItalic {
-                mask = NSFontBoldTrait | NSFontItalicTrait
-            } else {
-                mask = NSFontBoldTrait
-            }
-        }
-        guard let result = NSFontManager().font(withFamily: family, traits: NSFontTraitMask(rawValue: NSFontTraitMask.RawValue(mask)), weight: 5, size: CGFloat(UserDefaultsManagement.fontSize)) else {
-            return font
-        }
-        return result
-    }
-
-    func toggleItalicFont(font: NSFont) -> NSFont? {
-        guard let family = UserDefaultsManagement.noteFont.familyName else {
-            return UserDefaultsManagement.noteFont
-        }
-        var mask = 0
-        if font.isItalic {
-            if font.isBold {
-                mask = NSFontBoldTrait
-            }
-        } else {
-            if font.isBold {
-                mask = NSFontBoldTrait | NSFontItalicTrait
-            } else {
-                mask = NSFontItalicTrait
-            }
-        }
-        let size = CGFloat(UserDefaultsManagement.fontSize)
-        guard let newFont = NSFontManager().font(withFamily: family, traits: NSFontTraitMask(rawValue: NSFontTraitMask.RawValue(mask)), weight: 5, size: size) else {
-            return nil
-        }
-        return newFont
     }
 
     override func shouldChangeText(in affectedCharRange: NSRange, replacementString: String?) -> Bool {
@@ -1308,7 +1263,10 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
 
         // Full width, so wide windows never hit an invisible wrap wall mid-pane;
         // centred text takes the preview's column, the room shared by both sides.
-        let inset = margin + (isBesidePreview ? 0 : UserDefaultsManagement.centeredTextShift(in: width))
+        // Measured on the pane, as the title and the page are, not on the text
+        // view, which is narrower where scroll bars always show.
+        let paneWidth = enclosingScrollView?.frame.width ?? width
+        let inset = margin + (isBesidePreview ? 0 : UserDefaultsManagement.centeredTextShift(in: paneWidth))
         let oldWidth = textContainer?.size.width ?? 0
         textContainerInset.width = inset
         guard let container = textContainer, width > 0 else { return }

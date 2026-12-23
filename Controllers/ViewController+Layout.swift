@@ -68,9 +68,10 @@ extension ViewController {
         updateTitleBarActionsTop(LayoutConstants.titleBarActionsTop)
     }
 
-    /// The title follows the text when Text Position centres it.
+    /// The title follows the text when Text Position centres it, which a
+    /// presentation does not.
     private var centeredTextShift: CGFloat {
-        guard let pane = editorContentSplitView, pane.displayMode != .sideBySide else { return 0 }
+        guard !sessionPresentationMode, let pane = editorContentSplitView, pane.displayMode != .sideBySide else { return 0 }
         return UserDefaultsManagement.centeredTextShift(in: pane.bounds.width)
     }
 

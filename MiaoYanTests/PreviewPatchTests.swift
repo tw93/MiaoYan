@@ -814,6 +814,13 @@ final class PreviewPatchTests: XCTestCase {
         preview.runWhenShowing(first) { firstShown.fulfill() }
         await fulfillment(of: [firstShown], timeout: 20)
 
+        // Text Position changed since the page was built: it loads again.
+        let wasCentred = UserDefaultsManagement.centersText
+        XCTAssertTrue(preview.pageStyleIsCurrent)
+        UserDefaultsManagement.centersText.toggle()
+        XCTAssertFalse(preview.pageStyleIsCurrent, "a page from before the change would be patched in place")
+        UserDefaultsManagement.centersText = wasCentred
+
         var shownWith: [Note?] = []
         preview.runWhenShowing(second) { shownWith.append(preview.displayedNote) }
         XCTAssertTrue(shownWith.isEmpty, "the page is ready but holds the first note")

@@ -688,7 +688,7 @@ public enum UserDefaultsManagement {
         set { UserDefaults.standard.set(newValue, forKey: Constants.CentersText) }
     }
     /// How far from its usual place the text starts in a pane this wide: the
-    /// one figure behind the editor, the preview's `margin: 0 auto` and the
+    /// one figure behind the editor, the preview's left margin and the
     /// title, so none of them moves when the mode changes.
     static func centeredTextShift(in paneWidth: CGFloat) -> CGFloat {
         guard centersText, previewWidth != FullWidthValue, let column = Double(previewWidth.replacingOccurrences(of: "px", with: "")) else { return 0 }

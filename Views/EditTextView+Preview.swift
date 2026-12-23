@@ -7,7 +7,9 @@ extension EditTextView {
     /// Whether a fill updates the page on screen in place, keeping the
     /// reader's scroll, rather than loading it again. Preview mode does for
     /// the note it shows; split mode only for a change from outside, since
-    /// its own typing reaches the page through `didChangeText`.
+    /// its own typing reaches the page through `didChangeText`. A page built
+    /// before a setting changed (font, width, text position) loads again, so
+    /// the caller counts it as not showing the note.
     static func patchesPreviewInPlace(preview: Bool, split: Bool, presentation: Bool, options: FillOptions, showsSameNote: Bool) -> Bool {
         guard !presentation, !options.force, showsSameNote else { return false }
         return split ? options.keepPlace : preview

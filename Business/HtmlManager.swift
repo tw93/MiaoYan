@@ -368,8 +368,12 @@ class HtmlManager {
                 return "\(HtmlManager.exportCSS()) html {font-size: \(UserDefaultsManagement.previewFontSize)px; \(paddingStyle)} \(fontConfig) #write { \(writeCSS) }"
             }
 
-            // Beside the editor the text stays at the pane's left edge.
-            let centred = UserDefaultsManagement.centersText && !notePage ? " html:not(.miaoyan-split-mode) #write { margin: 0 auto }" : ""
+            // Beside the editor the text stays at the pane's left edge. Not
+            // `margin: 0 auto`: that leaves out the page's scroll bar, and a
+            // long note stood 5.5pt left of the editor and the title.
+            let centred =
+                UserDefaultsManagement.centersText && !notePage && maxWidth != "100%"
+                ? " html:not(.miaoyan-split-mode) #write { margin: 0 0 0 max(0px, calc((100vw - \(maxWidth)) / 2)) }" : ""
             return "html {font-size: \(UserDefaultsManagement.previewFontSize)px; \(paddingStyle)} \(fontConfig) #write { \(writeCSS) }\(centred)"
         }
     }

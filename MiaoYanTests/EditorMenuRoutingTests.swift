@@ -1,4 +1,5 @@
 import MiaoYanCore
+import WebKit
 import XCTest
 
 @testable import MiaoYan
@@ -687,6 +688,16 @@ final class EditorMenuRoutingTests: XCTestCase {
             if listWasVisible { vc.showNoteList("") } else { vc.hideNoteList("") }
         }
         XCTAssertFalse(vc.sessionPresentationMode)
+        let position = (UserDefaultsManagement.centersText, UserDefaultsManagement.previewWidth)
+        defer { (UserDefaultsManagement.centersText, UserDefaultsManagement.previewWidth) = position }
+        UserDefaultsManagement.previewWidth = "100px"
+        @MainActor func titleStart(centred: Bool) -> CGFloat {
+            UserDefaultsManagement.centersText = centred
+            vc.checkTitlebarTopConstraint()
+            let leading = vc.titleLabel.superview?.constraints.first { $0.firstItem === vc.titleLabel && $0.firstAttribute == .leading }
+            return leading?.constant ?? 0
+        }
+        XCTAssertGreaterThan(titleStart(centred: true), titleStart(centred: false), "a centred title moves with the text")
         // Marked full screen so the test host's window is not moved into it,
         // and exporting so no toast is queued.
         vc.sessionFullScreenMode = true
@@ -695,6 +706,8 @@ final class EditorMenuRoutingTests: XCTestCase {
         vc.enablePresentation()
         XCTAssertTrue(vc.sessionPresentationMode)
         XCTAssertFalse(vc.titleLabel.isEditable, "the title stayed editable in a presentation")
+        // A presentation's text stays at the left edge, and so does its title.
+        XCTAssertEqual(titleStart(centred: true), titleStart(centred: false), "the title moved off the slides' text")
 
         vc.sessionFullScreenMode = false
         vc.disablePresentation()
@@ -953,18 +966,64 @@ final class EditorMenuRoutingTests: XCTestCase {
         XCTAssertEqual(editor.textContainerInset.height, expected)
     }
 
-    /// The preview centres its column too, never beside the editor, and what
-    /// Word reads from the same style is unchanged.
+    /// Where scroll bars always show the text view is narrower than its pane,
+    /// and the text stood left of the title, which is placed on the pane.
     @MainActor
-    func testCentredTextIsCentredInThePreviewButNotInSplitOrWord() {
-        keepingTextPosition {
-            let rule = "html:not(.miaoyan-split-mode) #write { margin: 0 auto }"
-            UserDefaultsManagement.centersText = false
-            XCTAssertFalse(HtmlManager.previewStyle().contains(rule))
+    func testCentredTextIsMeasuredOnThePaneNotTheTextView() throws {
+        try keepingTextPosition {
             UserDefaultsManagement.centersText = true
-            XCTAssertTrue(HtmlManager.previewStyle().contains(rule))
-            XCTAssertFalse(HtmlManager.previewStyle(notePage: true).contains(rule))
+            UserDefaultsManagement.previewWidth = "1000px"
+            let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 1400, height: 600))
+            let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 1385, height: 600))
+            editor.autoresizingMask = []
+            scroll.documentView = editor
+            editor.configureOnLoad()
+            editor.setFrameSize(NSSize(width: 1385, height: 600))
+            editor.updateTextContainerInset()
+            XCTAssertEqual(editor.textContainerInset.width, 200 + CGFloat(UserDefaultsManagement.marginSize), accuracy: 0.5)
         }
+    }
+
+    /// The preview centres its column on the window, scroll bar included, so
+    /// a long note starts where the editor and the title do; never beside the
+    /// editor, in a PNG, or in what Word reads from the same style.
+    @MainActor
+    func testCentredTextIsCentredInThePreviewButNotInSplitExportsOrWord() async throws {
+        let previous = (UserDefaultsManagement.centersText, UserDefaultsManagement.previewWidth)
+        defer { (UserDefaultsManagement.centersText, UserDefaultsManagement.previewWidth) = previous }
+        UserDefaultsManagement.previewWidth = "1000px"
+        UserDefaultsManagement.centersText = false
+        let left = HtmlManager.previewStyle()
+        XCTAssertEqual(MPreviewView.exportLayoutCSS(adjustLayout: false), "")
+        UserDefaultsManagement.centersText = true
+        XCTAssertTrue(HtmlManager.previewStyle().hasPrefix(left))
+        XCTAssertEqual(HtmlManager.previewStyle(notePage: true), left)
+
+        let web = WKWebView(frame: NSRect(x: 0, y: 0, width: 1400, height: 600))
+        web.loadHTMLString(
+            """
+            <html class="thin-scrollers"><head><style>html::-webkit-scrollbar { width: 11px } body { margin: 0 }
+            #write { box-sizing: border-box } \(HtmlManager.previewStyle())</style></head>
+            <body><div id="write"><div style="height: 5000px">text</div></div></body></html>
+            """, baseURL: nil)
+        for _ in 0..<250 {
+            if (try? await web.evaluateJavaScript("document.readyState === 'complete' && !!document.getElementById('write')")) as? Bool == true { break }
+            try await Task.sleep(nanoseconds: 20_000_000)
+        }
+        func start(after script: String = "") async throws -> Double {
+            let value = try await web.evaluateJavaScript("\(script); document.getElementById('write').getBoundingClientRect().left")
+            return try XCTUnwrap(value as? Double)
+        }
+        let scrollBar = try await web.evaluateJavaScript("window.innerWidth - document.documentElement.clientWidth") as? Double
+        XCTAssertEqual(scrollBar, 11, "the page must have a scroll bar that takes room")
+        let centred = try await start()
+        XCTAssertEqual(centred, 200, accuracy: 0.1)
+        let split = try await start(after: "document.documentElement.classList.add('miaoyan-split-mode')")
+        XCTAssertEqual(split, 0, accuracy: 0.1)
+        let sheet = HtmlManager.jsStringLiteral(MPreviewView.exportLayoutCSS(adjustLayout: false))
+        let png = try await start(
+            after: "document.documentElement.classList.remove('miaoyan-split-mode'); var s = document.createElement('style'); s.textContent = \(sheet); document.head.append(s)")
+        XCTAssertEqual(png, 0, accuracy: 0.1)
     }
 
     /// External folders/files opened via File > Open are deduplicated, capped,

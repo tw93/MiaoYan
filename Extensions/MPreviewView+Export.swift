@@ -198,6 +198,23 @@ extension MPreviewView {
     }
 
     // MARK: - Style Injection
+    /// How the column sits in an export. A PNG captures the page as it is on
+    /// screen, so text centred for the window goes back to the left edge.
+    static func exportLayoutCSS(adjustLayout: Bool) -> String {
+        guard adjustLayout else {
+            return UserDefaultsManagement.centersText ? "#write { margin-left: 0 !important; }" : ""
+        }
+        return """
+                   #write {
+                       max-width: 90% !important;
+                       width: 100% !important;
+                       margin: 0 auto !important;
+                       padding-top: 20px !important;
+                       padding-bottom: 20px !important;
+                   }
+            """
+    }
+
     private func injectPrintStylesIfNeeded(
         applyToScreen: Bool = true,
         adjustLayout: Bool = true,
@@ -222,18 +239,7 @@ extension MPreviewView {
             applyToScreen
             ? baseCSS
             : baseCSS.replacingOccurrences(of: "@media print, screen", with: "@media print")
-        let layoutCSS =
-            adjustLayout
-            ? """
-                   #write {
-                       max-width: 90% !important;
-                       width: 100% !important;
-                       margin: 0 auto !important;
-                       padding-top: 20px !important;
-                       padding-bottom: 20px !important;
-                   }
-            """
-            : ""
+        let layoutCSS = Self.exportLayoutCSS(adjustLayout: adjustLayout)
         // A snapshot cannot scroll, so the preview's table wrapper gives way here
         // the same way it does on paper: the table goes back to fitting the
         // column, which is what the PNG captured before the wrapper existed.

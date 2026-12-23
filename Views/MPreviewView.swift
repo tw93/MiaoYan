@@ -1150,6 +1150,12 @@ class MPreviewView: WKWebView, WKUIDelegate {
             && !Self.isExporting && pageStyle == HtmlManager.previewStyle()
     }
 
+    /// Whether the page was built with the settings in force now. A page whose
+    /// load has not started yet will be.
+    var pageStyleIsCurrent: Bool {
+        pageStyle == nil || pageStyle == HtmlManager.previewStyle()
+    }
+
     /// Header probes still queued for the note on screen would hold the next
     /// note's images behind them, up to 15s each on a dead host; they move to
     /// the back of the queue.

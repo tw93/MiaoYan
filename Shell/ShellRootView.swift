@@ -1242,3 +1242,11 @@ struct ShellPreview: NSViewRepresentable {
         }
     }
 }
+
+@available(macOS 14, *)
+extension ShellModel {
+    /// How far the title moves to stay over text that Settings centres.
+    func textShift(in paneWidth: CGFloat) -> CGFloat {
+        editorMode == .split ? 0 : UserDefaultsManagement.centeredTextShift(in: paneWidth)
+    }
+}
