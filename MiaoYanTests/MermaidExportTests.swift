@@ -1527,7 +1527,7 @@ final class MermaidExportTests: XCTestCase {
         let webView = makeWebView()
         webView.configuration.userContentController.add(HandlerRevealBackgroundColor(), name: "colour")
         webView.loadHTMLString("<p>x</p>", baseURL: nil)
-        try await waitFor(webView, "document.readyState === 'complete' && !!window.webkit.messageHandlers.colour")
+        try await waitFor(webView, "document.readyState === 'complete' && !!document.querySelector('p') && !!window.webkit.messageHandlers.colour")
         _ = try await webView.evaluateJavaScript("[42, null, {}, []].forEach((v) => webkit.messageHandlers.colour.postMessage(v)); true")
         let answered = try await webView.evaluateJavaScript("document.body.innerText.trim()") as? String
         XCTAssertEqual(answered, "x")
