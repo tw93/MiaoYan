@@ -3,17 +3,18 @@ import AppKit
 /// The empty unified toolbar that puts a window's traffic lights on the line
 /// of the 52pt header the window draws itself. The header's own controls lie
 /// under the system's title bar and rely on it being clear and letting clicks
-/// through. macOS 26.0 is reported to do neither: it paints the title bar
-/// over the top of the scroll views and its toolbar keeps the clicks.
+/// through. Before macOS 26.1 that fails: the toolbar keeps the clicks on
+/// macOS 15 (measured in CI) and is reported to on 26.0, which also paints the
+/// title bar over the top of the scroll views.
 @MainActor
 enum HeaderToolbar {
     /// The line the header's controls sit on, down from the window's top.
     static let controlLine: CGFloat = 26
 
-    /// macOS 26.0.x goes without the toolbar: the plain title bar ends above
+    /// Older systems go without the toolbar: the plain title bar ends above
     /// the scroll views, and only the traffic lights sit higher.
     static func isSafe(on version: OperatingSystemVersion) -> Bool {
-        !(version.majorVersion == 26 && version.minorVersion == 0)
+        (version.majorVersion, version.minorVersion) >= (26, 1)
     }
 
     static func install(
@@ -26,9 +27,6 @@ enum HeaderToolbar {
         window.toolbarStyle = .unified
         // A later version that keeps the clicks is caught by looking, a turn
         // after the window comes forward, when its title bar is laid out.
-        // Before macOS 26 a hit test there names the title bar although the
-        // header gets its clicks, so looking would remove a working toolbar.
-        guard version.majorVersion >= 26 else { return }
         NotificationCenter.default.addObserver(
             forName: NSWindow.didBecomeKeyNotification, object: window, queue: .main
         ) { [weak window] _ in

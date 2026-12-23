@@ -22,11 +22,11 @@ final class HeaderToolbarTests: XCTestCase {
         return window
     }
 
-    /// macOS 26.0 paints the title bar over the notes and its toolbar keeps
-    /// the header's clicks, so the window opens without one there.
+    /// Before macOS 26.1 the toolbar keeps the header's clicks, so the window
+    /// opens without one there.
     @MainActor
-    func testMacOS260GoesWithoutTheHeaderToolbar() {
-        for (major, minor, patch, expected) in [(26, 0, 0, false), (26, 0, 1, false), (26, 1, 0, true), (15, 0, 0, true), (27, 0, 0, true)] {
+    func testSystemsBefore261GoWithoutTheHeaderToolbar() {
+        for (major, minor, patch, expected) in [(26, 0, 0, false), (26, 0, 1, false), (26, 1, 0, true), (13, 0, 0, false), (15, 7, 0, false), (27, 0, 0, true)] {
             let window = makeWindow()
             HeaderToolbar.install(
                 on: window, identifier: "HeaderToolbarTest",
@@ -61,7 +61,7 @@ final class HeaderToolbarTests: XCTestCase {
 
     @MainActor
     func testAToolbarThatKeepsTheHeadersClicksIsRemoved() throws {
-        guard #available(macOS 26.1, *) else { throw XCTSkip("the check runs on macOS 26 and later") }
+        guard #available(macOS 26.1, *) else { throw XCTSkip("the toolbar is there from macOS 26.1") }
         let window = makeWindow()
         HeaderToolbar.install(
             on: window, identifier: "HeaderToolbarTest",
@@ -99,9 +99,8 @@ final class HeaderToolbarTests: XCTestCase {
     /// The settings window's header is real content under the same toolbar.
     @MainActor
     func testTheSettingsTabsAreReachable() throws {
-        guard #available(macOS 26.1, *) else { throw XCTSkip("the check runs on macOS 26 and later") }
         let window = try XCTUnwrap(PrefsWindowController().window)
         window.layoutIfNeeded()
-        XCTAssertFalse(HeaderToolbar.keepsClicks(in: window))
+        XCTAssertFalse(HeaderToolbar.keepsClicks(in: window), "toolbar: \(window.toolbar != nil)")
     }
 }
