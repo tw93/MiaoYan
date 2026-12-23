@@ -420,6 +420,7 @@ final class ShellEditorController: NSObject, NSTextViewDelegate {
             pane.addSubview(container)
         }
         container.autoresizingMask = [.width, .height]
+        textView.isBesidePreview = true
     }
 
     func attachSplitPreview(_ preview: MPreviewView?) {
@@ -717,6 +718,7 @@ struct ShellEditorView: NSViewRepresentable {
         // SwiftUI sizes the container here; the split pane's resizing mask
         // stays behind with that pane.
         controller.container.autoresizingMask = []
+        controller.textView.isBesidePreview = false
         controller.show(note)
         return controller.container
     }

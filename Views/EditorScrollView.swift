@@ -74,7 +74,10 @@ class EditorContentSplitView: NSSplitView {
         case sideBySide
     }
 
-    private(set) var displayMode: DisplayMode = .editorOnly
+    private(set) var displayMode: DisplayMode = .editorOnly {
+        didSet { onDisplayMode?(displayMode) }
+    }
+    var onDisplayMode: ((DisplayMode) -> Void)?
     var shouldHideDivider = false
     var onResize: (() -> Void)?
 

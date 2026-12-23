@@ -335,6 +335,10 @@
 "Keep this window above other apps" = "La ventana queda por encima de otras apps";
 "Where the preview starts when you open it" = "Dónde empieza la vista previa al abrirla";
 "How wide the text runs in the preview" = "Ancho máximo del texto en la vista previa";
+"Text Position" = "Posición del texto";
+"Left" = "Izquierda";
+"Centered" = "Centrado";
+"Centered text also wraps at Preview Width while editing" = "Centrado, el editor también usa el ancho de la vista previa";
 "Used in the editor" = "Para el editor";
 "Used in the preview and exports" = "Para la vista previa y las exportaciones";
 "The folder your notes are stored in" = "La carpeta donde se guardan tus notas";

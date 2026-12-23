@@ -11,6 +11,8 @@ final class EditorPrefsViewController: BasePrefsViewController {
     private var lineBreakRow: PrefsRowView!
     private var previewLocationDropdown: PrefsDropdown!
     private var previewWidthDropdown: PrefsDropdown!
+    private var textPositionDropdown: PrefsDropdown!
+    private var textPositionRow: PrefsRowView!
 
     private static let previewWidths = ["600px", "800px", "1000px", "1200px", "1400px"]
 
@@ -56,6 +58,12 @@ final class EditorPrefsViewController: BasePrefsViewController {
         }
         previewWidthDropdown.addOption(I18n.str("Full Width"), value: UserDefaultsManagement.FullWidthValue)
 
+        textPositionDropdown = makeDropdown(action: #selector(textPositionChanged(_:)))
+        textPositionDropdown.addOption(I18n.str("Left"), value: false)
+        textPositionDropdown.addOption(I18n.str("Centered"), value: true)
+        textPositionRow = PrefsRowView(
+            title: I18n.str("Text Position"), detail: I18n.str("Centered text also wraps at Preview Width while editing"), controls: [textPositionDropdown])
+
         lineBreakRow = PrefsRowView(title: I18n.str("Line Breaks"), detail: "", controls: [lineBreakDropdown])
 
         addSections([
@@ -67,6 +75,7 @@ final class EditorPrefsViewController: BasePrefsViewController {
                 lineBreakRow,
                 PrefsRowView(title: I18n.str("Open Preview At"), detail: I18n.str("Where the preview starts when you open it"), controls: [previewLocationDropdown]),
                 PrefsRowView(title: I18n.str("Preview Width"), detail: I18n.str("How wide the text runs in the preview"), controls: [previewWidthDropdown]),
+                textPositionRow,
             ],
         ])
     }
@@ -85,7 +94,16 @@ final class EditorPrefsViewController: BasePrefsViewController {
         lineBreakDropdown.selectOption { $0 as? String == settings.editorLineBreak }
         previewLocationDropdown.selectOption { $0 as? String == settings.previewLocation }
         previewWidthDropdown.selectOption { $0 as? String == settings.previewWidth }
+        textPositionDropdown.selectOption { $0 as? Bool == settings.centersText }
+        updateTextPositionRow()
         updateLineBreakDetail()
+    }
+
+    /// Full-width text has no room to be centred in.
+    private func updateTextPositionRow() {
+        let isUsable = settings.previewWidth != UserDefaultsManagement.FullWidthValue
+        textPositionDropdown.isEnabled = isUsable
+        textPositionRow.alphaValue = isUsable ? 1 : 0.5
     }
 
     /// The detail says what the chosen value does, since the two names alone
@@ -184,6 +202,13 @@ final class EditorPrefsViewController: BasePrefsViewController {
     @objc private func previewWidthChanged(_ sender: PrefsDropdown) {
         guard let raw = sender.selectedItem?.representedObject as? String else { return }
         settings.previewWidth = raw
+        updateTextPositionRow()
+        settings.applyChanges()
+    }
+
+    @objc private func textPositionChanged(_ sender: PrefsDropdown) {
+        guard let isCentered = sender.selectedItem?.representedObject as? Bool else { return }
+        settings.centersText = isCentered
         settings.applyChanges()
     }
 

@@ -512,7 +512,7 @@ final class ShellWindowController: NSWindowController, NSWindowDelegate, NSMenuI
         }
         infoPopover.contentViewController = content
         // The hosting view is flipped: this is the title line at the top.
-        let anchor = NSRect(x: ShellStyle.noteTextInset, y: 0, width: 1, height: ShellStyle.headerHeight - 10)
+        let anchor = NSRect(x: ShellStyle.noteTextInset + model.textShift(in: detail.bounds.width), y: 0, width: 1, height: ShellStyle.headerHeight - 10)
         infoPopover.show(relativeTo: anchor, of: detail, preferredEdge: .maxY)
     }
 

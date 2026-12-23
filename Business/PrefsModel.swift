@@ -91,6 +91,11 @@ struct EditorSettings {
         set { UserDefaultsManagement.previewWidth = newValue }
     }
 
+    var centersText: Bool {
+        get { UserDefaultsManagement.centersText }
+        set { UserDefaultsManagement.centersText = newValue }
+    }
+
     func applyChanges() {
         // The SwiftUI shell has no ViewController; it re-renders on this note.
         guard let vc = ViewController.shared() else {
@@ -104,6 +109,7 @@ struct EditorSettings {
 
         let wasPreviewOn = UserDefaultsManagement.preview
         vc.editArea.updateTextContainerInset()
+        vc.checkTitlebarTopConstraint()
         if wasPreviewOn {
             vc.disablePreview()
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak vc] in

@@ -144,6 +144,7 @@ public enum UserDefaultsManagement {
         static let RecentSingleModeLocations = "recentSingleModeLocations"
         static let OpenedFolderBookmarks = "openedFolderBookmarks"
         static let PreviewWidth = "previewWidth"
+        static let CentersText = "centersText"
         static let PreviewLocation = "previewLocation"
         static let EditorLineBreak = "editorLineBreak"
         static let ButtonShow = "buttonShow"
@@ -679,6 +680,19 @@ public enum UserDefaultsManagement {
         set {
             UserDefaults.standard.set(newValue, forKey: Constants.PreviewWidth)
         }
+    }
+    /// Text Position in Settings: the text stands in the middle of a window
+    /// wider than Preview Width instead of at its left edge.
+    static var centersText: Bool {
+        get { UserDefaults.standard.bool(forKey: Constants.CentersText) }
+        set { UserDefaults.standard.set(newValue, forKey: Constants.CentersText) }
+    }
+    /// How far from its usual place the text starts in a pane this wide: the
+    /// one figure behind the editor, the preview's `margin: 0 auto` and the
+    /// title, so none of them moves when the mode changes.
+    static func centeredTextShift(in paneWidth: CGFloat) -> CGFloat {
+        guard centersText, previewWidth != FullWidthValue, let column = Double(previewWidth.replacingOccurrences(of: "px", with: "")) else { return 0 }
+        return max(0, (paneWidth - CGFloat(column)) / 2)
     }
     static var previewLocation: String {
         get {

@@ -1241,6 +1241,10 @@ class ViewController:
         contentSplitView.onResize = { [weak self] in
             self?.handleEditorContentResize()
         }
+        contentSplitView.onDisplayMode = { [weak self] mode in
+            self?.editArea.isBesidePreview = mode == .sideBySide
+            self?.checkTitlebarTopConstraint()
+        }
 
         // Set initial mode to editor only
         contentSplitView.setDisplayMode(.editorOnly, animated: false)

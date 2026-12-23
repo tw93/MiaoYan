@@ -72,7 +72,13 @@
                 }
             }
 
-            private var window: NSWindow? { editor?.window }
+            /// The shell takes its editor out of the window in preview mode, so
+            /// the window it was last seen in stands.
+            private var window: NSWindow? {
+                if let found = editor?.window { lastWindow = found }
+                return lastWindow
+            }
+            private weak var lastWindow: NSWindow?
 
             /// The main window's editor, in the storyboard window or the shell.
             private var editor: EditTextView? {

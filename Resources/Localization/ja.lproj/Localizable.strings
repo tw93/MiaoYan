@@ -340,6 +340,10 @@
 "Keep this window above other apps" = "ウインドウを常に他のアプリより手前に表示";
 "Where the preview starts when you open it" = "プレビューを開いたときの表示位置";
 "How wide the text runs in the preview" = "プレビューで本文が広がる最大幅";
+"Text Position" = "本文の位置";
+"Left" = "左寄せ";
+"Centered" = "中央";
+"Centered text also wraps at Preview Width while editing" = "中央にすると、編集中もプレビューの幅で折り返します";
 "Used in the editor" = "エディタで使用";
 "Used in the preview and exports" = "プレビューと書き出しで使用";
 "The folder your notes are stored in" = "ノートを保存するフォルダ";

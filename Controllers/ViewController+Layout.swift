@@ -63,8 +63,15 @@ extension ViewController {
 
         titiebarHeight.constant = LayoutConstants.titlebarHeight
         titleTopConstraint.constant = LayoutConstants.titleTop
-        updateTitleLeadingInset(isEditorOnly ? LayoutConstants.besideTrafficLights : LayoutConstants.titleLeadingNormal)
+        let textStart = LayoutConstants.titleLeadingNormal + centeredTextShift
+        updateTitleLeadingInset(isEditorOnly ? max(LayoutConstants.besideTrafficLights, textStart) : textStart)
         updateTitleBarActionsTop(LayoutConstants.titleBarActionsTop)
+    }
+
+    /// The title follows the text when Text Position centres it.
+    private var centeredTextShift: CGFloat {
+        guard let pane = editorContentSplitView, pane.displayMode != .sideBySide else { return 0 }
+        return UserDefaultsManagement.centeredTextShift(in: pane.bounds.width)
     }
 
     private func updateSearchLeadingInset(_ inset: CGFloat) {
@@ -501,6 +508,7 @@ extension ViewController {
 
     func handleEditorContentResize() {
         editArea.updateTextContainerInset()
+        checkTitlebarTopConstraint()
         if view.window?.inLiveResize == true {
             needsPreviewLayoutAfterLiveResize = true
             return

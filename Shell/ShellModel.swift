@@ -1540,6 +1540,11 @@ final class ShellModel {
     var interfaceRevision = 0
     @ObservationIgnored private var interfaceFont = UserDefaultsManagement.windowFontName
 
+    /// How far the title moves to stay over text that Settings centres.
+    func textShift(in paneWidth: CGFloat) -> CGFloat {
+        editorMode == .split ? 0 : UserDefaultsManagement.centeredTextShift(in: paneWidth)
+    }
+
     func applyEditorSettings() {
         editor.textView.updateTextContainerInset()
         if let note = EditTextView.note, editor.textView.storageNote === note {

@@ -368,7 +368,9 @@ class HtmlManager {
                 return "\(HtmlManager.exportCSS()) html {font-size: \(UserDefaultsManagement.previewFontSize)px; \(paddingStyle)} \(fontConfig) #write { \(writeCSS) }"
             }
 
-            return "html {font-size: \(UserDefaultsManagement.previewFontSize)px; \(paddingStyle)} \(fontConfig) #write { \(writeCSS) }"
+            // Beside the editor the text stays at the pane's left edge.
+            let centred = UserDefaultsManagement.centersText && !notePage ? " html:not(.miaoyan-split-mode) #write { margin: 0 auto }" : ""
+            return "html {font-size: \(UserDefaultsManagement.previewFontSize)px; \(paddingStyle)} \(fontConfig) #write { \(writeCSS) }\(centred)"
         }
     }
 

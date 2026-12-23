@@ -210,3 +210,4 @@ note which rows it finds. `Introduced` is kept when known, for the time a defect
 | I-176 | 2026-12-22 | Mac: building the link index downloaded every note iCloud kept online (review) | unknown | 2fe62a75 | unit | `testANoteKeptOnlineIsIndexedByTitleOnly` |
 | I-177 | 2026-12-22 | Mac: what changed during the launch index was replaced by what the walk had read (review) | unknown | aacbd0e2 | unit | `testChangesDuringARebuildAreKept` |
 | I-178 | 2026-12-22 | Mac: moving a linked folder could move the folder it points to (review) | unknown | 42fad009 | unit | `testALinkedFolderIsNotMoved` |
+| I-179 | 2026-12-23 | Mac: a note a little taller than the editor could open with its text 104pt under the header (review) | unknown | 42aa9312 | unit | `testTheTopPaddingIsCountedOnceWhenTheViewShrinksMeanwhile` |

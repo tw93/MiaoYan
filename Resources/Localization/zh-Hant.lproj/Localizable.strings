@@ -316,6 +316,10 @@
 "Keep this window above other apps" = "視窗始終顯示在其他 App 上方";
 "Where the preview starts when you open it" = "打開預覽時從哪裡開始顯示";
 "How wide the text runs in the preview" = "預覽中內文的最大寬度";
+"Text Position" = "內文位置";
+"Left" = "靠左";
+"Centered" = "置中";
+"Centered text also wraps at Preview Width while editing" = "選置中時，內文顯示在視窗中間，編輯時也按預覽寬度換行";
 "Used in the editor" = "用於編輯區";
 "Used in the preview and exports" = "用於預覽和匯出";
 "The folder your notes are stored in" = "筆記所在的檔案夾";

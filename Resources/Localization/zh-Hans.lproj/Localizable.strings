@@ -342,6 +342,10 @@
 "Keep this window above other apps" = "窗口始终显示在其他应用上方";
 "Where the preview starts when you open it" = "打开预览时从哪里开始显示";
 "How wide the text runs in the preview" = "预览中正文的最大宽度";
+"Text Position" = "正文位置";
+"Left" = "靠左";
+"Centered" = "居中";
+"Centered text also wraps at Preview Width while editing" = "选居中时，正文显示在窗口中间，编辑时也按预览宽度换行";
 "Used in the editor" = "用于编辑区";
 "Used in the preview and exports" = "用于预览和导出";
 "The folder your notes are stored in" = "笔记所在的文件夹";

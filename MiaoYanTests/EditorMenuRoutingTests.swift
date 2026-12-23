@@ -863,29 +863,68 @@ final class EditorMenuRoutingTests: XCTestCase {
         XCTAssertFalse(AppDelegate.attachmentOpensDirectly(link))
     }
 
-    /// The editor always uses the full pane width with the standard margin so
-    /// wide windows never hit an invisible mid-pane wrap wall; Preview Width
-    /// governs the preview alone.
     @MainActor
-    func testEditorStaysFullWidthRegardlessOfPreviewWidth() throws {
-        let previousWidth = UserDefaults.standard.object(forKey: "previewWidth")
+    private func keepingTextPosition(_ body: @MainActor () throws -> Void) rethrows {
+        let previous = ["previewWidth", "centersText"].map { ($0, UserDefaults.standard.object(forKey: $0)) }
         defer {
-            if let previousWidth {
-                UserDefaults.standard.set(previousWidth, forKey: "previewWidth")
-            } else {
-                UserDefaults.standard.removeObject(forKey: "previewWidth")
+            for (key, value) in previous {
+                if let value { UserDefaults.standard.set(value, forKey: key) } else { UserDefaults.standard.removeObject(forKey: key) }
             }
         }
+        try body()
+    }
 
-        let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 1400, height: 600))
-        editor.configureOnLoad()
-        let margin = CGFloat(UserDefaultsManagement.marginSize)
+    /// Unless its text is centred, the editor uses the full pane width with
+    /// the standard margin so wide windows never hit an invisible mid-pane
+    /// wrap wall; Preview Width governs the preview alone.
+    @MainActor
+    func testEditorStaysFullWidthRegardlessOfPreviewWidth() throws {
+        try keepingTextPosition {
+            let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 1400, height: 600))
+            editor.configureOnLoad()
+            let margin = CGFloat(UserDefaultsManagement.marginSize)
 
-        UserDefaultsManagement.previewWidth = "1000px"
-        editor.updateTextContainerInset()
-        XCTAssertEqual(editor.textContainerInset.width, margin, accuracy: 0.5)
-        XCTAssertEqual(editor.textContainer?.widthTracksTextView, true)
-        XCTAssertEqual(try XCTUnwrap(editor.textContainer?.containerSize.width), 1400 - margin * 2, accuracy: 0.5)
+            UserDefaultsManagement.centersText = false
+            UserDefaultsManagement.previewWidth = "1000px"
+            editor.updateTextContainerInset()
+            XCTAssertEqual(editor.textContainerInset.width, margin, accuracy: 0.5)
+            XCTAssertEqual(editor.textContainer?.widthTracksTextView, true)
+            XCTAssertEqual(try XCTUnwrap(editor.textContainer?.containerSize.width), 1400 - margin * 2, accuracy: 0.5)
+        }
+    }
+
+    /// Centred text keeps the preview's column in the editor with the room
+    /// shared by both sides, and goes back to the full pane where there is
+    /// none to share: a narrow window, Full Width, or split mode.
+    @MainActor
+    func testCentredTextTakesThePreviewsColumnInTheEditor() throws {
+        try keepingTextPosition {
+            let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 1400, height: 600))
+            editor.configureOnLoad()
+            let margin = CGFloat(UserDefaultsManagement.marginSize)
+            @MainActor func column() -> (inset: CGFloat, width: CGFloat) {
+                editor.updateTextContainerInset()
+                return (editor.textContainerInset.width, editor.textContainer?.containerSize.width ?? 0)
+            }
+
+            UserDefaultsManagement.centersText = true
+            UserDefaultsManagement.previewWidth = "1000px"
+            XCTAssertEqual(column().inset, 200 + margin, accuracy: 0.5)
+            XCTAssertEqual(column().width, 1000 - margin * 2, accuracy: 0.5)
+
+            editor.isBesidePreview = true
+            XCTAssertEqual(column().inset, margin, accuracy: 0.5)
+            editor.isBesidePreview = false
+            XCTAssertEqual(column().inset, 200 + margin, accuracy: 0.5)
+
+            UserDefaultsManagement.previewWidth = UserDefaultsManagement.FullWidthValue
+            XCTAssertEqual(column().inset, margin, accuracy: 0.5)
+
+            UserDefaultsManagement.previewWidth = "1000px"
+            editor.setFrameSize(NSSize(width: 800, height: 600))
+            XCTAssertEqual(column().inset, margin, accuracy: 0.5)
+            XCTAssertEqual(column().width, 800 - margin * 2, accuracy: 0.5)
+        }
     }
 
     /// Runs the update again as soon as the inset is cleared, as the view's
@@ -912,6 +951,20 @@ final class EditorMenuRoutingTests: XCTestCase {
         let expected = editor.textContainerInset.height
         editor.updateTextContainerInset()
         XCTAssertEqual(editor.textContainerInset.height, expected)
+    }
+
+    /// The preview centres its column too, never beside the editor, and what
+    /// Word reads from the same style is unchanged.
+    @MainActor
+    func testCentredTextIsCentredInThePreviewButNotInSplitOrWord() {
+        keepingTextPosition {
+            let rule = "html:not(.miaoyan-split-mode) #write { margin: 0 auto }"
+            UserDefaultsManagement.centersText = false
+            XCTAssertFalse(HtmlManager.previewStyle().contains(rule))
+            UserDefaultsManagement.centersText = true
+            XCTAssertTrue(HtmlManager.previewStyle().contains(rule))
+            XCTAssertFalse(HtmlManager.previewStyle(notePage: true).contains(rule))
+        }
     }
 
     /// External folders/files opened via File > Open are deduplicated, capped,

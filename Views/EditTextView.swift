@@ -147,6 +147,8 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
     // Coalesce identical back-to-back appearance callbacks without dropping a real dark/light flip.
     private var lastAppearanceChangeTime: TimeInterval = 0
     private var lastAppliedAppearanceState: (isDark: Bool, type: AppearanceType)?
+    /// Split mode's left pane, where the text is never centred.
+    var isBesidePreview = false { didSet { if isBesidePreview != oldValue { updateTextContainerInset() } } }
     override var textContainerOrigin: NSPoint {
         var origin = super.textContainerOrigin
         if bottomPadding > 0 {
@@ -1304,16 +1306,18 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
         // Not added to: a frame change above may already have run this whole update.
         textContainerInset.height = defaultVerticalInset + extraTopPadding + bottomPadding
 
-        // Keep the editor full width with the standard horizontal margin so wide
-        // windows never hit an invisible wrap wall mid-pane while editing source.
-        textContainerInset.width = margin
+        // Full width, so wide windows never hit an invisible wrap wall mid-pane;
+        // centred text takes the preview's column, the room shared by both sides.
+        let inset = margin + (isBesidePreview ? 0 : UserDefaultsManagement.centeredTextShift(in: width))
+        let oldWidth = textContainer?.size.width ?? 0
+        textContainerInset.width = inset
         guard let container = textContainer, width > 0 else { return }
-        let fullWidth = max(0, width - margin * 2)
+        let textWidth = max(0, width - inset * 2)
         if !container.widthTracksTextView { container.widthTracksTextView = true }
-        if abs(container.size.width - fullWidth) > 0.5 {
-            container.containerSize = NSSize(width: fullWidth, height: CGFloat.greatestFiniteMagnitude)
-            if let storage = textStorage { TableColumnAligner.widthChanged(of: storage) }
+        if abs(container.size.width - textWidth) > 0.5 {
+            container.containerSize = NSSize(width: textWidth, height: CGFloat.greatestFiniteMagnitude)
         }
+        if abs(oldWidth - textWidth) > 0.5, let storage = textStorage { TableColumnAligner.widthChanged(of: storage) }
     }
 
     private func deleteUnusedImages(checkRange: NSRange) {

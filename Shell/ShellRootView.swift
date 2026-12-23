@@ -101,6 +101,7 @@ private struct ShellBoldText: View {
 /// turning the accent colour when its mode is on.
 @available(macOS 14, *)
 private struct ChromeButton: View {
+    static let side: CGFloat = 28
     var image: String?
     var symbol: String?
     let help: String
@@ -112,7 +113,7 @@ private struct ChromeButton: View {
         Button(action: action) {
             glyph
                 .foregroundStyle(isActive ? ShellStyle.accent : tint)
-                .frame(width: 28, height: 28)
+                .frame(width: Self.side, height: Self.side)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -836,7 +837,8 @@ struct ShellDetail: View {
     var body: some View {
         VStack(spacing: 0) {
             if !model.isPresenting {
-                header
+                GeometryReader { pane in header(textShift: textShift(in: pane.size.width)) }
+                    .frame(height: ShellStyle.headerHeight)
             }
             if let note = model.selectedNote {
                 switch model.editorMode {
@@ -863,18 +865,22 @@ struct ShellDetail: View {
 
     /// The title starts where the note's text starts; the mode buttons sit
     /// light at the trailing edge.
-    private var header: some View {
+    private func header(textShift: CGFloat) -> some View {
         let titleSize = CGFloat(UserDefaultsManagement.nameFontSize) + 3
         // Button Display "On Hover" keeps them out of sight until the
         // pointer is over the header, as the storyboard title bar does.
         let showsButtons = !isButtonDisplayOnHover || isHoveringHeader
+        // What the note-only layout puts before the title, spacing included.
+        let lightsRoom = ShellStyle.trafficLightsInset - ShellStyle.noteTextInset
+        let taken = model.layout == .noteOnly ? lightsRoom + 4 + ChromeButton.side + 6 + 4 : 0
         return HStack(spacing: 4) {
             if model.layout == .noteOnly {
-                Spacer().frame(width: ShellStyle.trafficLightsInset - ShellStyle.noteTextInset)
+                Spacer().frame(width: lightsRoom)
                 ChromeButton(image: "icon_sidebar_left", help: "Toggle Note List") { model.cycleLayout() }
                     .padding(.trailing, 6)
             }
             ShellTitleField(model: model, size: titleSize)
+                .padding(.leading, max(0, textShift - taken))
             Spacer(minLength: 12)
             // The mode buttons act on a note; with none open they are gone.
             if model.selectedNote != nil {
@@ -903,6 +909,15 @@ struct ShellDetail: View {
         .frame(height: ShellStyle.headerHeight)
         .background(ShellTitleBarArea())
         .background(ShellHoverTracker { isHoveringHeader = $0 })
+    }
+
+    /// Read here so that a change in Settings moves the title at once.
+    @AppStorage("centersText") private var centersText = false
+    @AppStorage("previewWidth") private var previewWidth = "1000px"
+
+    private func textShift(in paneWidth: CGFloat) -> CGFloat {
+        _ = (centersText, previewWidth)
+        return model.textShift(in: paneWidth)
     }
 
     @State private var isHoveringHeader = false

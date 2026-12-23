@@ -1111,8 +1111,13 @@ class MPreviewView: WKWebView, WKUIDelegate {
                 // The SwiftUI shell has no title label; the note's own title is
                 // what that label shows.
                 let currentName = AppContext.shared.viewController?.titleLabel.stringValue ?? note.getTitleWithoutLabel()
-                let pageHTMLString = try HtmlManager.htmlFromTemplate(
+                var pageHTMLString = try HtmlManager.htmlFromTemplate(
                     rendered.processedHtml, css: css, currentName: currentName)
+                // From the first paint, or centred text would jump to the
+                // left once the page had loaded beside the editor.
+                if self.splitChromeEnabled, let tag = pageHTMLString.range(of: "<html") {
+                    pageHTMLString.replaceSubrange(tag, with: "<html class=\"miaoyan-split-mode\"")
+                }
                 guard let indexURL = HtmlManager.createTemporaryBundle(pageHTMLString: pageHTMLString) else {
                     throw PreviewError.temporaryBundleCreationFailed
                 }
