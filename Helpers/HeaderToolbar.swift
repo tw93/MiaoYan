@@ -24,8 +24,11 @@ enum HeaderToolbar {
         guard isSafe(on: version) else { return }
         window.toolbar = NSToolbar(identifier: identifier)
         window.toolbarStyle = .unified
-        // Any other version that keeps the clicks is caught by looking, a turn
+        // A later version that keeps the clicks is caught by looking, a turn
         // after the window comes forward, when its title bar is laid out.
+        // Before macOS 26 a hit test there names the title bar although the
+        // header gets its clicks, so looking would remove a working toolbar.
+        guard version.majorVersion >= 26 else { return }
         NotificationCenter.default.addObserver(
             forName: NSWindow.didBecomeKeyNotification, object: window, queue: .main
         ) { [weak window] _ in
