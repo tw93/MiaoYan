@@ -1400,12 +1400,23 @@ extension ViewController {
     // MARK: - Editor Focus Management
     func focusEditArea(firstResponder: NSResponder? = nil, restoreCursor: Bool = true) {
         guard EditTextView.note != nil else { return }
+        // A preview or a presentation leaves the editor no width, but it still
+        // took the focus from the list or the search field, and the next keys
+        // edited a note nobody could see. The page takes the focus there.
+        guard shouldUseEditorTextContent else {
+            if let preview = editArea.markdownView {
+                editArea.window?.makeFirstResponder(preview)
+            }
+            return
+        }
         var resp: NSResponder = editArea
         if let responder = firstResponder {
             resp = responder
         }
         if notesTableView.selectedRow > -1 {
             DispatchQueue.main.async {
+                // A preview may have opened since the focus was asked for.
+                guard self.shouldUseEditorTextContent else { return }
                 self.editArea.isEditable = self.editArea.storageNote?.loadFailed != true
                 // Only show title bar if not in PPT mode
                 if !self.sessionMagicPPTMode {

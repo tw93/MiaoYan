@@ -1634,9 +1634,10 @@ extension ViewController {
             return false
         }
 
-        // Up/Down arrow navigation in notes list
-        if event.keyCode == kVK_UpArrow || event.keyCode == kVK_DownArrow {
-            if let fr = NSApp.mainWindow?.firstResponder, fr.isKind(of: NotesTableView.self), !event.modifierFlags.contains(.command) {
+        // Up/Down arrow navigation in notes list. With Shift the table's own
+        // key handling extends the selection, which selecting one row undid.
+        if event.keyCode == kVK_UpArrow || event.keyCode == kVK_DownArrow, !event.modifierFlags.contains(.shift) {
+            if let fr = mw.firstResponder, fr.isKind(of: NotesTableView.self), !event.modifierFlags.contains(.command) {
                 if event.keyCode == kVK_UpArrow {
                     notesTableView.selectPrev()
                 } else {

@@ -59,9 +59,7 @@ class SearchTextField: NSSearchField, NSSearchFieldDelegate {
     private var filterQueue = OperationQueue()
     private var searchTimer = Timer()
 
-    public var searchQuery = ""
     public var selectedRange = NSRange()
-    public var skipAutocomplete = false
 
     public var timestamp: Int64?
     private var lastQueryLength: Int = 0
@@ -124,47 +122,31 @@ class SearchTextField: NSSearchField, NSSearchFieldDelegate {
         invalidateIntrinsicContentSize()
     }
 
-    override func keyUp(with event: NSEvent) {
-        if event.keyCode == kVK_DownArrow {
-            vcDelegate.focusTable()
-            vcDelegate.notesTableView.selectNext()
-            return
-        }
-
-        if event.keyCode == kVK_LeftArrow && stringValue.isEmpty {
-            vcDelegate.storageOutlineView.window?.makeFirstResponder(vcDelegate.storageOutlineView)
-            vcDelegate.storageOutlineView.selectRowIndexes([1], byExtendingSelection: false)
-            return
-        }
-
-        if event.keyCode == kVK_Return {
-            vcDelegate.focusEditArea()
-        }
-
-        if event.keyCode == kVK_Delete || event.keyCode == kVK_ForwardDelete {
-            skipAutocomplete = true
-            return
-        }
-    }
-
     func control(_ control: NSControl, textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
+        // Keys that pick or confirm an input method's candidate stay with it.
+        // These used to act on the key-up, which cannot tell: Down, Left or
+        // Return in a candidate window left the field.
+        guard !textView.hasMarkedText() else { return false }
         switch commandSelector.description {
         case "moveDown:":
-            guard let editor = currentEditor() else {
-                return false
+            let selection = textView.selectedRange()
+            if selection.location > 0, selection.length > 0 {
+                // Drop the title an autocompletion added after the query.
+                stringValue = (textView.string as NSString).substring(to: selection.location)
             }
-            let query = editor.string.prefix(editor.selectedRange.location)
-            guard !query.isEmpty else {
-                return false
-            }
-            stringValue = String(query)
+            vcDelegate.focusTable()
+            vcDelegate.notesTableView.selectNext()
+            return true
+        case "moveLeft:":
+            guard textView.string.isEmpty else { return false }
+            vcDelegate.storageOutlineView.window?.makeFirstResponder(vcDelegate.storageOutlineView)
+            vcDelegate.storageOutlineView.selectRowIndexes([1], byExtendingSelection: false)
             return true
         case "cancelOperation:":
             stringValue = ""
             vcDelegate.cleanSearchAndRestoreSelection()
             return true
         case "deleteBackward:":
-            skipAutocomplete = true
             textView.deleteBackward(self)
             return true
         case "deleteToBeginningOfLine:", "deleteToBeginningOfParagraph:":
@@ -174,12 +156,7 @@ class SearchTextField: NSSearchField, NSSearchFieldDelegate {
             vcDelegate.cleanSearchAndRestoreSelection()
             return true
         case "insertNewline:", "insertNewlineIgnoringFieldEditor:":
-            if let note = vcDelegate.editArea.getSelectedNote(),
-                !stringValue.isEmpty,
-                note.title.lowercased().starts(with: searchQuery.lowercased())
-            {
-                vcDelegate.focusEditArea()
-            }
+            vcDelegate.focusEditArea()
             searchTimer.invalidate()
             return true
         case "insertTab:":

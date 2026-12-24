@@ -1,0 +1,189 @@
+import Carbon.HIToolbox
+import XCTest
+
+@testable import MiaoYan
+
+/// Keys that move between the search field, the note list and the text in the
+/// storyboard window, run against the window the test host opens.
+final class MainWindowKeysTests: XCTestCase {
+    private var tempDir: URL!
+
+    override func setUp() {
+        super.setUp()
+        tempDir = FileManager.default.temporaryDirectory.appendingPathComponent("MiaoYanKeys-\(UUID().uuidString)")
+        try? FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
+    }
+
+    override func tearDown() {
+        try? FileManager.default.removeItem(at: tempDir)
+        super.tearDown()
+    }
+
+    /// The window with three made-up notes listed, the first one selected and
+    /// in the editor; everything is put back afterwards.
+    @MainActor
+    private func withListedNotes(_ body: (ViewController, NSWindow) throws -> Void) throws {
+        let vc = try XCTUnwrap(ViewController.shared(), "the test host opened no storyboard window")
+        let window = try XCTUnwrap(vc.view.window)
+        let table = try XCTUnwrap(vc.notesTableView)
+        let previousNote = EditTextView.note
+        let previousList = table.noteList
+        let previousPreview = vc.sessionPreviewMode
+        let previousPresentation = vc.sessionPresentationMode
+        let previousSplit = vc.sessionSplitMode
+        defer {
+            vc.sessionPreviewMode = previousPreview
+            vc.sessionPresentationMode = previousPresentation
+            vc.sessionSplitMode = previousSplit
+            vc.search.stringValue = ""
+            table.suppressTableFill = true
+            table.noteList = previousList
+            table.reloadData()
+            settle()
+            table.suppressTableFill = false
+            EditTextView.note = previousNote
+            vc.editArea.publishStorage(NSAttributedString(), owner: nil)
+            window.makeFirstResponder(nil)
+        }
+        vc.sessionPreviewMode = false
+        vc.sessionPresentationMode = false
+        vc.sessionSplitMode = false
+        let project = Project(url: tempDir, label: "keys", isRoot: true)
+        let notes = try ["one", "two", "three"].map { name in
+            let url = tempDir.appendingPathComponent("\(name).md")
+            try "text of \(name)".write(to: url, atomically: true, encoding: .utf8)
+            let note = Note(url: url, with: project)
+            note.load()
+            return note
+        }
+        table.noteList = notes
+        table.reloadData()
+        table.selectRowIndexes([0], byExtendingSelection: false)
+        EditTextView.note = notes[0]
+        vc.editArea.publishStorage(notes[0].content, owner: notes[0])
+        settle()
+        try body(vc, window)
+    }
+
+    @MainActor
+    private func settle() {
+        RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+    }
+
+    /// Down, Left and Return reach the search field's delegate as these
+    /// commands. Returns what the field answered.
+    @MainActor
+    @discardableResult
+    private func command(_ selector: Selector, in search: SearchTextField) throws -> Bool {
+        let editor = try XCTUnwrap(search.currentEditor() as? NSTextView)
+        return search.control(search, textView: editor, doCommandBy: selector)
+    }
+
+    @MainActor
+    private func key(_ code: Int, _ characters: String, _ flags: NSEvent.ModifierFlags = [], type: NSEvent.EventType = .keyDown) throws -> NSEvent {
+        try XCTUnwrap(
+            NSEvent.keyEvent(
+                with: type, location: .zero, modifierFlags: flags, timestamp: 0, windowNumber: 0, context: nil,
+                characters: characters, charactersIgnoringModifiers: characters, isARepeat: false, keyCode: UInt16(code)))
+    }
+
+    /// In a preview or a presentation the editor has no width; Right Arrow in
+    /// the list and Return in the search field focused it all the same, and
+    /// the next keys edited the note.
+    @MainActor
+    func testTheHiddenEditorNeverTakesTheFocusInAPreview() throws {
+        try withListedNotes { vc, window in
+            let note = try XCTUnwrap(EditTextView.note)
+            let preview = vc.editArea.markdownView ?? MPreviewView(frame: .zero, note: note, closure: {})
+            vc.editArea.markdownView = preview
+            if preview.superview == nil { try XCTUnwrap(vc.previewScrollView).addSubview(preview) }
+
+            for presentation in [false, true] {
+                vc.sessionPreviewMode = !presentation
+                vc.sessionPresentationMode = presentation
+                vc.editArea.isEditable = false
+
+                window.makeFirstResponder(vc.notesTableView)
+                vc.notesTableView.keyUp(with: try key(kVK_RightArrow, "\u{F703}", type: .keyUp))
+                settle()
+                XCTAssertFalse(window.firstResponder === vc.editArea, "Right Arrow, presentation \(presentation)")
+                XCTAssertFalse(vc.editArea.isEditable)
+
+                window.makeFirstResponder(vc.search)
+                try command(#selector(NSResponder.insertNewline(_:)), in: vc.search)
+                settle()
+                XCTAssertFalse(window.firstResponder === vc.editArea, "Return in the search field, presentation \(presentation)")
+                XCTAssertFalse(vc.editArea.isEditable)
+            }
+
+            vc.sessionPresentationMode = false
+            window.makeFirstResponder(vc.search)
+            try command(#selector(NSResponder.insertNewline(_:)), in: vc.search)
+            settle()
+            XCTAssertTrue(window.firstResponder === vc.editArea, "with the editor on screen Return still goes to it")
+        }
+    }
+
+    /// The field acted on the key-up of Down, Left and Return, which an input
+    /// method's candidate window also produces.
+    @MainActor
+    func testTheSearchFieldLeavesAnInputMethodItsKeys() throws {
+        try withListedNotes { vc, window in
+            window.makeFirstResponder(vc.search)
+            let editor = try XCTUnwrap(vc.search.currentEditor() as? NSTextView)
+            editor.setMarkedText("ni", selectedRange: NSRange(location: 2, length: 0), replacementRange: NSRange(location: NSNotFound, length: 0))
+            XCTAssertTrue(editor.hasMarkedText())
+            for (code, selector) in [
+                (kVK_DownArrow, #selector(NSResponder.moveDown(_:))), (kVK_LeftArrow, #selector(NSResponder.moveLeft(_:))),
+                (kVK_Return, #selector(NSResponder.insertNewline(_:))),
+            ] {
+                XCTAssertFalse(try command(selector, in: vc.search))
+                vc.search.keyUp(with: try key(code, "", type: .keyUp))
+                settle()
+                XCTAssertTrue(vc.search.hasFocus(), "\(selector)")
+            }
+            XCTAssertTrue(editor.hasMarkedText())
+            editor.unmarkText()
+            // Return stops the search the unmarked text would start later.
+            try command(#selector(NSResponder.insertNewline(_:)), in: vc.search)
+        }
+    }
+
+    @MainActor
+    func testTheSearchFieldsKeysStillLeaveIt() throws {
+        try withListedNotes { vc, window in
+            window.makeFirstResponder(vc.search)
+            XCTAssertTrue(try command(#selector(NSResponder.moveDown(_:)), in: vc.search))
+            settle()
+            XCTAssertTrue(window.firstResponder === vc.notesTableView)
+            XCTAssertEqual(vc.notesTableView.selectedRow, 1)
+
+            window.makeFirstResponder(vc.search)
+            let editor = try XCTUnwrap(vc.search.currentEditor() as? NSTextView)
+            editor.string = "two"
+            XCTAssertFalse(try command(#selector(NSResponder.moveLeft(_:)), in: vc.search), "Left moves the caret in a query")
+            editor.string = ""
+            XCTAssertTrue(try command(#selector(NSResponder.moveLeft(_:)), in: vc.search))
+            settle()
+            XCTAssertTrue(window.firstResponder === vc.storageOutlineView)
+        }
+    }
+
+    /// Shift with Up or Down extends the list's selection; the window's key
+    /// handling then selected the one row again.
+    @MainActor
+    func testShiftArrowKeepsTheListsExtendedSelection() throws {
+        try withListedNotes { vc, window in
+            window.makeFirstResponder(vc.notesTableView)
+            let down = try key(kVK_DownArrow, "\u{F701}", [.shift, .function, .numericPad])
+            XCTAssertTrue(vc.handleKeyDown(with: down))
+            vc.notesTableView.keyDown(with: down)
+            settle()
+            XCTAssertEqual(vc.notesTableView.selectedRowIndexes, [0, 1])
+
+            XCTAssertFalse(vc.handleKeyDown(with: try key(kVK_DownArrow, "\u{F701}", [.function, .numericPad])))
+            settle()
+            XCTAssertEqual(vc.notesTableView.selectedRowIndexes.count, 1, "without Shift one row is selected")
+        }
+    }
+}

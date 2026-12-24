@@ -117,6 +117,7 @@
 		4ED29E56F870FDB8C67A8E5C /* MiaoYanTests/EditorBufferTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 394728A0BAAB457A816A4E51 /* MiaoYanTests/EditorBufferTests.swift */; };
 		8DB5F744AD082D7633A64A19 /* MiaoYanTests/EditorHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD29097DA1985F19372628AF /* MiaoYanTests/EditorHost.swift */; };
 		C8C05AA8FA7740259CBDFD1F /* MiaoYanTests/TitleInputTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3EAD2888569490FABA80DB8 /* MiaoYanTests/TitleInputTests.swift */; };
+		5E12C0DEA24D4E5F90B1A701 /* MiaoYanTests/MainWindowKeysTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E12C0DEA24D4E5F90B1A702 /* MiaoYanTests/MainWindowKeysTests.swift */; };
 		FDB06D96D28FCCD7E8008048 /* MiaoYanTests/ConflictBackupPathTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90264F9B678B774307403426 /* MiaoYanTests/ConflictBackupPathTests.swift */; };
 		4D622B20D7A8935A9CA84294 /* MiaoYanTests/EditorMenuRoutingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9880FD63356E90A59E9ECB15 /* MiaoYanTests/EditorMenuRoutingTests.swift */; };
 		DEEA4E29F1F475084B5F13A5 /* MiaoYanTests/NotesTableReloadTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D850FFA857162CFDC58FD691 /* MiaoYanTests/NotesTableReloadTests.swift */; };
@@ -382,6 +383,7 @@
 		394728A0BAAB457A816A4E51 /* MiaoYanTests/EditorBufferTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MiaoYanTests/EditorBufferTests.swift; sourceTree = SOURCE_ROOT; };
 		DD29097DA1985F19372628AF /* MiaoYanTests/EditorHost.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MiaoYanTests/EditorHost.swift; sourceTree = SOURCE_ROOT; };
 		E3EAD2888569490FABA80DB8 /* MiaoYanTests/TitleInputTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MiaoYanTests/TitleInputTests.swift; sourceTree = SOURCE_ROOT; };
+		5E12C0DEA24D4E5F90B1A702 /* MiaoYanTests/MainWindowKeysTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MiaoYanTests/MainWindowKeysTests.swift; sourceTree = SOURCE_ROOT; };
 		90264F9B678B774307403426 /* MiaoYanTests/ConflictBackupPathTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MiaoYanTests/ConflictBackupPathTests.swift; sourceTree = SOURCE_ROOT; };
 		9880FD63356E90A59E9ECB15 /* MiaoYanTests/EditorMenuRoutingTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MiaoYanTests/EditorMenuRoutingTests.swift; sourceTree = SOURCE_ROOT; };
 		D850FFA857162CFDC58FD691 /* MiaoYanTests/NotesTableReloadTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MiaoYanTests/NotesTableReloadTests.swift; sourceTree = SOURCE_ROOT; };
@@ -593,6 +595,7 @@
 				394728A0BAAB457A816A4E51 /* MiaoYanTests/EditorBufferTests.swift */,
 				DD29097DA1985F19372628AF /* MiaoYanTests/EditorHost.swift */,
 				E3EAD2888569490FABA80DB8 /* MiaoYanTests/TitleInputTests.swift */,
+				5E12C0DEA24D4E5F90B1A702 /* MiaoYanTests/MainWindowKeysTests.swift */,
 				90264F9B678B774307403426 /* MiaoYanTests/ConflictBackupPathTests.swift */,
 				9880FD63356E90A59E9ECB15 /* MiaoYanTests/EditorMenuRoutingTests.swift */,
 				D850FFA857162CFDC58FD691 /* MiaoYanTests/NotesTableReloadTests.swift */,
@@ -1053,6 +1056,7 @@
 				4ED29E56F870FDB8C67A8E5C /* MiaoYanTests/EditorBufferTests.swift in Sources */,
 				8DB5F744AD082D7633A64A19 /* MiaoYanTests/EditorHost.swift in Sources */,
 				C8C05AA8FA7740259CBDFD1F /* MiaoYanTests/TitleInputTests.swift in Sources */,
+				5E12C0DEA24D4E5F90B1A701 /* MiaoYanTests/MainWindowKeysTests.swift in Sources */,
 				FDB06D96D28FCCD7E8008048 /* MiaoYanTests/ConflictBackupPathTests.swift in Sources */,
 				4D622B20D7A8935A9CA84294 /* MiaoYanTests/EditorMenuRoutingTests.swift in Sources */,
 				DEEA4E29F1F475084B5F13A5 /* MiaoYanTests/NotesTableReloadTests.swift in Sources */,
