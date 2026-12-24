@@ -126,11 +126,11 @@
       <description>What iA Writer excels at versus why technical writers switch to MiaoYan for three-column folders, split Mermaid and KaTeX preview, wikilinks and slides on the same files.</description>
     </item>
     <item>
-      <title>Convert Word, Google Docs and web pages to clean Markdown</title>
+      <title>Google Docs to Markdown, plus Word files and web pages</title>
       <link>https://miaoyan.app/blog/word-and-html-to-markdown/</link>
       <guid isPermaLink="true">https://miaoyan.app/blog/word-and-html-to-markdown/</guid>
       <pubDate>Wed, 18 Nov 2026 01:00:00 +0000</pubDate>
-      <description>Why Google Docs bolds whole pastes and Word flattens lists, plus three clean routes: MiaoYan&#x27;s local browser converter, Pandoc with --extract-media, and Mac paste.</description>
+      <description>Google Docs exports Markdown itself: File &gt; Download, or Copy as Markdown once it is turned on. Then Word files with images through Pandoc, and web pages in the browser.</description>
     </item>
     <item>
       <title>Markdown to WeChat Official Accounts: styles, code and links</title>

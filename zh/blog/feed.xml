@@ -126,11 +126,11 @@
       <description>对比 iA Writer 的专注长文优势与妙言的三栏目录、分栏公式图表预览、双链和幻灯片能力，附直接打开现有笔记文件夹的迁移步骤。</description>
     </item>
     <item>
-      <title>把 Word、Google 文档和网页转成干净的 Markdown</title>
+      <title>Google 文档转 Markdown，Word 和网页也能转</title>
       <link>https://miaoyan.app/zh/blog/word-and-html-to-markdown/</link>
       <guid isPermaLink="true">https://miaoyan.app/zh/blog/word-and-html-to-markdown/</guid>
       <pubDate>Wed, 18 Nov 2026 01:00:00 +0000</pubDate>
-      <description>解释 Google 文档全文变粗和 Word 列表拍平的原因，给出浏览器本地转换、Pandoc 提取内嵌图片与妙言直接粘贴三种做法。</description>
+      <description>Google 文档自己就能下载成 Markdown，也能复制一段为 Markdown，带图片的 Word 用 Pandoc 拆，网页和普通 Word 在浏览器里直接转。</description>
     </item>
     <item>
       <title>微信公众号 Markdown 排版与一键复制</title>

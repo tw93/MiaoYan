@@ -7,8 +7,8 @@
 <meta name="robots" content="max-image-preview:large">
 <meta name="apple-itunes-app" content="app-id=6759252269">
 <script>document.documentElement.classList.add('js')</script>
-<title>Convert Word, Google Docs and web pages to clean Markdown · MiaoYan Blog</title>
-<meta name="description" content="Why Google Docs bolds whole pastes and Word flattens lists, plus three clean routes: MiaoYan&#x27;s local browser converter, Pandoc with --extract-media, and Mac paste.">
+<title>Google Docs to Markdown, plus Word files and web pages · MiaoYan Blog</title>
+<meta name="description" content="Google Docs exports Markdown itself: File &gt; Download, or Copy as Markdown once it is turned on. Then Word files with images through Pandoc, and web pages in the browser.">
 <link rel="canonical" href="https://miaoyan.app/blog/word-and-html-to-markdown/">
 <link rel="alternate" hreflang="en" href="https://miaoyan.app/blog/word-and-html-to-markdown/">
 <link rel="alternate" hreflang="zh-CN" href="https://miaoyan.app/zh/blog/word-and-html-to-markdown/">
@@ -17,11 +17,11 @@
 <link rel="alternate" type="application/rss+xml" title="MiaoYan Blog" href="https://miaoyan.app/blog/feed.xml">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://miaoyan.app/blog/word-and-html-to-markdown/">
-<meta property="og:title" content="Convert Word, Google Docs and web pages to clean Markdown · MiaoYan Blog">
-<meta property="og:description" content="Why Google Docs bolds whole pastes and Word flattens lists, plus three clean routes: MiaoYan&#x27;s local browser converter, Pandoc with --extract-media, and Mac paste.">
+<meta property="og:title" content="Google Docs to Markdown, plus Word files and web pages · MiaoYan Blog">
+<meta property="og:description" content="Google Docs exports Markdown itself: File &gt; Download, or Copy as Markdown once it is turned on. Then Word files with images through Pandoc, and web pages in the browser.">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/word-and-html-to-markdown.webp">
 <meta property="article:published_time" content="2026-11-18">
-<meta property="article:modified_time" content="2026-11-18">
+<meta property="article:modified_time" content="2026-12-25">
 <meta property="article:section" content="Writing in Markdown">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -1505,7 +1505,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MiaoYan", "item": "https://miaoyan.app/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://miaoyan.app/blog/"}, {"@type": "ListItem", "position": 3, "name": "Convert Word, Google Docs and web pages to clean Markdown", "item": "https://miaoyan.app/blog/word-and-html-to-markdown/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/blog/word-and-html-to-markdown/#article", "headline": "Convert Word, Google Docs and web pages to clean Markdown", "description": "Why Google Docs bolds whole pastes and Word flattens lists, plus three clean routes: MiaoYan's local browser converter, Pandoc with --extract-media, and Mac paste.", "url": "https://miaoyan.app/blog/word-and-html-to-markdown/", "mainEntityOfPage": "https://miaoyan.app/blog/word-and-html-to-markdown/", "datePublished": "2026-11-18", "dateModified": "2026-11-18", "inLanguage": "en", "image": "https://miaoyan.app/img/blog/cards/word-and-html-to-markdown.webp", "timeRequired": "PT6M", "articleSection": "Writing in Markdown", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does the online HTML and Word to Markdown tool upload my .docx file?", "acceptedAnswer": {"@type": "Answer", "text": "No. Mammoth and the converter run entirely inside your browser tab, no file bytes leave your device, and nothing is kept in localStorage."}}, {"@type": "Question", "name": "Why did pasting from Google Docs directly into a Markdown editor make everything bold?", "acceptedAnswer": {"@type": "Answer", "text": "Google Docs wraps copied HTML in <b style=\"font-weight:normal\" id=\"docs-internal-guid-...\">. Paste into HTML and Word to Markdown first so that outer tag is unwrapped while real inline bold and italic styles are preserved."}}, {"@type": "Question", "name": "How do I handle .emf or .wmf clipart extracted by Pandoc?", "acceptedAnswer": {"@type": "Answer", "text": "pandoc --extract-media=i saves .emf and .wmf files to disk, though Markdown previews cannot render Windows metafiles directly. Convert them to .png with LibreOffice or ImageMagick and update the file extension in note.md."}}, {"@type": "Question", "name": "How do spreadsheet tables from Excel or Numbers convert?", "acceptedAnswer": {"@type": "Answer", "text": "Copied spreadsheet ranges carry an HTML <table>, which both MiaoYan and /tools/html-to-markdown/ convert into a GFM pipe table; for interactive row editing and CJK column alignment, use the Markdown table generator."}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MiaoYan", "item": "https://miaoyan.app/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://miaoyan.app/blog/"}, {"@type": "ListItem", "position": 3, "name": "Google Docs to Markdown, plus Word files and web pages", "item": "https://miaoyan.app/blog/word-and-html-to-markdown/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/blog/word-and-html-to-markdown/#article", "headline": "Google Docs to Markdown, plus Word files and web pages", "description": "Google Docs exports Markdown itself: File > Download, or Copy as Markdown once it is turned on. Then Word files with images through Pandoc, and web pages in the browser.", "url": "https://miaoyan.app/blog/word-and-html-to-markdown/", "mainEntityOfPage": "https://miaoyan.app/blog/word-and-html-to-markdown/", "datePublished": "2026-11-18", "dateModified": "2026-12-25", "inLanguage": "en", "image": "https://miaoyan.app/img/blog/cards/word-and-html-to-markdown.webp", "timeRequired": "PT8M", "articleSection": "Writing in Markdown", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can Google Docs export to Markdown directly?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. On a computer, File > Download > Markdown (.md) saves the whole document, and it is on by default for personal and Workspace accounts. Google's help page lists it together with Copy as Markdown, Paste from Markdown and uploading a .md file."}}, {"@type": "Question", "name": "Why is Copy as Markdown missing in my Google Doc?", "acceptedAnswer": {"@type": "Answer", "text": "It is off until you turn it on. In that document, open Tools > Preferences, tick Enable Markdown, then right-click the selected text again."}}, {"@type": "Question", "name": "Does the online HTML and Word to Markdown tool upload my .docx file?", "acceptedAnswer": {"@type": "Answer", "text": "No. Mammoth and the converter run entirely inside your browser tab, no file bytes leave your device, and nothing is kept in localStorage."}}, {"@type": "Question", "name": "Why did pasting from Google Docs directly into a Markdown editor make everything bold?", "acceptedAnswer": {"@type": "Answer", "text": "Google Docs wraps copied HTML in <b style=\"font-weight:normal\" id=\"docs-internal-guid-...\">, and a converter that only reads tag names takes that for bold. Use Copy as Markdown instead of an ordinary copy, or paste into HTML and Word to Markdown first so that outer tag is unwrapped while real inline bold and italic styles are preserved."}}, {"@type": "Question", "name": "How do I handle .emf or .wmf clipart extracted by Pandoc?", "acceptedAnswer": {"@type": "Answer", "text": "pandoc --extract-media=i saves .emf and .wmf files to disk, though Markdown previews cannot render Windows metafiles directly. Convert them to .png with LibreOffice or ImageMagick and update the file extension in note.md."}}, {"@type": "Question", "name": "How do spreadsheet tables from Excel or Numbers convert?", "acceptedAnswer": {"@type": "Answer", "text": "Copied spreadsheet ranges carry an HTML <table>, which both MiaoYan and /tools/html-to-markdown/ convert into a GFM pipe table; for interactive row editing and CJK column alignment, use the Markdown table generator."}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1525,29 +1525,90 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <main class="blog-post">
   <article class="blog-article">
     <nav class="blog-crumb" aria-label="Breadcrumb"><a href="/blog/">Blog</a></nav>
-    <h1 class="blog-title">Convert Word, Google Docs and web pages to clean Markdown</h1>
-    <p class="blog-meta"><span><a href="/blog/#topic-writing">Writing in Markdown</a></span><span><time datetime="2026-11-18">Nov 18, 2026</time></span><span>6 min read</span></p>
+    <h1 class="blog-title">Google Docs to Markdown, plus Word files and web pages</h1>
+    <p class="blog-meta"><span><a href="/blog/#topic-writing">Writing in Markdown</a></span><span><time datetime="2026-11-18">Nov 18, 2026</time></span><span>8 min read</span></p>
     <figure class="blog-cover" aria-hidden="true"><img src="/img/blog/cards/word-and-html-to-markdown.webp" width="1600" height="900" alt="" fetchpriority="high"></figure>
     <div class="blog-body">
-<p>To convert a Word document, a Google Doc, or a web page into clean Markdown, match the tool to whether your file carries embedded images. For browser selections, Google Docs, and text-heavy <code>.docx</code> files up to 20 MB, MiaoYan's free <a href="/tools/html-to-markdown/">HTML and Word to Markdown</a> converter strips wrapper noise and rebuilds headings, nested lists, tables, and code fences locally in your browser without uploading your file. When a <code>.docx</code> contains embedded screenshots you want saved to disk, run <code>pandoc</code> with <code>--extract-media</code>, and when clipping docs straight into MiaoYan on Mac, <code>⌘V</code> converts structured HTML on the fly.</p>
-<h2 id="why-naive-copy-paste-turns-into-broken-markdown">Why naive copy-paste turns into broken Markdown</h2>
+<p>To convert a Google Doc to Markdown, open it on a computer and choose File &gt; Download &gt; Markdown (.md). Nothing has to be installed, and the feature is on by default. For one section instead of the whole document, turn on Tools &gt; Preferences &gt; Enable Markdown, select the text, right-click and choose Copy as Markdown. For a Word file or a web page, drop or paste it into MiaoYan's free <a href="/tools/html-to-markdown/">HTML and Word to Markdown</a> converter, which runs in your browser.</p>
+<h2 id="google-docs-to-markdown-the-built-in-way">Google Docs to Markdown, the built-in way</h2>
+<p>Google added Markdown <a href="https://workspaceupdates.googleblog.com/2024/07/import-and-export-markdown-in-google-docs.html" target="_blank" rel="noopener">import and export to Docs in July 2024</a> for Workspace and personal accounts. The menu names below come from its <a href="https://support.google.com/docs/answer/12014036" target="_blank" rel="noopener">help page</a>, read on December 25, 2026.</p>
+<table>
+<thead>
+<tr>
+<th>What you want</th>
+<th>In Google Docs, on a computer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The whole document as a file</td>
+<td>File &gt; Download &gt; Markdown (.md)</td>
+</tr>
+<tr>
+<td>One section on the clipboard</td>
+<td>Select it, right-click, Copy as Markdown</td>
+</tr>
+<tr>
+<td>A <code>.md</code> file turned into a Google Doc</td>
+<td>File &gt; Open &gt; Upload, then pick the file</td>
+</tr>
+<tr>
+<td>Markdown text pasted into a Doc with formatting</td>
+<td>Right-click, Paste from Markdown</td>
+</tr>
+</tbody>
+</table>
+<p>If Copy as Markdown is not in the right-click menu, the setting is off. Google ships the two clipboard commands off by default: tick Tools &gt; Preferences &gt; Enable Markdown once and they appear. Download and upload work without it.</p>
+<p>Check the downloaded file before you delete anything in Drive. Google's page does not say what happens to pictures, comments or suggestions, so open the <code>.md</code> in a plain text editor and look at each image. A very long line that starts with <code>data:image</code> is a picture written into the text itself, which makes the file large and hard to edit by hand. To get image files instead, download the same document as Microsoft Word (.docx) and use the Pandoc command below.</p>
+<h2 id="which-route-to-use">Which route to use</h2>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Shortest route</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A whole Google Doc</td>
+<td>File &gt; Download &gt; Markdown (.md)</td>
+</tr>
+<tr>
+<td>A section of a Google Doc</td>
+<td>Copy as Markdown, or an ordinary copy pasted into the <a href="/tools/html-to-markdown/">browser converter</a></td>
+</tr>
+<tr>
+<td>A <code>.docx</code> that is mostly text and tables</td>
+<td>Drop it on the <a href="/tools/html-to-markdown/">browser converter</a></td>
+</tr>
+<tr>
+<td>A <code>.docx</code> with screenshots you need as files</td>
+<td>Pandoc with <code>--extract-media</code></td>
+</tr>
+<tr>
+<td>A web page</td>
+<td>Paste into the converter, or straight into MiaoYan</td>
+</tr>
+</tbody>
+</table>
+<h2 id="why-an-ordinary-paste-turns-into-broken-markdown">Why an ordinary paste turns into broken Markdown</h2>
 <p>Copying formatted text puts both <code>text/plain</code> and <code>text/html</code> onto your clipboard. Pasting <code>text/plain</code> discards every heading level, link URL, bold word, and table border, while feeding raw <code>text/html</code> into an unguarded converter preserves the markup quirks of whichever app generated it:</p>
 <ul>
 <li>Google Docs wraps your entire selection inside one <code>&lt;b style="font-weight:normal;" id="docs-internal-guid-..."&gt;</code> tag and writes real bold, italic, and strikethrough on inner <code>&lt;span style="font-weight:700"&gt;</code> or <code>font-style:italic</code> elements. Converters that check tag names without reading inline styles wrap the whole document in <code>**...**</code> and drop the inner emphasis.</li>
 <li>Desktop Microsoft Word puts lists on the clipboard as <code>&lt;p style="mso-list:l0 level1 lfo1"&gt;</code> paragraphs starting with <code>&lt;span style="mso-list:Ignore"&gt;·&lt;/span&gt;</code> rather than <code>&lt;ul&gt;</code> or <code>&lt;ol&gt;</code>. Without reconstructing those <code>level</code> markers, nested lists flatten into plain dot-prefixed paragraphs.</li>
 <li>Web selections drag along <code>&lt;svg&gt;</code> icons, empty heading permalink <code>&lt;a href="...#heading"&gt;&lt;/a&gt;</code> anchors that become stray URLs, <code>&lt;nav&gt;</code> bars, and code-editor <code>&lt;span&gt;</code> soup lacking <code>&lt;pre&gt;</code> tags.</li>
 </ul>
-<h2 id="three-workflows-that-produce-clean-md-files">Three workflows that produce clean <code>.md</code> files</h2>
+<h2 id="when-the-built-in-export-is-not-enough">When the built-in export is not enough</h2>
 <h3 id="1-browser-conversion-for-google-docs-word-and-web-pages">1. Browser conversion for Google Docs, Word, and web pages</h3>
 <p>Open <a href="/tools/html-to-markdown/">HTML and Word to Markdown</a> and press <code>⌘V</code> anywhere on the page, or click <code>Open file</code> (or drop a file) to read a <code>.docx</code> or <code>.html</code> document under 20 MB. Nothing leaves your browser and nothing is written to <code>localStorage</code>.</p>
-<p>Mammoth (<code>1.13.0</code>) reads <code>.docx</code> files in memory, and both pasted HTML and Word output pass through two cleanup stages:</p>
+<p><a href="https://github.com/mwilliamson/mammoth.js" target="_blank" rel="noopener">Mammoth</a> (<code>1.13.0</code>) reads <code>.docx</code> files in memory, and both pasted HTML and Word output pass through two cleanup stages:</p>
 <ol>
 <li>A normalization pass unwraps <code>docs-internal-guid</code> and <code>font-weight: normal</code> <code>&lt;b&gt;</code> wrappers, turns <code>span[style]</code> weights, italics, and <code>line-through</code> rules into <code>&lt;strong&gt;</code>, <code>&lt;em&gt;</code>, and <code>&lt;del&gt;</code> tags (skipping redundant bold inside headings), and rebuilds consecutive <code>mso-list</code> paragraphs by <code>level</code> into nested <code>&lt;ul&gt;</code> and <code>&lt;ol&gt;</code> lists.</li>
 <li>An allowlist sanitizer rebuilds the DOM keeping only structural tags, safe <code>href</code> and <code>src</code> schemes, <code>alt</code>, <code>colspan</code>, and <code>language-*</code> code classes. Scripts, styles, SVGs, forms, and frames are removed, table cell pipes become <code>\|</code>, spaces in URLs are percent-encoded, and code fences automatically add extra backticks whenever the code inside already contains triple backticks.</li>
 </ol>
 <p>Because a <code>.md</code> text output cannot store binary image bytes, embedded <code>.docx</code> pictures and <code>data:</code> images are skipped and counted in the status line (<code>1 embedded image was left out...</code>). Click <code>Copy Markdown</code>, <code>Download .md</code>, or <code>Save to MiaoYan</code> on a Mac when done.</p>
 <h3 id="2-command-line-pandoc-when-docx-files-contain-images">2. Command-line Pandoc when <code>.docx</code> files contain images</h3>
-<p>A <code>.docx</code> file is a ZIP archive storing images inside <code>word/media/</code>. To extract both clean Markdown and every embedded picture onto disk, run Pandoc inside your notes folder:</p>
+<p>A <code>.docx</code> file is a ZIP archive storing images inside <code>word/media/</code>. To extract both clean Markdown and every embedded picture onto disk, run <a href="https://pandoc.org/MANUAL.html" target="_blank" rel="noopener">Pandoc</a> inside your notes folder:</p>
 <pre><code class="language-bash">pandoc -f docx -t gfm --extract-media=i --wrap=none input.docx -o note.md
 </code></pre>
 <p>Here <code>-f docx</code> reads Word's styles, tables, footnotes, and equations; <code>-t gfm</code> writes GitHub Flavored Markdown pipe tables, task lists, and <code>~~strikethrough~~</code> instead of Pandoc grid tables; <code>--extract-media=i</code> unpacks images into <code>i/media/</code> and rewrites paths in <code>note.md</code> (MiaoYan resolves relative image paths from the note's folder, covered in <a href="/blog/markdown-images/">Markdown image syntax: insert, resize and fix paths</a>); and <code>--wrap=none</code> keeps paragraphs on single lines instead of wrapping at 72 columns.</p>
@@ -1559,7 +1620,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <li>When your cursor sits inside an existing fenced code block, HTML conversion turns off so pasting never nests a second fence inside the first.</li>
 <li>Copying a single heading line from a web page pastes just its words without <code>#</code> marks, and empty permalink icon links are stripped.</li>
 </ul>
-<p>Press <code>⇧⌘V</code> (<code>Edit &gt; Paste and Match Style</code>) whenever you want unformatted plain text. Because the Mac app parses clipboard HTML with Foundation's HTML tidy and does not yet include the browser tool's <code>docs-internal-guid</code> and <code>mso-list</code> pass, run Google Docs and desktop Word copies through <a href="/tools/html-to-markdown/">HTML and Word to Markdown</a> before pasting into a note.</p>
+<p>Press <code>⇧⌘V</code> (<code>Edit &gt; Paste and Match Style</code>) whenever you want unformatted plain text. Because the Mac app parses clipboard HTML with Foundation's HTML tidy and does not yet include the browser tool's <code>docs-internal-guid</code> and <code>mso-list</code> pass, use Copy as Markdown in Google Docs, and run desktop Word copies through <a href="/tools/html-to-markdown/">HTML and Word to Markdown</a> before pasting into a note.</p>
 <h2 id="what-to-check-after-converting">What to check after converting</h2>
 <ol>
 <li>Check merged cells in tables. GFM pipe tables cannot express <code>rowspan</code>, so merged Word cells flatten row by row; review wide tables in split preview (<code>⌘\</code>).</li>
@@ -1567,10 +1628,14 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <li>Re-save legacy <code>.doc</code> binaries as <code>.docx</code> in Word, Pages, or LibreOffice first, since both Mammoth and <code>pandoc -f docx</code> expect XML-based <code>.docx</code> archives.</li>
 </ol>
 <h2 id="faq">FAQ</h2>
+<h3 id="can-google-docs-export-to-markdown-directly">Can Google Docs export to Markdown directly?</h3>
+<p>Yes. On a computer, File &gt; Download &gt; Markdown (.md) saves the whole document, and it is on by default for personal and Workspace accounts. <a href="https://support.google.com/docs/answer/12014036" target="_blank" rel="noopener">Google's help page</a> lists it together with Copy as Markdown, Paste from Markdown and uploading a <code>.md</code> file.</p>
+<h3 id="why-is-copy-as-markdown-missing-in-my-google-doc">Why is Copy as Markdown missing in my Google Doc?</h3>
+<p>It is off until you turn it on. In that document, open Tools &gt; Preferences, tick Enable Markdown, then right-click the selected text again.</p>
 <h3 id="does-the-online-html-and-word-to-markdown-tool-upload-my-docx-file">Does the online HTML and Word to Markdown tool upload my <code>.docx</code> file?</h3>
 <p>No. Mammoth and the converter run entirely inside your browser tab, no file bytes leave your device, and nothing is kept in <code>localStorage</code>.</p>
 <h3 id="why-did-pasting-from-google-docs-directly-into-a-markdown-editor-make-everything-bold">Why did pasting from Google Docs directly into a Markdown editor make everything bold?</h3>
-<p>Google Docs wraps copied HTML in <code>&lt;b style="font-weight:normal" id="docs-internal-guid-..."&gt;</code>. Paste into <a href="/tools/html-to-markdown/">HTML and Word to Markdown</a> first so that outer tag is unwrapped while real inline bold and italic styles are preserved.</p>
+<p>Google Docs wraps copied HTML in <code>&lt;b style="font-weight:normal" id="docs-internal-guid-..."&gt;</code>, and a converter that only reads tag names takes that for bold. Use Copy as Markdown instead of an ordinary copy, or paste into <a href="/tools/html-to-markdown/">HTML and Word to Markdown</a> first so that outer tag is unwrapped while real inline bold and italic styles are preserved.</p>
 <h3 id="how-do-i-handle-emf-or-wmf-clipart-extracted-by-pandoc">How do I handle <code>.emf</code> or <code>.wmf</code> clipart extracted by Pandoc?</h3>
 <p><code>pandoc --extract-media=i</code> saves <code>.emf</code> and <code>.wmf</code> files to disk, though Markdown previews cannot render Windows metafiles directly. Convert them to <code>.png</code> with LibreOffice or ImageMagick and update the file extension in <code>note.md</code>.</p>
 <h3 id="how-do-spreadsheet-tables-from-excel-or-numbers-convert">How do spreadsheet tables from Excel or Numbers convert?</h3>

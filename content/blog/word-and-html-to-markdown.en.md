@@ -1,6 +1,31 @@
-To convert a Word document, a Google Doc, or a web page into clean Markdown, match the tool to whether your file carries embedded images. For browser selections, Google Docs, and text-heavy `.docx` files up to 20 MB, MiaoYan's free [HTML and Word to Markdown](/tools/html-to-markdown/) converter strips wrapper noise and rebuilds headings, nested lists, tables, and code fences locally in your browser without uploading your file. When a `.docx` contains embedded screenshots you want saved to disk, run `pandoc` with `--extract-media`, and when clipping docs straight into MiaoYan on Mac, `⌘V` converts structured HTML on the fly.
+To convert a Google Doc to Markdown, open it on a computer and choose File > Download > Markdown (.md). Nothing has to be installed, and the feature is on by default. For one section instead of the whole document, turn on Tools > Preferences > Enable Markdown, select the text, right-click and choose Copy as Markdown. For a Word file or a web page, drop or paste it into MiaoYan's free [HTML and Word to Markdown](/tools/html-to-markdown/) converter, which runs in your browser.
 
-## Why naive copy-paste turns into broken Markdown
+## Google Docs to Markdown, the built-in way
+
+Google added Markdown [import and export to Docs in July 2024](https://workspaceupdates.googleblog.com/2024/07/import-and-export-markdown-in-google-docs.html) for Workspace and personal accounts. The menu names below come from its [help page](https://support.google.com/docs/answer/12014036), read on December 25, 2026.
+
+| What you want | In Google Docs, on a computer |
+| --- | --- |
+| The whole document as a file | File > Download > Markdown (.md) |
+| One section on the clipboard | Select it, right-click, Copy as Markdown |
+| A `.md` file turned into a Google Doc | File > Open > Upload, then pick the file |
+| Markdown text pasted into a Doc with formatting | Right-click, Paste from Markdown |
+
+If Copy as Markdown is not in the right-click menu, the setting is off. Google ships the two clipboard commands off by default: tick Tools > Preferences > Enable Markdown once and they appear. Download and upload work without it.
+
+Check the downloaded file before you delete anything in Drive. Google's page does not say what happens to pictures, comments or suggestions, so open the `.md` in a plain text editor and look at each image. A very long line that starts with `data:image` is a picture written into the text itself, which makes the file large and hard to edit by hand. To get image files instead, download the same document as Microsoft Word (.docx) and use the Pandoc command below.
+
+## Which route to use
+
+| Source | Shortest route |
+| --- | --- |
+| A whole Google Doc | File > Download > Markdown (.md) |
+| A section of a Google Doc | Copy as Markdown, or an ordinary copy pasted into the [browser converter](/tools/html-to-markdown/) |
+| A `.docx` that is mostly text and tables | Drop it on the [browser converter](/tools/html-to-markdown/) |
+| A `.docx` with screenshots you need as files | Pandoc with `--extract-media` |
+| A web page | Paste into the converter, or straight into MiaoYan |
+
+## Why an ordinary paste turns into broken Markdown
 
 Copying formatted text puts both `text/plain` and `text/html` onto your clipboard. Pasting `text/plain` discards every heading level, link URL, bold word, and table border, while feeding raw `text/html` into an unguarded converter preserves the markup quirks of whichever app generated it:
 
@@ -8,13 +33,13 @@ Copying formatted text puts both `text/plain` and `text/html` onto your clipboar
 - Desktop Microsoft Word puts lists on the clipboard as `<p style="mso-list:l0 level1 lfo1">` paragraphs starting with `<span style="mso-list:Ignore">·</span>` rather than `<ul>` or `<ol>`. Without reconstructing those `level` markers, nested lists flatten into plain dot-prefixed paragraphs.
 - Web selections drag along `<svg>` icons, empty heading permalink `<a href="...#heading"></a>` anchors that become stray URLs, `<nav>` bars, and code-editor `<span>` soup lacking `<pre>` tags.
 
-## Three workflows that produce clean `.md` files
+## When the built-in export is not enough
 
 ### 1. Browser conversion for Google Docs, Word, and web pages
 
 Open [HTML and Word to Markdown](/tools/html-to-markdown/) and press `⌘V` anywhere on the page, or click `Open file` (or drop a file) to read a `.docx` or `.html` document under 20 MB. Nothing leaves your browser and nothing is written to `localStorage`.
 
-Mammoth (`1.13.0`) reads `.docx` files in memory, and both pasted HTML and Word output pass through two cleanup stages:
+[Mammoth](https://github.com/mwilliamson/mammoth.js) (`1.13.0`) reads `.docx` files in memory, and both pasted HTML and Word output pass through two cleanup stages:
 
 1. A normalization pass unwraps `docs-internal-guid` and `font-weight: normal` `<b>` wrappers, turns `span[style]` weights, italics, and `line-through` rules into `<strong>`, `<em>`, and `<del>` tags (skipping redundant bold inside headings), and rebuilds consecutive `mso-list` paragraphs by `level` into nested `<ul>` and `<ol>` lists.
 2. An allowlist sanitizer rebuilds the DOM keeping only structural tags, safe `href` and `src` schemes, `alt`, `colspan`, and `language-*` code classes. Scripts, styles, SVGs, forms, and frames are removed, table cell pipes become `\|`, spaces in URLs are percent-encoded, and code fences automatically add extra backticks whenever the code inside already contains triple backticks.
@@ -23,7 +48,7 @@ Because a `.md` text output cannot store binary image bytes, embedded `.docx` pi
 
 ### 2. Command-line Pandoc when `.docx` files contain images
 
-A `.docx` file is a ZIP archive storing images inside `word/media/`. To extract both clean Markdown and every embedded picture onto disk, run Pandoc inside your notes folder:
+A `.docx` file is a ZIP archive storing images inside `word/media/`. To extract both clean Markdown and every embedded picture onto disk, run [Pandoc](https://pandoc.org/MANUAL.html) inside your notes folder:
 
 ```bash
 pandoc -f docx -t gfm --extract-media=i --wrap=none input.docx -o note.md
@@ -41,7 +66,7 @@ When clipping documentation, blog posts, or AI web answers into MiaoYan on Mac (
 - When your cursor sits inside an existing fenced code block, HTML conversion turns off so pasting never nests a second fence inside the first.
 - Copying a single heading line from a web page pastes just its words without `#` marks, and empty permalink icon links are stripped.
 
-Press `⇧⌘V` (`Edit > Paste and Match Style`) whenever you want unformatted plain text. Because the Mac app parses clipboard HTML with Foundation's HTML tidy and does not yet include the browser tool's `docs-internal-guid` and `mso-list` pass, run Google Docs and desktop Word copies through [HTML and Word to Markdown](/tools/html-to-markdown/) before pasting into a note.
+Press `⇧⌘V` (`Edit > Paste and Match Style`) whenever you want unformatted plain text. Because the Mac app parses clipboard HTML with Foundation's HTML tidy and does not yet include the browser tool's `docs-internal-guid` and `mso-list` pass, use Copy as Markdown in Google Docs, and run desktop Word copies through [HTML and Word to Markdown](/tools/html-to-markdown/) before pasting into a note.
 
 ## What to check after converting
 
@@ -51,13 +76,21 @@ Press `⇧⌘V` (`Edit > Paste and Match Style`) whenever you want unformatted p
 
 ## FAQ
 
+### Can Google Docs export to Markdown directly?
+
+Yes. On a computer, File > Download > Markdown (.md) saves the whole document, and it is on by default for personal and Workspace accounts. [Google's help page](https://support.google.com/docs/answer/12014036) lists it together with Copy as Markdown, Paste from Markdown and uploading a `.md` file.
+
+### Why is Copy as Markdown missing in my Google Doc?
+
+It is off until you turn it on. In that document, open Tools > Preferences, tick Enable Markdown, then right-click the selected text again.
+
 ### Does the online HTML and Word to Markdown tool upload my `.docx` file?
 
 No. Mammoth and the converter run entirely inside your browser tab, no file bytes leave your device, and nothing is kept in `localStorage`.
 
 ### Why did pasting from Google Docs directly into a Markdown editor make everything bold?
 
-Google Docs wraps copied HTML in `<b style="font-weight:normal" id="docs-internal-guid-...">`. Paste into [HTML and Word to Markdown](/tools/html-to-markdown/) first so that outer tag is unwrapped while real inline bold and italic styles are preserved.
+Google Docs wraps copied HTML in `<b style="font-weight:normal" id="docs-internal-guid-...">`, and a converter that only reads tag names takes that for bold. Use Copy as Markdown instead of an ordinary copy, or paste into [HTML and Word to Markdown](/tools/html-to-markdown/) first so that outer tag is unwrapped while real inline bold and italic styles are preserved.
 
 ### How do I handle `.emf` or `.wmf` clipart extracted by Pandoc?
 

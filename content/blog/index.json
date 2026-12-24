@@ -969,15 +969,15 @@
     {
       "slug": "word-and-html-to-markdown",
       "date": "2026-11-18",
-      "modified": "2026-11-18",
+      "modified": "2026-12-25",
       "category": "writing",
       "en": {
-        "title": "Convert Word, Google Docs and web pages to clean Markdown",
-        "description": "Why Google Docs bolds whole pastes and Word flattens lists, plus three clean routes: MiaoYan's local browser converter, Pandoc with --extract-media, and Mac paste."
+        "title": "Google Docs to Markdown, plus Word files and web pages",
+        "description": "Google Docs exports Markdown itself: File > Download, or Copy as Markdown once it is turned on. Then Word files with images through Pandoc, and web pages in the browser."
       },
       "zh": {
-        "title": "把 Word、Google 文档和网页转成干净的 Markdown",
-        "description": "解释 Google 文档全文变粗和 Word 列表拍平的原因，给出浏览器本地转换、Pandoc 提取内嵌图片与妙言直接粘贴三种做法。"
+        "title": "Google 文档转 Markdown，Word 和网页也能转",
+        "description": "Google 文档自己就能下载成 Markdown，也能复制一段为 Markdown，带图片的 Word 用 Pandoc 拆，网页和普通 Word 在浏览器里直接转。"
       }
     },
     {
