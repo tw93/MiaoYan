@@ -28,6 +28,7 @@
     ///   row <n>                   select the note list's row n, as a click does
     ///   appearance light|dark     draw the interface light or dark
     ///   outline <n>|float|close   click row n of the docked table of contents, or its buttons
+    ///   quickopen <text>|return|down|up   open Quick Open and type in it, or press a key there
     ///   js <script>               run a script in the preview's page and log what it returns
     ///   state                     log the caret, the editor's scroll and the preview's scroll
     ///   quit
@@ -178,6 +179,8 @@
                 case "outline":
                     outline(argument)
                     await pause(500)
+                case "quickopen":
+                    await quickOpen(argument)
                 case "js":
                     guard let preview = editor?.markdownView else { return record("error no preview") }
                     let value = try? await preview.evaluateJavaScript(argument)
@@ -197,6 +200,21 @@
                 let controller = AppContext.shared.viewController
                 controller?.applyModernChromeStyling()
                 controller?.editArea.applyChosenAppearance()
+            }
+
+            private func quickOpen(_ argument: String) async {
+                guard let controller = AppContext.shared.viewController else { return record("error no window") }
+                if controller.quickOpenPanel?.isVisible != true { controller.quickOpen(self) }
+                guard let panel = controller.quickOpenPanel, panel.isVisible else { return record("error the panel is not shown") }
+                if ["return", "down", "up"].contains(argument) {
+                    let command = ["return": #selector(NSResponder.insertNewline(_:)), "down": #selector(NSResponder.moveDown(_:))][argument]
+                    _ = panel.control(panel.field, textView: NSTextView(), doCommandBy: command ?? #selector(NSResponder.moveUp(_:)))
+                } else {
+                    panel.field.stringValue = argument
+                    panel.refresh()
+                }
+                record("quickopen \(panel.found.count) at \(panel.selectedRow)")
+                await pause(500)
             }
 
             private func outline(_ argument: String) {
@@ -275,6 +293,19 @@
                     NSGraphicsContext.saveGraphicsState()
                     NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
                     image.draw(in: webView.convert(webView.bounds, to: view))
+                    NSGraphicsContext.restoreGraphicsState()
+                }
+                // A panel over the window is a window of its own.
+                for child in window?.childWindows ?? [] where child.isVisible {
+                    guard let panel = child.contentView, let own = window else { continue }
+                    panel.layoutSubtreeIfNeeded()
+                    guard let picture = panel.bitmapImageRepForCachingDisplay(in: panel.bounds) else { continue }
+                    panel.cacheDisplay(in: panel.bounds, to: picture)
+                    NSGraphicsContext.saveGraphicsState()
+                    NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+                    picture.draw(
+                        in: view.convert(own.convertFromScreen(child.frame), from: nil), from: .zero, operation: .sourceOver, fraction: 1,
+                        respectFlipped: true, hints: nil)
                     NSGraphicsContext.restoreGraphicsState()
                 }
                 let url = shots.appendingPathComponent(name + ".png")

@@ -197,6 +197,11 @@ final class WikilinkIndex: ObservableObject {
         Array(Set(sources.values.map(\.title)).filter { !$0.isEmpty })
     }
 
+    /// Every indexed file with its title, listed by storage or not.
+    var indexedFiles: [(title: String, url: URL)] {
+        sources.values.compactMap { source in source.url.map { (source.title, $0) } }
+    }
+
     /// Every indexed title, lowercased: listed notes and those in folders
     /// storage has not opened.
     var indexedTitleKeys: Set<String> {

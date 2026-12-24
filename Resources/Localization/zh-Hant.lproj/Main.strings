@@ -328,6 +328,9 @@
 /* Class = "NSMenuItem"; title = "Search"; ObjectID = "hPY-aY-QOE"; */
 "hPY-aY-QOE.title" = "尋找";
 
+/* Class = "NSMenuItem"; title = "Quick Open…"; ObjectID = "Qck-Op-Itm"; */
+"Qck-Op-Itm.title" = "快速打開…";
+
 /* Class = "NSMenuItem"; title = "No"; ObjectID = "hYP-Nc-TTj"; */
 "hYP-Nc-TTj.title" = "No";
 

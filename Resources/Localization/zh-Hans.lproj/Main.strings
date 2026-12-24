@@ -58,6 +58,9 @@
 /* Class = "NSMenuItem"; title = "Search"; ObjectID = "hPY-aY-QOE"; */
 "hPY-aY-QOE.title" = "搜索";
 
+/* Class = "NSMenuItem"; title = "Quick Open…"; ObjectID = "Qck-Op-Itm"; */
+"Qck-Op-Itm.title" = "快速打开…";
+
 /* Class = "NSMenuItem"; title = "New Folder"; ObjectID = "3zv-SD-lSX"; */
 "3zv-SD-lSX.title" = "新建文件夹";
 

@@ -118,6 +118,11 @@ CA
                                                 <action selector="searchAndCreate:" target="L4m-js-agn" id="ChM-Mj-Rdf"/>
                                             </connections>
                                         </menuItem>
+                                        <menuItem title="Quick Open…" keyEquivalent="O" identifier="fileMenu.quickOpen" id="Qck-Op-Itm">
+                                            <connections>
+                                                <action selector="quickOpen:" target="L4m-js-agn" id="Qck-Op-Act"/>
+                                            </connections>
+                                        </menuItem>
                                         <menuItem isSeparatorItem="YES" id="ru1-qR-1iJ"/>
                                         <menuItem title="Duplicate" keyEquivalent="d" id="pnm-dP-GKO">
                                             <connections>

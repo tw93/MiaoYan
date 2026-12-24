@@ -134,6 +134,7 @@ class ViewController:
 
     var editorContentSplitView: EditorContentSplitView?
     var previewScrollView: EditorScrollView?
+    var quickOpenPanel: QuickOpenPanel?
     /// The table of contents, floating over the preview or docked beside the text.
     private(set) lazy var outline = OutlineController(owner: self)
     nonisolated(unsafe) var splitScrollObserver: NSObjectProtocol?
@@ -842,7 +843,7 @@ class ViewController:
                 {
                     return canUseMenu && UserDefaultsManagement.isSingleMode
                 }
-                if ["fileMenu.new", "fileMenu.searchAndCreate", "fileMenu.open", "fileMenu.openRecent", "fileMenu.import"].contains(menuItem.identifier?.rawValue) {
+                if ["fileMenu.new", "fileMenu.searchAndCreate", "fileMenu.quickOpen", "fileMenu.open", "fileMenu.openRecent", "fileMenu.import"].contains(menuItem.identifier?.rawValue) {
                     return canUseMenu
                 }
                 if notesTableView.selectedRow == -1 {

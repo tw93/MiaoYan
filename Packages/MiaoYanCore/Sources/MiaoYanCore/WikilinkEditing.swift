@@ -459,11 +459,11 @@ public enum WikilinkEditing {
         return slashes % 2 == 1
     }
 
-    private static func fold(_ text: String) -> String {
+    static func fold(_ text: String) -> String {
         text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
     }
 
-    private static func isSubsequence(_ needle: String, of hay: String) -> Bool {
+    static func isSubsequence(_ needle: String, of hay: String) -> Bool {
         var iter = hay.makeIterator()
         for ch in needle {
             var matched = false
