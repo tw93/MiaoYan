@@ -4,6 +4,8 @@ import MiaoYanCore
 final class NoteVersionManager: @unchecked Sendable {
     static let shared = NoteVersionManager()
 
+    /// The app's own folder, a temporary one in unit tests.
+    let supportFolder: URL
     private let versionsRoot: URL
     private let minInterval: TimeInterval = 300
     private var lastSaved: [String: Date] = [:]
@@ -17,10 +19,12 @@ final class NoteVersionManager: @unchecked Sendable {
         // Unit tests run inside the app and used to file their fixture notes
         // into the user's real history, hundreds of directories over time.
         if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil || Self.isScripted {
-            versionsRoot = FileManager.default.temporaryDirectory.appendingPathComponent("MiaoYanTestVersions-\(ProcessInfo.processInfo.processIdentifier)")
+            supportFolder = FileManager.default.temporaryDirectory.appendingPathComponent("MiaoYanTestVersions-\(ProcessInfo.processInfo.processIdentifier)")
+            versionsRoot = supportFolder
         } else {
-            let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            versionsRoot = base.appendingPathComponent("com.tw93.miaoyan/Versions")
+            supportFolder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+                .appendingPathComponent("com.tw93.miaoyan", isDirectory: true)
+            versionsRoot = supportFolder.appendingPathComponent("Versions")
         }
         try? FileManager.default.createDirectory(at: versionsRoot, withIntermediateDirectories: true)
     }

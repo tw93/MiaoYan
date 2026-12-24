@@ -195,6 +195,29 @@ final class DiskChangesTests: XCTestCase {
         }
     }
 
+    /// Names traded and one file edited, all before the first event.
+    @MainActor
+    func testAFollowedNoteTakesAnEditMadeInTheSameMoment() async throws {
+        try write("a", to: "A.md")
+        try write("b", to: "B.md")
+        let storage = makeStorage()
+        let manager = FileSystemEventManager(storage: storage, delegate: DiskHostStub())
+        let first = try note("A.md", in: storage)
+        _ = try note("B.md", in: storage)
+        let handle = try FileHandle(forWritingTo: library.appendingPathComponent("A.md"))
+        try handle.seekToEnd()
+        try handle.write(contentsOf: Data(" edited".utf8))
+        try handle.close()
+        try move("A.md", to: "Spare.md")
+        try move("B.md", to: "A.md")
+        try move("Spare.md", to: "B.md")
+        for name in ["B", "A"] { send(.renamed, "\(name).md", to: manager) }
+        try await wait(0.5)
+        XCTAssertEqual(first.title, "B")
+        XCTAssertEqual(first.content.string, "a edited")
+        XCTAssertEqual(backups(), [])
+    }
+
     /// Another editor moves the old file aside and writes a new one.
     @MainActor
     func testANoteStaysWhenAnEditorSavesThroughABackup() throws {
@@ -620,8 +643,15 @@ final class DiskChangesTests: XCTestCase {
         let away = library.deletingLastPathComponent().appendingPathComponent("Away-\(UUID().uuidString)")
         try FileManager.default.moveItem(at: library, to: away)
         defer { try? FileManager.default.removeItem(at: away) }
-        open.save(attributed: NSAttributedString(string: "typed"))
-        XCTAssertFalse(open.flushPendingSave())
+        NoteVersionManager.shared.saveConflictSnapshot(for: open.url, text: "before")
+        for count in 1...25 {
+            open.save(attributed: NSAttributedString(string: "typed \(count)"))
+            XCTAssertFalse(open.flushPendingSave())
+        }
+        let conflicts = NoteVersionManager.shared.supportFolder.appendingPathComponent(FileSystemEventManager.conflictsFolderName)
+        defer { try? FileManager.default.removeItem(at: conflicts) }
+        let kept = try FileManager.default.contentsOfDirectory(at: conflicts, includingPropertiesForKeys: nil)
+        XCTAssertEqual(try kept.map { try String(contentsOf: $0, encoding: .utf8) }, ["typed 25"])
         manager.handleFileSystemEvent(
             FileWatcherEvent(1, library.path, UInt32(kFSEventStreamEventFlagMustScanSubDirs) | UInt32(kFSEventStreamEventFlagItemIsDir)))
         try await wait(folderCheck + 0.5)
@@ -630,7 +660,7 @@ final class DiskChangesTests: XCTestCase {
         XCTAssertEqual(storage.noteList.count, 1)
         XCTAssertTrue(open.needsSave)
         NoteVersionManager.shared.waitForPendingWork()
-        XCTAssertEqual(versionTexts(of: open), ["typed"])
+        XCTAssertEqual(Set(versionTexts(of: open)), ["before", "typed 1"], "one refused save after another pushes no version out")
         NoteVersionManager.shared.removeVersions(for: open)
         open.discardPendingSave()
     }

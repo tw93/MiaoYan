@@ -686,7 +686,11 @@ class FileSystemEventManager {
         }
         let listed = notes.filter { !$0.isTrash() }
         guard !listed.isEmpty else { return }
-        for note in listed { delegate?.fsReload(note) }
+        for note in listed {
+            // Edited in the same moment, its text is older than its file's.
+            recheckNote(note)
+            delegate?.fsReload(note)
+        }
         // The open note stays the one selected under its new name.
         delegate?.fsReloadList(selecting: listed.first { $0 === EditTextView.note }, completion: nil)
     }
@@ -845,16 +849,15 @@ class FileSystemEventManager {
         // The root loaded at launch, not the folder Settings may already
         // point at for the next start.
         // A file opened on its own sits in the user's folder, not a
-        // library, so its backups go to the app's own support folder.
+        // library, so its backups go to the app's own support folder. So do
+        // those written while the library is gone: an empty one made again at
+        // the old path would pass for the real one, its folders look deleted,
+        // and the next launch opens it.
         let conflictsRoot: URL
-        if UserDefaultsManagement.isSingleMode || note.project.isExternal {
-            conflictsRoot = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-                .appendingPathComponent("com.tw93.miaoyan", isDirectory: true)
-                .appendingPathComponent(Self.conflictsFolderName, isDirectory: true)
-        } else if let storageRoot = storage.getDefault()?.url ?? UserDefaultsManagement.storageUrl {
-            // An empty library made again at the old path would pass for the
-            // real one: its folders look deleted, and the next launch opens it.
-            guard !Storage.isGone(storageRoot) else { return nil }
+        let storageRoot = storage.getDefault()?.url ?? UserDefaultsManagement.storageUrl
+        if UserDefaultsManagement.isSingleMode || note.project.isExternal || storageRoot.map(Storage.isGone) == true {
+            conflictsRoot = NoteVersionManager.shared.supportFolder.appendingPathComponent(Self.conflictsFolderName, isDirectory: true)
+        } else if let storageRoot {
             conflictsRoot = storageRoot.appendingPathComponent(Self.conflictsFolderName, isDirectory: true)
         } else {
             let err = NSError(
@@ -885,7 +888,9 @@ class FileSystemEventManager {
         let maxPrefixBytes = max(1, Note.maxFileNameBytes - suffix.utf8.count)
         let rawPrefix = "\(safeProject)-\(safeBase)"
         let prefix = Self.truncateUTF8(rawPrefix, maxBytes: maxPrefixBytes)
-        let backupURL = earlier ?? conflictsRoot.appendingPathComponent(prefix + suffix)
+        // One in the library cannot be written over while that is gone.
+        let reused = earlier.flatMap { $0.deletingLastPathComponent().path == conflictsRoot.path ? $0 : nil }
+        let backupURL = reused ?? conflictsRoot.appendingPathComponent(prefix + suffix)
         do {
             try text.write(to: backupURL, atomically: true, encoding: .utf8)
             pruneOldConflictBackups(in: conflictsRoot)
