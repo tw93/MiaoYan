@@ -1517,6 +1517,28 @@ final class NoteSaveDebounceTests: XCTestCase {
         XCTAssertEqual(try String(contentsOf: tempDir.appendingPathComponent("Other.md"), encoding: .utf8), "other")
     }
 
+    /// The save's temporary file carried the note's own name, so a name near
+    /// the 255-byte limit was accepted by a rename and then failed every save.
+    @MainActor
+    func testANoteWithTheLongestNameStillSaves() throws {
+        let project = Project(url: tempDir, label: "test", isRoot: true)
+        let url = tempDir.appendingPathComponent("short.md")
+        try "body".write(to: url, atomically: true, encoding: .utf8)
+        let note = Note(url: url, with: project)
+        note.load()
+
+        XCTAssertTrue(note.renameFile(to: String(repeating: "a", count: Note.maxFileNameBytes - 3)))
+        XCTAssertEqual(note.url.lastPathComponent.utf8.count, Note.maxFileNameBytes)
+        // A failed save would hold the test in its alert.
+        let previous = Note.showWriteFailure
+        defer { Note.showWriteFailure = previous }
+        Note.showWriteFailure = { _ in }
+        note.save(content: NSMutableAttributedString(string: "typed after the rename"))
+        XCTAssertTrue(note.flushPendingSave(globalStorage: false))
+        XCTAssertEqual(try String(contentsOf: note.url, encoding: .utf8), "typed after the rename")
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: tempDir.path), [note.url.lastPathComponent], "no temporary file is left")
+    }
+
     /// A note file that is a symlink kept the link only until its first
     /// write: the swap replaced the link with a plain file and the file it
     /// pointed at stayed on the old text.

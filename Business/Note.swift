@@ -928,8 +928,9 @@ public class Note: NSObject {
         let replacement =
             destination
             .deletingLastPathComponent()
-            .appendingPathComponent(
-                ".\(destination.lastPathComponent).miaoyan-save-\(UUID().uuidString)")
+            // Not the note's own name, which may already be as long as a file
+            // name can be.
+            .appendingPathComponent(".\(UUID().uuidString)")
 
         defer {
             if FileManager.default.fileExists(atPath: replacement.path) {
