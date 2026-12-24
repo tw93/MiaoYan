@@ -598,6 +598,16 @@ class HeaderToolbarGateTests(unittest.TestCase):
             self.assertRegex(strip_swift_comments(source(path)), r"\bHeaderToolbar\.install\(on: window, identifier: \"", path)
 
 
+
+class LaunchModeGateTests(unittest.TestCase):
+    def test_a_file_that_launches_the_app_opens_in_the_editor_mode_chosen(self):
+        """I-211: the launch returned as soon as the file was opened, so with the split view chosen its button was lit
+        beside a bare editor."""
+        launch = code_lines(function_body(source("Controllers/ViewController.swift"), "override func viewDidAppear()"))
+        opened = launch.index("appDelegate.openNotes(urls: urls)")
+        self.assertEqual(launch[opened + 1:opened + 3], ["applyEditorModePreferenceChange()", "return"])
+
+
 class RemovedWindowGateTests(unittest.TestCase):
     def test_the_second_main_window_stays_removed(self):
         """I-81, I-89: both lived only in the SwiftUI main window, removed on 2026-12-24; the storyboard one is the

@@ -605,6 +605,7 @@ class ViewController:
             if let urls = appDelegate.urls {
                 appDelegate.urls = nil
                 appDelegate.openNotes(urls: urls)
+                applyEditorModePreferenceChange()
                 return
             }
             if let query = appDelegate.searchQuery {
