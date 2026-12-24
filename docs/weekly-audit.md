@@ -463,3 +463,36 @@ new menu item and `I18n` key in all four languages; 792 quoted tokens in the gui
 - Links inside a note kept only in iCloud are not rewritten when the note they name is renamed.
 - Real-app checks: Quick Look on real notes in Finder, a ZIP import in the running app, renaming and deleting a
   linked folder in both windows, arrivals by folder in the storyboard window, two iPad windows.
+
+## 2026-12-25 (after V4.17.0, whole tree, Mac, iPhone and iPad)
+
+- Audited: MiaoYan from `V4.17.0`, MiaoYan-Pro alongside it. Read-only reviews first, then the fixes, then fresh
+  reviewers on each batch, whose findings are fixed too.
+- Mechanical: `check_incidents.py` 209 rows, 0 problems; SwiftLint and swift-format `--strict` clean; 873 app
+  tests and 228 core tests pass, and the key fuzz test at 20000 runs.
+- Next window from: `1b2c8d06` (the last fix of this run).
+
+### Fixed
+
+- Behaviour: notes, folders and version history follow changes made outside the app (`c3b2b90c`, `aaf1fc25`,
+  `8c103ce4`, `f7d063e6`, `69cb3efb`); a missing notes folder is asked about (`aa52b186`); names near 255 bytes
+  save (`3c4c8e13`).
+- Editing: the format menu runs on MiaoYanCore's line and mark rules (`3ae1bb71`, `85c6b693`, `fdd6f882`); list and
+  search keys stay out of input methods (`92c94016`); the note list has its rows before it is drawn (`fa3aab96`).
+- Preview and export: links, find, PlantUML, tables in quotes, Letter paper and Quick Look (`84d8c3ed` to
+  `d40ba8f8`).
+- New: a docked table of contents (#598), Quick Open, tags under search, German, French and Korean.
+- Removed: the unshipped SwiftUI window, the Custom appearance nothing could choose.
+- iPhone and iPad: drafts by folder, unsaved text kept, the place and the text kept through a change of shell, both
+  sides of a conflict kept, free notes counted by written text, the Mac's keys on a hardware keyboard.
+
+### Decided, do not re-report
+
+- A preview captured while its window is fully covered can be blank: WebKit does not paint it, the page is whole.
+- Spanish has no row of its own in the language popup; it follows the system (`.claude/rules/editor.md`).
+
+### Open
+
+- No native speaker has read the German, French and Korean.
+- Real-app checks: Quick Look in Finder; a heading clicked in the docked contents with pinyin still uncommitted; a
+  note only in iCloud opened from Quick Open; an iPhone that folds.
