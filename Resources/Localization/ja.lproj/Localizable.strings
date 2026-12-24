@@ -240,6 +240,9 @@
 "Imported %d notes" = "%d 件のノートを読み込みました";
 "Imported %d notes, but some ZIP archives could not be imported" = "%d 件のノートを読み込みましたが、一部の ZIP アーカイブは読み込めませんでした";
 "Could not use this folder" = "このフォルダを使用できません";
+"Could not open your notes folder “%@”" = "ノートフォルダ %@ を開けませんでした";
+"Choose Folder" = "フォルダを選択";
+"Try Again" = "もう一度試す";
 "Selected storage folder is not a folder." = "選択した保存先はフォルダではありません。";
 "MiaoYan cannot write to this folder. Choose a writable folder or enable offline access in the cloud drive app." = "MiaoYan はこのフォルダに書き込めません。書き込み可能なフォルダを選ぶか、クラウドドライブアプリでオフラインアクセスを有効にしてください。";
 

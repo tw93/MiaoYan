@@ -900,20 +900,8 @@ public enum UserDefaultsManagement {
     static var storagePath: String? {
         get {
             if let testLibrary { return testLibrary.path }
-            if let storagePath = UserDefaults.standard.object(forKey: Constants.StoragePathKey) as? String {
-                if FileManager.default.isWritableFile(atPath: storagePath) {
-                    return storagePath
-                } else {
-                    let error = NSError(
-                        domain: "StorageError", code: 1,
-                        userInfo: [NSLocalizedDescriptionKey: "Storage path not accessible, showing the default notes folder instead"])
-                    reportOnce(error, context: "UserDefaultsManagement.storagePath", subject: storagePath)
-                }
-            }
-            if let iCloudDocumentsURL = iCloudDocumentsContainer {
-                return iCloudDocumentsURL.path
-            }
-            return localDocumentsContainer?.path
+            if let stored = storedLibraryPath, FileManager.default.isWritableFile(atPath: stored) { return stored }
+            return storageUrl?.path
         }
         set {
             UserDefaults.standard.set(newValue, forKey: Constants.StoragePathKey)
@@ -938,42 +926,79 @@ public enum UserDefaultsManagement {
         AppDelegate.trackError(error, context: context)
     }
 
-    static var storageUrl: URL? {
-        if let testLibrary { return testLibrary }
-        if let bookmarkData = storageBookmark {
-            var isStale = false
-            do {
-                let url = try URL(
-                    resolvingBookmarkData: bookmarkData,
-                    options: .withSecurityScope,
-                    relativeTo: nil,
-                    bookmarkDataIsStale: &isStale)
-                if isStale {
-                    let started = url.startAccessingSecurityScopedResource()
-                    defer { if started { url.stopAccessingSecurityScopedResource() } }
-                    do {
-                        let newBookmark = try url.bookmarkData(
-                            options: .withSecurityScope,
-                            includingResourceValuesForKeys: nil,
-                            relativeTo: nil)
-                        storageBookmark = newBookmark
-                    } catch {
-                        reportOnce(error, context: "UserDefaultsManagement.storageUrl.refreshStaleBookmark", subject: url.path)
-                    }
-                }
-                return url
-            } catch {
-                reportOnce(error, context: "UserDefaultsManagement.storageUrl.resolveBookmark", subject: storagePath ?? "")
-            }
-        }
-
-        if let path = storagePath {
-            let expanded = NSString(string: path).expandingTildeInPath
-            return URL(fileURLWithPath: expanded).resolvingSymlinksInPath()
-        }
-
-        return nil
+    /// Where the library is.
+    enum LibraryLocation: Equatable {
+        case found(URL)
+        /// The folder chosen as the library cannot be opened: its drive is
+        /// not connected, or it was deleted.
+        case unavailable(path: String)
+        case none
     }
+
+    /// The default folder stands in only when none was ever chosen. In place
+    /// of a chosen one that is missing, it is another library, and what was
+    /// written then went there.
+    static func libraryLocation(bookmarked: URL?, storedPath: String?, defaultFolder: () -> URL?) -> LibraryLocation {
+        if let bookmarked, !Storage.isGone(bookmarked) { return .found(bookmarked) }
+        if let storedPath {
+            guard FileManager.default.isWritableFile(atPath: storedPath) else { return .unavailable(path: storedPath) }
+            return .found(URL(fileURLWithPath: storedPath).resolvingSymlinksInPath())
+        }
+        if let bookmarked { return .unavailable(path: bookmarked.path) }
+        return defaultFolder().map { .found($0.resolvingSymlinksInPath()) } ?? .none
+    }
+
+    private static var storedLibraryPath: String? {
+        (UserDefaults.standard.object(forKey: Constants.StoragePathKey) as? String).map { NSString(string: $0).expandingTildeInPath }
+    }
+
+    static var libraryLocation: LibraryLocation {
+        if let testLibrary { return .found(testLibrary) }
+        let location = libraryLocation(bookmarked: bookmarkedLibrary, storedPath: storedLibraryPath) {
+            iCloudDocumentsContainer ?? localDocumentsContainer
+        }
+        if case .unavailable(let path) = location {
+            let error = NSError(domain: "StorageError", code: 1, userInfo: [NSLocalizedDescriptionKey: "Notes folder not accessible"])
+            reportOnce(error, context: "UserDefaultsManagement.libraryLocation", subject: path)
+        }
+        return location
+    }
+
+    /// Nil while the folder chosen as the library cannot be opened.
+    static var storageUrl: URL? {
+        guard case .found(let url) = libraryLocation else { return nil }
+        return url
+    }
+
+    private static var bookmarkedLibrary: URL? {
+        guard let bookmarkData = storageBookmark else { return nil }
+        var isStale = false
+        do {
+            let url = try URL(
+                resolvingBookmarkData: bookmarkData,
+                options: .withSecurityScope,
+                relativeTo: nil,
+                bookmarkDataIsStale: &isStale)
+            if isStale {
+                let started = url.startAccessingSecurityScopedResource()
+                defer { if started { url.stopAccessingSecurityScopedResource() } }
+                do {
+                    let newBookmark = try url.bookmarkData(
+                        options: .withSecurityScope,
+                        includingResourceValuesForKeys: nil,
+                        relativeTo: nil)
+                    storageBookmark = newBookmark
+                } catch {
+                    reportOnce(error, context: "UserDefaultsManagement.storageUrl.refreshStaleBookmark", subject: url.path)
+                }
+            }
+            return url
+        } catch {
+            reportOnce(error, context: "UserDefaultsManagement.storageUrl.resolveBookmark", subject: storedLibraryPath ?? "")
+            return nil
+        }
+    }
+
     // MARK: - Editor Mode Management
     /// Editor mode enumeration
     enum EditorMode: String, CaseIterable {

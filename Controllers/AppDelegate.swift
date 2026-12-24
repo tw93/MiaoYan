@@ -61,6 +61,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         UserDefaultsManagement.migrateFontDefaultsIfNeeded()
         UserDefaultsManagement.clearSingleMode()
         let storage = appContext.storage
+        // Nothing is read or written until the library is there.
+        guard storage.getDefault() != nil else { return }
         PinSync.start(storage: storage)
         storage.loadProjects()
         storage.loadDocuments {}
@@ -121,8 +123,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         OverlayScrollers.start()
 
         addGlobalKeyboardMonitor()
-        if UserDefaultsManagement.storagePath == nil {
-            requestStorageDirectory()
+        guard appContext.storage.getDefault() != nil else {
+            askForLibrary()
             return
         }
         // Option-Command-M brings the window forward unless someone set
@@ -364,6 +366,37 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         AppDelegate.relaunchApp()
     }
 
+    static func unavailableLibraryAlert(path: String) -> NSAlert {
+        MiaoYanAlert.make(
+            message: String(format: I18n.str("Could not open your notes folder \u{201C}%@\u{201D}"), URL(fileURLWithPath: path).lastPathComponent),
+            informativeText: path,
+            style: .warning,
+            buttons: [I18n.str("Try Again"), I18n.str("Choose Folder"), I18n.str("Quit")])
+    }
+
+    /// The app was started without a library: none can be made, or the one
+    /// chosen is missing. Opening another in its place would split the notes
+    /// over two, so the user decides, and the app starts again.
+    private func askForLibrary() {
+        switch UserDefaultsManagement.libraryLocation {
+        case .found:
+            restartApp()
+        case .none:
+            requestStorageDirectory()
+        case .unavailable(let path):
+            let alert = Self.unavailableLibraryAlert(path: path)
+            MiaoYanAlert.style(alert)
+            switch alert.runModal() {
+            case .alertFirstButtonReturn:
+                askForLibrary()
+            case .alertSecondButtonReturn:
+                requestStorageDirectory()
+            default:
+                NSApp.terminate(nil)
+            }
+        }
+    }
+
     private func requestStorageDirectory() {
         var directoryURL: URL?
         if let path = NSSearchPathForDirectoriesInDomains(.documentDirectory, .userDomainMask, true).first {
@@ -406,6 +439,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
                 }
                 UserDefaultsManagement.storagePath = url.path
                 self.restartApp()
+            } else if case .unavailable = UserDefaultsManagement.libraryLocation {
+                self.askForLibrary()
             } else {
                 exit(EXIT_SUCCESS)
             }

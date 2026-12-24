@@ -234,6 +234,9 @@
 "Imported %d notes" = "Se importaron %d notas";
 "Imported %d notes, but some ZIP archives could not be imported" = "Se importaron %d notas, pero algunos archivos ZIP no se pudieron importar";
 "Could not use this folder" = "No se pudo usar esta carpeta";
+"Could not open your notes folder “%@”" = "No se pudo abrir tu carpeta de notas «%@»";
+"Choose Folder" = "Elegir carpeta";
+"Try Again" = "Reintentar";
 "Selected storage folder is not a folder." = "La ubicación seleccionada no es una carpeta.";
 "MiaoYan cannot write to this folder. Choose a writable folder or enable offline access in the cloud drive app." = "MiaoYan no puede escribir en esta carpeta. Elige una carpeta editable o activa el acceso sin conexión en la app de la nube.";
 

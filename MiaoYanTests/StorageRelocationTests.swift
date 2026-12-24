@@ -44,6 +44,36 @@ final class StorageRelocationTests: XCTestCase {
         XCTAssertTrue(library.path.hasPrefix(FileManager.default.temporaryDirectory.resolvingSymlinksInPath().path))
     }
 
+    /// With its drive unplugged, the chosen library was silently replaced by
+    /// the iCloud or Documents one, and notes were written there.
+    @MainActor
+    func testAMissingLibraryIsNeverReplacedByTheDefaultOne() throws {
+        let base = FileManager.default.temporaryDirectory.resolvingSymlinksInPath().appendingPathComponent("Library-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: base) }
+        let chosen = base.appendingPathComponent("Chosen", isDirectory: true)
+        let other = base.appendingPathComponent("Default", isDirectory: true)
+        try FileManager.default.createDirectory(at: other, withIntermediateDirectories: true)
+        let locate = { UserDefaultsManagement.libraryLocation(bookmarked: $0, storedPath: $1, defaultFolder: { other }) }
+
+        XCTAssertEqual(locate(nil, chosen.path), .unavailable(path: chosen.path))
+        XCTAssertEqual(locate(chosen, chosen.path), .unavailable(path: chosen.path))
+        XCTAssertEqual(locate(chosen, nil), .unavailable(path: chosen.path))
+        XCTAssertEqual(locate(nil, nil), .found(other), "nothing chosen yet")
+
+        try FileManager.default.createDirectory(at: chosen, withIntermediateDirectories: true)
+        XCTAssertEqual(locate(nil, chosen.path), .found(chosen))
+        // Moved: the bookmark knows where, the stored path does not.
+        XCTAssertEqual(locate(chosen, base.appendingPathComponent("Before").path), .found(chosen))
+    }
+
+    @MainActor
+    func testTheAlertForAMissingLibraryNamesTheFolder() {
+        let alert = AppDelegate.unavailableLibraryAlert(path: "/Volumes/Drive/My Notes")
+        XCTAssertTrue(alert.messageText.contains("My Notes"))
+        XCTAssertEqual(alert.informativeText, "/Volumes/Drive/My Notes")
+        XCTAssertEqual(alert.buttons.map(\.title), [I18n.str("Try Again"), I18n.str("Choose Folder"), I18n.str("Quit")])
+    }
+
     /// Only the Trash folder itself is kept out of the sidebar; a folder whose
     /// name or ancestor merely contains "Trash" is the user's own.
     @MainActor
