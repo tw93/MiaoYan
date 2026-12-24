@@ -65,7 +65,7 @@ A `.md` file is text, but text still has an encoding, and a file saved in an old
 
 ## Which one to use
 
-Quick Look or TextEdit is enough for a file someone sent you. A README inside a code project belongs in VS Code. For a folder of notes you use every day, set a Markdown app as the default for `.md`.
+Quick Look or TextEdit is enough for a file someone sent you. A README inside a code project belongs in VS Code. For a folder of notes you use every day, set a Markdown app as the default for `.md`; [Markdown tags and folders](/blog/markdown-tags-and-folders/) covers how to lay that folder out before it grows. To pass a `.md` file to someone who has nothing to open it with, turn it into a picture with the browser [Markdown to Image](/tools/markdown-to-image/) tool.
 
 ## FAQ
 

@@ -86,9 +86,13 @@ timeline
 ```
 ````
 
+## Class and ER diagrams
+
+When the subject is code rather than a process, start the block with `classDiagram` and join classes with arrows such as `<|--` for inheritance; members, visibility marks and generics are in [Mermaid class diagram syntax](/blog/mermaid-class-diagram/). For database tables use `erDiagram`, where the ends of each line say how many rows can match, covered in [Mermaid ER diagrams](/blog/mermaid-er-diagram/).
+
 ## PlantUML and Markmap as alternatives
 
-Mermaid covers flowcharts, sequence diagrams, Gantt charts, class diagrams and more, with concise syntax. Class diagrams and ER diagrams have their own guides: [class diagrams](/blog/mermaid-class-diagram/) and [ER diagrams](/blog/mermaid-er-diagram/). PlantUML has a longer history with UML, and its syntax is more verbose. Choose it when you already have PlantUML sources or need a UML construct Mermaid draws poorly.
+Mermaid covers flowcharts, sequence diagrams, Gantt charts, class diagrams and more, with concise syntax. PlantUML has a longer history with UML, and its syntax is more verbose. Choose it when you already have PlantUML sources or need a UML construct Mermaid draws poorly.
 
 ````markdown
 ```plantuml
@@ -113,7 +117,7 @@ Markmap is different. It turns an ordinary Markdown outline into an interactive 
 ```
 ````
 
-Use Markmap to brainstorm a tree structure. Use Mermaid when relationships between boxes matter, such as who calls whom or what follows what.
+Use Markmap to brainstorm a tree structure, and paste the outline into the [Markmap editor](/tools/markmap-editor/) when you want to fold branches or save the map as PNG or SVG. Use Mermaid when relationships between boxes matter, such as who calls whom or what follows what.
 
 In MiaoYan you do not have to remember the fences. Type `/mermaid`, `/plantuml` or `/markmap` and press `Tab` to insert a template, or open the Format menu and choose Tab Quick Input.
 

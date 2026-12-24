@@ -606,7 +606,7 @@
       <link>https://miaoyan.app/blog/markdown-to-word/</link>
       <guid isPermaLink="true">https://miaoyan.app/blog/markdown-to-word/</guid>
       <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>Convert Markdown to a .docx with Pandoc, set fonts including Chinese through a reference document, and what MiaoYan exports instead.</description>
+      <description>Convert Markdown to a .docx with Pandoc, set fonts including Chinese through a reference document, or export Word straight from MiaoYan.</description>
     </item>
     <item>
       <title>Zettelkasten with Markdown files: IDs, links and a weekly routine</title>

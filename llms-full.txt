@@ -95,7 +95,7 @@ Complete index of all 87 guides. English posts are at https://miaoyan.app/blog/ 
 - [Markdown blockquotes and nested lists: indent rules](https://miaoyan.app/blog/markdown-blockquotes-and-nested-lists/): Write blockquotes, lazy lines, nested quotes and [!NOTE] callouts, learn why nested lists need 2, 3 or 4 spaces, and why 4 spaces can become code.
 - [How to open a .md file on Mac](https://miaoyan.app/blog/open-md-file-mac/): A .md file is plain text. Open it with TextEdit, Quick Look or a Markdown app, set a default app with Get Info, and avoid the rich text trap.
 - [Markdown to HTML: Pandoc, markdown-it and MiaoYan export](https://miaoyan.app/blog/markdown-to-html/): Convert Markdown to HTML with Pandoc, cmark-gfm or markdown-it, fragment vs full page, raw HTML safety, and what MiaoYan's HTML export includes.
-- [Markdown to Word: Pandoc, reference.docx and MiaoYan exports](https://miaoyan.app/blog/markdown-to-word/): Convert Markdown to a .docx with Pandoc, set fonts including Chinese through a reference document, and what MiaoYan exports instead.
+- [Markdown to Word: Pandoc, reference.docx and MiaoYan exports](https://miaoyan.app/blog/markdown-to-word/): Convert Markdown to a .docx with Pandoc, set fonts including Chinese through a reference document, or export Word straight from MiaoYan.
 - [Zettelkasten with Markdown files: IDs, links and a weekly routine](https://miaoyan.app/blog/zettelkasten-markdown-notes/): Run a Zettelkasten in plain Markdown files: Luhmann's slip-box, atomic notes, file names, wikilinks, backlinks in MiaoYan, and when Obsidian fits better.
 - [Mermaid flowchart syntax: TD, LR, shapes, edges and subgraphs](https://miaoyan.app/blog/mermaid-flowchart/): Write a Mermaid flowchart in Markdown: pick TD or LR, choose node shapes, label edges, group with subgraphs, and fix the end keyword and quoting errors.
 - [Markdown numbered list and bullet points: syntax and rules](https://miaoyan.app/blog/markdown-lists/): Write a Markdown numbered list or bullet points that render right: start numbers, all-1 lists, marker changes, loose lists, and code inside items.
@@ -183,7 +183,7 @@ Complete index of all 87 guides. English posts are at https://miaoyan.app/blog/ 
 - [Markdown 引用与嵌套列表的缩进规则](https://miaoyan.app/zh/blog/markdown-blockquotes-and-nested-lists/): 引用、嵌套引用和提示框怎么写，嵌套列表为什么要缩进 2、3 或 4 个空格，四个空格何时变成代码块。
 - [Mac 上怎么打开 .md 文件](https://miaoyan.app/zh/blog/open-md-file-mac/): md 是纯文本。用文本编辑、快速查看或 Markdown 应用打开，用显示简介设默认应用，避开富文本的坑。
 - [Markdown 转 HTML：命令行与妙言导出](https://miaoyan.app/zh/blog/markdown-to-html/): 用 Pandoc、cmark-gfm、markdown-it 转 HTML，片段与完整页面，原始 HTML 的安全，以及妙言的 HTML 导出。
-- [Markdown 转 Word：Pandoc 与妙言导出](https://miaoyan.app/zh/blog/markdown-to-word/): 用 Pandoc 把 Markdown 转成 docx，用参考文档设置含中文的字体，以及妙言能导出什么。
+- [Markdown 转 Word：Pandoc 与妙言导出](https://miaoyan.app/zh/blog/markdown-to-word/): 用 Pandoc 把 Markdown 转成 docx，用参考文档设置含中文的字体，或者从妙言直接导出 Word。
 - [用 Markdown 文件做卡片笔记法](https://miaoyan.app/zh/blog/zettelkasten-markdown-notes/): 卢曼卡片盒的做法、原子笔记、文件命名、妙言里的双向链接与反向链接，以及什么时候 Obsidian 更合适。
 - [Mermaid 流程图写法：TD、LR、节点形状、连线和子图](https://miaoyan.app/zh/blog/mermaid-flowchart/): 在 Markdown 里写 Mermaid 流程图，选方向、定节点形状、给连线加标签、用子图分组，并排查 end 关键字和引号错误。
 - [Markdown 有序列表和无序列表的写法与规则](https://miaoyan.app/zh/blog/markdown-lists/): 写对 Markdown 有序列表和无序列表，弄清起始数字、标记切换、松散列表，以及条目里放段落和代码块的缩进。

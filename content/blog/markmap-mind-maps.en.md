@@ -67,7 +67,7 @@ The two solve different problems. Markmap reads the headings and lists you alrea
 - **A very large outline.** Each node is drawn as an HTML label inside the SVG, and a few hundred nodes is hard to read even when it fits. Split the outline into several blocks, one per branch.
 - **Links and formatting inside nodes.** Bold, inline code and links render inside nodes. A link cannot be clicked in the normal preview, because the map ignores pointer events, so do not use a map as navigation.
 - **Math and code in nodes.** Since V4.12.0 a `$...$` formula in a node is typeset by the KaTeX bundled with the app and drawn inside its node, and a fenced code block in a node is highlighted and sized to its longest line. Before that, a formula could land in the map's corner, and a code block could turn the whole map into plain text.
-- **Export.** For PDF export, MiaoYan waits until every Markmap block has rendered before printing, and since V4.12.0 each map sits centred in its box on the page. Still open an exported file once: a diagram is a drawn snapshot, and large maps are the likeliest to be scaled.
+- **Export.** For PDF export, MiaoYan waits until every Markmap block has rendered before printing, and since V4.12.0 each map sits centred in its box on the page. Still open an exported file once: a diagram is a drawn snapshot, and large maps are the likeliest to be scaled. When you need the map as a picture of its own, the [Markmap editor](/tools/markmap-editor/) downloads the same outline as PNG or SVG.
 
 To check it works, insert the template, switch to preview (`⌘3`) or split mode (`⌘\`), and confirm the tree appears with colored branches.
 

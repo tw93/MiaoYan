@@ -86,9 +86,13 @@ timeline
 ```
 ````
 
+## 类图和 ER 图
+
+画的是代码而不是流程时，代码块用 `classDiagram` 开头，类之间用 `<|--` 这样的线表示继承，成员、可见性标记和泛型怎么写见 [Mermaid 类图语法](/zh/blog/mermaid-class-diagram/)。画数据库表用 `erDiagram`，每条线两端的符号说明能对上几行，写法在 [Mermaid ER 图](/zh/blog/mermaid-er-diagram/) 里。
+
 ## PlantUML 和 Markmap 作为补充
 
-Mermaid 覆盖流程图、时序图、甘特图、类图等，语法也更简短。类图和 ER 图各有一篇单独的写法，见 [类图](/zh/blog/mermaid-class-diagram/) 和 [ER 图](/zh/blog/mermaid-er-diagram/)。PlantUML 在 UML 上历史更久，语法更啰嗦，手上已经有 PlantUML 源文件，或者需要 Mermaid 画不好的某种 UML 结构时选它。
+Mermaid 覆盖流程图、时序图、甘特图、类图等，语法也更简短。PlantUML 在 UML 上历史更久，语法更啰嗦，手上已经有 PlantUML 源文件，或者需要 Mermaid 画不好的某种 UML 结构时选它。
 
 ````markdown
 ```plantuml
@@ -113,9 +117,9 @@ Markmap 不太一样，它把普通的 Markdown 大纲变成可交互的思维�
 ```
 ````
 
-想梳理一棵树的时候用 Markmap，关心方框之间谁调用谁、谁接着谁的时候用 Mermaid。
+想梳理一棵树的时候用 Markmap，要折叠分支或者把导图存成 PNG、SVG，就把大纲贴进 [Markmap 思维导图](/zh/tools/markmap-editor/) 工具，关心方框之间谁调用谁、谁接着谁的时候用 Mermaid。
 
-妙言里不用背这些围栏，输入 `/mermaid`、`/plantuml` 或 `/markmap` 再按 `Tab` 就会插入模板，也可以在菜单栏「格式」里选「Tab 快捷输入」。
+妙言里不用背这些围栏，输入 `/mermaid`、`/plantuml` 或 `/markmap` 再按 `Tab` 就会插入模板，也可以在菜单栏格式里选 Tab 快捷输入。
 
 在 iPhone 或 iPad 上，输入 `/mermaid` 后点键盘上方的提示，接了实体键盘也可以按 Tab。回到阅读界面就能看图。
 
@@ -131,7 +135,7 @@ Markmap 不太一样，它把普通的 Markdown 大纲变成可交互的思维�
 
 - **图一直显示成代码。** Mermaid 的话多半是语法错误，妙言在渲染失败时会把原始围栏源码留在原位，不会往页面里塞错误信息，所以看着像普通代码的块就是信号，可以把源码贴到 Mermaid 在线编辑器里，或者对着文档检查。
 - **流程图被某个节点搞坏。** 检查有没有小写的 `end`、括号不配对，或者标签里有特殊字符，必要时给标签加引号，比如 `A["Cost (USD)"]`。
-- **PlantUML 先显示「Failed to load diagram」然后显示代码。** 服务器连不上或者处于离线状态时，妙言会改为显示源码文本。
+- **PlantUML 先显示 Failed to load diagram 然后显示代码。** 服务器连不上或者处于离线状态时，妙言会改为显示源码文本。
 - **Markmap 是空的。** 块里至少要有一个标题或一个列表，根节点通常是第一个 `# ` 标题。
 - **大图看不清。** 拆开，两张小图比一张四十个节点的图讲得更清楚。
 

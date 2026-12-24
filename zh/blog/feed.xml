@@ -606,7 +606,7 @@
       <link>https://miaoyan.app/zh/blog/markdown-to-word/</link>
       <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-to-word/</guid>
       <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>用 Pandoc 把 Markdown 转成 docx，用参考文档设置含中文的字体，以及妙言能导出什么。</description>
+      <description>用 Pandoc 把 Markdown 转成 docx，用参考文档设置含中文的字体，或者从妙言直接导出 Word。</description>
     </item>
     <item>
       <title>用 Markdown 文件做卡片笔记法</title>

@@ -31,7 +31,7 @@
     {
       "slug": "latex-math-in-markdown",
       "date": "2026-10-19",
-      "modified": "2026-11-25",
+      "modified": "2026-12-25",
       "category": "writing",
       "en": {
         "title": "LaTeX math in Markdown: syntax, KaTeX and pitfalls",
@@ -45,7 +45,7 @@
     {
       "slug": "mermaid-diagrams-in-markdown",
       "date": "2026-10-19",
-      "modified": "2026-12-19",
+      "modified": "2026-12-25",
       "category": "writing",
       "en": {
         "title": "Mermaid in Markdown: flowchart, sequence, Gantt and timeline examples",
@@ -367,7 +367,7 @@
     {
       "slug": "markdown-tables",
       "date": "2026-10-19",
-      "modified": "2026-12-19",
+      "modified": "2026-12-25",
       "category": "writing",
       "en": {
         "title": "Markdown tables: alignment, pipes and line breaks",
@@ -395,7 +395,7 @@
     {
       "slug": "markmap-mind-maps",
       "date": "2026-10-19",
-      "modified": "2026-11-25",
+      "modified": "2026-12-25",
       "category": "writing",
       "en": {
         "title": "Markmap: turn a Markdown outline into a mind map",
@@ -507,7 +507,7 @@
     {
       "slug": "open-md-file-mac",
       "date": "2026-10-19",
-      "modified": "2026-12-09",
+      "modified": "2026-12-25",
       "category": "notes",
       "en": {
         "title": "How to open a .md file on Mac",
@@ -535,15 +535,15 @@
     {
       "slug": "markdown-to-word",
       "date": "2026-10-19",
-      "modified": "2026-12-01",
+      "modified": "2026-12-25",
       "category": "writing",
       "en": {
         "title": "Markdown to Word: Pandoc, reference.docx and MiaoYan exports",
-        "description": "Convert Markdown to a .docx with Pandoc, set fonts including Chinese through a reference document, and what MiaoYan exports instead."
+        "description": "Convert Markdown to a .docx with Pandoc, set fonts including Chinese through a reference document, or export Word straight from MiaoYan."
       },
       "zh": {
         "title": "Markdown 转 Word：Pandoc 与妙言导出",
-        "description": "用 Pandoc 把 Markdown 转成 docx，用参考文档设置含中文的字体，以及妙言能导出什么。"
+        "description": "用 Pandoc 把 Markdown 转成 docx，用参考文档设置含中文的字体，或者从妙言直接导出 Word。"
       }
     },
     {

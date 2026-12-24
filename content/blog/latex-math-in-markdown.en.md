@@ -27,7 +27,7 @@ MiaoYan accepts four delimiter pairs: `$...$`, `$$...$$`, `\(...\)` and `\[...\]
 | Text inside math | `\text{if } x > 0` |
 | Limit | `\lim_{t \to \infty}` |
 
-`\frac`, `\sum`, `\int`, `\sqrt` and `\text` are all listed as supported in the KaTeX documentation. The `\,` before `dx` adds a thin space, which matches how integrals are usually typeset.
+`\frac`, `\sum`, `\int`, `\sqrt` and `\text` are all listed as supported in the KaTeX documentation. The `\,` before `dx` adds a thin space, which matches how integrals are usually typeset. For a symbol that is not in this table, [LaTeX math symbols](/blog/latex-math-symbols/) lists the Greek letters, relations, arrows and operators next to the commands that produce them.
 
 ### Matrices, cases and aligned equations
 

@@ -1,4 +1,4 @@
-The reliable way to turn Markdown into a Word file on the command line is Pandoc: `pandoc note.md -o note.docx` converts headings, lists, tables, code and math into real Word structures, and `--reference-doc` lets you set the fonts and styles of the result. For a quick one-off conversion without installing anything, MiaoYan's browser [Markdown to Word converter](/tools/markdown-to-word/) generates a `.docx` locally in your browser with editable Word equations and rendered Mermaid diagrams. Inside the MiaoYan app itself, File > Export offers HTML, PNG image and PDF, so you either run the browser tool or Pandoc on the `.md` file, or export PDF/HTML when the recipient only reads.
+The reliable way to turn Markdown into a Word file on the command line is Pandoc: `pandoc note.md -o note.docx` converts headings, lists, tables, code and math into real Word structures, and `--reference-doc` lets you set the fonts and styles of the result. For a quick one-off conversion without installing anything, MiaoYan's browser [Markdown to Word converter](/tools/markdown-to-word/) generates a `.docx` locally in your browser with editable Word equations and rendered Mermaid diagrams. If the note already lives in MiaoYan, File > Export > Word writes the `.docx` from the app, on the Mac since V4.16.0 and on iPhone and iPad too.
 
 ## The Pandoc route
 
@@ -45,26 +45,27 @@ The default `reference.docx` also carries page size and margins. If the converte
 
 ## Going through MiaoYan's exports
 
-MiaoYan's File > Export submenu has HTML, Image, PDF and MiaoYan PPT PDF. None is a Word format, and none is a Pandoc substitute for editing. They are useful when the reader needs the document as rendered rather than as editable text.
+MiaoYan's File > Export submenu has Word, HTML, Image, PDF and MiaoYan PPT PDF. Word is the one to use when the other person will edit; the rest suit a reader who needs the document as rendered.
 
+- **Word.** File > Export > Word builds the `.docx` from the rendered note, always in the light palette and with front matter left out. Headings, tables and code stay editable, KaTeX formulas become Word equations, and Mermaid and Markmap diagrams go in as pictures. There is no reference document to set, so when a house style is required, use Pandoc.
 - **PDF.** File > Export > PDF prints the preview onto a fixed A4 page and saves it in Downloads. Use it when the recipient only reads, or when diagrams must stay exactly as drawn. [Markdown to PDF on Mac](/blog/markdown-to-pdf-mac/) covers what it contains.
 - **HTML.** File > Export > HTML writes `Title.html`. Its styles and scripts load from MiaoYan's CDN and local images are embedded in the file, as described in [Markdown to HTML](/blog/markdown-to-html/). You can open it in a browser, select the content and paste it into Word, but what Word keeps from pasted HTML varies, so try it with your own note and check the result.
 - **Image.** Writes a PNG of the whole preview, which suits a single figure more than a document.
-- **Browser Markdown to Word.** When you need an editable `.docx` without setting up Pandoc, paste the note into MiaoYan's [Markdown to Word tool](/tools/markdown-to-word/). Everything runs locally in your browser: headings, tables, blockquotes and code become native Word styles, `$...$` and `$$...$$` formulas convert into editable Word OMML equations, and Mermaid fenced blocks render into high-resolution images inside the document.
+- **Browser Markdown to Word.** When MiaoYan is not installed, paste the note into MiaoYan's [Markdown to Word tool](/tools/markdown-to-word/). Everything runs locally in your browser: headings, tables, blockquotes and code become native Word styles, `$...$` and `$$...$$` formulas convert into editable Word OMML equations, and Mermaid fenced blocks render into high-resolution images inside the document.
 
 ## What survives and what breaks
 
 | Element in the note | Through Pandoc | What to do |
 | --- | --- | --- |
 | Headings, lists, bold, links | Become Word styles | Check the styles in the reference document |
-| Tables | Become Word tables using the Table style | Check widths and alignment |
+| Tables | Become Word tables using the Table style | Check widths and alignment; a ragged source table is easier to fix first in the [table generator](/tools/markdown-table-generator/) |
 | Code fences | Fenced code with a language name is highlighted; in docx it uses Source Code | Check long lines |
 | `$...$` math | Written as Word equations (OMML) | Click an equation and check it |
 | Mermaid, PlantUML, Markmap blocks | A fence with a language word is ordinary code to Pandoc, not a drawing | Paste a picture of the diagram |
 | `> [!NOTE]` callouts | With `-f gfm`, a plain paragraph reading Note followed by the text; with Pandoc's own Markdown, a quote starting with `[!NOTE]` | Restyle or rewrite it in Word |
 | `[[wikilinks]]` | Pandoc has wikilinks extensions, named `wikilinks_title_after_pipe` and `wikilinks_title_before_pipe` | Replace with real links, or enable one |
 
-For diagrams, MiaoYan renders Mermaid and Markmap in its preview and in PDF export, so one workable path is to capture the diagram from the preview and insert it as a picture, with the Mermaid source kept in the note. PlantUML needs a network because the preview asks a PlantUML server for the SVG.
+For diagrams, MiaoYan renders Mermaid and Markmap in its preview and in PDF export, so one workable path is to save it as a picture and insert that, with the Mermaid source kept in the note. The [Mermaid live editor](/tools/mermaid-editor/) downloads one diagram as PNG or SVG, and [Markdown to Image](/tools/markdown-to-image/) turns a whole passage, table or callout included, into a single picture. PlantUML needs a network because the preview asks a PlantUML server for the SVG.
 
 Callouts lose their box. MiaoYan turns `> [!NOTE]` blockquotes into styled callouts in its preview. Pandoc's manual says its `alerts` extension supports GitHub-style Markdown alerts, and `--list-extensions` shows it on for `gfm` and off for Pandoc's own Markdown. With Pandoc 3.12.1, `-f gfm` turns the callout into a paragraph reading Note followed by the text, both in the First Paragraph style with no box or color, while Pandoc's own Markdown keeps a quote that starts with `[!NOTE]`.
 
@@ -83,7 +84,7 @@ Pandoc's raw blocks can insert Word-specific XML, such as a page break, into a d
 
 ### Can MiaoYan save a `.docx` directly?
 
-The Mac and iOS apps export HTML, Image, PDF and MiaoYan PPT PDF rather than `.docx`. For an editable `.docx`, paste the note into the browser [Markdown to Word converter](/tools/markdown-to-word/) or run Pandoc on the `.md` file.
+Yes, since V4.16.0. On the Mac it is File > Export > Word, and the iPhone and iPad app exports `.docx` as well. An older version has no Word item, so use the browser [Markdown to Word converter](/tools/markdown-to-word/) or run Pandoc on the `.md` file.
 
 ### Why do my Chinese characters look different from the English ones?
 

@@ -8,7 +8,7 @@
 <meta name="apple-itunes-app" content="app-id=6759252269">
 <script>document.documentElement.classList.add('js')</script>
 <title>Markdown 转 Word：Pandoc 与妙言导出 · 妙言博客</title>
-<meta name="description" content="用 Pandoc 把 Markdown 转成 docx，用参考文档设置含中文的字体，以及妙言能导出什么。">
+<meta name="description" content="用 Pandoc 把 Markdown 转成 docx，用参考文档设置含中文的字体，或者从妙言直接导出 Word。">
 <link rel="canonical" href="https://miaoyan.app/zh/blog/markdown-to-word/">
 <link rel="alternate" hreflang="en" href="https://miaoyan.app/blog/markdown-to-word/">
 <link rel="alternate" hreflang="zh-CN" href="https://miaoyan.app/zh/blog/markdown-to-word/">
@@ -18,10 +18,10 @@
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://miaoyan.app/zh/blog/markdown-to-word/">
 <meta property="og:title" content="Markdown 转 Word：Pandoc 与妙言导出 · 妙言博客">
-<meta property="og:description" content="用 Pandoc 把 Markdown 转成 docx，用参考文档设置含中文的字体，以及妙言能导出什么。">
+<meta property="og:description" content="用 Pandoc 把 Markdown 转成 docx，用参考文档设置含中文的字体，或者从妙言直接导出 Word。">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/markdown-to-word.webp">
 <meta property="article:published_time" content="2026-10-19">
-<meta property="article:modified_time" content="2026-12-01">
+<meta property="article:modified_time" content="2026-12-25">
 <meta property="article:section" content="Markdown 写作">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -1507,7 +1507,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown 转 Word：Pandoc 与妙言导出", "item": "https://miaoyan.app/zh/blog/markdown-to-word/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/markdown-to-word/#article", "headline": "Markdown 转 Word：Pandoc 与妙言导出", "description": "用 Pandoc 把 Markdown 转成 docx，用参考文档设置含中文的字体，以及妙言能导出什么。", "url": "https://miaoyan.app/zh/blog/markdown-to-word/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/markdown-to-word/", "datePublished": "2026-10-19", "dateModified": "2026-12-01", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/markdown-to-word.webp", "timeRequired": "PT8M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "妙言能直接存成 .docx 吗？", "acceptedAnswer": {"@type": "Answer", "text": "应用内导出的是 HTML、图片、PDF 和妙言 PPT PDF；需要可编辑的 .docx 时，可以用妙言网页端的 Markdown 转 Word 工具，或者对笔记文件跑 Pandoc。"}}, {"@type": "Question", "name": "为什么中文和英文看起来不是一个字体？", "acceptedAnswer": {"@type": "Answer", "text": "样式里西文和中文各指定了一个字体，在参考文档的样式里设置东亚字体。"}}, {"@type": "Question", "name": "需要装 LaTeX 吗？", "acceptedAnswer": {"@type": "Answer", "text": "转 docx 不需要，Pandoc 对 LaTeX 的依赖在它默认的 PDF 路径上，不在 Word 文件上。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown 转 Word：Pandoc 与妙言导出", "item": "https://miaoyan.app/zh/blog/markdown-to-word/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/markdown-to-word/#article", "headline": "Markdown 转 Word：Pandoc 与妙言导出", "description": "用 Pandoc 把 Markdown 转成 docx，用参考文档设置含中文的字体，或者从妙言直接导出 Word。", "url": "https://miaoyan.app/zh/blog/markdown-to-word/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/markdown-to-word/", "datePublished": "2026-10-19", "dateModified": "2026-12-25", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/markdown-to-word.webp", "timeRequired": "PT8M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "妙言能直接存成 .docx 吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以，V4.16.0 开始有，Mac 上是文件 > 导出 > Word，iPhone 和 iPad 版也能导出 .docx。更早的版本没有这一项，用网页端的 Markdown 转 Word 工具，或者对笔记文件跑 Pandoc。"}}, {"@type": "Question", "name": "为什么中文和英文看起来不是一个字体？", "acceptedAnswer": {"@type": "Answer", "text": "样式里西文和中文各指定了一个字体，在参考文档的样式里设置东亚字体。"}}, {"@type": "Question", "name": "需要装 LaTeX 吗？", "acceptedAnswer": {"@type": "Answer", "text": "转 docx 不需要，Pandoc 对 LaTeX 的依赖在它默认的 PDF 路径上，不在 Word 文件上。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1531,7 +1531,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
     <p class="blog-meta"><span><a href="/zh/blog/#topic-writing">Markdown 写作</a></span><span><time datetime="2026-10-19">2026年10月19日</time></span><span>约 8 分钟</span></p>
     <figure class="blog-cover" aria-hidden="true"><img src="/img/blog/cards/markdown-to-word.webp" width="1600" height="900" alt="" fetchpriority="high"></figure>
     <div class="blog-body">
-<p>在命令行里把 Markdown 转成 Word，最稳的办法是 Pandoc，<code>pandoc note.md -o note.docx</code> 会把标题、列表、表格、代码和公式转成真正的 Word 结构，再用 <code>--reference-doc</code> 指定字体和样式。如果只是临时转一份文档、不想装命令行工具，直接打开妙言网页端的 <a href="/zh/tools/markdown-to-word/">Markdown 转 Word 工具</a>，浏览器本地就能生成带可编辑公式和 Mermaid 图表的 <code>.docx</code>。妙言应用内的导出菜单提供 HTML、图片和 PDF，所以需要可编辑的 <code>.docx</code> 就对 <code>.md</code> 文件用网页工具或 Pandoc，对方只读就导 PDF。</p>
+<p>在命令行里把 Markdown 转成 Word，最稳的办法是 Pandoc，<code>pandoc note.md -o note.docx</code> 会把标题、列表、表格、代码和公式转成真正的 Word 结构，再用 <code>--reference-doc</code> 指定字体和样式。如果只是临时转一份文档、不想装命令行工具，直接打开妙言网页端的 <a href="/zh/tools/markdown-to-word/">Markdown 转 Word 工具</a>，浏览器本地就能生成带可编辑公式和 Mermaid 图表的 <code>.docx</code>。笔记本来就在妙言里的话，文件 &gt; 导出 &gt; Word 直接写出 <code>.docx</code>，Mac 版从 V4.16.0 开始有，iPhone 和 iPad 上也有。</p>
 <h2 id="pandoc-这条路">Pandoc 这条路</h2>
 <pre><code class="language-bash">pandoc note.md -o note.docx
 </code></pre>
@@ -1556,12 +1556,13 @@ pandoc note.md -o note.docx --reference-doc=custom-reference.docx
 <p>用 Word 或 LibreOffice 打开 <code>custom-reference.docx</code>，改的是样式而不是示例文字，正文改 Normal 和 Body Text，标题改各级 Heading，代码改 Source Code。中文文档要把这些样式里的中文（东亚）字体也设上，不只设西文字体，因为一个样式可以给西文字符和中文字符分别指定字体，只改西文的话，中文还是样式原来的字体，和西文放在一起可能不协调。Pandoc 默认参考文档里，Body Text 基于 Normal，First Paragraph（标题下面第一段用的样式）和 Compact（紧凑列表项用的样式）又都基于 Body Text，所以字体设在 Normal 上，这几种段落都会跟着变，各级 Heading 和 Title 用的是主题里的标题字体（<code>styles.xml</code> 里的 <code>majorHAnsi</code> 和 <code>majorEastAsia</code>），要单独去改。同一份参考文件对每篇笔记都适用，只需要做一次。</p>
 <p>默认的 <code>reference.docx</code> 也带着页面大小和页边距，转出来纸张不对，就在参考文档里改一次。</p>
 <h2 id="走妙言的导出">走妙言的导出</h2>
-<p>妙言的文件 &gt; 导出子菜单有 HTML、图片、PDF 和妙言 PPT PDF，没有一个是 Word 格式，也不能替代 Pandoc 去编辑，适合的情形是读的人要的是渲染后的样子，而不是可编辑文字。</p>
+<p>妙言的文件 &gt; 导出子菜单有 Word、HTML、图片、PDF 和妙言 PPT PDF，对方还要接着改就导 Word，只看渲染后的样子就用另外几种。</p>
 <ul>
+<li><strong>Word。</strong> 文件 &gt; 导出 &gt; Word 按渲染后的笔记生成 <code>.docx</code>，固定用浅色，开头的 front matter 不会带进去，标题、表格和代码还能接着改，KaTeX 公式会变成 Word 公式，Mermaid 和 Markmap 图以图片放进文档。它没有参考文档可以设，公司有固定模板的还是走 Pandoc。</li>
 <li><strong>PDF。</strong> 文件 &gt; 导出 &gt; PDF 把预览打印到固定的 A4 页面，保存在下载目录，对方只读，或者图表必须保持原样时用它，内容见 <a href="/zh/blog/markdown-to-pdf-mac/">Mac 上把 Markdown 导出 PDF</a>。</li>
 <li><strong>HTML。</strong> 文件 &gt; 导出 &gt; HTML 写出 <code>标题.html</code>，样式和脚本从妙言的 CDN 加载，本地图片则嵌在文件里，见 <a href="/zh/blog/markdown-to-html/">Markdown 转 HTML</a>。可以用浏览器打开，选中内容再粘贴进 Word，但 Word 对粘贴进来的 HTML 保留多少并不固定，拿自己的笔记试一次再检查结果。</li>
 <li><strong>图片。</strong> 写出整个预览的 PNG，更适合单张插图，不适合当文档。</li>
-<li><strong>网页端 Markdown 转 Word。</strong> 不想折腾命令行时，把笔记贴进妙言的 <a href="/zh/tools/markdown-to-word/">Markdown 转 Word 在线工具</a>，全程在浏览器本地完成，不会上传文本；各级标题、表格、引用和代码会映射为原生 Word 样式，<code>$...$</code> 与 <code>$$...$$</code> 公式会转成 Word 可直接点击编辑的 OMML 公式，Mermaid 代码块也会自动渲染成高清图片嵌进文档。</li>
+<li><strong>网页端 Markdown 转 Word。</strong> 没装妙言时，把笔记贴进 <a href="/zh/tools/markdown-to-word/">Markdown 转 Word 在线工具</a>，全程在浏览器本地完成，不会上传文本，各级标题、表格、引用和代码会映射为原生 Word 样式，<code>$...$</code> 与 <code>$$...$$</code> 公式会转成 Word 可直接点击编辑的 OMML 公式，Mermaid 代码块也会自动渲染成高清图片嵌进文档。</li>
 </ul>
 <h2 id="哪些能保留哪些会丢">哪些能保留，哪些会丢</h2>
 <table>
@@ -1581,7 +1582,7 @@ pandoc note.md -o note.docx --reference-doc=custom-reference.docx
 <tr>
 <td>表格</td>
 <td>变成使用 Table 样式的 Word 表格</td>
-<td>检查列宽和对齐</td>
+<td>检查列宽和对齐，源表格参差不齐的先用 <a href="/zh/tools/markdown-table-generator/">表格生成器</a> 理一遍</td>
 </tr>
 <tr>
 <td>代码围栏</td>
@@ -1610,7 +1611,7 @@ pandoc note.md -o note.docx --reference-doc=custom-reference.docx
 </tr>
 </tbody>
 </table>
-<p>图表方面，妙言在预览和 PDF 导出里会渲染 Mermaid 和 Markmap，一个可行的办法是从预览里截下图表，作为图片插入，Mermaid 源码仍留在笔记里；PlantUML 需要网络，预览要向 PlantUML 服务器取 SVG。</p>
+<p>图表方面，妙言在预览和 PDF 导出里会渲染 Mermaid 和 Markmap，一个可行的办法是存成图片再插进去，Mermaid 源码仍留在笔记里，单张图可以从 <a href="/zh/tools/mermaid-editor/">Mermaid 在线编辑器</a> 下载 PNG 或 SVG，连着表格和提示块的一整段可以用 <a href="/zh/tools/markdown-to-image/">Markdown 转长图</a> 转成一张。PlantUML 需要网络，预览要向 PlantUML 服务器取 SVG。</p>
 <p>提示块的框会丢。妙言会把 <code>&gt; [!NOTE]</code> 引用块渲染成带样式的提示块，Pandoc 手册说它的 <code>alerts</code> 扩展支持 GitHub 风格的 Markdown alert，<code>--list-extensions</code> 显示这个扩展在 <code>gfm</code> 里开着、在 Pandoc 自己的 Markdown 里关着。在 Pandoc 3.12.1 里，<code>-f gfm</code> 会把提示块变成一行 Note 加正文，都是 First Paragraph 样式，没有框也没有颜色，用 Pandoc 自己的 Markdown 则保留为以 <code>[!NOTE]</code> 开头的引用。</p>
 <h2 id="转完之后的检查">转完之后的检查</h2>
 <ol>
@@ -1624,7 +1625,7 @@ pandoc note.md -o note.docx --reference-doc=custom-reference.docx
 <p>Pandoc 的 raw 块可以往 docx 里插入 Word 专用的 XML，比如分页符，手册在 <code>raw_attribute</code> 扩展那一节给了例子，这个扩展在 Pandoc 自己的 Markdown 里开着、在 <code>gfm</code> 里关着，按 GFM 读时要写成 <code>-f gfm+raw_attribute</code>，Markdown 表达不了的版式细节可以这样控制。Markdown 本身能写什么，见 <a href="/zh/blog/markdown-cheat-sheet/">Markdown 语法速查</a> 和 <a href="/zh/blog/mermaid-diagrams-in-markdown/">Markdown 里画 Mermaid 图</a>。</p>
 <h2 id="常见问题">常见问题</h2>
 <h3 id="妙言能直接存成-docx-吗">妙言能直接存成 <code>.docx</code> 吗？</h3>
-<p>应用内导出的是 HTML、图片、PDF 和妙言 PPT PDF；需要可编辑的 <code>.docx</code> 时，可以用妙言网页端的 <a href="/zh/tools/markdown-to-word/">Markdown 转 Word 工具</a>，或者对笔记文件跑 Pandoc。</p>
+<p>可以，V4.16.0 开始有，Mac 上是文件 &gt; 导出 &gt; Word，iPhone 和 iPad 版也能导出 <code>.docx</code>。更早的版本没有这一项，用网页端的 <a href="/zh/tools/markdown-to-word/">Markdown 转 Word 工具</a>，或者对笔记文件跑 Pandoc。</p>
 <h3 id="为什么中文和英文看起来不是一个字体">为什么中文和英文看起来不是一个字体？</h3>
 <p>样式里西文和中文各指定了一个字体，在参考文档的样式里设置东亚字体。</p>
 <h3 id="需要装-latex-吗">需要装 LaTeX 吗？</h3>

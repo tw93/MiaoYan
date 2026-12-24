@@ -1,4 +1,4 @@
-在命令行里把 Markdown 转成 Word，最稳的办法是 Pandoc，`pandoc note.md -o note.docx` 会把标题、列表、表格、代码和公式转成真正的 Word 结构，再用 `--reference-doc` 指定字体和样式。如果只是临时转一份文档、不想装命令行工具，直接打开妙言网页端的 [Markdown 转 Word 工具](/zh/tools/markdown-to-word/)，浏览器本地就能生成带可编辑公式和 Mermaid 图表的 `.docx`。妙言应用内的导出菜单提供 HTML、图片和 PDF，所以需要可编辑的 `.docx` 就对 `.md` 文件用网页工具或 Pandoc，对方只读就导 PDF。
+在命令行里把 Markdown 转成 Word，最稳的办法是 Pandoc，`pandoc note.md -o note.docx` 会把标题、列表、表格、代码和公式转成真正的 Word 结构，再用 `--reference-doc` 指定字体和样式。如果只是临时转一份文档、不想装命令行工具，直接打开妙言网页端的 [Markdown 转 Word 工具](/zh/tools/markdown-to-word/)，浏览器本地就能生成带可编辑公式和 Mermaid 图表的 `.docx`。笔记本来就在妙言里的话，文件 > 导出 > Word 直接写出 `.docx`，Mac 版从 V4.16.0 开始有，iPhone 和 iPad 上也有。
 
 ## Pandoc 这条路
 
@@ -45,26 +45,27 @@ pandoc note.md -o note.docx --reference-doc=custom-reference.docx
 
 ## 走妙言的导出
 
-妙言的文件 > 导出子菜单有 HTML、图片、PDF 和妙言 PPT PDF，没有一个是 Word 格式，也不能替代 Pandoc 去编辑，适合的情形是读的人要的是渲染后的样子，而不是可编辑文字。
+妙言的文件 > 导出子菜单有 Word、HTML、图片、PDF 和妙言 PPT PDF，对方还要接着改就导 Word，只看渲染后的样子就用另外几种。
 
+- **Word。** 文件 > 导出 > Word 按渲染后的笔记生成 `.docx`，固定用浅色，开头的 front matter 不会带进去，标题、表格和代码还能接着改，KaTeX 公式会变成 Word 公式，Mermaid 和 Markmap 图以图片放进文档。它没有参考文档可以设，公司有固定模板的还是走 Pandoc。
 - **PDF。** 文件 > 导出 > PDF 把预览打印到固定的 A4 页面，保存在下载目录，对方只读，或者图表必须保持原样时用它，内容见 [Mac 上把 Markdown 导出 PDF](/zh/blog/markdown-to-pdf-mac/)。
 - **HTML。** 文件 > 导出 > HTML 写出 `标题.html`，样式和脚本从妙言的 CDN 加载，本地图片则嵌在文件里，见 [Markdown 转 HTML](/zh/blog/markdown-to-html/)。可以用浏览器打开，选中内容再粘贴进 Word，但 Word 对粘贴进来的 HTML 保留多少并不固定，拿自己的笔记试一次再检查结果。
 - **图片。** 写出整个预览的 PNG，更适合单张插图，不适合当文档。
-- **网页端 Markdown 转 Word。** 不想折腾命令行时，把笔记贴进妙言的 [Markdown 转 Word 在线工具](/zh/tools/markdown-to-word/)，全程在浏览器本地完成，不会上传文本；各级标题、表格、引用和代码会映射为原生 Word 样式，`$...$` 与 `$$...$$` 公式会转成 Word 可直接点击编辑的 OMML 公式，Mermaid 代码块也会自动渲染成高清图片嵌进文档。
+- **网页端 Markdown 转 Word。** 没装妙言时，把笔记贴进 [Markdown 转 Word 在线工具](/zh/tools/markdown-to-word/)，全程在浏览器本地完成，不会上传文本，各级标题、表格、引用和代码会映射为原生 Word 样式，`$...$` 与 `$$...$$` 公式会转成 Word 可直接点击编辑的 OMML 公式，Mermaid 代码块也会自动渲染成高清图片嵌进文档。
 
 ## 哪些能保留，哪些会丢
 
 | 笔记里的内容 | 经过 Pandoc | 怎么处理 |
 | --- | --- | --- |
 | 标题、列表、粗体、链接 | 变成 Word 样式 | 检查参考文档里的样式 |
-| 表格 | 变成使用 Table 样式的 Word 表格 | 检查列宽和对齐 |
+| 表格 | 变成使用 Table 样式的 Word 表格 | 检查列宽和对齐，源表格参差不齐的先用 [表格生成器](/zh/tools/markdown-table-generator/) 理一遍 |
 | 代码围栏 | 标了语言的围栏会高亮，在 docx 里用 Source Code | 检查长行 |
 | `$...$` 公式 | 写成 Word 公式（OMML） | 点一下公式确认 |
 | Mermaid、PlantUML、Markmap 块 | 对 Pandoc 来说是带语言名的普通代码，不会画图 | 把图贴成图片 |
 | `> [!NOTE]` 提示块 | 加 `-f gfm` 时变成一行 Note 加正文的普通段落，用 Pandoc 自己的 Markdown 时是以 `[!NOTE]` 开头的引用 | 在 Word 里重新排版或改写 |
 | `[[双链]]` | Pandoc 有 `wikilinks_title_after_pipe` 和 `wikilinks_title_before_pipe` 两个扩展 | 换成真正的链接，或者启用其一 |
 
-图表方面，妙言在预览和 PDF 导出里会渲染 Mermaid 和 Markmap，一个可行的办法是从预览里截下图表，作为图片插入，Mermaid 源码仍留在笔记里；PlantUML 需要网络，预览要向 PlantUML 服务器取 SVG。
+图表方面，妙言在预览和 PDF 导出里会渲染 Mermaid 和 Markmap，一个可行的办法是存成图片再插进去，Mermaid 源码仍留在笔记里，单张图可以从 [Mermaid 在线编辑器](/zh/tools/mermaid-editor/) 下载 PNG 或 SVG，连着表格和提示块的一整段可以用 [Markdown 转长图](/zh/tools/markdown-to-image/) 转成一张。PlantUML 需要网络，预览要向 PlantUML 服务器取 SVG。
 
 提示块的框会丢。妙言会把 `> [!NOTE]` 引用块渲染成带样式的提示块，Pandoc 手册说它的 `alerts` 扩展支持 GitHub 风格的 Markdown alert，`--list-extensions` 显示这个扩展在 `gfm` 里开着、在 Pandoc 自己的 Markdown 里关着。在 Pandoc 3.12.1 里，`-f gfm` 会把提示块变成一行 Note 加正文，都是 First Paragraph 样式，没有框也没有颜色，用 Pandoc 自己的 Markdown 则保留为以 `[!NOTE]` 开头的引用。
 
@@ -83,7 +84,7 @@ Pandoc 的 raw 块可以往 docx 里插入 Word 专用的 XML，比如分页符�
 
 ### 妙言能直接存成 `.docx` 吗？
 
-应用内导出的是 HTML、图片、PDF 和妙言 PPT PDF；需要可编辑的 `.docx` 时，可以用妙言网页端的 [Markdown 转 Word 工具](/zh/tools/markdown-to-word/)，或者对笔记文件跑 Pandoc。
+可以，V4.16.0 开始有，Mac 上是文件 > 导出 > Word，iPhone 和 iPad 版也能导出 `.docx`。更早的版本没有这一项，用网页端的 [Markdown 转 Word 工具](/zh/tools/markdown-to-word/)，或者对笔记文件跑 Pandoc。
 
 ### 为什么中文和英文看起来不是一个字体？
 
