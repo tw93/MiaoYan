@@ -1,27 +1,33 @@
-# V4.17.0 Amatsu 🌪️
+# V4.18.0 Nergigante ⚔️
 
-1. iPhone 和 iPad：编辑时把选区拖到屏幕边缘，滚动快慢跟着手指远近走，可以稳稳停在想要的那一行，往上选也不会突然跳到文末
-2. iPhone 和 iPad：笔记很多时，首次打开不会再一直停在连接 iCloud，连不上会说明原因，可以重试或换一个文件夹
-3. 笔记里的脚本不再运行，预览、演示和导出都是如此，其他 HTML 照常显示
-4. 单个波浪号不再变成删除线，表示约数的写法会原样显示
-5. 已解锁的用户不会因为 App Store 一时查不到购买记录而受限，购买后没有解锁时会直接说明原因
-6. Mac：设置的编辑器页新增正文位置，选居中后宽窗口里的正文显示在中间，编辑和预览同宽，切换时不会左右跳动
-7. Mac：导入 Notion、Roam Research 和 Logseq 时保留原文的空行与代码，附件链接不再失效，压缩包损坏或部分导入失败时会明确提示
-8. Mac：Word 导出补上 SVG、PlantUML 图和超过 15 MB 的照片，并保留图片宽度，Mermaid 图的文字与方框大小对齐
-9. Mac：改名后接着打字不会丢内容，在访达里复制的多个文件可以一次粘贴，斜杠插入的表格和代码块不再与上下文粘在一起
-10. Mac：两台设备同时改一篇笔记时，另一份会存进版本历史，搜索也不再把只存在 iCloud 上的笔记全部下载下来
-11. Mac：从访达临时打开的笔记，右键可以打开所在文件夹，访达快速预览能显示笔记里 HTML 的文字
+1. Mac：目录可以固定在正文旁边，编辑、分栏和预览时都看得到，点标题就跳到那一段
+2. Mac：新增快速打开，按 ⇧⌘O 输入标题里的几个字，就能打开那篇笔记
+3. Mac：界面新增德语、法语和韩语
+4. 搜索时会列出笔记里用过的标签，点一下就能看到带这个标签的笔记
+5. iPhone 和 iPad：每个文件夹各留一份没写完的新笔记，没能保存的文字也会留着，下次打开可以找回
+6. iPhone 和 iPad：同一篇笔记在两台设备上都改过时，没选的那一份会留在版本历史里
+7. iPhone 和 iPad：笔记里的图片可以拷贝、存到照片或分享，废纸篓里的笔记可以单独彻底删除
+8. iPad：窗口变大变小时，正在看的位置、没写完的笔记和搜索内容都还在，外接键盘可以用 Mac 上的常用快捷键
+9. iPhone 和 iPad：只有写了内容的笔记才占免费篇数，空白笔记和阅读时勾选待办都不算
+10. Mac：在访达里移动或改名笔记和文件夹，妙言会马上跟着更新，正在写的文字和版本历史都还在
+11. Mac：打开时找不到笔记文件夹会先问你怎么处理，不会自己换到另一个文件夹
+12. Mac：加粗、斜体等格式再点一次就能取消，格式菜单新增标题、列表、引用和分割线，按 ⌃⌘1 到 ⌃⌘3 设置标题级别
+13. Mac：搜索会列出全部匹配的笔记，笔记里指向其他笔记和文件的相对链接可以直接点开
+14. Mac：修复 macOS 26.0 上顶部按钮被遮住、点了没反应的问题
 
 ---
 
-1. iPhone and iPad: Dragging a selection past the edge of the editor now scrolls at a pace set by your finger, so you can stop on the line you want, and selecting upward no longer jumps to the end of the note
-2. iPhone and iPad: First launch no longer gets stuck connecting to iCloud with a large library; when iCloud does not respond, the app says so and lets you try again or choose another folder
-3. Scripts inside a note no longer run in the preview, slides, or exports; other HTML shows as before
-4. A single tilde no longer strikes text through, so approximate values show as typed
-5. Your unlock now stays on when the App Store briefly can't find your purchase, and a purchase that doesn't unlock tells you why
-6. Mac: The new Text Position setting centers your text in a wide window, with the editor and preview at the same width so nothing shifts when you switch
-7. Mac: Notion, Roam Research, and Logseq imports keep blank lines and code as written, links to attachments keep working, and you are told when an archive is damaged or only partly imported
-8. Mac: Word exports now include SVG and PlantUML diagrams and photos over 15 MB, and keep image widths; Mermaid text now fits its boxes
-9. Mac: Typing right after a rename is no longer lost, several files copied in Finder paste at once, and tables and code blocks inserted with a slash stay separate from the text around them
-10. Mac: When two devices edit the same note at once, the other version is kept in version history; searching no longer downloads every note stored only in iCloud
-11. Mac: Right-click a note opened from Finder to open its containing folder, and Finder's Quick Look now shows the text of HTML in a note
+1. Mac: The table of contents can now stay docked beside your text while you edit, split, or preview, and a click on a heading takes you there
+2. Mac: Quick Open is new: press ⇧⌘O and type part of a title to open that note
+3. Mac: The app now speaks German, French, and Korean
+4. Search now lists the tags used in your notes, and a tap or click shows every note with that tag
+5. iPhone and iPad: Each folder keeps its own unfinished new note, and text that couldn't be saved is kept for you to recover next time
+6. iPhone and iPad: When a note was edited on two devices, the version you don't pick stays in version history
+7. iPhone and iPad: Copy, save, or share a picture in a note, and delete a single note from the Trash for good
+8. iPad: Your place, unfinished note, and search stay put when the window changes size, and a hardware keyboard has the Mac's common shortcuts
+9. iPhone and iPad: Only notes with something written in them count toward the free notes; blank notes and to-dos ticked while reading don't
+10. Mac: Move or rename notes and folders in Finder and MiaoYan follows right away, keeping what you're typing and the version history
+11. Mac: If your notes folder can't be found at launch, MiaoYan asks what to do instead of switching to another folder
+12. Mac: Choose bold, italic, and other formats again to remove them; the Format menu gains headings, lists, quotes, and dividers, with ⌃⌘1 to ⌃⌘3 for heading levels
+13. Mac: Search now lists every matching note, and relative links to other notes and files open with a click
+14. Mac: On macOS 26.0, the buttons at the top of the window are no longer covered and respond to clicks

@@ -62,6 +62,7 @@ The [iPhone and iPad apps](https://apps.apple.com/app/miaoyan/id6759252269) open
 - `⌘R` - Rename document
 - `⌘D` - Duplicate document
 - `⌘O` - Open a file or folder in Single Mode
+- `⇧⌘O` - Open a note by its title
 - `⌘⌫` - Move document to Trash
 - `⇧⌘N` - New folder
 - `⇧⌘L` - Auto-format
