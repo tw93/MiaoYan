@@ -1707,14 +1707,12 @@ extension ViewController {
             }
         }
 
-        // Focus search bar on ESC
+        // Command-Period cancels a name, a find bar or a title being edited.
         if event.characters == ".",
             event.modifierFlags.contains(.command),
 
             NSApplication.shared.mainWindow == NSApplication.shared.keyWindow
         {
-            UserDataService.instance.resetLastSidebar()
-
             if let view = NSApplication.shared.mainWindow?.firstResponder as? NSTextView, let textField = view.superview?.superview, textField.isKind(of: NameTextField.self) {
                 NSApp.mainWindow?.makeFirstResponder(notesTableView)
                 return false
@@ -1730,27 +1728,6 @@ extension ViewController {
                 titleLabel.window?.makeFirstResponder(notesTableView)
                 return false
             }
-
-            UserDefaultsManagement.lastProject = 0
-            UserDefaultsManagement.lastSelectedURL = nil
-
-            notesTableView.scroll(.zero)
-
-            let hasSelectedNotes = notesTableView.selectedRow > -1
-            let hasSelectedBarItem = storageOutlineView.selectedRow > -1
-
-            if hasSelectedBarItem, hasSelectedNotes {
-                UserDefaultsManagement.lastProject = 0
-                UserDataService.instance.isNotesTableEscape = true
-                notesTableView.deselectAll(nil)
-                NSApp.mainWindow?.makeFirstResponder(search)
-                return false
-            }
-
-            storageOutlineView.deselectAll(nil)
-            cleanSearchAndEditArea()
-
-            return true
         }
 
         if event.keyCode == kVK_ANSI_F, event.modifierFlags.contains(.command), !event.modifierFlags.contains(.shift), !event.modifierFlags.contains(.control) {

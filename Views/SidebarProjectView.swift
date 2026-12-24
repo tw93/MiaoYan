@@ -876,9 +876,6 @@ class SidebarProjectView: NSOutlineView,
         guard let vd = viewDelegate else {
             return
         }
-        if UserDataService.instance.isNotesTableEscape {
-            UserDataService.instance.isNotesTableEscape = false
-        }
 
         guard sidebarItems != nil else {
             return

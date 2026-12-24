@@ -280,17 +280,6 @@ class NotesTableView: NSTableView {
         }
         vc.editArea.markdownView?.hideSearchBar()
 
-        if UserDataService.instance.isNotesTableEscape {
-            UserDataService.instance.isNotesTableEscape = false
-
-            if vc.storageOutlineView.selectedRow != -1 {
-                vc.storageOutlineView.deselectAll(nil)
-            }
-
-            vc.editArea.clear()
-            return
-        }
-
         if noteList.indices.contains(selectedRow) {
             let note = noteList[selectedRow]
             if let currentNote = EditTextView.note, currentNote != note, vc.shouldUseEditorTextContent {

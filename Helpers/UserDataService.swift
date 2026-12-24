@@ -7,7 +7,6 @@ public class UserDataService {
     private var _searchTrigger = false
     private var _lastRenamed: URL?
     private var _fsUpdates = false
-    private var _isNotesTableEscape = false
     private var _isDark = false
 
     private var _lastType: Int?
@@ -45,15 +44,6 @@ public class UserDataService {
         }
         set {
             _fsUpdates = newValue
-        }
-    }
-
-    public var isNotesTableEscape: Bool {
-        get {
-            _isNotesTableEscape
-        }
-        set {
-            _isNotesTableEscape = newValue
         }
     }
 

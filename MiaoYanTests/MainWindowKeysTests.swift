@@ -186,4 +186,31 @@ final class MainWindowKeysTests: XCTestCase {
             XCTAssertEqual(vc.notesTableView.selectedRowIndexes.count, 1, "without Shift one row is selected")
         }
     }
+
+    /// In a preview, where the title is locked, Command-Period cleared the
+    /// list's selection and closed the note. It is the Mac's cancel: with nothing to cancel it leaves both alone, and with
+    /// a find bar open it closes the bar.
+    @MainActor
+    func testCommandPeriodCancelsButNeverClosesTheNote() throws {
+        try withListedNotes { vc, window in
+            let project = UserDefaultsManagement.lastProject
+            defer { UserDefaultsManagement.lastProject = project }
+            let editable = vc.titleLabel.isEditable
+            defer { vc.titleLabel.isEditable = editable }
+            vc.titleLabel.isEditable = false
+            let period = try key(kVK_ANSI_Period, ".", .command)
+            window.makeFirstResponder(vc.notesTableView)
+            _ = vc.handleKeyDown(with: period)
+            settle()
+            XCTAssertEqual(vc.notesTableView.selectedRow, 0)
+            XCTAssertEqual(vc.editArea.string, "text of one")
+            XCTAssertTrue(window.firstResponder === vc.notesTableView)
+
+            vc.editArea.showSearchBar()
+            XCTAssertTrue(vc.editArea.isSearchBarVisible)
+            XCTAssertFalse(vc.handleKeyDown(with: period))
+            XCTAssertFalse(vc.editArea.isSearchBarVisible)
+            XCTAssertEqual(vc.notesTableView.selectedRow, 0)
+        }
+    }
 }
