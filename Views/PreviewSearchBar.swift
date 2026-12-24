@@ -199,21 +199,37 @@ class PreviewSearchBar: NSView {
     }
 
     private var searchFieldTopConstraint: NSLayoutConstraint!
-    private var buttonGroupLeading: CGFloat = 250
+
+    /// The bar's width where the pane has the room.
+    static let preferredWidth: CGFloat = 360
+
+    /// Holds the bar at the pane's right edge and inside its left one: in a
+    /// split narrower than the bar it ran over the note list.
+    func constraints(in pane: NSView, trailing: CGFloat) -> [NSLayoutConstraint] {
+        let width = widthAnchor.constraint(equalToConstant: Self.preferredWidth)
+        width.priority = .defaultHigh
+        let leading = leadingAnchor.constraint(greaterThanOrEqualTo: pane.leadingAnchor, constant: 8)
+        leading.priority = .required - 1
+        return [topAnchor.constraint(equalTo: pane.topAnchor), trailingAnchor.constraint(equalTo: pane.trailingAnchor, constant: -trailing), width, leading]
+    }
 
     private func setupConstraints() {
         searchFieldTopConstraint = searchField.topAnchor.constraint(equalTo: topAnchor, constant: 8)
+        // The fields give way in a narrow pane; the buttons keep their size.
+        let fieldWidth = searchField.widthAnchor.constraint(equalToConstant: 180)
+        fieldWidth.priority = .defaultHigh + 1
 
         NSLayoutConstraint.activate([
             searchField.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
             searchFieldTopConstraint,
-            searchField.widthAnchor.constraint(equalToConstant: 180),
+            fieldWidth,
+            searchField.widthAnchor.constraint(greaterThanOrEqualToConstant: 70),
 
             matchLabel.leadingAnchor.constraint(equalTo: searchField.trailingAnchor, constant: 6),
             matchLabel.centerYAnchor.constraint(equalTo: searchField.centerYAnchor),
             matchLabel.widthAnchor.constraint(equalToConstant: 50),
 
-            previousButton.leadingAnchor.constraint(equalTo: leadingAnchor, constant: buttonGroupLeading),
+            previousButton.leadingAnchor.constraint(equalTo: matchLabel.trailingAnchor, constant: 6),
             previousButton.centerYAnchor.constraint(equalTo: searchField.centerYAnchor),
             previousButton.widthAnchor.constraint(equalToConstant: 28),
             previousButton.heightAnchor.constraint(equalToConstant: 22),
@@ -223,6 +239,7 @@ class PreviewSearchBar: NSView {
             nextButton.widthAnchor.constraint(equalToConstant: 28),
             nextButton.heightAnchor.constraint(equalToConstant: 22),
 
+            doneButton.leadingAnchor.constraint(greaterThanOrEqualTo: nextButton.trailingAnchor, constant: 8),
             doneButton.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
             doneButton.centerYAnchor.constraint(equalTo: searchField.centerYAnchor),
             doneButton.widthAnchor.constraint(equalToConstant: 28),
@@ -230,9 +247,9 @@ class PreviewSearchBar: NSView {
 
             replaceField.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
             replaceField.topAnchor.constraint(equalTo: searchField.bottomAnchor, constant: 6),
-            replaceField.widthAnchor.constraint(equalToConstant: 180),
+            replaceField.widthAnchor.constraint(equalTo: searchField.widthAnchor),
 
-            replaceButton.leadingAnchor.constraint(equalTo: leadingAnchor, constant: buttonGroupLeading),
+            replaceButton.leadingAnchor.constraint(equalTo: previousButton.leadingAnchor),
             replaceButton.centerYAnchor.constraint(equalTo: replaceField.centerYAnchor),
             replaceButton.widthAnchor.constraint(equalToConstant: 28),
             replaceButton.heightAnchor.constraint(equalToConstant: 22),

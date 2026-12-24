@@ -1582,16 +1582,7 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
             let barHeight: CGFloat = (mode == .replace) ? 76 : 40
             let heightConstraint = bar.heightAnchor.constraint(greaterThanOrEqualToConstant: barHeight)
             editorSearchBarHeightConstraint = heightConstraint
-            let preferredWidth = bar.widthAnchor.constraint(equalToConstant: 360)
-            preferredWidth.priority = .defaultHigh
-            editorSearchBarConstraints = [
-                bar.topAnchor.constraint(equalTo: scrollView.topAnchor),
-                bar.trailingAnchor.constraint(equalTo: scrollView.trailingAnchor, constant: -24),
-                bar.widthAnchor.constraint(greaterThanOrEqualToConstant: 320),
-                bar.widthAnchor.constraint(lessThanOrEqualToConstant: 480),
-                preferredWidth,
-                heightConstraint,
-            ]
+            editorSearchBarConstraints = bar.constraints(in: scrollView, trailing: 24) + [heightConstraint]
             NSLayoutConstraint.activate(editorSearchBarConstraints)
             editorSearchBar = bar
         } else {

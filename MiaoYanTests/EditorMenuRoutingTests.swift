@@ -1290,4 +1290,28 @@ final class EditorMenuRoutingTests: XCTestCase {
         standIn.exitSingleMode()
         XCTAssertNil(standIn.storageOutlineView)
     }
+
+    /// In a split narrower than the bar it ran over the note list.
+    @MainActor
+    func testTheFindBarStaysInsideANarrowPane() throws {
+        for (paneWidth, barWidth) in [(CGFloat(800), CGFloat(360)), (300, 268), (280, 248)] {
+            let window = NSView(frame: NSRect(x: 0, y: 0, width: 1000, height: 400))
+            let pane = NSView(frame: NSRect(x: 200, y: 0, width: paneWidth, height: 400))
+            window.addSubview(pane)
+            let bar = PreviewSearchBar(frame: .zero)
+            bar.setMode(.replace)
+            window.addSubview(bar)
+            NSLayoutConstraint.activate(bar.constraints(in: pane, trailing: 24) + [bar.heightAnchor.constraint(equalToConstant: 76)])
+            window.layoutSubtreeIfNeeded()
+            XCTAssertEqual(bar.frame.width, barWidth, accuracy: 0.5)
+            XCTAssertEqual(bar.frame.maxX, pane.frame.maxX - 24, accuracy: 0.5)
+            let shown = bar.subviews.filter { !$0.isHidden }.sorted { $0.frame.minX < $1.frame.minX }
+            for view in shown { XCTAssertTrue(bar.bounds.contains(view.frame), "\(view) leaves the bar at \(paneWidth)") }
+            for (index, view) in shown.enumerated() {
+                for other in shown[(index + 1)...] {
+                    XCTAssertFalse(view.frame.insetBy(dx: 0.5, dy: 0.5).intersects(other.frame), "\(view) covers \(other) at \(paneWidth)")
+                }
+            }
+        }
+    }
 }

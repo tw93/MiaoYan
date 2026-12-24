@@ -131,7 +131,7 @@ extension MPreviewView {
         if let container = targetContainer, let guide = layoutGuideView {
             if bar.superview !== container {
                 container.addSubview(bar)
-                activateSearchBarConstraints(bar: bar, container: container, guide: guide, mode: mode)
+                activateSearchBarConstraints(bar: bar, guide: guide, mode: mode)
             }
         }
 
@@ -145,21 +145,12 @@ extension MPreviewView {
         }
     }
 
-    private func activateSearchBarConstraints(bar: NSView, container: NSView, guide: NSView, mode: PreviewSearchBar.Mode = .find) {
+    private func activateSearchBarConstraints(bar: PreviewSearchBar, guide: NSView, mode: PreviewSearchBar.Mode = .find) {
         let barHeight: CGFloat = (mode == .replace) ? 76 : 40
-        let barWidth: CGFloat = 360
-        let marginRight: CGFloat = 26
-        let marginTop: CGFloat = 0
-
         let heightConstraint = bar.heightAnchor.constraint(equalToConstant: barHeight)
         searchBarHeightConstraint = heightConstraint
 
-        NSLayoutConstraint.activate([
-            bar.topAnchor.constraint(equalTo: guide.topAnchor, constant: marginTop),
-            bar.trailingAnchor.constraint(equalTo: guide.trailingAnchor, constant: -marginRight),
-            bar.widthAnchor.constraint(equalToConstant: barWidth),
-            heightConstraint,
-        ])
+        NSLayoutConstraint.activate(bar.constraints(in: guide, trailing: 26) + [heightConstraint])
     }
 
     func hideSearchBar() {
