@@ -680,6 +680,8 @@ html:is([lang="zh-CN"], [lang="zh-Hant"], [lang="ja"], [lang="ko"]) .blog-title 
 .blog-body blockquote p { margin-bottom: 10px; }
 .blog-body table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: var(--text-button); }
 .blog-body :is(th, td) { text-align: left; padding: 8px 16px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+/* Chinese breaks between any two characters, so a narrow phone stacked a row's label one per line. */
+.blog-body :is(th, td):first-child { min-width: 5em; }
 .blog-body th { font-weight: 600; color: var(--near-black); }
 .blog-body img { border-radius: 10px; }
 .blog-figure { margin: 32px 0; }
