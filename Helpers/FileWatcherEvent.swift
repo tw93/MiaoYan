@@ -35,6 +35,13 @@ extension FileWatcherEvent {
     /* Directory */
     var dirRemoved: Bool { dirChange && removed }
     var dirRenamed: Bool { dirChange && renamed }
+    /// A folder, or a link that may open one, came, went or changed its name.
+    var folderChange: Bool {
+        let isLink = (flags & FSEventStreamEventFlags(kFSEventStreamEventFlagItemIsSymlink)) != 0
+        return (dirChange || isLink) && (created || removed || renamed)
+    }
+    /// Too much happened at once to be sent as events of their own.
+    var mustScanFolder: Bool { (flags & FSEventStreamEventFlags(kFSEventStreamEventFlagMustScanSubDirs)) != 0 }
 }
 
 /// Simplifies debugging

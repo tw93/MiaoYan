@@ -400,6 +400,271 @@ final class DiskChangesTests: XCTestCase {
         XCTAssertEqual(storage.noteList.count, 4)
         XCTAssertEqual(host.inserted.map(\.title), ["Added"])
     }
+
+    // MARK: - Folders
+
+    @MainActor
+    private func folders(_ storage: Storage) -> [String] {
+        storage.getProjects().filter { !$0.isRoot && !$0.isTrash }.map { String($0.listedURL.path.dropFirst(library.path.count + 1)) }.sorted()
+    }
+
+    @MainActor
+    private func notes(_ storage: Storage) -> [String] {
+        storage.noteList.map { String($0.url.path.dropFirst(library.path.count + 1)) }.sorted()
+    }
+
+    private let folderCheck = 0.9
+
+    @MainActor
+    func testAFolderAddedOutsideIsListedWithEverythingInIt() async throws {
+        try write("here", to: "Here.md")
+        let storage = makeStorage()
+        let host = DiskHostStub()
+        let manager = FileSystemEventManager(storage: storage, delegate: host)
+        for index in 0..<30 { try write("text", to: "New/Deep/Note \(index).md") }
+        try write("text", to: "New/Top.md")
+        try FileManager.default.createDirectory(at: library.appendingPathComponent("Empty"), withIntermediateDirectories: true)
+        // A folder moved in whole brings one event, a copy one for each item.
+        send(.renamed, "New", isFolder: true, to: manager)
+        send(.created, "New/Deep", isFolder: true, to: manager)
+        for index in 0..<30 { send(.created, "New/Deep/Note \(index).md", to: manager) }
+        send(.created, "Empty", isFolder: true, to: manager)
+        try await wait(folderCheck)
+
+        XCTAssertEqual(folders(storage), ["Empty", "New", "New/Deep"])
+        XCTAssertEqual(storage.noteList.count, 32)
+        XCTAssertEqual(Set(notes(storage)).count, 32)
+        XCTAssertEqual(host.sidebarReloads, 1)
+    }
+
+    @MainActor
+    func testARenamedFolderKeepsItsNotesTextAndHistory() async throws {
+        try write("start", to: "Work/Sub/Draft.md")
+        try write("closed", to: "Work/Closed.md")
+        let storage = makeStorage()
+        let host = DiskHostStub()
+        let manager = FileSystemEventManager(storage: storage, delegate: host)
+        let open = try note("Work/Sub/Draft.md", in: storage)
+        let closed = try XCTUnwrap(storage.getBy(url: library.appendingPathComponent("Work/Closed.md")))
+        let history = AppEnvironment.current.versionManager
+        history.saveConflictSnapshot(for: closed.url, text: "an older version")
+        open.save(attributed: NSAttributedString(string: "typed"))
+        try move("Work", to: "Job")
+        send(.renamed, "Work", isFolder: true, to: manager)
+        send(.renamed, "Job", isFolder: true, to: manager)
+        try await wait(1.8)
+
+        XCTAssertEqual(folders(storage), ["Job", "Job/Sub"])
+        XCTAssertEqual(notes(storage), ["Job/Closed.md", "Job/Sub/Draft.md"])
+        XCTAssertTrue(storage.noteList.contains { $0 === open } && storage.noteList.contains { $0 === closed })
+        XCTAssertEqual(read("Job/Sub/Draft.md"), "typed")
+        XCTAssertFalse(exists("Work"))
+        history.waitForPendingWork()
+        XCTAssertEqual(history.versions(for: closed).count, 1)
+        XCTAssertEqual(host.removed.count, 0)
+        XCTAssertEqual(host.sidebarReloads, 1)
+        XCTAssertEqual(backups(), [])
+    }
+
+    /// The new name can belong to a folder that had another one.
+    @MainActor
+    func testFoldersThatSwapNamesKeepTheirOwnNotes() async throws {
+        try write("a", to: "A/In A.md")
+        try write("b", to: "B/In B.md")
+        let storage = makeStorage()
+        let manager = FileSystemEventManager(storage: storage, delegate: DiskHostStub())
+        let inA = try note("A/In A.md", in: storage)
+        let inB = try note("B/In B.md", in: storage)
+        try move("A", to: "C")
+        try move("B", to: "A")
+        for path in ["A", "B", "C"] { send(.renamed, path, isFolder: true, to: manager) }
+        try await wait(folderCheck)
+        XCTAssertEqual(folders(storage), ["A", "C"])
+        XCTAssertEqual(notes(storage), ["A/In B.md", "C/In A.md"])
+        XCTAssertEqual(inA.url.lastPathComponent, "In A.md")
+        XCTAssertEqual(inA.project.url.lastPathComponent, "C")
+        XCTAssertEqual(inB.project.url.lastPathComponent, "A")
+    }
+
+    /// Another folder put in its place whole sends no event for its files.
+    @MainActor
+    func testAFolderReplacedByAnotherShowsTheNewOnesNotes() async throws {
+        try write("old", to: "Work/Old.md")
+        try write("new", to: ".staging/New.md")
+        let storage = makeStorage()
+        let manager = FileSystemEventManager(storage: storage, delegate: DiskHostStub())
+        try FileManager.default.removeItem(at: library.appendingPathComponent("Work"))
+        try move(".staging", to: "Work")
+        send(.renamed, "Work", isFolder: true, to: manager)
+        try await wait(folderCheck)
+        XCTAssertEqual(notes(storage), ["Work/New.md"])
+    }
+
+    @MainActor
+    func testADeletedFolderGoesAndTextTypedInItIsKept() async throws {
+        try write("start", to: "Work/Sub/Draft.md")
+        try write("closed", to: "Work/Closed.md")
+        try write("here", to: "Here.md")
+        let storage = makeStorage()
+        let host = DiskHostStub()
+        let manager = FileSystemEventManager(storage: storage, delegate: host)
+        let open = try note("Work/Sub/Draft.md", in: storage)
+        open.save(attributed: NSAttributedString(string: "typed"))
+        try FileManager.default.removeItem(at: library.appendingPathComponent("Work"))
+        send(.removed, "Work", isFolder: true, to: manager)
+        try await wait(2)
+
+        XCTAssertEqual(folders(storage), [])
+        XCTAssertEqual(notes(storage), ["Here.md"])
+        XCTAssertEqual(backups(), ["typed"])
+        XCTAssertEqual(host.toasts.count, 1)
+        XCTAssertEqual(host.removed.count, 2)
+        XCTAssertFalse(exists("Work"), "nothing makes the folder again")
+    }
+
+    /// A drive that went away deleted nothing.
+    @MainActor
+    func testNothingGoesWhileTheLibraryItselfIsMissing() async throws {
+        try write("text", to: "Work/Note.md")
+        let storage = makeStorage()
+        let manager = FileSystemEventManager(storage: storage, delegate: DiskHostStub())
+        let away = library.deletingLastPathComponent().appendingPathComponent("Away-\(UUID().uuidString)")
+        try FileManager.default.moveItem(at: library, to: away)
+        defer { try? FileManager.default.removeItem(at: away) }
+        send(.removed, "Work", isFolder: true, to: manager)
+        try await wait(folderCheck)
+        XCTAssertEqual(folders(storage), ["Work"])
+        XCTAssertEqual(storage.noteList.count, 1)
+    }
+
+    @MainActor
+    func testFoldersNeverListedStayOut() async throws {
+        try write("here", to: "Here.md")
+        let storage = makeStorage()
+        let host = DiskHostStub()
+        let manager = FileSystemEventManager(storage: storage, delegate: host)
+        for folder in [".git", ".git/objects", "i", "files", "Some.app", "Trash", "Trash/Old", "Pictures"] {
+            try write("text", to: "\(folder)/\(folder == "Pictures" ? "a.png" : "Note.md")")
+            send(.created, folder, isFolder: true, to: manager)
+        }
+        try await wait(folderCheck)
+        XCTAssertEqual(folders(storage), [])
+        XCTAssertEqual(notes(storage).filter { !$0.hasPrefix("Trash/") }, ["Here.md"])
+    }
+
+    @MainActor
+    func testALinkedFolderComesAndGoesWithItsLink() async throws {
+        let outside = library.deletingLastPathComponent().appendingPathComponent("Linked-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: outside, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: outside) }
+        let target = outside.appendingPathComponent("Note.md")
+        try "linked".write(to: target, atomically: true, encoding: .utf8)
+        let storage = makeStorage()
+        let manager = FileSystemEventManager(storage: storage, delegate: DiskHostStub())
+        let link = library.appendingPathComponent("Link")
+        let isLink = UInt32(kFSEventStreamEventFlagItemIsSymlink)
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: outside)
+        manager.handleFileSystemEvent(FileWatcherEvent(1, link.path, isLink | UInt32(kFSEventStreamEventFlagItemCreated)))
+        try await wait(folderCheck)
+        XCTAssertEqual(folders(storage), ["Link"])
+        XCTAssertEqual(storage.noteList.count, 1)
+
+        try FileManager.default.removeItem(at: link)
+        manager.handleFileSystemEvent(FileWatcherEvent(2, link.path, isLink | UInt32(kFSEventStreamEventFlagItemRemoved)))
+        try await wait(folderCheck)
+        XCTAssertEqual(folders(storage), [])
+        XCTAssertEqual(storage.noteList.count, 0)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: target.path))
+        XCTAssertEqual(backups(), [])
+    }
+
+    /// The save can come before the folder's event.
+    @MainActor
+    func testANoteMovedIntoANewFolderGoesOnThere() async throws {
+        try write("start", to: "Draft.md")
+        let storage = makeStorage()
+        let host = DiskHostStub()
+        let manager = FileSystemEventManager(storage: storage, delegate: host)
+        let open = try note("Draft.md", in: storage)
+        open.save(attributed: NSAttributedString(string: "typed"))
+        try FileManager.default.createDirectory(at: library.appendingPathComponent("New"), withIntermediateDirectories: true)
+        try move("Draft.md", to: "New/Draft.md")
+        XCTAssertTrue(open.flushPendingSave())
+        XCTAssertEqual(read("New/Draft.md"), "typed")
+        XCTAssertEqual(notes(storage), ["New/Draft.md"])
+        try await wait(0.2)
+        XCTAssertGreaterThan(host.sidebarReloads, 0, "the new folder shows")
+        withExtendedLifetime(manager) {}
+    }
+
+    /// FSEvents gives up on single events when too many come at once.
+    @MainActor
+    func testAFolderToScanAgainIsReadWhole() async throws {
+        try write("one", to: "Work/One.md")
+        let storage = makeStorage()
+        let manager = FileSystemEventManager(storage: storage, delegate: DiskHostStub())
+        try write("two", to: "Work/Two.md")
+        try write("three", to: "Work/Sub/Three.md")
+        try FileManager.default.removeItem(at: library.appendingPathComponent("Work/One.md"))
+        manager.handleFileSystemEvent(
+            FileWatcherEvent(1, library.path, UInt32(kFSEventStreamEventFlagMustScanSubDirs) | UInt32(kFSEventStreamEventFlagItemIsDir)))
+        try await wait(folderCheck)
+        XCTAssertEqual(notes(storage), ["Work/Sub/Three.md", "Work/Two.md"])
+    }
+
+    /// MiaoYan's own folder changes send the same events afterwards.
+    @MainActor
+    func testFolderChangesMadeInMiaoYanReloadNothing() async throws {
+        try write("text", to: "Work/Note.md")
+        try write("text", to: "Other/Note.md")
+        let storage = makeStorage()
+        let host = DiskHostStub()
+        let manager = FileSystemEventManager(storage: storage, delegate: host)
+        let work = try XCTUnwrap(storage.getProjects().first { $0.url.lastPathComponent == "Work" })
+        _ = try storage.renameFolder(work, to: "Job")
+        try await storage.moveFolder(work, to: library.appendingPathComponent("Other"))
+        for path in ["Work", "Job", "Other/Job"] { send(.renamed, path, isFolder: true, to: manager) }
+        try await wait(folderCheck)
+        XCTAssertEqual(folders(storage), ["Other", "Other/Job"])
+        XCTAssertEqual(host.sidebarReloads, 0)
+        XCTAssertEqual(host.selected.count + host.inserted.count + host.removed.count, 0)
+    }
+
+    /// Typing pauses the watcher; folders wait with the rest.
+    @MainActor
+    func testAFolderAddedWhileTypingIsListedAfterwards() async throws {
+        let storage = makeStorage()
+        let manager = FileSystemEventManager(storage: storage, delegate: DiskHostStub())
+        UserDataService.instance.fsUpdatesDisabled = true
+        defer { UserDataService.instance.fsUpdatesDisabled = false }
+        try write("text", to: "New/Note.md")
+        send(.created, "New", isFolder: true, to: manager)
+        try await wait(folderCheck)
+        XCTAssertEqual(folders(storage), [])
+        UserDataService.instance.fsUpdatesDisabled = false
+        try await wait(folderCheck)
+        XCTAssertEqual(notes(storage), ["New/Note.md"])
+    }
+
+    /// The real watcher, for the flags the system sends.
+    @MainActor
+    func testTheSystemsOwnEventsBringAFolderAndTakeItAway() async throws {
+        try write("here", to: "Here.md")
+        let storage = makeStorage()
+        let manager = FileSystemEventManager(storage: storage, delegate: DiskHostStub())
+        manager.start()
+        try await wait(0.5)
+        try write("text", to: "New/Note.md")
+        try await wait(2.5)
+        XCTAssertEqual(notes(storage), ["Here.md", "New/Note.md"])
+        try move("New", to: "Renamed")
+        try await wait(2.5)
+        XCTAssertEqual(notes(storage), ["Here.md", "Renamed/Note.md"])
+        try FileManager.default.removeItem(at: library.appendingPathComponent("Renamed"))
+        try await wait(2.5)
+        XCTAssertEqual(notes(storage), ["Here.md"])
+        XCTAssertEqual(folders(storage), [])
+    }
 }
 
 /// Records what the event manager asks a window to do.

@@ -6,6 +6,8 @@ public class Project: Equatable {
     /// folder it points to, often outside the library, so a rename, a delete
     /// and the sidebar's order go by the link (`listedURL`).
     var linkURL: URL?
+    /// Which folder (or link) this is, to know it again under another name.
+    var fileID: FileIdentity?
     var isTrash: Bool
     var isCloudDrive: Bool = false
     var isRoot: Bool
@@ -55,6 +57,7 @@ public class Project: Equatable {
             self.label = name
         }
 
+        fileID = FileIdentity(at: listedURL)
         isCloudDrive = isCloudDriveFolder(url: url)
         loadSettings()  // Override defaults from cloud/local settings if available
     }

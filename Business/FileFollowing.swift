@@ -59,10 +59,143 @@ extension Storage {
         let path = url.deletingLastPathComponent().path
         if note.project.isExternal { return note.project.url.path == path ? note.project : nil }
         guard !isMovingFolder,
-            let folder = getProjects().first(where: { $0.url.path == path }) ?? registeredFolder(atPath: path),
+            let folder = listedFolder(atPath: path),
             !Self.shouldHideRemovedTrashItem(at: url, in: folder)
         else { return nil }
         return folder
+    }
+
+    /// The registered folder at `path`, after a look at the disk when there
+    /// is none yet: a note moved into a new folder can come before it.
+    private func listedFolder(atPath path: String) -> Project? {
+        if let folder = projects.first(where: { $0.url.path == path }) { return folder }
+        registerFolders(near: [path])
+        return projects.first { $0.url.path == path }
+    }
+
+    // MARK: - Folders
+
+    /// Single-file mode shows one folder and never the ones below it.
+    private var listsSubfolders: Bool {
+        guard UserDefaultsManagement.isSingleMode else { return true }
+        return UserDefaultsManagement.singleModeURL.map { FileManager.default.directoryExists(atUrl: $0) } == true
+    }
+
+    /// Registers the folders added on disk below the listed folder nearest to
+    /// each path, by the rules of the first scan, and moves along those
+    /// renamed or moved. Only that folder's own listing and what is new below
+    /// it are read, not the whole library.
+    func registerFolders(near paths: Set<String>) {
+        guard !isMovingFolder, listsSubfolders else { return }
+        var folders: [Project] = []
+        for path in paths {
+            guard let folder = nearestFolder(to: path), !folders.contains(where: { $0 === folder }) else { continue }
+            folders.append(folder)
+        }
+        var added: [Project] = []
+        var moved: [Project] = []
+        for folder in folders { added += registerLibraryFolders(under: folder, moved: { moved.append($0) }) }
+        if !added.isEmpty || !moved.isEmpty { foldersFollowedDisk?(added, moved) }
+    }
+
+    /// The deepest listed folder at or above `path`, nil when what lies
+    /// between is never listed (hidden, attachments, the Trash).
+    func nearestFolder(to path: String) -> Project? {
+        let above = projects.filter { path == $0.url.path || path.hasPrefix($0.url.path + "/") }
+        guard let folder = above.max(by: { $0.url.path.count < $1.url.path.count }), !folder.isTrash else { return nil }
+        let between = path.dropFirst(folder.url.path.count).split(separator: "/")
+        return between.contains(where: { Self.isNeverListed(String($0)) }) ? nil : folder
+    }
+
+    static func isNeverListed(_ name: String) -> Bool {
+        name.hasPrefix(".") || name == "i" || name == "files" || name.caseInsensitiveCompare("Trash") == .orderedSame
+    }
+
+    /// Moves along the registered folder whose directory or link is now at
+    /// `url`, with its notes, their unsaved text, history, pins and settings.
+    /// Nil when `url` is a new folder.
+    func followFolder(to url: URL, under parent: Project, known: [FileIdentity: Project]) -> Project? {
+        guard let id = FileIdentity(at: url), let project = known[id], !project.isRoot, !project.isTrash, !project.isExternal else { return nil }
+        let isLink = project.linkURL != nil
+        let target = url.deletingLastPathComponent().resolvingSymlinksInPath()
+            .appendingPathComponent(url.lastPathComponent, isDirectory: !isLink)
+        let old = project.listedURL
+        // The old path still opens it after a rename of only the case.
+        let isCaseChange = old.path != target.path && old.path.lowercased() == target.path.lowercased()
+        guard isCaseChange || FileIdentity(at: old) != id else { return nil }
+        if isLink { relocateLink(of: project, to: target) } else { relocateFolder(project, to: target) }
+        project.parent = parent
+        return project
+    }
+
+    /// The registered folders no longer on disk, without those inside another
+    /// one. None while the library itself, or the folder a link opens, cannot
+    /// be found: a drive that went away did not delete anything.
+    func missingFolders() -> [Project] {
+        guard let root = getDefault(), !Self.isGone(root.url) else { return [] }
+        var missing: [Project] = []
+        for folder in projects.sorted(by: { $0.listedURL.path < $1.listedURL.path }) where !folder.isRoot && !folder.isTrash && !folder.isExternal {
+            guard FileIdentity(at: folder.listedURL) == nil, Self.isGone(folder.listedURL), !isBehindUnreachableLink(folder),
+                !missing.contains(where: { folder.listedURL.path.hasPrefix($0.listedURL.path + "/") })
+            else { continue }
+            missing.append(folder)
+        }
+        return missing
+    }
+
+    /// The folders whose path now holds another folder. Its files brought no
+    /// events of their own when it was moved there whole.
+    func replacedFolders() -> [Project] {
+        projects.filter { folder in
+            guard let known = folder.fileID, !folder.isTrash, let id = FileIdentity(at: folder.listedURL) else { return false }
+            return id != known
+        }
+    }
+
+    /// Only after `registerFolders(near:)`, which knows a moved folder by it.
+    func rememberFolderIDs() {
+        for folder in projects { folder.fileID = FileIdentity(at: folder.listedURL) ?? folder.fileID }
+    }
+
+    private func isBehindUnreachableLink(_ folder: Project) -> Bool {
+        var above = folder.parent
+        while let project = above {
+            if project.linkURL != nil, Self.isGone(project.url) { return true }
+            above = project.parent
+        }
+        return false
+    }
+
+    /// Every note in `folder` and the folders below it.
+    func notes(inside folder: Project) -> [Note] {
+        noteList.filter { $0.project == folder || $0.project.isDescendant(of: folder) }
+    }
+
+    /// Lists the notes of the folders never read, from their metadata as the
+    /// launch does, and returns them.
+    func loadUnreadFolders() -> [Note] {
+        guard listsSubfolders else { return [] }
+        let folders = projects.filter { !$0.isTrash && !$0.isExternal && loadedProjectInfo[$0.url.path] == nil }
+        guard !folders.isEmpty else { return [] }
+        var listed = Set(noteList.map(\.url.path))
+        var arrived: [Note] = []
+        for folder in folders {
+            let contentModifiedAt = Self.contentModifiedAt(folder.url)
+            let read = readDirectoryWithStatus(folder.url)
+            for item in read.items {
+                let url = Self.resolvingFolder(of: item.url)
+                guard listed.insert(url.path).inserted else { continue }
+                let note = Note(url: url, with: folder)
+                note.modifiedLocalAt = item.modificationDate
+                note.creationDate = item.creationDate
+                note.isPinned = PinSync.isPinned(url)
+                if note.isPinned { pinned += 1 }
+                arrived.append(note)
+            }
+            loadedProjectInfo[folder.url.path] = LoadedProjectInfo(lastScan: Date(), contentModifiedAt: contentModifiedAt, hadError: read.hadError)
+        }
+        noteList += arrived
+        return arrived
     }
 }
 

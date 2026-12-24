@@ -16,7 +16,7 @@ class Storage {
     static var instance: Storage?
 
     var noteList = [Note]()
-    private var projects = [Project]()
+    var projects = [Project]()
 
     /// Files opened from Finder outside the library (sidebar `Opened`). Each
     /// sits in an `isExternal` project for its own folder, kept out of
@@ -31,13 +31,13 @@ class Storage {
 
     public var tags = [String]()
 
-    private struct LoadedProjectInfo {
+    struct LoadedProjectInfo {
         let lastScan: Date
         let contentModifiedAt: Date?
         let hadError: Bool
     }
 
-    private var loadedProjectInfo: [String: LoadedProjectInfo] = [:]
+    var loadedProjectInfo: [String: LoadedProjectInfo] = [:]
 
     /// The rename link rewrite running over notes not loaded; each rename
     /// waits for the one before it, and tests await it.
@@ -61,6 +61,8 @@ class Storage {
     /// A note went on under its file's new name or place (`Note.follow(to:)`);
     /// the window's event manager refreshes what it shows.
     var noteFollowedItsFile: ((Note) -> Void)?
+    /// Folders were registered from disk, or moved along (`registerFolders(near:)`).
+    var foldersFollowedDisk: ((_ added: [Project], _ moved: [Project]) -> Void)?
 
     private var scopedURLs = [URL]()
     private(set) var isMovingFolder = false
@@ -199,8 +201,10 @@ class Storage {
 
     /// Discover descendants before loading notes, even when the sidebar has
     /// never opened a folder. Walk real folders first so an alias cannot take
-    /// a library folder's place in the hierarchy.
-    private func registerLibraryFolders(under root: Project, maxDepth: Int = 15) -> [Project] {
+    /// a library folder's place in the hierarchy. Only folders not registered
+    /// yet are walked below; one that is a registered folder under a new name
+    /// or place is moved along and passed to `moved`.
+    func registerLibraryFolders(under root: Project, maxDepth: Int = 15, moved: ((Project) -> Void)? = nil) -> [Project] {
         struct LinkedFolder {
             let url: URL
             let resolvedPath: String
@@ -214,11 +218,22 @@ class Storage {
         var links: [LinkedFolder] = []
         var linksIndex = 0
         var registeredPaths = Set(projects.map { $0.url.resolvingSymlinksInPath().path })
-        let resolvedRoot = root.url.resolvingSymlinksInPath().path
+        let resolvedRoot = root.getParent().url.resolvingSymlinksInPath().path
         let rootPrefix = resolvedRoot.hasSuffix("/") ? resolvedRoot : resolvedRoot + "/"
 
+        let known = Dictionary(projects.compactMap { folder in folder.fileID.map { ($0, folder) } }, uniquingKeysWith: { first, _ in first })
+        func movedAlong(_ url: URL, parent: Project, depth: Int) -> Bool {
+            guard let project = followFolder(to: url, under: parent, known: known) else { return false }
+            registeredPaths = Set(projects.map { $0.url.resolvingSymlinksInPath().path })
+            // Its old name may belong to a new folder by now.
+            pending += [(project, depth), (parent, depth - 1)]
+            moved?(project)
+            return true
+        }
+
         func register(_ url: URL, resolvedPath: String, parent: Project, depth: Int) {
-            guard registeredPaths.insert(resolvedPath).inserted else { return }
+            guard !registeredPaths.contains(resolvedPath), !movedAlong(url, parent: parent, depth: depth) else { return }
+            registeredPaths.insert(resolvedPath)
             let project = Project(url: url, label: url.lastPathComponent, parent: parent)
             projects.append(project)
             added.append(project)
@@ -252,6 +267,7 @@ class Storage {
                         {
                             continue
                         }
+                        if movedAlong(url, parent: parent, depth: depth + 1) { continue }
                         links.append(LinkedFolder(url: url, resolvedPath: resolvedPath, parent: parent, depth: depth + 1))
                     }
                 }
@@ -613,7 +629,8 @@ class Storage {
         _ = add(project: rootProject)
         _ = registerLibraryFolders(under: rootProject)
         addImportedNotes(noteURLs)
-        return rootProject
+        // The watcher may have listed the folder while it was being written.
+        return projects.first { $0 == rootProject } ?? rootProject
     }
 
     private func startAccessingSecurityScopedResourceIfNeeded(_ url: URL, bookmarkData: Data?) {
@@ -1060,12 +1077,12 @@ class Storage {
         return (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
     }
 
-    private struct DirectoryReadResult {
+    struct DirectoryReadResult {
         let items: [DirectoryItem]
         let hadError: Bool
     }
 
-    private func readDirectoryWithStatus(_ url: URL) -> DirectoryReadResult {
+    func readDirectoryWithStatus(_ url: URL) -> DirectoryReadResult {
         let url = url.resolvingSymlinksInPath()
 
         do {

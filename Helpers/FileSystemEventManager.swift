@@ -63,6 +63,7 @@ class FileSystemEventManager {
         self.storage = storage
         self.delegate = delegate
         storage.noteFollowedItsFile = { [weak self] note in self?.noteFollowed(note) }
+        storage.foldersFollowedDisk = { [weak self] added, moved in self?.foldersFollowed(added: added, moved: moved) }
     }
 
     public func start() {
@@ -86,6 +87,11 @@ class FileSystemEventManager {
                     self?.recheckPath(url)
                 })
             {
+                return
+            }
+            let isNoteName = storage.allowedExtensions.contains(url.pathExtension.lowercased())
+            if event.mustScanFolder || (event.folderChange && !isNoteName) {
+                folderChanged(url, isWhole: event.mustScanFolder)
                 return
             }
             guard !UserDataService.instance.fsUpdatesDisabled else {
@@ -120,6 +126,10 @@ class FileSystemEventManager {
     }
 
     private func recheckPath(_ url: URL) {
+        if (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true || storage.getProjects().contains(where: { $0.url.path == url.path }) {
+            folderChanged(url)
+            return
+        }
         guard !Self.isConflictBackup(url), isValidFileType(url) else { return }
         let isThere = FileManager.default.fileExists(atPath: url.path)
         if let note = isThere ? storage.getBy(url: url) : listedNote(at: url) {
@@ -262,6 +272,7 @@ class FileSystemEventManager {
 
     private func handleFileCreation(url: URL) throws {
         guard checkFile(url: url, pathList: observedFolders) else {
+            if folderOfNewNoteIsUnlisted(url) { return }
             throw FileSystemError.importFailed(url)
         }
         importNote(url)
@@ -283,7 +294,7 @@ class FileSystemEventManager {
         guard let note = fileExistsInFS ? storage.getBy(url: url) : listedNote(at: url) else {
             if fileExistsInFS {
                 importNote(url)
-            } else {
+            } else if !folderOfNewNoteIsUnlisted(url) {
                 refreshTrashRow(afterLosing: url)
             }
             return
@@ -496,6 +507,160 @@ class FileSystemEventManager {
     private func unsavedBuffer(of note: Note) -> String? {
         guard let buffer = delegate?.fsEditorBuffer, buffer.owner === note, buffer.text != note.content.string else { return nil }
         return buffer.text
+    }
+
+    // MARK: - Folders added, renamed, moved or removed outside MiaoYan
+
+    /// Folders to list again. A copy or a checkout brings many events, so
+    /// they are gathered and looked at together.
+    private var changedFolders: Set<String> = []
+    /// Folders FSEvents gave up describing, read again with all below them.
+    private var unreadFolders: Set<String> = []
+    private var isFolderCheckScheduled = false
+    static let folderCheckDelay: TimeInterval = 0.5
+
+    private var followedFolders: FollowedFolders?
+    private struct FollowedFolders {
+        var added: [Project] = []
+        var moved: [Project] = []
+        var linksChanged = false
+    }
+
+    private func folderChanged(_ url: URL, isWhole: Bool = false) {
+        guard !Self.isConflictBackup(url) else { return }
+        let folder = Storage.resolvingFolder(of: url)
+        if folder.path == storage.getDefaultTrash()?.url.path, !isWhole {
+            delegate?.fsReloadSidebar()
+            return
+        }
+        guard isWhole || !Storage.isNeverListed(url.lastPathComponent) else { return }
+        // It is found in its parent's listing.
+        changedFolders.insert(isWhole ? folder.path : folder.deletingLastPathComponent().path)
+        if isWhole { unreadFolders.insert(folder.path) }
+        scheduleFolderCheck()
+    }
+
+    /// A note file in a folder the sidebar does not list: a new folder whose
+    /// own event is still to come, or one that held only attachments so far.
+    private func folderOfNewNoteIsUnlisted(_ url: URL) -> Bool {
+        let folder = url.deletingLastPathComponent().resolvingSymlinksInPath()
+        guard FileManager.default.fileExists(atPath: url.path), !observedFolders.contains(folder.path) else { return false }
+        folderChanged(folder)
+        return true
+    }
+
+    private func scheduleFolderCheck() {
+        guard !isFolderCheckScheduled else { return }
+        isFolderCheckScheduled = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.folderCheckDelay) { [weak self] in
+            Task { @MainActor [weak self] in self?.checkFolders() }
+        }
+    }
+
+    private func checkFolders() {
+        isFolderCheckScheduled = false
+        guard !UserDataService.instance.fsUpdatesDisabled else {
+            scheduleFolderCheck()
+            return
+        }
+        // MiaoYan's own move is done on disk before the folders here follow.
+        if storage.deferUntilFolderMoveFinishes({ [weak self] in self?.scheduleFolderCheck() }) { return }
+        // Git writes many folders of its own, none of them listed.
+        var paths = changedFolders.filter { storage.nearestFolder(to: $0) != nil }
+        var whole = unreadFolders
+        changedFolders.removeAll()
+        unreadFolders.removeAll()
+        guard !paths.isEmpty || !whole.isEmpty else { return }
+        whole.formUnion(storage.replacedFolders().map(\.url.path))
+        let isBelowWhole = { (path: String) in whole.contains { path == $0 || path.hasPrefix($0 + "/") } }
+        let foldersToRead = { [storage] in storage.getProjects().filter { !$0.isTrash && isBelowWhole($0.url.path) } }
+        if !whole.isEmpty { paths.formUnion(foldersToRead().map(\.url.path)) }
+        // One that went is looked for by number, its new place first.
+        for folder in storage.missingFolders() {
+            guard let id = folder.fileID, let url = Storage.currentURL(of: id, movedFrom: folder.listedURL) else { continue }
+            paths.insert(url.deletingLastPathComponent().path)
+        }
+        storage.registerFolders(near: paths)
+        storage.rememberFolderIDs()
+        if !whole.isEmpty {
+            for folder in foldersToRead() { storage.loadedProjectInfo[folder.url.path] = nil }
+        }
+        let removed = storage.missingFolders()
+        if followedFolders != nil || !whole.isEmpty { listArrivedNotes(storage.loadUnreadFolders()) }
+        for folder in removed { removeFolder(folder) }
+        if !whole.isEmpty {
+            for note in storage.noteList where isBelowWhole(note.url.path) && (note.isContentLoaded || Storage.isGone(note.url)) {
+                recheckPath(note.url)
+            }
+        }
+        showFollowedFolders()
+    }
+
+    /// The folder is gone from disk, or from the library. Its notes go on
+    /// where their files went, or are let go like single ones.
+    private func removeFolder(_ folder: Project) {
+        var isSaid = false
+        for note in storage.notes(inside: folder) where Storage.isGone(note.url) {
+            heldNotes[ObjectIdentifier(note)] = nil
+            if note.followMovedFile() || followArrivedFile(note) { continue }
+            isSaid = isSaid || note.announcedMissingFile
+            if let notice = note.keepTextOfMissingFile(buffer: unsavedBuffer(of: note), isLast: true), !isSaid {
+                isSaid = true
+                delegate?.fsToast(notice, style: .failure)
+            }
+            note.discardPendingSave()
+            noteDeparted(note)
+        }
+        let notes = storage.notes(inside: folder)
+        storage.removeBy(project: folder)
+        delegate?.fsRemove(notes)
+        var change = followedFolders ?? FollowedFolders()
+        if folder.linkURL != nil { change.linksChanged = true }
+        followedFolders = change
+    }
+
+    private func foldersFollowed(added: [Project], moved: [Project]) {
+        let isFirst = followedFolders == nil
+        var change = followedFolders ?? FollowedFolders()
+        change.added += added
+        change.moved += moved
+        // What a link opens can be outside the folders watched so far.
+        if added.contains(where: { $0.linkURL != nil }) { change.linksChanged = true }
+        followedFolders = change
+        guard isFirst else { return }
+        // A save that looked for its file found them, not a folder check.
+        Task { @MainActor [weak self] in
+            guard let self, self.followedFolders != nil else { return }
+            self.listArrivedNotes(self.storage.loadUnreadFolders())
+            self.showFollowedFolders()
+        }
+    }
+
+    private func listArrivedNotes(_ notes: [Note]) {
+        for note in notes {
+            guard !takesUpDepartedNote(note.url) else { continue }
+            AppEnvironment.current.wikilinkIndex.noteArrived(title: note.title, url: note.url)
+            arrivedNotes.append(note)
+        }
+    }
+
+    private func showFollowedFolders() {
+        guard let change = followedFolders else {
+            if !arrivedNotes.isEmpty { showArrivedNotes() }
+            return
+        }
+        followedFolders = nil
+        if change.linksChanged { restart() }
+        let show: @MainActor @Sendable () -> Void = { [weak self] in
+            guard let self else { return }
+            if self.arrivedNotes.isEmpty { self.delegate?.fsReloadSidebar() } else { self.showArrivedNotes() }
+        }
+        if let open = EditTextView.note, change.moved.contains(where: { open.project.isDescendant(of: $0) }) {
+            // Selected at its new path before the sidebar lists again.
+            delegate?.fsReloadList(selecting: open, completion: show)
+        } else {
+            show()
+        }
     }
 
     private func noteFollowed(_ note: Note) {
@@ -802,8 +967,11 @@ class FileSystemEventManager {
         }
     }
 
+    /// The new watcher starts before the old one stops, so nothing that
+    /// happens in between is missed.
     public func restart() {
-        watcher?.stop()
+        let old = watcher
         start()
+        old?.stop()
     }
 }
