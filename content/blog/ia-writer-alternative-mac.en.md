@@ -1,4 +1,4 @@
-If iA Writer's single-sheet focus feels narrow once your drafts grow into a multi-folder library of technical notes, diagrams, and linked project docs, MiaoYan is a native Mac, iPhone, and iPad alternative that opens the exact same plain-text `.md` files. You gain a three-column folder and note-list workspace, a 60fps side-by-side split preview (`⌘\`) with Mermaid, Markmap, PlantUML, and KaTeX, `[[wikilinks]]` with automatic backlinks, and Reveal.js slide decks from `---` separators. In return, you give up iA Writer's parts-of-speech Syntax Control, Style Check, Content Blocks, and direct blog publishing. Because both apps work directly on folders in Finder and iCloud Drive, switching or using both side by side takes two minutes and zero conversion.
+If iA Writer's single-sheet focus feels narrow once your drafts grow into a multi-folder library of technical notes, diagrams, and linked project docs, MiaoYan is a native Mac, iPhone, and iPad alternative that opens the exact same plain-text `.md` files. You gain a three-column folder and note-list workspace, a 60fps side-by-side split preview (`⌘\`) with Mermaid, Markmap, PlantUML, and KaTeX, a backlinks list for `[[wikilinks]]`, and Reveal.js slide decks from `---` separators. In return, you give up iA Writer's parts-of-speech Syntax Control, Style Check, Content Blocks, and direct blog publishing. Because both apps work directly on folders in Finder and iCloud Drive, switching or using both side by side takes two minutes and zero conversion.
 
 ## What iA Writer does better than almost anything else
 
@@ -19,7 +19,7 @@ Writers usually look for an alternative when twenty essays turn into hundreds of
 | Workspace layout | Collapsible Organizer + single sheet, separate Preview | Persistent three-column folders, note list, and editor (`⌘1`, `⌘2`) |
 | Live preview | Separate Preview toggle or window | Side-by-side 60fps scroll-synced split preview (`⌘\`) on Mac and iPad |
 | Math and diagrams | KaTeX math; no built-in Mermaid or mind maps | Bundled offline KaTeX and Mermaid, plus Markmap and PlantUML on Mac |
-| Linking and search | Hashtags and folder search; `/file.md` Content Blocks | `[[Title]]` completion, auto-updated backlinks on rename, `#tag` and `todo:` filters |
+| Linking and search | [Wikilinks with autocomplete](https://ia.net/writer/support/library/wikilinks) on Mac, iPhone and iPad, hashtags, `/file.md` Content Blocks | `[[Title]]` completion, a backlinks list, links rewritten on rename, `#tag` and `todo:` filters |
 | Presentations | None | `---` separators launch Reveal.js slides (`⌘4`) |
 | Licensing | Proprietary; separate desktop and mobile purchases | MIT open-source Mac app; one lower-priced universal App Store purchase for Mac, iPhone, iPad |
 
@@ -69,4 +69,4 @@ iA Writer opens directly into an editor, whereas MiaoYan opens notes in a book-t
 
 ### What if I need to export a `.docx` file like iA Writer does?
 
-MiaoYan exports HTML, PDF, PNG image, and PPT PDF natively; for an editable `.docx` with Word equations and Mermaid images, drop the `.md` file into MiaoYan's browser [Markdown to Word](/tools/markdown-to-word/) tool or run Pandoc.
+MiaoYan has exported `.docx` from its Export menu since version 4.16, next to HTML, PDF, PNG image, and PPT PDF. Without the app, the browser [Markdown to Word](/tools/markdown-to-word/) tool or Pandoc writes one from the same `.md` file.

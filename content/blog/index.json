@@ -87,7 +87,7 @@
     {
       "slug": "typora-alternative-mac",
       "date": "2026-10-19",
-      "modified": "2026-12-04",
+      "modified": "2026-12-25",
       "category": "writing",
       "en": {
         "title": "Typora alternative for Mac: split preview with MiaoYan",
@@ -157,7 +157,7 @@
     {
       "slug": "obsidian-alternative-mac",
       "date": "2026-10-19",
-      "modified": "2026-12-04",
+      "modified": "2026-12-25",
       "category": "notes",
       "en": {
         "title": "A lighter Obsidian alternative for Mac",
@@ -199,7 +199,7 @@
     {
       "slug": "bear-alternative-mac",
       "date": "2026-10-19",
-      "modified": "2026-12-04",
+      "modified": "2026-12-25",
       "category": "notes",
       "en": {
         "title": "A Bear alternative for Mac: plain Markdown files",
@@ -983,7 +983,7 @@
     {
       "slug": "ia-writer-alternative-mac",
       "date": "2026-11-19",
-      "modified": "2026-11-19",
+      "modified": "2026-12-25",
       "category": "notes",
       "en": {
         "title": "An iA Writer alternative for Mac, iPhone and iPad",
@@ -1193,7 +1193,7 @@
     {
       "slug": "logseq-alternative-mac",
       "date": "2026-12-13",
-      "modified": "2026-12-13",
+      "modified": "2026-12-25",
       "category": "notes",
       "en": {
         "title": "Logseq alternative for Mac: plain Markdown documents with MiaoYan",
@@ -1207,7 +1207,7 @@
     {
       "slug": "notion-alternative-mac",
       "date": "2026-12-13",
-      "modified": "2026-12-13",
+      "modified": "2026-12-25",
       "category": "notes",
       "en": {
         "title": "Notion alternative for Mac: offline local Markdown notes with MiaoYan",

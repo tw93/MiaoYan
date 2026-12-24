@@ -6,7 +6,7 @@ Logseq earned a loyal following as an open-source, local-first alternative to Ro
 
 - **Outliner formatting leaks into plain files.** Every paragraph lives as an indented bullet, often alongside `id::` or `collapsed::` property lines. Opening a Logseq `.md` file in another editor, GitHub or a static site generator usually requires cleanup first.
 - **Database transition concerns.** As Logseq invests in its database-backed graph architecture for performance and syncing, users who chose it specifically for simple, human-readable `.md` files on disk sometimes want an app whose only format stays plain Markdown files.
-- **Electron footprint versus native Apple apps.** Logseq runs on Electron across desktop platforms; if you only use Mac, iPhone and iPad, a native Swift app starts faster, uses less memory and works with iCloud Drive, Finder Quick Look and Handoff.
+- **Electron footprint versus native Apple apps.** Logseq runs on Electron across desktop platforms; if you only use Mac, iPhone and iPad, a native Swift app needs no bundled browser engine and works with iCloud Drive, Finder Quick Look and Handoff.
 
 ## What carries over from Logseq to MiaoYan
 
@@ -52,7 +52,7 @@ The Mac app is free and MIT open source on [GitHub](https://github.com/tw93/Miao
 
 ### Can MiaoYan open my existing Logseq `pages/` and `journals/` folders?
 
-Yes. Both folders contain ordinary `.md` files, so pointing MiaoYan at a copy of your Logseq directory shows them right away in the sidebar, while skipping hidden folders such as `.git` or `logseq/`.
+Yes. Both folders contain ordinary `.md` files, so pointing MiaoYan at a copy of your Logseq directory shows them right away in the sidebar, while skipping hidden folders such as `.git`. The `logseq/` settings folder is not hidden, so leave it out of the copy.
 
 ### What happens to Logseq `id::` and `collapsed::` lines?
 

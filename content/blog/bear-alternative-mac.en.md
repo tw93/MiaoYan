@@ -6,7 +6,7 @@ Bear's own FAQ describes tags as working like hashtags: type `#tag` anywhere in 
 
 The editor is built on the CommonMark specification, and its Markdown guide says formatting is displayed while the note stays plain text, with a "Hide Markdown" setting under Settings > General. It runs on Mac and iOS, and Bear Web works in any major browser with the same iCloud credentials.
 
-Sync is a Pro feature. Bear's Pro page lists iCloud sync, note encryption, export to PDF, HTML, DOCX and JPG, themes and OCR search, at $2.99 a month or $29.99 a year with a 7-day trial (page checked on 2026-10-19; prices change, so confirm on Bear's page). The sync page says Bear syncs through CloudKit, not through files in iCloud Drive.
+Sync is a Pro feature. Bear's Pro page lists iCloud sync, note encryption, export to PDF, HTML, DOCX and JPG, themes and OCR search, at $3.99 a month or $39.99 a year with a 7-day trial, as [that page](https://bear.app/faq/features-and-price-of-bear-pro/) read on December 25, 2026. The sync page says Bear syncs through CloudKit, not through files in iCloud Drive.
 
 ## How Bear stores your notes
 
@@ -46,10 +46,10 @@ For the iPhone and iPad, MiaoYan has no account and no sync service of its own. 
 - **A sidebar tag tree.** MiaoYan has no tag sidebar. Inline `#recipes` or `#recipes/italian` tags and YAML frontmatter `tags` are indexed so you can filter by `#recipes` or `todo:` in the search bar, while folders remain the sidebar hierarchy.
 - **A mobile app built for writing.** Bear has native iPhone and iPad apps, and its FAQ documents iPadOS keyboard shortcuts. MiaoYan's iPhone and iPad app opens a note in a reader first and switches to an editor when you tap the edit button, with side-by-side Split View (`⌘\`) on iPad and hardware keyboard shortcuts such as `⌘T` for a task, `⌘K` for a link, and `⌘]` and `⌘[` to shift lines.
 - **Apple Watch.** Bear's FAQ lists a Watch app, and MiaoYan has none. Widgets and Shortcuts are no longer a gap: since 4.11.0 MiaoYan's iPhone and iPad app has Recent Notes widgets for the Home Screen and Lock Screen, a New Note button for the Lock Screen and Control Center, and Shortcuts and Siri actions that create, open, search and append to notes.
-- **Export to PDF, DOCX and JPG as Pro features.** MiaoYan exports PDF, HTML and full-note PNG across Mac, iPhone and iPad (plus paged Share as Image cards on iPhone and iPad), described in [Markdown to PDF on Mac](/blog/markdown-to-pdf-mac/), without native app DOCX export.
+- **Export to PDF, DOCX and JPG as Pro features.** MiaoYan exports PDF, HTML and full-note PNG across Mac, iPhone and iPad (plus paged Share as Image cards on iPhone and iPad), described in [Markdown to PDF on Mac](/blog/markdown-to-pdf-mac/), and since version 4.16 it exports Word `.docx` as well.
 - **One note, several places.** A note lives in one folder, so it cannot also sit under a second heading.
 
-What you gain is a library that survives any app. Files open in any editor, a backup is a copy of a folder, and there is no Pro tier gating sync, because the sync is whatever you already use for the folder. MiaoYan also renders LaTeX, Mermaid, PlantUML and Markmap on the Mac, which Bear's Markdown guide does not mention.
+What you gain is a library that survives any app. Files open in any editor, a backup is a copy of a folder, and there is no Pro tier gating sync, because the sync is whatever you already use for the folder. Both apps render LaTeX math and Mermaid, which [Bear's home page](https://bear.app/) lists too; MiaoYan adds PlantUML and Markmap on the Mac.
 
 ## When to stay with Bear
 

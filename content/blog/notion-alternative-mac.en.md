@@ -4,7 +4,7 @@ If you use Notion mostly for personal notes, drafts and a private knowledge base
 
 Notion works well for team wikis, shared roadmaps and relational databases. For personal note-taking on a Mac, five complaints come up again and again:
 
-- **Offline reliability and startup speed.** Notion is built around a cloud workspace. Even with offline downloads enabled on paid plans, opening a heavy Electron/web workspace feels noticeably slower than opening a local `.md` file from disk.
+- **Offline reliability and startup speed.** Notion is built around a cloud workspace. Its pricing page puts automatic offline downloads on paid plans, and a page you never downloaded is out of reach without a connection, while a local `.md` file is always on disk.
 - **Data ownership and AI workflows.** Notes live in Notion's proprietary block format on Notion's servers. You cannot point Git, Time Machine, `ripgrep` or local coding agents such as Claude Code and Codex directly at a folder of your own notes.
 - **Messy exports.** Notion's Markdown & CSV export appends 32-character hexadecimal IDs to every file and folder, writes callouts as raw `<aside>` HTML and puts images inside UUID-suffixed subfolders.
 - **Block overhead when writing.** Editing long prose across hundreds of independent blocks makes selecting across paragraphs, formatting code or moving text feel heavier than plain Markdown.

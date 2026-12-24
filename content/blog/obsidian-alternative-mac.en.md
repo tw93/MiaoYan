@@ -74,8 +74,7 @@ Because both apps use the same files, you can keep Obsidian for the notes that n
 | Graph view | Core plugin | Not in the Mac app |
 | Link syntax | Wikilinks with aliases, headings, blocks | Wikilinks with aliases and `#Heading` |
 | Embeds | `![[note]]`, `![[image.png]]` | Not available |
-| Editing | Not compared here | Source editor with split preview |
-| Runtime & price | Electron; free for personal use, optional paid Sync | Native Swift 6; free MIT Mac app (GitHub/Homebrew) or $12.99 one-time App Store universal purchase (Mac, iPhone, iPad), no subscription |
+| Runtime & price | Electron; [free for personal and commercial use](https://obsidian.md/license), optional paid Sync | Native Swift 6; free MIT Mac app (GitHub/Homebrew) or $12.99 one-time App Store universal purchase (Mac, iPhone, iPad), no subscription |
 
 Obsidian's cells come from its help pages checked on 2026-10-18, MiaoYan's from its README and source. Prices and licensing change, so check each vendor's page rather than a table.
 

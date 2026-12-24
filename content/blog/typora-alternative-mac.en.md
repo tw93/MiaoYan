@@ -24,11 +24,11 @@ The MiaoYan README explains the choice directly: native WYSIWYG in Swift is heav
 | Math | MathJax, with most extensions per its page | KaTeX 0.16.47 + `mhchem`, bundled |
 | Diagrams | Mermaid, flowchart.js, sequence | Mermaid, PlantUML (public server), Markmap |
 | Platforms | macOS, Windows, Linux | Mac, iPhone, iPad (with Handoff) |
-| Export | PDF, DOCX, EPUB, LaTeX and more per its page | HTML, PDF, image, PPT PDF; browser [Markdown to Word](/tools/markdown-to-word/) |
+| Export | PDF, HTML and images; DOCX, EPUB, LaTeX and more [through Pandoc](https://support.typora.io/Export/) | HTML, PDF, Word `.docx`, image, PPT PDF |
 | Extensions | Custom CSS themes | No plugin system |
-| License & price | Closed source, paid one-time license per typora.io | Free MIT Mac app (GitHub/Homebrew); $12.99 one-time App Store universal purchase (Mac, iPhone, iPad), no subscription |
+| License & price | Closed source, [one-time license](https://store.typora.io/) after a 15-day trial | Free MIT Mac app (GitHub/Homebrew); $12.99 one-time App Store universal purchase (Mac, iPhone, iPad), no subscription |
 
-The Typora column comes from typora.io and the MiaoYan column from the app's source and README, both checked on 2026-10-18. Details on math engines are in [LaTeX math in Markdown](/blog/latex-math-in-markdown/), and diagram behavior is in [Mermaid diagrams in Markdown](/blog/mermaid-diagrams-in-markdown/).
+The Typora column comes from typora.io and the MiaoYan column from the app's source and README, checked on 2026-10-18, with the export and license rows checked again on 2026-12-25. Details on math engines are in [LaTeX math in Markdown](/blog/latex-math-in-markdown/), and diagram behavior is in [Mermaid diagrams in Markdown](/blog/mermaid-diagrams-in-markdown/).
 
 ## What carries over
 
@@ -54,7 +54,7 @@ Different renderers can disagree on edge cases, so test your own notes. The core
 - **Images are missing.** The relative path no longer matches the note's folder, usually because the notes moved without the image folder.
 - **A formula fails.** It uses a MathJax-only feature. Rewrite it with KaTeX-supported syntax.
 - **You miss typing into rendered text.** That is the real cost of this swap. Try split mode for a week before deciding, and keep Typora until you are sure.
-- **You need DOCX or EPUB output.** The app itself exports HTML, PDF, image and PPT PDF; for a `.docx` file with real Word headings, tables and editable OMML equations, run Pandoc on the `.md` file or drop the note into MiaoYan's browser [Markdown to Word converter](/tools/markdown-to-word/).
+- **You need EPUB or LaTeX output.** MiaoYan exports HTML, PDF, image, PPT PDF and, since version 4.16, Word `.docx`. For EPUB or LaTeX, run Pandoc on the `.md` file, which is also what Typora uses for those formats.
 
 ## Where to get it
 
