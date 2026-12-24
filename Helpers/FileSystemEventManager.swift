@@ -83,12 +83,15 @@ class FileSystemEventManager {
             if storage.deferDuringFolderMove(
                 at: url,
                 handler: { [weak self] url in
-                    self?.recheckMovedPath(url)
+                    self?.recheckPath(url)
                 })
             {
                 return
             }
-            guard !UserDataService.instance.fsUpdatesDisabled else { return }
+            guard !UserDataService.instance.fsUpdatesDisabled else {
+                holdWhileTyping(url)
+                return
+            }
 
             guard !Self.isConflictBackup(url), isValidFileType(url) else { return }
 
@@ -116,16 +119,55 @@ class FileSystemEventManager {
         }
     }
 
-    private func recheckMovedPath(_ url: URL) {
-        guard !Self.isConflictBackup(url), storage.allowedExtensions.contains(url.pathExtension.lowercased()) else { return }
-        if let note = storage.getBy(url: url) {
-            if FileManager.default.fileExists(atPath: url.path) {
+    private func recheckPath(_ url: URL) {
+        guard !Self.isConflictBackup(url), isValidFileType(url) else { return }
+        let isThere = FileManager.default.fileExists(atPath: url.path)
+        if let note = isThere ? storage.getBy(url: url) : listedNote(at: url) {
+            if isThere {
+                note.adoptCaseOnDisk()
                 recheckNote(note)
             } else {
                 noteFileGone(note)
             }
-        } else if FileManager.default.fileExists(atPath: url.path) {
+        } else if isThere {
             importNote(url)
+        } else {
+            refreshTrashRow(afterLosing: url)
+        }
+    }
+
+    /// Paths whose events came while typing paused them. Dropped, a note
+    /// another device added or removed meanwhile was not noticed until the
+    /// next launch.
+    private var pathsHeldWhileTyping: Set<String> = []
+    private static let typingRecheckDelay: TimeInterval = 0.3
+
+    private func holdWhileTyping(_ url: URL) {
+        guard !Self.isConflictBackup(url), storage.allowedExtensions.contains(url.pathExtension.lowercased()) else { return }
+        pathsHeldWhileTyping.insert(url.path)
+        if pathsHeldWhileTyping.count == 1 { scheduleHeldPaths() }
+    }
+
+    private func scheduleHeldPaths() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.typingRecheckDelay) { [weak self] in
+            Task { @MainActor [weak self] in self?.recheckHeldPaths() }
+        }
+    }
+
+    private func recheckHeldPaths() {
+        guard !UserDataService.instance.fsUpdatesDisabled else {
+            scheduleHeldPaths()
+            return
+        }
+        let urls = pathsHeldWhileTyping.sorted().map { URL(fileURLWithPath: $0, isDirectory: false) }
+        pathsHeldWhileTyping.removeAll()
+        // What went first, so a rename finds its new name not yet listed.
+        for url in urls.filter({ Storage.isGone($0) }) + urls.filter({ !Storage.isGone($0) }) {
+            if storage.deferDuringFolderMove(at: url, handler: { [weak self] url in self?.recheckPath(url) }) { continue }
+            // The open note's own saves land here too, and the window checks
+            // that note itself when the pause ends.
+            if let open = EditTextView.note, !Storage.isGone(url), storage.getBy(url: url) === open { continue }
+            recheckPath(url)
         }
     }
 
@@ -346,7 +388,7 @@ class FileSystemEventManager {
 
     @MainActor
     private func renameNote(note: Note) {
-        if storage.deferDuringFolderMove(at: note.url, handler: { [weak self] url in self?.recheckMovedPath(url) }) { return }
+        if storage.deferDuringFolderMove(at: note.url, handler: { [weak self] url in self?.recheckPath(url) }) { return }
         if note.url == UserDataService.instance.focusOnImport {
             delegate?.fsReloadList(selecting: note) {
                 UserDataService.instance.focusOnImport = nil
@@ -496,7 +538,7 @@ class FileSystemEventManager {
 
     @MainActor
     private func reloadNote(note: Note) {
-        if storage.deferDuringFolderMove(at: note.url, handler: { [weak self] url in self?.recheckMovedPath(url) }) { return }
+        if storage.deferDuringFolderMove(at: note.url, handler: { [weak self] url in self?.recheckPath(url) }) { return }
         // Skip reload while a debounced save is pending: the disk content
         // we'd read might be from before our save lands. Re-check shortly
         // after the save fires so a real external change is not lost; a

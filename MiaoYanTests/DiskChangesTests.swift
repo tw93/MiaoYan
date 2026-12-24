@@ -356,6 +356,50 @@ final class DiskChangesTests: XCTestCase {
         XCTAssertEqual(AppEnvironment.current.versionManager.versions(for: open).count, 1)
         XCTAssertFalse(exists("Draft.md"))
     }
+
+    // MARK: - While typing
+
+    /// Typing pauses file events, and what came for other notes meanwhile
+    /// was dropped until the next launch.
+    @MainActor
+    func testChangesToOtherNotesWhileTypingAreSeenAfterThePause() async throws {
+        for name in ["Open", "Changed", "Removed", "Renamed"] { try write(name, to: "\(name).md") }
+        let storage = makeStorage()
+        let host = DiskHostStub()
+        let manager = FileSystemEventManager(storage: storage, delegate: host)
+        let changed = try note("Changed.md", in: storage)
+        let removed = try note("Removed.md", in: storage)
+        let renamed = try note("Renamed.md", in: storage)
+        EditTextView.note = try note("Open.md", in: storage)
+        let userData = AppEnvironment.current.userData
+        userData.fsUpdatesDisabled = true
+        defer {
+            userData.fsUpdatesDisabled = false
+            EditTextView.note = nil
+        }
+
+        try write("Changed on the phone", to: "Changed.md")
+        try write("Added", to: "Added.md")
+        try FileManager.default.removeItem(at: removed.url)
+        try move("Renamed.md", to: "New name.md")
+        send(.created, "Changed.md", to: manager)
+        send(.created, "Added.md", to: manager)
+        send(.removed, "Removed.md", to: manager)
+        send(.renamed, "New name.md", to: manager)
+        send(.renamed, "Renamed.md", to: manager)
+        try await wait(0.5)
+        XCTAssertEqual(changed.content.string, "Changed", "nothing is touched while typing goes on")
+        XCTAssertEqual(storage.noteList.count, 4)
+
+        userData.fsUpdatesDisabled = false
+        try await wait(0.5)
+        XCTAssertEqual(changed.content.string, "Changed on the phone")
+        XCTAssertNotNil(storage.getBy(url: library.appendingPathComponent("Added.md")))
+        XCTAssertFalse(storage.noteList.contains { $0 === removed })
+        XCTAssertEqual(renamed.title, "New name")
+        XCTAssertEqual(storage.noteList.count, 4)
+        XCTAssertEqual(host.inserted.map(\.title), ["Added"])
+    }
 }
 
 /// Records what the event manager asks a window to do.
