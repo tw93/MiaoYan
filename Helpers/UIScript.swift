@@ -19,7 +19,7 @@
     ///   type <text>               insert text at the selection
     ///   key <name>                return, tab, shift-return, shift-tab, backspace, escape
     ///   select <location> <length>, caret start|end
-    ///   menu <selector>           send a menu action, e.g. togglePreview:
+    ///   menu <selector> [tag]     send a menu action, e.g. togglePreview:, or textFinder: 12 for Replace
     ///   resize <width> <height>   the window's content size
     ///   scroll <points>           scroll the editor down (or up, negative)
     ///   shot <name>               <shots>/<name>.png, the preview's web view included
@@ -124,6 +124,8 @@
                     guard let editor, numbers.count == 2 else { return record("error select needs a location and a length") }
                     let length = (editor.string as NSString).length
                     let start = min(numbers[0], length)
+                    // Selecting text puts the focus in it, which the Format menu asks for.
+                    window?.makeFirstResponder(editor)
                     editor.setSelectedRange(NSRange(location: start, length: min(numbers[1], length - start)))
                 case "caret":
                     guard let editor else { return }
@@ -195,14 +197,18 @@
 
             /// Sends a menu action to the first object along the editor's chain
             /// that takes it, without needing the window to be key.
-            private func menu(_ name: String) {
+            private func menu(_ argument: String) {
+                let parts = argument.split(separator: " ")
+                let name = parts.first.map(String.init) ?? ""
                 let action = Selector(name)
+                let item = NSMenuItem()
+                item.tag = parts.count > 1 ? Int(parts[1]) ?? 0 : 0
                 let candidates: [AnyObject?] = [
                     editor, editor?.window?.firstResponder, window?.contentViewController, window?.windowController,
                     window?.delegate as AnyObject?, NSApp.delegate as AnyObject?,
                 ]
                 for case let target? in candidates where target.responds(to: action) {
-                    NSApp.sendAction(action, to: target, from: nil)
+                    NSApp.sendAction(action, to: target, from: item)
                     return
                 }
                 record("error nobody takes \(name)")
