@@ -468,9 +468,9 @@ new menu item and `I18n` key in all four languages; 792 quoted tokens in the gui
 
 - Audited: MiaoYan from `V4.17.0`, MiaoYan-Pro alongside it. Read-only reviews first, then the fixes, then fresh
   reviewers on each batch, whose findings are fixed too.
-- Mechanical: `check_incidents.py` 209 rows, 0 problems; SwiftLint and swift-format `--strict` clean; 873 app
+- Mechanical: `check_incidents.py` 210 rows, 0 problems; SwiftLint and swift-format `--strict` clean; 874 app
   tests and 228 core tests pass, and the key fuzz test at 20000 runs.
-- Next window from: `1b2c8d06` (the last fix of this run).
+- Next window from: `f233132a` (the last fix of this run).
 
 ### Fixed
 
@@ -494,5 +494,7 @@ new menu item and `I18n` key in all four languages; 792 quoted tokens in the gui
 ### Open
 
 - No native speaker has read the German, French and Korean.
+- A remote picture whose host neither answers nor refuses holds the page's load, so a Word export of that note ends
+  with an error after 30 seconds instead of leaving the picture out (read in the code, not met by a user).
 - Real-app checks: Quick Look in Finder; a heading clicked in the docked contents with pinyin still uncommitted; a
   note only in iCloud opened from Quick Open; an iPhone that folds.
