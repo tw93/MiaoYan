@@ -265,6 +265,21 @@ final class PreviewPatchTests: XCTestCase {
         XCTAssertEqual(given, 2)
     }
 
+    /// A table in a quote had lines as tall as its letters, so a cell that
+    /// wrapped ran together.
+    @MainActor
+    func testATableInAQuoteHasTheLineHeightOfAnyTable() async throws {
+        let table = "| a |\n|---|\n| one<br>two |"
+        let page = try await loadRenderedPage(table + "\n\n> " + table.replacingOccurrences(of: "\n", with: "\n> "))
+        let heights =
+            try await page.evaluateJavaScript(
+                "[...document.querySelectorAll('#write td')].map(c => { const s = getComputedStyle(c); return parseFloat(s.lineHeight) / parseFloat(s.fontSize); })")
+            as? [Double]
+        let ratios = try XCTUnwrap(heights)
+        XCTAssertEqual(ratios.count, 2)
+        XCTAssertEqual(ratios[0], ratios[1], accuracy: 0.05, "\(ratios)")
+    }
+
     /// Find counts what the body shows and highlights it all without
     /// changing the page; the contents list and the hidden copy of a formula
     /// each counted once more, and next then stood on nothing.

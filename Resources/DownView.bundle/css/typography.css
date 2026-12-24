@@ -290,6 +290,12 @@ a {
   line-height: 1.64;
 }
 
+/* The quote's own line height of 1 is for its bar; rows took it and wrapped
+   cells ran together. */
+.heti blockquote table {
+  line-height: 1.64;
+}
+
 blockquote blockquote {
   padding-right: 0;
 }
