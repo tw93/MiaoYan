@@ -51,9 +51,17 @@ class NotesTableView: NSTableView {
     var suppressTableFill = false
     private var scrollSaveWorkItem: DispatchWorkItem?
 
-    override func draw(_ dirtyRect: NSRect) {
+    /// Attached before the first draw: a list hidden since launch never draws,
+    /// so it had no rows, no selection stood for the open note, and leaving the
+    /// preview of another note left the editor on the one before (2026-12-25).
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        guard window != nil, dataSource !== adapter else { return }
         dataSource = adapter
         delegate = adapter
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
         backgroundColor = Theme.paneBackgroundColor
         super.draw(dirtyRect)
     }

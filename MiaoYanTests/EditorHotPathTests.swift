@@ -484,4 +484,21 @@ extension NSLayoutManager {
         getFirstUnlaidCharacterIndex(&characterIndex, glyphIndex: &glyphIndex)
         return characterIndex < location
     }
+
+    /// With the list hidden since launch the table never drew, and took no rows.
+    @MainActor
+    func testAListHiddenSinceLaunchHoldsItsRows() {
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 300), styleMask: [.titled], backing: .buffered, defer: true)
+        window.isReleasedWhenClosed = false
+        let pane = NSView(frame: NSRect(x: 0, y: 0, width: 200, height: 300))
+        pane.isHidden = true
+        let table = NotesTableView(frame: pane.bounds)
+        table.addTableColumn(NSTableColumn(identifier: .init("note")))
+        pane.addSubview(table)
+        window.contentView?.addSubview(pane)
+        let project = Project(url: FileManager.default.temporaryDirectory, label: "Hidden")
+        table.noteList = ["one", "two"].map { Note(url: project.url.appendingPathComponent("\($0).md"), with: project) }
+        table.reloadData()
+        XCTAssertEqual(table.numberOfRows, 2)
+    }
 }
