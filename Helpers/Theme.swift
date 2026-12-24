@@ -586,6 +586,7 @@ enum MiaoYanAlert {
     static func style(_ alert: NSAlert) {
         alert.layout()
         guard let content = alert.window.contentView else { return }
+        makeRoomForLastLine(alert, in: content)
         var stack = [content]
         while let view = stack.popLast() {
             if let field = view as? NSTextField, field.stringValue == alert.messageText {
@@ -612,6 +613,29 @@ enum MiaoYanAlert {
         content.layer?.backgroundColor = Theme.paper.resolvedColor(for: alert.window.effectiveAppearance).cgColor
         content.layer?.cornerRadius = radius
         content.layer?.cornerCurve = .continuous
+    }
+
+    /// Some languages get an alert whose text is a fraction of a point wide
+    /// (263.5 in French). AppKit measures it at that width and draws it at the
+    /// whole point below, where a line that just fitted wraps and the last one
+    /// is cut off. A trailing newline has AppKit lay out one line more.
+    private static func makeRoomForLastLine(_ alert: NSAlert, in content: NSView) {
+        var stack = [content]
+        var short: Set<String> = []
+        while let view = stack.popLast() {
+            if let field = view as? NSTextField, losesLastLine(field) { short.insert(field.stringValue) }
+            stack.append(contentsOf: view.subviews)
+        }
+        guard !short.isEmpty else { return }
+        if short.contains(alert.messageText) { alert.messageText += "\n" }
+        if short.contains(alert.informativeText) { alert.informativeText += "\n" }
+        alert.layout()
+    }
+
+    static func losesLastLine(_ field: NSTextField) -> Bool {
+        guard let cell = field.cell, cell.wraps, !field.stringValue.isEmpty else { return false }
+        let drawn = NSRect(x: 0, y: 0, width: field.bounds.width.rounded(.down), height: .greatestFiniteMagnitude)
+        return cell.cellSize(forBounds: drawn).height > field.bounds.height + 1
     }
 
     static func present(

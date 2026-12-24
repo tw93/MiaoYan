@@ -140,6 +140,21 @@ final class TitleInputTests: XCTestCase {
     }
 
     @MainActor
+    func testAnAlertLineThatOnlyFitsAFractionWiderIsGivenRoom() throws {
+        // Text whose own width ends in a fraction, so the whole point below it wraps.
+        let field = try XCTUnwrap(
+            (1...40).lazy.map { NSTextField(wrappingLabelWithString: "Tsanger " + String(repeating: "i", count: $0)) }.first {
+                let width = $0.cell?.cellSize.width ?? 0
+                return width - width.rounded(.down) >= 0.25
+            })
+        let size = try XCTUnwrap(field.cell?.cellSize)
+        field.setFrameSize(size)
+        XCTAssertTrue(MiaoYanAlert.losesLastLine(field))
+        field.setFrameSize(NSSize(width: size.width.rounded(.up), height: size.height))
+        XCTAssertFalse(MiaoYanAlert.losesLastLine(field))
+    }
+
+    @MainActor
     private func withTitleEditor(_ body: (ViewController, NSTextView) throws -> Void) throws {
         let previousNote = EditTextView.note
         let previousLanguage = UserDefaults.standard.object(forKey: "defaultLanguage")
