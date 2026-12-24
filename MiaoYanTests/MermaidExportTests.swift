@@ -1339,7 +1339,9 @@ final class MermaidExportTests: XCTestCase {
             let url = tempDirectory.appendingPathComponent("plantuml-\(drawable).html")
             try page.write(to: url, atomically: true, encoding: .utf8)
             webView.loadFileURL(url, allowingReadAccessTo: URL(fileURLWithPath: "/"))
-            try await waitFor(webView, "document.readyState === 'complete' && !!window.MiaoYanWordExport")
+            // Not `complete`, which waits for the picture: behind a proxy its
+            // host takes a minute to be refused.
+            try await waitFor(webView, "document.readyState !== 'loading' && !!window.MiaoYanWordExport")
             let svgs = drawable ? ["https://plantuml.invalid/a": Data(Self.svg(90, 60).utf8).base64EncodedString()] : [:]
             let result = try await webView.callAsyncJavaScript(
                 "return await window.MiaoYanWordExport.exportDocx(options);", arguments: ["options": ["title": "T", "images": [:], "svgs": svgs] as [String: Any]],

@@ -377,7 +377,9 @@ final class EditorDropTests: XCTestCase {
 
         // The same link pasted again while the upload runs.
         editor.insertText("\n\n" + link, replacementRange: NSRange(location: (editor.string as NSString).length, length: 0))
-        try await Task.sleep(nanoseconds: 1_500_000_000)
+        // The uploader is a new script, which macOS may look at before it runs.
+        let deadline = Date().addingTimeInterval(10)
+        while note.content.string.contains("](/i/"), Date() < deadline { try await Task.sleep(nanoseconds: 50_000_000) }
         withExtendedLifetime(manager) {}
 
         XCTAssertFalse(editor.string.contains("](/i/"), editor.string)
