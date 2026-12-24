@@ -59,6 +59,38 @@ final class QuickLookMarkdownRendererTests: XCTestCase {
         XCTAssertFalse(html.contains("<script>alert('xss')</script>"))
     }
 
+    func testAlertsFollowThePreviewsRule() {
+        func body(_ markdown: String) -> String {
+            let html = QuickLookMarkdownRenderer.renderDocument(markdown: markdown, title: nil)
+            return String(html[html.range(of: "<article")!.lowerBound..<html.range(of: "</article>")!.upperBound])
+        }
+        XCTAssertTrue(body("> [!note]\n> Lowercase.").contains("markdown-alert-note"))
+        XCTAssertTrue(body("> [!WARNING] On the same line.").contains("markdown-alert-warning"))
+        XCTAssertTrue(body("> [!TIP]\n>\n> - A list after a blank line.").contains("markdown-alert-tip"))
+        XCTAssertFalse(body("> [!NOTE]: glued to text").contains("markdown-alert-note"))
+
+        let nested = body("> [!NOTE]\n> Outer.\n>\n> > Inner quote.\n>\n> After it.")
+        let after = nested.range(of: "After it.")!.lowerBound
+        XCTAssertGreaterThan(nested.range(of: "</div>")!.lowerBound, after, "the alert ends after its last line, not at the inner quote")
+        XCTAssertEqual(nested.components(separatedBy: "<blockquote").count, nested.components(separatedBy: "</blockquote>").count)
+    }
+
+    func testEmptyAndLooseTaskItemsDrawTheirBoxes() {
+        let empty = QuickLookMarkdownRenderer.renderDocument(markdown: "- [ ]\n- [x]\n- [ ] text", title: nil)
+        XCTAssertFalse(empty.contains("<li>["))
+        XCTAssertEqual(empty.components(separatedBy: "<input type=\"checkbox\"").count - 1, 3)
+
+        let loose = QuickLookMarkdownRenderer.renderDocument(markdown: "- [ ] one\n\n- [x] two", title: nil)
+        XCTAssertNotNil(loose.range(of: #"<li><p><input type="checkbox"[^>]*/>\s*one"#, options: .regularExpression), loose)
+    }
+
+    func testAWikilinksBarDoesNotSplitATableCell() {
+        let html = QuickLookMarkdownRenderer.renderDocument(
+            markdown: "| Note | Who |\n| --- | --- |\n| [[Plan|the plan]] | Ann |\n\n`[[A|B]]`", title: nil)
+        XCTAssertTrue(html.contains("<td>the plan</td>\n<td>Ann</td>"), html)
+        XCTAssertTrue(html.contains("<code>[[A|B]]</code>"))
+    }
+
     func testReplacesLocalImagesWithQuietPillsAndKeepsRemoteImages() {
         let markdown = """
             ![MiaoYan Shot](assets/shot.png)

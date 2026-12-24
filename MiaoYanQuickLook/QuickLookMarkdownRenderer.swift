@@ -15,10 +15,12 @@ enum QuickLookMarkdownRenderer {
         let bodyMarkdown = String(bodySlice)
         let stats = NoteStatistics.measure(markdown)
 
-        let rawHTML = renderKeepingEscapedEquals(bodyMarkdown)
+        // `[[Note|label]]` shows its label, before a table reads the bar as a cell's edge.
+        let rawHTML = renderKeepingEscapedEquals(WikilinkEditing.flattenForExport(in: bodyMarkdown))
         let highlightedHTML = QuickLookSyntaxHighlighter.highlightCodeBlocks(in: rawHTML)
-        let alertsHTML = transformGitHubAlerts(in: highlightedHTML)
-        let marksHTML = HighlightMarks.render(in: alertsHTML)
+        let alertsHTML = RenderedBlocks.gitHubAlerts(in: RenderedBlocks.looseTaskItems(in: highlightedHTML))
+        let tasksHTML = RenderedBlocks.emptyTaskItems(in: alertsHTML)
+        let marksHTML = HighlightMarks.render(in: tasksHTML)
         let cjkHTML = Emphasis.markCJK(in: marksHTML, hanLanguage: "zh")
         let tablesHTML = wrapTablesForScroll(in: cjkHTML)
         let bodyHTML = replaceLocalImagesWithPlaceholders(in: tablesHTML).replacingOccurrences(of: escapedEquals, with: "=")
@@ -126,83 +128,6 @@ enum QuickLookMarkdownRenderer {
             </details>
 
             """
-    }
-
-    private static func transformGitHubAlerts(in html: String) -> String {
-        let pattern = #"<blockquote>\s*<p>\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\](?:<br\s*/?>|\r?\n)([\s\S]*?)</blockquote>"#
-        guard let regex = try? NSRegularExpression(pattern: pattern, options: []) else { return html }
-        var output = html
-        let matches = regex.matches(in: html, options: [], range: NSRange(html.startIndex..., in: html))
-        for match in matches.reversed() {
-            guard
-                let fullRange = Range(match.range, in: output),
-                let kindRange = Range(match.range(at: 1), in: output),
-                let restRange = Range(match.range(at: 2), in: output)
-            else { continue }
-            let kind = String(output[kindRange]).lowercased()
-            let title = kind.prefix(1).uppercased() + kind.dropFirst()
-            let icon = alertIconSVG(for: kind)
-            let rest = String(output[restRange]).trimmingCharacters(in: .whitespacesAndNewlines)
-            let replacement = """
-                <div class="markdown-alert markdown-alert-\(kind)">
-                <p class="markdown-alert-title">\(icon)\(title)</p>
-                <p>\(rest)
-                </div>
-                """
-            output.replaceSubrange(fullRange, with: replacement)
-        }
-        return output
-    }
-
-    private static func alertIconSVG(for kind: String) -> String {
-        let path: String
-        switch kind {
-        case "tip":
-            path =
-                "M8 1.5c-2.363 0-4 1.69-4 3.75 0 .984.424 1.625.984 2.304l.214.253"
-                + "c.223.264.47.556.673.848.284.411.537.896.621 1.49a.75.75 0 0 1-1.484.211"
-                + "c-.04-.282-.163-.547-.37-.847a8.456 8.456 0 0 0-.542-.68"
-                + "c-.084-.1-.173-.205-.268-.32C3.201 7.75 2.5 6.766 2.5 5.25"
-                + " 2.5 2.31 4.863 0 8 0s5.5 2.31 5.5 5.25c0 1.516-.701 2.5-1.328 3.259"
-                + "-.095.115-.184.22-.268.319-.207.245-.383.453-.541.681"
-                + "-.208.3-.33.565-.37.847a.751.751 0 0 1-1.485-.212"
-                + "c.084-.593.337-1.078.621-1.489.203-.292.45-.584.673-.848"
-                + ".075-.088.147-.173.213-.253.561-.679.985-1.32.985-2.304"
-                + " 0-2.06-1.637-3.75-4-3.75ZM5.75 12h4.5a.75.75 0 0 1 0 1.5h-4.5"
-                + "a.75.75 0 0 1 0-1.5ZM6 15.25a.75.75 0 0 1 .75-.75h2.5"
-                + "a.75.75 0 0 1 0 1.5h-2.5a.75.75 0 0 1-.75-.75Z"
-        case "important":
-            path =
-                "M0 1.75C0 .784.784 0 1.75 0h12.5C15.216 0 16 .784 16 1.75v9.5"
-                + "A1.75 1.75 0 0 1 14.25 13H8.06l-2.573 2.573A1.458 1.458 0 0 1 3 14.543V13"
-                + "H1.75A1.75 1.75 0 0 1 0 11.25Zm1.75-.25a.25.25 0 0 0-.25.25v9.5"
-                + "c0 .138.112.25.25.25h2a.75.75 0 0 1 .75.75v2.19l2.72-2.72"
-                + "a.749.749 0 0 1 .53-.22h6.5a.25.25 0 0 0 .25-.25v-9.5"
-                + "a.25.25 0 0 0-.25-.25Zm7 2.25v2.5a.75.75 0 0 1-1.5 0v-2.5"
-                + "a.75.75 0 0 1 1.5 0ZM9 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"
-        case "warning":
-            path =
-                "M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378"
-                + "A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Z"
-                + "m1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164"
-                + "a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5"
-                + "a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"
-        case "caution":
-            path =
-                "M4.47.22A.749.749 0 0 1 5 0h6c.199 0 .389.079.53.22l4.25 4.25"
-                + "c.141.14.22.331.22.53v6a.749.749 0 0 1-.22.53l-4.25 4.25"
-                + "A.749.749 0 0 1 11 16H5a.749.749 0 0 1-.53-.22L.22 11.53"
-                + "A.749.749 0 0 1 0 11V5c0-.199.079-.389.22-.53Zm.84 1.28L1.5 5.31v5.38"
-                + "l3.81 3.81h5.38l3.81-3.81V5.31L10.69 1.5ZM8 4a.75.75 0 0 1 .75.75v3.5"
-                + "a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 8 4Zm0 8a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"
-        default:
-            path =
-                "M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13"
-                + " 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75"
-                + "h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25"
-                + "a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"
-        }
-        return "<svg class=\"markdown-alert-icon\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"\(path)\"/></svg>"
     }
 
     private static func wrapTablesForScroll(in html: String) -> String {
@@ -497,9 +422,9 @@ enum QuickLookMarkdownRenderer {
           font-weight: 600;
         }
         .heti ul, .heti ol { padding-left: 1.5em; margin: 0.85em 0; }
-        .heti ul:has(> li > input[type="checkbox"]) { padding-left: 0.15em; list-style: none; }
+        .heti ul:has(> li > input[type="checkbox"], > li > p > input[type="checkbox"]) { padding-left: 0.15em; list-style: none; }
         .heti li { margin: 0.32em 0; }
-        .heti li:has(> input[type="checkbox"]) { list-style: none; }
+        .heti li:has(> input[type="checkbox"], > p > input[type="checkbox"]) { list-style: none; }
         .heti input[type="checkbox"] {
           -webkit-appearance: none;
           appearance: none;
