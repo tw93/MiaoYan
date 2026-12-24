@@ -219,3 +219,23 @@ note which rows it finds. `Introduced` is kept when known, for the time a defect
 | I-185 | 2026-12-24 | Mac: rows of a table inside a quote ran together in the preview (review) | unknown | 7999afee | unit | `testATableInAQuoteHasTheLineHeightOfAnyTable` |
 | I-186 | 2026-12-24 | Mac: a PDF was always A4, also where the region prints on Letter (review) | b6bc3766 | 683174d0 | unit | `testAPdfFollowsTheRegionsPaperAndKeepsWideContentOnIt` |
 | I-187 | 2026-12-24 | Mac: Quick Look drew alerts, empty task boxes and wikilinks in tables unlike the preview (review) | unknown | d40ba8f8 | unit | `testAlertsFollowThePreviewsRule`, `testEmptyAndLooseTaskItemsDrawTheirBoxes`, `testAWikilinksBarDoesNotSplitATableCell` |
+| I-188 | 2026-12-24 | Mac: keys typed in a preview edited the note hidden behind it (review) | 90399d1a | 92c94016 | unit | `testTheHiddenEditorNeverTakesTheFocusInAPreview` |
+| I-189 | 2026-12-24 | Mac: the list's search field acted on keys an input method was using (review) | 90399d1a | 92c94016 | unit | `testTheSearchFieldLeavesAnInputMethodItsKeys` |
+| I-190 | 2026-12-24 | Mac: Shift with an arrow key lost the note list's extended selection (review) | unknown | 92c94016 | unit | `testShiftArrowKeepsTheListsExtendedSelection` |
+| I-191 | 2026-12-24 | Mac: Format, Code Block opened its fence in the middle of a line (review) | 90399d1a | 85c6b693 | unit | `testCodeBlockGoesOnLinesOfItsOwn` |
+| I-192 | 2026-12-24 | Mac: Format, Todo ignored a list marker and every selected line but the first (review) | 90399d1a | 85c6b693 | unit | `testTodoTakesAnItemsMarkerAndEverySelectedLine` |
+| I-193 | 2026-12-24 | Mac: a second Bold added more marks and dropped the selection (review) | 90399d1a | 85c6b693 | unit | `testAMarkComesOffAgainKeepsTheSelectionAndUndoesInOneStep` |
+| I-194 | 2026-12-24 | Mac: spelling choices were gone after a restart (review) | bd857219 | bb6e79ab | unit | `testSpellingChoicesStartOffAndSurviveALaunch` |
+| I-195 | 2026-12-24 | Mac: Return and Escape did nothing in the replace field (review) | 4a5ecaae | 54ccd9eb | unit | `testReplaceFieldReplacesOnReturnAndClosesOnEscape` |
+| I-196 | 2026-12-24 | Mac: a Quick Input template was written only after another key (review) | f5734bbc | fdd6f882 | unit | `testQuickInputWritesTheTemplateAtOnce` |
+| I-197 | 2026-12-24 | Mac: Command-Period closed the note (review) | 90399d1a | 1bcb5b81 | unit | `testCommandPeriodCancelsButNeverClosesTheNote` |
+| I-198 | 2026-12-24 | Mac: a search listed no more than 100 notes and did not say so (review) | unknown | 1e850d76 | unit | `testASearchListsEveryMatchInTheText` |
+| I-199 | 2026-12-24 | Mac: text in the find bar's fields started on their rounded edge (review) | unknown | 370cb1c5 | unit | `testTheFindBarsTextStartsInsideItsFields` |
+| I-200 | 2026-12-24 | Mac: text typed around a rename, move or delete made outside the app was lost (review) | unknown | c3b2b90c | unit | `testTextTypedAroundAnOutsideRenameGoesIntoTheRenamedFile` |
+| I-201 | 2026-12-24 | Mac: version history stayed behind when a file was renamed outside the app (review) | b7ef04b3 | aaf1fc25 | unit | `testVersionHistoryFollowsAnOutsideRenameOfAnUnopenedNote` |
+| I-202 | 2026-12-24 | Mac: changes to other notes that came while typing were not noticed (review) | 421f477c | 8c103ce4 | unit | `testChangesToOtherNotesWhileTypingAreSeenAfterThePause` |
+| I-203 | 2026-12-24 | Mac: folders added, renamed or deleted outside the app showed only after a restart (review) | abdb2947 | f7d063e6 | unit | `testTheSystemsOwnEventsBringAFolderAndTakeItAway` |
+| I-204 | 2026-12-24 | Mac: every save failed for a note whose name is near 255 bytes (review) | 3b4efb04 | 3c4c8e13 | unit | `testANoteWithTheLongestNameStillSaves` |
+| I-205 | 2026-12-24 | Mac: with the chosen notes folder missing, another library opened without a word (review) | unknown | aa52b186 | unit | `testAMissingLibraryIsNeverReplacedByTheDefaultOne` |
+| I-206 | 2026-12-24 | `miao search` read the query as a pattern when ripgrep was not installed (review) | ad4a2e30 | 52b1e1fd | unit | `test_a_query_is_text_and_not_a_pattern` |
+| I-207 | 2026-12-24 | Mac: text typed in a note whose name another file had just taken went over that file (review) | unknown | 69cb3efb | unit | `testTextTypedGoesToItsOwnFileWhenItsNameIsTakenByAnother` |
