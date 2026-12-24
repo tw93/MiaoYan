@@ -577,7 +577,7 @@ public enum LineEdits {
     }
 
     /// One line cut into its indent, `>` markers, block marker and words.
-    private struct Line {
+    struct Line {
         var indent = ""
         var quote = ""
         var marker = ""
