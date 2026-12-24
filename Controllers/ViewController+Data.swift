@@ -277,12 +277,11 @@ extension ViewController {
                 loadedText: needsBody && note.isContentLoaded ? note.content.string : nil
             )
         }
-        let limit = isSearch ? 100 : Int.max
         let cancellation = SearchCancellation(operation)
 
         Task { @MainActor [weak self] in
             let matches = await Task.detached(priority: .userInitiated) {
-                NoteContentMatcher.match(candidates, terms: terms, limit: limit, isCancelled: { cancellation.isCancelled })
+                NoteContentMatcher.match(candidates, terms: terms, limit: .max, isCancelled: { cancellation.isCancelled })
             }.value
 
             guard let self, !operation.isCancelled else {

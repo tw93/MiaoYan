@@ -214,6 +214,34 @@ final class MainWindowKeysTests: XCTestCase {
         }
     }
 
+    /// A search stopped at 100 notes matched by their text and did not say
+    /// so. They were taken in the library's order, before the newest go
+    /// first, so the note written last could be the one left out.
+    @MainActor
+    func testASearchListsEveryMatchInTheText() throws {
+        try withListedNotes { vc, _ in
+            let library = vc.storage.noteList
+            let filtered = vc.filteredNoteList
+            defer {
+                vc.storage.noteList = library
+                vc.filteredNoteList = filtered
+            }
+            let project = Project(url: tempDir, label: "keys", isRoot: true)
+            vc.storage.noteList = try (0..<130).map { number in
+                let url = tempDir.appendingPathComponent("n\(number).md")
+                try "a needle here".write(to: url, atomically: true, encoding: .utf8)
+                let note = Note(url: url, with: project)
+                note.modifiedLocalAt = Date(timeIntervalSince1970: TimeInterval(number))
+                return note
+            }
+            let done = expectation(description: "searched")
+            vc.updateTable(search: true, searchText: "needle", projects: [project]) { done.fulfill() }
+            wait(for: [done], timeout: 10)
+            XCTAssertEqual(vc.notesTableView.noteList.count, 130)
+            XCTAssertEqual(vc.notesTableView.noteList.first?.url.lastPathComponent, "n129.md")
+        }
+    }
+
     /// VoiceOver said nothing when a toast came and went.
     @MainActor
     func testEveryToastIsSpoken() {
