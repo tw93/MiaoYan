@@ -134,6 +134,22 @@ enum FormattingAction {
     }
 }
 
+// MARK: - Line Menu Actions
+
+/// Format > Heading 1 to Divider, by the edits the iPhone's bar makes. They
+/// go to the first responder, as the Table menu's do.
+extension EditTextView {
+    @IBAction func headingMenu(_ sender: NSMenuItem) { formatLines(.line(.heading(sender.tag))) }
+    @IBAction func bulletedListMenu(_ sender: Any) { formatLines(.line(.bullet)) }
+    @IBAction func numberedListMenu(_ sender: Any) { formatLines(.line(.numbered)) }
+    @IBAction func quoteMenu(_ sender: Any) { formatLines(.line(.quote)) }
+    @IBAction func dividerMenu(_ sender: Any) { formatLines(.divider) }
+
+    private func formatLines(_ action: FormattingAction) {
+        EditorMenuManager(textView: self).performFormattingAction(action)
+    }
+}
+
 // MARK: - Table Menu Actions
 
 /// Format > Table. The items go to the first responder, so they reach the

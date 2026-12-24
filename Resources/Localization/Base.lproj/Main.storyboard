@@ -252,7 +252,7 @@ CA
                                                 <action selector="toggleSidebarPanel:" target="Ady-hI-5gd" id="fCd-4G-Daa"/>
                                             </connections>
                                         </menuItem>
-                                        <menuItem title="Hide/Show NoteList" keyEquivalent="2" id="WHt-T4-l9c">
+                                        <menuItem title="Hide/Show Note List" keyEquivalent="2" id="WHt-T4-l9c">
                                             <connections>
                                                 <action selector="toggleNoteList:" target="Ady-hI-5gd" id="G22-P2-hks"/>
                                             </connections>
@@ -272,7 +272,7 @@ CA
                                                 <action selector="toggleSplitMode:" target="Ady-hI-5gd" id="Act-Tgl-Spl"/>
                                             </connections>
                                         </menuItem>
-                                        <menuItem title="Toggle TOC" image="list.bullet" catalog="system" keyEquivalent="5" identifier="viewMenu.toggleTOC" id="Tgl-TOC-Menu">
+                                        <menuItem title="Table of Contents" image="list.bullet" catalog="system" keyEquivalent="5" identifier="viewMenu.toggleTOC" id="Tgl-TOC-Menu">
                                             <connections>
                                                 <action selector="toggleTOC:" target="N0L-g4-qwj" id="Act-Tgl-TOC"/>
                                             </connections>
@@ -329,7 +329,7 @@ CA
                                                 <action selector="underlineMenu:" target="N0L-g4-qwj" id="yrX-J3-OGF"/>
                                             </connections>
                                         </menuItem>
-                                        <menuItem title="Deleteline" keyEquivalent="X" id="Jwm-Wb-uwl">
+                                        <menuItem title="Strikethrough" keyEquivalent="X" id="Jwm-Wb-uwl">
                                             <connections>
                                                 <action selector="deletelineMenu:" target="N0L-g4-qwj" id="1hN-4O-b5m"/>
                                             </connections>
@@ -354,9 +354,53 @@ CA
                                                 <action selector="codeBlockMenu:" target="N0L-g4-qwj" id="CdB-Blk-Act"/>
                                             </connections>
                                         </menuItem>
-                                        <menuItem title="Tab Quick Input" image="wand.and.sparkles" catalog="system" id="xgO-jF-1ab">
+                                        <menuItem isSeparatorItem="YES" id="Fmt-S1-Itm"/>
+                                        <menuItem title="Heading 1" tag="1" keyEquivalent="1" identifier="formatMenu.heading1" id="Fmt-H1-Itm">
+                                            <modifierMask key="keyEquivalentModifierMask" control="YES" command="YES"/>
+                                            <connections>
+                                                <action selector="headingMenu:" target="Ady-hI-5gd" id="Fmt-H1-Act"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Heading 2" tag="2" keyEquivalent="2" identifier="formatMenu.heading2" id="Fmt-H2-Itm">
+                                            <modifierMask key="keyEquivalentModifierMask" control="YES" command="YES"/>
+                                            <connections>
+                                                <action selector="headingMenu:" target="Ady-hI-5gd" id="Fmt-H2-Act"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Heading 3" tag="3" keyEquivalent="3" identifier="formatMenu.heading3" id="Fmt-H3-Itm">
+                                            <modifierMask key="keyEquivalentModifierMask" control="YES" command="YES"/>
+                                            <connections>
+                                                <action selector="headingMenu:" target="Ady-hI-5gd" id="Fmt-H3-Act"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Bulleted List" id="Fmt-Bl-Itm">
                                             <modifierMask key="keyEquivalentModifierMask"/>
-                                            <menu key="submenu" title="Tab Quick Input" id="1bu-5n-fpO">
+                                            <connections>
+                                                <action selector="bulletedListMenu:" target="Ady-hI-5gd" id="Fmt-Bl-Act"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Numbered List" id="Fmt-Nl-Itm">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="numberedListMenu:" target="Ady-hI-5gd" id="Fmt-Nl-Act"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Quote" id="Fmt-Qt-Itm">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="quoteMenu:" target="Ady-hI-5gd" id="Fmt-Qt-Act"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Divider" id="Fmt-Dv-Itm">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="dividerMenu:" target="Ady-hI-5gd" id="Fmt-Dv-Act"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem isSeparatorItem="YES" id="Fmt-S2-Itm"/>
+                                        <menuItem title="Quick Input" image="wand.and.sparkles" catalog="system" id="xgO-jF-1ab">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <menu key="submenu" title="Quick Input" id="1bu-5n-fpO">
                                                 <items>
                                                     <menuItem title="/time - Current Time" id="fWx-6p-Qn4">
                                                         <modifierMask key="keyEquivalentModifierMask"/>
@@ -1209,7 +1253,7 @@ CA
                             </connections>
                         </menuItem>
                         <menuItem isSeparatorItem="YES" id="fyq-Vp-Cdw"/>
-                        <menuItem title="Pin/unpin" keyEquivalent="P" id="jFN-Dp-LON">
+                        <menuItem title="Pin/Unpin" keyEquivalent="P" id="jFN-Dp-LON">
                             <modifierMask key="keyEquivalentModifierMask" shift="YES" command="YES"/>
                             <connections>
                                 <action selector="pinMenu:" target="XfG-lQ-9wD" id="n3K-Qd-LrZ"/>

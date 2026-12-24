@@ -188,7 +188,7 @@
 /* Class = "NSMenuItem"; title = "Toggle Split View"; ObjectID = "Tgl-Spl-View"; */
 "Tgl-Spl-View.title" = "Alternar vista dividida";
 
-/* Class = "NSMenuItem"; title = "Toggle TOC"; ObjectID = "Tgl-TOC-Menu"; */
+/* Class = "NSMenuItem"; title = "Table of Contents"; ObjectID = "Tgl-TOC-Menu"; */
 "Tgl-TOC-Menu.title" = "Alternar índice";
 
 /* Class = "NSMenuItem"; title = "Zoom In"; ObjectID = "Zoom-In-Menu"; */
@@ -266,7 +266,7 @@
 /* Class = "NSMenuItem"; title = "18"; ObjectID = "J0P-Qc-LaU"; */
 "J0P-Qc-LaU.title" = "18";
 
-/* Class = "NSMenuItem"; title = "Deleteline"; ObjectID = "Jwm-Wb-uwl"; */
+/* Class = "NSMenuItem"; title = "Strikethrough"; ObjectID = "Jwm-Wb-uwl"; */
 "Jwm-Wb-uwl.title" = "Tachado";
 
 /* Class = "NSMenu"; title = "Export"; ObjectID = "LoU-Gc-oM3"; */
@@ -395,7 +395,7 @@
 /* Class = "NSMenu"; title = "Edit"; ObjectID = "W48-6f-4Dl"; */
 "W48-6f-4Dl.title" = "Editar";
 
-/* Class = "NSMenuItem"; title = "Hide/Show NoteList"; ObjectID = "WHt-T4-l9c"; */
+/* Class = "NSMenuItem"; title = "Hide/Show Note List"; ObjectID = "WHt-T4-l9c"; */
 "WHt-T4-l9c.title" = "Ocultar/Mostrar lista de notas";
 
 /* Class = "NSMenuItem"; title = "Paste and Match Style"; ObjectID = "WeT-3V-zwk"; */
@@ -536,7 +536,7 @@
 /* Class = "NSMenuItem"; title = "Clean Typography"; ObjectID = "tyC-le-mn1"; */
 "tyC-le-mn1.title" = "Limpiar tipografía";
 
-/* Class = "NSMenuItem"; title = "Pin/unpin"; ObjectID = "jFN-Dp-LON"; */
+/* Class = "NSMenuItem"; title = "Pin/Unpin"; ObjectID = "jFN-Dp-LON"; */
 "jFN-Dp-LON.title" = "Fijar/Desfijar";
 
 /* Class = "NSMenuItem"; title = "Rename"; ObjectID = "jLq-8F-n0X"; */
@@ -737,3 +737,24 @@
 
 /* Class = "NSMenuItem"; title = "Correct Spelling Automatically"; ObjectID = "Spl-aC-r08"; */
 "Spl-aC-r08.title" = "Corregir ortografía automáticamente";
+
+/* Class = "NSMenuItem"; title = "Heading 1"; ObjectID = "Fmt-H1-Itm"; */
+"Fmt-H1-Itm.title" = "Título 1";
+
+/* Class = "NSMenuItem"; title = "Heading 2"; ObjectID = "Fmt-H2-Itm"; */
+"Fmt-H2-Itm.title" = "Título 2";
+
+/* Class = "NSMenuItem"; title = "Heading 3"; ObjectID = "Fmt-H3-Itm"; */
+"Fmt-H3-Itm.title" = "Título 3";
+
+/* Class = "NSMenuItem"; title = "Bulleted List"; ObjectID = "Fmt-Bl-Itm"; */
+"Fmt-Bl-Itm.title" = "Lista con viñetas";
+
+/* Class = "NSMenuItem"; title = "Numbered List"; ObjectID = "Fmt-Nl-Itm"; */
+"Fmt-Nl-Itm.title" = "Lista numerada";
+
+/* Class = "NSMenuItem"; title = "Quote"; ObjectID = "Fmt-Qt-Itm"; */
+"Fmt-Qt-Itm.title" = "Cita";
+
+/* Class = "NSMenuItem"; title = "Divider"; ObjectID = "Fmt-Dv-Itm"; */
+"Fmt-Dv-Itm.title" = "Separador";

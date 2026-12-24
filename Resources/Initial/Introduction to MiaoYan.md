@@ -75,7 +75,7 @@ The [iPhone and iPad apps](https://apps.apple.com/app/miaoyan/id6759252269) open
 <summary>More to know</summary>
 
 - Press `⌘5`, or hover the slim handle near the top right in preview, for the table of contents; any note with two or more headings gets one
-- `Format > Tab Quick Input` lists every template; built in are `/time`, `/table`, `/img`, `/video`, `/markmap`, `/mermaid`, `/plantuml`, `/fold`, `/task`
+- `Format > Quick Input` lists every template; built in are `/time`, `/table`, `/img`, `/video`, `/markmap`, `/mermaid`, `/plantuml`, `/fold`, `/task`
 - After pasting plain text, `⇧⌘L` tidies headings, lists and blank lines
 - Return inside a list or to-do item continues it; Return twice goes back to a plain paragraph
 - MiaoYan PPT works on notes with `---` separators; Return shows the outline and `Esc` leaves. See the [Reveal](https://revealjs.com/markdown/) docs for more

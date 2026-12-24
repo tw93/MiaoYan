@@ -24,10 +24,10 @@
 "2Ci-Yj-aWK.title" = "新規作成";
 
 /* Class = "NSMenuItem"; title = "Quick Input"; ObjectID = "xgO-jF-1ab"; */
-"xgO-jF-1ab.title" = "Tabクイック入力";
+"xgO-jF-1ab.title" = "クイック入力";
 
 /* Class = "NSMenu"; title = "Quick Input"; ObjectID = "1bu-5n-fpO"; */
-"1bu-5n-fpO.title" = "Tabクイック入力";
+"1bu-5n-fpO.title" = "クイック入力";
 
 /* Class = "NSMenuItem"; title = "/time - Current Time"; ObjectID = "fWx-6p-Qn4"; */
 "fWx-6p-Qn4.title" = "/time - 現在時刻";
@@ -188,7 +188,7 @@
 /* Class = "NSMenuItem"; title = "Toggle Split View"; ObjectID = "Tgl-Spl-View"; */
 "Tgl-Spl-View.title" = "分割表示を切り替え";
 
-/* Class = "NSMenuItem"; title = "Toggle TOC"; ObjectID = "Tgl-TOC-Menu"; */
+/* Class = "NSMenuItem"; title = "Table of Contents"; ObjectID = "Tgl-TOC-Menu"; */
 "Tgl-TOC-Menu.title" = "目次の表示切替";
 
 /* Class = "NSMenuItem"; title = "Zoom In"; ObjectID = "Zoom-In-Menu"; */
@@ -266,7 +266,7 @@
 /* Class = "NSMenuItem"; title = "18"; ObjectID = "J0P-Qc-LaU"; */
 "J0P-Qc-LaU.title" = "18";
 
-/* Class = "NSMenuItem"; title = "Deleteline"; ObjectID = "Jwm-Wb-uwl"; */
+/* Class = "NSMenuItem"; title = "Strikethrough"; ObjectID = "Jwm-Wb-uwl"; */
 "Jwm-Wb-uwl.title" = "取り消し線";
 
 /* Class = "NSMenu"; title = "Export"; ObjectID = "LoU-Gc-oM3"; */
@@ -395,8 +395,8 @@
 /* Class = "NSMenu"; title = "Edit"; ObjectID = "W48-6f-4Dl"; */
 "W48-6f-4Dl.title" = "編集";
 
-/* Class = "NSMenuItem"; title = "Hide/Show NoteList"; ObjectID = "WHt-T4-l9c"; */
-"WHt-T4-l9c.title" = "リストバーの表示／非表示";
+/* Class = "NSMenuItem"; title = "Hide/Show Note List"; ObjectID = "WHt-T4-l9c"; */
+"WHt-T4-l9c.title" = "ノート一覧の表示／非表示";
 
 /* Class = "NSMenuItem"; title = "Paste and Match Style"; ObjectID = "WeT-3V-zwk"; */
 "WeT-3V-zwk.title" = "ペーストしてスタイルを合わせる";
@@ -536,8 +536,8 @@
 /* Class = "NSMenuItem"; title = "Clean Typography"; ObjectID = "tyC-le-mn1"; */
 "tyC-le-mn1.title" = "組版クリーンアップ";
 
-/* Class = "NSMenuItem"; title = "Pin/unpin"; ObjectID = "jFN-Dp-LON"; */
-"jFN-Dp-LON.title" = "ピン/トップから外す";
+/* Class = "NSMenuItem"; title = "Pin/Unpin"; ObjectID = "jFN-Dp-LON"; */
+"jFN-Dp-LON.title" = "ピン留め／ピン留め解除";
 
 /* Class = "NSMenuItem"; title = "Rename"; ObjectID = "jLq-8F-n0X"; */
 "jLq-8F-n0X.title" = "名前変更";
@@ -737,3 +737,24 @@
 
 /* Class = "NSMenuItem"; title = "Correct Spelling Automatically"; ObjectID = "Spl-aC-r08"; */
 "Spl-aC-r08.title" = "スペルを自動的に修正";
+
+/* Class = "NSMenuItem"; title = "Heading 1"; ObjectID = "Fmt-H1-Itm"; */
+"Fmt-H1-Itm.title" = "見出し1";
+
+/* Class = "NSMenuItem"; title = "Heading 2"; ObjectID = "Fmt-H2-Itm"; */
+"Fmt-H2-Itm.title" = "見出し2";
+
+/* Class = "NSMenuItem"; title = "Heading 3"; ObjectID = "Fmt-H3-Itm"; */
+"Fmt-H3-Itm.title" = "見出し3";
+
+/* Class = "NSMenuItem"; title = "Bulleted List"; ObjectID = "Fmt-Bl-Itm"; */
+"Fmt-Bl-Itm.title" = "箇条書き";
+
+/* Class = "NSMenuItem"; title = "Numbered List"; ObjectID = "Fmt-Nl-Itm"; */
+"Fmt-Nl-Itm.title" = "番号付きリスト";
+
+/* Class = "NSMenuItem"; title = "Quote"; ObjectID = "Fmt-Qt-Itm"; */
+"Fmt-Qt-Itm.title" = "引用";
+
+/* Class = "NSMenuItem"; title = "Divider"; ObjectID = "Fmt-Dv-Itm"; */
+"Fmt-Dv-Itm.title" = "区切り線";

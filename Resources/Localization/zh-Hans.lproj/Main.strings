@@ -20,10 +20,10 @@
 "v9A-ZO-AAb.title" = "妙言";
 
 /* Class = "NSMenuItem"; title = "Quick Input"; ObjectID = "xgO-jF-1ab"; */
-"xgO-jF-1ab.title" = "Tab 快捷输入";
+"xgO-jF-1ab.title" = "快捷输入";
 
 /* Class = "NSMenu"; title = "Quick Input"; ObjectID = "1bu-5n-fpO"; */
-"1bu-5n-fpO.title" = "Tab 快捷输入";
+"1bu-5n-fpO.title" = "快捷输入";
 
 /* Class = "NSMenuItem"; title = "/time - Current Time"; ObjectID = "fWx-6p-Qn4"; */
 "fWx-6p-Qn4.title" = "/time - 当前时间";
@@ -262,7 +262,7 @@
 /* Class = "NSMenuItem"; title = "Underline"; ObjectID = "6nc-Nb-dtR"; */
 "6nc-Nb-dtR.title" = "下划线";
 
-/* Class = "NSMenuItem"; title = "Deleteline"; ObjectID = "Jwm-Wb-uwl"; */
+/* Class = "NSMenuItem"; title = "Strikethrough"; ObjectID = "Jwm-Wb-uwl"; */
 "Jwm-Wb-uwl.title" = "删除线";
 
 /* Class = "NSMenuItem"; title = "Link"; ObjectID = "cnW-gr-ceF"; */
@@ -280,7 +280,7 @@
 /* Class = "NSTextFieldCell"; title = "Hint:"; ObjectID = "ioc-u5-XRA"; */
 "ioc-u5-XRA.title" = "提示：";
 
-/* Class = "NSMenuItem"; title = "Pin/unPin"; ObjectID = "jFN-Dp-LON"; */
+/* Class = "NSMenuItem"; title = "Pin/Unpin"; ObjectID = "jFN-Dp-LON"; */
 "jFN-Dp-LON.title" = "置顶/取消置顶";
 
 /* Class = "NSMenuItem"; title = "Rename"; ObjectID = "jLq-8F-n0X"; */
@@ -433,7 +433,7 @@
 /* Class = "NSMenuItem"; title = "Paste and Match Style"; ObjectID = "WeT-3V-zwk"; */
 "WeT-3V-zwk.title" = "粘贴并匹配样式";
 
-/* Class = "NSMenuItem"; title = "Hide/Show NoteList"; ObjectID = "WHt-T4-l9c"; */
+/* Class = "NSMenuItem"; title = "Hide/Show Note List"; ObjectID = "WHt-T4-l9c"; */
 "WHt-T4-l9c.title" = "隐藏/显示笔记列表";
 
 /* Class = "NSMenuItem"; title = "Copy"; ObjectID = "x3v-GG-iWU"; */
@@ -562,7 +562,7 @@
 /* Class = "NSMenuItem"; title = "Toggle Split View"; ObjectID = "Tgl-Spl-View"; */
 "Tgl-Spl-View.title" = "切换分栏";
 
-/* Class = "NSMenuItem"; title = "Toggle TOC"; ObjectID = "Tgl-TOC-Menu"; */
+/* Class = "NSMenuItem"; title = "Table of Contents"; ObjectID = "Tgl-TOC-Menu"; */
 "Tgl-TOC-Menu.title" = "切换目录";
 
 /* Class = "NSMenuItem"; title = "Zoom In"; ObjectID = "Zoom-In-Menu"; */
@@ -649,3 +649,24 @@
 
 /* Class = "NSMenuItem"; title = "Correct Spelling Automatically"; ObjectID = "Spl-aC-r08"; */
 "Spl-aC-r08.title" = "自动纠正拼写";
+
+/* Class = "NSMenuItem"; title = "Heading 1"; ObjectID = "Fmt-H1-Itm"; */
+"Fmt-H1-Itm.title" = "标题 1";
+
+/* Class = "NSMenuItem"; title = "Heading 2"; ObjectID = "Fmt-H2-Itm"; */
+"Fmt-H2-Itm.title" = "标题 2";
+
+/* Class = "NSMenuItem"; title = "Heading 3"; ObjectID = "Fmt-H3-Itm"; */
+"Fmt-H3-Itm.title" = "标题 3";
+
+/* Class = "NSMenuItem"; title = "Bulleted List"; ObjectID = "Fmt-Bl-Itm"; */
+"Fmt-Bl-Itm.title" = "无序列表";
+
+/* Class = "NSMenuItem"; title = "Numbered List"; ObjectID = "Fmt-Nl-Itm"; */
+"Fmt-Nl-Itm.title" = "有序列表";
+
+/* Class = "NSMenuItem"; title = "Quote"; ObjectID = "Fmt-Qt-Itm"; */
+"Fmt-Qt-Itm.title" = "引用";
+
+/* Class = "NSMenuItem"; title = "Divider"; ObjectID = "Fmt-Dv-Itm"; */
+"Fmt-Dv-Itm.title" = "分割线";

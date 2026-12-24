@@ -332,6 +332,67 @@ final class EditorMenuRoutingTests: XCTestCase {
         }
     }
 
+    /// Format > Quick Input typed `/table` and left the Tab to the reader. It
+    /// writes the template at once, without cutting the caret's line in two or
+    /// writing over selected words.
+    @MainActor
+    func testQuickInputWritesTheTemplateAtOnce() {
+        let previous = EditTextView.note
+        defer { EditTextView.note = previous }
+        let blocks: [(EditTextView) -> (Any) -> Void] = [
+            { $0.insertTableShortcut }, { $0.insertTaskShortcut }, { $0.insertMermaidShortcut }, { $0.insertMarkmapShortcut },
+            { $0.insertPlantumlShortcut }, { $0.insertFoldShortcut },
+        ]
+        for (index, insert) in blocks.enumerated() {
+            let (editor, note) = makeEditor("some words\nnext")
+            EditTextView.note = note
+            editor.setSelectedRange(NSRange(location: 5, length: 5))
+            insert(editor)(self)
+            XCTAssertTrue(editor.string.hasPrefix("some words\n\n"), "\(index): \(editor.string)")
+            XCTAssertTrue(editor.string.hasSuffix("\n\nnext"), "\(index): \(editor.string)")
+            XCTAssertGreaterThan(editor.string.count, 20, "\(index): \(editor.string)")
+        }
+        let (editor, note) = makeEditor("see ")
+        EditTextView.note = note
+        editor.setSelectedRange(NSRange(location: 4, length: 0))
+        editor.insertImgShortcut(self)
+        XCTAssertTrue(editor.string.hasPrefix("see <img") || editor.string.hasPrefix("see !["), editor.string)
+    }
+
+    /// The line commands of the Format menu, which only the iPhone's bar had.
+    @MainActor
+    func testFormatMenuMakesHeadingsListsQuotesAndDividers() throws {
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 300), styleMask: [.titled], backing: .buffered, defer: false)
+        let previous = EditTextView.note
+        defer { EditTextView.note = previous }
+        func run(_ selector: String, tag: Int = 0) throws -> String {
+            let (editor, note) = makeEditor("one\ntwo")
+            EditTextView.note = note
+            window.contentView = editor
+            window.makeFirstResponder(editor)
+            editor.setSelectedRange(NSRange(location: 0, length: 7))
+            let item = NSMenuItem()
+            item.tag = tag
+            let action = NSSelectorFromString(selector)
+            XCTAssertTrue(editor.responds(to: action), selector)
+            guard editor.responds(to: action) else { return "" }
+            editor.perform(action, with: item)
+            return editor.string
+        }
+        XCTAssertEqual(try run("headingMenu:", tag: 1), "# one\n# two")
+        XCTAssertEqual(try run("headingMenu:", tag: 3), "### one\n### two")
+        XCTAssertEqual(try run("bulletedListMenu:"), "- one\n- two")
+        XCTAssertEqual(try run("numberedListMenu:"), "1. one\n2. two")
+        XCTAssertEqual(try run("quoteMenu:"), "> one\n> two")
+        XCTAssertTrue(try run("dividerMenu:").contains("\n---"))
+
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let xml = try String(contentsOf: root.appendingPathComponent("Resources/Localization/Base.lproj/Main.storyboard"), encoding: .utf8)
+        for selector in ["headingMenu:", "bulletedListMenu:", "numberedListMenu:", "quoteMenu:", "dividerMenu:"] {
+            XCTAssertTrue(xml.contains("selector=\"\(selector)\" target=\"Ady-hI-5gd\""), selector)
+        }
+    }
+
     /// Command-B on bold words made "****word****", and lost the selection a
     /// second format needs. Each press is one undo step.
     @MainActor

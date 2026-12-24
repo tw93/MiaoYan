@@ -176,6 +176,33 @@ extension EditTextView {
                 for: shortcut, replacing: NSRange(location: replaceStart, length: replaceLength), in: textStorage.string as NSString)
         else { return false }
 
+        apply(edit)
+        return true
+    }
+
+    /// Format > Quick Input: the template goes in at once, a block one under
+    /// the line of the caret or the selection, so no line is cut in two and
+    /// no selected words are lost.
+    func insertTemplate(_ command: SlashCommand) {
+        guard let textStorage, isEditable, !hasMarkedText(), EditTextView.note != nil else { return }
+        window?.makeFirstResponder(self)
+        var range = selectedRange()
+        if command.isBlock {
+            var end = 0
+            let last = NSRange(location: max(range.location, NSMaxRange(range) - 1), length: 0)
+            textStorage.mutableString.getLineStart(nil, end: nil, contentsEnd: &end, for: last)
+            range = NSRange(location: end, length: 0)
+        }
+        guard let edit = ShortcutTemplateManager.shared.edit(for: command.rawValue, replacing: range, in: textStorage.mutableString) else { return }
+        breakUndoCoalescing()
+        apply(edit)
+        breakUndoCoalescing()
+        scrollRangeToVisible(selectedRange())
+    }
+
+    private func apply(_ edit: SlashEdit) {
+        guard let textStorage else { return }
+
         // Perform text replacement
         replaceText(edit.replacement, in: edit.range)
 
@@ -190,8 +217,6 @@ extension EditTextView {
         // Links in the lines the template now covers; the rest of the note did not change.
         let inserted = NSRange(location: edit.range.location, length: min(edit.replacement.utf16.count, finalLength - edit.range.location))
         fillHighlightLinks(range: textStorage.mutableString.paragraphRange(for: inserted))
-
-        return true
     }
 
     // MARK: - Text Replacement Helper

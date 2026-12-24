@@ -462,61 +462,39 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
 
     // MARK: - Quick Input Menu Actions
     @IBAction func insertTimeShortcut(_ sender: Any) {
-        insertShortcutText("time")
+        insertTemplate(.time)
     }
 
     @IBAction func insertTableShortcut(_ sender: Any) {
-        insertShortcutText("table")
+        insertTemplate(.table)
     }
 
     @IBAction func insertImgShortcut(_ sender: Any) {
-        insertShortcutText("img")
+        insertTemplate(.img)
     }
 
     @IBAction func insertVideoShortcut(_ sender: Any) {
-        insertShortcutText("video")
+        insertTemplate(.video)
     }
 
     @IBAction func insertMarkmapShortcut(_ sender: Any) {
-        insertShortcutText("markmap")
+        insertTemplate(.markmap)
     }
 
     @IBAction func insertMermaidShortcut(_ sender: Any) {
-        insertShortcutText("mermaid")
+        insertTemplate(.mermaid)
     }
 
     @IBAction func insertPlantumlShortcut(_ sender: Any) {
-        insertShortcutText("plantuml")
+        insertTemplate(.plantuml)
     }
 
     @IBAction func insertFoldShortcut(_ sender: Any) {
-        insertShortcutText("fold")
+        insertTemplate(.fold)
     }
 
     @IBAction func insertTaskShortcut(_ sender: Any) {
-        insertShortcutText("task")
-    }
-
-    private func insertShortcutText(_ shortcut: String) {
-        guard EditTextView.note != nil else { return }
-        window?.makeFirstResponder(self)
-
-        let range = selectedRange()
-        let text = "/\(shortcut)"
-
-        // Use the standard text replacement method that preserves formatting
-        if shouldChangeText(in: range, replacementString: text) {
-            // Get current typing attributes to maintain formatting
-            let attributes = typingAttributes
-            let attributedText = NSAttributedString(string: text, attributes: attributes)
-
-            textStorage?.replaceCharacters(in: range, with: attributedText)
-            didChangeText()
-
-            // Update cursor position
-            let newPosition = range.location + text.count
-            setSelectedRange(NSRange(location: newPosition, length: 0))
-        }
+        insertTemplate(.task)
     }
 
     func getSelectedNote() -> Note? {
