@@ -46,36 +46,29 @@ public class TextFormatter {
         self.shouldScanMarkdown = note.isMarkdown() ? shouldScanMarkdown : false
     }
 
-    func bold() {
-        if note.isMarkdown() {
-            let string = "**" + attributedString.string + "**"
-            let location = string.count == 4 ? range.location + 2 : range.upperBound + 4
-            insertText(string, selectRange: NSRange(location: location, length: 0))
-        }
+    /// Bold, italic, underline, strikethrough and inline code, by the rule the
+    /// iPhone shares: a second press takes the mark off, the words stay selected.
+    func toggle(_ mark: InlineMark) {
+        apply(InlineMarks.toggle(mark, in: storage.mutableString, selection: range), rescan: mark == .code)
     }
 
-    func italic() {
-        if note.isMarkdown() {
-            let string = "*" + attributedString.string + "*"
-            let location = string.count == 2 ? range.location + 1 : range.upperBound + 2
-            insertText(string, selectRange: NSRange(location: location, length: 0))
-        }
+    /// Turns the selected lines into a heading, list or quote, or back.
+    func toggle(_ kind: LineEdits.LineKind) {
+        apply(LineEdits.toggle(kind, in: storage.mutableString, selection: range), rescan: true)
     }
 
-    public func underline() {
-        if note.isMarkdown() {
-            let string = "<u>" + attributedString.string + "</u>"
-            let location = string.count == 7 ? range.location + 3 : range.upperBound + 7
-            insertText(string, selectRange: NSRange(location: location, length: 0))
-        }
+    func divider() {
+        apply(BlockInsert.divider(in: storage.mutableString, selection: range), rescan: true)
     }
 
-    public func deleteline() {
-        if note.isMarkdown() {
-            let string = "~~" + attributedString.string + "~~"
-            let location = string.count == 4 ? range.location + 2 : range.upperBound + 4
-            insertText(string, selectRange: NSRange(location: location, length: 0))
-        }
+    /// Makes one of MiaoYanCore's edits as a single undo step of its own.
+    private func apply(_ edit: LineEdits.Edit?, rescan: Bool) {
+        guard let edit else { return }
+        if rescan { EditTextView.shouldForceRescan = true }
+        textView.breakUndoCoalescing()
+        insertText(edit.replacement, replacementRange: edit.range, selectRange: edit.selection)
+        textView.breakUndoCoalescing()
+        textView.scrollRangeToVisible(textView.selectedRange())
     }
 
     public func tab() {
@@ -206,38 +199,15 @@ public class TextFormatter {
         }
     }
 
-    public func image() {
-        let text = "![" + attributedString.string + "]()"
-        replaceWith(string: text)
-        if range.length == 0 {
-            setSelectedRange(NSRange(location: range.location + 2, length: 0))
-        } else {
-            setSelectedRange(NSRange(location: range.upperBound + 4, length: 0))
-        }
-    }
-
-    /// The box of a task line ("  - [x] a", "1. [ ] b"), as a range inside
-    /// the line: the one character between the brackets.
-    static func taskBoxRange(in line: String) -> NSRange? {
-        guard
-            let regex = try? NSRegularExpression(pattern: "^[ \\t]*(?:[-*+]|[0-9]+[.)]) \\[([ xX])\\]"),
-            let match = regex.firstMatch(in: line, range: NSRange(location: 0, length: (line as NSString).length))
-        else { return nil }
-        return match.range(at: 1)
-    }
-
+    /// Ticks or clears a task, and makes any other line one, list items and
+    /// several lines included.
     public func toggleTodo() {
-        guard let currentParagraphRange = getParagraphRange() else { return }
-        let string = storage.attributedSubstring(from: currentParagraphRange).string
-
-        guard let box = Self.taskBoxRange(in: string) else {
-            insertText("- [ ] ", replacementRange: NSRange(location: currentParagraphRange.location, length: 0))
-            return
+        guard var edit = LineEdits.todo(in: storage.mutableString, selection: range) else { return }
+        // A box that only changes its mark leaves the selection where it was.
+        if (edit.replacement as NSString).length == edit.range.length {
+            edit = LineEdits.Edit(range: edit.range, replacement: edit.replacement, selection: range)
         }
-        let mark = (string as NSString).substring(with: box) == " " ? "x" : " "
-        let selection = textView.selectedRange
-        replaceWith(string: mark, range: NSRange(location: currentParagraphRange.location + box.location, length: 1))
-        setSelectedRange(selection)
+        apply(edit, rescan: false)
     }
 
     /// Markers only the Mac continues, on top of `ListContinuation`'s: the
@@ -320,63 +290,11 @@ public class TextFormatter {
         textView.insertNewline(nil)
     }
 
-    public func backTick() {
-        let selectedRange = textView.selectedRange
-
-        if selectedRange.length > 0 {
-            let text = storage.attributedSubstring(from: selectedRange).string
-            // Inline code stays in the text font, like the highlighter draws it.
-            EditTextView.shouldForceRescan = true
-            insertText("`\(text)`", replacementRange: selectedRange)
-            return
-        }
-
-        insertText("``")
-        setSelectedRange(NSRange(location: selectedRange.location, length: selectedRange.length + 1))
-    }
-
+    /// A fenced block around the selected lines, or an empty one on lines of
+    /// its own: written at the caret, the fence cut the line in two and was
+    /// no fence.
     public func codeBlock() {
-        EditTextView.shouldForceRescan = true
-
-        let currentRange = textView.selectedRange
-        if currentRange.length > 0 {
-            let substring = storage.attributedSubstring(from: currentRange)
-            let mutable = NSMutableAttributedString(string: "```\n")
-            mutable.append(substring)
-
-            if substring.string.last != "\n" { mutable.append(NSAttributedString(string: "\n")) }
-            mutable.append(NSAttributedString(string: "```\n"))
-
-            insertText(mutable, replacementRange: currentRange)
-            setSelectedRange(NSRange(location: currentRange.location + 3, length: 0))
-            return
-        }
-
-        insertText("```\n\n```\n")
-        setSelectedRange(NSRange(location: currentRange.location + 4, length: 0))
-    }
-
-    public func quote() {
-        EditTextView.shouldForceRescan = true
-
-        let currentRange = textView.selectedRange
-        if currentRange.length > 0 {
-            guard let pRange = getParagraphRange() else { return }
-
-            let string = storage.attributedSubstring(from: pRange).string
-            var lines = [String]()
-            string.enumerateLines { line, _ in lines.append("> " + line) }
-
-            let result = lines.joined(separator: "\n")
-            insertText(result, replacementRange: pRange)
-            return
-        }
-
-        guard let pRange = getParagraphRange() else { return }
-        let paragraph = storage.mutableString.substring(with: pRange)
-
-        insertText("> " + paragraph, replacementRange: pRange)
-        setSelectedRange(NSRange(location: currentRange.location + 2, length: 0))
+        apply(BlockInsert.codeBlock(in: storage.mutableString, selection: range), rescan: true)
     }
 
     private func replaceWith(string: String, range: NSRange? = nil) {
@@ -403,9 +321,6 @@ public class TextFormatter {
         let paragraphRange = storage.mutableString.paragraphRange(for: range)
         return paragraphRange
     }
-
-    func toggleBoldFont(font: Font) -> Font { font.isBold ? font.unBold() : font.bold() }
-    func toggleItalicFont(font: Font) -> Font { font.isItalic ? font.unItalic() : font.italic() }
 
     public func setSelectedRange(_ range: NSRange) {
         if range.upperBound <= storage.length { textView.setSelectedRange(range) }

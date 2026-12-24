@@ -391,14 +391,20 @@ public enum DropPlacement {
     }
 }
 
-/// Line commands the iPhone and iPad editor runs from a hardware keyboard,
-/// the Mac Format menu's Shift Right, Shift Left and Todo: each returns the
+/// Line commands both editors run, the Mac from its Format menu, the iPhone
+/// and iPad from a hardware keyboard and the insert panel: each returns the
 /// one replacement to make and the selection to leave.
 public enum LineEdits {
     public struct Edit: Equatable {
         public let range: NSRange
         public let replacement: String
         public let selection: NSRange
+
+        public init(range: NSRange, replacement: String, selection: NSRange) {
+            self.range = range
+            self.replacement = replacement
+            self.selection = selection
+        }
     }
 
     /// Two more spaces before every line the selection touches; an empty
@@ -489,8 +495,8 @@ public enum LineEdits {
         }
     }
 
-    /// The todo button of the iPhone and iPad insert bar, which does what the
-    /// Mac's Format > Todo does on the same line: when the first line with
+    /// The todo button of the iPhone and iPad insert bar and the Mac's
+    /// Format > Todo: when the first line with
     /// words is already a task, the boxes are ticked or cleared; otherwise the
     /// lines become tasks, as `toggle(.task)` makes them.
     public static func todo(in text: NSString, selection: NSRange) -> Edit? {

@@ -394,11 +394,11 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
     }
 
     @IBAction func boldMenu(_ sender: Any) {
-        menuManager?.performFormattingAction(.bold)
+        menuManager?.performFormattingAction(.mark(.bold))
     }
 
     @IBAction func italicMenu(_ sender: Any) {
-        menuManager?.performFormattingAction(.italic)
+        menuManager?.performFormattingAction(.mark(.italic))
     }
 
     @IBAction func linkMenu(_ sender: Any) {
@@ -410,15 +410,15 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
     }
 
     @IBAction func underlineMenu(_ sender: Any) {
-        menuManager?.performFormattingAction(.underline)
+        menuManager?.performFormattingAction(.mark(.underline))
     }
 
     @IBAction func deletelineMenu(_ sender: Any) {
-        menuManager?.performFormattingAction(.deleteline)
+        menuManager?.performFormattingAction(.mark(.strikethrough))
     }
 
     @IBAction func inlineCodeMenu(_ sender: Any) {
-        menuManager?.performFormattingAction(.inlineCode)
+        menuManager?.performFormattingAction(.mark(.code))
     }
 
     @IBAction func codeBlockMenu(_ sender: Any) {
@@ -1074,14 +1074,6 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
 
     @IBAction func insertFileOrImage(_ sender: Any) {
         menuManager?.insertFileOrImage()
-    }
-
-    @IBAction func insertCodeBlock(_ sender: NSButton) {
-        menuManager?.insertCodeBlock()
-    }
-
-    @IBAction func insertCodeSpan(_ sender: NSMenuItem) {
-        menuManager?.insertCodeSpan()
     }
 
     override func clicked(onLink link: Any, at charIndex: Int) {

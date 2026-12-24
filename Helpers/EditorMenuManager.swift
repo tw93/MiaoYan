@@ -26,7 +26,7 @@ class EditorMenuManager {
     func performFormattingAction(_ action: FormattingAction) {
         guard let editArea = editor,
             let note = editArea.storageNote ?? EditTextView.note,
-            editArea.hasFocus()
+            editArea.hasFocus(), editArea.isEditable, !editArea.hasMarkedText()
         else { return }
         if let vc = ViewController.shared(),
             vc.sessionPreviewMode || vc.sessionPresentationMode || vc.sessionMagicPPTMode
@@ -37,76 +37,19 @@ class EditorMenuManager {
         let formatter = TextFormatter(textView: editArea, note: note, shouldScanMarkdown: action.shouldScanMarkdown)
 
         switch action {
-        case .bold:
-            formatter.bold()
-        case .italic:
-            formatter.italic()
+        case .mark(let mark):
+            formatter.toggle(mark)
+        case .line(let kind):
+            formatter.toggle(kind)
         case .link:
             formatter.link()
         case .todo:
             formatter.toggleTodo()
-        case .underline:
-            formatter.underline()
-        case .deleteline:
-            formatter.deleteline()
-        case .inlineCode:
-            formatter.backTick()
         case .codeBlock:
             formatter.codeBlock()
+        case .divider:
+            formatter.divider()
         }
-    }
-
-    func insertCodeBlock() {
-        guard let textView = editor else { return }
-
-        let currentRange = textView.selectedRange()
-
-        if currentRange.length > 0 {
-            let mutable = NSMutableAttributedString(string: "```\n")
-            if let substring = textView.attributedSubstring(forProposedRange: currentRange, actualRange: nil) {
-                mutable.append(substring)
-
-                if substring.string.last != Character("\n") {
-                    mutable.append(NSAttributedString(string: "\n"))
-                }
-            }
-
-            mutable.append(NSAttributedString(string: "```\n"))
-
-            EditTextView.shouldForceRescan = true
-            textView.insertText(mutable, replacementRange: currentRange)
-            textView.setSelectedRange(NSRange(location: currentRange.location + 3, length: 0))
-            return
-        }
-
-        if textView.textStorage?.length == 0 {
-            EditTextView.shouldForceRescan = true
-        }
-
-        textView.insertText("```\n\n```\n", replacementRange: currentRange)
-        textView.setSelectedRange(NSRange(location: currentRange.location + 3, length: 0))
-    }
-
-    func insertCodeSpan() {
-        guard let textView = editor else { return }
-
-        let currentRange = textView.selectedRange()
-
-        if currentRange.length > 0 {
-            let mutable = NSMutableAttributedString(string: "`")
-            if let substring = textView.attributedSubstring(forProposedRange: currentRange, actualRange: nil) {
-                mutable.append(substring)
-            }
-
-            mutable.append(NSAttributedString(string: "`"))
-
-            EditTextView.shouldForceRescan = true
-            textView.insertText(mutable, replacementRange: currentRange)
-            return
-        }
-
-        textView.insertText("``", replacementRange: currentRange)
-        textView.setSelectedRange(NSRange(location: currentRange.location + 1, length: 0))
     }
 
     func insertFileOrImage() {
@@ -174,14 +117,12 @@ class EditorMenuManager {
 }
 
 enum FormattingAction {
-    case bold
-    case italic
+    case mark(InlineMark)
+    case line(LineEdits.LineKind)
     case link
     case todo
-    case underline
-    case deleteline
-    case inlineCode
     case codeBlock
+    case divider
 
     var shouldScanMarkdown: Bool {
         switch self {

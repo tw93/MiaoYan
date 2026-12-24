@@ -91,7 +91,8 @@ final class EditorKeyFuzzTests: XCTestCase {
     }
 
     private func makeSteps(_ rng: inout SplitMix64, structural: Bool) -> [Step] {
-        let formats = structural ? ["bold", "italic", "todo", "quote", "codeBlock", "backTick"] : ["bold", "italic", "todo", "quote", "codeBlock", "backTick", "link"]
+        let marks = ["bold", "italic", "underline", "strikethrough", "code", "todo", "quote", "heading", "bullet", "numbered", "codeBlock", "divider"]
+        let formats = structural ? marks : marks + ["link"]
         let commands: [TableEditing.Command] = [.insertRowAbove, .insertRowBelow, .insertColumnLeft, .insertColumnRight, .align(.center), .align(.right)]
         let destructive: [TableEditing.Command] = [.deleteRow, .deleteColumn]
         return (0..<(4 + rng.below(10))).map { _ in
@@ -153,12 +154,18 @@ final class EditorKeyFuzzTests: XCTestCase {
         case .format(let name):
             let formatter = TextFormatter(textView: editor, note: note)
             switch name {
-            case "bold": formatter.bold()
-            case "italic": formatter.italic()
+            case "bold": formatter.toggle(InlineMark.bold)
+            case "italic": formatter.toggle(InlineMark.italic)
+            case "underline": formatter.toggle(InlineMark.underline)
+            case "strikethrough": formatter.toggle(InlineMark.strikethrough)
+            case "code": formatter.toggle(InlineMark.code)
             case "todo": formatter.toggleTodo()
-            case "quote": formatter.quote()
+            case "quote": formatter.toggle(LineEdits.LineKind.quote)
+            case "heading": formatter.toggle(LineEdits.LineKind.heading(2))
+            case "bullet": formatter.toggle(LineEdits.LineKind.bullet)
+            case "numbered": formatter.toggle(LineEdits.LineKind.numbered)
             case "codeBlock": formatter.codeBlock()
-            case "backTick": formatter.backTick()
+            case "divider": formatter.divider()
             default: formatter.link()
             }
         case .table(let command):

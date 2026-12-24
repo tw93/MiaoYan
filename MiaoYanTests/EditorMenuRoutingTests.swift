@@ -209,11 +209,79 @@ final class EditorMenuRoutingTests: XCTestCase {
         }
     }
 
-    /// Command-K and the image command tested the selection against 4 and 5,
-    /// the length of "[]()" and "![]()": an empty selection put the caret in
+    /// Command-T on "- item" gave "- [ ] - item", and with several lines
+    /// selected only the first one became a task.
+    @MainActor
+    func testTodoTakesAnItemsMarkerAndEverySelectedLine() {
+        for (text, selection, expected) in [
+            ("- item", NSRange(location: 3, length: 0), "- [ ] item"),
+            ("one\n- two\nthree", NSRange(location: 0, length: 15), "- [ ] one\n- [ ] two\n- [ ] three"),
+            ("- [ ] a\n- [x] b", NSRange(location: 0, length: 15), "- [x] a\n- [ ] b"),
+        ] {
+            let (editor, note) = makeEditor(text)
+            editor.setSelectedRange(selection)
+            TextFormatter(textView: editor, note: note).toggleTodo()
+            XCTAssertEqual(editor.string, expected, text)
+        }
+    }
+
+    /// Shift-Command-E in the middle of a line wrote "wo```": the fence was
+    /// part of the words and the rest of the note could turn into code.
+    @MainActor
+    func testCodeBlockGoesOnLinesOfItsOwn() {
+        for (text, selection, expected, caret) in [
+            ("words\nnext", NSRange(location: 2, length: 0), "words\n\n```\n\n```\n\nnext", 11),
+            ("a word here", NSRange(location: 2, length: 4), "```\na word here\n```", 3),
+            ("", NSRange(location: 0, length: 0), "```\n\n```", 4),
+        ] {
+            let (editor, note) = makeEditor(text)
+            editor.setSelectedRange(selection)
+            TextFormatter(textView: editor, note: note).codeBlock()
+            XCTAssertEqual(editor.string, expected, text)
+            XCTAssertEqual(editor.selectedRange(), NSRange(location: caret, length: 0), text)
+        }
+    }
+
+    /// Command-B on bold words made "****word****", and lost the selection a
+    /// second format needs. Each press is one undo step.
+    @MainActor
+    func testAMarkComesOffAgainKeepsTheSelectionAndUndoesInOneStep() throws {
+        @MainActor
+        final class Host: NSObject, NSTextViewDelegate {
+            let manager = UndoManager()
+            func undoManager(for view: NSTextView) -> UndoManager? { manager }
+        }
+        let (editor, note) = makeEditor("one\ntwo")
+        let host = Host()
+        host.manager.groupsByEvent = false
+        editor.allowsUndo = true
+        editor.delegate = host
+        editor.setSelectedRange(NSRange(location: 0, length: 7))
+        func press(_ mark: InlineMark) {
+            host.manager.beginUndoGrouping()
+            TextFormatter(textView: editor, note: note).toggle(mark)
+            host.manager.endUndoGrouping()
+        }
+        press(.bold)
+        XCTAssertEqual(editor.string, "**one**\n**two**")
+        press(.italic)
+        XCTAssertEqual(editor.string, "***one***\n***two***")
+        press(.bold)
+        XCTAssertEqual(editor.string, "*one*\n*two*")
+        press(.italic)
+        XCTAssertEqual(editor.string, "one\ntwo")
+        XCTAssertEqual(editor.selectedRange(), NSRange(location: 0, length: 7))
+        host.manager.undo()
+        XCTAssertEqual(editor.string, "*one*\n*two*")
+        for _ in 0..<3 { host.manager.undo() }
+        XCTAssertEqual(editor.string, "one\ntwo")
+        XCTAssertFalse(host.manager.canUndo)
+    }
+
+    /// Command-K tested the selection against 4, the length of "[]()": an empty selection put the caret in
     /// the parentheses and a four-letter one in the brackets.
     @MainActor
-    func testLinkAndImageCaretFollowsWhetherTextWasSelected() {
+    func testLinkCaretFollowsWhetherTextWasSelected() {
         var (editor, note) = makeEditor("")
         TextFormatter(textView: editor, note: note).link()
         XCTAssertEqual(editor.string, "[]()")
@@ -224,17 +292,6 @@ final class EditorMenuRoutingTests: XCTestCase {
         TextFormatter(textView: editor, note: note).link()
         XCTAssertEqual(editor.string, "[abcd]()")
         XCTAssertEqual(editor.selectedRange(), NSRange(location: 7, length: 0))
-
-        (editor, note) = makeEditor("")
-        TextFormatter(textView: editor, note: note).image()
-        XCTAssertEqual(editor.string, "![]()")
-        XCTAssertEqual(editor.selectedRange(), NSRange(location: 2, length: 0))
-
-        (editor, note) = makeEditor("abcde")
-        editor.setSelectedRange(NSRange(location: 0, length: 5))
-        TextFormatter(textView: editor, note: note).image()
-        XCTAssertEqual(editor.string, "![abcde]()")
-        XCTAssertEqual(editor.selectedRange(), NSRange(location: 9, length: 0))
     }
 
     /// "\r\n" ends a CRLF line: the caret at the end of its text sat two
