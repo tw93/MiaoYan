@@ -1,4 +1,5 @@
 import AppKit
+import PDFKit
 import WebKit
 import XCTest
 
@@ -321,6 +322,61 @@ final class PrintExportScriptTests: XCTestCase {
         XCTAssertLessThan(abs(box[0] - box[1]), 6, "the map is centred across its box, \(box)")
         XCTAssertGreaterThanOrEqual(box[2], 0, "\(box)")
         XCTAssertGreaterThanOrEqual(box[3], 0, "\(box)")
+    }
+
+    /// The PDF was always A4 while Word followed the region. A wide table and
+    /// a map end inside the margins on either paper.
+    @MainActor
+    func testAPdfFollowsTheRegionsPaperAndKeepsWideContentOnIt() async throws {
+        for region in ["US", "ca", "MX"] { XCTAssertEqual(ExportPaper.preferred(region: region), .letter, region) }
+        for region in ["CN", "GB", "JP", nil] { XCTAssertEqual(ExportPaper.preferred(region: region), .a4) }
+
+        let columns = (11...22).map { "Q\($0)" }
+        let markdown =
+            "| \(columns.joined(separator: " | ")) |\n|\(String(repeating: "---|", count: 12))\n| \(columns.map { "a longer cell " + $0 }.joined(separator: " | ")) |\n\n"
+            + "```markmap\n# Root of the map\n## A long branch about requirements and interviews\n### Endpoint\n## Another\n```\n"
+        let html = try XCTUnwrap(renderMarkdownHTML(markdown: markdown, useGithubLineBreak: false))
+        let page = try HtmlManager.htmlFromTemplate(html, css: HtmlManager.previewStyle(), currentName: "print")
+        let index = try XCTUnwrap(HtmlManager.createTemporaryBundle(pageHTMLString: page))
+        for paper in [ExportPaper.letter, .a4] {
+            let url = index.deletingLastPathComponent().appendingPathComponent("paper-\(UUID().uuidString).html")
+            try page.write(to: url, atomically: true, encoding: .utf8)
+            let saved = directory.appendingPathComponent("\(paper.rawValue).pdf")
+            addTeardownBlock { try? FileManager.default.removeItem(at: url) }
+            let frame = NSRect(origin: .zero, size: paper.size)
+            let webView = WKWebView(frame: frame)
+            let window = PdfExportController.makeOffscreenWindow(contentRect: frame)
+            window.contentView = webView
+            window.orderFrontRegardless()
+            defer { window.orderOut(nil) }
+            webView.loadFileURL(url, allowingReadAccessTo: index.deletingLastPathComponent())
+            let shown = "document.querySelector('code.language-markmap')?.dataset.markmapShown === 'true'"
+            var deadline = Date().addingTimeInterval(15)
+            while Date() < deadline, (try? await webView.evaluateJavaScript(shown) as? Bool) != true {
+                try await Task.sleep(nanoseconds: 50_000_000)
+            }
+            _ = try await webView.evaluateJavaScript(
+                PdfExportController.printSetupScript(css: HtmlManager.paginatedPrintCSS(), title: "Print"))
+            _ = try await webView.evaluateJavaScript(PdfExportController.markmapPaperScript + "; true")
+            let operation = webView.printOperation(with: PdfExportController.printInfo(paper: paper, savingTo: saved))
+            operation.showsPrintPanel = false
+            operation.showsProgressPanel = false
+            operation.view?.frame = frame
+            operation.runModal(for: window, delegate: nil, didRun: nil, contextInfo: nil)
+            deadline = Date().addingTimeInterval(20)
+            while Date() < deadline, PDFDocument(url: saved) == nil { try await Task.sleep(nanoseconds: 50_000_000) }
+
+            let document = try XCTUnwrap(PDFDocument(url: saved), paper.rawValue)
+            let box = try XCTUnwrap(document.page(at: 0)).bounds(for: .mediaBox)
+            XCTAssertEqual(box.width, paper.size.width, accuracy: 1)
+            XCTAssertEqual(box.height, paper.size.height, accuracy: 1)
+            for text in ["Q11", "Q22", "Root", "Endpoint"] {
+                let found = try XCTUnwrap(document.findString(text, withOptions: []).last, "\(paper) \(text)")
+                let bounds = found.bounds(for: try XCTUnwrap(found.pages.first))
+                XCTAssertGreaterThan(bounds.minX, 44, "\(paper) \(text)")
+                XCTAssertLessThan(bounds.maxX, paper.size.width - 44, "\(paper) \(text)")
+            }
+        }
     }
 
     /// A caption is its own paragraph, as Weekly writes one under its cover.

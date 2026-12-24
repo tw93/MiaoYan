@@ -2,6 +2,23 @@ import AppKit
 import PDFKit
 import WebKit
 
+/// The paper a PDF and a Word file are laid out on, by the Mac's region.
+enum ExportPaper: String {
+    case a4, letter
+
+    static func preferred(region: String? = Locale.current.regionCode) -> ExportPaper {
+        ["US", "CA", "MX"].contains(region?.uppercased() ?? "") ? .letter : .a4
+    }
+
+    /// In points.
+    var size: NSSize {
+        switch self {
+        case .a4: return NSSize(width: 595.2, height: 841.8)
+        case .letter: return NSSize(width: 612, height: 792)
+        }
+    }
+}
+
 // Drives a single paginated PDF export end-to-end using an offscreen WKWebView + NSPrintOperation.
 //
 // Why offscreen: WKWebView.printOperation(with:) crashes with "WKPrintingView frame not initialized"
@@ -31,7 +48,7 @@ final class PdfExportController: NSObject {
     private var indexURL: URL?
     private var mediaWaitAttempts = 0
     private static let mediaWaitMaxAttempts = 80  // 80 * 120ms ≈ 9.6s
-    private static let pageSize = NSSize(width: 595.2, height: 841.8)  // A4 at 72dpi
+    private let paper = ExportPaper.preferred()
 
     init(note: Note, html: String, baseURL: URL, viewController: ExportHost) {
         self.note = note
@@ -62,7 +79,7 @@ final class PdfExportController: NSObject {
         // load through the app (#578).
         LocalMediaSchemeHandler.install(on: config)
 
-        let frame = NSRect(origin: .zero, size: Self.pageSize)
+        let frame = NSRect(origin: .zero, size: paper.size)
         let web = WKWebView(frame: frame, configuration: config)
         web.setValue(false, forKey: "drawsBackground")
         let delegate = Delegate(owner: self)
@@ -338,8 +355,24 @@ final class PdfExportController: NSObject {
             .appendingPathComponent("miaoyan-pdf-\(UUID().uuidString).pdf")
         self.tempURL = tempURL
 
+        let op = web.printOperation(with: Self.printInfo(paper: paper, savingTo: tempURL))
+        op.showsPrintPanel = false
+        op.showsProgressPanel = false
+        // Required: AppKit does not auto-size WKPrintingView; assigning a non-zero frame here
+        // prevents the "frame was not initialized properly before knowsPageRange:" crash.
+        op.view?.frame = NSRect(origin: .zero, size: paper.size)
+
+        op.runModal(
+            for: win,
+            delegate: self,
+            didRun: #selector(printOperationDidRun(_:success:contextInfo:)),
+            contextInfo: nil
+        )
+    }
+
+    static func printInfo(paper: ExportPaper, savingTo url: URL) -> NSPrintInfo {
         let printInfo = NSPrintInfo()
-        printInfo.paperSize = Self.pageSize
+        printInfo.paperSize = paper.size
         // 14mm top, 17mm bottom, 16mm sides. Tighter than the earlier 18/20/16/16 defaults so
         // the first-page title sits closer to the top without feeling cramped.
         printInfo.topMargin = 40
@@ -351,21 +384,8 @@ final class PdfExportController: NSObject {
         printInfo.isHorizontallyCentered = false
         printInfo.isVerticallyCentered = false
         printInfo.jobDisposition = .save
-        printInfo.dictionary()[NSPrintInfo.AttributeKey.jobSavingURL] = tempURL as NSURL
-
-        let op = web.printOperation(with: printInfo)
-        op.showsPrintPanel = false
-        op.showsProgressPanel = false
-        // Required: AppKit does not auto-size WKPrintingView; assigning a non-zero frame here
-        // prevents the "frame was not initialized properly before knowsPageRange:" crash.
-        op.view?.frame = NSRect(origin: .zero, size: printInfo.paperSize)
-
-        op.runModal(
-            for: win,
-            delegate: self,
-            didRun: #selector(printOperationDidRun(_:success:contextInfo:)),
-            contextInfo: nil
-        )
+        printInfo.dictionary()[NSPrintInfo.AttributeKey.jobSavingURL] = url as NSURL
+        return printInfo
     }
 
     // NSPrintOperation invokes this on a background thread when runModal finishes.

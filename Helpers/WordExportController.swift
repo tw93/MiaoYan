@@ -194,7 +194,7 @@ final class WordExportController: NSObject {
                 guard !self.finished else { return }
 
                 self.host?.toastUpdate(message: "\(I18n.str("Exporting...")) 90%")
-                let pageSize = Self.preferredPageSize()
+                let pageSize = ExportPaper.preferred().rawValue
                 let options: [String: Any] = [
                     "title": self.title,
                     "pageSize": pageSize,
@@ -314,11 +314,6 @@ final class WordExportController: NSObject {
         let head = String(bytes: data.prefix(4096), encoding: .isoLatin1) ?? ""
         return head.range(of: #"^(\u00EF\u00BB\u00BF)?\s*<"#, options: .regularExpression) != nil
             && head.range(of: "<svg", options: .caseInsensitive) != nil
-    }
-
-    private static func preferredPageSize() -> String {
-        let region = Locale.current.regionCode?.uppercased() ?? ""
-        return ["US", "CA", "MX"].contains(region) ? "letter" : "a4"
     }
 
     nonisolated private static let maxWordImageDimension = 1600
