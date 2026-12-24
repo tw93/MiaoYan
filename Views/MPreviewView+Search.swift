@@ -311,6 +311,15 @@ extension MPreviewView {
             // One string of the shown text, a break character between blocks,
             // so a match can cross `<b>` and a highlighted token but not a paragraph.
             const styles = new Map();
+            // Closed `<details>` text: older WebKit still gives it a box, so ask
+            // the element instead of the layout.
+            const folded = (el) => {
+                for (let d = el.closest('details:not([open])'); d; d = d.parentElement.closest('details:not([open])')) {
+                    const summary = d.querySelector(':scope > summary');
+                    if (!summary || !summary.contains(el)) { return true; }
+                }
+                return false;
+            };
             const styleOf = (el) => {
                 let known = styles.get(el);
                 if (!known) {
@@ -318,7 +327,7 @@ extension MPreviewView {
                     const inline = /^(inline|contents|ruby)/.test(style.display) && el !== root;
                     known = {
                         block: inline ? styleOf(el.parentElement).block : el,
-                        shown: style.visibility === 'visible' && (style.display === 'contents' || el.getClientRects().length > 0)
+                        shown: style.visibility === 'visible' && (style.display === 'contents' || el.getClientRects().length > 0) && !folded(el)
                     };
                     styles.set(el, known);
                 }
@@ -354,7 +363,6 @@ extension MPreviewView {
                 const range = document.createRange();
                 range.setStart(nodes[at], match.index - starts[at]);
                 range.setEnd(nodes[last], end - starts[last]);
-                // Text in a closed `<details>` has no box of its own.
                 if (range.getClientRects().length) { ranges.push(range); }
             }
 
