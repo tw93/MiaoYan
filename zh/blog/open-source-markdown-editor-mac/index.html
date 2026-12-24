@@ -29,8 +29,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=cdc33df4cb27" crossorigin fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=7bb862ca522d" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=f687f36633df" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=36034ebdb8b3" crossorigin fetchpriority="high">
 <style id="site-css">
 /* MiaoYan site. Tokens and type follow mole.fit so the two read as one family;
    the accent is MiaoYan's own green and the footer its dark paper. */
@@ -113,14 +113,14 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=cdc33df4cb27") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=f687f36633df") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=7bb862ca522d") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=36034ebdb8b3") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1534,7 +1534,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <p>Mac 上值得试的开源 Markdown 编辑器大概有六款，选哪款看你平时写什么，写带引文的论文用 Zettlr，喜欢边写边出格式用 MarkText，文档和代码放一起用 VS Code，临时改个纯文本用 CotEditor，想要最简单的左右两栏用 MacDown 3000，有一整个文件夹的笔记、想一边写一边看预览可以用妙言。它们读写的都是普通的 <code>.md</code> 文件，拿同一个文件夹的副本让两款各开一遍，半小时就能比出来。妙言是我做的，所以它适合什么、不适合什么，下面都会写。</p>
 <h2 id="开源协议和底层架构在-mac-上到底差在哪">开源协议和底层架构在 Mac 上到底差在哪</h2>
 <p>挑开源软件时有两层底细比主题截图重要得多，第一层是开源协议和你实际装进电脑的二进制包是不是一回事。MIT 和 Apache-2.0 属于宽松协议，允许自由查看源码、修改、分发和商用，GPL-3.0 则要求修改后的衍生版本继续按 GPL-3.0 开源；核对时还要看安装包是不是直接由开源仓库编译出来的，比如 <a href="https://github.com/microsoft/vscode" target="_blank" rel="noopener"><code>microsoft/vscode</code></a> 仓库是 MIT 协议，官网下载的正式版用的却是<a href="https://code.visualstudio.com/license" target="_blank" rel="noopener">微软自己的许可条款</a>，想要 MIT 协议的安装包就装 <a href="https://vscodium.com/" target="_blank" rel="noopener">VSCodium</a>，它从同一份源码编译，遥测也关掉了。妙言的 Mac 版全部源码以 MIT 协议放在 <a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a> 上，直接支持 Homebrew 安装，同时也在 <a href="https://apps.apple.com/app/id6759252269" target="_blank" rel="noopener">App Store</a> 可以免费下载，多了 iPhone 和 iPad 版，一次解锁三端都能用。</p>
-<p>第二层差异在编辑与渲染底座。妙言和 CotEditor 是用 Swift 写的原生 AppKit 应用，编辑区直接跑在系统的 <code>NSTextView</code> 上，字体平滑、触控板惯性滚动、中文输入法候选框位置、系统服务菜单以及 <code>⌃A</code>、<code>⌃E</code>、<code>⌃K</code> 这些 Cocoa 原生光标键都由 macOS 统一接管，右侧预览也直接复用系统内置的 <code>WKWebView</code>；MarkText 和 Zettlr 则基于 Electron 构建，应用包里的 <code>Contents/Frameworks</code> 目录自带一整套 Chromium 浏览器内核和 Node.js 运行时，好处是一套代码通吃 macOS、Windows 和 Linux，代价是应用更大，活动监视器里也会多出好几个辅助进程。</p>
+<p>第二层差异在编辑与渲染底座。妙言和 CotEditor 是用 Swift 写的原生 AppKit 应用，编辑区直接跑在系统的 <code>NSTextView</code> 上，字体平滑、触控板惯性滚动、中文输入法候选框位置、系统服务菜单以及 <code>⌃A</code>、<code>⌃E</code>、<code>⌃K</code> 这些 Cocoa 原生光标键都由 macOS 统一接管，右侧预览也直接复用系统内置的 <code>WKWebView</code>；MarkText 和 Zettlr 则基于 Electron 构建，应用包里的 <code>Contents/Frameworks</code> 目录自带一整套 Chromium 浏览器内核和 Node.js 运行时，好处是一套代码通吃 macOS、Windows 和 Linux，代价是应用更大，活动监视器里也会多出好几个辅助进程，具体差多少可以看<a href="/zh/blog/mac-markdown-editor-benchmark/">体积和内存的实测</a>，下面有四款在里面。</p>
 <p>不确定手头的应用是原生编译还是网页套壳，或者想确认它跑的是不是 Apple Silicon 原生架构，在终端里敲两行命令就能看清：</p>
 <pre><code class="language-bash">file /Applications/MiaoYan.app/Contents/MacOS/MiaoYan
 ls /Applications/MiaoYan.app/Contents/Frameworks

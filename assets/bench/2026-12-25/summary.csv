@@ -1,0 +1,11 @@
+file,editor,runs,window_ms_median,window_ms_min,window_ms_max,ready_ms_median,ready_ms_min,ready_ms_max,memory_mb_median,memory_mb_min,memory_mb_max
+large.md,macdown3000,5,549,473,651,10362,10245,10831,1563,449.5,1565.5
+large.md,marktext,5,859,840,873,9218,9016,9433,1989,1988.7,1991.1
+large.md,miaoyan,5,500,486,520,3482,3386,3573,223.1,220.6,225.9
+large.md,obsidian,5,586,530,941,1046,982,1411,294.8,288.2,313.2
+note.md,macdown3000,5,607,540,657,879,813,928,109.7,108.9,110.6
+note.md,marktext,5,885,794,937,1139,1044,1189,251.3,250.7,252.3
+note.md,miaoyan,5,518,517,600,768,747,817,146.9,146.7,147.7
+note.md,obsidian,5,567,553,706,998,973,1136,260.2,243.7,261.4
+note.md,typora,5,681,592,707,1024,965,1103,306,304.1,307.1
+note.md,zettlr,5,1379,1334,1913,1673,1626,2230,438.8,435.1,440

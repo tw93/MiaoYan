@@ -1,0 +1,2732 @@
+[
+ {
+  "app": "Zettlr",
+  "app_cpu_s": 2.57,
+  "at": "2026-12-24T17:47:20Z",
+  "editor": "zettlr",
+  "file": "note.md",
+  "frames": 273,
+  "host_busy_before": 0.099,
+  "memory_mb": 435.1,
+  "other_cpu_s": 17.63,
+  "process_ms": 53,
+  "processes": [
+   {
+    "mb": 211.4,
+    "name": "Zettlr"
+   },
+   {
+    "mb": 82.4,
+    "name": "Zettlr Helper"
+   },
+   {
+    "mb": 7.1,
+    "name": "Zettlr Helper"
+   },
+   {
+    "mb": 102.4,
+    "name": "Zettlr Helper (Renderer)"
+   },
+   {
+    "mb": 10,
+    "name": "Zettlr Helper"
+   },
+   {
+    "mb": 5.9,
+    "name": "VTEncoderXPCService"
+   },
+   {
+    "mb": 10.4,
+    "name": "com.apple.SafariPlatformSupport.Helper"
+   },
+   {
+    "mb": 5.5,
+    "name": "com.apple.audio.SandboxHelper"
+   }
+  ],
+  "quiet_ms": 4569,
+  "ready_ms": 2230,
+  "round": 1,
+  "settled": true,
+  "span_ms": 7366,
+  "version": "4.11.1",
+  "window": [
+   0,
+   30,
+   1728,
+   969
+  ],
+  "window_ms": 1913
+ },
+ {
+  "app": "MacDown 3000",
+  "app_cpu_s": 1.18,
+  "at": "2026-12-24T17:47:53Z",
+  "editor": "macdown3000",
+  "file": "note.md",
+  "frames": 365,
+  "host_busy_before": 0.094,
+  "memory_mb": 109.1,
+  "other_cpu_s": 11.84,
+  "process_ms": 54,
+  "processes": [
+   {
+    "mb": 72.7,
+    "name": "MacDown 3000"
+   },
+   {
+    "mb": 10.4,
+    "name": "com.apple.SafariPlatformSupport.Helper"
+   },
+   {
+    "mb": 20.8,
+    "name": "com.apple.appkit.xpc.openAndSavePanelService"
+   },
+   {
+    "mb": 5.2,
+    "name": "QuickLookUIService"
+   }
+  ],
+  "quiet_ms": 3099,
+  "ready_ms": 911,
+  "round": 1,
+  "settled": true,
+  "span_ms": 7761,
+  "version": "3000.0.9",
+  "window": [
+   200,
+   120,
+   1200,
+   800
+  ],
+  "window_ms": 656
+ },
+ {
+  "app": "Obsidian",
+  "app_cpu_s": 1.39,
+  "at": "2026-12-24T17:48:09Z",
+  "editor": "obsidian",
+  "file": "note.md",
+  "frames": 223,
+  "host_busy_before": 0.08,
+  "memory_mb": 243.7,
+  "other_cpu_s": 11.42,
+  "process_ms": 39,
+  "processes": [
+   {
+    "mb": 48.9,
+    "name": "Obsidian"
+   },
+   {
+    "mb": 56.3,
+    "name": "Obsidian Helper"
+   },
+   {
+    "mb": 7.2,
+    "name": "Obsidian Helper"
+   },
+   {
+    "mb": 121,
+    "name": "Obsidian Helper (Renderer)"
+   },
+   {
+    "mb": 10.2,
+    "name": "com.apple.SafariPlatformSupport.Helper"
+   }
+  ],
+  "quiet_ms": 2005,
+  "ready_ms": 1105,
+  "round": 1,
+  "settled": true,
+  "span_ms": 6115,
+  "version": "1.16.2",
+  "window": [
+   200,
+   120,
+   1200,
+   800
+  ],
+  "window_ms": 695
+ },
+ {
+  "app": "Typora",
+  "app_cpu_s": 2.05,
+  "at": "2026-12-24T17:48:42Z",
+  "editor": "typora",
+  "file": "note.md",
+  "frames": 257,
+  "host_busy_before": 0.08,
+  "memory_mb": 304.1,
+  "other_cpu_s": 11.25,
+  "process_ms": 49,
+  "processes": [
+   {
+    "mb": 44.2,
+    "name": "Typora"
+   },
+   {
+    "mb": 16.9,
+    "name": "com.apple.WebKit.GPU"
+   },
+   {
+    "mb": 18.9,
+    "name": "com.apple.WebKit.Networking"
+   },
+   {
+    "mb": 25.1,
+    "name": "com.apple.WebKit.WebContent"
+   },
+   {
+    "mb": 167.8,
+    "name": "com.apple.WebKit.WebContent"
+   },
+   {
+    "mb": 5.5,
+    "name": "com.apple.audio.SandboxHelper"
+   },
+   {
+    "mb": 20.4,
+    "name": "com.apple.appkit.xpc.openAndSavePanelService"
+   },
+   {
+    "mb": 5.2,
+    "name": "QuickLookUIService"
+   }
+  ],
+  "quiet_ms": 3062,
+  "ready_ms": 1063,
+  "round": 1,
+  "settled": true,
+  "span_ms": 7768,
+  "version": "1.14.18",
+  "window": [
+   200,
+   120,
+   1200,
+   800
+  ],
+  "window_ms": 700
+ },
+ {
+  "app": "MiaoYan",
+  "app_cpu_s": 1.01,
+  "at": "2026-12-24T17:49:01Z",
+  "editor": "miaoyan",
+  "file": "note.md",
+  "frames": 197,
+  "host_busy_before": 0.117,
+  "memory_mb": 147.7,
+  "other_cpu_s": 10.51,
+  "process_ms": 42,
+  "processes": [
+   {
+    "mb": 100,
+    "name": "MiaoYan"
+   },
+   {
+    "mb": 4.4,
+    "name": "com.apple.WebKit.GPU"
+   },
+   {
+    "mb": 10.8,
+    "name": "com.apple.WebKit.Networking"
+   },
+   {
+    "mb": 32.4,
+    "name": "com.apple.WebKit.WebContent"
+   }
+  ],
+  "quiet_ms": 1473,
+  "ready_ms": 817,
+  "round": 1,
+  "settled": true,
+  "span_ms": 5945,
+  "version": "4.17.0",
+  "window": [
+   200,
+   120,
+   1200,
+   800
+  ],
+  "window_ms": 600
+ },
+ {
+  "app": "MarkText",
+  "app_cpu_s": 1.54,
+  "at": "2026-12-24T17:49:21Z",
+  "editor": "marktext",
+  "file": "note.md",
+  "frames": 208,
+  "host_busy_before": 0.113,
+  "memory_mb": 252.2,
+  "other_cpu_s": 10.42,
+  "process_ms": 40,
+  "processes": [
+   {
+    "mb": 85.3,
+    "name": "MarkText"
+   },
+   {
+    "mb": 3,
+    "name": "chrome_crashpad_handler"
+   },
+   {
+    "mb": 46,
+    "name": "MarkText Helper"
+   },
+   {
+    "mb": 7,
+    "name": "MarkText Helper"
+   },
+   {
+    "mb": 100.5,
+    "name": "MarkText Helper (Renderer)"
+   },
+   {
+    "mb": 10.3,
+    "name": "com.apple.SafariPlatformSupport.Helper"
+   }
+  ],
+  "quiet_ms": 1762,
+  "ready_ms": 1189,
+  "round": 1,
+  "settled": true,
+  "span_ms": 6136,
+  "version": "0.24.0",
+  "window": [
+   264,
+   76,
+   1200,
+   800
+  ],
+  "window_ms": 937
+ },
+ {
+  "app": "MarkText",
+  "app_cpu_s": 14.37,
+  "at": "2026-12-24T17:49:50Z",
+  "editor": "marktext",
+  "file": "large.md",
+  "frames": 528,
+  "host_busy_before": 0.114,
+  "memory_mb": 1989,
+  "other_cpu_s": 25.45,
+  "process_ms": 39,
+  "processes": [
+   {
+    "mb": 99.7,
+    "name": "MarkText"
+   },
+   {
+    "mb": 2.9,
+    "name": "chrome_crashpad_handler"
+   },
+   {
+    "mb": 48.9,
+    "name": "MarkText Helper"
+   },
+   {
+    "mb": 7.2,
+    "name": "MarkText Helper"
+   },
+   {
+    "mb": 1819.8,
+    "name": "MarkText Helper (Renderer)"
+   },
+   {
+    "mb": 10.4,
+    "name": "com.apple.SafariPlatformSupport.Helper"
+   }
+  ],
+  "quiet_ms": 12098,
+  "ready_ms": 9433,
+  "round": 1,
+  "settled": true,
+  "span_ms": 16588,
+  "version": "0.24.0",
+  "window": [
+   264,
+   76,
+   1200,
+   800
+  ],
+  "window_ms": 873
+ },
+ {
+  "app": "Typora",
+  "app_cpu_s": 2.11,
+  "at": "2026-12-24T17:50:08Z",
+  "editor": "typora",
+  "excluded": "The window was still blank behind the trial sheet when it stopped changing.",
+  "file": "large.md",
+  "frames": 251,
+  "host_busy_before": 0.061,
+  "memory_mb": 260.5,
+  "other_cpu_s": 12.45,
+  "process_ms": 51,
+  "processes": [
+   {
+    "mb": 59,
+    "name": "Typora"
+   },
+   {
+    "mb": 14.4,
+    "name": "com.apple.WebKit.GPU"
+   },
+   {
+    "mb": 19,
+    "name": "com.apple.WebKit.Networking"
+   },
+   {
+    "mb": 25.2,
+    "name": "com.apple.WebKit.WebContent"
+   },
+   {
+    "mb": 111.8,
+    "name": "com.apple.WebKit.WebContent"
+   },
+   {
+    "mb": 5.5,
+    "name": "com.apple.audio.SandboxHelper"
+   },
+   {
+    "mb": 20.4,
+    "name": "com.apple.appkit.xpc.openAndSavePanelService"
+   },
+   {
+    "mb": 5.2,
+    "name": "QuickLookUIService"
+   }
+  ],
+  "quiet_ms": 2898,
+  "ready_ms": 876,
+  "round": 1,
+  "settled": true,
+  "span_ms": 7503,
+  "version": "1.14.18",
+  "window": [
+   200,
+   120,
+   1200,
+   800
+  ],
+  "window_ms": 617
+ },
+ {
+  "app": "Obsidian",
+  "app_cpu_s": 1.81,
+  "at": "2026-12-24T17:50:28Z",
+  "editor": "obsidian",
+  "file": "large.md",
+  "frames": 211,
+  "host_busy_before": 0.112,
+  "memory_mb": 313.2,
+  "other_cpu_s": 11.38,
+  "process_ms": 41,
+  "processes": [
+   {
+    "mb": 49.2,
+    "name": "Obsidian"
+   },
+   {
+    "mb": 56.1,
+    "name": "Obsidian Helper"
+   },
+   {
+    "mb": 7.3,
+    "name": "Obsidian Helper"
+   },
+   {
+    "mb": 190.3,
+    "name": "Obsidian Helper (Renderer)"
+   },
+   {
+    "mb": 10.3,
+    "name": "com.apple.SafariPlatformSupport.Helper"
+   }
+  ],
+  "quiet_ms": 2197,
+  "ready_ms": 1411,
+  "round": 1,
+  "settled": true,
+  "span_ms": 6463,
+  "version": "1.16.2",
+  "window": [
+   200,
+   120,
+   1200,
+   800
+  ],
+  "window_ms": 941
+ },
+ {
+  "app": "MiaoYan",
+  "app_cpu_s": 5.58,
+  "at": "2026-12-24T17:50:52Z",
+  "editor": "miaoyan",
+  "file": "large.md",
+  "frames": 420,
+  "host_busy_before": 0.108,
+  "memory_mb": 223.4,
+  "other_cpu_s": 17.58,
+  "process_ms": 39,
+  "processes": [
+   {
+    "mb": 175.8,
+    "name": "MiaoYan"
+   },
+   {
+    "mb": 4.4,
+    "name": "com.apple.WebKit.GPU"
+   },
+   {
+    "mb": 11,
+    "name": "com.apple.WebKit.Networking"
+   },
+   {
+    "mb": 32.2,
+    "name": "com.apple.WebKit.WebContent"
+   }
+  ],
+  "quiet_ms": 6959,
+  "ready_ms": 3552,
+  "round": 1,
+  "settled": true,
+  "span_ms": 11003,
+  "version": "4.17.0",
+  "window": [
+   200,
+   120,
+   1200,
+   800
+  ],
+  "window_ms": 499
+ },
+ {
+  "app": "MacDown 3000",
+  "app_cpu_s": 17.78,
+  "at": "2026-12-24T17:51:29Z",
+  "editor": "macdown3000",
+  "file": "large.md",
+  "frames": 902,
+  "host_busy_before": 0.109,
+  "memory_mb": 449.5,
+  "other_cpu_s": 57.73,
+  "process_ms": 38,
+  "processes": [
+   {
+    "mb": 411.3,
+    "name": "MacDown 3000"
+   },
+   {
+    "mb": 10.3,
+    "name": "com.apple.SafariPlatformSupport.Helper"
+   },
+   {
+    "mb": 22.6,
+    "name": "com.apple.appkit.xpc.openAndSavePanelService"
+   },
+   {
+    "mb": 5.3,
+    "name": "QuickLookUIService"
+   }
+  ],
+  "quiet_ms": 19343,
+  "ready_ms": 10685,
+  "round": 1,
+  "settled": true,
+  "span_ms": 23782,
+  "version": "3000.0.9",
+  "window": [
+   352,
+   108,
+   1024,
+   658
+  ],
+  "window_ms": 549
+ },
+ {
+  "app": "Obsidian",
+  "app_cpu_s": 1.38,
+  "at": "2026-12-24T17:51:48Z",
+  "editor": "obsidian",
+  "file": "note.md",
+  "frames": 216,
+  "host_busy_before": 0.111,
+  "memory_mb": 261.4,
+  "other_cpu_s": 7.45,
+  "process_ms": 53,
+  "processes": [
+   {
+    "mb": 48.9,
+    "name": "Obsidian"
+   },
+   {
+    "mb": 56,
+    "name": "Obsidian Helper"
+   },
+   {
+    "mb": 7.3,
+    "name": "Obsidian Helper"
+   },
+   {
+    "mb": 138.8,
+    "name": "Obsidian Helper (Renderer)"
+   },
+   {
+    "mb": 10.4,
+    "name": "com.apple.SafariPlatformSupport.Helper"
+   }
+  ],
+  "quiet_ms": 2043,
+  "ready_ms": 1136,
+  "round": 2,
+  "settled": true,
+  "span_ms": 6157,
+  "version": "1.16.2",
+  "window": [
+   200,
+   120,
+   1200,
+   800
+  ],
+  "window_ms": 706
+ },
+ {
+  "app": "Typora",
+  "app_cpu_s": 2.05,
+  "at": "2026-12-24T17:52:06Z",
+  "editor": "typora",
+  "file": "note.md",
+  "frames": 267,
+  "host_busy_before": 0.068,
+  "memory_mb": 306,
+  "other_cpu_s": 7.09,
+  "process_ms": 51,
+  "processes": [
+   {
+    "mb": 44.1,
+    "name": "Typora"
+   },
+   {
+    "mb": 17,
+    "name": "com.apple.WebKit.GPU"
+   },
+   {
+    "mb": 19,
+    "name": "com.apple.WebKit.Networking"
+   },
+   {
+    "mb": 25.1,
+    "name": "com.apple.WebKit.WebContent"
+   },
+   {
+    "mb": 168.9,
+    "name": "com.apple.WebKit.WebContent"
+   },
+   {
+    "mb": 5.6,
+    "name": "com.apple.audio.SandboxHelper"
+   },
+   {
+    "mb": 21.1,
+    "name": "com.apple.appkit.xpc.openAndSavePanelService"
+   },
+   {
+    "mb": 5.3,
+    "name": "QuickLookUIService"
+   }
+  ],
+  "quiet_ms": 3157,
+  "ready_ms": 1103,
+  "round": 2,
+  "settled": true,
+  "span_ms": 7821,
+  "version": "1.14.18",
+  "window": [
+   200,
+   120,
+   1200,
+   800
+  ],
+  "window_ms": 707
+ },
+ {
+  "app": "MacDown 3000",
+  "app_cpu_s": 1.14,
+  "at": "2026-12-24T17:52:24Z",
+  "editor": "macdown3000",
+  "file": "note.md",
+  "frames": 354,
+  "host_busy_before": 0.055,
+  "memory_mb": 110.6,
+  "other_cpu_s": 6.99,
+  "process_ms": 54,
+  "processes": [
+   {
+    "mb": 74,
+    "name": "MacDown 3000"
+   },
+   {
+    "mb": 10.2,
+    "name": "com.apple.SafariPlatformSupport.Helper"
+   },
+   {
+    "mb": 21.2,
+    "name": "com.apple.appkit.xpc.openAndSavePanelService"
+   },
+   {
+    "mb": 5.2,
+    "name": "QuickLookUIService"
+   }
+  ],
+  "quiet_ms": 2880,
+  "ready_ms": 837,
+  "round": 2,
+  "settled": true,
+  "span_ms": 7414,
+  "version": "3000.0.9",
+  "window": [
+   200,
+   120,
+   1200,
+   800
+  ],
+  "window_ms": 563
+ },
+ {
+  "app": "MarkText",
+  "app_cpu_s": 1.52,
+  "at": "2026-12-24T17:52:40Z",
+  "editor": "marktext",
+  "file": "note.md",
+  "frames": 210,
+  "host_busy_before": 0.054,
+  "memory_mb": 250.9,
+  "other_cpu_s": 5.79,
+  "process_ms": 49,
+  "processes": [
+   {
+    "mb": 85.2,
+    "name": "MarkText"
+   },
+   {
+    "mb": 2.9,
+    "name": "chrome_crashpad_handler"
+   },
+   {
+    "mb": 45,
+    "name": "MarkText Helper"
+   },
+   {
+    "mb": 7.1,
+    "name": "MarkText Helper"
+   },
+   {
+    "mb": 100.4,
+    "name": "MarkText Helper (Renderer)"
+   },
+   {
+    "mb": 10.3,
+    "name": "com.apple.SafariPlatformSupport.Helper"
+   }
+  ],
+  "quiet_ms": 1806,
+  "ready_ms": 1168,
+  "round": 2,
+  "settled": true,
+  "span_ms": 6171,
+  "version": "0.24.0",
+  "window": [
+   264,
+   76,
+   1200,
+   800
+  ],
+  "window_ms": 918
+ },
+ {
+  "app": "MiaoYan",
+  "app_cpu_s": 0.87,
+  "at": "2026-12-24T17:52:56Z",
+  "editor": "miaoyan",
+  "file": "note.md",
+  "frames": 191,
+  "host_busy_before": 0.059,
+  "memory_mb": 146.9,
+  "other_cpu_s": 4.33,
+  "process_ms": 53,
+  "processes": [
+   {
+    "mb": 99.4,
+    "name": "MiaoYan"
+   },
+   {
+    "mb": 4.4,
+    "name": "com.apple.WebKit.GPU"
+   },
+   {
+    "mb": 10.9,
+    "name": "com.apple.WebKit.Networking"
+   },
+   {
+    "mb": 32.2,
+    "name": "com.apple.WebKit.WebContent"
+   }
+  ],
+  "quiet_ms": 1502,
+  "ready_ms": 768,
+  "round": 2,
+  "settled": true,
+  "span_ms": 5720,
+  "version": "4.17.0",
+  "window": [
+   200,
+   120,
+   1200,
+   800
+  ],
+  "window_ms": 517
+ },
+ {
+  "app": "Zettlr",
+  "app_cpu_s": 2.77,
+  "at": "2026-12-24T17:53:14Z",
+  "editor": "zettlr",
+  "file": "note.md",
+  "frames": 272,
+  "host_busy_before": 0.075,
+  "memory_mb": 440,
+  "other_cpu_s": 7.93,
+  "process_ms": 50,
+  "processes": [
+   {
+    "mb": 213.8,
+    "name": "Zettlr"
+   },
+   {
+    "mb": 82.5,
+    "name": "Zettlr Helper"
+   },
+   {
+    "mb": 7,
+    "name": "Zettlr Helper"
+   },
+   {
+    "mb": 102.7,
+    "name": "Zettlr Helper (Renderer)"
+   },
+   {
+    "mb": 10,
+    "name": "Zettlr Helper"
+   },
+   {
+    "mb": 8.2,
+    "name": "VTEncoderXPCService"
+   },
+   {
+    "mb": 10.3,
+    "name": "com.apple.SafariPlatformSupport.Helper"
+   },
+   {
+    "mb": 5.4,
+    "name": "com.apple.audio.SandboxHelper"
+   }
+  ],
+  "quiet_ms": 4258,
+  "ready_ms": 2003,
+  "round": 2,
+  "settled": true,
+  "span_ms": 7292,
+  "version": "4.11.1",
+  "window": [
+   0,
+   30,
+   1728,
+   969
+  ],
+  "window_ms": 1669
+ },
+ {
+  "app": "MarkText",
+  "app_cpu_s": 13.89,
+  "at": "2026-12-24T17:53:40Z",
+  "editor": "marktext",
+  "file": "large.md",
+  "frames": 554,
+  "host_busy_before": 0.066,
+  "memory_mb": 1988.7,
+  "other_cpu_s": 10.37,
+  "process_ms": 49,
+  "processes": [
+   {
+    "mb": 100,
+    "name": "MarkText"
+   },
+   {
+    "mb": 2.9,
+    "name": "chrome_crashpad_handler"
+   },
+   {
+    "mb": 48.5,
+    "name": "MarkText Helper"
+   },
+   {
+    "mb": 7,
+    "name": "MarkText Helper"
+   },
+   {
+    "mb": 1820,
+    "name": "MarkText Helper (Renderer)"
+   },
+   {
+    "mb": 10.3,
+    "name": "com.apple.SafariPlatformSupport.Helper"
+   }
+  ],
+  "quiet_ms": 11763,
+  "ready_ms": 9064,
+  "round": 2,
+  "settled": true,
+  "span_ms": 16184,
+  "version": "0.24.0",
+  "window": [
+   264,
+   76,
+   1200,
+   800
+  ],
+  "window_ms": 866
+ },
+ {
+  "app": "Obsidian",
+  "app_cpu_s": 1.44,
+  "at": "2026-12-24T17:53:57Z",
+  "editor": "obsidian",
+  "file": "large.md",
+  "frames": 196,
+  "host_busy_before": 0.044,
+  "memory_mb": 294.8,
+  "other_cpu_s": 5.8,
+  "process_ms": 41,
+  "processes": [
+   {
+    "mb": 48.9,
+    "name": "Obsidian"
+   },
+   {
+    "mb": 56.3,
+    "name": "Obsidian Helper"
+   },
+   {
+    "mb": 7.3,
+    "name": "Obsidian Helper"
+   },
+   {
+    "mb": 172,
+    "name": "Obsidian Helper (Renderer)"
+   },
+   {
+    "mb": 10.3,
+    "name": "com.apple.SafariPlatformSupport.Helper"
+   }
+  ],
+  "quiet_ms": 1598,
+  "ready_ms": 982,
+  "round": 2,
+  "settled": true,
+  "span_ms": 5935,
+  "version": "1.16.2",
+  "window": [
+   200,
+   120,
+   1200,
+   800
+  ],
+  "window_ms": 530
+ },
+ {
+  "app": "Typora",
+  "app_cpu_s": 2.06,
+  "at": "2026-12-24T17:54:15Z",
+  "editor": "typora",
+  "excluded": "The window was still blank behind the trial sheet when it stopped changing.",
+  "file": "large.md",
+  "frames": 260,
+  "host_busy_before": 0.059,
+  "memory_mb": 261.1,
+  "other_cpu_s": 7.71,
+  "process_ms": 53,
+  "processes": [
+   {
+    "mb": 59,
+    "name": "Typora"
+   },
+   {
+    "mb": 14.6,
+    "name": "com.apple.WebKit.GPU"
+   },
+   {
+    "mb": 18.9,
+    "name": "com.apple.WebKit.Networking"
+   },
+   {
+    "mb": 25.3,
+    "name": "com.apple.WebKit.WebContent"
+   },
+   {
+    "mb": 111.7,
+    "name": "com.apple.WebKit.WebContent"
+   },
+   {
+    "mb": 5.6,
+    "name": "com.apple.audio.SandboxHelper"
+   },
+   {
+    "mb": 20.7,
+    "name": "com.apple.appkit.xpc.openAndSavePanelService"
+   },
+   {
+    "mb": 5.3,
+    "name": "QuickLookUIService"
+   }
+  ],
+  "quiet_ms": 3089,
+  "ready_ms": 889,
+  "round": 2,
+  "settled": true,
+  "span_ms": 7774,
+  "version": "1.14.18",
+  "window": [
+   200,
+   120,
+   1200,
+   800
+  ],
+  "window_ms": 614
+ },
+ {
+  "app": "MacDown 3000",
+  "app_cpu_s": 17.06,
+  "at": "2026-12-24T17:54:48Z",
+  "editor": "macdown3000",
+  "file": "large.md",
+  "frames": 824,
+  "host_busy_before": 0.042,
+  "memory_mb": 1560.8,
+  "other_cpu_s": 13.94,
+  "process_ms": 54,
+  "processes": [
+   {
+    "mb": 1524.5,
+    "name": "MacDown 3000"
+   },
+   {
+    "mb": 10.3,
+    "name": "com.apple.SafariPlatformSupport.Helper"
+   },
+   {
+    "mb": 20.8,
+    "name": "com.apple.appkit.xpc.openAndSavePanelService"
+   },
+   {
+    "mb": 5.2,
+    "name": "QuickLookUIService"
+   }
+  ],
+  "quiet_ms": 18277,
+  "ready_ms": 10245,
+  "round": 2,
+  "settled": true,
+  "span_ms": 22923,
+  "version": "3000.0.9",
+  "window": [
+   352,
+   108,
+   1024,
+   658
+  ],
+  "window_ms": 519
+ },
+ {
+  "app": "MiaoYan",
+  "app_cpu_s": 5.4,
+  "at": "2026-12-24T17:55:09Z",
+  "editor": "miaoyan",
+  "file": "large.md",
+  "frames": 414,
+  "host_busy_before": 0.043,
+  "memory_mb": 220.6,
+  "other_cpu_s": 8.22,
+  "process_ms": 52,
+  "processes": [
+   {
+    "mb": 173.2,
+    "name": "MiaoYan"
+   },
+   {
+    "mb": 4.4,
+    "name": "com.apple.WebKit.GPU"
+   },
+   {
+    "mb": 11,
+    "name": "com.apple.WebKit.Networking"
+   },
+   {
+    "mb": 32,
+    "name": "com.apple.WebKit.WebContent"
+   }
+  ],
+  "quiet_ms": 6824,
+  "ready_ms": 3463,
+  "round": 2,
+  "settled": true,
+  "span_ms": 10856,
+  "version": "4.17.0",
+  "window": [
+   200,
+   120,
+   1200,
+   800
+  ],
+  "window_ms": 520
+ },
+ {
+  "app": "MiaoYan",
+  "app_cpu_s": 0.86,
+  "at": "2026-12-24T17:55:25Z",
+  "editor": "miaoyan",
+  "file": "note.md",
+  "frames": 193,
+  "host_busy_before": 0.046,
+  "memory_mb": 146.7,
+  "other_cpu_s": 4.28,
+  "process_ms": 49,
+  "processes": [
+   {
+    "mb": 99.5,
+    "name": "MiaoYan"
+   },
+   {
+    "mb": 4.4,
+    "name": "com.apple.WebKit.GPU"
+   },
+   {
+    "mb": 10.9,
+    "name": "com.apple.WebKit.Networking"
+   },
+   {
+    "mb": 31.9,
+    "name": "com.apple.WebKit.WebContent"
+   }
+  ],
+  "quiet_ms": 1504,
+  "ready_ms": 785,
+  "round": 3,
+  "settled": true,
+  "span_ms": 5755,
+  "version": "4.17.0",
+  "window": [
+   200,
+   120,
+   1200,
+   800
+  ],
+  "window_ms": 533
+ },
+ {
+  "app": "MarkText",
+  "app_cpu_s": 1.41,
+  "at": "2026-12-24T17:55:41Z",
+  "editor": "marktext",
+  "file": "note.md",
+  "frames": 209,
+  "host_busy_before": 0.065,
+  "memory_mb": 251.3,
+  "other_cpu_s": 4.36,
+  "process_ms": 51,
+  "processes": [
+   {
+    "mb": 84.9,
+    "name": "MarkText"
+   },
+   {
+    "mb": 2.9,
+    "name": "chrome_crashpad_handler"
+   },
+   {
+    "mb": 45.1,
+    "name": "MarkText Helper"
+   },
+   {
+    "mb": 7.1,
+    "name": "MarkText Helper"
+   },
+   {
+    "mb": 100.9,
+    "name": "MarkText Helper (Renderer)"
+   },
+   {
+    "mb": 10.4,
+    "name": "com.apple.SafariPlatformSupport.Helper"
+   }
+  ],
+  "quiet_ms": 1687,
+  "ready_ms": 1139,
+  "round": 3,
+  "settled": true,
+  "span_ms": 6149,
+  "version": "0.24.0",
+  "window": [
+   264,
+   76,
+   1200,
+   800
+  ],
+  "window_ms": 885
+ },
+ {
+  "app": "Zettlr",
+  "app_cpu_s": 2.68,
+  "at": "2026-12-24T17:55:59Z",
+  "editor": "zettlr",
+  "file": "note.md",
+  "frames": 281,
+  "host_busy_before": 0.073,
+  "memory_mb": 435.5,
+  "other_cpu_s": 9.15,
+  "process_ms": 55,
+  "processes": [
+   {
+    "mb": 211.5,
+    "name": "Zettlr"
+   },
+   {
+    "mb": 82.6,
+    "name": "Zettlr Helper"
+   },
+   {
+    "mb": 7,
+    "name": "Zettlr Helper"
+   },
+   {
+    "mb": 102.9,
+    "name": "Zettlr Helper (Renderer)"
+   },
+   {
+    "mb": 10,
+    "name": "Zettlr Helper"
+   },
+   {
+    "mb": 5.8,
+    "name": "VTEncoderXPCService"
+   },
+   {
+    "mb": 10.4,
+    "name": "com.apple.SafariPlatformSupport.Helper"
+   },
+   {
+    "mb": 5.4,
+    "name": "com.apple.audio.SandboxHelper"
+   }
+  ],
+  "quiet_ms": 4000,
+  "ready_ms": 1673,
+  "round": 3,
+  "settled": true,
+  "span_ms": 7482,
+  "version": "4.11.1",
+  "window": [
+   0,
+   30,
+   1728,
+   969
+  ],
+  "window_ms": 1379
+ },
+ {
+  "app": "Typora",
+  "app_cpu_s": 1.99,
+  "at": "2026-12-24T17:56:17Z",
+  "editor": "typora",
+  "file": "note.md",
+  "frames": 260,
+  "host_busy_before": 0.074,
+  "memory_mb": 306.1,
+  "other_cpu_s": 5.83,
+  "process_ms": 51,
+  "processes": [
+   {
+    "mb": 44.1,
+    "name": "Typora"
+   },
+   {
+    "mb": 17.1,
+    "name": "com.apple.WebKit.GPU"
+   },
+   {
+    "mb": 19.1,
+    "name": "com.apple.WebKit.Networking"
+   },
+   {
+    "mb": 25.2,
+    "name": "com.apple.WebKit.WebContent"
+   },
+   {
+    "mb": 169.1,
+    "name": "com.apple.WebKit.WebContent"
+   },
+   {
+    "mb": 5.6,
+    "name": "com.apple.audio.SandboxHelper"
+   },
+   {
+    "mb": 20.7,
+    "name": "com.apple.appkit.xpc.openAndSavePanelService"
+   },
+   {
+    "mb": 5.2,
+    "name": "QuickLookUIService"
+   }
+  ],
+  "quiet_ms": 3127,
+  "ready_ms": 1024,
+  "round": 3,
+  "settled": true,
+  "span_ms": 7804,
+  "version": "1.14.18",
+  "window": [
+   200,
+   120,
+   1200,
+   800
+  ],
+  "window_ms": 681
+ },
+ {
+  "app": "MacDown 3000",
+  "app_cpu_s": 1.14,
+  "at": "2026-12-24T17:56:35Z",
+  "editor": "macdown3000",
+  "file": "note.md",
+  "frames": 357,
+  "host_busy_before": 0.058,
+  "memory_mb": 108.9,
+  "other_cpu_s": 7.26,
+  "process_ms": 54,
+  "processes": [
+   {
+    "mb": 72.4,
+    "name": "MacDown 3000"
+   },
+   {
+    "mb": 10.3,
+    "name": "com.apple.SafariPlatformSupport.Helper"
+   },
+   {
+    "mb": 20.9,
+    "name": "com.apple.appkit.xpc.openAndSavePanelService"
+   },
+   {
+    "mb": 5.2,
+    "name": "QuickLookUIService"
+   }
+  ],
+  "quiet_ms": 3002,
+  "ready_ms": 879,
+  "round": 3,
+  "settled": true,
+  "span_ms": 7462,
+  "version": "3000.0.9",
+  "window": [
+   200,
+   120,
+   1200,
+   800
+  ],
+  "window_ms": 607
+ },
+ {
+  "app": "Obsidian",
+  "app_cpu_s": 1.31,
+  "at": "2026-12-24T17:56:51Z",
+  "editor": "obsidian",
+  "file": "note.md",
+  "frames": 199,
+  "host_busy_before": 0.054,
+  "memory_mb": 259.3,
+  "other_cpu_s": 4.82,
+  "process_ms": 47,
+  "processes": [
+   {
+    "mb": 48.7,
+    "name": "Obsidian"
+   },
+   {
+    "mb": 54.6,
+    "name": "Obsidian Helper"
+   },
+   {
+    "mb": 7.3,
+    "name": "Obsidian Helper"
+   },
+   {
+    "mb": 138.5,
+    "name": "Obsidian Helper (Renderer)"
+   },
+   {
+    "mb": 10.3,
+    "name": "com.apple.SafariPlatformSupport.Helper"
+   }
+  ],
+  "quiet_ms": 1622,
+  "ready_ms": 998,
+  "round": 3,
+  "settled": true,
+  "span_ms": 6015,
+  "version": "1.16.2",
+  "window": [
+   200,
+   120,
+   1200,
+   800
+  ],
+  "window_ms": 567
+ },
+ {
+  "app": "Typora",
+  "app_cpu_s": 2.05,
+  "at": "2026-12-24T17:57:09Z",
+  "editor": "typora",
+  "excluded": "The window was still blank behind the trial sheet when it stopped changing.",
+  "file": "large.md",
+  "frames": 248,
+  "host_busy_before": 0.076,
+  "memory_mb": 263.8,
+  "other_cpu_s": 6.25,
+  "process_ms": 54,
+  "processes": [
+   {
+    "mb": 61.1,
+    "name": "Typora"
+   },
+   {
+    "mb": 14.8,
+    "name": "com.apple.WebKit.GPU"
+   },
+   {
+    "mb": 19.1,
+    "name": "com.apple.WebKit.Networking"
+   },
+   {
+    "mb": 25.2,
+    "name": "com.apple.WebKit.WebContent"
+   },
+   {
+    "mb": 112.1,
+    "name": "com.apple.WebKit.WebContent"
+   },
+   {
+    "mb": 5.6,
+    "name": "com.apple.audio.SandboxHelper"
+   },
+   {
+    "mb": 20.8,
+    "name": "com.apple.appkit.xpc.openAndSavePanelService"
+   },
+   {
+    "mb": 5.2,
+    "name": "QuickLookUIService"
+   }
+  ],
+  "quiet_ms": 2829,
+  "ready_ms": 846,
+  "round": 3,
+  "settled": true,
+  "span_ms": 7375,
+  "version": "1.14.18",
+  "window": [
+   200,
+   120,
+   1200,
+   800
+  ],
+  "window_ms": 573
+ },
+ {
+  "app": "MiaoYan",
+  "app_cpu_s": 5.45,
+  "at": "2026-12-24T17:57:30Z",
+  "editor": "miaoyan",
+  "file": "large.md",
+  "frames": 421,
+  "host_busy_before": 0.048,
+  "memory_mb": 223.1,
+  "other_cpu_s": 7.46,
+  "process_ms": 48,
+  "processes": [
+   {
+    "mb": 175.6,
+    "name": "MiaoYan"
+   },
+   {
+    "mb": 4.4,
+    "name": "com.apple.WebKit.GPU"
+   },
+   {
+    "mb": 10.9,
+    "name": "com.apple.WebKit.Networking"
+   },
+   {
+    "mb": 32.2,
+    "name": "com.apple.WebKit.WebContent"
+   }
+  ],
+  "quiet_ms": 6993,
+  "ready_ms": 3386,
+  "round": 3,
+  "settled": true,
+  "span_ms": 11008,
+  "version": "4.17.0",
+  "window": [
+   200,
+   120,
+   1200,
+   800
+  ],
+  "window_ms": 486
+ },
+ {
+  "app": "Obsidian",
+  "app_cpu_s": 1.46,
+  "at": "2026-12-24T17:57:46Z",
+  "editor": "obsidian",
+  "file": "large.md",
+  "frames": 202,
+  "host_busy_before": 0.043,
+  "memory_mb": 288.2,
+  "other_cpu_s": 5.14,
+  "process_ms": 45,
+  "processes": [
+   {
+    "mb": 48.9,
+    "name": "Obsidian"
+   },
+   {
+    "mb": 56.5,
+    "name": "Obsidian Helper"
+   },
+   {
+    "mb": 7.3,
+    "name": "Obsidian Helper"
+   },
+   {
+    "mb": 165.2,
+    "name": "Obsidian Helper (Renderer)"
+   },
+   {
+    "mb": 10.4,
+    "name": "com.apple.SafariPlatformSupport.Helper"
+   }
+  ],
+  "quiet_ms": 1679,
+  "ready_ms": 1017,
+  "round": 3,
+  "settled": true,
+  "span_ms": 6012,
+  "version": "1.16.2",
+  "window": [
+   200,
+   120,
+   1200,
+   800
+  ],
+  "window_ms": 561
+ },
+ {
+  "app": "MacDown 3000",
+  "app_cpu_s": 17.05,
+  "at": "2026-12-24T17:58:19Z",
+  "editor": "macdown3000",
+  "file": "large.md",
+  "frames": 818,
+  "host_busy_before": 0.059,
+  "memory_mb": 1564.3,
+  "other_cpu_s": 15.51,
+  "process_ms": 44,
+  "processes": [
+   {
+    "mb": 1528.2,
+    "name": "MacDown 3000"
+   },
+   {
+    "mb": 10.3,
+    "name": "com.apple.SafariPlatformSupport.Helper"
+   },
+   {
+    "mb": 20.6,
+    "name": "com.apple.appkit.xpc.openAndSavePanelService"
+   },
+   {
+    "mb": 5.2,
+    "name": "QuickLookUIService"
+   }
+  ],
+  "quiet_ms": 18214,
+  "ready_ms": 10321,
+  "round": 3,
+  "settled": true,
+  "span_ms": 22788,
+  "version": "3000.0.9",
+  "window": [
+   352,
+   108,
+   1024,
+   658
+  ],
+  "window_ms": 581
+ },
+ {
+  "app": "MarkText",
+  "app_cpu_s": 13.82,
+  "at": "2026-12-24T17:58:46Z",
+  "editor": "marktext",
+  "file": "large.md",
+  "frames": 518,
+  "host_busy_before": 0.061,
+  "memory_mb": 1988.7,
+  "other_cpu_s": 9.03,
+  "process_ms": 48,
+  "processes": [
+   {
+    "mb": 101.8,
+    "name": "MarkText"
+   },
+   {
+    "mb": 2.9,
+    "name": "chrome_crashpad_handler"
+   },
+   {
+    "mb": 48,
+    "name": "MarkText Helper"
+   },
+   {
+    "mb": 7.1,
+    "name": "MarkText Helper"
+   },
+   {
+    "mb": 1818.5,
+    "name": "MarkText Helper (Renderer)"
+   },
+   {
+    "mb": 10.4,
+    "name": "com.apple.SafariPlatformSupport.Helper"
+   }
+  ],
+  "quiet_ms": 11686,
+  "ready_ms": 9016,
+  "round": 3,
+  "settled": true,
+  "span_ms": 16129,
+  "version": "0.24.0",
+  "window": [
+   264,
+   76,
+   1200,
+   800
+  ],
+  "window_ms": 840
+ },
+ {
+  "app": "Typora",
+  "app_cpu_s": 2.01,
+  "at": "2026-12-24T17:59:04Z",
+  "editor": "typora",
+  "file": "note.md",
+  "frames": 261,
+  "host_busy_before": 0.049,
+  "memory_mb": 305.2,
+  "other_cpu_s": 8.27,
+  "process_ms": 47,
+  "processes": [
+   {
+    "mb": 44.1,
+    "name": "Typora"
+   },
+   {
+    "mb": 17.5,
+    "name": "com.apple.WebKit.GPU"
+   },
+   {
+    "mb": 19.2,
+    "name": "com.apple.WebKit.Networking"
+   },
+   {
+    "mb": 25.4,
+    "name": "com.apple.WebKit.WebContent"
+   },
+   {
+    "mb": 167.5,
+    "name": "com.apple.WebKit.WebContent"
+   },
+   {
+    "mb": 5.6,
+    "name": "com.apple.audio.SandboxHelper"
+   },
+   {
+    "mb": 20.9,
+    "name": "com.apple.appkit.xpc.openAndSavePanelService"
+   },
+   {
+    "mb": 5.2,
+    "name": "QuickLookUIService"
+   }
+  ],
+  "quiet_ms": 3209,
+  "ready_ms": 978,
+  "round": 4,
+  "settled": true,
+  "span_ms": 7824,
+  "version": "1.14.18",
+  "window": [
+   200,
+   120,
+   1200,
+   800
+  ],
+  "window_ms": 592
+ },
+ {
+  "app": "Zettlr",
+  "app_cpu_s": 2.7,
+  "at": "2026-12-24T17:59:22Z",
+  "editor": "zettlr",
+  "file": "note.md",
+  "frames": 280,
+  "host_busy_before": 0.063,
+  "memory_mb": 438.8,
+  "other_cpu_s": 10.31,
+  "process_ms": 45,
+  "processes": [
+   {
+    "mb": 215.2,
+    "name": "Zettlr"
+   },
+   {
+    "mb": 82.5,
+    "name": "Zettlr Helper"
+   },
+   {
+    "mb": 7.1,
+    "name": "Zettlr Helper"
+   },
+   {
+    "mb": 102.4,
+    "name": "Zettlr Helper (Renderer)"
+   },
+   {
+    "mb": 9.9,
+    "name": "Zettlr Helper"
+   },
+   {
+    "mb": 5.8,
+    "name": "VTEncoderXPCService"
+   },
+   {
+    "mb": 10.5,
+    "name": "com.apple.SafariPlatformSupport.Helper"
+   },
+   {
+    "mb": 5.4,
+    "name": "com.apple.audio.SandboxHelper"
+   }
+  ],
+  "quiet_ms": 3988,
+  "ready_ms": 1626,
+  "round": 4,
+  "settled": true,
+  "span_ms": 7579,
+  "version": "4.11.1",
+  "window": [
+   0,
+   30,
+   1728,
+   969
+  ],
+  "window_ms": 1353
+ },
+ {
+  "app": "MiaoYan",
+  "app_cpu_s": 0.86,
+  "at": "2026-12-24T17:59:38Z",
+  "editor": "miaoyan",
+  "file": "note.md",
+  "frames": 192,
+  "host_busy_before": 0.068,
+  "memory_mb": 146.9,
+  "other_cpu_s": 4.11,
+  "process_ms": 48,
+  "processes": [
+   {
+    "mb": 99.6,
+    "name": "MiaoYan"
+   },
+   {
+    "mb": 4.4,
+    "name": "com.apple.WebKit.GPU"
+   },
+   {
+    "mb": 10.8,
+    "name": "com.apple.WebKit.Networking"
+   },
+   {
+    "mb": 32.1,
+    "name": "com.apple.WebKit.WebContent"
+   }
+  ],
+  "quiet_ms": 1526,
+  "ready_ms": 747,
+  "round": 4,
+  "settled": true,
+  "span_ms": 5801,
+  "version": "4.17.0",
+  "window": [
+   200,
+   120,
+   1200,
+   800
+  ],
+  "window_ms": 517
+ },
+ {
+  "app": "MarkText",
+  "app_cpu_s": 1.4,
+  "at": "2026-12-24T17:59:54Z",
+  "editor": "marktext",
+  "file": "note.md",
+  "frames": 208,
+  "host_busy_before": 0.047,
+  "memory_mb": 252.3,
+  "other_cpu_s": 4.16,
+  "process_ms": 42,
+  "processes": [
+   {
+    "mb": 84.9,
+    "name": "MarkText"
+   },
+   {
+    "mb": 3,
+    "name": "chrome_crashpad_handler"
+   },
+   {
+    "mb": 46.1,
+    "name": "MarkText Helper"
+   },
+   {
+    "mb": 7.1,
+    "name": "MarkText Helper"
+   },
+   {
+    "mb": 100.8,
+    "name": "MarkText Helper (Renderer)"
+   },
+   {
+    "mb": 10.3,
+    "name": "com.apple.SafariPlatformSupport.Helper"
+   }
+  ],
+  "quiet_ms": 1475,
+  "ready_ms": 1044,
+  "round": 4,
+  "settled": true,
+  "span_ms": 6040,
+  "version": "0.24.0",
+  "window": [
+   264,
+   76,
+   1200,
+   800
+  ],
+  "window_ms": 794
+ },
+ {
+  "app": "MacDown 3000",
+  "app_cpu_s": 1.25,
+  "at": "2026-12-24T18:00:12Z",
+  "editor": "macdown3000",
+  "file": "note.md",
+  "frames": 353,
+  "host_busy_before": 0.07,
+  "memory_mb": 110.1,
+  "other_cpu_s": 15.72,
+  "process_ms": 41,
+  "processes": [
+   {
+    "mb": 73.8,
+    "name": "MacDown 3000"
+   },
+   {
+    "mb": 10.3,
+    "name": "com.apple.SafariPlatformSupport.Helper"
+   },
+   {
+    "mb": 20.8,
+    "name": "com.apple.appkit.xpc.openAndSavePanelService"
+   },
+   {
+    "mb": 5.2,
+    "name": "QuickLookUIService"
+   }
+  ],
+  "quiet_ms": 2971,
+  "ready_ms": 813,
+  "round": 4,
+  "settled": true,
+  "span_ms": 7424,
+  "version": "3000.0.9",
+  "window": [
+   200,
+   120,
+   1200,
+   800
+  ],
+  "window_ms": 540
+ },
+ {
+  "app": "Obsidian",
+  "app_cpu_s": 1.3,
+  "at": "2026-12-24T18:00:28Z",
+  "editor": "obsidian",
+  "file": "note.md",
+  "frames": 198,
+  "host_busy_before": 0.053,
+  "memory_mb": 260.2,
+  "other_cpu_s": 5.2,
+  "process_ms": 40,
+  "processes": [
+   {
+    "mb": 48.8,
+    "name": "Obsidian"
+   },
+   {
+    "mb": 55.9,
+    "name": "Obsidian Helper"
+   },
+   {
+    "mb": 7.3,
+    "name": "Obsidian Helper"
+   },
+   {
+    "mb": 138,
+    "name": "Obsidian Helper (Renderer)"
+   },
+   {
+    "mb": 10.2,
+    "name": "com.apple.SafariPlatformSupport.Helper"
+   }
+  ],
+  "quiet_ms": 2035,
+  "ready_ms": 973,
+  "round": 4,
+  "settled": true,
+  "span_ms": 5938,
+  "version": "1.16.2",
+  "window": [
+   200,
+   120,
+   1200,
+   800
+  ],
+  "window_ms": 553
+ },
+ {
+  "app": "MacDown 3000",
+  "app_cpu_s": 17.23,
+  "at": "2026-12-24T18:01:01Z",
+  "editor": "macdown3000",
+  "file": "large.md",
+  "frames": 832,
+  "host_busy_before": 0.061,
+  "memory_mb": 1563,
+  "other_cpu_s": 20.65,
+  "process_ms": 49,
+  "processes": [
+   {
+    "mb": 1526.5,
+    "name": "MacDown 3000"
+   },
+   {
+    "mb": 10.3,
+    "name": "com.apple.SafariPlatformSupport.Helper"
+   },
+   {
+    "mb": 21,
+    "name": "com.apple.appkit.xpc.openAndSavePanelService"
+   },
+   {
+    "mb": 5.2,
+    "name": "QuickLookUIService"
+   }
+  ],
+  "quiet_ms": 18327,
+  "ready_ms": 10362,
+  "round": 4,
+  "settled": true,
+  "span_ms": 22974,
+  "version": "3000.0.9",
+  "window": [
+   352,
+   108,
+   1024,
+   658
+  ],
+  "window_ms": 473
+ },
+ {
+  "app": "Obsidian",
+  "app_cpu_s": 1.45,
+  "at": "2026-12-24T18:01:18Z",
+  "editor": "obsidian",
+  "file": "large.md",
+  "frames": 211,
+  "host_busy_before": 0.05,
+  "memory_mb": 297,
+  "other_cpu_s": 7.72,
+  "process_ms": 41,
+  "processes": [
+   {
+    "mb": 48.9,
+    "name": "Obsidian"
+   },
+   {
+    "mb": 56,
+    "name": "Obsidian Helper"
+   },
+   {
+    "mb": 7.3,
+    "name": "Obsidian Helper"
+   },
+   {
+    "mb": 174.6,
+    "name": "Obsidian Helper (Renderer)"
+   },
+   {
+    "mb": 10.3,
+    "name": "com.apple.SafariPlatformSupport.Helper"
+   }
+  ],
+  "quiet_ms": 1968,
+  "ready_ms": 1066,
+  "round": 4,
+  "settled": true,
+  "span_ms": 6092,
+  "version": "1.16.2",
+  "window": [
+   200,
+   120,
+   1200,
+   800
+  ],
+  "window_ms": 615
+ },
+ {
+  "app": "MiaoYan",
+  "app_cpu_s": 5.57,
+  "at": "2026-12-24T18:01:39Z",
+  "editor": "miaoyan",
+  "file": "large.md",
+  "frames": 425,
+  "host_busy_before": 0.089,
+  "memory_mb": 222.4,
+  "other_cpu_s": 17.15,
+  "process_ms": 41,
+  "processes": [
+   {
+    "mb": 175,
+    "name": "MiaoYan"
+   },
+   {
+    "mb": 4.4,
+    "name": "com.apple.WebKit.GPU"
+   },
+   {
+    "mb": 10.8,
+    "name": "com.apple.WebKit.Networking"
+   },
+   {
+    "mb": 32.2,
+    "name": "com.apple.WebKit.WebContent"
+   }
+  ],
+  "quiet_ms": 7046,
+  "ready_ms": 3482,
+  "round": 4,
+  "settled": true,
+  "span_ms": 11083,
+  "version": "4.17.0",
+  "window": [
+   200,
+   120,
+   1200,
+   800
+  ],
+  "window_ms": 520
+ },
+ {
+  "app": "Typora",
+  "app_cpu_s": 2.12,
+  "at": "2026-12-24T18:01:57Z",
+  "editor": "typora",
+  "excluded": "The window was still blank behind the trial sheet when it stopped changing.",
+  "file": "large.md",
+  "frames": 285,
+  "host_busy_before": 0.062,
+  "memory_mb": 262.5,
+  "other_cpu_s": 18.93,
+  "process_ms": 50,
+  "processes": [
+   {
+    "mb": 61.2,
+    "name": "Typora"
+   },
+   {
+    "mb": 14.1,
+    "name": "com.apple.WebKit.GPU"
+   },
+   {
+    "mb": 19,
+    "name": "com.apple.WebKit.Networking"
+   },
+   {
+    "mb": 24.9,
+    "name": "com.apple.WebKit.WebContent"
+   },
+   {
+    "mb": 111.7,
+    "name": "com.apple.WebKit.WebContent"
+   },
+   {
+    "mb": 5.6,
+    "name": "com.apple.audio.SandboxHelper"
+   },
+   {
+    "mb": 20.9,
+    "name": "com.apple.appkit.xpc.openAndSavePanelService"
+   },
+   {
+    "mb": 5.2,
+    "name": "QuickLookUIService"
+   }
+  ],
+  "quiet_ms": 3100,
+  "ready_ms": 1040,
+  "round": 4,
+  "settled": true,
+  "span_ms": 7758,
+  "version": "1.14.18",
+  "window": [
+   200,
+   120,
+   1200,
+   800
+  ],
+  "window_ms": 665
+ },
+ {
+  "app": "MarkText",
+  "app_cpu_s": 14.06,
+  "at": "2026-12-24T18:02:26Z",
+  "editor": "marktext",
+  "file": "large.md",
+  "frames": 518,
+  "host_busy_before": 0.058,
+  "memory_mb": 1990,
+  "other_cpu_s": 10.81,
+  "process_ms": 43,
+  "processes": [
+   {
+    "mb": 102,
+    "name": "MarkText"
+   },
+   {
+    "mb": 2.9,
+    "name": "chrome_crashpad_handler"
+   },
+   {
+    "mb": 47.2,
+    "name": "MarkText Helper"
+   },
+   {
+    "mb": 7.1,
+    "name": "MarkText Helper"
+   },
+   {
+    "mb": 1820.5,
+    "name": "MarkText Helper (Renderer)"
+   },
+   {
+    "mb": 10.2,
+    "name": "com.apple.SafariPlatformSupport.Helper"
+   }
+  ],
+  "quiet_ms": 11762,
+  "ready_ms": 9218,
+  "round": 4,
+  "settled": true,
+  "span_ms": 16327,
+  "version": "0.24.0",
+  "window": [
+   264,
+   76,
+   1200,
+   800
+  ],
+  "window_ms": 855
+ },
+ {
+  "app": "Zettlr",
+  "app_cpu_s": 2.64,
+  "at": "2026-12-24T18:02:50Z",
+  "editor": "zettlr",
+  "file": "note.md",
+  "frames": 277,
+  "host_busy_before": 0.119,
+  "memory_mb": 439.9,
+  "other_cpu_s": 10.81,
+  "process_ms": 52,
+  "processes": [
+   {
+    "mb": 214.4,
+    "name": "Zettlr"
+   },
+   {
+    "mb": 82.5,
+    "name": "Zettlr Helper"
+   },
+   {
+    "mb": 7.1,
+    "name": "Zettlr Helper"
+   },
+   {
+    "mb": 103,
+    "name": "Zettlr Helper (Renderer)"
+   },
+   {
+    "mb": 9.9,
+    "name": "Zettlr Helper"
+   },
+   {
+    "mb": 6.7,
+    "name": "VTEncoderXPCService"
+   },
+   {
+    "mb": 5.6,
+    "name": "com.apple.audio.SandboxHelper"
+   },
+   {
+    "mb": 10.7,
+    "name": "com.apple.SafariPlatformSupport.Helper"
+   }
+  ],
+  "quiet_ms": 3984,
+  "ready_ms": 1629,
+  "round": 5,
+  "settled": true,
+  "span_ms": 7242,
+  "version": "4.11.1",
+  "window": [
+   0,
+   30,
+   1728,
+   969
+  ],
+  "window_ms": 1334
+ },
+ {
+  "app": "MacDown 3000",
+  "app_cpu_s": 1.24,
+  "at": "2026-12-24T18:03:26Z",
+  "editor": "macdown3000",
+  "file": "note.md",
+  "frames": 374,
+  "host_busy_before": 0.104,
+  "memory_mb": 109.7,
+  "other_cpu_s": 22.02,
+  "process_ms": 53,
+  "processes": [
+   {
+    "mb": 72.7,
+    "name": "MacDown 3000"
+   },
+   {
+    "mb": 10.6,
+    "name": "com.apple.SafariPlatformSupport.Helper"
+   },
+   {
+    "mb": 21,
+    "name": "com.apple.appkit.xpc.openAndSavePanelService"
+   },
+   {
+    "mb": 5.5,
+    "name": "QuickLookUIService"
+   }
+  ],
+  "quiet_ms": 3146,
+  "ready_ms": 928,
+  "round": 5,
+  "settled": true,
+  "span_ms": 7810,
+  "version": "3000.0.9",
+  "window": [
+   200,
+   120,
+   1200,
+   800
+  ],
+  "window_ms": 657
+ },
+ {
+  "app": "Typora",
+  "app_cpu_s": 2.03,
+  "at": "2026-12-24T18:03:44Z",
+  "editor": "typora",
+  "file": "note.md",
+  "frames": 266,
+  "host_busy_before": 0.069,
+  "memory_mb": 307.1,
+  "other_cpu_s": 8.36,
+  "process_ms": 53,
+  "processes": [
+   {
+    "mb": 44.3,
+    "name": "Typora"
+   },
+   {
+    "mb": 17.6,
+    "name": "com.apple.WebKit.GPU"
+   },
+   {
+    "mb": 19,
+    "name": "com.apple.WebKit.Networking"
+   },
+   {
+    "mb": 25.4,
+    "name": "com.apple.WebKit.WebContent"
+   },
+   {
+    "mb": 169.4,
+    "name": "com.apple.WebKit.WebContent"
+   },
+   {
+    "mb": 5.5,
+    "name": "com.apple.audio.SandboxHelper"
+   },
+   {
+    "mb": 20.8,
+    "name": "com.apple.appkit.xpc.openAndSavePanelService"
+   },
+   {
+    "mb": 5.1,
+    "name": "QuickLookUIService"
+   }
+  ],
+  "quiet_ms": 3152,
+  "ready_ms": 965,
+  "round": 5,
+  "settled": true,
+  "span_ms": 7818,
+  "version": "1.14.18",
+  "window": [
+   200,
+   120,
+   1200,
+   800
+  ],
+  "window_ms": 599
+ },
+ {
+  "app": "Obsidian",
+  "app_cpu_s": 1.29,
+  "at": "2026-12-24T18:04:03Z",
+  "editor": "obsidian",
+  "file": "note.md",
+  "frames": 219,
+  "host_busy_before": 0.041,
+  "memory_mb": 260.3,
+  "other_cpu_s": 9.93,
+  "process_ms": 42,
+  "processes": [
+   {
+    "mb": 48.7,
+    "name": "Obsidian"
+   },
+   {
+    "mb": 55.8,
+    "name": "Obsidian Helper"
+   },
+   {
+    "mb": 7.2,
+    "name": "Obsidian Helper"
+   },
+   {
+    "mb": 138.2,
+    "name": "Obsidian Helper (Renderer)"
+   },
+   {
+    "mb": 10.4,
+    "name": "com.apple.SafariPlatformSupport.Helper"
+   }
+  ],
+  "quiet_ms": 1978,
+  "ready_ms": 973,
+  "round": 5,
+  "settled": true,
+  "span_ms": 5897,
+  "version": "1.16.2",
+  "window": [
+   200,
+   120,
+   1200,
+   800
+  ],
+  "window_ms": 567
+ },
+ {
+  "app": "MiaoYan",
+  "app_cpu_s": 0.86,
+  "at": "2026-12-24T18:04:26Z",
+  "editor": "miaoyan",
+  "file": "note.md",
+  "frames": 194,
+  "host_busy_before": 0.107,
+  "memory_mb": 147.4,
+  "other_cpu_s": 6.85,
+  "process_ms": 56,
+  "processes": [
+   {
+    "mb": 99.9,
+    "name": "MiaoYan"
+   },
+   {
+    "mb": 4.4,
+    "name": "com.apple.WebKit.GPU"
+   },
+   {
+    "mb": 11,
+    "name": "com.apple.WebKit.Networking"
+   },
+   {
+    "mb": 32.1,
+    "name": "com.apple.WebKit.WebContent"
+   }
+  ],
+  "quiet_ms": 1557,
+  "ready_ms": 757,
+  "round": 5,
+  "settled": true,
+  "span_ms": 5809,
+  "version": "4.17.0",
+  "window": [
+   200,
+   120,
+   1200,
+   800
+  ],
+  "window_ms": 518
+ },
+ {
+  "app": "MarkText",
+  "app_cpu_s": 1.42,
+  "at": "2026-12-24T18:04:42Z",
+  "editor": "marktext",
+  "file": "note.md",
+  "frames": 208,
+  "host_busy_before": 0.068,
+  "memory_mb": 250.7,
+  "other_cpu_s": 6.83,
+  "process_ms": 51,
+  "processes": [
+   {
+    "mb": 84.9,
+    "name": "MarkText"
+   },
+   {
+    "mb": 2.9,
+    "name": "chrome_crashpad_handler"
+   },
+   {
+    "mb": 44.8,
+    "name": "MarkText Helper"
+   },
+   {
+    "mb": 7,
+    "name": "MarkText Helper"
+   },
+   {
+    "mb": 100.8,
+    "name": "MarkText Helper (Renderer)"
+   },
+   {
+    "mb": 10.3,
+    "name": "com.apple.SafariPlatformSupport.Helper"
+   }
+  ],
+  "quiet_ms": 1483,
+  "ready_ms": 1045,
+  "round": 5,
+  "settled": true,
+  "span_ms": 6060,
+  "version": "0.24.0",
+  "window": [
+   264,
+   76,
+   1200,
+   800
+  ],
+  "window_ms": 794
+ },
+ {
+  "app": "MacDown 3000",
+  "app_cpu_s": 17.68,
+  "at": "2026-12-24T18:05:18Z",
+  "editor": "macdown3000",
+  "file": "large.md",
+  "frames": 866,
+  "host_busy_before": 0.096,
+  "memory_mb": 1565.5,
+  "other_cpu_s": 36.04,
+  "process_ms": 42,
+  "processes": [
+   {
+    "mb": 1528.3,
+    "name": "MacDown 3000"
+   },
+   {
+    "mb": 10.4,
+    "name": "com.apple.SafariPlatformSupport.Helper"
+   },
+   {
+    "mb": 21.4,
+    "name": "com.apple.appkit.xpc.openAndSavePanelService"
+   },
+   {
+    "mb": 5.4,
+    "name": "QuickLookUIService"
+   }
+  ],
+  "quiet_ms": 18797,
+  "ready_ms": 10831,
+  "round": 5,
+  "settled": true,
+  "span_ms": 23516,
+  "version": "3000.0.9",
+  "window": [
+   352,
+   108,
+   1024,
+   658
+  ],
+  "window_ms": 651
+ },
+ {
+  "app": "MarkText",
+  "app_cpu_s": 14.22,
+  "at": "2026-12-24T18:05:45Z",
+  "editor": "marktext",
+  "file": "large.md",
+  "frames": 594,
+  "host_busy_before": 0.091,
+  "memory_mb": 1991.1,
+  "other_cpu_s": 21.51,
+  "process_ms": 38,
+  "processes": [
+   {
+    "mb": 101.5,
+    "name": "MarkText"
+   },
+   {
+    "mb": 2.9,
+    "name": "chrome_crashpad_handler"
+   },
+   {
+    "mb": 49.1,
+    "name": "MarkText Helper"
+   },
+   {
+    "mb": 7.1,
+    "name": "MarkText Helper"
+   },
+   {
+    "mb": 1819.9,
+    "name": "MarkText Helper (Renderer)"
+   },
+   {
+    "mb": 10.4,
+    "name": "com.apple.SafariPlatformSupport.Helper"
+   }
+  ],
+  "quiet_ms": 11936,
+  "ready_ms": 9285,
+  "round": 5,
+  "settled": true,
+  "span_ms": 16379,
+  "version": "0.24.0",
+  "window": [
+   264,
+   76,
+   1200,
+   800
+  ],
+  "window_ms": 859
+ },
+ {
+  "app": "MiaoYan",
+  "app_cpu_s": 5.67,
+  "at": "2026-12-24T18:06:10Z",
+  "editor": "miaoyan",
+  "file": "large.md",
+  "frames": 432,
+  "host_busy_before": 0.101,
+  "memory_mb": 225.9,
+  "other_cpu_s": 11.17,
+  "process_ms": 62,
+  "processes": [
+   {
+    "mb": 178.5,
+    "name": "MiaoYan"
+   },
+   {
+    "mb": 4.4,
+    "name": "com.apple.WebKit.GPU"
+   },
+   {
+    "mb": 10.8,
+    "name": "com.apple.WebKit.Networking"
+   },
+   {
+    "mb": 32.2,
+    "name": "com.apple.WebKit.WebContent"
+   }
+  ],
+  "quiet_ms": 7108,
+  "ready_ms": 3573,
+  "round": 5,
+  "settled": true,
+  "span_ms": 11125,
+  "version": "4.17.0",
+  "window": [
+   200,
+   120,
+   1200,
+   800
+  ],
+  "window_ms": 500
+ },
+ {
+  "app": "Typora",
+  "app_cpu_s": 2.09,
+  "at": "2026-12-24T18:06:31Z",
+  "editor": "typora",
+  "excluded": "The window was still blank behind the trial sheet when it stopped changing.",
+  "file": "large.md",
+  "frames": 292,
+  "host_busy_before": 0.1,
+  "memory_mb": 263.6,
+  "other_cpu_s": 17.95,
+  "process_ms": 53,
+  "processes": [
+   {
+    "mb": 61.3,
+    "name": "Typora"
+   },
+   {
+    "mb": 14.5,
+    "name": "com.apple.WebKit.GPU"
+   },
+   {
+    "mb": 19.1,
+    "name": "com.apple.WebKit.Networking"
+   },
+   {
+    "mb": 25.1,
+    "name": "com.apple.WebKit.WebContent"
+   },
+   {
+    "mb": 112.1,
+    "name": "com.apple.WebKit.WebContent"
+   },
+   {
+    "mb": 5.6,
+    "name": "com.apple.audio.SandboxHelper"
+   },
+   {
+    "mb": 20.7,
+    "name": "com.apple.appkit.xpc.openAndSavePanelService"
+   },
+   {
+    "mb": 5.2,
+    "name": "QuickLookUIService"
+   }
+  ],
+  "quiet_ms": 2785,
+  "ready_ms": 3280,
+  "round": 5,
+  "settled": true,
+  "span_ms": 8290,
+  "version": "1.14.18",
+  "window": [
+   200,
+   120,
+   1200,
+   800
+  ],
+  "window_ms": 567
+ },
+ {
+  "app": "Obsidian",
+  "app_cpu_s": 1.53,
+  "at": "2026-12-24T18:06:59Z",
+  "editor": "obsidian",
+  "file": "large.md",
+  "frames": 209,
+  "host_busy_before": 0.079,
+  "memory_mb": 289.6,
+  "other_cpu_s": 13.79,
+  "process_ms": 43,
+  "processes": [
+   {
+    "mb": 49.2,
+    "name": "Obsidian"
+   },
+   {
+    "mb": 56.9,
+    "name": "Obsidian Helper"
+   },
+   {
+    "mb": 7.3,
+    "name": "Obsidian Helper"
+   },
+   {
+    "mb": 166,
+    "name": "Obsidian Helper (Renderer)"
+   },
+   {
+    "mb": 10.3,
+    "name": "com.apple.SafariPlatformSupport.Helper"
+   }
+  ],
+  "quiet_ms": 2060,
+  "ready_ms": 1046,
+  "round": 5,
+  "settled": true,
+  "span_ms": 6062,
+  "version": "1.16.2",
+  "window": [
+   200,
+   120,
+   1200,
+   800
+  ],
+  "window_ms": 586
+ }
+]

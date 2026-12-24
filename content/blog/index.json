@@ -1217,6 +1217,20 @@
         "title": "Mac 上的 Notion 本地 Markdown 替代品：离线快写的妙言",
         "description": "把个人笔记从 Notion 迁回 Mac、iPhone 和 iPad 本地纯 .md 文件，对比优缺点，附 Notion ZIP 导出自动去 UUID、转提示块与整理图片的迁移方法。"
       }
+    },
+    {
+      "slug": "mac-markdown-editor-benchmark",
+      "date": "2026-12-25",
+      "modified": "2026-12-25",
+      "category": "writing",
+      "en": {
+        "title": "Mac Markdown editor speed and memory, measured",
+        "description": "Launch time, memory, installed size and a 2 MB file measured in MiaoYan, Obsidian, Typora, MarkText, Zettlr and MacDown 3000 on one Mac, with raw data."
+      },
+      "zh": {
+        "title": "Mac 上六款 Markdown 编辑器，速度和内存实测",
+        "description": "在同一台 Mac 上实测妙言、Obsidian、Typora、MarkText、Zettlr 和 MacDown 3000 的启动时间、内存、安装体积和打开 2 MB 大文件的表现，附原始数据。"
+      }
     }
   ]
 }

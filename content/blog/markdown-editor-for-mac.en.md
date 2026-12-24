@@ -20,7 +20,7 @@ Most Markdown editors on Mac do not run a sync service. They read a folder, and 
 
 ### Performance
 
-Speed is hard to compare from what makers publish, so test it yourself: open your largest note in each candidate and see whether typing in the middle of it stays smooth.
+Speed is hard to compare from what makers publish. [Launch time and memory of six Mac editors](/blog/mac-markdown-editor-benchmark/) were measured on one machine, including with a 2 MB file. For your own notes, test it yourself: open your largest note in each candidate and see whether typing in the middle of it stays smooth.
 
 ## The main options
 

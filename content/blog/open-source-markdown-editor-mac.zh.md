@@ -4,7 +4,7 @@ Mac 上值得试的开源 Markdown 编辑器大概有六款，选哪款看你平
 
 挑开源软件时有两层底细比主题截图重要得多，第一层是开源协议和你实际装进电脑的二进制包是不是一回事。MIT 和 Apache-2.0 属于宽松协议，允许自由查看源码、修改、分发和商用，GPL-3.0 则要求修改后的衍生版本继续按 GPL-3.0 开源；核对时还要看安装包是不是直接由开源仓库编译出来的，比如 [`microsoft/vscode`](https://github.com/microsoft/vscode) 仓库是 MIT 协议，官网下载的正式版用的却是[微软自己的许可条款](https://code.visualstudio.com/license)，想要 MIT 协议的安装包就装 [VSCodium](https://vscodium.com/)，它从同一份源码编译，遥测也关掉了。妙言的 Mac 版全部源码以 MIT 协议放在 [GitHub](https://github.com/tw93/MiaoYan) 上，直接支持 Homebrew 安装，同时也在 [App Store](https://apps.apple.com/app/id6759252269) 可以免费下载，多了 iPhone 和 iPad 版，一次解锁三端都能用。
 
-第二层差异在编辑与渲染底座。妙言和 CotEditor 是用 Swift 写的原生 AppKit 应用，编辑区直接跑在系统的 `NSTextView` 上，字体平滑、触控板惯性滚动、中文输入法候选框位置、系统服务菜单以及 `⌃A`、`⌃E`、`⌃K` 这些 Cocoa 原生光标键都由 macOS 统一接管，右侧预览也直接复用系统内置的 `WKWebView`；MarkText 和 Zettlr 则基于 Electron 构建，应用包里的 `Contents/Frameworks` 目录自带一整套 Chromium 浏览器内核和 Node.js 运行时，好处是一套代码通吃 macOS、Windows 和 Linux，代价是应用更大，活动监视器里也会多出好几个辅助进程。
+第二层差异在编辑与渲染底座。妙言和 CotEditor 是用 Swift 写的原生 AppKit 应用，编辑区直接跑在系统的 `NSTextView` 上，字体平滑、触控板惯性滚动、中文输入法候选框位置、系统服务菜单以及 `⌃A`、`⌃E`、`⌃K` 这些 Cocoa 原生光标键都由 macOS 统一接管，右侧预览也直接复用系统内置的 `WKWebView`；MarkText 和 Zettlr 则基于 Electron 构建，应用包里的 `Contents/Frameworks` 目录自带一整套 Chromium 浏览器内核和 Node.js 运行时，好处是一套代码通吃 macOS、Windows 和 Linux，代价是应用更大，活动监视器里也会多出好几个辅助进程，具体差多少可以看[体积和内存的实测](/zh/blog/mac-markdown-editor-benchmark/)，下面有四款在里面。
 
 不确定手头的应用是原生编译还是网页套壳，或者想确认它跑的是不是 Apple Silicon 原生架构，在终端里敲两行命令就能看清：
 

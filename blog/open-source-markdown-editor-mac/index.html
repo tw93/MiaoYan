@@ -111,14 +111,14 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=cdc33df4cb27") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=f687f36633df") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=7bb862ca522d") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=36034ebdb8b3") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1532,7 +1532,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <p>Six open-source Markdown editors are worth trying on a Mac, and what you write decides between them. Zettlr is for papers with citations, MarkText for people who want the formatting to appear as they type, VS Code for docs that live beside code, CotEditor for quick plain-text edits, MacDown 3000 for a simple two-pane window, and MiaoYan for a folder of notes with a preview beside the source. All of them read ordinary <code>.md</code> files, so you can point two of them at a copy of the same folder and compare. I make MiaoYan, so its section says where it does not fit as well as where it does.</p>
 <h2 id="what-open-source-and-runtime-architecture-change-on-a-mac">What open source and runtime architecture change on a Mac</h2>
 <p>Two technical details separate open-source Mac editors more than theme screenshots do. First is how the license applies to the binary you run. Permissive licenses such as MIT and Apache-2.0 let anyone inspect, fork, and redistribute code, while GPL-3.0 requires derivative builds to stay under GPL-3.0. Check whether the binary matches the repository: the <a href="https://github.com/microsoft/vscode" target="_blank" rel="noopener"><code>microsoft/vscode</code></a> repository is MIT-licensed, the official VS Code download comes under <a href="https://code.visualstudio.com/license" target="_blank" rel="noopener">a separate Microsoft license</a>, and <a href="https://vscodium.com/" target="_blank" rel="noopener">VSCodium</a> builds MIT-licensed binaries from that source with telemetry turned off. MiaoYan's Mac codebase is MIT-licensed on <a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a> and ships via Homebrew, while the <a href="https://apps.apple.com/app/id6759252269" target="_blank" rel="noopener">App Store</a> edition adds the iPhone and iPad apps, free to download with one unlock for all three.</p>
-<p>Second is the editing stack. Native macOS editors such as MiaoYan and CotEditor are compiled Swift binaries built on AppKit's <code>NSTextView</code>, so macOS handles font smoothing, trackpad scrolling, CJK input methods, Services, and Cocoa text keys (<code>⌃A</code>, <code>⌃E</code>, <code>⌃K</code>) directly, while HTML previews share the system <code>WKWebView</code>. Electron editors such as MarkText and Zettlr bundle Chromium and Node.js inside <code>.app/Contents/Frameworks</code>, which gives them the same rendering on macOS, Windows, and Linux, along with a larger app and several helper processes.</p>
+<p>Second is the editing stack. Native macOS editors such as MiaoYan and CotEditor are compiled Swift binaries built on AppKit's <code>NSTextView</code>, so macOS handles font smoothing, trackpad scrolling, CJK input methods, Services, and Cocoa text keys (<code>⌃A</code>, <code>⌃E</code>, <code>⌃K</code>) directly, while HTML previews share the system <code>WKWebView</code>. Electron editors such as MarkText and Zettlr bundle Chromium and Node.js inside <code>.app/Contents/Frameworks</code>, which gives them the same rendering on macOS, Windows, and Linux, along with a larger app and several helper processes. The <a href="/blog/mac-markdown-editor-benchmark/">measured size and memory</a> of four of the editors below show how much that comes to.</p>
 <p>Verify architecture and runtime frameworks on any installed app from Terminal:</p>
 <pre><code class="language-bash">file /Applications/MiaoYan.app/Contents/MacOS/MiaoYan
 ls /Applications/MiaoYan.app/Contents/Frameworks
