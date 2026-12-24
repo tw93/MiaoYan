@@ -155,8 +155,8 @@ final class PrintExportScriptTests: XCTestCase {
     func testScriptsDoNotInterpolateSwiftTextIntoTemplateLiterals() throws {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
         let interpolation = try NSRegularExpression(pattern: #"`\\\("#)
-        // Markdown.swift names `\( \)` math in a comment; TextFormatter wraps inline code.
-        let allowed = ["Business/Markdown.swift": 1, "Helpers/TextFormatter.swift": 1]
+        // Markdown.swift names `\( \)` math in a comment.
+        let allowed = ["Business/Markdown.swift": 1]
         var found: [String: Int] = [:]
         for folder in ["Business", "Controllers", "Extensions", "Helpers", "Views"] {
             let files = FileManager.default.enumerator(at: root.appendingPathComponent(folder), includingPropertiesForKeys: nil)
