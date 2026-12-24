@@ -293,7 +293,7 @@ public enum TableEditing {
     /// fence of backticks or tildes (one never closed runs to the end, as
     /// the preview draws it), or between two `$$` lines.
     private static func isCode(_ header: Row, in text: NSString, _ codeLines: CodeLines) -> Bool {
-        isIndentedCode(header, in: text) || codeLines.isCode(lineStart: header.range.location, in: text)
+        isIndentedCode(indent: header.indent, at: header.range.location, in: text) || codeLines.isCode(lineStart: header.range.location, in: text)
     }
 
     /// The end, without its line ending, of the line that closes the fence
@@ -348,17 +348,38 @@ public enum TableEditing {
         indent.reduce(0) { $0 + ($1 == "\t" ? 4 : 1) }
     }
 
-    /// Whether `header` is indented four columns or more, counted from the
+    /// Whether the line at `range` is indented code: four columns or more in,
+    /// like the lines above it up to a blank line, where the run starts one. Right
+    /// under a paragraph the same indent continues the paragraph.
+    static func isIndentedCodeLine(_ range: NSRange, in text: NSString) -> Bool {
+        func indent(_ line: NSRange) -> String {
+            String(text.substring(with: line).prefix { $0 == " " || $0 == "\t" })
+        }
+        var first = line(at: range.location, in: text).contents
+        guard columns(of: indent(first)) >= 4 else { return false }
+        while first.location > 0 {
+            var end = first.location - 1
+            if text.character(at: end) == 0x0A, end > 0, text.character(at: end - 1) == 0x0D { end -= 1 }
+            let above = line(at: end, in: text).contents
+            let lead = indent(above)
+            if (lead as NSString).length == above.length { break }
+            guard columns(of: lead) >= 4 else { return false }
+            first = above
+        }
+        return isIndentedCode(indent: indent(first), at: first.location, in: text)
+    }
+
+    /// Whether a line at `location` is indented four columns or more, counted from the
     /// content column of the list item it sits in: a table nested under a
     /// list item is part of the item, not an indented code block. The item
     /// is the nearest list line above that starts left of the header; a
     /// blank line followed by an unindented non-list line ends the list.
     /// Limits: lines inside fences above are read as plain lines, and a
     /// lazy continuation line is taken as part of the item.
-    private static func isIndentedCode(_ header: Row, in text: NSString) -> Bool {
-        let headerColumns = columns(of: header.indent)
+    private static func isIndentedCode(indent: String, at location: Int, in text: NSString) -> Bool {
+        let headerColumns = columns(of: indent)
         guard headerColumns >= 4 else { return false }
-        var top = header.range.location
+        var top = location
         var sawBlank = false
         while top > 0 {
             var end = top - 1
@@ -476,7 +497,7 @@ public enum TableEditing {
             guard let delimiter = run.indices.dropFirst().first(where: { isDelimiter(run[$0].row.cells) }) else { return }
             let rows = run[(delimiter - 1)...].map(\.row)
             guard let header = rows.first, let last = rows.last, header.cells.count == rows[1].cells.count else { return }
-            guard !isIndentedCode(header, in: text) else { return }
+            guard !isIndentedCode(indent: header.indent, at: header.range.location, in: text) else { return }
             guard !(lines == nil ? run[delimiter - 1].inCode : isCode(header, in: text, codeLines)) else { return }
             let starts = rows.map { row -> [Int] in
                 let cuts = separators(in: text.substring(with: row.range)).map { row.range.location + $0 }

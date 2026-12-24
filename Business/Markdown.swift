@@ -60,10 +60,7 @@ func protectMarkdownMath(_ markdown: String, marksLineBreaks: Bool = false, lite
     // writes no `$` math: beside `$` math they are Markdown escapes, as in
     // \[1\] for a literal [1], and cmark drops their backslash once they are
     // not shielded here (maintainer, 2026-11-21).
-    let bracketsAreMath =
-        !markdown.contains("$") || !(markdown.contains("\\(") || markdown.contains("\\["))
-        || !containsDollarMath(scalars, codeMask: codeMask)
-    let delimiters = bracketsAreMath ? markdownMathDelimiters : markdownDollarDelimiters
+    let delimiters = mathDelimiters(for: markdown, scalars: scalars, codeMask: codeMask)
     var protected = ""
     protected.reserveCapacity(markdown.utf8.count)
 
@@ -74,20 +71,7 @@ func protectMarkdownMath(_ markdown: String, marksLineBreaks: Bool = false, lite
             index += 2
             continue
         }
-        guard !codeMask[index],
-            let delimiter = delimiters.first(where: {
-                matches($0.left, in: scalars, at: index, codeMask: codeMask)
-                    && !isEscaped(in: scalars, at: index)
-                    && !isCurrencyDollar($0.left, in: scalars, at: index)
-                    && canOpenInlineDollar($0.left, in: scalars, at: index)
-            }),
-            let end = findMathEnd(
-                delimiter.right,
-                in: scalars,
-                from: index + delimiter.left.count,
-                codeMask: codeMask
-            )
-        else {
+        guard let (delimiter, end) = mathOpening(at: index, in: scalars, delimiters: delimiters, codeMask: codeMask) else {
             protected.unicodeScalars.append(scalars[index])
             index += 1
             continue
@@ -107,6 +91,66 @@ func protectMarkdownMath(_ markdown: String, marksLineBreaks: Bool = false, lite
     }
 
     return protected
+}
+
+private func mathDelimiters(for markdown: String, scalars: [Unicode.Scalar], codeMask: [Bool]) -> [MarkdownMathDelimiter] {
+    let bracketsAreMath =
+        !markdown.contains("$") || !(markdown.contains("\\(") || markdown.contains("\\["))
+        || !containsDollarMath(scalars, codeMask: codeMask)
+    return bracketsAreMath ? markdownMathDelimiters : markdownDollarDelimiters
+}
+
+/// The formula that opens at `index`: its delimiter and where the closing one starts.
+private func mathOpening(
+    at index: Int, in scalars: [Unicode.Scalar], delimiters: [MarkdownMathDelimiter], codeMask: [Bool]
+) -> (delimiter: MarkdownMathDelimiter, end: Int)? {
+    guard !codeMask[index],
+        let delimiter = delimiters.first(where: {
+            matches($0.left, in: scalars, at: index, codeMask: codeMask)
+                && !isEscaped(in: scalars, at: index)
+                && !isCurrencyDollar($0.left, in: scalars, at: index)
+                && canOpenInlineDollar($0.left, in: scalars, at: index)
+        }),
+        let end = findMathEnd(delimiter.right, in: scalars, from: index + delimiter.left.count, codeMask: codeMask)
+    else { return nil }
+    return (delimiter, end)
+}
+
+/// The UTF-16 offsets of `markdown` inside code blocks, indented ones too,
+/// and formulas, where `[[1,2],[3,4]]` is a matrix and not a link to a note.
+func markdownCodeBlockAndMathOffsets(in markdown: String) -> IndexSet {
+    let scalars = Array(markdown.unicodeScalars)
+    var mask = Array(repeating: false, count: scalars.count)
+    maskMarkdownCodeBlocks(in: scalars, markdown: markdown, mask: &mask)
+    if markdown.contains("$") || markdown.contains("\\(") || markdown.contains("\\[") {
+        let codeMask = markdownCodeMask(in: scalars, markdown: markdown)
+        let delimiters = mathDelimiters(for: markdown, scalars: scalars, codeMask: codeMask)
+        var index = 0
+        while index < scalars.count {
+            guard let (delimiter, end) = mathOpening(at: index, in: scalars, delimiters: delimiters, codeMask: codeMask) else {
+                index += 1
+                continue
+            }
+            let next = end + delimiter.right.count
+            for inside in index..<next { mask[inside] = true }
+            index = next
+        }
+    }
+
+    var offsets = IndexSet()
+    var offset = 0
+    var start: Int?
+    for (index, scalar) in scalars.enumerated() {
+        if mask[index] {
+            start = start ?? offset
+        } else if let from = start {
+            offsets.insert(integersIn: from..<offset)
+            start = nil
+        }
+        offset += UTF16.width(scalar)
+    }
+    if let start { offsets.insert(integersIn: start..<offset) }
+    return offsets
 }
 
 private let markdownDollarDelimiters = Array(markdownMathDelimiters.prefix(2))

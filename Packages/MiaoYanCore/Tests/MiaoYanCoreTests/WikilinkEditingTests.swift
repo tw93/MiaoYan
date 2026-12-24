@@ -127,6 +127,25 @@ final class WikilinkEditingTests: XCTestCase {
             "- item\n    ```\n    [[Target]]\n    ```\nSee label and `[[CodeSpan]]` and Other.")
     }
 
+    func testDoubleBracketsThatAreNoLinkAreLeftAlone() {
+        let literal = [
+            "See [[Old]](https://example.com/a).", "$$x[[Old]]$$", "Inline $x[[Old]]$ here.",
+            "Para\n\n    [[Old]]\n    [[Old]]", "\t[[Old]]", "- item\n\n      [[Old]]",
+        ]
+        for text in literal {
+            XCTAssertEqual(WikilinkEditing.linkedTitles(in: text), [], text)
+            XCTAssertNil(WikilinkEditing.rewriteRenamedTarget(in: text, from: "Old", to: "New"), text)
+            XCTAssertEqual(WikilinkEditing.flattenForExport(in: text), text)
+        }
+        let links = [
+            "Costs $5 [[Old]] and $6", "$x [[Old]] y $z", "\\$x[[Old]]\\$", "- item\n\n    [[Old]]",
+            "- a\n\n    - b\n\n        - [[Old]]", "Text\n    [[Old]]", "[[Old]]\u{FF08}note\u{FF09}",
+        ]
+        for text in links {
+            XCTAssertEqual(WikilinkEditing.linkedTitles(in: text), ["Old"], text)
+        }
+    }
+
     /// Picking a note inside a link already closed wrote a second `]]` in
     /// front of the rest: `[[|label]]` became `[[Bar]]|label]]`.
     func testAcceptingInsideAClosedLinkReplacesOnlyItsTarget() throws {

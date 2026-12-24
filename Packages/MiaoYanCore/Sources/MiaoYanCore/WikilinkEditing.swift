@@ -28,7 +28,13 @@ public enum WikilinkEditing {
     }
 
     private static let maxQueryLength = 120
-    private static let linkRegex = try! NSRegularExpression(pattern: #"(?<!\\)\[\[([^\[\]\r\n]+)\]\]"#)
+    /// `[[1]](https://x)` is an ordinary link whose text is `[1]`.
+    private static let linkRegex = try! NSRegularExpression(pattern: #"(?<!\\)\[\[([^\[\]\r\n]+)\]\](?!\()"#)
+    /// A `$$…$$` or `$…$` formula within one line, paired as the preview pairs
+    /// it: no space inside the single dollars, no digit after the closing one,
+    /// and `$5` is a price.
+    private static let mathRegex = try! NSRegularExpression(
+        pattern: #"(?<!\\)(?:\$\$.+?\$\$|\$(?![\s$])(?![0-9]++(?:[.,][0-9]++)?+(?![A-Za-z0-9(*+\-/<=>\\^_$]))(?:\\.|[^\\$])+(?<!\s)\$(?![0-9]))"#)
 
     /// Returns the open `[[...` query at `caret`, or `nil` when `caret` is outside
     /// a wikilink target, after a `|` alias bar, or inside fenced/inline code.
@@ -335,8 +341,8 @@ public enum WikilinkEditing {
 
     // MARK: - Helpers
 
-    /// Calls `body` with each `[[...]]` outside fenced/inline code and `$$`
-    /// formulas: the range of its inner text in `markdown` (UTF-16) and that text.
+    /// Calls `body` with each `[[...]]` outside fenced, indented and inline
+    /// code and outside formulas, unless a `(` makes it an ordinary link: the range of its inner text in `markdown` (UTF-16) and that text.
     private static func forEachLink(in markdown: String, _ body: (NSRange, String) -> Void) {
         let ns = markdown as NSString
         let codeStarts = TableEditing.codeLineStarts(in: ns, covering: NSRange(location: 0, length: ns.length))
@@ -347,13 +353,23 @@ public enum WikilinkEditing {
             guard !lead.hasPrefix("```"), !lead.hasPrefix("~~~") else { return true }
             let line = rawLine as NSString
             guard line.range(of: "[[").location != NSNotFound else { return true }
-            let masked = maskInlineCode(in: line)
+            guard !TableEditing.isIndentedCodeLine(lineRange, in: ns) else { return true }
+            let masked = maskMath(in: maskInlineCode(in: line))
             for match in linkRegex.matches(in: masked, range: NSRange(location: 0, length: line.length)) {
                 let inner = match.range(at: 1)
                 body(NSRange(location: lineRange.location + inner.location, length: inner.length), line.substring(with: inner))
             }
             return true
         }
+    }
+
+    private static func maskMath(in line: String) -> String {
+        guard line.contains("$") else { return line }
+        let masked = NSMutableString(string: line)
+        for match in mathRegex.matches(in: line, range: NSRange(location: 0, length: masked.length)) {
+            masked.replaceCharacters(in: match.range, with: String(repeating: " ", count: match.range.length))
+        }
+        return masked as String
     }
 
     private static func maskInlineCode(in line: NSString) -> String {

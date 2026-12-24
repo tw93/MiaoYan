@@ -204,6 +204,11 @@ public class NotesTextProcessor {
         return detectedLang
     }
 
+    /// `[[1]](https://x)` is a link whose text is `[1]`, not a wikilink.
+    static func isOrdinaryLinkText(_ range: NSRange, in text: NSString) -> Bool {
+        NSMaxRange(range) < text.length && text.character(at: NSMaxRange(range)) == 0x28
+    }
+
     public static func convertAppLinks(in content: NSMutableAttributedString) -> NSMutableAttributedString {
         // `mutableCopy()` on NSMutableAttributedString is documented to return
         // an `NSMutableAttributedString`; the cast cannot legitimately fail.
@@ -213,9 +218,22 @@ public class NotesTextProcessor {
         let fullRange = NSRange(location: 0, length: attributedString.length)
         let tagQuery = "miaoyan://goto/"
 
+        // Parsed once, on the first link.
+        var literalOffsets: IndexSet?
+
         // Process app link patterns
         appUrlRegex.matches(content.string, range: fullRange) { result in
             guard let innerRange = result?.range else { return }
+
+            let literal = literalOffsets ?? markdownCodeBlockAndMathOffsets(in: content.string)
+            literalOffsets = literal
+            guard !isOrdinaryLinkText(innerRange, in: attributedString.mutableString),
+                !literal.intersects(integersIn: innerRange.location..<NSMaxRange(innerRange))
+            else {
+                // The editor may have marked it a link already.
+                attributedString.removeAttribute(.link, range: innerRange)
+                return
+            }
 
             let substring = attributedString.mutableString.substring(with: innerRange)
                 .replacingOccurrences(of: "[[", with: "")

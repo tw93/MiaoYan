@@ -435,7 +435,9 @@ enum MarkdownRuleHighlighter {
         }
 
         NotesTextProcessor.appUrlRegex.matches(string, range: paragraphRange) { result in
-            guard let innerRange = result?.range else { return }
+            guard let innerRange = result?.range,
+                !NotesTextProcessor.isOrdinaryLinkText(innerRange, in: attributedString.mutableString)
+            else { return }
             var _range = innerRange
             _range.location += 2
             _range.length -= 4

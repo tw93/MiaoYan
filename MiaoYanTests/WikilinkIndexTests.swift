@@ -160,6 +160,34 @@ final class WikilinkIndexTests: XCTestCase {
         XCTAssertEqual(converted, "See [Welcome](miaoyan://goto/Welcome).")
     }
 
+    /// A link whose text is `[1]`, a matrix in a formula and a shell test in
+    /// indented code all hold `[[`, and each became a link to a note.
+    func testDoubleBracketsThatAreNoWikilinkStayAsWritten() {
+        let literal = [
+            "See [[1]](https://example.com/a).",
+            "$$[[1,2],[3,4]]$$",
+            "$$\n[[1,2],[3,4]]\n$$",
+            "Inline $[[1,2],[3,4]]$ here and $x[[a]]$.",
+            "Para\n\n    [[ -f a ]] && echo yes\n",
+            "- item\n\n      [[ -f a ]]\n",
+        ]
+        for text in literal {
+            XCTAssertEqual(NotesTextProcessor.convertAppLinks(in: NSMutableAttributedString(string: text)).string, text)
+        }
+        let styled = NSMutableAttributedString(string: "$$[[a]]$$")
+        styled.addAttribute(.link, value: "miaoyan://goto/a", range: NSRange(location: 4, length: 1))
+        XCTAssertEqual(NotesTextProcessor.convertAppLinks(in: styled).string, "$$[[a]]$$", "the editor's own mark counts for nothing")
+
+        let links = "\u{1F600} costs $5 [[A]] and $6\n- item\n\n    [[B]]\n\nText\n    [[C]]"
+        XCTAssertEqual(
+            NotesTextProcessor.convertAppLinks(in: NSMutableAttributedString(string: links)).string,
+            "\u{1F600} costs $5 [A](miaoyan://goto/A) and $6\n- item\n\n    [B](miaoyan://goto/B)\n\nText\n    [C](miaoyan://goto/C)")
+
+        resetIndex()
+        index.updateNote(title: "Source", content: (literal + [links]).joined(separator: "\n\n"))
+        XCTAssertEqual(Set(index.getOutlinks(for: "Source")), ["A", "B", "C"])
+    }
+
     /// `[[Note|shown text]]` links to `Note`; the label was read as part of
     /// the title, so the backlink went to a note called `B|label`.
     func testAliasedWikilinkLinksToItsTarget() {
