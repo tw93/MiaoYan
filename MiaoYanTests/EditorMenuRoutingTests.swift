@@ -79,6 +79,54 @@ final class EditorMenuRoutingTests: XCTestCase {
         XCTAssertEqual(choices(launchedEditor()), [false, true, true])
     }
 
+    /// Return in the replace field went to nothing and Escape left the bar
+    /// open: the field had no delegate. Typing there must not search again,
+    /// and Command-Delete there must not clear the search.
+    @MainActor
+    func testReplaceFieldReplacesOnReturnAndClosesOnEscape() throws {
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 100), styleMask: [.titled], backing: .buffered, defer: false)
+        let bar = PreviewSearchBar(frame: NSRect(x: 0, y: 0, width: 360, height: 76))
+        window.contentView?.addSubview(bar)
+        var calls: [String] = []
+        bar.onSearch = { calls.append("search \($0)") }
+        bar.onNext = { calls.append("next") }
+        bar.onReplace = { calls.append("replace \($0)") }
+        bar.onClose = { calls.append("close") }
+        bar.setMode(.replace)
+        bar.setSearchText("old")
+        bar.updateMatchInfo(current: 1, total: 2)
+        let field = try XCTUnwrap(bar.subviews.compactMap { $0 as? NSSearchField }.first { $0.placeholderString == I18n.str("Replace") })
+        XCTAssertTrue(window.makeFirstResponder(field))
+        let editor = try XCTUnwrap(field.currentEditor() as? NSTextView)
+        calls = []
+
+        editor.insertText("new", replacementRange: NSRange(location: NSNotFound, length: 0))
+        XCTAssertEqual(calls, [])
+        editor.doCommand(by: #selector(NSResponder.insertNewline(_:)))
+        XCTAssertEqual(calls, ["replace new"])
+        bar.updateMatchInfo(current: 0, total: 0)
+        editor.doCommand(by: #selector(NSResponder.insertNewline(_:)))
+        XCTAssertEqual(calls, ["replace new"], "nothing left to replace")
+        editor.doCommand(by: #selector(NSResponder.cancelOperation(_:)))
+        XCTAssertEqual(calls, ["replace new", "close"])
+
+        let commandDelete = try XCTUnwrap(
+            NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: .command, timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                characters: "\u{7F}", charactersIgnoringModifiers: "\u{7F}", isARepeat: false, keyCode: 51))
+        XCTAssertTrue(bar.performKeyEquivalent(with: commandDelete), "or the menu's Command-Delete deletes the note")
+        XCTAssertEqual(field.stringValue, "")
+        XCTAssertEqual(bar.searchText, "old")
+
+        for (name, label) in [("icon_replace", "Replace"), ("icon_replace_all", "Replace All")] {
+            let button = try XCTUnwrap(bar.subviews.compactMap { $0 as? NSButton }.first { $0.toolTip == I18n.str(label) })
+            XCTAssertEqual(button.accessibilityLabel(), I18n.str(label))
+            let image = try XCTUnwrap(NSImage(named: name))
+            XCTAssertTrue(image.isTemplate)
+            XCTAssertEqual(image.size, NSSize(width: 16, height: 16))
+        }
+    }
+
     /// File > Single Mode targets the Application scene's stand-in
     /// ViewController, whose outlets are nil. Its panel callback reloaded on
     /// that stand-in and trapped on `storageOutlineView` as soon as a folder

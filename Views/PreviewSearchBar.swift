@@ -107,6 +107,7 @@ class PreviewSearchBar: NSView {
         replaceField.font = NSFont.systemFont(ofSize: 13)
         replaceField.translatesAutoresizingMaskIntoConstraints = false
         replaceField.focusRingType = .none
+        replaceField.delegate = self
         if let cell = replaceField.cell as? NSSearchFieldCell {
             cell.focusRingType = .none
             cell.searchButtonCell = nil
@@ -140,7 +141,9 @@ class PreviewSearchBar: NSView {
         nextButton.translatesAutoresizingMaskIntoConstraints = false
         addSubview(nextButton)
 
-        replaceButton.image = createReplaceIcon()
+        replaceButton.image = NSImage(named: "icon_replace")
+        replaceButton.toolTip = I18n.str("Replace")
+        replaceButton.setAccessibilityLabel(I18n.str("Replace"))
         replaceButton.bezelStyle = .shadowlessSquare
         replaceButton.isBordered = false
         replaceButton.target = self
@@ -148,7 +151,9 @@ class PreviewSearchBar: NSView {
         replaceButton.translatesAutoresizingMaskIntoConstraints = false
         addSubview(replaceButton)
 
-        replaceAllButton.image = createReplaceAllIcon()
+        replaceAllButton.image = NSImage(named: "icon_replace_all")
+        replaceAllButton.toolTip = I18n.str("Replace All")
+        replaceAllButton.setAccessibilityLabel(I18n.str("Replace All"))
         replaceAllButton.bezelStyle = .shadowlessSquare
         replaceAllButton.isBordered = false
         replaceAllButton.target = self
@@ -322,7 +327,11 @@ class PreviewSearchBar: NSView {
             !flags.contains(.option),
             !flags.contains(.control)
         {
-            clearSearchField()
+            if let editor = replaceField.currentEditor() {
+                editor.string = ""
+            } else {
+                clearSearchField()
+            }
             return true
         }
         return false
@@ -345,11 +354,16 @@ class PreviewSearchBar: NSView {
 
 extension PreviewSearchBar: NSSearchFieldDelegate {
     func controlTextDidChange(_ obj: Notification) {
+        guard obj.object as? NSControl !== replaceField else { return }
         let searchText = searchField.stringValue
         onSearch?(searchText)
     }
 
     func control(_ control: NSControl, textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
+        guard !textView.hasMarkedText() else { return false }
+        if control === replaceField {
+            return replaceFieldCommand(commandSelector)
+        }
         switch commandSelector {
         case #selector(NSResponder.cancelOperation(_:)):
             onClose?()
@@ -365,6 +379,20 @@ extension PreviewSearchBar: NSSearchFieldDelegate {
             } else {
                 onNext?()
             }
+            return true
+        default:
+            return false
+        }
+    }
+
+    private func replaceFieldCommand(_ commandSelector: Selector) -> Bool {
+        switch commandSelector {
+        case #selector(NSResponder.cancelOperation(_:)):
+            onClose?()
+            return true
+        case #selector(NSResponder.insertNewline(_:)),
+            #selector(NSResponder.insertNewlineIgnoringFieldEditor(_:)):
+            if replaceButton.isEnabled { replaceClicked() }
             return true
         default:
             return false
@@ -421,211 +449,10 @@ extension PreviewSearchBar {
 
     fileprivate func applyCornerMask() {
         guard wantsLayer else { return }
-        if #available(macOS 10.13, *) {
-            layer?.cornerRadius = Theme.Metrics.floatingCornerRadius
-            layer?.maskedCorners = [.layerMinXMinYCorner, .layerMinXMaxYCorner]
-            // The corner radius already rounds the fill; masking to bounds
-            // also cut away the FloatingShadow on this same layer.
-            layer?.masksToBounds = false
-            layer?.mask = nil
-        } else {
-            let maskLayer = CAShapeLayer()
-            maskLayer.frame = bounds
-            maskLayer.path = leftRoundedCornerPath(radius: Theme.Metrics.floatingCornerRadius).cgPath
-            layer?.mask = maskLayer
-        }
-    }
-
-    fileprivate func leftRoundedCornerPath(radius: CGFloat) -> NSBezierPath {
-        let rect = bounds
-        let minX = rect.minX
-        let maxX = rect.maxX
-        let minY = rect.minY
-        let maxY = rect.maxY
-
-        let path = NSBezierPath()
-        path.move(to: NSPoint(x: maxX, y: maxY))
-        path.line(to: NSPoint(x: minX + radius, y: maxY))
-        path.appendArc(withCenter: NSPoint(x: minX + radius, y: maxY - radius), radius: radius, startAngle: 90, endAngle: 180, clockwise: true)
-        path.line(to: NSPoint(x: minX, y: minY + radius))
-        path.appendArc(withCenter: NSPoint(x: minX + radius, y: minY + radius), radius: radius, startAngle: 180, endAngle: 270, clockwise: true)
-        path.line(to: NSPoint(x: maxX, y: minY))
-        path.close()
-        return path
-    }
-
-    private func createReplaceIcon() -> NSImage? {
-        let size = NSSize(width: 16, height: 16)
-        let image = NSImage(size: size)
-        image.isTemplate = true
-
-        image.lockFocus()
-        NSGraphicsContext.current?.imageInterpolation = .high
-
-        let path = NSBezierPath()
-        let scale: CGFloat = 16.0 / 24.0
-
-        path.move(to: NSPoint(x: 14 * scale, y: (24 - 4) * scale))
-        path.curve(
-            to: NSPoint(x: 15 * scale, y: (24 - 3) * scale),
-            controlPoint1: NSPoint(x: 14.552 * scale, y: (24 - 4) * scale),
-            controlPoint2: NSPoint(x: 15 * scale, y: (24 - 3.552) * scale))
-
-        path.move(to: NSPoint(x: 15 * scale, y: (24 - 10) * scale))
-        path.curve(
-            to: NSPoint(x: 14 * scale, y: (24 - 9) * scale),
-            controlPoint1: NSPoint(x: 15 * scale, y: (24 - 9.448) * scale),
-            controlPoint2: NSPoint(x: 14.552 * scale, y: (24 - 9) * scale))
-
-        path.move(to: NSPoint(x: 21 * scale, y: (24 - 4) * scale))
-        path.curve(
-            to: NSPoint(x: 20 * scale, y: (24 - 3) * scale),
-            controlPoint1: NSPoint(x: 21 * scale, y: (24 - 3.448) * scale),
-            controlPoint2: NSPoint(x: 20.552 * scale, y: (24 - 3) * scale))
-
-        path.move(to: NSPoint(x: 21 * scale, y: (24 - 9) * scale))
-        path.curve(
-            to: NSPoint(x: 20 * scale, y: (24 - 10) * scale),
-            controlPoint1: NSPoint(x: 21 * scale, y: (24 - 9.552) * scale),
-            controlPoint2: NSPoint(x: 20.552 * scale, y: (24 - 10) * scale))
-
-        path.move(to: NSPoint(x: 3 * scale, y: (24 - 7) * scale))
-        path.line(to: NSPoint(x: 6 * scale, y: (24 - 10) * scale))
-        path.line(to: NSPoint(x: 9 * scale, y: (24 - 7) * scale))
-
-        path.move(to: NSPoint(x: 6 * scale, y: (24 - 10) * scale))
-        path.line(to: NSPoint(x: 6 * scale, y: (24 - 5) * scale))
-        path.curve(
-            to: NSPoint(x: 8 * scale, y: (24 - 3) * scale),
-            controlPoint1: NSPoint(x: 6 * scale, y: (24 - 3.895) * scale),
-            controlPoint2: NSPoint(x: 6.895 * scale, y: (24 - 3) * scale))
-        path.line(to: NSPoint(x: 10 * scale, y: (24 - 3) * scale))
-
-        path.appendRoundedRect(
-            NSRect(x: 3 * scale, y: (24 - 21) * scale, width: 7 * scale, height: 7 * scale),
-            xRadius: 1 * scale, yRadius: 1 * scale)
-
-        NSColor.black.setStroke()
-        path.lineWidth = 1.0
-        path.lineCapStyle = .round
-        path.lineJoinStyle = .round
-        path.stroke()
-
-        image.unlockFocus()
-        return image
-    }
-
-    private func createReplaceAllIcon() -> NSImage? {
-        let size = NSSize(width: 16, height: 16)
-        let image = NSImage(size: size)
-        image.isTemplate = true
-
-        image.lockFocus()
-        NSGraphicsContext.current?.imageInterpolation = .high
-
-        let path = NSBezierPath()
-        let scale: CGFloat = 16.0 / 24.0
-
-        path.move(to: NSPoint(x: 14 * scale, y: (24 - 14) * scale))
-        path.curve(
-            to: NSPoint(x: 15 * scale, y: (24 - 15) * scale),
-            controlPoint1: NSPoint(x: 14.552 * scale, y: (24 - 14) * scale),
-            controlPoint2: NSPoint(x: 15 * scale, y: (24 - 14.448) * scale))
-        path.line(to: NSPoint(x: 15 * scale, y: (24 - 20) * scale))
-        path.curve(
-            to: NSPoint(x: 14 * scale, y: (24 - 21) * scale),
-            controlPoint1: NSPoint(x: 15 * scale, y: (24 - 20.552) * scale),
-            controlPoint2: NSPoint(x: 14.552 * scale, y: (24 - 21) * scale))
-
-        path.move(to: NSPoint(x: 14 * scale, y: (24 - 4) * scale))
-        path.curve(
-            to: NSPoint(x: 15 * scale, y: (24 - 3) * scale),
-            controlPoint1: NSPoint(x: 14.552 * scale, y: (24 - 4) * scale),
-            controlPoint2: NSPoint(x: 15 * scale, y: (24 - 3.552) * scale))
-
-        path.move(to: NSPoint(x: 15 * scale, y: (24 - 10) * scale))
-        path.curve(
-            to: NSPoint(x: 14 * scale, y: (24 - 9) * scale),
-            controlPoint1: NSPoint(x: 15 * scale, y: (24 - 9.448) * scale),
-            controlPoint2: NSPoint(x: 14.552 * scale, y: (24 - 9) * scale))
-
-        path.move(to: NSPoint(x: 19 * scale, y: (24 - 14) * scale))
-        path.curve(
-            to: NSPoint(x: 20 * scale, y: (24 - 15) * scale),
-            controlPoint1: NSPoint(x: 19.552 * scale, y: (24 - 14) * scale),
-            controlPoint2: NSPoint(x: 20 * scale, y: (24 - 14.448) * scale))
-        path.line(to: NSPoint(x: 20 * scale, y: (24 - 20) * scale))
-        path.curve(
-            to: NSPoint(x: 19 * scale, y: (24 - 21) * scale),
-            controlPoint1: NSPoint(x: 20 * scale, y: (24 - 20.552) * scale),
-            controlPoint2: NSPoint(x: 19.552 * scale, y: (24 - 21) * scale))
-
-        path.move(to: NSPoint(x: 21 * scale, y: (24 - 4) * scale))
-        path.curve(
-            to: NSPoint(x: 20 * scale, y: (24 - 3) * scale),
-            controlPoint1: NSPoint(x: 21 * scale, y: (24 - 3.448) * scale),
-            controlPoint2: NSPoint(x: 20.552 * scale, y: (24 - 3) * scale))
-
-        path.move(to: NSPoint(x: 21 * scale, y: (24 - 9) * scale))
-        path.curve(
-            to: NSPoint(x: 20 * scale, y: (24 - 10) * scale),
-            controlPoint1: NSPoint(x: 21 * scale, y: (24 - 9.552) * scale),
-            controlPoint2: NSPoint(x: 20.552 * scale, y: (24 - 10) * scale))
-
-        path.move(to: NSPoint(x: 3 * scale, y: (24 - 7) * scale))
-        path.line(to: NSPoint(x: 6 * scale, y: (24 - 10) * scale))
-        path.line(to: NSPoint(x: 9 * scale, y: (24 - 7) * scale))
-
-        path.move(to: NSPoint(x: 6 * scale, y: (24 - 10) * scale))
-        path.line(to: NSPoint(x: 6 * scale, y: (24 - 5) * scale))
-        path.curve(
-            to: NSPoint(x: 8 * scale, y: (24 - 3) * scale),
-            controlPoint1: NSPoint(x: 6 * scale, y: (24 - 3.895) * scale),
-            controlPoint2: NSPoint(x: 6.895 * scale, y: (24 - 3) * scale))
-        path.line(to: NSPoint(x: 10 * scale, y: (24 - 3) * scale))
-
-        path.appendRoundedRect(
-            NSRect(x: 3 * scale, y: (24 - 21) * scale, width: 7 * scale, height: 7 * scale),
-            xRadius: 1 * scale, yRadius: 1 * scale)
-
-        NSColor.black.setStroke()
-        path.lineWidth = 1.0
-        path.lineCapStyle = .round
-        path.lineJoinStyle = .round
-        path.stroke()
-
-        image.unlockFocus()
-        return image
-    }
-}
-
-extension NSBezierPath {
-    fileprivate var cgPath: CGPath {
-        let path = CGMutablePath()
-        let points = UnsafeMutablePointer<NSPoint>.allocate(capacity: 3)
-        defer { points.deallocate() }
-        for index in 0..<elementCount {
-            let type = element(at: index, associatedPoints: points)
-            switch type {
-            case .moveTo:
-                path.move(to: points[0])
-            case .lineTo:
-                path.addLine(to: points[0])
-            case .curveTo:
-                path.addCurve(to: points[2], control1: points[0], control2: points[1])
-            case .closePath:
-                path.closeSubpath()
-            default:
-                break
-            }
-        }
-        return path
-    }
-}
-
-extension PreviewSearchBar {
-    override func layout() {
-        super.layout()
-        applyCornerMask()
+        layer?.cornerRadius = Theme.Metrics.floatingCornerRadius
+        layer?.maskedCorners = [.layerMinXMinYCorner, .layerMinXMaxYCorner]
+        // The corner radius already rounds the fill; masking to bounds
+        // also cut away the FloatingShadow on this same layer.
+        layer?.masksToBounds = false
     }
 }
