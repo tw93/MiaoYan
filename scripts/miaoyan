@@ -247,7 +247,7 @@ cmd_search() {
     if command -v rg >/dev/null 2>&1; then
         rg -n --no-heading --color never -F --glob "*.md" --glob "!**/Trash/**" -- "$query" "$NOTES_PATH" >"$tmp_file" || true
     else
-        find "$NOTES_PATH" -type f -name "*.md" -not -path "*/Trash/*" -exec grep -nH -- "$query" {} + >"$tmp_file" 2>/dev/null || true
+        find "$NOTES_PATH" -type f -name "*.md" -not -path "*/Trash/*" -exec grep -nHF -- "$query" {} + >"$tmp_file" 2>/dev/null || true
     fi
 
     if [[ ! -s "$tmp_file" ]]; then
