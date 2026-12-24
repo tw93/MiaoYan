@@ -201,6 +201,28 @@ final class PrefsWindowControllerTests: XCTestCase {
         XCTAssertEqual(controller.window?.level, .normal)
     }
 
+    /// Always On Top lives in the View menu alone (its settings row went on
+    /// 2026-12-24), so the menu has to show whether it is on, a choice stored
+    /// by an older version included.
+    @MainActor
+    func testTheViewMenuShowsWhetherTheWindowStaysOnTop() throws {
+        let stored = UserDefaults.standard.object(forKey: "alwaysOnTop")
+        defer {
+            UserDefaults.standard.set(stored, forKey: "alwaysOnTop")
+            NotificationCenter.default.post(name: .alwaysOnTopChanged, object: nil)
+        }
+        let menus = try XCTUnwrap(NSApp.mainMenu).items.compactMap(\.submenu)
+        let item = try XCTUnwrap(menus.flatMap(\.items).first { $0.identifier?.rawValue == "viewMenu.alwaysOnTop" })
+        UserDefaults.standard.set(true, forKey: "alwaysOnTop")
+        item.menu?.update()
+        XCTAssertEqual(item.state, .on)
+
+        NSApp.sendAction(try XCTUnwrap(item.action), to: item.target, from: item)
+        item.menu?.update()
+        XCTAssertEqual(item.state, .off)
+        XCTAssertEqual(UserDefaults.standard.object(forKey: "alwaysOnTop") as? Bool, false)
+    }
+
     /// Early versions could store 3 for a Custom appearance no setting has
     /// offered for years: the panes were forced white and the text grey while
     /// the Appearance row read System. It follows the system now, and so does any value

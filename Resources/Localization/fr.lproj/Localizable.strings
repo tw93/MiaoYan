@@ -105,7 +105,6 @@
 "Toggle Split Mode" = "Activer/désactiver la vue fractionnée";
 "Window stays on top" = "La fenêtre reste au premier plan";
 "Window normal mode" = "La fenêtre ne reste plus au premier plan";
-"Always On Top" = "Toujours au premier plan";
 "Pin Note" = "Épingler la note";
 "Duplicate note name" = "Nom de note déjà utilisé";
 "Note \"%@\" already exists" = "La note « %@ » existe déjà";
@@ -210,7 +209,6 @@
 "Title not saved. Click it again to rename" = "Titre non enregistré. Cliquez à nouveau dessus pour renommer";
 "Title is too long to save" = "Le titre est trop long pour être enregistré";
 "MiaoYan cannot read this folder. If it is on a cloud drive, open that drive's app and make sure the folder shows in Finder." = "MiaoYan ne peut pas lire ce dossier. S’il se trouve sur un service cloud, ouvrez l’app de ce service et vérifiez que le dossier apparaît dans le Finder.";
-"Keep this window above other apps" = "Garder cette fenêtre au-dessus des autres apps";
 "Where the preview starts when you open it" = "Où commence l’aperçu à son ouverture";
 "How wide the text runs in the preview" = "Largeur du texte dans l’aperçu";
 "Text Position" = "Position du texte";

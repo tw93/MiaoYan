@@ -11,26 +11,12 @@ final class GeneralPrefsViewController: BasePrefsViewController {
     private var languageDropdown: PrefsDropdown!
     private var languageRestartButton: PrefsPillButton!
     private var buttonDisplayDropdown: PrefsDropdown!
-    private var alwaysOnTopSwitch: PrefsSwitch!
     private var shortcutRecorder: PrefsShortcutRecorder!
 
     /// What the running app was launched with, so the Restart pill shows only
     /// while a change is waiting for a relaunch.
     private var launchLanguage = 0
     private var launchStoragePath: String?
-
-    override func viewDidLoad() {
-        super.viewDidLoad()
-        NotificationCenter.default.addObserver(self, selector: #selector(handleAlwaysOnTopChanged), name: .alwaysOnTopChanged, object: nil)
-    }
-
-    deinit {
-        NotificationCenter.default.removeObserver(self)
-    }
-
-    @objc private func handleAlwaysOnTopChanged() {
-        alwaysOnTopSwitch?.isOn = UserDefaultsManagement.alwaysOnTop
-    }
 
     override func setupUI() {
         let changeButton = PrefsPillButton(title: I18n.str("Change"), target: self, action: #selector(changeStorageLocation(_:)))
@@ -59,8 +45,6 @@ final class GeneralPrefsViewController: BasePrefsViewController {
         buttonDisplayDropdown.addOption(I18n.str("Always"), value: "Always")
         buttonDisplayDropdown.addOption(I18n.str("On Hover"), value: "Hover")
 
-        alwaysOnTopSwitch = PrefsSwitch(target: self, action: #selector(alwaysOnTopChanged(_:)))
-        alwaysOnTopSwitch.setAccessibilityLabel(I18n.str("Always On Top"))
         shortcutRecorder = PrefsShortcutRecorder(for: .activateWindow)
 
         // Where the notes live decides whether the phone can read them, so the
@@ -78,8 +62,7 @@ final class GeneralPrefsViewController: BasePrefsViewController {
                 PrefsRowView(title: I18n.str("Button Display"), detail: I18n.str("When the title bar buttons show"), controls: [buttonDisplayDropdown]),
             ],
             [
-                PrefsRowView(title: I18n.str("Always On Top"), detail: I18n.str("Keep this window above other apps"), controls: [alwaysOnTopSwitch]),
-                PrefsRowView(title: I18n.str("Activate Shortcut"), detail: I18n.str("Bring MiaoYan to the front from any app"), controls: [shortcutRecorder]),
+                PrefsRowView(title: I18n.str("Activate Shortcut"), detail: I18n.str("Bring MiaoYan to the front from any app"), controls: [shortcutRecorder])
             ],
         ])
     }
@@ -92,7 +75,6 @@ final class GeneralPrefsViewController: BasePrefsViewController {
         // "On Hover" is what older versions stored for the same choice.
         let buttonShow = ["Hover", "On Hover"].contains(settings.buttonShow) ? "Hover" : "Always"
         buttonDisplayDropdown.selectOption { $0 as? String == buttonShow }
-        alwaysOnTopSwitch.isOn = UserDefaultsManagement.alwaysOnTop
         showStoragePath(settings.storagePath)
     }
 
@@ -263,10 +245,5 @@ final class GeneralPrefsViewController: BasePrefsViewController {
         if let vc = ViewController.shared() {
             vc.applyButtonVisibilityPreference()
         }
-    }
-
-    @objc private func alwaysOnTopChanged(_ sender: PrefsSwitch) {
-        UserDefaultsManagement.alwaysOnTop = sender.isOn
-        NotificationCenter.default.post(name: .alwaysOnTopChanged, object: nil)
     }
 }

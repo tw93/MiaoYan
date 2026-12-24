@@ -105,7 +105,6 @@
 "Toggle Split Mode" = "분할 보기 켜기/끄기";
 "Window stays on top" = "윈도우를 항상 위에 표시합니다";
 "Window normal mode" = "윈도우를 더 이상 항상 위에 표시하지 않습니다";
-"Always On Top" = "항상 위에 표시";
 "Pin Note" = "메모 고정";
 "Duplicate note name" = "중복된 메모 이름";
 "Note \"%@\" already exists" = "‘%@’ 메모가 이미 있습니다";
@@ -210,7 +209,6 @@
 "Title not saved. Click it again to rename" = "제목이 저장되지 않았습니다. 이름을 변경하려면 제목을 다시 클릭하십시오";
 "Title is too long to save" = "제목이 너무 길어 저장할 수 없습니다";
 "MiaoYan cannot read this folder. If it is on a cloud drive, open that drive's app and make sure the folder shows in Finder." = "MiaoYan이 이 폴더를 읽을 수 없습니다. 폴더가 클라우드 드라이브에 있다면 해당 앱을 열고 Finder에 폴더가 표시되는지 확인하십시오.";
-"Keep this window above other apps" = "이 윈도우를 다른 앱 위에 표시";
 "Where the preview starts when you open it" = "미리보기를 열 때 표시를 시작할 위치";
 "How wide the text runs in the preview" = "미리보기에 표시되는 본문의 너비";
 "Text Position" = "본문 위치";

@@ -227,7 +227,6 @@
 "Window normal mode" = "窗口已取消置顶";
 
 /* Menu Items */
-"Always On Top" = "窗口置顶";
 "Pin Note" = "置顶笔记";
 
 /* File Operations */
@@ -343,7 +342,6 @@
 "Title not saved. Click it again to rename" = "标题未保存，再点一次标题即可重命名";
 "Title is too long to save" = "标题太长，没法保存";
 "MiaoYan cannot read this folder. If it is on a cloud drive, open that drive's app and make sure the folder shows in Finder." = "妙言无法读取这个文件夹，如果它在云盘里，打开云盘应用并确认 Finder 里能看到它。";
-"Keep this window above other apps" = "窗口始终显示在其他应用上方";
 "Where the preview starts when you open it" = "打开预览时从哪里开始显示";
 "How wide the text runs in the preview" = "预览中正文的最大宽度";
 "Text Position" = "正文位置";
