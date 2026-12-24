@@ -70,6 +70,72 @@ final class OutlineTests: XCTestCase {
         }
     }
 
+    @MainActor
+    private static func page() -> MPreviewView {
+        let project = Project(url: FileManager.default.temporaryDirectory, label: "Page")
+        return MPreviewView(frame: .zero, note: Note(url: project.url.appendingPathComponent("page.md"), with: project), closure: {})
+    }
+
+    /// A page built while the column was open (a new note, a relaunch) did not
+    /// know of it and drew the panel over the text as well.
+    @MainActor
+    func testAPageBuiltBesideTheColumnKnowsOfIt() throws {
+        try withOutline { controller, outline, window in
+            guard !controller.sessionPreviewMode, !controller.sessionSplitMode else { throw XCTSkip("the app opened in another mode") }
+            try setEditorWidth(800, controller, window)
+            outline.dock()
+            XCTAssertTrue(outline.isShown)
+            controller.editArea.markdownView?.removeFromSuperview()
+            controller.editArea.markdownView = Self.page()
+            controller.preparePreviewContainer(hidden: true)
+            let page = try XCTUnwrap(controller.editArea.markdownView)
+            XCTAssertTrue(page.isOutlineDocked)
+            outline.close()
+            XCTAssertFalse(page.isOutlineDocked)
+        }
+    }
+
+    /// Slides have no column, and docking there opened one after they closed.
+    @MainActor
+    func testTheColumnIsNotDockedFromAPresentation() throws {
+        try withOutline { controller, outline, window in
+            guard !controller.sessionPreviewMode, !controller.sessionSplitMode else { throw XCTSkip("the app opened in another mode") }
+            try setEditorWidth(800, controller, window)
+            controller.editArea.markdownView = Self.page()
+            controller.preparePreviewContainer(hidden: true)
+            let wasPresenting = controller.sessionPresentationMode
+            defer {
+                controller.sessionPresentationMode = wasPresenting
+                outline.refresh()
+            }
+            controller.sessionPresentationMode = true
+            outline.refresh()
+            XCTAssertEqual(controller.editArea.markdownView?.canDockOutline, false, "the button is still offered")
+            outline.dock()
+            XCTAssertFalse(outline.isOpen)
+        }
+    }
+
+    /// Quick Open changed the page in the middle of an export, whose file was
+    /// already named after the first note.
+    @MainActor
+    func testNoOtherNoteOpensDuringAnExport() throws {
+        let controller = try XCTUnwrap(AppContext.shared.viewController)
+        let delegate = try XCTUnwrap(NSApp.delegate as? AppDelegate)
+        let project = Project(url: FileManager.default.temporaryDirectory, label: "Export")
+        let other = Note(url: project.url.appendingPathComponent("other-\(UUID().uuidString).md"), with: project)
+        let selected = UserDefaultsManagement.lastSelectedURL
+        let wasExporting = controller.sessionIsExporting
+        defer {
+            controller.sessionIsExporting = wasExporting
+            UserDefaultsManagement.lastSelectedURL = selected
+        }
+        controller.sessionIsExporting = true
+        delegate.openLibraryNote(other, in: controller)
+        XCTAssertNotEqual(UserDefaultsManagement.lastSelectedURL, other.url)
+        XCTAssertFalse(EditTextView.note === other)
+    }
+
     /// AppKit can ask a view to draw past its own bounds, and the column's
     /// paper went over the note's title and buttons beside it.
     @MainActor

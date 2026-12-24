@@ -263,7 +263,7 @@ class NotesTableView: NSTableView {
         // filename comes from one note and the body from another. Toast
         // and re-select the previous row so the user gets explicit
         // feedback instead of a silently-mislabeled file.
-        if vc.sessionIsExporting || vc.sessionIsExportingPPT || vc.sessionIsExportingHTML {
+        if vc.isExportingNote {
             if let currentNote = EditTextView.note,
                 let row = self.getIndex(currentNote),
                 row != self.selectedRow

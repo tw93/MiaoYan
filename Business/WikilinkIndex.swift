@@ -591,7 +591,8 @@ extension Storage {
             !project.isTrash, !project.isExternal
         else { return nil }
         let note = Note(url: url, with: project)
-        note.load()
+        // A note only in iCloud is downloaded by the editor, off the main thread.
+        if !NoteText.isOnlineOnly(url) { note.load() }
         note.loadModifiedLocalAt()
         add(note)
         return note

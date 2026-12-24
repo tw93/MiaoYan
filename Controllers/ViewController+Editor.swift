@@ -1119,6 +1119,7 @@ extension ViewController {
         if splitScrollObserver != nil {
             markdownView.scrollDelegate = self
         }
+        outline.syncPage()
         // Alpha is managed by enablePreview/fill to support Soft Reveal
         // if !hidden { markdownView.alphaValue = 1.0 }
         previewScroll.isHidden = hidden

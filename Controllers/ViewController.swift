@@ -84,6 +84,8 @@ class ViewController:
         set { sessionState.splitViewMode = newValue }
     }
 
+    var isExportingNote: Bool { sessionIsExporting || sessionIsExportingPPT || sessionIsExportingHTML }
+
     var sessionIsExporting: Bool {
         get { sessionState.isOnExport }
         set { sessionState.isOnExport = newValue }

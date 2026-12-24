@@ -555,7 +555,13 @@ extension AppDelegate {
         wantsEditing: Bool = false,
         headingFragment: String? = nil
     ) {
-        matchedNote.ensureContentLoaded()
+        // The export takes its page and its file name from the note on screen.
+        guard !vc.isExportingNote else {
+            vc.toast(message: I18n.str("Can't switch notes while exporting"), style: .failure)
+            return
+        }
+        // A note only in iCloud is downloaded by `fill`, off the main thread.
+        if !NoteText.isOnlineOnly(matchedNote.url) { matchedNote.ensureContentLoaded() }
         if vc.storageOutlineView.sidebarItems == nil {
             vc.storageOutlineView.reloadSidebar()
         }
@@ -632,13 +638,13 @@ extension AppDelegate {
     ) {
         if let headingFragment, !headingFragment.isEmpty {
             if vc.editArea.isPreviewModeActive {
-                let markdown = note.content.string
-                if let line =
-                    NoteMetadataIndex.headingMatchBodyLine(for: headingFragment, in: markdown)
-                    ?? NoteMetadataIndex.firstMatchBodyLine(for: headingFragment, in: markdown),
-                    line > 0
-                {
-                    vc.editArea.markdownView?.runWhenShowing(note) { [weak pv = vc.editArea.markdownView] in
+                vc.editArea.markdownView?.runWhenShowing(note) { [weak pv = vc.editArea.markdownView] in
+                    let markdown = note.content.string
+                    if let line =
+                        NoteMetadataIndex.headingMatchBodyLine(for: headingFragment, in: markdown)
+                        ?? NoteMetadataIndex.firstMatchBodyLine(for: headingFragment, in: markdown),
+                        line > 0
+                    {
                         pv?.scrollToLine(CGFloat(line))
                     }
                 }

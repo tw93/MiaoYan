@@ -113,6 +113,7 @@ final class OutlineController {
 
     /// Without the room it says so and leaves the panel as it is.
     func dock() {
+        guard !isPresenting else { return }
         guard hasRoom else { return owner.toast(message: I18n.str("Widen the window to show the table of contents")) }
         prefersDocked = true
         isOpen = true
@@ -138,13 +139,19 @@ final class OutlineController {
         guard let paneWidthConstraint else { return }
         pane.setCanFloat(canFloat)
         let show = isOpen && !isPresenting && hasRoom
-        guard show != isShown else { return }
+        let changed = show != isShown
         isShown = show
+        syncPage()
+        guard changed else { return }
         pane.isHidden = !show
         paneWidthConstraint.constant = show ? Self.paneWidth : 0
-        owner.editArea.markdownView?.setOutlineDocked(show)
         if show, needsParse { parse() }
         if show { scheduleSectionUpdate() }
+    }
+
+    /// A page built while the column is open would draw its own panel too.
+    func syncPage() {
+        owner.editArea.markdownView?.setOutline(docked: isShown, canDock: !isPresenting)
     }
 
     // MARK: - Headings

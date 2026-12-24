@@ -53,7 +53,8 @@ class MPreviewView: WKWebView, WKUIDelegate {
     private var splitChromeEnabled = false
     /// The headings stand in a column beside the page, so the page hides its
     /// own panel. Kept for every page loaded meanwhile.
-    private var isOutlineDocked = false
+    private(set) var isOutlineDocked = false
+    private(set) var canDockOutline = true
     private var lastRendererInitializationTime: TimeInterval = 0
     /// The page on screen is the slide template, which cannot take another
     /// note in place.
@@ -748,8 +749,10 @@ class MPreviewView: WKWebView, WKUIDelegate {
         }
     }
 
-    func setOutlineDocked(_ docked: Bool) {
+    func setOutline(docked: Bool, canDock: Bool) {
+        guard docked != isOutlineDocked || canDock != canDockOutline else { return }
         isOutlineDocked = docked
+        canDockOutline = canDock
         runWhenPreviewReady { [weak self] in self?.applyOutlineState() }
     }
 
@@ -764,6 +767,7 @@ class MPreviewView: WKWebView, WKUIDelegate {
             (() => {
               const dock = document.querySelector('.toc-dock-btn');
               if (!dock) return;
+              dock.style.display = \(canDockOutline) ? '' : 'none';
               dock.title = \(HtmlManager.jsStringLiteral(I18n.str("Dock beside the Text")));
               dock.setAttribute('aria-label', dock.title);
             })();
