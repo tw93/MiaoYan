@@ -60,8 +60,8 @@ failure scenario and the smallest fix.
    unbounded caches, launch work, file-watcher storms.
 3. **Behaviour.** Defects that lose or misplace user data or make a feature not
    work: the risk areas in `.claude/rules/` (buffer ownership, Trash, iCloud,
-   symlinks, folder moves, `loadFailed`), menu and shortcut parity between the
-   storyboard window and the shell, localisation gaps.
+   symlinks, folder moves, `loadFailed`), menu items and shortcuts
+   that do nothing, localisation gaps.
 4. **Editing.** What a writer feels: input latency, CJK input and marked text,
    undo grouping, cursor and scroll jumps on save, reload or highlight, auto-pair
    and list continuation, paste, formatting commands, find, focus after actions.

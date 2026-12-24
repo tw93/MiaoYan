@@ -13,7 +13,6 @@
 ├── Helpers/         # Utilities and services (highlighting, formatting, theming, diagnostics)
 ├── Extensions/      # Swift extensions on Foundation / AppKit types
 ├── Resources/       # Bundled assets, including DownView.bundle (HTML/CSS/JS for preview)
-├── Shell/           # SwiftUI main window behind -MiaoYanShell YES
 ├── Packages/        # MiaoYanCore, logic shared with the iPhone app in MiaoYan-Pro
 ├── MiaoYanTests/    # Unit tests for pure-logic surfaces
 ├── skills/          # Published Agent Skill for MiaoYan's Markdown, PPT and CLI
@@ -32,10 +31,8 @@ A single macOS application process owns:
 - One `WKWebView` instance per editor pane that loads
   `Resources/DownView.bundle/index.html` for live preview.
 
-A SwiftUI main window under `Shell/` (`ShellWindowController`, `ShellModel`,
-`ShellRootView`) opens instead of the storyboard window when the app is
-launched with `-MiaoYanShell YES`. It hosts the same `EditTextView` and
-`MPreviewView` and stays behind the flag until it reaches parity.
+This is the only main window: the SwiftUI one that never shipped was removed
+on 2026-12-24 at the maintainer's decision.
 
 Logic the Mac app shares with the iPhone app lives in the local package
 `Packages/MiaoYanCore` (what it holds is listed in `AGENTS.md`). The iPhone and iPad app and the App Store packaging
@@ -171,6 +168,6 @@ Bundled JS used by the preview is vendored under
 
 ## See Also
 
-- `AGENTS.md` - agent-facing repo guide (commands, and the risk areas in `.claude/rules/`: storage, preview, editor, shell)
+- `AGENTS.md` - agent-facing repo guide (commands, and the risk areas in `.claude/rules/`: storage, preview, editor, visual)
 - `.claude/rules/swift.md` - project-level Swift conventions
 - `~/.claude/CLAUDE.md` - global rules (writing style, commit policy, git safety)

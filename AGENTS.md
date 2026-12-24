@@ -10,7 +10,7 @@
 
 ## Project
 
-MiaoYan is a lightweight Markdown editor built with Swift. This open-source repository is the only Mac codebase and is actively developed (maintainer, 2026-10-11, reversing the 2026-09-28 maintenance-only split): every Mac feature and fix lands here first. The Mac app is moving from an AppKit shell to a SwiftUI one while keeping its AppKit editor and preview. The iPhone and iPad app and the App Store packaging live in the private `tw93/MiaoYan-Pro`, which merges this repository's `main` to build the App Store Mac app; nothing is pushed from that repository to this one. The App Store edition is the recommended one: a free download with five free notes to write, then one unlock for iPhone, iPad and Mac; the Mac app stays free and unlimited here.
+MiaoYan is a lightweight Markdown editor built with Swift. This open-source repository is the only Mac codebase and is actively developed (maintainer, 2026-10-11, reversing the 2026-09-28 maintenance-only split): every Mac feature and fix lands here first. The Mac app is AppKit with its storyboard window; the unshipped SwiftUI window was removed on 2026-12-24 at the maintainer's decision (tag `archive/shell-window`). The iPhone and iPad app and the App Store packaging live in the private `tw93/MiaoYan-Pro`, which merges this repository's `main` to build the App Store Mac app; nothing is pushed from that repository to this one. The App Store edition is the recommended one: a free download with five free notes to write, then one unlock for iPhone, iPad and Mac; the Mac app stays free and unlimited here.
 
 ## Repository Map
 
@@ -21,7 +21,6 @@ MiaoYan is a lightweight Markdown editor built with Swift. This open-source repo
 - `Extensions/` - Swift extensions.
 - `MiaoYanQuickLook/` - the Finder Quick Look extension, with its own Markdown renderer.
 - `Resources/` - bundled resources.
-- `Shell/` - the SwiftUI main window in progress (`-MiaoYanShell YES`), see `.claude/rules/shell.md`.
 - `MiaoYan.xcodeproj/` - Xcode project and version settings.
 - `Package.swift` - a reference list of the Swift package dependencies; no Xcode project reads it, the real package references live in `project.pbxproj`.
 - `Packages/MiaoYanCore/` - local Swift package with the logic the Mac app and the iPhone app in MiaoYan-Pro must agree on (frontmatter, search matching, note text decoding, list-row and card previews, list row dates, the first-run guide, the keys that edit a list or a table, line kinds and block inserts for the iPhone insert bar, where a dropped file lands, pins through iCloud, CJK emphasis, attachment names and links, the attachment links Clean Unused Attachments keeps, version history files and line changes), with its own tests (`swift test --package-path Packages/MiaoYanCore`). It imports Foundation only; a change here reaches the iPhone app when Pro merges `main`, so keep its API stable.
@@ -140,11 +139,10 @@ When scope is incomplete, start with `ARCHITECTURE.md`, the real top-level depen
 Claude Code loads each `.claude/rules/*.md` when a file matching its `paths:` is read. On another runtime, read the matching file before working there. A session started here never loads the guide or rules of the sibling `MiaoYan-Pro` checkout, so read its `AGENTS.md` and the rule for the area by hand before iPhone, iPad, App Store or price work. A new rule goes in the file for its area, and this file only takes what a conversation can trigger without reading a file.
 
 - `.claude/rules/testing.md`: read before adding a test; a green exit code does not prove the new test ran, and a local test command needs extra flags.
-- `.claude/rules/shell.md`: SwiftUI shell, sidebar, colour.
 - `.claude/rules/storage.md`: read before changing anything that moves or deletes a note, folder or attachment.
 - `.claude/rules/preview.md`: preview, Mermaid, PDF and PNG export, frontmatter, fonts.
 - `.claude/rules/editor.md`: editor, key handling, search, menus, `.lproj`, where a dropped file lands, image upload (the S3 / R2 network path and its Keychain secret).
-- `.claude/rules/visual.md`: read before changing the app icon, the settings window, a confirmation dialog or the README's first picture.
+- `.claude/rules/visual.md`: read before changing the app icon, the main window's colour, sidebar or header, the settings window, a confirmation dialog or the README's first picture.
 - `.claude/rules/release.md`: read before any release or release note, including the version-triplet rule (V3.5.1 / #524) that the CI tag check cites.
 
 ## Verification

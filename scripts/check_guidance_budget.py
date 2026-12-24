@@ -34,7 +34,7 @@ FORK_ONLY_GLOBS: set[str] = {
     "MiaoYanMobile/Services/FileReader*",  # storage.md is shared with MiaoYan-Pro, where this path lives
 }
 CEILINGS = {
-    "AGENTS.md": 14479,
+    "AGENTS.md": 14421,
 }
 
 

@@ -9,7 +9,7 @@ starts with the shared header; every fix prompt with the fix header.
 
 ```
 Read-only audit of the MiaoYan repository (macOS Markdown editor: AppKit editor EditTextView,
-WKWebView preview MPreviewView with Resources/DownView.bundle, a SwiftUI shell in Shell/) at
+WKWebView preview MPreviewView with Resources/DownView.bundle; one storyboard main window) at
 <HEAD>. Do NOT edit, stage, commit, build or run tests; read, grep and git log only. Exclude
 .claude/worktrees, build, .build and the vendored preview files (*.min.js, *.min.css, js/vendor,
 js/mermaid-layout-elk*.js, ppt/) from every grep. Scope: <SCOPE>. The iPhone and iPad app:
@@ -71,8 +71,7 @@ The risk areas in .claude/rules/: buffer ownership (storageNote, publishStorage,
 saveTextStorageContent), retiring removed notes, loadFailed, Trash and the
 removedFromTrashKey marker, iCloud placeholders, symlinked folders and path aliases, folder
 moves, Clean Unused Attachments, frontmatter stripping on every output surface, wikilinks and
-backlinks. Then parity: every main-menu command and handleKeyDown shortcut works in both the
-storyboard window and the -MiaoYanShell window; every .lproj registered in the four
+backlinks. Then the menus: every main-menu command and handleKeyDown shortcut works; every .lproj registered in the four
 PBXVariantGroups and every new menu item and toast localised in all four languages. Then error
 paths: failures swallowed with try? or print instead of AppDelegate.trackError, writes that do
 not fail closed. Name the user action that triggers each defect.
@@ -87,7 +86,7 @@ auto-format, the cursor or scroll position jumping after save, reload from disk,
 change, highlighting or a mode switch, list continuation and indentation, auto-pairing,
 paste (rich text, images, files, HTML to Markdown), formatting commands and their shortcuts,
 find and replace, focus after creating, renaming or deleting a note, split
-scrolling, and CRLF or tab handling. Check both windows where they differ (isShellHosted).
+scrolling, and CRLF or tab handling.
 For each, the steps a writer takes and what they see.
 ```
 

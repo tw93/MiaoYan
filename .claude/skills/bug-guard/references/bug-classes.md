@@ -42,9 +42,9 @@ Distilled from every recorded incident in `tw93/MiaoYan`. Check the matching cla
 - Bundled CSS/JS (`DownView.bundle`) must stay 100% offline with zero external font or script CDN URLs (`PreviewAndBundleContractGateTests`).
 - Guard `UInt`/`Int` byte-range math against `0 - 1` underflow on 0-byte files, and route non-image files (`AttachmentFile`) around image-only uploaders.
 
-## Class 7: AppKit / macOS Version Chrome & Storyboard-to-Shell Parity
+## Class 7: AppKit / macOS Version Chrome & Menu Actions
 *Representative incidents: I-07, I-08, I-13, I-15, I-28, I-42, I-46, I-50, I-54, I-55, I-57, I-65, I-74, I-80, I-119, I-131, I-132, I-133, I-142, I-156, I-159*
-- Every `Main.storyboard` menu action must be handled in both the Storyboard window and `ShellWindowController` (`MenuParityAndSwiftPunctuationGateTests`).
+- Every `Main.storyboard` menu action must have a handler in the window (`MenuParityAndSwiftPunctuationGateTests`).
 - Local `NSEvent` key monitors must end by returning `event` (`KeyMonitorGateTests`).
 - Use `NotesTextProcessor.markupFont` (`en` system font) for `[` `]` delimiters (`MarkupFontGateTests`), keep scrollers `.overlay` when external mice attach, and escape full-width punctuation as `\u{FF0C}` etc. in production Swift literals.
 
