@@ -21,7 +21,7 @@
 <meta property="og:description" content="从纯文件、所见即所得、公式图表、同步和性能几方面比较 Typora、Obsidian、iA Writer、Bear、Zettlr、VS Code 与妙言。">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/markdown-editor-for-mac.webp">
 <meta property="article:published_time" content="2026-10-19">
-<meta property="article:modified_time" content="2026-12-04">
+<meta property="article:modified_time" content="2026-12-25">
 <meta property="article:section" content="Markdown 写作">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -29,8 +29,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=1a03ec830761" crossorigin fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=d768b0141033" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=cdc33df4cb27" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=7bb862ca522d" crossorigin fetchpriority="high">
 <style id="site-css">
 /* MiaoYan site. Tokens and type follow mole.fit so the two read as one family;
    the accent is MiaoYan's own green and the footer its dark paper. */
@@ -113,14 +113,14 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=1a03ec830761") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=cdc33df4cb27") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=d768b0141033") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=7bb862ca522d") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1507,7 +1507,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Mac 上怎么选 Markdown 编辑器", "item": "https://miaoyan.app/zh/blog/markdown-editor-for-mac/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/markdown-editor-for-mac/#article", "headline": "Mac 上怎么选 Markdown 编辑器", "description": "从纯文件、所见即所得、公式图表、同步和性能几方面比较 Typora、Obsidian、iA Writer、Bear、Zettlr、VS Code 与妙言。", "url": "https://miaoyan.app/zh/blog/markdown-editor-for-mac/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/markdown-editor-for-mac/", "datePublished": "2026-10-19", "dateModified": "2026-12-04", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/markdown-editor-for-mac.webp", "timeRequired": "PT8M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "各个编辑器里的 Markdown 一样吗", "acceptedAnswer": {"@type": "Answer", "text": "核心部分一样，标题、强调、列表、链接和代码遵循 CommonMark。表格、任务列表和删除线来自 GitHub Flavored Markdown，脚注、公式和图表则取决于编辑器，依赖它们之前先实测一下。"}}, {"@type": "Question", "name": "妙言能和 Obsidian 或 Typora 一起用吗", "acceptedAnswer": {"@type": "Answer", "text": "可以，它们都能读一个放着 .md 文件的文件夹。同一时间只让一个编辑器在写，避免同步冲突，图片路径先在副本上试一遍。"}}, {"@type": "Question", "name": "原生应用就一定更好吗", "acceptedAnswer": {"@type": "Answer", "text": "不一定。原生应用不用带一个浏览器引擎，但更该问的是它能不能渲染你写的语法、文件是不是一直在你手里。妙言没有插件系统，自带什么就是什么。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Mac 上怎么选 Markdown 编辑器", "item": "https://miaoyan.app/zh/blog/markdown-editor-for-mac/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/markdown-editor-for-mac/#article", "headline": "Mac 上怎么选 Markdown 编辑器", "description": "从纯文件、所见即所得、公式图表、同步和性能几方面比较 Typora、Obsidian、iA Writer、Bear、Zettlr、VS Code 与妙言。", "url": "https://miaoyan.app/zh/blog/markdown-editor-for-mac/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/markdown-editor-for-mac/", "datePublished": "2026-10-19", "dateModified": "2026-12-25", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/markdown-editor-for-mac.webp", "timeRequired": "PT8M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "各个编辑器里的 Markdown 一样吗", "acceptedAnswer": {"@type": "Answer", "text": "核心部分一样，标题、强调、列表、链接和代码遵循 CommonMark。表格、任务列表和删除线来自 GitHub Flavored Markdown，脚注、公式和图表则取决于编辑器，依赖它们之前先实测一下。"}}, {"@type": "Question", "name": "妙言能和 Obsidian 或 Typora 一起用吗", "acceptedAnswer": {"@type": "Answer", "text": "可以，它们都能读一个放着 .md 文件的文件夹。同一时间只让一个编辑器在写，避免同步冲突，图片路径先在副本上试一遍。"}}, {"@type": "Question", "name": "原生应用就一定更好吗", "acceptedAnswer": {"@type": "Answer", "text": "不一定。原生应用不用带一个浏览器引擎，但更该问的是它能不能渲染你写的语法、文件是不是一直在你手里。妙言没有插件系统，自带什么就是什么。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1534,106 +1534,82 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <p>好用的 Mac Markdown 编辑器，大致就是笔记以普通 <code>.md</code> 文件放在你自己指定的文件夹里，写的时候能顺手看到渲染结果，公式和图表这类常用的扩展也能正常显示，其余基本是口味问题。真正要选的是三种风格，Typora 这样的所见即所得，Obsidian 这样靠插件撑起来的笔记库，以及妙言或者带预览窗格的代码编辑器这样左边写源码右边看效果的做法。下面先讲怎么挑，再讲几个常见选项，最后说妙言适合什么、不适合什么。</p>
 <h2 id="挑编辑器看什么">挑编辑器看什么</h2>
 <h3 id="纯文件还是私有存储">纯文件还是私有存储</h3>
-<p>Markdown 本身就是纯文本，最稳的用法是每篇笔记就是普通文件夹里的一个 <code>.md</code> 文件，可以在访达里直接打开，用 Time Machine 备份，用 <code>grep</code> 搜索，哪天想换编辑器也只是换个应用打开同一个文件夹。Obsidian 官网写的是笔记以纯文本 Markdown 文件存在本地。Bear 的帮助页写明笔记存在 SQLite 数据库里，要拿出来得走它的导出，没法直接打开一个文件夹。这一条决定了以后迁移有多麻烦，建议放在第一位看。</p>
+<p>Markdown 本身就是纯文本，最稳的用法是每篇笔记就是普通文件夹里的一个 <code>.md</code> 文件，可以在访达里直接打开，用 Time Machine 备份，用 <code>grep</code> 搜索，哪天想换编辑器也只是换个应用打开同一个文件夹。Obsidian 把笔记存成<a href="https://obsidian.md/help/data-storage" target="_blank" rel="noopener">纯文本的 Markdown 文件</a>，放在它叫 vault 的文件夹里。Bear 存在 <a href="https://bear.app/faq/where-are-bears-notes-located/" target="_blank" rel="noopener">SQLite 数据库</a>里，要拿出来得走它的导出，没法直接打开一个文件夹。这一条决定了以后迁移有多麻烦，建议放在第一位看。</p>
 <h3 id="所见即所得还是源码加预览">所见即所得还是源码加预览</h3>
-<p>所见即所得编辑器里格式边写边渲染，平时几乎看不到语法符号，Typora 官网的说法是真正的实时预览，没有单独的预览窗口和模式切换。源码加预览则是一边敲原始 Markdown，一边看渲染后的页面，前者写起来更顺眼，后者能让你清楚看到文件里到底是什么，贴表格、修坏掉的列表、查某个标题为什么没渲染出来的时候尤其有用。更详细的对比放在 <a href="/zh/blog/typora-alternative-mac/">Mac 上的 Typora 替代品</a> 里。</p>
+<p>所见即所得编辑器里格式边写边渲染，平时几乎看不到语法符号，<a href="https://typora.io/" target="_blank" rel="noopener">Typora</a> 官网的说法是真正的实时预览，没有单独的预览窗口和模式切换。源码加预览则是一边敲原始 Markdown，一边看渲染后的页面，前者写起来更顺眼，后者能让你清楚看到文件里到底是什么，贴表格、修坏掉的列表、查某个标题为什么没渲染出来的时候尤其有用。更详细的对比放在 <a href="/zh/blog/typora-alternative-mac/">Mac 上的 Typora 替代品</a> 里。</p>
 <h3 id="公式和图表">公式和图表</h3>
-<p>写技术笔记的话主要看三件事，<code>$...$</code> 公式能不能渲染，Mermaid 代码块能不能渲染，两者是否依赖网络。Typora 官网列出了 MathJax、Mermaid、flowchart.js 和时序图。VS Code 的 Markdown 文档说它内置预览用 KaTeX 渲染公式，也能渲染 <code>mermaid</code> 代码块。妙言的 KaTeX 和 Mermaid 文件都打包在应用里。细节见 <a href="/zh/blog/latex-math-in-markdown/">Markdown 里写 LaTeX 公式</a> 和 <a href="/zh/blog/mermaid-diagrams-in-markdown/">Markdown 里画 Mermaid 图</a>。</p>
+<p>写技术笔记的话主要看三件事，<code>$...$</code> 公式能不能渲染，Mermaid 代码块能不能渲染，两者是否依赖网络。Typora 列出了 MathJax、Mermaid、flowchart.js 和时序图。VS Code 的 <a href="https://code.visualstudio.com/docs/languages/markdown" target="_blank" rel="noopener">Markdown 文档</a>写明内置预览用 KaTeX 渲染公式，也能画 <code>mermaid</code> 代码块。iA Writer <a href="https://ia.net/writer/support/basics/markdown-guide" target="_blank" rel="noopener">用 KaTeX 排公式</a>，那份指南里没有提到 Mermaid。妙言的 KaTeX 和 Mermaid 文件都打包在应用里。细节见 <a href="/zh/blog/latex-math-in-markdown/">Markdown 里写 LaTeX 公式</a> 和 <a href="/zh/blog/mermaid-diagrams-in-markdown/">Markdown 里画 Mermaid 图</a>。</p>
 <h3 id="同步">同步</h3>
-<p>Mac 上多数 Markdown 编辑器自己不做同步，只读一个文件夹，文件交给网盘客户端去搬。iCloud 云盘、Dropbox、坚果云，只要能同步文件夹的都行，出了问题也是网盘的问题，能自己去查。也有应用卖自己的同步，比如 Obsidian Sync 提供端到端加密和一年的版本历史，Bear 的 iCloud 同步则被它列为 Pro 功能。要先想清楚自己要的是应用自带的服务，还是一个文件夹。</p>
+<p>Mac 上多数 Markdown 编辑器自己不做同步，只读一个文件夹，文件交给网盘客户端去搬。iCloud 云盘、Dropbox、坚果云，只要能同步文件夹的都行，出了问题也是网盘的问题，能自己去查。也有应用卖自己的同步，比如 <a href="https://obsidian.md/sync" target="_blank" rel="noopener">Obsidian Sync</a> 是端到端加密，版本历史按档位保留 1 个月或 12 个月，Bear 则把 iCloud 同步列在 <a href="https://bear.app/faq/features-and-price-of-bear-pro/" target="_blank" rel="noopener">Pro 功能</a>里。要先想清楚自己要的是应用自带的服务，还是一个文件夹。</p>
 <h3 id="性能">性能</h3>
-<p>妙言是 Swift 原生应用，官网说明不带 Electron 运行时。各家编辑器的速度很难靠公开数字来比，最好自己试，把手上最大的一篇笔记在每个候选里打开，在中间敲字看是否流畅。</p>
+<p>各家编辑器的速度很难靠官网上的说法来比，最好自己试，把手上最大的一篇笔记在每个候选里打开，在中间敲字看是否流畅。</p>
 <h2 id="主要选项">主要选项</h2>
 <table>
 <thead>
 <tr>
 <th>选项</th>
-<th>风格</th>
-<th>笔记存放</th>
-<th>平台</th>
-<th>开源</th>
-<th>备注</th>
+<th>怎么用</th>
+<th>平台和费用</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Typora</td>
-<td>所见即所得，单窗格</td>
-<td>文件</td>
-<td>macOS、Windows、Linux</td>
-<td>否</td>
-<td>公式用 MathJax，支持 Mermaid，导出格式多，一次买断，有免费试用</td>
+<td><a href="https://typora.io/" target="_blank" rel="noopener">Typora</a></td>
+<td>单窗格所见即所得，直接读写普通文件，MathJax 公式，Mermaid</td>
+<td>macOS、Windows、Linux，<a href="https://store.typora.io/" target="_blank" rel="noopener">试用 15 天后一次买断</a></td>
 </tr>
 <tr>
-<td>Obsidian</td>
-<td>带插件的 Markdown 笔记库</td>
-<td>vault 里的本地 <code>.md</code></td>
-<td>macOS、Windows、Linux、iOS、Android</td>
-<td>否</td>
-<td>插件很多，MathJax 公式和 Mermaid，Sync 可选付费，授权页写明个人和商用都免费</td>
+<td><a href="https://obsidian.md/" target="_blank" rel="noopener">Obsidian</a></td>
+<td>本地 <code>.md</code> 组成的笔记库，靠双链和大量插件</td>
+<td>macOS、Windows、Linux、iOS、Android，闭源，<a href="https://obsidian.md/license" target="_blank" rel="noopener">个人和商用都免费</a>，Sync 另付费</td>
 </tr>
 <tr>
-<td>iA Writer</td>
-<td>纯文本加预览切换</td>
-<td>你添加的文件夹里的纯文本文件</td>
-<td>macOS、Windows、iPhone、iPad</td>
-<td>否</td>
-<td>有专注模式，KaTeX 公式，官网没提 Mermaid，每个平台单独买断</td>
+<td><a href="https://ia.net/writer" target="_blank" rel="noopener">iA Writer</a></td>
+<td>纯文本加预览切换，专注模式，KaTeX 公式，指南里没有 Mermaid</td>
+<td>macOS、Windows、iPhone、iPad，<a href="https://ia.net/writer/pricing" target="_blank" rel="noopener">按平台买断</a></td>
 </tr>
 <tr>
-<td>Bear</td>
-<td>带样式的 Markdown 编辑器</td>
-<td>SQLite 数据库</td>
-<td>Mac、iPhone、iPad</td>
-<td>否</td>
-<td>MathJax 公式和 Mermaid，iCloud 同步在 Pro 订阅里</td>
+<td><a href="https://bear.app/" target="_blank" rel="noopener">Bear</a></td>
+<td>带样式的 Markdown，存在 SQLite 数据库，MathJax 公式，Mermaid</td>
+<td>Mac、iPhone、iPad，iCloud 同步要 <a href="https://bear.app/faq/features-and-price-of-bear-pro/" target="_blank" rel="noopener">Pro 订阅</a></td>
 </tr>
 <tr>
-<td>Zettlr</td>
-<td>渲染程度可调</td>
-<td>普通文件夹里的文件</td>
-<td>macOS、Windows、Linux</td>
-<td>是，GPL-3.0</td>
-<td>免费，编辑区里直接渲染 LaTeX 公式和 Mermaid</td>
+<td><a href="https://www.zettlr.com/" target="_blank" rel="noopener">Zettlr</a></td>
+<td>普通文件夹，渲染程度可调，能插引文，公式和 Mermaid</td>
+<td>macOS 13+、Windows、Linux，免费，<a href="https://github.com/Zettlr/Zettlr" target="_blank" rel="noopener">GPL-3.0</a></td>
 </tr>
 <tr>
-<td>MarkText</td>
-<td>所见即所得，带源码模式</td>
-<td>文件</td>
-<td>macOS 13+、Windows、Linux</td>
-<td>是，MIT</td>
-<td>免费，KaTeX 公式</td>
+<td><a href="https://github.com/marktext/marktext" target="_blank" rel="noopener">MarkText</a></td>
+<td>所见即所得加源码模式，直接读写普通文件，KaTeX 公式，Mermaid</td>
+<td>macOS 13+、Windows、Linux，免费，MIT</td>
 </tr>
 <tr>
-<td>VS Code</td>
-<td>代码编辑器，并排预览</td>
-<td>文件</td>
-<td>macOS、Windows、Linux</td>
-<td>源码是 MIT</td>
-<td>内置预览，KaTeX 公式和 Mermaid，没有面向写作的界面</td>
+<td><a href="https://code.visualstudio.com/docs/languages/markdown" target="_blank" rel="noopener">VS Code</a></td>
+<td>代码编辑器加并排预览，KaTeX 公式，Mermaid</td>
+<td>macOS、Windows、Linux，免费，<a href="https://github.com/microsoft/vscode" target="_blank" rel="noopener">源码是 MIT</a></td>
 </tr>
 <tr>
-<td>妙言</td>
-<td>源码编辑加同步滚动预览</td>
-<td>你选定文件夹里的文件</td>
-<td>Mac、iPhone、iPad</td>
-<td>Mac 版是 MIT</td>
-<td>Swift 原生，KaTeX、Mermaid、PlantUML、Markmap，PPT 模式；Mac 版 GitHub/Homebrew 免费，App Store 支持下载试写 5 篇，¥88（美区 $12.99）一次买断解锁三端，无订阅</td>
+<td><a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">妙言</a></td>
+<td>自选文件夹，源码编辑加同步预览，KaTeX、Mermaid、PlantUML、Markmap 和幻灯片</td>
+<td>Mac、iPhone、iPad，Mac 版 MIT 免费，App Store 版 ¥88 一次解锁三端</td>
 </tr>
 </tbody>
 </table>
-<p>表里厂商的说法都来自各自官网，核对日期是 2026-11-06，价格会变，所以这里不写价格。</p>
-<p>想要最干净的所见即所得，并且会在 macOS、Windows 和 Linux 之间切换，选 Typora。想要一个互相链接的知识库，并且不介意自己维护插件，选 Obsidian。想要几乎没有界面的纯文字写作，不需要公式，选 iA Writer。想要免费开源、Windows 和 Linux 也能用的，选 Zettlr 或 MarkText。日常就泡在 VS Code 里，笔记和代码放在一起，选 VS Code。</p>
+<p>每一行都链到厂商自己的页面或仓库，2026 年 12 月 25 日核对过，别家的价格会变，这里就不写了。</p>
+<p>想要最干净的所见即所得，并且会在 macOS、Windows 和 Linux 之间切换，选 Typora。想要一个互相链接的知识库，并且不介意自己维护插件，选 Obsidian。想要几乎没有界面的纯文字写作，公式能写就行、不用画图表，选 iA Writer。想要免费开源、Windows 和 Linux 也能用的，选 Zettlr 或 MarkText。日常就泡在 VS Code 里，笔记和代码放在一起，选 VS Code。</p>
 <h2 id="妙言适合什么">妙言适合什么</h2>
-<p>妙言是原生的 Mac 本地 Markdown 笔记应用，界面是文件夹、笔记列表和编辑器三栏，在设置（<code>⌘,</code>）里指定存储位置，笔记就是这个文件夹里的 <code>.md</code>、<code>.markdown</code> 或 <code>.txt</code> 文件。分栏模式把编辑区和预览区并排放，按 <code>⌘\</code> 切换，也可以在设置的「编辑器」里把「默认模式」设成「分栏」。README 解释过为什么不做所见即所得，原生 Swift 做这个很重也难保证稳定，分栏模式能让你一直对着 Markdown 原文写。</p>
-<p>内置的有 KaTeX 数学与 <code>\ce</code> 化学公式、Mermaid、PlantUML 和 Markmap 图表、带实时补全与重命名自动改链的 <code>[[双链]]</code>、<code>#标签</code> 和 <code>todo:</code> 搜索筛选、<code>==高亮==</code>、行内脚注浮层、原生 S3 与 Cloudflare R2 图床上传、每篇笔记的版本历史、自动排版（<code>⌘⇧L</code>）、HTML、PDF 和图片导出、<code>miao</code> 命令行工具，还有把带 <code>---</code> 分隔符的笔记变成幻灯片的演示模式（见 <a href="/zh/blog/markdown-to-slides/">Markdown 转幻灯片</a>）。没有插件系统，没有的功能没办法自己加。</p>
+<p>妙言是原生的 Mac 本地 Markdown 笔记应用，界面是文件夹、笔记列表和编辑器三栏，在设置（<code>⌘,</code>）里指定存储位置，笔记就是这个文件夹里的 <code>.md</code>、<code>.markdown</code> 或 <code>.txt</code> 文件。</p>
+<figure class="blog-figure"><img src="/img/blog/miaoyan-split-zh.webp" width="1000" height="650" loading="lazy" alt="妙言 Mac 版的分栏模式，左边是文件夹和笔记列表，中间源码里有一段 Mermaid，右边预览里是画出来的流程图。"><figcaption>分栏模式，中间是 Mermaid 源码，右边是画出来的流程图。</figcaption></figure>
+
+<p>分栏模式把编辑区和预览区并排放，按 <code>⌘\</code> 切换，也可以在设置的编辑器页把默认模式设成分栏。README 解释过为什么不做所见即所得，原生 Swift 做这个很重也难保证稳定，分栏模式能让你一直对着 Markdown 原文写。</p>
+<p>内置的有 KaTeX 数学与 <code>\ce</code> 化学公式、Mermaid、PlantUML 和 Markmap 图表、带实时补全与重命名自动改链的 <code>[[双链]]</code>、<code>#标签</code> 和 <code>todo:</code> 搜索筛选、<code>==高亮==</code>、行内脚注浮层、原生 S3 与 Cloudflare R2 图床上传、每篇笔记的版本历史、自动排版（<code>⌘⇧L</code>）、Word、HTML、PDF 和图片导出、<code>miao</code> 命令行工具，还有把带 <code>---</code> 分隔符的笔记变成幻灯片的演示模式（见 <a href="/zh/blog/markdown-to-slides/">Markdown 转幻灯片</a>）。没有插件系统，没有的功能没办法自己加。</p>
 <p>Mac 版以 MIT 协议开源免费（支持 GitHub 与 <code>brew install --cask miaoyan</code>），App Store 版支持先下载阅读并试写 5 篇笔记，¥88（美区 $12.99）一次买断永久解锁 Mac、iPhone 和 iPad 三端、无订阅，iPad 支持 <code>⌘\</code> 分栏，三端打开同一个 iCloud 云盘文件夹并支持接力（Handoff），可以从 <a href="https://apps.apple.com/app/id6759252269" target="_blank" rel="noopener">App Store 页面</a> 获取，直接看 <a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">github.com/tw93/MiaoYan</a> 上的代码，或者先在网页端 <a href="/zh/tools/markdown-viewer/">Markdown 在线预览</a> 里试写一段。</p>
 <h2 id="妙言不适合什么">妙言不适合什么</h2>
 <ul>
 <li>你想要所见即所得，妙言给不了，Typora 可以。</li>
 <li>你想要插件生态、图谱定制或者看板，这是 Obsidian 的地盘。</li>
 <li>你需要 Windows 或 Linux，妙言只有 Mac、iPhone 和 iPad，Mac 上要求 macOS 12 及以上。</li>
-<li>你需要应用内直接导出 DOCX 或 EPUB，Typora 官网列了 DOCX 和 EPUB，妙言的导出菜单是 HTML、PDF、图片和演示文稿用的 PPT PDF（PDF 能改什么见<a href="/zh/blog/markdown-to-pdf-mac/">在 Mac 上把 Markdown 转成 PDF</a>；需要 <code>.docx</code> 可以用网页端 <a href="/zh/tools/markdown-to-word/">Markdown 转 Word 工具</a> 或 Pandoc）。</li>
+<li>你需要导出 EPUB 或 LaTeX，这两样 Typora 都有，不过<a href="https://support.typora.io/Export/" target="_blank" rel="noopener">它的说明</a>写着除了 HTML、PDF 和图片，其他格式都要先装 Pandoc。妙言自己能导出 Word、HTML、PDF 和图片，哪些情况还是走 Pandoc 更合适见 <a href="/zh/blog/markdown-to-word/">Markdown 转 Word</a>。</li>
 <li>你需要完全离线的 PlantUML，妙言会把 PlantUML 文本发到公共的 plantuml.com 服务器去渲染，这点在图表那篇里有展开。</li>
 </ul>
 <h2 id="选之前怎么验证">选之前怎么验证</h2>

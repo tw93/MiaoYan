@@ -151,7 +151,7 @@
       <link>https://miaoyan.app/zh/blog/open-source-markdown-editor-mac/</link>
       <guid isPermaLink="true">https://miaoyan.app/zh/blog/open-source-markdown-editor-mac/</guid>
       <pubDate>Sun, 15 Nov 2026 01:00:00 +0000</pubDate>
-      <description>对比妙言、MarkText、Zettlr、MacDown、CotEditor 与 VS Code 的开源协议、原生或 Electron 底座、维护状态与纯文本迁移细节。</description>
+      <description>对比 Zettlr、MarkText、VS Code、CotEditor、MacDown 3000 与妙言各自适合写什么，开源协议、发版情况、系统要求和纯文本迁移都核对过。</description>
     </item>
     <item>
       <title>LaTeX 数学符号速查：希腊字母、箭头、运算符</title>

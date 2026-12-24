@@ -1,10 +1,10 @@
-For an open-source Markdown editor on a Mac, pick MiaoYan if you want a native Swift notebook with folders, a synced split preview, math, diagrams, and wikilinks, MarkText if you want single-pane WYSIWYG editing, Zettlr if you write academic papers with Zotero citations and Pandoc, or CotEditor and VS Code if you edit standalone files alongside code. Every option here reads ordinary `.md` files on disk, so you can test two of them on the same folder in an afternoon without converting anything. The main trade-off sits underneath the license badge: native AppKit apps stay light and follow macOS text conventions, while Electron editors trade higher memory use for Windows and Linux builds.
+Six open-source Markdown editors are worth trying on a Mac, and what you write decides between them. Zettlr is for papers with citations, MarkText for people who want the formatting to appear as they type, VS Code for docs that live beside code, CotEditor for quick plain-text edits, MacDown 3000 for a simple two-pane window, and MiaoYan for a folder of notes with a preview beside the source. All of them read ordinary `.md` files, so you can point two of them at a copy of the same folder and compare. I make MiaoYan, so its section says where it does not fit as well as where it does.
 
 ## What open source and runtime architecture change on a Mac
 
-Two technical details separate open-source Mac editors more than theme screenshots do. First is how the license applies to the binary you run. Permissive licenses such as MIT and Apache-2.0 let anyone inspect, fork, and redistribute code, while GPL-3.0 requires derivative builds to stay under GPL-3.0. Check whether the binary matches the repository: Microsoft's `microsoft/vscode` repository is MIT-licensed, whereas the official VS Code download uses a separate Microsoft license, and VSCodium builds pure MIT binaries from that source. MiaoYan's Mac codebase is MIT-licensed on [GitHub](https://github.com/tw93/MiaoYan) and ships via Homebrew, while its paid [App Store](https://apps.apple.com/app/id6759252269) listing adds the iPhone and iPad apps plus automatic updates under one universal purchase.
+Two technical details separate open-source Mac editors more than theme screenshots do. First is how the license applies to the binary you run. Permissive licenses such as MIT and Apache-2.0 let anyone inspect, fork, and redistribute code, while GPL-3.0 requires derivative builds to stay under GPL-3.0. Check whether the binary matches the repository: the [`microsoft/vscode`](https://github.com/microsoft/vscode) repository is MIT-licensed, the official VS Code download comes under [a separate Microsoft license](https://code.visualstudio.com/license), and [VSCodium](https://vscodium.com/) builds MIT-licensed binaries from that source with telemetry turned off. MiaoYan's Mac codebase is MIT-licensed on [GitHub](https://github.com/tw93/MiaoYan) and ships via Homebrew, while the [App Store](https://apps.apple.com/app/id6759252269) edition adds the iPhone and iPad apps, free to download with one unlock for all three.
 
-Second is the editing stack. Native macOS editors such as MiaoYan and CotEditor are compiled Swift binaries built on AppKit's `NSTextView`, so macOS handles font smoothing, trackpad scrolling, CJK input methods, Services, and Cocoa text keys (`⌃A`, `⌃E`, `⌃K`) directly, while HTML previews share the system `WKWebView`. Electron editors such as MarkText and Zettlr bundle Chromium and Node.js inside `.app/Contents/Frameworks`, keeping rendering identical across macOS, Windows, and Linux at the cost of larger bundles and helper processes.
+Second is the editing stack. Native macOS editors such as MiaoYan and CotEditor are compiled Swift binaries built on AppKit's `NSTextView`, so macOS handles font smoothing, trackpad scrolling, CJK input methods, Services, and Cocoa text keys (`⌃A`, `⌃E`, `⌃K`) directly, while HTML previews share the system `WKWebView`. Electron editors such as MarkText and Zettlr bundle Chromium and Node.js inside `.app/Contents/Frameworks`, which gives them the same rendering on macOS, Windows, and Linux, along with a larger app and several helper processes.
 
 Verify architecture and runtime frameworks on any installed app from Terminal:
 
@@ -17,48 +17,63 @@ A native Apple Silicon or Universal binary reports `Mach-O 64-bit executable arm
 
 ## Comparing the active open-source options
 
-| Editor | License | Stack | Layout | Best fit | Main caveat |
-| --- | --- | --- | --- | --- | --- |
-| MiaoYan | MIT (Mac) | Swift 6, AppKit | Three-column library, split preview | Daily notes, technical docs, slides | Apple platforms only; no WYSIWYG or plugins |
-| MarkText | MIT | Electron (Muya) | Single-pane WYSIWYG + source mode | Typora-style inline visual writing | Past maintenance lull; test CJK IME on long files |
-| Zettlr | GPL-3.0 | Electron | File tree, workspaces, live rendering | Academic citations with Zotero and Pandoc | Dense UI if you do not use reference managers |
-| MacDown | MIT | Objective-C, AppKit | Document window, two-pane preview | Classic single-file preview | Upstream unmaintained since 2020; use a fork |
-| CotEditor | Apache-2.0 (code) | Swift, AppKit | Single-document plain text | Quick edits, encodings, regex | No Markdown preview, math, or note library |
-| VS Code / VSCodium | MIT (source) | Electron | Workspace tree + preview tab | Docs inside git code repositories | IDE chrome rather than a reading notebook |
+| Editor | License and stack | Best fit | Main caveat |
+| --- | --- | --- | --- |
+| [Zettlr](https://github.com/Zettlr/Zettlr) | GPL-3.0, Electron | Academic writing with Zotero and Pandoc | More interface than plain notes need |
+| [MarkText](https://github.com/marktext/marktext) | MIT, Electron | Seeing the formatting while you type | Four years without a release until 2026 |
+| [VS Code](https://github.com/microsoft/vscode), [VSCodium](https://vscodium.com/) | MIT source, Electron | Docs inside a code repository | An IDE around your notes |
+| [CotEditor](https://github.com/coteditor/CotEditor) | Apache-2.0 code, Swift | Quick edits, encodings, regex | No preview; needs macOS 26 |
+| [MacDown 3000](https://github.com/schuyler/macdown3000) | MIT, Objective-C | One file, source beside preview | No note library |
+| [MiaoYan](https://github.com/tw93/MiaoYan) | MIT on the Mac, Swift | A folder of notes with math and diagrams | Apple only; no WYSIWYG, no plugins |
 
-### MiaoYan
-
-MiaoYan (`tw93/MiaoYan`, MIT, macOS 12.0+) organizes `.md`, `.markdown`, and `.txt` files in three columns: sidebar folders, a note list, and an AppKit source editor paired with a 60fps synced preview (`⌘\`). Bundled KaTeX and Mermaid render math and diagrams offline alongside Markmap and PlantUML, `---` separators turn a note into Reveal.js slides (`⌘4`), and `==highlight==`, inline footnote popovers, and clickable source task checkboxes work out of the box. Typing `[[` opens a scrollable title completion menu, renaming a note rewrites incoming `[[Title]]` backlinks while keeping aliases and heading anchors, Note Info displays word, character, paragraph, and reading-time counts above clickable backlinks, and search filters by `#tag` and `todo:`. Pasted images save locally to `i/` or upload to S3 or Cloudflare R2 with secrets kept in your Keychain, and terminal users get the `miao` CLI (`list`, `search`, `cat`, `open`, `new`). To preview MiaoYan's typography before installing, drop a file into the browser [Markdown viewer](/tools/markdown-viewer/). Broader comparisons with closed-source apps are in [Choosing a Markdown editor for Mac](/blog/markdown-editor-for-mac/) and [A lighter Obsidian alternative for Mac](/blog/obsidian-alternative-mac/).
-
-### MarkText
-
-MarkText (`marktext/marktext`, MIT) is the closest open-source option to a single-pane WYSIWYG editor, hiding syntax delimiters via its Muya engine while offering a source mode switch, KaTeX math, and Mermaid blocks. After a multi-year lull where input-method issues accumulated, original creator `@Jocs` resumed maintenance at `marktext.me` to fix bugs and stabilize releases. Test CJK input and long tables on your own files first; [Typora alternatives on Mac](/blog/typora-alternative-mac/) covers the trade-off between WYSIWYG and split preview.
+Every row links to the project itself. Licenses, versions and system requirements were read there on December 25, 2026.
 
 ### Zettlr
 
-Zettlr (`Zettlr/Zettlr`, GPL-3.0) serves academic researchers. It connects to Zotero and JabRef libraries (BibTeX, BibLaTeX, CSL JSON), supports Zettelkasten IDs, and wraps Pandoc to compile Markdown into Word, PDF, and LaTeX manuscripts. If `.bib` citations drive your writing, Zettlr saves hours of scripting; otherwise most of its toolbars sit idle.
+[Zettlr](https://www.zettlr.com/) is made for academic writing. It takes citations from Zotero, JabRef and Juris-M, comes with Pandoc bundled for Word, PDF and LaTeX output, and its [editor](https://docs.zettlr.com/en/editor/) renders math and Mermaid in place. If a `.bib` file drives your writing, start here. If you have no reference manager, a good part of the interface is not for you.
 
-### MacDown
+### MarkText
 
-MacDown (`MacDownApp/macdown`, MIT) defined the classic two-pane AppKit Markdown window on OS X, rendering single files through hoedown, MathJax, and Prism. Upstream MacDown's last release (`0.7.2`) shipped in late 2019 with activity stalling in 2020, leaving an Intel binary that needs Rosetta 2 and hits modern Gatekeeper and WebKit quirks. Look to community forks such as MacDown 3000 (`macdown-3000` on Homebrew) instead of the dormant upstream build.
+[MarkText](https://github.com/marktext/marktext) is the closest open-source option to Typora: one pane that hides the Markdown marks as you type, a source mode when you need them, KaTeX math, and [Mermaid and Vega charts](https://marktext.me/). Its release history has a long gap, from 0.17.1 in March 2022 to 0.19.0 in May 2026, and it has kept releasing since, with 0.24.0 on December 1, 2026. Guides written during that gap call it abandoned, so check the date on anything you read about it. Try long tables and your own input method first; [Typora alternatives on Mac](/blog/typora-alternative-mac/) covers the choice between WYSIWYG and split preview.
 
-### CotEditor and VS Code
+### VS Code and VSCodium
 
-CotEditor (`coteditor/CotEditor`, Apache-2.0 source, CC BY-NC-ND 4.0 assets) is a fast native Swift plain-text editor for encodings, line endings, and regex replacements on single files, though it omits a rendered Markdown preview, math, and folder libraries. VS Code (or VSCodium) fits when `README.md` and specs sit inside a git repository beside application code, offering built-in KaTeX and Mermaid previews next to your terminal.
+When `README.md` and the specs sit in a git repository, the editor you already have open is a good answer. The [built-in preview](https://code.visualstudio.com/docs/languages/markdown) opens beside the source with `⌘K V` and renders KaTeX and Mermaid without an extension, and there is an experimental editor that lets you type into the rendered page. It has no note list and no reading view made for prose.
+
+### CotEditor
+
+[CotEditor](https://coteditor.com/) is a native Swift plain-text editor for encodings, line endings and regular expressions. It colors Markdown syntax but does not render it, so there is no preview, math or diagram support. The current release requires macOS 26 or later, and the app icon and images are under CC BY-NC-ND 4.0 rather than the Apache license of the code.
+
+### MacDown and MacDown 3000
+
+[MacDown](https://github.com/MacDownApp/macdown) made the two-pane Markdown window familiar on the Mac: one file, source on the left, preview on the right. Its last stable release is 0.7.3 from January 2020. [MacDown 3000](https://macdown.app/) carries it on as a universal binary for macOS 11 and later, still under MIT, with 3000.0.9 released on December 21, 2026.
+
+### MiaoYan
+
+[MiaoYan](https://github.com/tw93/MiaoYan) keeps a folder of `.md`, `.markdown` and `.txt` files in three columns: folders, notes, and a source editor with a synced preview (`⌘\`). KaTeX, Mermaid and Markmap are bundled and work offline, `[[wikilinks]]` complete as you type and follow a rename, search understands `#tag` and `todo:`, a note with `---` separators plays as slides (`⌘4`), and there is a `miao` command for the terminal. It requires macOS 12 or later.
+
+[[figure:miaoyan-split-en|MiaoYan with folders on the left, the note list beside it, Markdown source in the middle and the rendered note with a Mermaid diagram on the right.|MiaoYan with a folder of notes, the source, and the rendered page.]]
+
+Look elsewhere if you want any of these: formatting rendered in place (MarkText), citations (Zettlr), a plugin system or a Windows or Linux version (VS Code), or offline PlantUML, since MiaoYan sends that one diagram type to the public plantuml.com server. To see how it renders before installing anything, drop a file into the browser [Markdown viewer](/tools/markdown-viewer/). Closed-source apps are compared in [Choosing a Markdown editor for Mac](/blog/markdown-editor-for-mac/) and [A lighter Obsidian alternative for Mac](/blog/obsidian-alternative-mac/).
 
 ## Setting up and verifying zero lock-in
 
-Install the open-source Mac build of MiaoYan via Homebrew:
+Homebrew has a cask for each of them. Install only the ones you want to try:
 
 ```bash
+brew install --cask zettlr
+brew install --cask mark-text
+brew install --cask vscodium
+brew install --cask coteditor
+brew install --cask macdown-3000
 brew install --cask miaoyan
 ```
 
-Press `⌘,` to open Settings, click `Change` beside `Note Location` in General, select your folder, and click `Restart`. Before committing your library to any editor, run three checks on a folder copy:
+In MiaoYan, press `⌘,`, click `Change` beside `Note Location` in General, select a folder, and click `Restart`. Before moving a library to any editor, run three checks on a copy of the folder:
 
 1. Check line-break behavior. MiaoYan defaults `Line Breaks` (Settings > Editor) to `Every Newline`; switch it to `GitHub Style` if your files expect CommonMark soft breaks.
 2. Check image paths. Standard relative paths (`./assets/chart.png`) work across Zettlr, VS Code, MarkText, and MiaoYan, whereas screenshots pasted into MiaoYan default to `i/` as `![name](/i/name.png)` unless uploaded to S3 or R2.
-3. Open one note containing a GFM table, `$E = mc^2$`, and a `mermaid` block in both MiaoYan and CotEditor to confirm the file on disk stays clean UTF-8 plain text.
+3. Open one note containing a GFM table, `$E = mc^2$`, and a `mermaid` block in the editor you are testing, change one word, save, and open it in a plain-text editor such as CotEditor to see whether anything else in the file changed.
 
 ## FAQ
 
@@ -68,7 +83,7 @@ Both run the same Mac editor code. Installing from [GitHub](https://github.com/t
 
 ### Why is Obsidian missing from an open-source Markdown list?
 
-Many Obsidian community plugins are open source on GitHub, but the Obsidian desktop and mobile apps themselves are proprietary closed-source software rather than OSI-licensed open source.
+Many Obsidian community plugins are open source on GitHub, but the Obsidian desktop and mobile apps themselves are closed source. They are [free for personal and commercial use](https://obsidian.md/license), which is a different thing.
 
 ### Can I open the same notes folder in MiaoYan and VS Code or Zettlr?
 

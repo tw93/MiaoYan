@@ -3,7 +3,7 @@
     {
       "slug": "markdown-editor-for-mac",
       "date": "2026-10-19",
-      "modified": "2026-12-04",
+      "modified": "2026-12-25",
       "category": "writing",
       "en": {
         "title": "Choosing a Markdown editor for Mac",
@@ -927,15 +927,15 @@
     {
       "slug": "open-source-markdown-editor-mac",
       "date": "2026-11-15",
-      "modified": "2026-12-04",
+      "modified": "2026-12-25",
       "category": "notes",
       "en": {
         "title": "Choosing an open-source Markdown editor for Mac",
-        "description": "Compare active MIT, Apache and GPL Markdown editors for Mac: MiaoYan, MarkText, Zettlr, MacDown, CotEditor and VS Code, plus how to check licenses, runtimes and file lock-in."
+        "description": "Zettlr, MarkText, VS Code, CotEditor, MacDown 3000 and MiaoYan compared by what they suit, with licenses, last releases, system requirements and file lock-in checked."
       },
       "zh": {
         "title": "Mac 开源 Markdown 编辑器怎么选",
-        "description": "对比妙言、MarkText、Zettlr、MacDown、CotEditor 与 VS Code 的开源协议、原生或 Electron 底座、维护状态与纯文本迁移细节。"
+        "description": "对比 Zettlr、MarkText、VS Code、CotEditor、MacDown 3000 与妙言各自适合写什么，开源协议、发版情况、系统要求和纯文本迁移都核对过。"
       }
     },
     {
@@ -1081,7 +1081,7 @@
     {
       "slug": "ulysses-alternative-mac",
       "date": "2026-11-26",
-      "modified": "2026-11-26",
+      "modified": "2026-12-25",
       "category": "notes",
       "en": {
         "title": "A Ulysses alternative for Mac, iPhone and iPad: plain .md files",

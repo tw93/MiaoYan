@@ -1,10 +1,10 @@
-在 Mac 上挑开源的 Markdown 编辑器，想用 Swift 原生三栏笔记库配分栏实时预览、公式图表和双链就选妙言，习惯单窗格所见即所得就看 MarkText，写学术论文依赖 Zotero 引文和 Pandoc 导出就用 Zettlr，平时只在代码仓库旁边改单篇文档则用 CotEditor 或 VS Code 就够了。这几款工具读写的都是普通文件夹里的 `.md` 纯文本文件，花半个小时拿同一个目录试一圈，不用做任何格式转换就能试出哪款顺手。真正拉开日常体感的往往在开源协议徽章底下，原生 AppKit 应用共享系统排版引擎、内存占用轻，而基于 Electron 的跨平台编辑器用更大的体积换取了 Windows 和 Linux 的一致界面。
+Mac 上值得试的开源 Markdown 编辑器大概有六款，选哪款看你平时写什么，写带引文的论文用 Zettlr，喜欢边写边出格式用 MarkText，文档和代码放一起用 VS Code，临时改个纯文本用 CotEditor，想要最简单的左右两栏用 MacDown 3000，有一整个文件夹的笔记、想一边写一边看预览可以用妙言。它们读写的都是普通的 `.md` 文件，拿同一个文件夹的副本让两款各开一遍，半小时就能比出来。妙言是我做的，所以它适合什么、不适合什么，下面都会写。
 
 ## 开源协议和底层架构在 Mac 上到底差在哪
 
-挑开源软件时有两层底细比主题截图重要得多，第一层是开源协议和你实际装进电脑的二进制包是不是一回事。MIT 和 Apache-2.0 属于宽松协议，允许自由查看源码、修改、分发和商用，GPL-3.0 则要求修改后的衍生版本继续按 GPL-3.0 开源；核对时还要看安装包是不是直接由开源仓库编译出来的，比如微软在 GitHub 上的 `microsoft/vscode` 仓库源码是 MIT 协议，官网下载的正式发行版却附带专有许可条款，想要纯 MIT 编译产物得装社区构建的 VSCodium。妙言的 Mac 版全部源码以 MIT 协议放在 [GitHub](https://github.com/tw93/MiaoYan) 上，直接支持 Homebrew 安装，同时也在 [App Store](https://apps.apple.com/app/id6759252269) 提供一次买断的通用版本，顺带包进 iPhone 版、iPad 版和商店自动更新。
+挑开源软件时有两层底细比主题截图重要得多，第一层是开源协议和你实际装进电脑的二进制包是不是一回事。MIT 和 Apache-2.0 属于宽松协议，允许自由查看源码、修改、分发和商用，GPL-3.0 则要求修改后的衍生版本继续按 GPL-3.0 开源；核对时还要看安装包是不是直接由开源仓库编译出来的，比如 [`microsoft/vscode`](https://github.com/microsoft/vscode) 仓库是 MIT 协议，官网下载的正式版用的却是[微软自己的许可条款](https://code.visualstudio.com/license)，想要 MIT 协议的安装包就装 [VSCodium](https://vscodium.com/)，它从同一份源码编译，遥测也关掉了。妙言的 Mac 版全部源码以 MIT 协议放在 [GitHub](https://github.com/tw93/MiaoYan) 上，直接支持 Homebrew 安装，同时也在 [App Store](https://apps.apple.com/app/id6759252269) 可以免费下载，多了 iPhone 和 iPad 版，一次解锁三端都能用。
 
-第二层差异在编辑与渲染底座。妙言和 CotEditor 是用 Swift 写的原生 AppKit 应用，编辑区直接跑在系统的 `NSTextView` 上，字体平滑、触控板惯性滚动、中文输入法候选框位置、系统服务菜单以及 `⌃A`、`⌃E`、`⌃K` 这些 Cocoa 原生光标键都由 macOS 统一接管，右侧预览也直接复用系统内置的 `WKWebView`；MarkText 和 Zettlr 则基于 Electron 构建，应用包里的 `Contents/Frameworks` 目录自带一整套 Chromium 浏览器内核和 Node.js 运行时，好处是一套代码通吃 macOS、Windows 和 Linux，代价是安装包更大，活动监视器里也会常驻好几个渲染辅助进程。
+第二层差异在编辑与渲染底座。妙言和 CotEditor 是用 Swift 写的原生 AppKit 应用，编辑区直接跑在系统的 `NSTextView` 上，字体平滑、触控板惯性滚动、中文输入法候选框位置、系统服务菜单以及 `⌃A`、`⌃E`、`⌃K` 这些 Cocoa 原生光标键都由 macOS 统一接管，右侧预览也直接复用系统内置的 `WKWebView`；MarkText 和 Zettlr 则基于 Electron 构建，应用包里的 `Contents/Frameworks` 目录自带一整套 Chromium 浏览器内核和 Node.js 运行时，好处是一套代码通吃 macOS、Windows 和 Linux，代价是应用更大，活动监视器里也会多出好几个辅助进程。
 
 不确定手头的应用是原生编译还是网页套壳，或者想确认它跑的是不是 Apple Silicon 原生架构，在终端里敲两行命令就能看清：
 
@@ -17,50 +17,63 @@ ls /Applications/MiaoYan.app/Contents/Frameworks
 
 ## 几款主流 Mac 开源编辑器各自擅长啥
 
-| 编辑器 | 开源协议 | 技术底座 | 界面形态 | 适合场景 | 主要局限 |
-| --- | --- | --- | --- | --- | --- |
-| 妙言 | MIT（Mac 版） | Swift 6、AppKit | 三栏笔记库加分栏预览 | 日常笔记、技术文档、幻灯片演示 | 只做苹果生态，不做所见即所得与插件 |
-| MarkText | MIT | Electron（Muya） | 单窗格所见即所得加源码模式 | 偏爱 Typora 式行内实时渲染 | 曾长期停更，长文与中文输入法需实测 |
-| Zettlr | GPL-3.0 | Electron | 目录树、工作区、行内渲染 | Zotero 学术文献引用与 Pandoc 导出 | 不写论文的话工具栏偏繁杂 |
-| MacDown | MIT | Objective-C、AppKit | 单文档双栏预览窗口 | 怀旧型单文件左右对照 | 原仓库 2020 年后停滞，新系统需找社区分支 |
-| CotEditor | Apache-2.0（代码） | Swift、AppKit | 单文件纯文本窗口 | 查编码、看换行符、跑正则替换 | 没有 Markdown 渲染预览、公式和目录树 |
-| VS Code / VSCodium | MIT（源码） | Electron | 代码工作区加预览标签页 | 跟代码放一起的 README 和工程文档 | 开发工具界面重，不像安静的笔记本 |
+| 编辑器 | 协议和底座 | 适合场景 | 主要局限 |
+| --- | --- | --- | --- |
+| [Zettlr](https://github.com/Zettlr/Zettlr) | GPL-3.0，Electron | 用 Zotero 和 Pandoc 写论文 | 普通笔记用不上那么多面板 |
+| [MarkText](https://github.com/marktext/marktext) | MIT，Electron | 边写边看到格式 | 2026 年以前四年没有发版 |
+| [VS Code](https://github.com/microsoft/vscode)、[VSCodium](https://vscodium.com/) | 源码 MIT，Electron | 和代码放在一起的文档 | 笔记外面包着整个开发工具 |
+| [CotEditor](https://github.com/coteditor/CotEditor) | 代码 Apache-2.0，Swift | 临时修改、查编码、跑正则 | 没有预览，要 macOS 26 |
+| [MacDown 3000](https://github.com/schuyler/macdown3000) | MIT，Objective-C | 单个文件，源码和预览并排 | 没有笔记列表 |
+| [妙言](https://github.com/tw93/MiaoYan) | Mac 版 MIT，Swift | 一整个文件夹、常写公式和图表 | 只有苹果平台，没有所见即所得和插件 |
 
-### 妙言
-
-妙言（`tw93/MiaoYan`，MIT 协议，支持 macOS 12.0 及以上）按文件夹、笔记列表、编辑区三栏管理本地 `.md`、`.markdown` 和 `.txt` 文件，按 `⌘\` 就能切出 60fps 双向同步滚动的分栏预览。应用内置了离线可用的 KaTeX 数学公式、Mermaid 流程图、Markmap 思维导图以及 PlantUML 渲染，写上 `---` 分隔符按 `⌘4` 就能直接把笔记放成 Reveal.js 幻灯片，常用的 `==高亮==`、预览内联脚注浮窗和源码区直接点击勾选待办方框也都自带。写双链时敲 `[[` 会实时弹出可上下滚动的笔记标题补全列表，重命名笔记后整个笔记库里指向它的双链会自动跟着改名，并保留原有的别名和小标题锚点；文档信息面板会展示字数、字符、段落和阅读时间四项统计，下方的反向链接点一下就能跳过去，搜索框还能直接按 `#标签` 和 `todo:` 筛选待办。粘贴进笔记的图片默认存进当前目录的 `i/` 文件夹，也可以直接配置上传到 S3 或 Cloudflare R2 存储桶，访问密钥安全存在系统钥匙串里，终端用户还能装 `miao` 命令行做 `list`、`search`、`cat`、`open` 和 `new`。装之前想先看看它的排版底色和图表效果，可以把现成的 `.md` 拖进网页端免费的 [Markdown 在线预览](/zh/tools/markdown-viewer/) 里试读；想连闭源软件一起横向比对，可以翻看 [Mac 上怎么选 Markdown 编辑器](/zh/blog/markdown-editor-for-mac/) 和 [Mac 上更轻的 Obsidian 替代品](/zh/blog/obsidian-alternative-mac/)。
-
-### MarkText
-
-MarkText（`marktext/marktext`，MIT 协议）是开源阵营里最接近单窗格所见即所得的一款，底层靠自研的 Muya 引擎在输入时自动隐藏语法符号，同时也留了源码模式切换，内置 KaTeX 公式和 Mermaid 图表。把主力笔记搬过去之前值得先看一眼提交记录，前几年因为作者精力转向全职工作，仓库一度积压了不少中文输入法候选框错位和大表格光标跳动的议题，近期原作者 `@Jocs` 重新回到独立开发并在 `marktext.me` 恢复维护，正在逐步清理积压问题和推进新测试版。如果你长年写中文长稿，建议先拿几千字带表格的旧文实测一下输入法手感，所见即所得和源码分栏两种路线的取舍在 [Mac 上的 Typora 替代品](/zh/blog/typora-alternative-mac/) 里有详细拆解。
+每一行都链到项目自己的页面，协议、版本和系统要求是 2026 年 12 月 25 日在那里看的。
 
 ### Zettlr
 
-Zettlr（`Zettlr/Zettlr`，GPL-3.0 协议）从第一天起就是冲着高校研究者和长篇论文作者做的，原生打通了 Zotero 与 JabRef 文献库，能直接读取 BibTeX、BibLaTeX 和 CSL JSON 引文数据，支持卡片盒笔记编号，底下调用 Pandoc 把 Markdown 一键编译成带参考文献格式的 Word、PDF 或 LaTeX 稿件。每天都要插引文角标的人用它会省掉大量脚本拼装功夫，平时只记工程笔记或会议纪要的话，这套围绕学术出版设计的面板就显得有些重了。
+[Zettlr](https://www.zettlr.com/) 是给学术写作做的，能接 Zotero、JabRef 和 Juris-M 的文献库，自带 Pandoc，可以导出 Word、PDF 和 LaTeX，[编辑区](https://docs.zettlr.com/en/editor/)里直接就能看到渲染好的公式和 Mermaid 图。写东西离不开 `.bib` 文件的话先试它，不用文献管理的话，界面里有不少东西是用不上的。
 
-### MacDown
+### MarkText
 
-MacDown（`MacDownApp/macdown`，MIT 协议）早年几乎是 macOS 上双栏预览编辑器的代名词，用 Objective-C 和 AppKit 写成，打开单个 `.md` 文件左边敲字右边用 hoedown、MathJax 和 Prism 渲染页面。只是在如今的新款 Mac 上直接装原版要留心，原仓库最后一个正式版 `0.7.2` 停留在 2019 年底，2020 年之后基本不再合入维护，老的 Intel 编译包不仅需要 Rosetta 2 转译，在新系统上还会撞上公证拦截和 WebKit 排版兼容毛病；确实偏爱这种单窗口小工具的人，现在一般会改用社区接力维护并补齐签名的分支版本（比如 Homebrew 里的 `macdown-3000`）。
+[MarkText](https://github.com/marktext/marktext) 是开源里最像 Typora 的一款，一个窗格里边写边隐藏语法符号，需要的时候能切到源码模式，支持 KaTeX 公式，还有 [Mermaid 和 Vega 图表](https://marktext.me/)。它的发版记录中间断过很久，0.17.1 是 2022 年 3 月，下一个 0.19.0 已经到了 2026 年 5 月，之后一直在更新，0.24.0 是 2026 年 12 月 1 日发的，网上不少写它停更的文章就是那几年留下来的，看之前先看日期。长期写中文的话，先拿一篇带大表格的旧文试试输入法，所见即所得和分栏预览怎么选见 [Mac 上的 Typora 替代品](/zh/blog/typora-alternative-mac/)。
 
-### CotEditor 与 VS Code
+### VS Code 与 VSCodium
 
-CotEditor（`coteditor/CotEditor`，源码采用 Apache-2.0 协议，图标等美术资源采用 CC BY-NC-ND 4.0）是 macOS 上极干净的 Swift 原生纯文本编辑器，查文件编码、转换 CRLF 换行符、跑复杂正则表达式飞快，但它定位就是单文档编辑器，刻意不做双栏渲染预览、数学公式和左侧笔记库目录树。VS Code 与 VSCodium 刚好站在另一头，当你的 `README.md` 和接口文档本来就跟 Swift 或 TypeScript 代码躺在同一个 Git 仓库里时，直接开内置预览看 KaTeX 和 Mermaid 最顺手，只是满屏的调试栏和插件通知并不适合拿来沉浸写长文。
+`README.md` 和接口文档本来就在 Git 仓库里的话，手边开着的编辑器就够用，[内置预览](https://code.visualstudio.com/docs/languages/markdown)按 `⌘K V` 开在源码旁边，KaTeX 公式和 Mermaid 图不装插件也能渲染，另外还有一个实验性的编辑器，可以直接在渲染后的页面里改字。它没有笔记列表，界面也是照着写代码来的。
+
+### CotEditor
+
+[CotEditor](https://coteditor.com/) 是 Swift 写的原生纯文本编辑器，查编码、换换行符、跑正则替换很顺手，Markdown 只做语法着色，不渲染，所以没有预览、公式和图表。现在的版本要 macOS 26 才能装，另外代码是 Apache 协议，图标和图片用的是 CC BY-NC-ND 4.0。
+
+### MacDown 与 MacDown 3000
+
+[MacDown](https://github.com/MacDownApp/macdown) 当年让很多 Mac 用户习惯了左边源码右边预览的单文件窗口，最后一个正式版 0.7.3 停在 2020 年 1 月。[MacDown 3000](https://macdown.app/) 把它接了下来，Intel 和 Apple 芯片都是原生，macOS 11 就能用，协议还是 MIT，2026 年 12 月 21 日刚发了 3000.0.9。
+
+### 妙言
+
+[妙言](https://github.com/tw93/MiaoYan) 管的是一个放着 `.md`、`.markdown` 和 `.txt` 的文件夹，三栏分别是文件夹、笔记列表和编辑区，按 `⌘\` 打开同步滚动的分栏预览。KaTeX、Mermaid 和 Markmap 都打包在应用里，离线能用，`[[双链]]` 输入时有补全，笔记改名后链接跟着改，搜索认 `#标签` 和 `todo:`，带 `---` 分隔符的笔记按 `⌘4` 就能当幻灯片放，终端里还有 `miao` 命令，macOS 12 就能装。
+
+[[figure:miaoyan-split-zh|妙言 Mac 版，左边是文件夹，旁边是笔记列表，中间是 Markdown 源码，右边是渲染后的笔记和 Mermaid 流程图。|妙言里的一个笔记文件夹，中间写源码，右边看渲染后的页面。]]
+
+下面这几种情况别的更合适，想在原地看到格式用 MarkText，要插引文用 Zettlr，要插件或者要在 Windows、Linux 上用选 VS Code，另外妙言的 PlantUML 要联网，图的文字会发到公共的 plantuml.com 去画。装之前想看看它渲染出来的样子，可以把文件拖进网页端的 [Markdown 在线预览](/zh/tools/markdown-viewer/)，闭源软件放在一起比的见 [Mac 上怎么选 Markdown 编辑器](/zh/blog/markdown-editor-for-mac/) 和 [Mac 上更轻的 Obsidian 替代品](/zh/blog/obsidian-alternative-mac/)。
 
 ## 装好之后怎么验证没有锁定风险
 
-在终端里用 Homebrew 装好妙言开源版后，直接让它指向你现有的笔记文件夹就能开始用：
+这几款 Homebrew 里都有，挑想试的装就行：
 
 ```bash
+brew install --cask zettlr
+brew install --cask mark-text
+brew install --cask vscodium
+brew install --cask coteditor
+brew install --cask macdown-3000
 brew install --cask miaoyan
 ```
 
-打开妙言按 `⌘,` 呼出「设置」，在「通用」页找到「笔记位置」点「更改」，选一个自己的普通目录（比如 `~/Documents/Notes` 或者 iCloud 云盘下的文件夹），再点同一行跳出来的「重新启动」按钮就完成了。
+妙言装好以后按 `⌘,` 打开设置，在通用页的笔记位置点更改，选好文件夹再点同一行出现的重新启动。不管选哪款，把攒了几年的笔记交给它之前，先拿一份文件夹副本核对三件事：
 
-不管是选妙言还是别的开源工具，正式把攒了几年的笔记交出去之前，都可以拿一份文件夹副本做三项核对：
-
-1. **检查换行规则**，妙言「设置」里的「编辑器」分页默认把「换行方式」设为「每次换行」，也就是敲一次回车预览里就另起一行；如果你手头的旧文档严格遵循 CommonMark 空一行才分段，把它切成「GitHub 风格」两边就对齐了。
+1. **检查换行规则**，妙言设置里的编辑器页默认把换行方式设为每次换行，也就是敲一次回车预览里就另起一行；如果你手头的旧文档严格遵循 CommonMark 空一行才分段，把它切成 GitHub 风格两边就对齐了。
 2. **核对图片引用路径**，写成 `./assets/chart.png` 的标准相对路径在 Zettlr、VS Code、MarkText 和妙言里都能正常解析；往妙言里直接粘贴截图默认会存进笔记同级的 `i/` 目录并写成 `/i/name.png`，如果后续还要经常丢给 Pandoc 处理，可以在设置里配好 S3 或 Cloudflare R2 图床直接生成公网链接。
-3. **双编辑器互开验证**，挑一篇同时带 GFM 表格、`$E = mc^2$` 公式和 `mermaid` 流程图的文件，分别用妙言和 CotEditor 打开，在访达里确认磁盘上的文件始终是干干净净的 UTF-8 纯文本，没有任何私有打包壳。
+3. **双编辑器互开验证**，挑一篇同时带 GFM 表格、`$E = mc^2$` 公式和 `mermaid` 流程图的文件，在要试的编辑器里改一个字保存，再用 CotEditor 这样的纯文本编辑器打开，看看除了那个字以外有没有别的地方被改动。
 
 ## 常见问题
 
@@ -70,7 +83,7 @@ Mac 端的编辑器代码和功能是一样的，从 [GitHub](https://github.com
 
 ### 为什么开源列表里没有 Obsidian？
 
-不少人因为经常在 GitHub 上装开源的 Obsidian 社区插件，误以为它本身也是开源软件，其实 Obsidian 客户端本体是闭源商业软件，个人免费使用但源码并不公开，也不采用 OSI 认证的开源协议。
+不少 Obsidian 社区插件在 GitHub 上是开源的，但 Obsidian 应用本身是闭源的，它[个人和商用都免费](https://obsidian.md/license)，和开源是两回事。
 
 ### 可以用妙言和 VS Code 或 Zettlr 同时打开同一个笔记文件夹吗？
 
