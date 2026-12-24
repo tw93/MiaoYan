@@ -9,13 +9,12 @@ class EditorMenuManager {
         self.textView = textView
     }
 
-    /// The editor of the storyboard window. Replaced in tests.
+    /// The window's editor. Replaced in tests.
     static var windowEditor: () -> EditTextView? = { ViewController.shared()?.editArea }
 
     /// The editor a command acts on. The storyboard's Format menu targets a
     /// stand-in EditTextView in the Application scene, which sits in no window
-    /// and never has focus, so its commands go to the window's editor; the
-    /// shell's editor is in a window and acts on itself.
+    /// and never has focus, so its commands go to the window's editor.
     private var editor: EditTextView? {
         guard let textView else { return nil }
         if textView.window == nil, let windowEditor = Self.windowEditor() {
@@ -29,7 +28,7 @@ class EditorMenuManager {
             let note = editArea.storageNote ?? EditTextView.note,
             editArea.hasFocus()
         else { return }
-        if !editArea.isShellHosted, let vc = ViewController.shared(),
+        if let vc = ViewController.shared(),
             vc.sessionPreviewMode || vc.sessionPresentationMode || vc.sessionMagicPPTMode
         {
             return
@@ -244,8 +243,7 @@ extension EditTextView {
 // MARK: - Window Undo
 
 extension EditTextView {
-    /// The undo manager Edit > Undo reaches through the window, for both the
-    /// storyboard window and the shell. Another text field keeps the list's,
+    /// The undo manager Edit > Undo reaches through the window. Another text field keeps the list's,
     /// and so does the list or the sidebar (`inList`) while the list holds a
     /// delete to put back. Anywhere else, the split preview or the toolbar,
     /// Command-Z undoes the typing of the note on screen: it went to the

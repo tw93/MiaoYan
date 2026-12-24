@@ -212,7 +212,7 @@ class PieColorGateTests(unittest.TestCase):
                     self.assertNotEqual({a, b}, clash, f"{name}: {count} slices put the green beside the teal")
 
 
-PROD_SWIFT_DIRS = ("Business", "Controllers", "Extensions", "Helpers", "Shell", "Views")
+PROD_SWIFT_DIRS = ("Business", "Controllers", "Extensions", "Helpers", "Views")
 
 
 def prod_swift_files(include_core=False):
@@ -507,9 +507,8 @@ class LocalizationSymmetryGateTests(unittest.TestCase):
 
 
 class MenuParityAndSwiftPunctuationGateTests(unittest.TestCase):
-    def test_main_menu_shell_parity_plist_icons_and_fullwidth_escapes(self):
-        """I-07, I-13, I-35, I-46, I-87: every `Main.storyboard` menu action is answered in both the Storyboard window
-        and the SwiftUI Shell, `Info.plist` document icons exist on disk, and production Swift escapes full-width
+    def test_main_menu_actions_plist_icons_and_fullwidth_escapes(self):
+        """I-07, I-13, I-35, I-46, I-87: every `Main.storyboard` menu action is answered in the window, `Info.plist` document icons exist on disk, and production Swift escapes full-width
         ASCII-twin punctuation."""
         tree = ET.parse(ROOT / "Resources/Localization/Base.lproj/Main.storyboard")
         main_menu = tree.find(".//menu[@key='mainMenu']")
@@ -532,30 +531,13 @@ class MenuParityAndSwiftPunctuationGateTests(unittest.TestCase):
             "uppercaseWord",
         }
         app_selectors = selectors - system_selectors
-        storyboard_code = "\n".join(
+        window_code = "\n".join(
             strip_swift_comments(p.read_text("utf-8"))
             for folder in ("Controllers", "Views", "Helpers")
             for p in sorted((ROOT / folder).rglob("*.swift"))
         )
-        shell_files = (
-            list(sorted((ROOT / "Shell").rglob("*.swift")))
-            + list(sorted((ROOT / "Views").glob("EditTextView*.swift")))
-            + list(sorted((ROOT / "Controllers").glob("AppDelegate*.swift")))
-            + [ROOT / "Helpers/EditorMenuManager.swift"]
-        )
-        shell_code = "\n".join(strip_swift_comments(p.read_text("utf-8")) for p in shell_files)
-        folder_map = {
-            "renameMenu": "renameFolderMenu",
-            "revealInFinder": "revealFolderMenu",
-            "deleteMenu": "deleteFolderMenu",
-            "add": "newFolderMenu",
-            "addProject": "newFolderMenu",
-            "newSubfolder": "newFolderMenu",
-        }
         for sel in sorted(app_selectors):
-            self.assertRegex(storyboard_code, rf"\bfunc\s+{re.escape(sel)}\s*\(", f"Storyboard window missing menu action {sel}")
-            shell_sel = folder_map.get(sel, sel)
-            self.assertRegex(shell_code, rf"\bfunc\s+{re.escape(shell_sel)}\s*\(", f"Shell missing menu action {sel} ({shell_sel})")
+            self.assertRegex(window_code, rf"\bfunc\s+{re.escape(sel)}\s*\(", f"window missing menu action {sel}")
 
         info = plistlib.loads((ROOT / "Info.plist").read_bytes())
         for doc in info.get("CFBundleDocumentTypes", []):
@@ -578,8 +560,21 @@ class HeaderToolbarGateTests(unittest.TestCase):
         made = re.compile(r"\bNSToolbar\s*\(")
         owners = {str(p.relative_to(ROOT)) for p in prod_swift_files() if made.search(strip_swift_comments(p.read_text("utf-8")))}
         self.assertEqual(owners, {"Helpers/HeaderToolbar.swift"})
-        for path in ("Controllers/MainWindowController.swift", "Controllers/PrefsWindowController.swift", "Shell/ShellWindowController.swift"):
+        for path in ("Controllers/MainWindowController.swift", "Controllers/PrefsWindowController.swift"):
             self.assertRegex(strip_swift_comments(source(path)), r"\bHeaderToolbar\.install\(on: window, identifier: \"", path)
+
+
+class RemovedWindowGateTests(unittest.TestCase):
+    def test_the_second_main_window_stays_removed(self):
+        """I-81, I-89: both lived only in the SwiftUI main window, removed on 2026-12-24; the storyboard one is the
+        only main window."""
+        self.assertEqual([], [p for p in subprocess.run(
+            ["git", "-C", str(ROOT), "ls-files", "Shell"], capture_output=True, text=True, check=True).stdout.split()
+            if (ROOT / p).exists()])
+        for path in [*prod_swift_files(), ROOT / "MiaoYan.xcodeproj/project.pbxproj",
+                     ROOT / "MiaoYan.xcodeproj/xcshareddata/xcschemes/MiaoYan.xcscheme"]:
+            self.assertNotRegex(path.read_text("utf-8"), r"MiaoYanShell\b|\bShell(Model|WindowController|EditorController)\b",
+                                str(path.relative_to(ROOT)))
 
 
 if __name__ == "__main__":

@@ -72,15 +72,14 @@
                 }
             }
 
-            /// The shell takes its editor out of the window in preview mode, so
-            /// the window it was last seen in stands.
+            /// The window the editor was last seen in.
             private var window: NSWindow? {
                 if let found = editor?.window { lastWindow = found }
                 return lastWindow
             }
             private weak var lastWindow: NSWindow?
 
-            /// The main window's editor, in the storyboard window or the shell.
+            /// The main window's editor.
             private var editor: EditTextView? {
                 for window in NSApp.windows where window.isVisible || window.alphaValue == 0 {
                     if let found = Self.find(EditTextView.self, in: window.contentView) { return found }
@@ -167,7 +166,7 @@
             private func state() async {
                 guard let editor else { return record("error no editor") }
                 let scroll = editor.enclosingScrollView?.contentView.bounds.origin.y ?? 0
-                let mode = AppContext.shared.viewController?.editorContentSplitView.map { "\($0.displayMode)" } ?? "shell"
+                let mode = AppContext.shared.viewController?.editorContentSplitView.map { "\($0.displayMode)" } ?? "unknown"
                 var line = "state \(mode) caret \(editor.selectedRange().location) scroll \(Int(scroll))"
                 if let preview = editor.markdownView, !preview.isHiddenOrHasHiddenAncestor,
                     let y = try? await preview.evaluateJavaScript("Math.round(window.scrollY)") as? Int

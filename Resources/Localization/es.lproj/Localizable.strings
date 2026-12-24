@@ -268,7 +268,6 @@
 "Latin" = "Latina";
 "Same as Text" = "Igual que el texto";
 "Rename" = "Renombrar";
-"Unpin Note" = "Desfijar nota";
 "Image" = "Imagen";
 "This note could not be read, so it was left as it is" = "No se pudo leer esta nota, así que se ha dejado como estaba";
 "This note's text encoding could not be determined, so it opened read-only" = "No se pudo determinar la codificación de esta nota, así que se ha abierto en modo de solo lectura";

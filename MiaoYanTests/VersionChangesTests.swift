@@ -80,6 +80,13 @@ final class VersionChangesTests: XCTestCase {
         }
         note.content = NSMutableAttributedString(string: drafts[1] + "Book the venue.\n")
 
+        // Restore fills the window's editor with the note.
+        let editor = try XCTUnwrap(ViewController.shared()?.editArea)
+        let previousNote = EditTextView.note
+        defer {
+            editor.clear()
+            EditTextView.note = previousNote
+        }
         let panel = VersionHistoryViewController(note: note)
         let window = NSWindow(contentRect: NSRect(x: -4000, y: -4000, width: 700, height: 440), styleMask: [.borderless], backing: .buffered, defer: false)
         window.contentView = panel.view
@@ -134,6 +141,13 @@ final class VersionChangesTests: XCTestCase {
         Thread.sleep(forTimeInterval: 1.1)
         note.content = NSMutableAttributedString(string: "- one\n  - two\n")
 
+        // Restore fills the window's editor with the note.
+        let editor = try XCTUnwrap(ViewController.shared()?.editArea)
+        let previousNote = EditTextView.note
+        defer {
+            editor.clear()
+            EditTextView.note = previousNote
+        }
         let panel = VersionHistoryViewController(note: note)
         let window = NSWindow(contentRect: NSRect(x: -4000, y: -4000, width: 700, height: 440), styleMask: [.borderless], backing: .buffered, defer: false)
         window.contentView = panel.view
@@ -141,10 +155,7 @@ final class VersionChangesTests: XCTestCase {
         let table = try XCTUnwrap(descendants(of: panel.view).compactMap { $0 as? NSTableView }.first)
         wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in table.numberOfRows == 2 }, object: nil)], timeout: 5)
         table.selectRowIndexes([1], byExtendingSelection: false)
-        var restored = false
-        panel.onRestored = { _, _ in restored = true }
         panel.perform(NSSelectorFromString("restoreAction"))
-        XCTAssertTrue(restored)
         XCTAssertEqual(note.content.string, "- one\n- two\n")
         let kept = NSPredicate { _, _ in NoteVersionManager.shared.versions(for: note).count == 2 }
         wait(for: [XCTNSPredicateExpectation(predicate: kept, object: nil)], timeout: 5)

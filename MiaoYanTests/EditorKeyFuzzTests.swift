@@ -116,7 +116,6 @@ final class EditorKeyFuzzTests: XCTestCase {
         note.content = NSMutableAttributedString(string: body)
         EditTextView.note = note
         let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 480, height: 320))
-        editor.isShellHosted = true
         editor.allowsUndo = true
         editor.delegate = host
         editor.publishStorage(NSAttributedString(string: body), owner: note)

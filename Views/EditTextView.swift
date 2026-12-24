@@ -75,11 +75,6 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
     public static var shouldForceRescan: Bool = false
     public static var lastRemoved: String?
     public var viewDelegate: ViewController?
-    /// True when the SwiftUI shell hosts this editor (no `ViewController`, its own preview and modes), so it behaves as the plain edit view. Set once before use; read off the actor.
-    nonisolated(unsafe) var isShellHosted = false
-    /// The shell's list search, whose keywords a note opened from it
-    /// highlights; the storyboard window reads its own search field instead.
-    var shellSearchText: (() -> String)?
     nonisolated(unsafe) private var linkHighlightTimer: Timer?
     private weak var cachedViewController: ViewController?
     var isHighlighted: Bool = false
@@ -123,19 +118,19 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
     }
 
     var isPreviewModeActive: Bool {
-        !isShellHosted && (runtimeState?.preview ?? UserDefaultsManagement.preview)
+        runtimeState?.preview ?? UserDefaultsManagement.preview
     }
 
     var isPresentationModeActive: Bool {
-        !isShellHosted && (runtimeState?.presentation ?? UserDefaultsManagement.presentation)
+        runtimeState?.presentation ?? UserDefaultsManagement.presentation
     }
 
     var isMagicPPTModeActive: Bool {
-        !isShellHosted && (runtimeState?.magicPPT ?? UserDefaultsManagement.magicPPT)
+        runtimeState?.magicPPT ?? UserDefaultsManagement.magicPPT
     }
 
     var isSplitModeActive: Bool {
-        !isShellHosted && (runtimeState?.splitViewMode ?? UserDefaultsManagement.splitViewMode)
+        runtimeState?.splitViewMode ?? UserDefaultsManagement.splitViewMode
     }
 
     public var isSearchBarVisible: Bool { editorSearchBar != nil }
@@ -165,23 +160,8 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
         }
     }
 
-    /// In the shell these mode commands belong to its window controller; declining them lets the menu's first-responder dispatch carry on up the chain.
-    /// Nonisolated: responds(to:) is not main-actor isolated, and Swift 6.1
-    /// (CI's Xcode 16.3) refuses to read an isolated static from it.
-    nonisolated private static let shellWindowActions: Set<Selector> = [
-        #selector(togglePreview(_:)), #selector(togglePresentation(_:)), #selector(toggleTOC(_:)),
-        #selector(formatText(_:)), #selector(cleanTypography(_:)),
-    ]
-
-    override func responds(to aSelector: Selector!) -> Bool {
-        if isShellHosted, let aSelector, Self.shellWindowActions.contains(aSelector) {
-            return false
-        }
-        return super.responds(to: aSelector)
-    }
-
-    /// What the storyboard editor sets up in `awakeFromNib`; the shell runs
-    /// it for the editor it creates in code.
+    /// What the storyboard editor sets up in `awakeFromNib`; tests run it
+    /// for an editor made in code.
     func configureOnLoad() {
         EditTextView.imagesLoaderQueue.maxConcurrentOperationCount = 3
         EditTextView.imagesLoaderQueue.qualityOfService = .userInteractive
@@ -277,8 +257,7 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
     }
 
     override func mouseMoved(with event: NSEvent) {
-        // The main window's editor, in either window: the shell hosts it too.
-        guard isShellHosted || window?.contentViewController is ViewController else {
+        guard window?.contentViewController is ViewController else {
             imagePreviewManager?.hideImagePreview()
             return
         }
@@ -530,8 +509,6 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
     }
 
     func getViewController() -> ViewController? {
-        // A shell-hosted editor never talks to a ViewController, even another window's.
-        if isShellHosted { return nil }
         if let delegate = viewDelegate {
             return delegate
         }
@@ -553,7 +530,7 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
     // New fill method using configuration object
     func fill(note: Note, options: FillOptions = .default) {
         let viewController = getViewController()
-        guard viewController != nil || isShellHosted else {
+        guard viewController != nil else {
             return
         }
         viewController?.emptyEditAreaView?.isHidden = true
@@ -820,8 +797,6 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
 
     // MARK: - Editor Utility Helpers
     func getParagraphRange() -> NSRange? {
-        // This editor's own paragraph: in the storyboard window vc.editArea is
-        // this view, and in the shell there is no ViewController to ask.
         guard let storage = textStorage else { return nil }
         return storage.mutableString.paragraphRange(for: selectedRange())
     }
@@ -876,18 +851,13 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
 
     private func updateSplitPreviewDelay(for replacementString: String?) {
         guard isSplitModeActive else { return }
+        splitPreviewUpdateDelay = Self.splitPreviewDelay(for: replacementString)
+    }
 
-        guard let replacementString else {
-            splitPreviewUpdateDelay = 0.15
-            return
-        }
-
-        if replacementString.contains("\n") || replacementString.count > 1 {
-            splitPreviewUpdateDelay = 0
-            return
-        }
-
-        splitPreviewUpdateDelay = 0.15
+    /// A new line or a paste re-renders at once; single keys wait a beat.
+    static func splitPreviewDelay(for replacementString: String?) -> TimeInterval {
+        guard let replacementString else { return 0.15 }
+        return replacementString.contains("\n") || replacementString.count > 1 ? 0 : 0.15
     }
 
     override func setMarkedText(_ string: Any, selectedRange: NSRange, replacementRange: NSRange) {
@@ -1058,7 +1028,6 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
     }
 
     func getSearchText() -> String {
-        if isShellHosted { return shellSearchText?() ?? "" }
         guard let search = getViewController()?.search else { return "" }
         if let editor = search.currentEditor(), editor.selectedRange.length > 0 {
             let searchNS = search.stringValue as NSString
@@ -1206,9 +1175,8 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
         scheduleLinkHighlight(range: range, immediate: true)
     }
 
-    /// Format's whole-buffer rewrite, highlighted in the same edit, for both
-    /// windows. It goes through shouldChangeText and didChangeText so it is
-    /// one undo step of its own: written straight into the storage it was
+    /// Format's whole-buffer rewrite, highlighted in the same edit. It goes
+    /// through shouldChangeText and didChangeText so it is one undo step of its own: written straight into the storage it was
     /// not on the stack, and Command-Z then replayed earlier typing at stale
     /// ranges in the reformatted text. Returns false when the editor refuses
     /// the edit (a read-only note).
@@ -1590,10 +1558,9 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
 
     func showSearchBar(prefilledText: String? = nil, mode: PreviewSearchBar.Mode = .find) {
         let vc = getViewController()
-        // The shell has no ViewController; its editor sits one level above the scroll view.
         guard
             let scrollView = enclosingScrollView ?? vc?.editAreaScroll,
-            let containerView = isShellHosted ? scrollView.superview : vc?.view
+            let containerView = vc?.view
         else {
             return
         }

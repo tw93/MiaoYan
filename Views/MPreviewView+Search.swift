@@ -480,10 +480,6 @@ extension MPreviewView {
     }
 
     func activeListSearchText() -> String? {
-        if #available(macOS 14, *), let shell = window?.windowController as? ShellWindowController {
-            let trimmed = shell.model.searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-            return trimmed.isEmpty ? nil : trimmed
-        }
         if let vc = window?.contentViewController as? ViewController {
             let trimmed = vc.search.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
             return trimmed.isEmpty ? nil : trimmed

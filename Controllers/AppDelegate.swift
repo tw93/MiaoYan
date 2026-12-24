@@ -8,9 +8,6 @@ import os.log
 @MainActor
 class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemValidation {
     var mainWindowController: MainWindowController?
-    /// The SwiftUI main window, opened instead of the storyboard one only
-    /// under `-MiaoYanShell YES`.
-    var shellWindowController: NSWindowController?
     var prefsWindowController: PrefsWindowController?
     var aboutWindowController: AboutWindowController?
     var mobileSyncWindowController: MobileSyncWindowController?
@@ -129,42 +126,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
             return
         }
         // Option-Command-M brings the window forward unless someone set
-        // another key; both windows need it, so it is set before either opens.
+        // another key.
         if KeyboardShortcuts.getShortcut(for: .activateWindow) == nil {
             KeyboardShortcuts.setShortcut(.init(.m, modifiers: [.command, .option]), for: .activateWindow)
-        }
-        if #available(macOS 14, *), ShellWindowController.isRequested {
-            let shell = ShellWindowController()
-            shellWindowController = shell
-            // A file double-clicked in Finder can arrive before the window.
-            // So can a link or Handoff continuation that arrived before it.
-            if let url = urls?.first {
-                urls = nil
-                shell.showWindow(nil)
-                shell.model.openSingle(url, siblingFiles: Self.siblingNoteFiles(of: url))
-            } else if let query = searchQuery {
-                searchQuery = nil
-                shell.showWindow(nil)
-                shell.model.search(for: query)
-            } else if newName != nil || newContent != nil {
-                shell.showWindow(nil)
-                shell.model.createNote(name: newName ?? "", content: newContent ?? "")
-                newName = nil
-                newContent = nil
-            } else if let goto = pendingGoto {
-                pendingGoto = nil
-                shell.showWindow(nil)
-                RouteMiaoYanGoto(goto)
-            } else if let handoff = pendingHandoff {
-                pendingHandoff = nil
-                isAwaitingHandoff = false
-                routeHandoff(handoff)
-            } else if isAwaitingHandoff {
-                scheduleHandoffLaunchFallback()
-            } else {
-                shell.showWindow(nil)
-            }
-            return
         }
         let storyboard = NSStoryboard(name: "Main", bundle: nil)
         guard let mainWC = storyboard.instantiateController(withIdentifier: "MainWindowController") as? MainWindowController else {
@@ -219,11 +183,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
 
     func finishAwaitingHandoffWithoutPayload() {
         cancelHandoffLaunchWait()
-        if #available(macOS 14, *), let shell = shellWindowController as? ShellWindowController {
-            if shell.window?.isVisible != true { shell.showWindow(nil) }
-            NSApp.activate(ignoringOtherApps: true)
-            return
-        }
         if let vc = ViewController.shared() {
             vc.configureNotesList()
             vc.handleForAppMode()
@@ -286,8 +245,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
                 vc.editArea.saveTextStorageContent(to: activeNote)
             }
             vc.storage.flushPendingSaves()
-        } else if #available(macOS 14, *), let shell = shellWindowController as? ShellWindowController {
-            shell.flushEdits()
         }
         UserDefaultsManagement.clearSingleMode()
         try? FileManager.default.removeItem(at: HtmlManager.previewBundleURL())
@@ -304,13 +261,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        let hasMainVisible =
-            mainWindowController?.window?.isVisible == true
-            || shellWindowController?.window?.isVisible == true
-        if !hasMainVisible {
+        if mainWindowController?.window?.isVisible != true {
             applyAppearance()
             mainWindowController?.makeNew()
-            shellWindowController?.showWindow(nil)
         }
         return true
     }
@@ -405,9 +358,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         }
         AppEnvironment.current.userData.isDark = NSApp.effectiveAppearance.isDark
         mainWindowController?.syncSystemAppearanceIfNeeded()
-        if #available(macOS 14, *), let shell = shellWindowController as? ShellWindowController {
-            shell.syncSystemAppearanceIfNeeded()
-        }
     }
 
     private func restartApp() {
@@ -517,22 +467,12 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
     // MARK: IBActions
     @IBAction func openMainWindow(_ sender: Any) {
         mainWindowController?.makeNew()
-        shellWindowController?.showWindow(nil)
     }
 
-    /// Quit, for both windows. Active Window's storyboard item targets a
-    /// stand-in `ViewController`; the shell points it at the first responder,
-    /// and the app delegate is the one link of that chain that is there
-    /// whichever window is in front.
     @IBAction func quiteApp(_ sender: Any?) {
         NSApp.terminate(sender)
     }
 
-    @IBAction func activeWindow(_ sender: Any?) {
-        if #available(macOS 14, *), let shell = shellWindowController as? ShellWindowController {
-            shell.toggleFrontmost()
-        }
-    }
     @IBAction func checkForUpdates(_ sender: Any?) {
         updaterController?.checkForUpdates(sender)
     }
@@ -543,27 +483,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         prefsWindowController?.show()
     }
     @IBAction func new(_ sender: Any?) {
-        if #available(macOS 14, *), let shell = shellWindowController as? ShellWindowController {
-            shell.showWindow(nil)
-            NSApp.activate(ignoringOtherApps: true)
-            shell.fileMenuNewNote(sender)
-            return
-        }
         mainWindowController?.makeNew()
         NSApp.activate(ignoringOtherApps: true)
         resolveViewController()?.fileMenuNewNote(self)
     }
-    /// File ▸ New Note with the shell window closed: the item targets the
-    /// first responder there, so with no window it reaches this delegate,
-    /// which brings the window back first as the storyboard window does.
-    @IBAction func fileMenuNewNote(_ sender: Any?) { new(sender) }
     @IBAction func searchAndCreate(_ sender: Any?) {
-        if #available(macOS 14, *), let shell = shellWindowController as? ShellWindowController {
-            shell.showWindow(nil)
-            NSApp.activate(ignoringOtherApps: true)
-            shell.searchAndCreate(sender)
-            return
-        }
         mainWindowController?.makeNew()
         NSApp.activate(ignoringOtherApps: true)
         guard let vc = resolveViewController() else { return }
@@ -654,8 +578,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         let message = newValue ? I18n.str("Window stays on top") : I18n.str("Window normal mode")
         if let vc = resolveViewController() {
             vc.toast(message: message)
-        } else if #available(macOS 14, *), let shell = shellWindowController as? ShellWindowController {
-            shell.model.host?.toast(message: message)
         }
     }
 
@@ -671,12 +593,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
                     vc.pin(vc.notesTableView.selectedRowIndexes)
                     return nil
                 }
-                if #available(macOS 14, *), let shell = self.shellWindowController as? ShellWindowController,
-                    !shell.model.isPresenting, let note = shell.model.selectedNote
-                {
-                    shell.model.togglePin(note)
-                    return nil
-                }
             }
 
             if event.keyCode == 35 || key == "p",  // kVK_ANSI_P
@@ -684,14 +600,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
             {
                 if let vc = self.resolveViewController() {
                     vc.toggleMagicPPT(self)
-                    return nil
-                }
-                if #available(macOS 14, *), let shell = self.shellWindowController as? ShellWindowController {
-                    let model = shell.model
-                    // An export keeps the mode it captures until it is written.
-                    if !model.isExporting {
-                        model.setPresenting(!(model.isPresenting && model.isPPT), ppt: true)
-                    }
                     return nil
                 }
             }

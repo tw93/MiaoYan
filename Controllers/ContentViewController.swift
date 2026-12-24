@@ -29,8 +29,8 @@ class ContentViewController: NSViewController, NSPopoverDelegate {
     private var backlinkRows: [BacklinkRowView] = []
     private var appearanceObservation: NSKeyValueObservation?
 
-    /// The note to describe; the storyboard window leaves it nil and the
-    /// list's selection is used.
+    /// The note to describe; the window leaves it nil and the list's
+    /// selection is used.
     var note: Note?
     /// Invoked when a backlink row is clicked; defaults to routing through `miaoyan://goto/`.
     var onSelectBacklink: ((String) -> Void)?

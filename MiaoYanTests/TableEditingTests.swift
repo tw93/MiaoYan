@@ -29,7 +29,6 @@ final class TableEditingTests: XCTestCase {
         note.content = NSMutableAttributedString(string: body)
         EditTextView.note = note
         let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 480, height: 320))
-        editor.isShellHosted = true
         editor.publishStorage(NSAttributedString(string: body), owner: note)
         let found = (body as NSString).range(of: marker)
         XCTAssertNotEqual(found.location, NSNotFound)
@@ -106,7 +105,6 @@ final class TableEditingTests: XCTestCase {
     }
 
     /// One step of undo takes back one table key, and the table with it.
-    @available(macOS 14, *)
     @MainActor
     func testATableKeyIsOneUndoStep() throws {
         let previousNote = EditTextView.note
@@ -120,7 +118,7 @@ final class TableEditingTests: XCTestCase {
         note.markContentAsLoaded()
         note.loadModifiedLocalAt()
         defer { note.discardPendingSave() }
-        let controller = ShellEditorController()
+        let controller = EditorHost()
         controller.show(note)
         let editor = controller.textView
         editor.setSelectedRange(NSRange(location: NSMaxRange((rough as NSString).range(of: "App")), length: 0))
@@ -253,7 +251,6 @@ final class TableEditingTests: XCTestCase {
 
     /// The editor's face is proportional: the spaces that pad a cell in the
     /// file left the pipes of a column up to a word apart on screen.
-    @available(macOS 14, *)
     @MainActor
     func testTheColumnsOfATableLineUpOnScreen() throws {
         let previousNote = EditTextView.note
@@ -261,7 +258,7 @@ final class TableEditingTests: XCTestCase {
         let note = makeNote(ragged)
         defer { note.discardPendingSave() }
 
-        let controller = ShellEditorController()
+        let controller = EditorHost()
         controller.textView.frame = NSRect(x: 0, y: 0, width: 1200, height: 600)
         controller.show(note)
         let editor = controller.textView
@@ -288,14 +285,13 @@ final class TableEditingTests: XCTestCase {
 
     /// Typing in a cell moves its whole column, and a table that stops being
     /// one gets the spacing of plain text back.
-    @available(macOS 14, *)
     @MainActor
     func testTheColumnsFollowTheTypingAndLetGoOfABrokenTable() throws {
         let previousNote = EditTextView.note
         defer { EditTextView.note = previousNote }
         let note = makeNote(ragged)
         defer { note.discardPendingSave() }
-        let controller = ShellEditorController()
+        let controller = EditorHost()
         controller.textView.frame = NSRect(x: 0, y: 0, width: 1200, height: 600)
         controller.show(note)
         let editor = controller.textView
@@ -353,14 +349,13 @@ final class TableEditingTests: XCTestCase {
     /// A line break typed at the end of a row parts the rows under it from
     /// their line of dashes. They kept their spacing and grey pipes: the
     /// pass stopped at the new empty line (found in review before it shipped).
-    @available(macOS 14, *)
     @MainActor
     func testRowsPartedFromTheirLineOfDashesArePlainLinesAgain() throws {
         let previousNote = EditTextView.note
         defer { EditTextView.note = previousNote }
         let note = makeNote("| a | b |\n| - | - |\n| long cell | d |\n| e | f |\n| g | h |\n\nend")
         defer { note.discardPendingSave() }
-        let controller = ShellEditorController()
+        let controller = EditorHost()
         controller.textView.frame = NSRect(x: 0, y: 0, width: 1200, height: 600)
         controller.show(note)
         let editor = controller.textView
@@ -379,7 +374,6 @@ final class TableEditingTests: XCTestCase {
     /// first character typed and fell back on the next opening, while the
     /// keystroke asked the highlighter's code blocks, which are the closed
     /// fences of backticks only (found in review before it shipped).
-    @available(macOS 14, *)
     @MainActor
     func testOnlyAMarkdownTableOutsideCodeIsDrawnAsOne() throws {
         let previousNote = EditTextView.note
@@ -388,7 +382,7 @@ final class TableEditingTests: XCTestCase {
         for body in ["$$\n" + rows + "$$\n", "~~~\n" + rows + "~~~\n", "```\n" + rows] {
             let note = makeNote(body)
             defer { note.discardPendingSave() }
-            let controller = ShellEditorController()
+            let controller = EditorHost()
             controller.textView.frame = NSRect(x: 0, y: 0, width: 1200, height: 600)
             controller.show(note)
             let editor = controller.textView
@@ -399,14 +393,13 @@ final class TableEditingTests: XCTestCase {
         }
         let note = makeNote(rows)
         defer { note.discardPendingSave() }
-        let controller = ShellEditorController()
+        let controller = EditorHost()
         controller.show(note)
         XCTAssertGreaterThan(drawnAsTable(controller.textView), 0, "the same rows in a Markdown note are")
     }
 
     /// Every row of a table is measured again when one changes, and a prose
     /// keystroke only looks at the lines beside it.
-    @available(macOS 14, *)
     @MainActor
     func testTypingInALongTableAndBesideItStaysQuick() throws {
         let previousNote = EditTextView.note
@@ -415,7 +408,7 @@ final class TableEditingTests: XCTestCase {
         let body = "Prose above.\n\n| A | B | C | D | E |\n| - | - | - | - | - |\n" + rows.joined(separator: "\n") + "\n\nProse below."
         let note = makeNote(body)
         defer { note.discardPendingSave() }
-        let controller = ShellEditorController()
+        let controller = EditorHost()
         controller.textView.frame = NSRect(x: 0, y: 0, width: 1200, height: 600)
         controller.show(note)
         let editor = controller.textView

@@ -70,8 +70,6 @@ enum Theme {
         static let rowChevron: CGFloat = 10
         /// Corner radius for the rounded selection pill (sidebar and note list rows).
         static let selectionCornerRadius: CGFloat = 8
-        /// Corner radius for a text field's fill (the shell's search field).
-        static let fieldCornerRadius: CGFloat = 8
         /// Corner radius for a layer floating over the page (find bar, image preview).
         /// One radius for every floating layer: toasts, the find bar, the
         /// image preview and the preview's TOC panel (`tocbot.css`, 10px).
@@ -151,8 +149,7 @@ enum Theme {
         static let noteListContentInset: CGFloat = 30
     }
 
-    /// The storyboard window's text greys are the shell's and Settings'
-    /// warm Ink, not the system's cool label greys.
+    /// The main window's text greys are Settings' warm Ink, not the system's cool label greys.
     static var textColor: Color {
         if UserDefaultsManagement.appearanceType != .Custom {
             return Ink.primary
@@ -163,7 +160,7 @@ enum Theme {
 
     static var secondaryTextColor: Color {
         if UserDefaultsManagement.appearanceType != .Custom {
-            // Tertiary, as the shell's list dates: secondary Ink reads
+            // Tertiary: secondary Ink reads
             // nearly as dark as the titles.
             return Ink.tertiary
         } else {
@@ -235,7 +232,7 @@ enum Theme {
         .separatorColor.withAlphaComponent(0.10)
     }
 
-    /// The one line that divides the window, in both windows: between
+    /// The one line that divides the window: between
     /// columns, between the editor and preview in split mode, and across
     /// panels such as version history. Warm ink at 7% on the paper tone,
     /// white at 7% in dark (maintainer, 2026-09-28). The system separator grey
@@ -279,7 +276,7 @@ enum Theme {
         }
     }
 
-    /// Kami's warm text greys, read by the shell and the Settings window
+    /// Kami's warm text greys, read by the main window and the Settings window
     /// alike: primary to read, secondary for supporting text, tertiary for
     /// meta and icons. Primary is the product sites' 长石灰 `#363433`;
     /// `#141413` read too black on the paper. In dark it is `#E9E6DF`,
@@ -297,8 +294,6 @@ enum Theme {
     nonisolated static let paper = dynamic(0xFDFCF9, 0x1E1D1B)
     /// MiaoYan green, lifted in dark mode.
     nonisolated static let brand = dynamic(0x1C5D33, 0x54C59F)
-    /// Kami's warm sand, the selection plate.
-    nonisolated static let sand = dynamic(0xE8E6DC, 0xFFFFFF, darkAlpha: 0.08)
     /// The editor's other find matches: MiaoYan green, 18% light and 22% dark
     /// (maintainer's pick of three, 2026-11-06). Sand at 35% sat 1.07:1 on
     /// the paper and the matches could not be found by eye.
@@ -313,7 +308,7 @@ enum Theme {
     /// amber paper mark rather than fluorescent yellow.
     nonisolated static let editorHighlightFill = dynamic(0xE8B931, 0xDAAE76, lightAlpha: 0.26, darkAlpha: 0.22)
 
-    /// The Settings window's colours: the shell's warm paper, Kami's warm
+    /// The Settings window's colours: the main window's warm paper, Kami's warm
     /// greys and sand, and MiaoYan green for switches and actions. Opaque on
     /// purpose; a translucent settings surface reads like the rejected glass
     /// sidebar.
@@ -363,8 +358,7 @@ enum Theme {
         UserDefaultsManagement.appearanceType == .Custom ? dividerColor : columnHairline
     }
 
-    /// A colour that follows light and dark from two hex values, shared with
-    /// `ShellPalette`.
+    /// A colour that follows light and dark from two hex values.
     nonisolated static func dynamic(_ light: UInt32, _ dark: UInt32, lightAlpha: CGFloat = 1, darkAlpha: CGFloat = 1) -> Color {
         Color(name: nil) { appearance in
             let isDark = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
@@ -620,7 +614,7 @@ enum MiaoYanAlert {
         return alert
     }
 
-    /// Puts the alert on the app's paper: the title in the shell's primary
+    /// Puts the alert on the app's paper: the title in the main window's primary
     /// ink instead of label black, and, on macOS 26, the paper over the
     /// grey glass the alert sits on. Views are found by their text and type,
     /// so if AppKit lays the alert out differently this simply does nothing.

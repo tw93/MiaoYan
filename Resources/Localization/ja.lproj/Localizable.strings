@@ -274,7 +274,6 @@
 "Latin" = "欧文";
 "Same as Text" = "本文と同じ";
 "Rename" = "名前変更";
-"Unpin Note" = "ノートのピン留めを解除";
 "Image" = "画像";
 "This note could not be read, so it was left as it is" = "このノートを読み込めなかったため、変更せずにそのままにしています";
 "This note's text encoding could not be determined, so it opened read-only" = "このノートの文字コードを判別できなかったため、読み取り専用で開きました";

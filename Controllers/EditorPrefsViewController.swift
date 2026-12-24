@@ -182,7 +182,6 @@ final class EditorPrefsViewController: BasePrefsViewController {
             vc.applyEditorModePreferenceChange()
         } else {
             UserDefaultsManagement.splitViewMode = isSplit
-            NotificationCenter.default.post(name: .editorSettingsChanged, object: nil)
         }
     }
 
@@ -234,10 +233,6 @@ final class EditorPrefsViewController: BasePrefsViewController {
         guard service != "None" else { return }
         if let vc = ViewController.shared() {
             vc.toastImageSet(name: service)
-        } else if #available(macOS 14, *),
-            let shell = (NSApp.delegate as? AppDelegate)?.shellWindowController as? ShellWindowController
-        {
-            shell.model.host?.toast(message: String(format: I18n.str("Install and set up %@ first"), service), style: .failure)
         }
     }
 }

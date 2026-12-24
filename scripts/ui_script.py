@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Run a UIScript (Helpers/UIScript.swift) against a Debug build, or two.
 
-    python3 scripts/ui_script.py run <MiaoYan.app> <script.txt> [--library DIR] [--out DIR] [--shell]
-    python3 scripts/ui_script.py compare <old.app> <new.app> <script.txt> [--library DIR] [--out DIR] [--shell]
+    python3 scripts/ui_script.py run <MiaoYan.app> <script.txt> [--library DIR] [--out DIR]
+    python3 scripts/ui_script.py compare <old.app> <new.app> <script.txt> [--library DIR] [--out DIR]
 
 Each run copies the library (default: scripts/ui_scripts/library) into a
 fresh scratch folder, so the maintainer's notes are never opened, launches
@@ -40,7 +40,7 @@ def bundle_id(app: Path) -> str | None:
         return None
 
 
-def run_once(app: Path, script: Path, library: Path, out: Path, shell: bool, timeout: int) -> int:
+def run_once(app: Path, script: Path, library: Path, out: Path, timeout: int) -> int:
     # The daily app is com.tw93.miaoyan and a plain Debug build shares it; a
     # scripted run would then write that build's settings over the maintainer's.
     found = bundle_id(app)
@@ -65,8 +65,6 @@ def run_once(app: Path, script: Path, library: Path, out: Path, shell: bool, tim
         "-MiaoYanScript", str(script.resolve()),
         "-MiaoYanShots", str(out.resolve()),
     ]
-    if shell:
-        args += ["-MiaoYanShell", "YES"]
     started = time.time()
     try:
         subprocess.run(args, timeout=timeout, check=False)
@@ -136,14 +134,13 @@ def main() -> int:
     parser.add_argument("paths", nargs="+")
     parser.add_argument("--library", type=Path, default=DEFAULT_LIBRARY)
     parser.add_argument("--out", type=Path, default=Path(tempfile.gettempdir()) / "miaoyan-ui")
-    parser.add_argument("--shell", action="store_true", help="open the SwiftUI shell window")
     parser.add_argument("--timeout", type=int, default=180)
     a = parser.parse_args()
 
     if a.mode == "run":
         if len(a.paths) != 2:
             parser.error("run takes <app> <script>")
-        return run_once(Path(a.paths[0]), Path(a.paths[1]), a.library, a.out, a.shell, a.timeout)
+        return run_once(Path(a.paths[0]), Path(a.paths[1]), a.library, a.out, a.timeout)
 
     if len(a.paths) != 3:
         parser.error("compare takes <old app> <new app> <script>")
@@ -151,7 +148,7 @@ def main() -> int:
     old_out, new_out = a.out / "old", a.out / "new"
     for app, out in ((old_app, old_out), (new_app, new_out)):
         print(f"== {app}")
-        code = run_once(app, script, a.library, out, a.shell, a.timeout)
+        code = run_once(app, script, a.library, out, a.timeout)
         if code != 0:
             return code
     print("== compare")

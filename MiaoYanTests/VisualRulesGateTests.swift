@@ -69,27 +69,6 @@ final class VisualRulesGateTests: XCTestCase {
         XCTAssertNotNil(try css("theme-dark.css").range(of: "--link-color: #54C59F;"))
     }
 
-    /// A SwiftUI chevron takes a named size (`Theme.Metrics.rowChevron`), not a literal (sumi principle 5).
-    func testChevronsNameTheirSize() throws {
-        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("Shell")
-        let files = try XCTUnwrap(FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil))
-            .compactMap { $0 as? URL }
-            .filter { $0.pathExtension == "swift" }
-        XCTAssertGreaterThan(files.count, 4)
-        // A chevron glyph whose next line sets a literal point size.
-        let literal = try NSRegularExpression(pattern: #""chevron\.[a-z.]+"\)\s*\n\s*\.font\(\.system\(size: *[0-9]"#)
-        var found: [String] = []
-        for file in files {
-            let text = try String(contentsOf: file, encoding: .utf8)
-            let range = NSRange(text.startIndex..., in: text)
-            for match in literal.matches(in: text, range: range) {
-                found.append("\(file.lastPathComponent): \((text as NSString).substring(with: match.range))")
-            }
-        }
-        XCTAssertEqual(found, [])
-    }
-
     func testQuotesAndAlertsHaveNoLeftStripe() throws {
         let stripe = #"border-left\s*:\s*[1-9]"#
         for name in sheets {
@@ -100,7 +79,7 @@ final class VisualRulesGateTests: XCTestCase {
     }
 
     /// No interface text is below 12pt: the note list's dates were 11pt in
-    /// both windows until 2026-11-06, while AGENTS.md already named the floor.
+    /// both windows of the time until 2026-11-06, while AGENTS.md already named the floor.
     @MainActor
     func testListDatesMeetTheTwelvePointFloor() {
         XCTAssertGreaterThanOrEqual(UserDefaultsManagement.dateFontSize, 12)
@@ -231,7 +210,7 @@ final class VisualRulesGateTests: XCTestCase {
         let patterns = [
             #"context\.duration\s*=\s*[0-9]"#, #"easeOut\(duration:\s*[0-9]"#, #"easeInOut|\.easeIn\b|name:\s*\.easeIn\b"#,
         ]
-        for folder in ["Controllers", "Views", "Shell", "Helpers"] {
+        for folder in ["Controllers", "Views", "Helpers"] {
             let files = FileManager.default.enumerator(at: root.appendingPathComponent(folder), includingPropertiesForKeys: nil)
             while let url = files?.nextObject() as? URL {
                 guard url.pathExtension == "swift" else { continue }

@@ -38,7 +38,7 @@ TIERS = [
         "Business/Storage.swift", "Business/Note.swift", "Business/Project.swift", "Business/NoteVersionManager.swift",
         "Helpers/FileSystemEventManager.swift", "Helpers/FileWatcher*.swift", "Helpers/ClipboardManager.swift",
         "Helpers/TypographyCleaner.swift", "Views/EditTextView.swift", "Views/SidebarProjectView.swift",
-        "Controllers/ViewController+Action.swift", "Shell/ShellModel+Folders.swift",
+        "Controllers/ViewController+Action.swift",
         "Helpers/ArchiveNoteImporter.swift",
     ]),
     ("sync", "a run with iCloud unavailable and one through a symlinked library", [
@@ -48,7 +48,7 @@ TIERS = [
     ]),
     ("export", "Mermaid, images, PDF pagination and async readiness checked together, PNG export repeated", [
         "Business/HtmlManager.swift", "Helpers/PdfExportController.swift", "Extensions/MPreviewView+Export.swift",
-        "Shell/ShellModel+Export.swift", "Helpers/WordExportController.swift", "Helpers/PdfFinisher.swift",
+        "Helpers/WordExportController.swift", "Helpers/PdfFinisher.swift",
         "Business/PdfTextRepair.swift", "Business/VideoPoster.swift", "Resources/DownView.bundle/*",
     ]),
     ("core", "swift test --package-path Packages/MiaoYanCore, with the public API kept stable for the iPhone app", [

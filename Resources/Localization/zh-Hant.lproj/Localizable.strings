@@ -251,7 +251,6 @@
 "Latin" = "西文";
 "Same as Text" = "跟隨正文";
 "Rename" = "重新命名";
-"Unpin Note" = "取消置頂";
 "Image" = "影像";
 "This note could not be read, so it was left as it is" = "這篇筆記讀取失敗，已經保持原樣沒有改動";
 "This note's text encoding could not be determined, so it opened read-only" = "這篇筆記的文字編碼無法確定，已用唯讀方式開啟";

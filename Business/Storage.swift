@@ -1212,7 +1212,7 @@ class Storage {
         // A new library opens on the introduction.
         if let first = plan.notes.first {
             // Resolved as every loaded note's URL is, or a library reached
-            // through a symlink opens on nothing in the shell window.
+            // through a symlink opens on nothing.
             UserDefaultsManagement.lastSelectedURL = folderURL.appendingPathComponent(first).resolvingSymlinksInPath()
         }
         UserDefaultsManagement.hasCreatedInitContent = true
@@ -1803,7 +1803,7 @@ class Storage {
     }
 
     /// Asks in a sheet on `window` to read the folder of an opened note whose
-    /// images the app cannot reach (`folderNeedingAccess`), for both windows.
+    /// images the app cannot reach (`folderNeedingAccess`).
     /// A folder in `declined` is not asked about again this run; `declinedFolder`
     /// gets the one the user turned down, `granted` runs once it is kept.
     @MainActor

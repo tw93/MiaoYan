@@ -127,7 +127,7 @@ class RiskTierTests(unittest.TestCase):
             [],
             self.names(
                 "docs/incidents.md", "AGENTS.md", "MiaoYanTests/NoteSaveDebounceTests.swift",
-                "Shell/ShellPalette.swift", "Packages/MiaoYanCore/Tests/MiaoYanCoreTests/NoteSearchTests.swift",
+                "Views/PrefsControls.swift", "Packages/MiaoYanCore/Tests/MiaoYanCoreTests/NoteSearchTests.swift",
             ),
         )
 

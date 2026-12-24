@@ -21,16 +21,15 @@ final class ExportToastTests: XCTestCase {
         XCTAssertEqual(host.exportStatuses, [false])
     }
 
-    /// A note removed during the shell's one-second wait leaves the host no
-    /// note to export. Each export used to return silently, so the shell's
-    /// busy flag (cleared only by toastExport or endExport) stuck until
-    /// relaunch, blocking every later export and note switch.
+    /// A note removed while an export waits leaves the host no note to
+    /// export. Each export used to return silently, so nothing told the
+    /// host it had ended.
     @MainActor
     func testExportsWithoutANoteFailAndEnd() {
         let host = RecordingExportHost()
-        let previousShell = ExportHosts.shell
-        ExportHosts.shell = host
-        defer { ExportHosts.shell = previousShell }
+        let previousHost = ExportHosts.current
+        ExportHosts.current = { host }
+        defer { ExportHosts.current = previousHost }
         let dir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("miaoyan-export-\(UUID().uuidString)")
         let note = Note(url: dir.appendingPathComponent("gone.md"), with: Project(url: dir, label: "export", isRoot: true))
         let preview = NoLoadPreviewView(frame: CGRect(x: 0, y: 0, width: 400, height: 300), note: note, closure: nil)
@@ -47,12 +46,12 @@ final class ExportToastTests: XCTestCase {
     @MainActor
     func testDeckExportWithoutANoteClearsThePrintLayout() {
         let host = RecordingExportHost()
-        let previousShell = ExportHosts.shell
+        let previousHost = ExportHosts.current
         let previousExportPPT = UserDefaultsManagement.isOnExportPPT
-        ExportHosts.shell = host
+        ExportHosts.current = { host }
         UserDefaultsManagement.isOnExportPPT = true
         defer {
-            ExportHosts.shell = previousShell
+            ExportHosts.current = previousHost
             UserDefaultsManagement.isOnExportPPT = previousExportPPT
         }
         let dir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("miaoyan-export-\(UUID().uuidString)")

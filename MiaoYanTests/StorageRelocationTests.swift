@@ -257,11 +257,9 @@ final class StorageRelocationTests: XCTestCase {
                 XCTAssertEqual(try String(contentsOf: note.url, encoding: .utf8), "typed just now", note.name)
             }
             let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            for path in ["Shell/ShellModel+Folders.swift", "Views/SidebarProjectView.swift"] {
-                let source = try String(contentsOf: root.appendingPathComponent(path), encoding: .utf8)
-                XCTAssertNotNil(source.range(of: "try self.storage.trashFolder(project)"), "\(path) deletes through Storage.trashFolder")
-                XCTAssertNil(source.range(of: "FileManager.default.moveItem(at: project.url"), "\(path) moves no folder itself")
-            }
+            let sidebar = try String(contentsOf: root.appendingPathComponent("Views/SidebarProjectView.swift"), encoding: .utf8)
+            XCTAssertNotNil(sidebar.range(of: "try self.storage.trashFolder(project)"), "the sidebar deletes through Storage.trashFolder")
+            XCTAssertNil(sidebar.range(of: "FileManager.default.moveItem(at: project.url"), "and moves no folder itself")
             let storageSource = try String(contentsOf: root.appendingPathComponent("Business/Storage.swift"), encoding: .utf8)
             let trashFolder = try XCTUnwrap(storageSource.range(of: "func trashFolder(_ project: Project"))
             let body = storageSource[trashFolder.upperBound...]
@@ -480,52 +478,6 @@ final class StorageRelocationTests: XCTestCase {
         }
     }
 
-    @available(macOS 14, *)
-    @MainActor
-    func testShellFolderMovePreservesOpenNoteInMultipleSelection() async throws {
-        try await withMoveLibrary(storage: AppEnvironment.current.storage) { storage, root, source, _ in
-            let previousSort = UserDefaultsManagement.sort
-            let previousDirection = UserDefaultsManagement.sortDirection
-            UserDefaultsManagement.sort = .title
-            UserDefaultsManagement.sortDirection = false
-            defer {
-                UserDefaultsManagement.sort = previousSort
-                UserDefaultsManagement.sortDirection = previousDirection
-            }
-            let firstURL = source.url.appendingPathComponent("first.md")
-            let openURL = source.url.appendingPathComponent("open.md")
-            try "first".write(to: firstURL, atomically: true, encoding: .utf8)
-            try "open".write(to: openURL, atomically: true, encoding: .utf8)
-            storage.loadMissingNotes(for: source)
-            let first = try XCTUnwrap(storage.getBy(url: firstURL))
-            let open = try XCTUnwrap(storage.getBy(url: openURL))
-            let previousSelected = UserDefaultsManagement.lastSelectedURL
-            let previousScope = UserDefaults.standard.object(forKey: "ShellScope")
-            defer {
-                UserDefaultsManagement.lastSelectedURL = previousSelected
-                UserDefaults.standard.set(previousScope, forKey: "ShellScope")
-            }
-            let model = ShellModel()
-            model.scope = .project(source.url)
-            model.reload()
-            for _ in 0..<100 where model.notes.count < 2 { await Task.yield() }
-            XCTAssertEqual(model.notes.count, 2)
-            model.clickNote(open, modifiers: [])
-            model.clickNote(first, modifiers: .command)
-            XCTAssertTrue(model.selectedNote === open)
-            XCTAssertTrue(model.selectedNotes.first === first)
-
-            try await model.moveFolder(source, to: root.url.appendingPathComponent("Archive"))
-            for _ in 0..<100 where model.notes.count < 2 { await Task.yield() }
-
-            XCTAssertEqual(model.selectedNoteURL?.path, open.url.path)
-            XCTAssertTrue(model.selectedNote === open)
-            XCTAssertTrue(model.isSelected(first))
-            XCTAssertTrue(model.isSelected(open))
-            XCTAssertEqual(model.scope, .project(source.url))
-        }
-    }
-
     @MainActor
     func testRenamingAFolderMovesItsSubfoldersAndTheirNotes() {
         let base = URL(fileURLWithPath: "/tmp/miaoyan-relocate-\(UUID().uuidString)")
@@ -602,47 +554,6 @@ final class StorageRelocationTests: XCTestCase {
 
         let reported = URL(fileURLWithPath: "/private" + registered.path).appendingPathComponent("new.md")
         XCTAssertTrue(storage.getProjectBy(url: reported) === root)
-    }
-
-    // MARK: - SwiftUI shell sidebar
-
-    /// Renaming a folder keeps its open subfolders and a chosen one; a
-    /// sibling that only shares the name's prefix is left alone.
-    @available(macOS 14, *)
-    @MainActor
-    func testShellRenameMovesExpandedAndChosenSubfoldersWithTheFolder() {
-        let old = "/Library/Work"
-        let new = "/Library/Jobs"
-        let paths = ["/Library/Work", "/Library/Work/Nested", "/Library/Work/Nested/Deep", "/Library/Workshop", "/Library/Archive"]
-
-        let moved = paths.map { ShellModel.relocated(URL(fileURLWithPath: $0, isDirectory: true), from: old, to: new).path }
-
-        XCTAssertEqual(moved, ["/Library/Jobs", "/Library/Jobs/Nested", "/Library/Jobs/Nested/Deep", "/Library/Workshop", "/Library/Archive"])
-    }
-
-    /// A top-level folder dragged from a library reached through a symlink
-    /// arrives resolved; it must still match its listed row, or the drop
-    /// falls through to import and copies the folder into itself.
-    @available(macOS 14, *)
-    @MainActor
-    func testShellFolderDragMatchesListedPathThroughLibrarySymlink() throws {
-        let base = FileManager.default.temporaryDirectory.appendingPathComponent("MiaoYanSymlinkOrder-\(UUID().uuidString)")
-        let real = base.appendingPathComponent("real/Library", isDirectory: true)
-        try FileManager.default.createDirectory(at: real.appendingPathComponent("Work"), withIntermediateDirectories: true)
-        try FileManager.default.createDirectory(at: real.appendingPathComponent("Archive"), withIntermediateDirectories: true)
-        try FileManager.default.createSymbolicLink(at: base.appendingPathComponent("link"), withDestinationURL: base.appendingPathComponent("real"))
-        defer { try? FileManager.default.removeItem(at: base) }
-        let listed = base.appendingPathComponent("link/Library")
-        let paths = [listed.appendingPathComponent("Work").path, listed.appendingPathComponent("Archive").path]
-        let dragged = real.appendingPathComponent("Archive").resolvingSymlinksInPath()
-        XCTAssertNotEqual(dragged.path, paths[1], "the drag must arrive on the resolved side for this test to mean anything")
-
-        let source = try XCTUnwrap(ShellModel.listedPath(of: dragged, in: paths))
-        let target = try XCTUnwrap(ShellModel.listedPath(of: URL(fileURLWithPath: paths[0]), in: paths))
-
-        XCTAssertEqual(source, paths[1])
-        XCTAssertEqual(ShellModel.reorderedFolders(paths, moving: source, onto: target), [paths[1], paths[0]])
-        XCTAssertNil(ShellModel.listedPath(of: real.appendingPathComponent("Elsewhere"), in: paths))
     }
 
     /// A file opened from Finder outside the library is listed under Opened

@@ -320,9 +320,8 @@ class NotesTableView: NSTableView {
 
             if !suppressTableFill, !UserDataService.instance.shouldBlockEditAreaUpdate() {
                 vc.editArea.fill(note: note, options: .silent)
-                // A search result opens at its first match, as the shell's
-                // list does; the preview jumps through
-                // MPreviewView.syncActiveListSearch. The mode flags can read
+                // A search result opens at its first match; the preview jumps
+                // through MPreviewView.syncActiveListSearch. The mode flags can read
                 // preview while split is on screen at launch, so the pane
                 // the window shows decides. A note not read yet fills after a
                 // load, so the jump waits until the editor holds it.
@@ -594,8 +593,7 @@ class NotesTableView: NSTableView {
     /// Returns how many notes could not be moved back.
     @discardableResult
     func unDelete(_ way: TrashReturn) -> Int {
-        // Moved first, as the shell's restoreDeleted does: a failed move
-        // leaves the note where it is, listed in the Trash.
+        // Moved first: a failed move leaves the note where it is, listed in the Trash.
         way.perform { src, dst in
             // Deleting filed the history under the Trash path; bring it back.
             NoteVersionManager.shared.moveVersions(from: src, to: dst)

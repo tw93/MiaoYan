@@ -773,17 +773,12 @@ extension Storage {
         }
     }
 
-    /// The editors that can hold a note: the storyboard window's and the shell's.
+    /// The editors that can hold a note.
     @MainActor
     static func activeEditors() -> [EditTextView] {
         var editors: [EditTextView] = []
         if let vcEditor = (NSApp.delegate as? AppDelegate)?.appContext.viewController?.editArea {
             editors.append(vcEditor)
-        }
-        if #available(macOS 14, *),
-            let shell = (NSApp.delegate as? AppDelegate)?.shellWindowController as? ShellWindowController
-        {
-            editors.append(shell.model.editor.textView)
         }
         return editors
     }
@@ -893,16 +888,6 @@ extension Storage {
         project.label = newURL.lastPathComponent
         FolderOrderSync.moved(from: oldURL, to: newURL)
         AppEnvironment.current.wikilinkIndex.relocate(from: oldURL, to: newURL)
-    }
-
-    /// The folders at `paths` as the library lists them, linked ones by their
-    /// link, which is what the saved order names.
-    @MainActor
-    func listedFolderURLs(atPaths paths: [String]) -> [URL] {
-        let folders = getProjects()
-        return paths.map { path in
-            folders.first { $0.url.path == path }?.listedURL ?? URL(fileURLWithPath: path, isDirectory: true)
-        }
     }
 
     /// Lists the notes an import wrote without reading their text: the link

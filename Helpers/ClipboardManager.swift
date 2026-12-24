@@ -196,8 +196,8 @@ class ClipboardManager {
     /// that was never written anywhere, since a73f4585 removed the drop
     /// handling. Nil when the pasteboard holds no file, leaving the drop to
     /// NSTextView; false when the editor cannot take it (read-only, or the
-    /// buffer is not the open note's, #543). A note of the library, which the
-    /// shell's list drags as its file URL, is not an attachment: copied into
+    /// buffer is not the open note's, #543). A note of the library, dragged
+    /// in from Finder, is not an attachment: copied into
     /// `files/` it became a second copy of the note, so it is left out, and a
     /// drop of notes alone is refused.
     func dropFiles(
@@ -506,9 +506,8 @@ class ClipboardManager {
     }
 
     private func saveClipboard(data: Data, note: Note, ext: String? = nil, url: URL? = nil) {
-        // Toasts go to whatever controller hosts the editor: the SwiftUI
-        // shell has no ViewController, and requiring one made every image
-        // paste there a silent no-op that still swallowed the paste.
+        // Toasts go to whatever controller hosts the editor; without one the
+        // image is still saved.
         guard let textView = textView else { return }
         let host = textView.window?.contentViewController
 
@@ -850,10 +849,6 @@ class ClipboardManager {
             note.save()
             if let vc = textView.window?.contentViewController as? ViewController {
                 vc.refillEditArea(suppressSave: true)
-            } else if textView.isShellHosted, textView.storageNote === note, #available(macOS 14, *),
-                let shell = (NSApp.delegate as? AppDelegate)?.shellWindowController as? ShellWindowController
-            {
-                shell.model.editor.reload(note)
             }
             return true
         }

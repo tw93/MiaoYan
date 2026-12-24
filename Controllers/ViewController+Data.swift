@@ -702,7 +702,7 @@ extension ViewController {
 
 // MARK: - FileSystemEventHost
 
-/// The storyboard window's side of disk change handling, the same calls the
+/// The window's side of disk change handling, the same calls the
 /// event manager made on this controller before the protocol existed.
 extension ViewController: FileSystemEventHost {
     func fsReloadList(selecting note: Note?, completion: (@MainActor @Sendable () -> Void)?) {

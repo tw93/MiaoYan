@@ -25,7 +25,7 @@ class MainWindowController: NSWindowController, NSWindowDelegate, NSWindowRestor
         // An empty unified toolbar gives the title bar the 52pt height the
         // column headers already have and centres the traffic lights in it,
         // so they, the new-folder button, the search field, the title and
-        // the mode buttons sit on one line, as in the SwiftUI shell.
+        // the mode buttons sit on one line.
         if let window { HeaderToolbar.install(on: window, identifier: "MiaoYanMainToolbar") }
         windowFrameAutosaveName = "myMainWindow"
         window?.restorationClass = MainWindowController.self

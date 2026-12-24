@@ -100,12 +100,6 @@ class MPreviewView: WKWebView, WKUIDelegate {
     private weak var note: Note?
     /// Bumped by every load and in-place switch; only the newest may land.
     private(set) var loadEpoch = 0
-    /// The `loadEpoch` of the load whose page last finished loading, and of
-    /// the one whose page was handed to WebKit. A caller that starts a load
-    /// waits for `shownLoadEpoch` to pass the epoch it saw, since until then
-    /// the page on screen is the one before.
-    private(set) var shownLoadEpoch = 0
-    private var pageLoadEpoch = 0
     private var closure: MPreviewViewClosure?
     public static var template: String?
     private static var bundleInitialized = false
@@ -593,7 +587,6 @@ class MPreviewView: WKWebView, WKUIDelegate {
         }
     }
     public func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        shownLoadEpoch = pageLoadEpoch
         scrollObserverInjected = false
         Self.hasCompletedInitialLoad = true
         isLoadingTemplate = false
@@ -972,9 +965,7 @@ class MPreviewView: WKWebView, WKUIDelegate {
     // MARK: - Undo
 
     /// Edit > Undo with the preview focused undoes the note's typing, through
-    /// the window's routing (`EditTextView.windowUndoManager`). In the shell
-    /// the SwiftUI host above the preview took the action for an undo
-    /// manager of its own, and Command-Z did nothing (2026-11-22).
+    /// the window's routing (`EditTextView.windowUndoManager`).
     private var noteUndoManager: UndoManager? {
         guard let window else { return nil }
         return window.delegate?.windowWillReturnUndoManager?(window)
@@ -1108,8 +1099,7 @@ class MPreviewView: WKWebView, WKUIDelegate {
             }
 
             do {
-                // The SwiftUI shell has no title label; the note's own title is
-                // what that label shows.
+                // The title label shows the note's own title.
                 let currentName = AppContext.shared.viewController?.titleLabel.stringValue ?? note.getTitleWithoutLabel()
                 var pageHTMLString = try HtmlManager.htmlFromTemplate(
                     rendered.processedHtml, css: css, currentName: currentName)
@@ -1126,7 +1116,6 @@ class MPreviewView: WKWebView, WKUIDelegate {
                 // access to `/`, a sandboxed build's network process was
                 // refused the page itself and every note came out blank (#578).
                 self.loadFileURL(indexURL, allowingReadAccessTo: indexURL.deletingLastPathComponent())
-                self.pageLoadEpoch = epoch
                 self.hasLoadedTemplate = true
                 self.pageIsDark = UserDataService.instance.isDark
                 self.note = note

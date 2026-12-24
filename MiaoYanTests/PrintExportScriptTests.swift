@@ -157,7 +157,7 @@ final class PrintExportScriptTests: XCTestCase {
         // Markdown.swift names `\( \)` math in a comment; TextFormatter wraps inline code.
         let allowed = ["Business/Markdown.swift": 1, "Helpers/TextFormatter.swift": 1]
         var found: [String: Int] = [:]
-        for folder in ["Business", "Controllers", "Extensions", "Helpers", "Shell", "Views"] {
+        for folder in ["Business", "Controllers", "Extensions", "Helpers", "Views"] {
             let files = FileManager.default.enumerator(at: root.appendingPathComponent(folder), includingPropertiesForKeys: nil)
             while let url = files?.nextObject() as? URL {
                 guard url.pathExtension == "swift" else { continue }

@@ -740,8 +740,7 @@ extension ViewController {
         if sessionMagicPPTMode {
             disableMiaoYanPPT()
         } else {
-            // A presentation is already on screen; the shell ignores this key
-            // there too (ShellModel.setPresenting).
+            // A presentation is already on screen.
             if sessionPresentationMode { return }
             if !isMiaoYanPPT() {
                 return
@@ -1125,7 +1124,7 @@ extension ViewController {
         previewScroll.isHidden = hidden
     }
 
-    private func startSplitScrollSync() {
+    func startSplitScrollSync() {
         guard sessionSplitMode,
             splitScrollObserver == nil,
             let editorClip = editAreaScroll?.contentView as? NSClipView
@@ -1165,7 +1164,7 @@ extension ViewController {
         scheduleSplitScrollSync()
     }
 
-    private func stopSplitScrollSync() {
+    func stopSplitScrollSync() {
         if let observer = splitScrollObserver {
             NotificationCenter.default.removeObserver(observer)
             splitScrollObserver = nil
@@ -1205,7 +1204,7 @@ extension ViewController {
             return
         }
         let starts = lineStarts(for: storage)
-        let target = ShellSplitMath.bufferLine(forPreviewLine: line, frontmatterLines: editorFrontmatterLines)
+        let target = SplitViewMath.bufferLine(forPreviewLine: line, frontmatterLines: editorFrontmatterLines)
         guard let lineY = editArea.documentY(ofSourceLine: target.line, fraction: target.fraction, lineStarts: starts) else {
             splitScrollSuppressionCount -= 1
             return
@@ -1238,7 +1237,7 @@ extension ViewController {
         guard abs(offset - lastSyncedEditorOffset) >= 0.5 else { return }
         lastSyncedEditorOffset = offset
         splitScrollSuppressionCount += 1
-        let pull = ShellSplitMath.endPull(offset: offset, maxOffset: maxOffset, viewport: editAreaScroll.contentSize.height)
+        let pull = SplitViewMath.endPull(offset: offset, maxOffset: maxOffset, viewport: editAreaScroll.contentSize.height)
         editArea.markdownView?.scrollToLine(previewLine(atEditorY: offset), end: (previewLine(atEditorY: maxOffset), pull))
         DispatchQueue.main.asyncAfter(deadline: .now() + EditorTiming.splitScrollSyncDelay) { [weak self] in
             guard let self else { return }
@@ -1253,12 +1252,12 @@ extension ViewController {
     }
 
     /// The buffer line at the top of the editor and how far down it the view starts.
-    private func editorTopPlace() -> (line: Int, fraction: CGFloat)? {
+    func editorTopPlace() -> (line: Int, fraction: CGFloat)? {
         guard let storage = editArea.textStorage else { return nil }
         return editArea.sourceLine(atDocumentY: editAreaScroll.contentView.bounds.origin.y, lineStarts: lineStarts(for: storage))
     }
 
-    private func scrollEditor(toTopPlace place: (line: Int, fraction: CGFloat)) {
+    func scrollEditor(toTopPlace place: (line: Int, fraction: CGFloat)) {
         guard let storage = editArea.textStorage, let layout = editArea.layoutManager, let container = editArea.textContainer,
             let y = editArea.documentY(ofSourceLine: place.line, fraction: place.fraction, lineStarts: lineStarts(for: storage))
         else { return }
@@ -1290,7 +1289,7 @@ extension ViewController {
         guard let storage = editArea.textStorage else { return 1 }
         let starts = lineStarts(for: storage)
         guard let place = editArea.sourceLine(atDocumentY: y, lineStarts: starts) else { return 1 }
-        return ShellSplitMath.previewLine(bufferLine: place.line, fraction: place.fraction, frontmatterLines: editorFrontmatterLines)
+        return SplitViewMath.previewLine(bufferLine: place.line, fraction: place.fraction, frontmatterLines: editorFrontmatterLines)
     }
 
     // Lazily-populated, per-document cache of line-start character indices.
@@ -1301,19 +1300,10 @@ extension ViewController {
         if let cached = editorLineStartsCache, editorLineStartsCacheLength == storage.length {
             return cached
         }
-        let ns = storage.string as NSString
-        var starts: [Int] = [0]
-        starts.reserveCapacity(max(64, ns.length / 40))
-        ns.enumerateSubstrings(
-            in: NSRange(location: 0, length: ns.length),
-            options: [.byLines, .substringNotRequired]
-        ) { _, _, enclosing, _ in
-            let next = enclosing.location + enclosing.length
-            if next < ns.length { starts.append(next) }
-        }
+        let text = storage.string
+        let starts = SplitViewMath.lineStarts(of: text)
         editorLineStartsCache = starts
         editorLineStartsCacheLength = storage.length
-        let text = storage.string
         editorFrontmatterLines = Frontmatter.lineCount(of: text)
         return starts
     }
@@ -1441,9 +1431,9 @@ extension ViewController {
     }
 
     /// A light or dark switch for a preview already showing `note`: the page
-    /// switches in place (`MPreviewView.updateAppearance`), as the shell
-    /// window's does, so the reader stays where they were; loading it again
-    /// put them back at the top. In split mode the editor beside it is filled
+    /// switches in place (`MPreviewView.updateAppearance`), so the reader stays
+    /// where they were; loading it again put them back at the top. In split
+    /// mode the editor beside it is filled
     /// again for its own colours, leaving the page alone. Returns false when
     /// the page has to be loaded again (none loaded yet, slides).
     func updatePreviewAppearanceInPlace(for note: Note) -> Bool {
@@ -1528,8 +1518,7 @@ extension ViewController {
                     }
 
                     // A change from outside keeps the editor where the reader
-                    // is, as ShellEditorController.applyReload does; scrolling
-                    // to the saved caret moved the view under them.
+                    // is; scrolling to the saved caret moved the view under them.
                     let editorTop = self.editAreaScroll.contentView.bounds.origin
                     let options = FillOptions(
                         highlight: true,
@@ -1544,7 +1533,7 @@ extension ViewController {
                     )
                     self.editArea.fill(note: note, options: options)
                     // An outside edit can leave the note shorter than the
-                    // caret was; clamp as ShellEditorController.applyReload does.
+                    // caret was, so it is clamped.
                     let length = (self.editArea.string as NSString).length
                     self.editArea.setSelectedRange(NSRange(location: min(max(location, 0), length), length: 0))
                     if keepPlace, self.editArea.storageNote === note {

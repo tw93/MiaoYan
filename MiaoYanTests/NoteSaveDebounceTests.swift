@@ -215,32 +215,6 @@ final class NoteSaveDebounceTests: XCTestCase {
         return (note, bytes)
     }
 
-    @available(macOS 14, *)
-    @MainActor
-    func testShellCleanTypographyRefusesAReadOnlyNoteAloud() throws {
-        let previousNote = EditTextView.note
-        defer { EditTextView.note = previousNote }
-        let (note, bytes) = try makeDamagedNoteNeedingCleanup()
-        let previous = Note.showFailure
-        defer { Note.showFailure = previous }
-        let notices = NoticeBox()
-        Note.showFailure = { message in
-            notices.shown.append(message)
-            return true
-        }
-        let controller = ShellEditorController()
-        controller.show(note)
-        let shown = controller.textView.string
-        let host = NSViewController()
-        host.view = NSView(frame: NSRect(x: 0, y: 0, width: 400, height: 300))
-
-        controller.cleanTypography(in: host)
-
-        XCTAssertEqual(notices.shown, [try XCTUnwrap(note.readOnlyNotice)], "the read-only notice, not a success toast")
-        XCTAssertEqual(controller.textView.string, shown, "the text is left alone")
-        XCTAssertEqual(try Data(contentsOf: note.url), bytes)
-    }
-
     @MainActor
     func testStoryboardCleanTypographyRefusesAReadOnlyNoteAloud() throws {
         let previousNote = EditTextView.note

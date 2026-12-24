@@ -89,10 +89,10 @@ final class StorageLibraryTests: XCTestCase {
         XCTAssertEqual(folder.url.path, target.path)
 
         // Dragged between the other two, it stays there.
-        let paths = try ["Zeta", "Linked", "Alpha"].map { name in
-            try XCTUnwrap(storage.getProjects().first { $0.label == name }).url.path
+        let listed = try ["Zeta", "Linked", "Alpha"].map { name in
+            try XCTUnwrap(storage.getProjects().first { $0.label == name }).listedURL
         }
-        FolderOrderSync.saveOrder(storage.listedFolderURLs(atPaths: paths), in: rootURL)
+        FolderOrderSync.saveOrder(listed, in: rootURL)
         XCTAssertEqual(shown(storage), ["Zeta", "Linked", "Alpha"], "a linked folder keeps its place")
 
         let note = try XCTUnwrap(storage.getBy(url: linkedNote))

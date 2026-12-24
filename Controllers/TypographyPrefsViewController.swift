@@ -205,11 +205,7 @@ final class TypographyPrefsViewController: BasePrefsViewController, NSMenuDelega
         if settings.windowFontName == actualFontName { return }
         settings.windowFontName = actualFontName
         // Live-apply interface font without restart
-        if let vc = ViewController.shared() {
-            vc.applyInterfacePreferences()
-        } else {
-            NotificationCenter.default.post(name: .editorSettingsChanged, object: nil)
-        }
+        ViewController.shared()?.applyInterfacePreferences()
     }
 
     @objc private func previewFontChanged(_ sender: NSPopUpButton) {
@@ -241,11 +237,6 @@ final class TypographyPrefsViewController: BasePrefsViewController, NSMenuDelega
         // layout to restore.
         if let vc = ViewController.shared(), vc.sessionPresentationMode || vc.sessionMagicPPTMode {
             vc.refillEditArea(previewOnly: true, force: true)
-        } else if #available(macOS 14, *),
-            let shell = (NSApp.delegate as? AppDelegate)?.shellWindowController as? ShellWindowController,
-            shell.model.isPresenting || UserDefaultsManagement.magicPPT
-        {
-            shell.model.applyEditorSettings()
         }
     }
 

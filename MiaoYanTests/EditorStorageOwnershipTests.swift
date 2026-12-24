@@ -211,7 +211,6 @@ final class EditorStorageOwnershipTests: XCTestCase {
         await note.ensureContentLoadedAsync()
         XCTAssertTrue(note.isContentLoaded)
         let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 480, height: 320))
-        editor.isShellHosted = true
         editor.textStorage?.delegate = editor.textStorage
         editor.fill(note: note)
 
@@ -230,8 +229,10 @@ final class EditorStorageOwnershipTests: XCTestCase {
         let note = makeNote("refill-search.md", body: body)
         await note.ensureContentLoadedAsync()
         let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 480, height: 320))
-        editor.isShellHosted = true
-        editor.shellSearchText = { "zebra" }
+        let search = try XCTUnwrap(ViewController.shared()?.search)
+        let previousSearch = search.stringValue
+        defer { search.stringValue = previousSearch }
+        search.stringValue = "zebra"
         editor.fill(note: note, options: .silent)
         editor.setSelectedRange(NSRange(location: 5, length: 0))
 
@@ -303,7 +304,6 @@ final class EditorStorageOwnershipTests: XCTestCase {
         let note = makeNote("typing.md", body: body)
         await note.ensureContentLoadedAsync()
         let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 480, height: 320))
-        editor.isShellHosted = true
         editor.fill(note: note)
         let height = NSTextStorage.getParagraphStyle().minimumLineHeight
         XCTAssertGreaterThan(height, 0)
@@ -333,7 +333,6 @@ final class EditorStorageOwnershipTests: XCTestCase {
         await note.ensureContentLoadedAsync()
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 800, height: 400), styleMask: [.titled], backing: .buffered, defer: true)
         let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 400, height: 400))
-        editor.isShellHosted = true
         let preview = NSView(frame: NSRect(x: 400, y: 0, width: 400, height: 400))
         let table = NSTableView(frame: NSRect(x: 0, y: 0, width: 100, height: 100))
         let field = NSTextView(frame: NSRect(x: 0, y: 0, width: 100, height: 20))
@@ -392,7 +391,6 @@ final class EditorStorageOwnershipTests: XCTestCase {
         await note.ensureContentLoadedAsync()
 
         let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 640, height: 480))
-        editor.isShellHosted = true
         editor.textStorage?.delegate = editor.textStorage
         editor.fill(note: note)
 
@@ -463,7 +461,6 @@ final class EditorStorageOwnershipTests: XCTestCase {
             let note = makeNote(name, body: body)
             await note.ensureContentLoadedAsync()
             let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 640, height: 480))
-            editor.isShellHosted = true
             editor.textStorage?.delegate = editor.textStorage
             editor.fill(note: note)
             let storage = try XCTUnwrap(editor.textStorage)

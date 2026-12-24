@@ -160,9 +160,6 @@ final class GeneralPrefsViewController: BasePrefsViewController {
             appDelegate.applyAppearance()
             appDelegate.mainWindowController?.applyMiaoYanAppearance()
             appDelegate.mainWindowController?.syncSystemAppearanceIfNeeded(force: true)
-            if #available(macOS 14, *), let shell = appDelegate.shellWindowController as? ShellWindowController {
-                shell.syncSystemAppearanceIfNeeded()
-            }
         }
 
         if let prefsWindow = view.window?.windowController as? PrefsWindowController {

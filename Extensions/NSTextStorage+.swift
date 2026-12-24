@@ -95,8 +95,7 @@ extension NSTextStorage {
                 attachment.attachmentCell = cell
                 attachment.bounds = NSRect(x: 0, y: 0, width: size.width, height: size.height)
 
-                // This storage's own layout managers, so the shell's editor
-                // redraws too; ViewController.shared() is nil there.
+                // This storage's own layout managers, whichever editor holds it.
                 for manager in box.storage?.layoutManagers ?? [] {
                     manager.invalidateDisplay(forCharacterRange: range)
                 }

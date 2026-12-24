@@ -36,7 +36,9 @@ final class ListHangingIndentTests: XCTestCase {
         """
     }
 
-    @available(macOS 14, *)
+    /// The text view does not hold its delegate.
+    private var host: EditorHost?
+
     @MainActor
     private func show(_ text: String) throws -> EditTextView {
         let url = tempDir.appendingPathComponent("list-\(UUID().uuidString).md")
@@ -46,7 +48,8 @@ final class ListHangingIndentTests: XCTestCase {
         note.markContentAsLoaded()
         note.loadModifiedLocalAt()
         addTeardownBlock { @MainActor in note.discardPendingSave() }
-        let controller = ShellEditorController()
+        let controller = EditorHost()
+        host = controller
         controller.textView.frame = NSRect(x: 0, y: 0, width: 320, height: 900)
         controller.show(note)
         return controller.textView
@@ -86,7 +89,6 @@ final class ListHangingIndentTests: XCTestCase {
         return Edges(start: x(found.location), text: x(textStart), wrapped: x(secondLineCharacter))
     }
 
-    @available(macOS 14, *)
     @MainActor
     func testAWrappedListItemLinesUpUnderItsOwnWords() throws {
         let previousNote = EditTextView.note
@@ -107,7 +109,6 @@ final class ListHangingIndentTests: XCTestCase {
 
     /// Past twenty code blocks the .codeBlock attribute is missing while typing,
     /// so the fence itself must say a dash line is code.
-    @available(macOS 14, *)
     @MainActor
     func testADashInsideAFenceInALongNoteIsNotAList() throws {
         let previousNote = EditTextView.note
@@ -122,7 +123,6 @@ final class ListHangingIndentTests: XCTestCase {
         XCTAssertEqual(item.wrapped, item.text, accuracy: 1, "a dash after the last fence is a list")
     }
 
-    @available(macOS 14, *)
     @MainActor
     func testAnItemThatStopsBeingOneWrapsToTheEdgeAgain() throws {
         let previousNote = EditTextView.note

@@ -1,8 +1,8 @@
 import Foundation
 
-/// What a window does when notes change on disk behind its back. The
-/// storyboard window and the SwiftUI shell both implement it, so external
-/// edits, imports, removals and conflict backups work the same in either.
+/// What the main window does when notes change on disk behind its back:
+/// external edits, imports, removals and conflict backups. Tests stand in
+/// for it.
 @MainActor
 protocol FileSystemEventHost: AnyObject {
     /// Re-runs the list query, then selects `note` if given.

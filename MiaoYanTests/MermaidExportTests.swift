@@ -166,7 +166,7 @@ final class MermaidExportTests: XCTestCase {
     }
 
     /// A system light/dark switch changed only the body class of a preview
-    /// it did not reload (the shell window's), so `html` and `#write` kept
+    /// it did not reload, so `html` and `#write` kept
     /// the old theme, diagrams kept their old palette, and the native
     /// layers around the page kept the old paper.
     @MainActor
@@ -247,7 +247,7 @@ final class MermaidExportTests: XCTestCase {
     /// A light or dark switch in the storyboard window loaded the preview
     /// again (the editor's `applySystemAppearance` refilled it), which put
     /// the reader back at the top of the note. A page already showing the
-    /// note now switches in place, as the shell window's does.
+    /// note now switches in place.
     @MainActor
     func testStoryboardAppearanceSwitchKeepsThePreviewPage() async throws {
         let previous = (

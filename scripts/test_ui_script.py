@@ -34,13 +34,13 @@ class UIScriptTests(unittest.TestCase):
     def test_run_refuses_the_daily_bundle_id_without_launching(self):
         app = fake_app(self.root, "com.tw93.miaoyan")
         with mock.patch.object(ui_script.subprocess, "run") as launched:
-            code = ui_script.run_once(app, self.root / "s.txt", self.root, self.root / "out", False, 5)
+            code = ui_script.run_once(app, self.root / "s.txt", self.root, self.root / "out", 5)
         self.assertEqual(code, 1)
         launched.assert_not_called()
 
     def test_run_refuses_an_app_with_no_info_plist(self):
         with mock.patch.object(ui_script.subprocess, "run") as launched:
-            code = ui_script.run_once(self.root / "Missing.app", self.root / "s.txt", self.root, self.root / "out", False, 5)
+            code = ui_script.run_once(self.root / "Missing.app", self.root / "s.txt", self.root, self.root / "out", 5)
         self.assertEqual(code, 1)
         launched.assert_not_called()
 
@@ -49,7 +49,7 @@ class UIScriptTests(unittest.TestCase):
         library = self.root / "lib"
         library.mkdir()
         with mock.patch.object(ui_script.subprocess, "run") as launched:
-            ui_script.run_once(app, self.root / "s.txt", library, self.root / "out", False, 5)
+            ui_script.run_once(app, self.root / "s.txt", library, self.root / "out", 5)
         launched.assert_called_once()
 
     def test_compare_fails_when_no_capture_exists(self):

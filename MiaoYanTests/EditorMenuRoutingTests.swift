@@ -63,15 +63,13 @@ final class EditorMenuRoutingTests: XCTestCase {
 
     /// A context menu's key equivalents never fire on their own; a shortcut
     /// it shows works only through a main-menu item with the same keys or a
-    /// key handler. Copy Path showed Option-Command-C and did nothing in
-    /// either window. Each shown shortcut without a main-menu twin needs a
-    /// handler in the SwiftUI shell and one in the storyboard window (or the
-    /// app-wide monitor in AppDelegate, which serves both).
+    /// key handler. Copy Path showed Option-Command-C and did nothing.
+    /// Each shown shortcut without a main-menu twin needs a handler in the
+    /// window or in AppDelegate's app-wide monitor.
     func testEveryContextMenuShortcutHasAKeyHandler() throws {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
         func read(_ path: String) throws -> String { try String(contentsOf: root.appendingPathComponent(path), encoding: .utf8) }
         let xml = try read("Resources/Localization/Base.lproj/Main.storyboard")
-        let shell = try read("Shell/ShellWindowController.swift")
         let storyboardWindow = try read("Controllers/ViewController+Action.swift") + (try read("Views/NotesTableView.swift"))
         let appWide = try read("Controllers/AppDelegate.swift")
 
@@ -107,7 +105,6 @@ final class EditorMenuRoutingTests: XCTestCase {
         func flags(_ list: String) -> Set<String> {
             Set(list.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ".", with: "") })
         }
-        let shellCase = try NSRegularExpression(pattern: #"case kVK_ANSI_([A-Z]) where flags == \[([^\]]+)\]"#)
         let appWideCase = try NSRegularExpression(pattern: #"key == "([a-z])",[^\n]*\n\s*flags == \[([^\]]+)\]"#)
         func handled(_ key: String, _ mods: Set<String>, by regex: NSRegularExpression, in text: String) -> Bool {
             regex.matches(in: text, range: NSRange(text.startIndex..., in: text)).contains { match in
@@ -132,8 +129,7 @@ final class EditorMenuRoutingTests: XCTestCase {
         XCTAssertFalse(context.isEmpty)
         for shortcut in context where !mainKeys.contains("\(shortcut.key)|\(shortcut.mods.sorted())") {
             let global = handled(shortcut.key, shortcut.mods, by: appWideCase, in: appWide)
-            XCTAssertTrue(global || handled(shortcut.key, shortcut.mods, by: shellCase, in: shell), "\(shortcut.title) in the SwiftUI shell")
-            XCTAssertTrue(global || handledInStoryboardWindow(shortcut.key, shortcut.mods), "\(shortcut.title) in the storyboard window")
+            XCTAssertTrue(global || handledInStoryboardWindow(shortcut.key, shortcut.mods), shortcut.title)
         }
     }
 
@@ -445,15 +441,18 @@ final class EditorMenuRoutingTests: XCTestCase {
 
     // MARK: - Find and replace
 
-    /// A shell-hosted editor in a scroll view, so the find bar has a container.
+    /// An editor in a scroll view, in a window controller of its own for the find bar.
     @MainActor
     private func makeSearchEditor(_ text: String) -> (EditTextView, NSView) {
         let container = NSView(frame: NSRect(x: 0, y: 0, width: 480, height: 320))
         let scrollView = NSScrollView(frame: container.bounds)
         let editor = EditTextView(frame: scrollView.bounds)
-        editor.isShellHosted = true
         scrollView.documentView = editor
         container.addSubview(scrollView)
+        let controller = ViewController()
+        controller.view = container
+        controller.search = SearchTextField(frame: .zero)
+        editor.viewDelegate = controller
         editor.publishStorage(NSAttributedString(string: text), owner: nil)
         return (editor, container)
     }
@@ -650,7 +649,7 @@ final class EditorMenuRoutingTests: XCTestCase {
         }
     }
 
-    /// One mode lit at a time, as in the shell: a preview opened from split
+    /// One mode lit at a time: a preview opened from split
     /// lit the split button and left the eye looking off.
     @MainActor
     func testAPreviewFromSplitLightsOnlyTheEye() throws {
@@ -759,8 +758,7 @@ final class EditorMenuRoutingTests: XCTestCase {
 
     /// A list search opens a note at its first match: the caret goes there
     /// (typing landed at the old caret off screen) and the answer says
-    /// whether the body had one, so the shell scrolls a title-only hit to
-    /// the top instead.
+    /// whether the body had one.
     @MainActor
     func testASearchOpensTheNoteAtItsFirstMatch() {
         let (editor, container) = makeSearchEditor(String(repeating: "filler line\n", count: 400) + "the Zebra here\n")

@@ -275,7 +275,6 @@
 "Latin" = "西文";
 "Same as Text" = "跟随正文";
 "Rename" = "重命名";
-"Unpin Note" = "取消置顶";
 "Image" = "图片";
 "This note could not be read, so it was left as it is" = "这篇笔记读取失败，已保持原样避免内容丢失";
 "This note's text encoding could not be determined, so it opened read-only" = "这篇笔记的文本编码无法确定，已用只读方式打开";

@@ -7,8 +7,7 @@ import WebKit
 
 /// The window an export reports to: the note it exports, the title the
 /// export files are named after, its progress and result toasts, and what
-/// to undo after a PPT export. The storyboard window and the SwiftUI shell
-/// both answer.
+/// to undo after a PPT export. The main window answers.
 @MainActor
 protocol ExportHost: AnyObject {
     var exportNote: Note? { get }
@@ -25,16 +24,15 @@ protocol ExportHost: AnyObject {
 
 @MainActor
 enum ExportHosts {
-    /// Set by the SwiftUI shell, which has no ViewController.
-    static weak var shell: ExportHost?
-    static var current: ExportHost? { shell ?? ViewController.shared() }
+    /// The main window. Replaced in tests.
+    static var current: () -> ExportHost? = { ViewController.shared() }
 
     /// The host and the note to export. A note removed while the export
     /// waited for the preview leaves none; the export then fails here and
     /// ends, or the host stayed busy until relaunch. A deck export also
     /// drops its print layout and leaves the slides it opened.
     static func target(deck: Bool = false) -> (host: ExportHost, note: Note)? {
-        guard let host = current else {
+        guard let host = current() else {
             if deck { UserDefaultsManagement.isOnExportPPT = false }
             return nil
         }

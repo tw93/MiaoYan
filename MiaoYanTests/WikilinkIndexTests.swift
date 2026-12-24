@@ -522,7 +522,6 @@ final class WikilinkIndexTests: XCTestCase {
         window.contentView = content
         window.orderBack(nil)
         defer { window.orderOut(nil) }
-        editor.isShellHosted = true
         let none = NSRange(location: NSNotFound, length: 0)
         func open() {
             XCTAssertTrue(window.makeFirstResponder(editor))
@@ -559,7 +558,7 @@ final class WikilinkIndexTests: XCTestCase {
 
         open()
         editor.removeFromSuperview()
-        XCTAssertFalse(editor.isWikilinkCompletionVisible, "the shell takes the editor out of the window")
+        XCTAssertFalse(editor.isWikilinkCompletionVisible, "the editor left the window")
     }
 
     @MainActor

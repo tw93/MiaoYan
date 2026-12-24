@@ -72,7 +72,6 @@ final class ClipboardManagerUTF16Tests: XCTestCase {
             defer { note.discardPendingSave() }
             EditTextView.note = note
             let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 480, height: 320))
-            editor.isShellHosted = true
             editor.publishStorage(NSAttributedString(string: body), owner: note)
             editor.setSelectedRange(NSRange(location: (body as NSString).length, length: 0))
             XCTAssertTrue(ClipboardManager(textView: editor).handlePaste(in: note, from: board))

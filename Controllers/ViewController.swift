@@ -504,7 +504,7 @@ class ViewController:
         // Presentation
         applyToolbarButtonState(presentationButton, isActive: sessionPresentationMode || sessionMagicPPTMode, activeTint: accent, inactiveTint: inactive)
 
-        // Split View: one mode lit at a time, as in the shell, so a preview
+        // Split View: one mode lit at a time, so a preview
         // opened from split lights the eye and not both.
         toggleSplitButton?.image?.isTemplate = true
         applyToolbarButtonState(toggleSplitButton, isActive: sessionSplitMode && !sessionPreviewMode, activeTint: accent, inactiveTint: inactive)
@@ -1286,8 +1286,7 @@ class ViewController:
         finishStorageSwitch()
     }
 
-    /// Leaves external folder/file mode in place without restarting the app,
-    /// matching `ShellModel.closeSingle()`.
+    /// Leaves external folder/file mode in place without restarting the app.
     func exitSingleMode() {
         guard storageOutlineView != nil, notesTableView != nil, UserDefaultsManagement.isSingleMode else { return }
         flushBeforeStorageSwitch()

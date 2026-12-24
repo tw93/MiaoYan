@@ -10,13 +10,6 @@
 		D0C1A9E5F00000000000B001 /* Markdown.icns in Resources */ = {isa = PBXBuildFile; fileRef = D0C1A9E5F00000000000B002 /* Markdown.icns */; };
 		A9F1C0DE5E0000000000A001 /* appfiles.json in Resources */ = {isa = PBXBuildFile; fileRef = A9F1C0DE5E0000000000A002 /* appfiles.json */; };
 		FA075E976CACD6C8641C8A64 /* MiaoYanMark.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0EB90555B60CDCEE883EA6A9 /* MiaoYanMark.ttf */; };
-		5E1100000000000000000015 /* ShellPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E1100000000000000000005 /* ShellPalette.swift */; };
-		5E1100000000000000000014 /* ShellEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E1100000000000000000004 /* ShellEditor.swift */; };
-		5E1100000000000000000011 /* ShellModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E1100000000000000000001 /* ShellModel.swift */; };
-		5E1100000000000000000017 /* ShellModel+Export.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E1100000000000000000007 /* ShellModel+Export.swift */; };
-		5E1100000000000000000016 /* ShellModel+Folders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E1100000000000000000006 /* ShellModel+Folders.swift */; };
-		5E1100000000000000000012 /* ShellRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E1100000000000000000002 /* ShellRootView.swift */; };
-		5E1100000000000000000013 /* ShellWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E1100000000000000000003 /* ShellWindowController.swift */; };
 		C0DE0000000000000000A004 /* MiaoYanCore in Frameworks */ = {isa = PBXBuildFile; productRef = C0DE0000000000000000A002 /* MiaoYanCore */; };
 		088B43D4653C47ECBC4A20E9 /* ViewController+Export.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79ED9A0265AF40869D66861F /* ViewController+Export.swift */; };
 		1E70061177F82690A432E49A /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 81A8826B3473027DC8DE62A8 /* Cocoa.framework */; };
@@ -120,8 +113,9 @@
 		7A1E5C0260D94B3F8E21C4A1 /* MiaoYanTests/HeaderToolbarTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1E5C0260D94B3F8E21C4A2 /* MiaoYanTests/HeaderToolbarTests.swift */; };
 		64A7C3AC4CF3AB1BD56C6515 /* MiaoYanTests/VisualRulesGateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971C8ACB3D6FCD0B6884A336 /* MiaoYanTests/VisualRulesGateTests.swift */; };
 		208618D6E6F786129ABEB179 /* MiaoYanTests/ExportToastTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D261038886E1F40B8FD6C68E /* MiaoYanTests/ExportToastTests.swift */; };
-		5A1E7C0B3D2F4A6B8C9D0E20 /* MiaoYanTests/ShellModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1E7C0B3D2F4A6B8C9D0E1F /* MiaoYanTests/ShellModelTests.swift */; };
-		9936A9F60F92423A8A483182 /* MiaoYanTests/ShellEditorParityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09E100B73E40475D9E9FE2AC /* MiaoYanTests/ShellEditorParityTests.swift */; };
+		9936A9F60F92423A8A483182 /* MiaoYanTests/EditorDropTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09E100B73E40475D9E9FE2AC /* MiaoYanTests/EditorDropTests.swift */; };
+		4ED29E56F870FDB8C67A8E5C /* MiaoYanTests/EditorBufferTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 394728A0BAAB457A816A4E51 /* MiaoYanTests/EditorBufferTests.swift */; };
+		8DB5F744AD082D7633A64A19 /* MiaoYanTests/EditorHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD29097DA1985F19372628AF /* MiaoYanTests/EditorHost.swift */; };
 		C8C05AA8FA7740259CBDFD1F /* MiaoYanTests/TitleInputTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3EAD2888569490FABA80DB8 /* MiaoYanTests/TitleInputTests.swift */; };
 		FDB06D96D28FCCD7E8008048 /* MiaoYanTests/ConflictBackupPathTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90264F9B678B774307403426 /* MiaoYanTests/ConflictBackupPathTests.swift */; };
 		4D622B20D7A8935A9CA84294 /* MiaoYanTests/EditorMenuRoutingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9880FD63356E90A59E9ECB15 /* MiaoYanTests/EditorMenuRoutingTests.swift */; };
@@ -186,6 +180,7 @@
 		D77CC041216A608500582B97 /* EditorScrollView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D77CC040216A608500582B97 /* EditorScrollView.swift */; };
 		D783B505208A1BFD00328A41 /* EditorSplitView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D783B504208A1BFD00328A41 /* EditorSplitView.swift */; };
 		D797004C1F3DD10700BAD94D /* EditTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D797004B1F3DD10700BAD94D /* EditTextView.swift */; };
+		1A8ECB47E8C57D2660620C44 /* EditTextView+SourceLines.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59387AC4552FB71DA94DB9DD /* EditTextView+SourceLines.swift */; };
 		AB0444D3EA0DF19CAC471302 /* EditTextView+Preview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 219D3C3B530F64A59201BB6A /* EditTextView+Preview.swift */; };
 		D4CD886F105076EC07CA1A21 /* EditTextView+WikilinkCompletion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0200349EA399A534E54564B5 /* EditTextView+WikilinkCompletion.swift */; };
 		D79FE8A21F77D04A00113CFD /* Note.swift in Sources */ = {isa = PBXBuildFile; fileRef = D79FE8A01F77D04A00113CFD /* Note.swift */; };
@@ -269,13 +264,6 @@
 		D0C1A9E5F00000000000B002 /* Markdown.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = Markdown.icns; sourceTree = "<group>"; };
 		A9F1C0DE5E0000000000A002 /* appfiles.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = appfiles.json; sourceTree = "<group>"; };
 		0EB90555B60CDCEE883EA6A9 /* MiaoYanMark.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = MiaoYanMark.ttf; sourceTree = "<group>"; };
-		5E1100000000000000000005 /* ShellPalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellPalette.swift; sourceTree = "<group>"; };
-		5E1100000000000000000004 /* ShellEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellEditor.swift; sourceTree = "<group>"; };
-		5E1100000000000000000001 /* ShellModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellModel.swift; sourceTree = "<group>"; };
-		5E1100000000000000000007 /* ShellModel+Export.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ShellModel+Export.swift"; sourceTree = "<group>"; };
-		5E1100000000000000000006 /* ShellModel+Folders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ShellModel+Folders.swift"; sourceTree = "<group>"; };
-		5E1100000000000000000002 /* ShellRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellRootView.swift; sourceTree = "<group>"; };
-		5E1100000000000000000003 /* ShellWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellWindowController.swift; sourceTree = "<group>"; };
 		17D270682FE43740B52C6C24 /* MiaoYanTests/Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = MiaoYanTests/Info.plist; sourceTree = SOURCE_ROOT; };
 		27159CF42F34C9EE0081E876 /* ThemedSplitView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemedSplitView.swift; sourceTree = "<group>"; };
 		27159CF62F34CA000081E876 /* ThemedTableRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemedTableRowView.swift; sourceTree = "<group>"; };
@@ -390,8 +378,9 @@
 		7A1E5C0260D94B3F8E21C4A2 /* MiaoYanTests/HeaderToolbarTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MiaoYanTests/HeaderToolbarTests.swift; sourceTree = SOURCE_ROOT; };
 		971C8ACB3D6FCD0B6884A336 /* MiaoYanTests/VisualRulesGateTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MiaoYanTests/VisualRulesGateTests.swift; sourceTree = SOURCE_ROOT; };
 		D261038886E1F40B8FD6C68E /* MiaoYanTests/ExportToastTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MiaoYanTests/ExportToastTests.swift; sourceTree = SOURCE_ROOT; };
-		5A1E7C0B3D2F4A6B8C9D0E1F /* MiaoYanTests/ShellModelTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MiaoYanTests/ShellModelTests.swift; sourceTree = SOURCE_ROOT; };
-		09E100B73E40475D9E9FE2AC /* MiaoYanTests/ShellEditorParityTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MiaoYanTests/ShellEditorParityTests.swift; sourceTree = SOURCE_ROOT; };
+		09E100B73E40475D9E9FE2AC /* MiaoYanTests/EditorDropTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MiaoYanTests/EditorDropTests.swift; sourceTree = SOURCE_ROOT; };
+		394728A0BAAB457A816A4E51 /* MiaoYanTests/EditorBufferTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MiaoYanTests/EditorBufferTests.swift; sourceTree = SOURCE_ROOT; };
+		DD29097DA1985F19372628AF /* MiaoYanTests/EditorHost.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MiaoYanTests/EditorHost.swift; sourceTree = SOURCE_ROOT; };
 		E3EAD2888569490FABA80DB8 /* MiaoYanTests/TitleInputTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MiaoYanTests/TitleInputTests.swift; sourceTree = SOURCE_ROOT; };
 		90264F9B678B774307403426 /* MiaoYanTests/ConflictBackupPathTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MiaoYanTests/ConflictBackupPathTests.swift; sourceTree = SOURCE_ROOT; };
 		9880FD63356E90A59E9ECB15 /* MiaoYanTests/EditorMenuRoutingTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MiaoYanTests/EditorMenuRoutingTests.swift; sourceTree = SOURCE_ROOT; };
@@ -453,6 +442,7 @@
 		D77CC040216A608500582B97 /* EditorScrollView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorScrollView.swift; sourceTree = "<group>"; };
 		D783B504208A1BFD00328A41 /* EditorSplitView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorSplitView.swift; sourceTree = "<group>"; };
 		D797004B1F3DD10700BAD94D /* EditTextView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditTextView.swift; sourceTree = "<group>"; };
+		59387AC4552FB71DA94DB9DD /* EditTextView+SourceLines.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "EditTextView+SourceLines.swift"; sourceTree = "<group>"; };
 		219D3C3B530F64A59201BB6A /* EditTextView+Preview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "EditTextView+Preview.swift"; sourceTree = "<group>"; };
 		0200349EA399A534E54564B5 /* EditTextView+WikilinkCompletion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "EditTextView+WikilinkCompletion.swift"; sourceTree = "<group>"; };
 		D79FE8A01F77D04A00113CFD /* Note.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Note.swift; sourceTree = "<group>"; };
@@ -516,20 +506,6 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		5E11000000000000000000A0 /* Shell */ = {
-			isa = PBXGroup;
-			children = (
-				5E1100000000000000000001 /* ShellModel.swift */,
-				5E1100000000000000000007 /* ShellModel+Export.swift */,
-				5E1100000000000000000006 /* ShellModel+Folders.swift */,
-				5E1100000000000000000002 /* ShellRootView.swift */,
-				5E1100000000000000000003 /* ShellWindowController.swift */,
-				5E1100000000000000000004 /* ShellEditor.swift */,
-				5E1100000000000000000005 /* ShellPalette.swift */,
-			);
-			path = Shell;
-			sourceTree = "<group>";
-		};
 		1397F546295AE8616C6DCB4C /* OS X */ = {
 			isa = PBXGroup;
 			children = (
@@ -613,8 +589,9 @@
 				7A1E5C0260D94B3F8E21C4A2 /* MiaoYanTests/HeaderToolbarTests.swift */,
 				971C8ACB3D6FCD0B6884A336 /* MiaoYanTests/VisualRulesGateTests.swift */,
 				D261038886E1F40B8FD6C68E /* MiaoYanTests/ExportToastTests.swift */,
-				5A1E7C0B3D2F4A6B8C9D0E1F /* MiaoYanTests/ShellModelTests.swift */,
-				09E100B73E40475D9E9FE2AC /* MiaoYanTests/ShellEditorParityTests.swift */,
+				09E100B73E40475D9E9FE2AC /* MiaoYanTests/EditorDropTests.swift */,
+				394728A0BAAB457A816A4E51 /* MiaoYanTests/EditorBufferTests.swift */,
+				DD29097DA1985F19372628AF /* MiaoYanTests/EditorHost.swift */,
 				E3EAD2888569490FABA80DB8 /* MiaoYanTests/TitleInputTests.swift */,
 				90264F9B678B774307403426 /* MiaoYanTests/ConflictBackupPathTests.swift */,
 				9880FD63356E90A59E9ECB15 /* MiaoYanTests/EditorMenuRoutingTests.swift */,
@@ -658,7 +635,6 @@
 				D7B6E59C20794B4C00FE0E20 /* Business */,
 				D7E6D9D520808652003ECAFC /* Helpers */,
 				D7E6D9D2208085BB003ECAFC /* Views */,
-				5E11000000000000000000A0 /* Shell */,
 				D7793C7B1F211C6000CA39B7 /* Info.plist */,
 			);
 			name = MiaoYan;
@@ -759,6 +735,7 @@
 			children = (
 				2781609D2E75554200F3D54B /* PrefsControls.swift */,
 				D797004B1F3DD10700BAD94D /* EditTextView.swift */,
+				59387AC4552FB71DA94DB9DD /* EditTextView+SourceLines.swift */,
 				219D3C3B530F64A59201BB6A /* EditTextView+Preview.swift */,
 				0200349EA399A534E54564B5 /* EditTextView+WikilinkCompletion.swift */,
 				272ABB5E285F305500CCD651 /* SidebarProjectView.swift */,
@@ -1072,8 +1049,9 @@
 				7A1E5C0260D94B3F8E21C4A1 /* MiaoYanTests/HeaderToolbarTests.swift in Sources */,
 				64A7C3AC4CF3AB1BD56C6515 /* MiaoYanTests/VisualRulesGateTests.swift in Sources */,
 				208618D6E6F786129ABEB179 /* MiaoYanTests/ExportToastTests.swift in Sources */,
-				5A1E7C0B3D2F4A6B8C9D0E20 /* MiaoYanTests/ShellModelTests.swift in Sources */,
-				9936A9F60F92423A8A483182 /* MiaoYanTests/ShellEditorParityTests.swift in Sources */,
+				9936A9F60F92423A8A483182 /* MiaoYanTests/EditorDropTests.swift in Sources */,
+				4ED29E56F870FDB8C67A8E5C /* MiaoYanTests/EditorBufferTests.swift in Sources */,
+				8DB5F744AD082D7633A64A19 /* MiaoYanTests/EditorHost.swift in Sources */,
 				C8C05AA8FA7740259CBDFD1F /* MiaoYanTests/TitleInputTests.swift in Sources */,
 				FDB06D96D28FCCD7E8008048 /* MiaoYanTests/ConflictBackupPathTests.swift in Sources */,
 				4D622B20D7A8935A9CA84294 /* MiaoYanTests/EditorMenuRoutingTests.swift in Sources */,
@@ -1094,13 +1072,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				5E1100000000000000000015 /* ShellPalette.swift in Sources */,
-				5E1100000000000000000014 /* ShellEditor.swift in Sources */,
-				5E1100000000000000000011 /* ShellModel.swift in Sources */,
-				5E1100000000000000000017 /* ShellModel+Export.swift in Sources */,
-				5E1100000000000000000016 /* ShellModel+Folders.swift in Sources */,
-				5E1100000000000000000012 /* ShellRootView.swift in Sources */,
-				5E1100000000000000000013 /* ShellWindowController.swift in Sources */,
 				27F1C0312F40000400AAA001 /* BacktickAndFontNormalizer.swift in Sources */,
 				27F1C0212F40000300AAA001 /* MarkdownRuleHighlighter.swift in Sources */,
 				27F1C0112F40000200AAA001 /* CodeBlockHighlighter.swift in Sources */,
@@ -1148,6 +1119,7 @@
 				58FCE3292337FBFC27C632CC /* ListHangingIndent.swift in Sources */,
 				278160A12E7588F100F3D54B /* TypographyPrefsViewController.swift in Sources */,
 				D797004C1F3DD10700BAD94D /* EditTextView.swift in Sources */,
+				1A8ECB47E8C57D2660620C44 /* EditTextView+SourceLines.swift in Sources */,
 				AB0444D3EA0DF19CAC471302 /* EditTextView+Preview.swift in Sources */,
 				D4CD886F105076EC07CA1A21 /* EditTextView+WikilinkCompletion.swift in Sources */,
 				276312932E7677E9007BB5E9 /* AppDelegate.swift in Sources */,

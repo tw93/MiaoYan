@@ -97,19 +97,4 @@ final class MoveMenuTests: XCTestCase {
         let mixed = MoveMenuFiller.items(for: [note, other], destinations: ([root], tree), target: nil)
         XCTAssertTrue(mixed.filter { !$0.isSeparatorItem }.allSatisfy(\.isEnabled), "a note from another folder can still go to either")
     }
-
-    @available(macOS 14, *)
-    @MainActor
-    func testShellNestsTheTreeAsTheSidebarDoes() throws {
-        let (storage, root) = try library(["Work", "Work/2024", "Work/2024/Q1", "Work/Archive", "Life"])
-        let folders = storage.subfolders(of: root)
-        let tree = storage.folderTree(under: ["Work", "Life"].compactMap { name in folders.first { $0.label == name } })
-
-        let nested = ShellModel.nest(tree)
-
-        func shape(_ folders: [ShellModel.MoveFolder]) -> String {
-            folders.map { $0.children.isEmpty ? $0.project.label : "\($0.project.label)(\(shape($0.children)))" }.joined(separator: " ")
-        }
-        XCTAssertEqual(shape(nested), "Work(2024(Q1) Archive) Life")
-    }
 }

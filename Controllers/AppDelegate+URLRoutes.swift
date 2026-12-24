@@ -33,11 +33,7 @@ extension AppDelegate {
         else { return }
         switch scheme {
         case HandledSchemes.file.rawValue:
-            if #available(macOS 14, *), let shell = shellWindowController as? ShellWindowController {
-                // A closed window comes back for the file, as openNotes does.
-                if shell.window?.isVisible != true { shell.showWindow(nil) }
-                shell.model.openSingle(urls[0], siblingFiles: Self.siblingNoteFiles(of: urls[0]))
-            } else if ViewController.shared() != nil {
+            if ViewController.shared() != nil {
                 openNotes(urls: urls)
             } else {
                 self.urls = urls
@@ -138,10 +134,6 @@ extension AppDelegate {
     @MainActor
     func RouteMiaoYanFind(_ url: URL) {
         let lastPath = url.lastPathComponent
-        if #available(macOS 14, *), let shell = shellWindowController as? ShellWindowController {
-            shell.model.search(for: lastPath)
-            return
-        }
         guard ViewController.shared() != nil else {
             searchQuery = lastPath
             return
@@ -173,23 +165,13 @@ extension AppDelegate {
     @MainActor
     func RouteMiaoYanGuide(_ url: URL) {
         guard GuideSeed.isHideLink(url) else { return }
-        if #available(macOS 14, *), let shell = shellWindowController as? ShellWindowController {
-            if let guide = shell.model.storage.guideProject() { shell.model.confirmDeleteFolder(guide) }
-            return
-        }
         guard let vc = ViewController.shared(), let guide = vc.storage.guideProject() else { return }
         vc.storageOutlineView.confirmDeleteFolder(guide)
     }
 
     @MainActor
     func RouteMiaoYanAttachment(_ url: URL) {
-        let activeNote: Note?
-        if #available(macOS 14, *), let shell = shellWindowController as? ShellWindowController {
-            activeNote = shell.model.selectedNote
-        } else {
-            activeNote = EditTextView.note ?? ViewController.shared()?.notesTableView.getSelectedNote()
-        }
-        guard let activeNote,
+        guard let activeNote = EditTextView.note ?? ViewController.shared()?.notesTableView.getSelectedNote(),
             let file = HtmlManager.noteAttachmentURL(forAttachmentLink: url, noteFolder: activeNote.project.url)
         else { return }
         Self.openAttachment(file)
@@ -272,10 +254,6 @@ extension AppDelegate {
 
     @MainActor
     func openGotoTarget(_ rawTarget: String, fallbackURL: URL? = nil) {
-        if #available(macOS 14, *), let shell = shellWindowController as? ShellWindowController {
-            shell.model.openNote(titled: rawTarget)
-            return
-        }
         guard let vc = ViewController.shared() else {
             if let fallbackURL {
                 pendingGoto = fallbackURL
@@ -346,7 +324,7 @@ extension AppDelegate {
         } else if let htmlParam = url["html"] {
             body = htmlParam
         }
-        guard ViewController.shared() != nil || shellWindowController != nil else {
+        guard ViewController.shared() != nil else {
             newName = title
             newContent = body
             return
@@ -356,10 +334,6 @@ extension AppDelegate {
 
     @MainActor
     func create(name: String, content: String) {
-        if #available(macOS 14, *), let shell = shellWindowController as? ShellWindowController {
-            shell.model.createNote(name: name, content: content)
-            return
-        }
         guard let controller = ViewController.shared() else {
             newName = name
             newContent = content
@@ -434,7 +408,7 @@ extension AppDelegate {
         if let tagsParam = url["tags"] {
             body = body.appending("\n\nnvALT tags: \(tagsParam)")
         }
-        guard ViewController.shared() != nil || shellWindowController != nil else {
+        guard ViewController.shared() != nil else {
             newName = title
             newContent = body
             return
@@ -447,7 +421,7 @@ extension AppDelegate {
     @MainActor
     func application(_ application: NSApplication, willContinueUserActivityWithType userActivityType: String) -> Bool {
         guard userActivityType == HandoffPayload.activityType else { return false }
-        if mainWindowController == nil, shellWindowController == nil {
+        if mainWindowController == nil {
             isAwaitingHandoff = true
         }
         return true
@@ -488,12 +462,7 @@ extension AppDelegate {
 
     @MainActor
     func routeHandoff(_ payload: HandoffPayload) {
-        if #available(macOS 14, *), ShellWindowController.isRequested {
-            if shellWindowController == nil {
-                pendingHandoff = payload
-                return
-            }
-        } else if ViewController.shared() == nil {
+        if ViewController.shared() == nil {
             pendingHandoff = payload
             return
         }
@@ -511,14 +480,10 @@ extension AppDelegate {
                 .appendingPathComponent(".\(resolvedURL.lastPathComponent).icloud")
             if FileManager.default.fileExists(atPath: placeholder.path) {
                 try? FileManager.default.startDownloadingUbiquitousItem(at: placeholder)
-                if #available(macOS 14, *), let shell = shellWindowController as? ShellWindowController {
-                    if shell.window?.isVisible != true { shell.showWindow(nil) }
-                } else {
-                    if let vc = ViewController.shared(), vc.storageOutlineView.isLaunch {
-                        vc.configureNotesList()
-                    }
-                    mainWindowController?.makeNew()
+                if let vc = ViewController.shared(), vc.storageOutlineView.isLaunch {
+                    vc.configureNotesList()
                 }
+                mainWindowController?.makeNew()
                 NSApp.activate(ignoringOtherApps: true)
                 _ = Note.showFailure(I18n.str("This note could not be read, so it was left as it is"))
                 return
@@ -532,17 +497,6 @@ extension AppDelegate {
             if indexed.count == 1 {
                 matchedNote = indexed.first
             }
-        }
-
-        if #available(macOS 14, *), let shell = shellWindowController as? ShellWindowController {
-            if let matchedNote {
-                shell.model.openHandoffNote(matchedNote, bodyLine: payload.bodyLine, isEditing: payload.isEditing)
-            } else if !payload.title.isEmpty {
-                shell.model.openNote(titled: payload.title)
-            }
-            if shell.window?.isVisible != true { shell.showWindow(nil) }
-            NSApp.activate(ignoringOtherApps: true)
-            return
         }
 
         guard let vc = ViewController.shared() else {
@@ -824,11 +778,6 @@ final class MacHandoffCoordinator: NSObject, NSUserActivityDelegate {
         if let vcWindow = (NSApp.delegate as? AppDelegate)?.appContext.viewController?.view.window {
             vcWindow.userActivity = activity
         }
-        if #available(macOS 14, *),
-            let shellWindow = (NSApp.delegate as? AppDelegate)?.shellWindowController?.window
-        {
-            shellWindow.userActivity = activity
-        }
     }
 
     private func clearActiveWindows() {
@@ -836,12 +785,6 @@ final class MacHandoffCoordinator: NSObject, NSUserActivityDelegate {
             vcWindow.userActivity === currentActivity
         {
             vcWindow.userActivity = nil
-        }
-        if #available(macOS 14, *),
-            let shellWindow = (NSApp.delegate as? AppDelegate)?.shellWindowController?.window,
-            shellWindow.userActivity === currentActivity
-        {
-            shellWindow.userActivity = nil
         }
     }
 }

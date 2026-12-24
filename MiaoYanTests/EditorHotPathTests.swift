@@ -212,7 +212,6 @@ final class EditorHotPathTests: XCTestCase {
         defer { EditTextView.note = previousNote }
         EditTextView.note = note
         let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 480, height: 320))
-        editor.isShellHosted = true
         editor.publishStorage(NSAttributedString(string: body), owner: note)
         editor.setSelectedRange(NSRange(location: (body as NSString).length, length: 0))
 
@@ -338,7 +337,6 @@ final class EditorHotPathTests: XCTestCase {
         for (typed, kept) in [("img", "intro\n"), ("/img", "intro\n"), ("a/img", "intro\na")] {
             let body = "intro\n\(typed)\nafter\n"
             let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 480, height: 320))
-            editor.isShellHosted = true
             editor.publishStorage(NSAttributedString(string: body), owner: nil)
             editor.setSelectedRange(NSRange(location: (body as NSString).range(of: typed).upperBound, length: 0))
 
@@ -360,7 +358,6 @@ final class EditorHotPathTests: XCTestCase {
             ("See /mermaid\r\nafter", "/mermaid", "See\r\n\r\n```mermaid\r\n", "\r\n```\r\n\r\nafter"),
         ] {
             let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 480, height: 320))
-            editor.isShellHosted = true
             editor.publishStorage(NSAttributedString(string: body), owner: nil)
             editor.setSelectedRange(NSRange(location: (body as NSString).range(of: typed).upperBound, length: 0))
             XCTAssertTrue(editor.handleShortcutExpansion(), body)
@@ -422,7 +419,6 @@ final class EditorHotPathTests: XCTestCase {
     @MainActor
     func testTemplateExpansionSkipsURLsCodeAndSelections() {
         let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 480, height: 320))
-        editor.isShellHosted = true
 
         for (body, caret) in [
             ("https://example.com/time", 24),
@@ -459,7 +455,6 @@ final class EditorHotPathTests: XCTestCase {
         defer { EditTextView.note = previousNote }
         EditTextView.note = note
         let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 480, height: 320))
-        editor.isShellHosted = true
         editor.publishStorage(NSAttributedString(string: body), owner: note)
         let manager = try XCTUnwrap(editor.layoutManager)
         manager.ensureLayout(for: try XCTUnwrap(editor.textContainer))

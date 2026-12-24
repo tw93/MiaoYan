@@ -102,11 +102,6 @@ private final class VersionHistoryHairlineView: NSView {
 
 @MainActor
 final class VersionHistoryViewController: NSViewController {
-    /// Set by a window without a ViewController (the SwiftUI shell): after a
-    /// restore it reloads the note there and shows `message`. Unset, the
-    /// storyboard window is refreshed as before.
-    var onRestored: ((_ note: Note, _ message: String) -> Void)?
-
     private enum VersionEntry {
         case current
         case saved(date: Date, url: URL)
@@ -550,22 +545,14 @@ final class VersionHistoryViewController: NSViewController {
         NoteVersionManager.shared.saveVersionIfNeeded(for: note, force: true, exact: true)
         let timeStr = primaryLabel(for: .saved(date: date, url: url))
         let message = String(format: I18n.str("Restored to version from %@"), timeStr)
-        if let onRestored {
-            note.save(content: NSMutableAttributedString(string: text))
-            _ = note.flushPendingSave(globalStorage: false)
-            note.undoManager.removeAllActions()
-            // Not presented in a test that runs the restore on the panel alone.
-            if presentingViewController != nil { dismiss(self) }
-            onRestored(note, message)
-            return
-        }
         guard let vc = ViewController.shared() else { return }
 
         note.save(content: NSMutableAttributedString(string: text))
         _ = note.flushPendingSave(globalStorage: false)
         note.undoManager.removeAllActions()
         vc.editArea.fill(note: note, options: .forced)
-        dismiss(self)
+        // Not presented in a test that runs the restore on the panel alone.
+        if presentingViewController != nil { dismiss(self) }
         reselect()
 
         vc.toast(message: message, style: .success)
