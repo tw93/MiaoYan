@@ -350,7 +350,7 @@ final class MermaidExportTests: XCTestCase {
         window.contentView = preview
         window.orderFrontRegardless()
         defer { window.orderOut(nil) }
-        preview.loadHTMLString("<!doctype html><body><div id=\"write\"><p>foo foo foo</p></div></body>", baseURL: nil)
+        preview.loadHTMLString("<!doctype html><body><nav class=\"toc-nav\">foo</nav><div id=\"write\"><p>foo foo foo</p></div></body>", baseURL: nil)
         try await waitFor(preview, "document.readyState === 'complete' && document.querySelectorAll('p').length === 1")
         preview.showSearchBar()
         let bar = try XCTUnwrap(preview.subviews.compactMap { $0 as? PreviewSearchBar }.first)
@@ -371,6 +371,11 @@ final class MermaidExportTests: XCTestCase {
         let field = try XCTUnwrap(bar.subviews.compactMap { $0 as? NSTextField }.first { $0.isEditable })
         field.stringValue = "foo"
         bar.onSearch?("foo")
+        // The contents list beside the note holds its headings again.
+        try await waitUntilShown("1/3")
+        preview.findPrevious()
+        try await waitUntilShown("3/3")
+        preview.findNext()
         try await waitUntilShown("1/3")
         field.stringValue = "fooz"
         bar.onSearch?("fooz")

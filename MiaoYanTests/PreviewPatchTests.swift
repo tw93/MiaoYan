@@ -254,6 +254,71 @@ final class PreviewPatchTests: XCTestCase {
         XCTAssertEqual(cleared, 0)
         let restored = try await page.evaluateJavaScript("\(MPreviewView.selectionRestoreScript) getSelection().toString()") as? String
         XCTAssertEqual(restored, "Body")
+
+        _ = try await page.evaluateJavaScript(MPreviewView.findScript(for: "body", move: .stay))
+        let highlights = "window.CSS && CSS.highlights ? CSS.highlights.size : 2"
+        let found = try await page.evaluateJavaScript(highlights) as? Int
+        XCTAssertEqual(found, 2)
+        let during = try await page.evaluateJavaScript("(function() { \(MPreviewView.selectionClearScript) })(); \(highlights)") as? Int
+        if try await page.evaluateJavaScript("!!(window.CSS && CSS.highlights)") as? Bool == true { XCTAssertEqual(during, 0) }
+        let given = try await page.evaluateJavaScript("\(MPreviewView.selectionRestoreScript) \(highlights)") as? Int
+        XCTAssertEqual(given, 2)
+    }
+
+    /// Find counts what the body shows and highlights it all without
+    /// changing the page; the contents list and the hidden copy of a formula
+    /// each counted once more, and next then stood on nothing.
+    @MainActor
+    func testFindCountsAndHighlightsWhatTheBodyShows() async throws {
+        let page = try await loadRenderedPage(
+            "# Apple\n\nOne apple, ap**ple**, \u{C4}PPLE and (a+b).\n\nap\n\nple\n\n$apple$\n\n<details><summary>More</summary>apple</details>\n\n"
+                + "| a | b |\n|---|---|\n| green apple | red apple |\n\n" + String(repeating: "Line.\n\n", count: 80) + "Last apple.")
+        func find(_ text: String, _ move: MPreviewView.FindMove = .stay) async throws -> [Int] {
+            try await page.evaluateJavaScript(MPreviewView.findScript(for: text, move: move)) as? [Int] ?? []
+        }
+        func text(_ expression: String) async throws -> String {
+            try await page.evaluateJavaScript("String(\(expression))") as? String ?? ""
+        }
+        let html = try await text("document.getElementById('write').innerHTML")
+        _ = try await text("document.querySelector('.toc-content').textContent = 'Apple'")
+
+        let first = try await find("apple")
+        let total = try XCTUnwrap(first.last)
+        XCTAssertEqual(first, [1, total])
+        XCTAssertEqual(total, 8, "heading, three in the line, the formula, two cells and the last line")
+        let supported = try await text("!!(window.CSS && CSS.highlights)") == "true"
+        if supported {
+            let sizes = try await text("CSS.highlights.get('miaoyan-find').size + ' ' + CSS.highlights.get('miaoyan-find-current').size")
+            XCTAssertEqual(sizes, "7 1")
+        }
+        let shown = supported ? "[...CSS.highlights.get('miaoyan-find-current')][0].toString()" : "getSelection().toString()"
+        for (step, expected) in [(2, "apple"), (3, "apple"), (4, "\u{C4}PPLE")] {
+            let at = try await find("apple", .next)
+            XCTAssertEqual(at, [step, total])
+            let current = try await text(shown)
+            XCTAssertEqual(current, expected)
+        }
+        _ = try await find("apple")
+        let kept = try await find("apple", .refresh)
+        XCTAssertEqual(kept, [4, total], "the same query stays where it was")
+        for _ in 0..<4 { _ = try await find("apple", .next) }
+        let scrolled = try await text("scrollY > 500")
+        XCTAssertEqual(scrolled, "true", "the last match is scrolled to")
+        let wrapped = try await find("apple", .next)
+        XCTAssertEqual(wrapped, [1, total])
+        let back = try await find("apple", .previous)
+        XCTAssertEqual(back, [total, total])
+
+        let literal = try await find("(A+B)")
+        XCTAssertEqual(literal, [1, 1])
+        let gone = try await find("ap ple")
+        XCTAssertEqual(gone, [0, 0], "two paragraphs are not one phrase")
+        _ = try await find("apple")
+        _ = try await page.evaluateJavaScript("\(MPreviewView.clearFindHighlightsScript) true")
+        let left = try await text("window.CSS && CSS.highlights ? CSS.highlights.size : 0")
+        XCTAssertEqual(left, "0")
+        let after = try await text("document.getElementById('write').innerHTML")
+        XCTAssertEqual(after, html, "no element changes")
     }
 
     /// `\$x and \$y` is two dollar signs, not a formula.

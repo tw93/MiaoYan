@@ -1319,6 +1319,7 @@ class MPreviewView: WKWebView, WKUIDelegate {
             }
 
             self.setupScrollObserver()
+            self.refreshSearch()
 
             guard updateVersion == self.contentUpdateVersion else {
                 self.isUpdatingContent = false

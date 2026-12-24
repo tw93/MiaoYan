@@ -5,8 +5,6 @@ import WebKit
 extension MPreviewView {
     private static var searchBarKey: UInt8 = 0
     private static var lastSearchTextKey: UInt8 = 0
-    private static var searchMatchCountKey: UInt8 = 0
-    private static var searchCurrentIndexKey: UInt8 = 0
     private static var searchTimerKey: UInt8 = 0
     private static var searchSequenceKey: UInt8 = 0
     private static var searchBarHeightConstraintKey: UInt8 = 0
@@ -26,24 +24,6 @@ extension MPreviewView {
         }
         set {
             objc_setAssociatedObject(self, &MPreviewView.lastSearchTextKey, newValue, .OBJC_ASSOCIATION_RETAIN)
-        }
-    }
-
-    private var searchMatchCount: Int {
-        get {
-            objc_getAssociatedObject(self, &MPreviewView.searchMatchCountKey) as? Int ?? 0
-        }
-        set {
-            objc_setAssociatedObject(self, &MPreviewView.searchMatchCountKey, newValue, .OBJC_ASSOCIATION_RETAIN)
-        }
-    }
-
-    private var searchCurrentMatchIndex: Int {
-        get {
-            objc_getAssociatedObject(self, &MPreviewView.searchCurrentIndexKey) as? Int ?? 0
-        }
-        set {
-            objc_setAssociatedObject(self, &MPreviewView.searchCurrentIndexKey, newValue, .OBJC_ASSOCIATION_RETAIN)
         }
     }
 
@@ -189,8 +169,6 @@ extension MPreviewView {
         searchBar?.removeFromSuperview()
         searchBar = nil
         lastSearchText = ""
-        searchMatchCount = 0
-        searchCurrentMatchIndex = 0
     }
 
     private func scheduleSearch(_ text: String) {
@@ -213,141 +191,47 @@ extension MPreviewView {
 
     private func performSearch(_ text: String) {
         searchSequence += 1
-        let currentSequence = searchSequence
-        let shouldResetSelection = text != lastSearchText
-
         guard !text.isEmpty else {
             clearSearchHighlights()
             searchBar?.updateMatchInfo(current: 0, total: 0)
             lastSearchText = ""
-            searchMatchCount = 0
-            searchCurrentMatchIndex = 0
             return
         }
+        lastSearchText = text
+        runFind(.stay)
+    }
 
-        let executeSearch: () -> Void = { [weak self] in
-            guard
-                let self,
-                self.searchSequence == currentSequence
-            else { return }
+    enum FindMove: String {
+        case stay = "0"
+        case next = "1"
+        case previous = "-1"
+        /// After the page changed: the same match, without scrolling to it.
+        case refresh = "null"
+    }
 
-            self.lastSearchText = text
-            if shouldResetSelection {
-                self.searchCurrentMatchIndex = 0
-            } else {
-                self.searchCurrentMatchIndex = min(self.searchCurrentMatchIndex, max(self.searchMatchCount - 1, 0))
-            }
-            if #available(macOS 13.0, *) {
-                self.performModernSearch(text, sequence: currentSequence, resetIndex: shouldResetSelection)
-            } else {
-                self.performJavaScriptSearch(text, sequence: currentSequence, resetIndex: shouldResetSelection)
-            }
-        }
-
-        if shouldResetSelection {
-            resetSearchSelection { [weak self] in
-                guard
-                    let self,
-                    self.searchSequence == currentSequence
-                else { return }
-                executeSearch()
-            }
-        } else {
-            executeSearch()
+    /// Searches again at every step, so the counter and the highlights are
+    /// those of the page as it is now, and shows what the page answered.
+    private func runFind(_ move: FindMove) {
+        let sequence = searchSequence
+        evaluateJavaScript(Self.findScript(for: lastSearchText, move: move)) { [weak self] result, _ in
+            guard let self, self.searchSequence == sequence, let found = result as? [Int], found.count == 2 else { return }
+            self.searchBar?.updateMatchInfo(current: found[0], total: found[1])
         }
     }
 
-    @available(macOS 13.0, *)
-    private func performModernSearch(_ text: String, sequence: Int, resetIndex: Bool) {
-        let config = WKFindConfiguration()
-        config.caseSensitive = false
-        config.backwards = false
-        config.wraps = true
-
-        find(text, configuration: config) { [weak self] result in
-            guard let self = self, self.searchSequence == sequence else { return }
-            DispatchQueue.main.async {
-                if result.matchFound {
-                    self.countMatches(text, sequence: sequence, resetIndex: resetIndex)
-                } else {
-                    self.searchMatchCount = 0
-                    self.searchCurrentMatchIndex = 0
-                    self.searchBar?.updateMatchInfo(current: 0, total: 0)
-                }
-            }
-        }
-    }
-
-    private func performJavaScriptSearch(_ text: String, sequence: Int, resetIndex: Bool) {
-        let escapedText = text.replacingOccurrences(of: "\\", with: "\\\\")
-            .replacingOccurrences(of: "'", with: "\\'")
-
-        let script = """
-            window.find('\(escapedText)', false, false, true, false, false, false);
-            """
-
-        evaluateJavaScript(script) { [weak self] _, _ in
-            guard let self = self, self.searchSequence == sequence else { return }
-            self.countMatches(text, sequence: sequence, resetIndex: resetIndex)
-        }
-    }
-
-    private func countMatches(_ text: String, sequence: Int, resetIndex: Bool) {
-        // The query is literal text: a JSON string is a safe JS literal, and the
-        // pattern escape keeps `.` from counting every character and `(` from
-        // throwing, which left the counter at its previous value.
-        let literal = (try? String(data: JSONEncoder().encode(text), encoding: .utf8)) ?? "\"\""
-
-        let script = """
-            (function() {
-                const text = \(literal);
-                const regex = new RegExp(text.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&'), 'gi');
-                const bodyText = document.body.innerText || document.body.textContent;
-                const matches = bodyText.match(regex);
-                return matches ? matches.length : 0;
-            })();
-            """
-
-        evaluateJavaScript(script) { [weak self] result, _ in
-            guard let self = self, self.searchSequence == sequence else { return }
-            DispatchQueue.main.async {
-                if let count = result as? Int {
-                    self.searchMatchCount = count
-                    if count == 0 {
-                        self.searchCurrentMatchIndex = 0
-                        self.searchBar?.updateMatchInfo(current: 0, total: 0)
-                        return
-                    }
-
-                    if resetIndex {
-                        self.searchCurrentMatchIndex = 0
-                        self.focusFirstPreviewMatch(with: text)
-                    } else if self.searchCurrentMatchIndex >= count {
-                        self.searchCurrentMatchIndex = max(count - 1, 0)
-                    }
-
-                    self.searchBar?.updateMatchInfo(current: self.searchCurrentMatchIndex + 1, total: count)
-                }
-            }
-        }
+    func refreshSearch() {
+        guard isSearchBarVisible, !lastSearchText.isEmpty else { return }
+        runFind(.refresh)
     }
 
     func findNext() {
-        guard !lastSearchText.isEmpty, searchMatchCount > 0 else { return }
-
-        searchCurrentMatchIndex = (searchCurrentMatchIndex + 1) % searchMatchCount
-        searchBar?.updateMatchInfo(current: searchCurrentMatchIndex + 1, total: searchMatchCount)
-
-        performWebFind(backwards: false)
+        guard !lastSearchText.isEmpty else { return }
+        runFind(.next)
     }
 
     func findPrevious() {
-        guard !lastSearchText.isEmpty, searchMatchCount > 0 else { return }
-
-        searchCurrentMatchIndex = (searchCurrentMatchIndex - 1 + searchMatchCount) % searchMatchCount
-        searchBar?.updateMatchInfo(current: searchCurrentMatchIndex + 1, total: searchMatchCount)
-
-        performWebFind(backwards: true)
+        guard !lastSearchText.isEmpty else { return }
+        runFind(.previous)
     }
 
     func replaceNext(with replaceText: String) {
@@ -358,24 +242,6 @@ extension MPreviewView {
     func replaceAll(with replaceText: String) {
         guard let editArea = getViewController()?.editArea else { return }
         editArea.replaceAll(with: replaceText)
-    }
-
-    private func performWebFind(backwards: Bool) {
-        guard !lastSearchText.isEmpty else { return }
-
-        if #available(macOS 13.0, *) {
-            let config = WKFindConfiguration()
-            config.caseSensitive = false
-            config.backwards = backwards
-            config.wraps = true
-
-            find(lastSearchText, configuration: config) { _ in }
-        } else {
-            let escapedText = lastSearchText.replacingOccurrences(of: "\\", with: "\\\\")
-                .replacingOccurrences(of: "'", with: "\\'")
-            let script = "window.find('\(escapedText)', false, \(backwards ? "true" : "false"), true, false, false, false);"
-            evaluateJavaScript(script, completionHandler: nil)
-        }
     }
 
     private func focusFirstPreviewMatch(with text: String) {
@@ -427,29 +293,115 @@ extension MPreviewView {
             """
     }
 
-    func clearSearchHighlights() {
-        let script = "window.getSelection().removeAllRanges();"
-        evaluateJavaScript(script, completionHandler: nil)
+    /// Finds `text` in what the note's body shows, ignoring case and accents
+    /// as the editor's find does, and answers `[current, total]`, counted
+    /// from one. The hidden table of contents and the copy of a formula kept
+    /// for screen readers are left out. All matches are highlighted and the
+    /// current one more strongly (`::highlight` in base.css), which touches no
+    /// element; before Safari 17.2 the current one is selected instead.
+    static func findScript(for text: String, move: FindMove) -> String {
+        #"""
+        (function() {
+            const move = \#(move.rawValue);
+            const fold = (s) => s.replace(/[\u00C0-\u024F\u1E00-\u1EFF]/g, (c) => c.normalize('NFD')[0]);
+            const query = fold(\#(HtmlManager.jsStringLiteral(text)));
+            const root = document.getElementById('write') || document.body;
+            if (!query || !root) { return [0, 0]; }
+
+            // One string of the shown text, a break character between blocks,
+            // so a match can cross `<b>` and a highlighted token but not a paragraph.
+            const styles = new Map();
+            const styleOf = (el) => {
+                let known = styles.get(el);
+                if (!known) {
+                    const style = getComputedStyle(el);
+                    const inline = /^(inline|contents|ruby)/.test(style.display) && el !== root;
+                    known = {
+                        block: inline ? styleOf(el.parentElement).block : el,
+                        shown: style.visibility === 'visible' && (style.display === 'contents' || el.getClientRects().length > 0)
+                    };
+                    styles.set(el, known);
+                }
+                return known;
+            };
+            const skipped = 'script, style, nav.toc-nav, .footnote-popover, .katex-mathml';
+            const nodes = [], starts = [];
+            let all = '', block = null;
+            const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+            while (walker.nextNode()) {
+                const node = walker.currentNode;
+                if (node.nodeType !== Node.TEXT_NODE) {
+                    if (node.nodeName === 'BR') { all += '\0'; }
+                    continue;
+                }
+                const parent = node.parentElement;
+                const style = styleOf(parent);
+                if (!style.shown || (parent.closest(skipped) && !parent.closest('.markmap-foreign'))) { continue; }
+                if (style.block !== block) { all += '\0'; block = style.block; }
+                nodes.push(node);
+                starts.push(all.length);
+                all += node.data;
+            }
+
+            const pattern = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+            const ranges = [];
+            let at = 0;
+            for (const match of fold(all).matchAll(new RegExp(pattern, 'giu'))) {
+                const end = match.index + match[0].length;
+                while (at + 1 < nodes.length && starts[at + 1] <= match.index) { at += 1; }
+                let last = at;
+                while (last + 1 < nodes.length && starts[last + 1] < end) { last += 1; }
+                const range = document.createRange();
+                range.setStart(nodes[at], match.index - starts[at]);
+                range.setEnd(nodes[last], end - starts[last]);
+                // Text in a closed `<details>` has no box of its own.
+                if (range.getClientRects().length) { ranges.push(range); }
+            }
+
+            const highlights = window.CSS && CSS.highlights && window.Highlight ? CSS.highlights : null;
+            if (highlights) {
+                highlights.delete('miaoyan-find');
+                highlights.delete('miaoyan-find-current');
+            }
+            const total = ranges.length;
+            const before = window.__miaoyanFind;
+            let index = before && before.query === query ? before.index + (move || 0) : 0;
+            index = move ? (index + total) % (total || 1) : Math.max(0, Math.min(index, total - 1));
+            window.__miaoyanFind = { query, index };
+            if (move !== null || !total) { window.getSelection().removeAllRanges(); }
+            if (!total) { return [0, 0]; }
+
+            const current = ranges[index];
+            if (highlights) {
+                highlights.set('miaoyan-find', new Highlight(...ranges.filter((range) => range !== current)));
+                highlights.set('miaoyan-find-current', new Highlight(current));
+            } else {
+                window.getSelection().addRange(current);
+            }
+            if (move === null) { return [index + 1, total]; }
+
+            // Sideways first, for a match far along a wide table or code line.
+            for (let el = current.startContainer.parentElement; el && el !== root; el = el.parentElement) {
+                if (el.scrollWidth <= el.clientWidth || !/auto|scroll/.test(getComputedStyle(el).overflowX)) { continue; }
+                const box = el.getBoundingClientRect(), rect = current.getBoundingClientRect();
+                if (rect.left < box.left || rect.right > box.right) { el.scrollLeft += rect.left - box.left - box.width / 3; }
+            }
+            const rect = current.getBoundingClientRect();
+            if (rect.top < 60 || rect.bottom > window.innerHeight - 20) {
+                window.scrollBy(0, (rect.top + rect.bottom - window.innerHeight) / 2);
+            }
+            return [index + 1, total];
+        })();
+        """#
     }
 
-    private func resetSearchSelection(completion: @escaping () -> Void) {
-        let script = """
-            (function() {
-                const selection = window.getSelection();
-                if (!selection) { return false; }
-                const root = document.body || document.documentElement;
-                if (!root) { return false; }
-                const range = document.createRange();
-                range.selectNodeContents(root);
-                range.collapse(true);
-                selection.removeAllRanges();
-                selection.addRange(range);
-                return true;
-            })();
-            """
-        evaluateJavaScript(script) { _, _ in
-            completion()
-        }
+    static let clearFindHighlightsScript = """
+        if (window.CSS && CSS.highlights) { CSS.highlights.delete('miaoyan-find'); CSS.highlights.delete('miaoyan-find-current'); }
+        delete window.__miaoyanFind;
+        """
+
+    func clearSearchHighlights() {
+        evaluateJavaScript("window.getSelection().removeAllRanges(); \(Self.clearFindHighlightsScript) true;", completionHandler: nil)
     }
 
     /// Scrolls the standalone preview to the first match of the active sidebar /

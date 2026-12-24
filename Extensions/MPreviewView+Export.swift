@@ -316,16 +316,25 @@ extension MPreviewView {
         """
     }
 
-    /// Keeps the page's selection aside and clears it, for a snapshot.
+    /// Keeps the page's selection and find highlights aside and clears them, for a snapshot.
     static let selectionClearScript = """
         var s = window.getSelection(); window.__miaoyanExportRanges = [];
         for (var i = 0; i < s.rangeCount; i++) window.__miaoyanExportRanges.push(s.getRangeAt(i));
         s.removeAllRanges();
+        window.__miaoyanExportHighlights = [];
+        if (window.CSS && CSS.highlights) {
+            ['miaoyan-find', 'miaoyan-find-current'].forEach(function(name) {
+                if (CSS.highlights.has(name)) window.__miaoyanExportHighlights.push([name, CSS.highlights.get(name)]);
+                CSS.highlights.delete(name);
+            });
+        }
         """
 
-    /// Gives back the selection `selectionClearScript` kept aside.
+    /// Gives back what `selectionClearScript` kept aside.
     static let selectionRestoreScript = """
         (function() {
+            var found = window.__miaoyanExportHighlights; delete window.__miaoyanExportHighlights;
+            (found || []).forEach(function(entry) { CSS.highlights.set(entry[0], entry[1]); });
             var kept = window.__miaoyanExportRanges; delete window.__miaoyanExportRanges;
             if (!kept || !kept.length) return;
             var s = window.getSelection(); s.removeAllRanges();

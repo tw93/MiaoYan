@@ -687,6 +687,24 @@ img.border {
   }
 }
 
+/* Find in the preview: every match in the editor's match colour
+   (Theme.searchMatch), the current one stronger. */
+::highlight(miaoyan-find) {
+  background-color: rgba(28, 93, 51, 0.18);
+}
+
+::highlight(miaoyan-find-current) {
+  background-color: rgba(28, 93, 51, 0.42);
+}
+
+.darkmode ::highlight(miaoyan-find) {
+  background-color: rgba(84, 197, 159, 0.22);
+}
+
+.darkmode ::highlight(miaoyan-find-current) {
+  background-color: rgba(84, 197, 159, 0.5);
+}
+
 /* ==================== Split-mode chrome ====================
  * Toggled by MPreviewView.setSplitChrome via JS classList. When the host
  * pane is part of MiaoYan's side-by-side editor view, the editor's macOS
