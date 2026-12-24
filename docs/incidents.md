@@ -239,3 +239,5 @@ note which rows it finds. `Introduced` is kept when known, for the time a defect
 | I-205 | 2026-12-24 | Mac: with the chosen notes folder missing, another library opened without a word (review) | unknown | aa52b186 | unit | `testAMissingLibraryIsNeverReplacedByTheDefaultOne` |
 | I-206 | 2026-12-24 | `miao search` read the query as a pattern when ripgrep was not installed (review) | ad4a2e30 | 52b1e1fd | unit | `test_a_query_is_text_and_not_a_pattern` |
 | I-207 | 2026-12-24 | Mac: text typed in a note whose name another file had just taken went over that file (review) | unknown | 69cb3efb | unit | `testTextTypedGoesToItsOwnFileWhenItsNameIsTakenByAnother` |
+| I-208 | 2026-12-25 | Mac: opened from preview with the note list hidden, a second note showed the first one's text in the editor and took no typing (review) | 90399d1a | fa3aab96 | unit | `testAListHiddenSinceLaunchHoldsItsRows` |
+| I-209 | 2026-12-25 | Mac: the find bar lay over the note list in a narrow split pane (review) | unknown | 17d985d7 | unit | `testTheFindBarStaysInsideANarrowPane` |
