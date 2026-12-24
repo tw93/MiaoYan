@@ -781,12 +781,22 @@ final class EditorMenuRoutingTests: XCTestCase {
         XCTAssertFalse(vc.isNotelistVisible)
     }
 
+    /// Taking the autosave name back reads the saved columns, and those of
+    /// an earlier run with the list hidden closed it again.
+    @MainActor
+    private func forgetSavedColumns() {
+        for name in [ViewController.sidebarSplitAutosaveName, ViewController.noteListSplitAutosaveName] {
+            UserDefaults.standard.removeObject(forKey: "NSSplitView Subview Frames \(name)")
+        }
+    }
+
     /// I-68 on a real quit: opening the columns in applicationWillTerminate
     /// changed the window but not the saved positions, since AppKit writes
     /// them on a later turn of the run loop the quitting app never reaches.
     /// The presentation must keep its collapsed columns out of the autosave.
     @MainActor
     func testAPresentationKeepsItsCollapsedColumnsOutOfTheSavedLayout() throws {
+        forgetSavedColumns()
         let vc = try XCTUnwrap(ViewController.shared(), "the test host opened no storyboard window")
         let sidebarWasVisible = vc.isSidebarVisible
         let listWasVisible = vc.isNotelistVisible
@@ -817,6 +827,7 @@ final class EditorMenuRoutingTests: XCTestCase {
     /// re-reading their autosave brought them back.
     @MainActor
     func testASecondPresentationOnTopKeepsTheFirstOnesColumns() throws {
+        forgetSavedColumns()
         let vc = try XCTUnwrap(ViewController.shared(), "the test host opened no storyboard window")
         let sidebarWasVisible = vc.isSidebarVisible
         let listWasVisible = vc.isNotelistVisible

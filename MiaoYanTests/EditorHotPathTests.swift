@@ -474,16 +474,6 @@ final class EditorHotPathTests: XCTestCase {
         XCTAssertFalse(manager.hasUnlaidCharacters(before: storage.mutableString.range(of: "\n\n## Chapter 1").location), "the inserted table is laid out")
         XCTAssertLessThan(elapsed, 30, "the expansion does not lay out the whole note")
     }
-}
-
-extension NSLayoutManager {
-    /// Whether some character before `location` has not been laid out yet.
-    fileprivate func hasUnlaidCharacters(before location: Int) -> Bool {
-        var glyphIndex = 0
-        var characterIndex = 0
-        getFirstUnlaidCharacterIndex(&characterIndex, glyphIndex: &glyphIndex)
-        return characterIndex < location
-    }
 
     /// With the list hidden since launch the table never drew, and took no rows.
     @MainActor
@@ -500,5 +490,15 @@ extension NSLayoutManager {
         table.noteList = ["one", "two"].map { Note(url: project.url.appendingPathComponent("\($0).md"), with: project) }
         table.reloadData()
         XCTAssertEqual(table.numberOfRows, 2)
+    }
+}
+
+extension NSLayoutManager {
+    /// Whether some character before `location` has not been laid out yet.
+    fileprivate func hasUnlaidCharacters(before location: Int) -> Bool {
+        var glyphIndex = 0
+        var characterIndex = 0
+        getFirstUnlaidCharacterIndex(&characterIndex, glyphIndex: &glyphIndex)
+        return characterIndex < location
     }
 }
