@@ -316,44 +316,10 @@ input[type='checkbox'] {
   border: 1px solid var(--border-color);
 }
 
-/* ==================== Code Line Numbers ==================== */
+/* ==================== Code Blocks ==================== */
 pre code,
 .heti pre code {
   background-color: transparent;
-}
-
-pre .hljs-ln,
-.heti pre .hljs-ln {
-  border: none;
-  width: 100%;
-}
-
-pre .hljs-ln td,
-.heti pre .hljs-ln td {
-  border: none;
-  background: transparent !important;
-  padding: 0;
-}
-
-pre .hljs-ln tr,
-.heti pre .hljs-ln tr,
-pre .hljs-ln-line,
-.heti pre .hljs-ln-line {
-  background: transparent !important;
-}
-
-pre .hljs-ln-numbers,
-.heti pre .hljs-ln-numbers {
-  user-select: none;
-  color: var(--border-color);
-  opacity: 0.7;
-  padding: 0 12px 0 0;
-  text-align: right;
-}
-
-pre .hljs-ln-code,
-.heti pre .hljs-ln-code {
-  padding-left: 12px;
 }
 
 pre code,
@@ -362,14 +328,6 @@ pre code.hljs {
   display: block;
   background: transparent !important;
   color: var(--text-color);
-}
-
-pre table.hljs-ln,
-.heti pre table.hljs-ln {
-  width: 100%;
-  border: none;
-  margin: 0;
-  background: transparent;
 }
 
 /* ==================== Syntax Highlighting ==================== */
@@ -673,17 +631,12 @@ img.border {
   }
 
   .heti sup:target,
-  .heti sup a:target,
-  .heti .heti-fn li:target {
+  .heti sup a:target {
     background-color: #3a6188;
   }
 
   .heti u[title] {
     border-block-end-color: rgba(255, 255, 255, 0.54);
-  }
-
-  .heti .heti-fn {
-    border-block-start-color: var(--border-color);
   }
 }
 

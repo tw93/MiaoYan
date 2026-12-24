@@ -123,17 +123,12 @@
 }
 
 .darkmode .heti sup:target,
-.darkmode .heti sup a:target,
-.darkmode .heti .heti-fn li:target {
+.darkmode .heti sup a:target {
   background-color: #3a6188;
 }
 
 .darkmode .heti u[title] {
   border-block-end-color: rgba(255, 255, 255, 0.54);
-}
-
-.darkmode .heti .heti-fn {
-  border-block-start-color: var(--border-color);
 }
 
 .darkmode .lightense-backdrop {
