@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Couldn't restore %d note(s) from the Trash</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Impossible de restaurer %d note de la corbeille</string>
+			<key>other</key>
+			<string>Impossible de restaurer %d notes de la corbeille</string>
+		</dict>
+	</dict>
+	<key>Couldn't move %d note(s) to Trash</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Impossible de placer %d note dans la corbeille</string>
+			<key>other</key>
+			<string>Impossible de placer %d notes dans la corbeille</string>
+		</dict>
+	</dict>
+	<key>Move %d note(s) to the system Trash?</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Placer %d note dans la corbeille du système ?</string>
+			<key>other</key>
+			<string>Placer %d notes dans la corbeille du système ?</string>
+		</dict>
+	</dict>
+	<key>Move %d unused attachment(s) to Trash?</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Placer %d pièce jointe inutilisée dans la corbeille ?</string>
+			<key>other</key>
+			<string>Placer %d pièces jointes inutilisées dans la corbeille ?</string>
+		</dict>
+	</dict>
+	<key>Moved %d unused attachment(s) to Trash</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d pièce jointe inutilisée placée dans la corbeille</string>
+			<key>other</key>
+			<string>%d pièces jointes inutilisées placées dans la corbeille</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

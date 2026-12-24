@@ -404,7 +404,7 @@ final class HtmlManagerTests: XCTestCase {
                 UserDefaults.standard.removeObject(forKey: "defaultLanguage")
             }
         }
-        let expected: [(LanguageType, String?)] = [(.Japanese, "ja"), (.ChineseTC, "zh-Hant"), (.Chinese, "zh-Hans"), (.English, nil)]
+        let expected: [(LanguageType, String?)] = [(.Japanese, "ja"), (.ChineseTC, "zh-Hant"), (.Chinese, "zh-Hans"), (.Korean, "ko"), (.English, nil), (.German, nil), (.French, nil)]
         for (language, lang) in expected {
             UserDefaultsManagement.defaultLanguage = language.rawValue
             let page = try HtmlManager.htmlFromTemplate("<p>x</p>", css: "", currentName: "t")

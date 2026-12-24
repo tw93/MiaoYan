@@ -72,7 +72,7 @@ saveTextStorageContent), retiring removed notes, loadFailed, Trash and the
 removedFromTrashKey marker, iCloud placeholders, symlinked folders and path aliases, folder
 moves, Clean Unused Attachments, frontmatter stripping on every output surface, wikilinks and
 backlinks. Then the menus: every main-menu command and handleKeyDown shortcut works; every .lproj registered in the four
-PBXVariantGroups and every new menu item and toast localised in all four languages. Then error
+PBXVariantGroups and every new menu item and toast localised in all seven languages. Then error
 paths: failures swallowed with try? or print instead of AppDelegate.trackError, writes that do
 not fail closed. Name the user action that triggers each defect.
 ```

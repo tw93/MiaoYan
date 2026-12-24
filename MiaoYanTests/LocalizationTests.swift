@@ -27,6 +27,17 @@ final class LocalizationTests: XCTestCase {
             XCTAssertEqual(I18n.count(key, 1), "¿Mover 1 nota a la Papelera del sistema?")
             XCTAssertEqual(I18n.count(key, 2), "¿Mover 2 notas a la Papelera del sistema?")
         }
+        try withLanguage("de") {
+            XCTAssertEqual(I18n.count(key, 1), "1 Notiz in den Papierkorb des Systems legen?")
+            XCTAssertEqual(I18n.count(key, 2), "2 Notizen in den Papierkorb des Systems legen?")
+        }
+        try withLanguage("fr") {
+            XCTAssertEqual(I18n.count(key, 1), "Placer 1 note dans la corbeille du système\u{202F}?")
+            XCTAssertEqual(I18n.count(key, 2), "Placer 2 notes dans la corbeille du système\u{202F}?")
+        }
+        try withLanguage("ko") {
+            XCTAssertEqual(I18n.count(key, 3), "메모 3개를 시스템 휴지통으로 이동하겠습니까?")
+        }
         try withLanguage("zh-Hans") {
             XCTAssertEqual(I18n.count(key, 3), "将 3 篇笔记移到系统废纸篓？")
         }
@@ -36,6 +47,7 @@ final class LocalizationTests: XCTestCase {
     @MainActor
     func testLabelsUseTheLanguagesColon() throws {
         try withLanguage("en") { XCTAssertEqual(I18n.labeled("Words", "5"), "Words: 5") }
+        try withLanguage("fr") { XCTAssertEqual(I18n.labeled("Words", "5"), "Mots\u{202F}: 5") }
         for code in ["zh-Hans", "zh-Hant", "ja"] {
             try withLanguage(code) {
                 let label = I18n.labeled("Words", "5")
@@ -50,7 +62,7 @@ final class LocalizationTests: XCTestCase {
     @MainActor
     func testShowInfoFormatsInTheInterfaceLanguage() throws {
         let stats = NoteStatistics.measure(String(repeating: "word ", count: 900))
-        for (code, language) in [("zh-Hans", "zh"), ("ja", "ja"), ("es", "es"), ("en", "en")] {
+        for (code, language) in [("zh-Hans", "zh"), ("ja", "ja"), ("es", "es"), ("de", "de"), ("fr", "fr"), ("ko", "ko"), ("en", "en")] {
             try withLanguage(code) {
                 let locale = I18n.currentLocale
                 XCTAssertTrue(locale.identifier.hasPrefix(language), "\(code): \(locale.identifier)")
@@ -89,8 +101,8 @@ final class LocalizationTests: XCTestCase {
     /// language the app lacks hands over to the next one, not to English.
     func testTheSystemLanguageIsReadFromTheWholePreferredList() {
         for (preferred, expected) in [
-            (["ca-ES", "es-ES"], "es"), (["fr", "ja"], "ja"), (["zh-HK"], "zh-Hant"), (["en-CN", "zh-Hans-CN"], "en"),
-            (["zh-Hans-CN"], "zh-Hans"), (["fr"], "en"), (["pt-BR", "de"], "en"),
+            (["ca-ES", "es-ES"], "es"), (["it", "ja"], "ja"), (["zh-HK"], "zh-Hant"), (["en-CN", "zh-Hans-CN"], "en"),
+            (["zh-Hans-CN"], "zh-Hans"), (["it"], "en"), (["pt-BR", "de-AT"], "de"), (["fr-CA"], "fr"), (["ko-KR", "en"], "ko"),
         ] {
             XCTAssertEqual(LanguageType.systemLocalization(preferredLanguages: preferred), expected, "\(preferred)")
         }

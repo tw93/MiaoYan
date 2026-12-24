@@ -1,0 +1,515 @@
+/* Class = "NSMenu"; title = "Sort by"; ObjectID = "05n-RU-nOV"; */
+"05n-RU-nOV.title" = "Trier par";
+
+/* Class = "NSMenuItem"; title = "MiaoYan"; ObjectID = "1Xt-HY-uBw"; */
+"1Xt-HY-uBw.title" = "MiaoYan";
+
+/* Class = "NSMenuItem"; title = "Bold"; ObjectID = "1Yd-6R-e7Y"; */
+"1Yd-6R-e7Y.title" = "Gras";
+
+/* Class = "NSMenu"; title = "Find"; ObjectID = "1b7-l0-nxx"; */
+"1b7-l0-nxx.title" = "Rechercher";
+
+/* Class = "NSMenu"; title = "Quick Input"; ObjectID = "1bu-5n-fpO"; */
+"1bu-5n-fpO.title" = "Saisie rapide";
+
+/* Class = "NSMenuItem"; title = "Title"; ObjectID = "1qV-pJ-ZQT"; */
+"1qV-pJ-ZQT.title" = "Titre";
+
+/* Class = "NSMenuItem"; title = "New"; ObjectID = "2Ci-Yj-aWK"; */
+"2Ci-Yj-aWK.title" = "Nouvelle note";
+
+/* Class = "NSTextFieldCell"; title = "Table View Cell"; ObjectID = "2ZQ-YX-F9M"; */
+"2ZQ-YX-F9M.title" = "Table View Cell";
+
+/* Class = "NSMenuItem"; title = "New Folder"; ObjectID = "3zv-SD-lSX"; */
+"3zv-SD-lSX.title" = "Nouveau dossier";
+
+/* Class = "NSMenuItem"; title = "Find"; ObjectID = "4EN-yA-p0u"; */
+"4EN-yA-p0u.title" = "Rechercher";
+
+/* Class = "NSMenuItem"; title = "Enter Full Screen"; ObjectID = "4J7-dP-txa"; */
+"4J7-dP-txa.title" = "Activer le mode plein écran";
+
+/* Class = "NSMenuItem"; title = "Quit MiaoYan"; ObjectID = "4sb-4s-VLi"; */
+"4sb-4s-VLi.title" = "Quitter MiaoYan";
+
+/* Class = "NSMenuItem"; title = "Edit"; ObjectID = "5QF-Oa-p0T"; */
+"5QF-Oa-p0T.title" = "Édition";
+
+/* Class = "NSMenuItem"; title = "Redo"; ObjectID = "6dh-zS-Vam"; */
+"6dh-zS-Vam.title" = "Rétablir";
+
+/* Class = "NSMenuItem"; title = "Shift Right"; ObjectID = "6f5-hD-IGa"; */
+"6f5-hD-IGa.title" = "Décaler à droite";
+
+/* Class = "NSMenuItem"; title = "Underline"; ObjectID = "6nc-Nb-dtR"; */
+"6nc-Nb-dtR.title" = "Souligné";
+
+/* Class = "NSMenuItem"; title = "Export"; ObjectID = "8LY-2s-GJ7"; */
+"8LY-2s-GJ7.title" = "Exporter";
+
+/* Class = "NSMenuItem"; title = "Copy URL"; ObjectID = "9Fg-2C-7a5"; */
+"9Fg-2C-7a5.title" = "Copier l’URL";
+
+/* Class = "NSMenuItem"; title = "Toggle Presentation"; ObjectID = "9ib-os-JZv"; */
+"9ib-os-JZv.title" = "Activer/désactiver le mode présentation";
+
+/* Class = "NSTextFieldCell"; title = "2/23/11"; ObjectID = "9w3-fa-di3"; */
+"9w3-fa-di3.title" = "2/23/11";
+
+/* Class = "NSMenuItem"; title = "Minimize"; ObjectID = "A5V-Wm-if2"; */
+"A5V-Wm-if2.title" = "Minimiser";
+
+/* Class = "NSMenu"; title = "Main Menu"; ObjectID = "AYu-sK-qS6"; */
+"AYu-sK-qS6.title" = "Menu principal";
+
+/* Class = "NSButton"; ibShadowedToolTip = "Demonstrate"; ObjectID = "AZ7-aG-pPz"; */
+"AZ7-aG-pPz.ibShadowedToolTip" = "Mode présentation";
+
+/* Class = "NSButton"; ibShadowedToolTip = "Format"; ObjectID = "Adc-zl-sqX"; */
+"Adc-zl-sqX.ibShadowedToolTip" = "Mettre en forme";
+
+/* Class = "NSMenuItem"; title = "Always On Top"; ObjectID = "Always-On-Top-Menu"; */
+"Always-On-Top-Menu.title" = "Toujours au premier plan";
+
+/* Class = "NSSearchFieldCell"; placeholderString = "Search"; ObjectID = "B7t-9v-bSk"; */
+"B7t-9v-bSk.placeholderString" = "Rechercher";
+
+/* Class = "NSMenuItem"; title = "Settings…"; ObjectID = "BOF-NM-1cW"; */
+"BOF-NM-1cW.title" = "Réglages…";
+
+/* Class = "NSMenuItem"; title = "Check for Updates"; ObjectID = "BWp-m7-ySj"; */
+"BWp-m7-ySj.title" = "Rechercher les mises à jour";
+
+/* Class = "NSMenu"; title = "Folder"; ObjectID = "BYI-2F-BJo"; */
+"BYI-2F-BJo.title" = "Dossier";
+
+/* Class = "NSButton"; ibShadowedToolTip = "Preview"; ObjectID = "Bn7-FD-jzc"; */
+"Bn7-FD-jzc.ibShadowedToolTip" = "Aperçu";
+
+/* Class = "NSMenuItem"; title = "Code Block"; ObjectID = "CdB-Blk-Mnu"; */
+"CdB-Blk-Mnu.title" = "Bloc de code";
+
+/* Class = "NSMenuItem"; title = "Return to Library"; ObjectID = "Cls-Sgl-Mnu"; */
+"Cls-Sgl-Mnu.title" = "Revenir à la bibliothèque";
+
+/* Class = "NSMenuItem"; title = "Copy Path"; ObjectID = "CpP-01-iTm"; */
+"CpP-01-iTm.title" = "Copier le chemin";
+
+/* Class = "NSMenuItem"; title = "Move"; ObjectID = "CvG-Kp-kdK"; */
+"CvG-Kp-kdK.title" = "Déplacer";
+
+/* Class = "NSMenuItem"; title = "Hide/Show Sidebar"; ObjectID = "DCh-5P-PZe"; */
+"DCh-5P-PZe.title" = "Afficher/masquer la barre latérale";
+
+/* Class = "NSMenuItem"; title = "/table - Table Template"; ObjectID = "DgV-s3-FTw"; */
+"DgV-s3-FTw.title" = "/table - Modèle de tableau";
+
+/* Class = "NSMenuItem"; title = "MiaoYan PPT PDF"; ObjectID = "DhD-mk-T1u"; */
+"DhD-mk-T1u.title" = "MiaoYan PPT PDF";
+
+/* Class = "NSMenuItem"; title = "Duplicate"; ObjectID = "E6I-n5-dsi"; */
+"E6I-n5-dsi.title" = "Dupliquer";
+
+/* Class = "NSMenuItem"; title = "Show in Finder"; ObjectID = "F5A-zs-zwP"; */
+"F5A-zs-zwP.title" = "Afficher dans le Finder";
+
+/* Class = "NSMenuItem"; title = "Zoom"; ObjectID = "FQV-5x-ffs"; */
+"FQV-5x-ffs.title" = "Réduire/agrandir";
+
+/* Class = "NSMenuItem"; title = "Bulleted List"; ObjectID = "Fmt-Bl-Itm"; */
+"Fmt-Bl-Itm.title" = "Liste à puces";
+
+/* Class = "NSMenuItem"; title = "Divider"; ObjectID = "Fmt-Dv-Itm"; */
+"Fmt-Dv-Itm.title" = "Séparateur";
+
+/* Class = "NSMenuItem"; title = "Heading 1"; ObjectID = "Fmt-H1-Itm"; */
+"Fmt-H1-Itm.title" = "Titre 1";
+
+/* Class = "NSMenuItem"; title = "Heading 2"; ObjectID = "Fmt-H2-Itm"; */
+"Fmt-H2-Itm.title" = "Titre 2";
+
+/* Class = "NSMenuItem"; title = "Heading 3"; ObjectID = "Fmt-H3-Itm"; */
+"Fmt-H3-Itm.title" = "Titre 3";
+
+/* Class = "NSMenuItem"; title = "Numbered List"; ObjectID = "Fmt-Nl-Itm"; */
+"Fmt-Nl-Itm.title" = "Liste numérotée";
+
+/* Class = "NSMenuItem"; title = "Quote"; ObjectID = "Fmt-Qt-Itm"; */
+"Fmt-Qt-Itm.title" = "Citation";
+
+/* Class = "NSMenuItem"; title = "Folder"; ObjectID = "Fuh-qO-nt2"; */
+"Fuh-qO-nt2.title" = "Dossier";
+
+/* Class = "NSMenuItem"; title = "Todo"; ObjectID = "FxB-UV-FA4"; */
+"FxB-UV-FA4.title" = "À faire";
+
+/* Class = "NSMenuItem"; title = "Clean Unused Attachments"; ObjectID = "G9H-Lg-TXE"; */
+"G9H-Lg-TXE.title" = "Nettoyer les pièces jointes inutilisées";
+
+/* Class = "NSMenuItem"; title = "Active Window"; ObjectID = "Gaz-Td-mWB"; */
+"Gaz-Td-mWB.title" = "Activer la fenêtre";
+
+/* Class = "NSMenuItem"; title = "HTML"; ObjectID = "Ge6-vi-x3q"; */
+"Ge6-vi-x3q.title" = "HTML";
+
+/* Class = "NSMenuItem"; title = "Image"; ObjectID = "GsA-uj-XlT"; */
+"GsA-uj-XlT.title" = "Image";
+
+/* Class = "NSTableColumn"; headerCell.title = "Library"; ObjectID = "Gwp-vX-YaR"; */
+"Gwp-vX-YaR.headerCell.title" = "Bibliothèque";
+
+/* Class = "NSMenuItem"; title = "/mermaid - Flow Chart"; ObjectID = "H7F-cn-DrH"; */
+"H7F-cn-DrH.title" = "/mermaid - Organigramme";
+
+/* Class = "NSMenuItem"; title = "View"; ObjectID = "H8h-7b-M4v"; */
+"H8h-7b-M4v.title" = "Présentation";
+
+/* Class = "NSMenu"; title = "View"; ObjectID = "HyV-fh-RgO"; */
+"HyV-fh-RgO.title" = "Présentation";
+
+/* Class = "NSWindow"; title = "MiaoYan"; ObjectID = "IQv-IB-iLA"; */
+"IQv-IB-iLA.title" = "MiaoYan";
+
+/* Class = "NSMenuItem"; title = "Shift Left"; ObjectID = "Iba-Po-ajH"; */
+"Iba-Po-ajH.title" = "Décaler à gauche";
+
+/* Class = "NSMenuItem"; title = "Show Info"; ObjectID = "IcI-sb-NY5"; */
+"IcI-sb-NY5.title" = "Lire les informations";
+
+/* Class = "NSMenuItem"; title = "Inline Code"; ObjectID = "InC-Cd-Mnu"; */
+"InC-Cd-Mnu.title" = "Code en ligne";
+
+/* Class = "NSMenuItem"; title = "Strikethrough"; ObjectID = "Jwm-Wb-uwl"; */
+"Jwm-Wb-uwl.title" = "Barré";
+
+/* Class = "NSMenu"; title = "Export"; ObjectID = "LoU-Gc-oM3"; */
+"LoU-Gc-oM3.title" = "Exporter";
+
+/* Class = "NSMenuItem"; title = "Show All"; ObjectID = "M15-Xw-GpW"; */
+"M15-Xw-GpW.title" = "Tout afficher";
+
+/* Class = "NSMenuItem"; title = "/img - Image Tag"; ObjectID = "Mjr-9Q-R9p"; */
+"Mjr-9Q-R9p.title" = "/img - Balise d’image";
+
+/* Class = "NSMenu"; title = "Window"; ObjectID = "MlK-p2-CxF"; */
+"MlK-p2-CxF.title" = "Fenêtre";
+
+/* Class = "NSMenuItem"; title = "Move to…"; ObjectID = "MvF-01-iTm"; */
+"MvF-01-iTm.title" = "Déplacer vers…";
+
+/* Class = "NSTextFieldCell"; title = "Text Cell"; ObjectID = "NiN-n8-Y4W"; */
+"NiN-n8-Y4W.title" = "Text Cell";
+
+/* Class = "NSMenuItem"; title = "Italic"; ObjectID = "O3Z-9P-RfY"; */
+"O3Z-9P-RfY.title" = "Italique";
+
+/* Class = "NSMenuItem"; title = "Open Folder or File…"; ObjectID = "O8Z-cg-XnH"; */
+"O8Z-cg-XnH.title" = "Ouvrir un dossier ou un fichier…";
+
+/* Class = "NSTextFieldCell"; placeholderString = "Enter title"; ObjectID = "O9K-a1-3eu"; */
+"O9K-a1-3eu.placeholderString" = "Saisissez un titre";
+
+/* Class = "NSTextFieldCell"; title = "Title"; ObjectID = "O9K-a1-3eu"; */
+"O9K-a1-3eu.title" = "Titre";
+
+/* Class = "NSMenuItem"; title = "Open in Terminal"; ObjectID = "OiT-01-iTm"; */
+"OiT-01-iTm.title" = "Ouvrir dans Terminal";
+
+/* Class = "NSMenuItem"; title = "Open in Terminal"; ObjectID = "OiT-03-mnu"; */
+"OiT-03-mnu.title" = "Ouvrir dans Terminal";
+
+/* Class = "NSMenuItem"; title = "Find Previous"; ObjectID = "OwM-mh-QMV"; */
+"OwM-mh-QMV.title" = "Rechercher le précédent";
+
+/* Class = "NSTextFieldCell"; title = "Version"; ObjectID = "PM6-HD-5pk"; */
+"PM6-HD-5pk.title" = "Version";
+
+/* Class = "NSMenuItem"; title = "Toggle Preview"; ObjectID = "PdU-Em-Ugm"; */
+"PdU-Em-Ugm.title" = "Afficher/masquer l’aperçu";
+
+/* Class = "NSMenuItem"; title = "Pin Note"; ObjectID = "Pin-Menu-Main"; */
+"Pin-Menu-Main.title" = "Épingler la note";
+
+/* Class = "NSMenuItem"; title = "Open Recent"; ObjectID = "Rec-Opn-Mnu"; */
+"Rec-Opn-Mnu.title" = "Ouvrir l’élément récent";
+
+/* Class = "NSMenu"; title = "Open Recent"; ObjectID = "Rec-Sub-Mnu"; */
+"Rec-Sub-Mnu.title" = "Ouvrir l’élément récent";
+
+/* Class = "NSMenuItem"; title = "Reload Note"; ObjectID = "Rld-Nt-7Xm"; */
+"Rld-Nt-7Xm.title" = "Recharger la note";
+
+/* Class = "NSMenuItem"; title = "Select All"; ObjectID = "Ruw-6m-B2m"; */
+"Ruw-6m-B2m.title" = "Tout sélectionner";
+
+/* Class = "NSMenuItem"; title = "Move to Trash"; ObjectID = "RwR-P0-ycK"; */
+"RwR-P0-ycK.title" = "Placer dans la corbeille";
+
+/* Class = "NSMenuItem"; title = "Jump to Selection"; ObjectID = "S0p-oC-mLd"; */
+"S0p-oC-mLd.title" = "Aller à la sélection";
+
+/* Class = "NSTextFieldCell"; title = "Text Cell"; ObjectID = "SFY-jB-hva"; */
+"SFY-jB-hva.title" = "Text Cell";
+
+/* Class = "NSMenuItem"; title = "Window"; ObjectID = "SdL-vK-KjH"; */
+"SdL-vK-KjH.title" = "Fenêtre";
+
+/* Class = "NSMenuItem"; title = "File"; ObjectID = "SeY-r8-n3w"; */
+"SeY-r8-n3w.title" = "Fichier";
+
+/* Class = "NSMenuItem"; title = "Correct Spelling Automatically"; ObjectID = "Spl-aC-r08"; */
+"Spl-aC-r08.title" = "Corriger l’orthographe automatiquement";
+
+/* Class = "NSMenuItem"; title = "Check Document Now"; ObjectID = "Spl-cD-r04"; */
+"Spl-cD-r04.title" = "Vérifier le document maintenant";
+
+/* Class = "NSMenuItem"; title = "Check Spelling While Typing"; ObjectID = "Spl-cT-r06"; */
+"Spl-cT-r06.title" = "Vérifier l’orthographe lors de la saisie";
+
+/* Class = "NSMenuItem"; title = "Check Grammar with Spelling"; ObjectID = "Spl-gR-r07"; */
+"Spl-gR-r07.title" = "Vérifier la grammaire et l’orthographe";
+
+/* Class = "NSMenuItem"; title = "Spelling and Grammar"; ObjectID = "Spl-mI-r01"; */
+"Spl-mI-r01.title" = "Orthographe et grammaire";
+
+/* Class = "NSMenuItem"; title = "Show Spelling and Grammar"; ObjectID = "Spl-sG-r03"; */
+"Spl-sG-r03.title" = "Afficher l’orthographe et la grammaire";
+
+/* Class = "NSMenu"; title = "Spelling and Grammar"; ObjectID = "Spl-sM-r02"; */
+"Spl-sM-r02.title" = "Orthographe et grammaire";
+
+/* Class = "NSMenuItem"; title = "New Folder"; ObjectID = "SrH-fe-Hog"; */
+"SrH-fe-Hog.title" = "Nouveau dossier";
+
+/* Class = "NSMenuItem"; title = "Rename Folder"; ObjectID = "Tap-iY-hyA"; */
+"Tap-iY-hyA.title" = "Renommer le dossier";
+
+/* Class = "NSMenuItem"; title = "Align Center"; ObjectID = "TbA-Ct-Itm"; */
+"TbA-Ct-Itm.title" = "Centrer";
+
+/* Class = "NSMenuItem"; title = "Align Left"; ObjectID = "TbA-Lf-Itm"; */
+"TbA-Lf-Itm.title" = "Aligner à gauche";
+
+/* Class = "NSMenuItem"; title = "Align Right"; ObjectID = "TbA-Rt-Itm"; */
+"TbA-Rt-Itm.title" = "Aligner à droite";
+
+/* Class = "NSMenuItem"; title = "Delete Column"; ObjectID = "TbC-Dl-Itm"; */
+"TbC-Dl-Itm.title" = "Supprimer la colonne";
+
+/* Class = "NSMenuItem"; title = "Insert Column Left"; ObjectID = "TbC-Lf-Itm"; */
+"TbC-Lf-Itm.title" = "Insérer une colonne à gauche";
+
+/* Class = "NSMenuItem"; title = "Insert Column Right"; ObjectID = "TbC-Rt-Itm"; */
+"TbC-Rt-Itm.title" = "Insérer une colonne à droite";
+
+/* Class = "NSMenuItem"; title = "Insert Row Above"; ObjectID = "TbR-Ab-Itm"; */
+"TbR-Ab-Itm.title" = "Insérer un rang au-dessus";
+
+/* Class = "NSMenuItem"; title = "Insert Row Below"; ObjectID = "TbR-Bl-Itm"; */
+"TbR-Bl-Itm.title" = "Insérer un rang en dessous";
+
+/* Class = "NSMenuItem"; title = "Delete Row"; ObjectID = "TbR-Dl-Itm"; */
+"TbR-Dl-Itm.title" = "Supprimer le rang";
+
+/* Class = "NSMenuItem"; title = "Table"; ObjectID = "Tbl-Mn-Itm"; */
+"Tbl-Mn-Itm.title" = "Tableau";
+
+/* Class = "NSMenu"; title = "Table"; ObjectID = "Tbl-Mn-Sub"; */
+"Tbl-Mn-Sub.title" = "Tableau";
+
+/* Class = "NSMenuItem"; title = "Toggle Split View"; ObjectID = "Tgl-Spl-View"; */
+"Tgl-Spl-View.title" = "Activer/désactiver la vue fractionnée";
+
+/* Class = "NSMenuItem"; title = "Table of Contents"; ObjectID = "Tgl-TOC-Menu"; */
+"Tgl-TOC-Menu.title" = "Table des matières";
+
+/* Class = "NSMenuItem"; title = "Move to Trash"; ObjectID = "TjZ-PX-YVo"; */
+"TjZ-PX-YVo.title" = "Placer dans la corbeille";
+
+/* Class = "NSMenuItem"; title = "PDF"; ObjectID = "UcZ-Ne-qv1"; */
+"UcZ-Ne-qv1.title" = "PDF";
+
+/* Class = "NSMenu"; title = "Edit"; ObjectID = "W48-6f-4Dl"; */
+"W48-6f-4Dl.title" = "Édition";
+
+/* Class = "NSMenuItem"; title = "Hide/Show Note List"; ObjectID = "WHt-T4-l9c"; */
+"WHt-T4-l9c.title" = "Afficher/masquer la liste des notes";
+
+/* Class = "NSMenuItem"; title = "Paste and Match Style"; ObjectID = "WeT-3V-zwk"; */
+"WeT-3V-zwk.title" = "Coller et adapter le style";
+
+/* Class = "NSMenuItem"; title = "Word"; ObjectID = "Wrd-Ex-Mnu"; */
+"Wrd-Ex-Mnu.title" = "Word";
+
+/* Class = "NSMenuItem"; title = "Rename"; ObjectID = "XBB-Sr-T1D"; */
+"XBB-Sr-T1D.title" = "Renommer";
+
+/* Class = "NSMenuItem"; title = "Find…"; ObjectID = "Xz5-n4-O0W"; */
+"Xz5-n4-O0W.title" = "Rechercher…";
+
+/* Class = "NSMenuItem"; title = "Find and Replace…"; ObjectID = "YEy-JH-Tfz"; */
+"YEy-JH-Tfz.title" = "Rechercher et remplacer…";
+
+/* Class = "NSMenuItem"; title = "/fold - Collapsible Section"; ObjectID = "YFF-9q-sOk"; */
+"YFF-9q-sOk.title" = "/fold - Section repliable";
+
+/* Class = "NSViewController"; title = "About MiaoYan"; ObjectID = "YNW-vn-A3h"; */
+"YNW-vn-A3h.title" = "À propos de MiaoYan";
+
+/* Class = "NSButton"; ibShadowedToolTip = "New Project"; ObjectID = "Yei-Or-qiI"; */
+"Yei-Or-qiI.ibShadowedToolTip" = "Nouveau dossier";
+
+/* Class = "NSMenuItem"; title = "Zoom In"; ObjectID = "Zoom-In-Menu"; */
+"Zoom-In-Menu.title" = "Agrandir";
+
+/* Class = "NSMenuItem"; title = "Zoom Out"; ObjectID = "Zoom-Out-Menu"; */
+"Zoom-Out-Menu.title" = "Réduire";
+
+/* Class = "NSMenuItem"; title = "Actual Size"; ObjectID = "Zoom-Reset-Menu"; */
+"Zoom-Reset-Menu.title" = "Taille réelle";
+
+/* Class = "NSTextFieldCell"; title = "Copyright © 2026 Tw93"; ObjectID = "ad2-SL-Pni"; */
+"ad2-SL-Pni.title" = "Copyright © 2026 Tw93";
+
+/* Class = "NSMenuItem"; title = "Hide MiaoYan"; ObjectID = "bxj-82-bcY"; */
+"bxj-82-bcY.title" = "Masquer MiaoYan";
+
+/* Class = "NSMenuItem"; title = "Link"; ObjectID = "cnW-gr-ceF"; */
+"cnW-gr-ceF.title" = "Lien";
+
+/* Class = "NSMenuItem"; title = "Modification date"; ObjectID = "dCc-l5-XB2"; */
+"dCc-l5-XB2.title" = "Date de modification";
+
+/* Class = "NSMenuItem"; title = "Undo"; ObjectID = "dRJ-4n-Yzg"; */
+"dRJ-4n-Yzg.title" = "Annuler";
+
+/* Class = "NSMenuItem"; title = "Export"; ObjectID = "e9r-bH-IZj"; */
+"e9r-bH-IZj.title" = "Exporter";
+
+/* Class = "NSMenuItem"; title = "Creation date"; ObjectID = "eTL-dh-GvM"; */
+"eTL-dh-GvM.title" = "Date de création";
+
+/* Class = "NSMenuItem"; title = "Move to Trash"; ObjectID = "fHG-zk-g0k"; */
+"fHG-zk-g0k.title" = "Placer dans la corbeille";
+
+/* Class = "NSMenuItem"; title = "/time - Current Time"; ObjectID = "fWx-6p-Qn4"; */
+"fWx-6p-Qn4.title" = "/time - Heure actuelle";
+
+/* Class = "NSMenuItem"; title = "New Subfolder"; ObjectID = "foQ-7O-92Z"; */
+"foQ-7O-92Z.title" = "Nouveau sous-dossier";
+
+/* Class = "NSMenuItem"; title = "Rename Folder"; ObjectID = "fzU-ZR-Ubv"; */
+"fzU-ZR-Ubv.title" = "Renommer le dossier";
+
+/* Class = "NSMenuItem"; title = "Hide Others"; ObjectID = "gJ8-Jq-hrI"; */
+"gJ8-Jq-hrI.title" = "Masquer les autres";
+
+/* Class = "NSMenuItem"; title = "Paste"; ObjectID = "gVA-U4-sdL"; */
+"gVA-U4-sdL.title" = "Coller";
+
+/* Class = "NSMenuItem"; title = "About MiaoYan"; ObjectID = "gXN-Ca-moU"; */
+"gXN-Ca-moU.title" = "À propos de MiaoYan";
+
+/* Class = "NSMenuItem"; title = "Show in Finder"; ObjectID = "goN-LO-L7l"; */
+"goN-LO-L7l.title" = "Afficher dans le Finder";
+
+/* Class = "NSMenuItem"; title = "Search"; ObjectID = "hPY-aY-QOE"; */
+"hPY-aY-QOE.title" = "Rechercher";
+
+/* Class = "NSMenuItem"; title = "/task - Task List"; ObjectID = "i2U-Vk-5TZ"; */
+"i2U-Vk-5TZ.title" = "/task - Liste de tâches";
+
+/* Class = "NSMenu"; title = "Format"; ObjectID = "iRO-fj-L79"; */
+"iRO-fj-L79.title" = "Format";
+
+/* Class = "NSMenuItem"; title = "Format"; ObjectID = "ieJ-a6-SUU"; */
+"ieJ-a6-SUU.title" = "Mettre en forme";
+
+/* Class = "NSMenuItem"; title = "Import"; ObjectID = "imP-fl-mn1"; */
+"imP-fl-mn1.title" = "Importer";
+
+/* Class = "NSMenuItem"; title = "Pin/Unpin"; ObjectID = "jFN-Dp-LON"; */
+"jFN-Dp-LON.title" = "Épingler/détacher";
+
+/* Class = "NSMenuItem"; title = "Rename"; ObjectID = "jLq-8F-n0X"; */
+"jLq-8F-n0X.title" = "Renommer";
+
+/* Class = "NSMenuItem"; title = "Close"; ObjectID = "kIy-TN-XMS"; */
+"kIy-TN-XMS.title" = "Fermer";
+
+/* Class = "NSMenuItem"; title = "/video - Video Tag"; ObjectID = "l86-r1-q1S"; */
+"l86-r1-q1S.title" = "/video - Balise vidéo";
+
+/* Class = "NSTextFieldCell"; title = "MiaoYan"; ObjectID = "mj8-mU-0W4"; */
+"mj8-mU-0W4.title" = "MiaoYan";
+
+/* Class = "NSMenuItem"; title = "/markmap - Mind Map"; ObjectID = "nCA-V8-jEl"; */
+"nCA-V8-jEl.title" = "/markmap - Carte mentale";
+
+/* Class = "NSMenuItem"; title = "Open Source Licenses"; ObjectID = "oSL-mN-iTm"; */
+"oSL-mN-iTm.title" = "Licences open source";
+
+/* Class = "NSMenuItem"; title = "Format"; ObjectID = "pEY-cr-bnn"; */
+"pEY-cr-bnn.title" = "Format";
+
+/* Class = "NSMenuItem"; title = "Duplicate"; ObjectID = "pnm-dP-GKO"; */
+"pnm-dP-GKO.title" = "Dupliquer";
+
+/* Class = "NSMenuItem"; title = "Find Next"; ObjectID = "q09-fT-Sye"; */
+"q09-fT-Sye.title" = "Rechercher le suivant";
+
+/* Class = "NSMenuItem"; title = "Main Window"; ObjectID = "qZf-Xp-kDW"; */
+"qZf-Xp-kDW.title" = "Fenêtre principale";
+
+/* Class = "NSWindow"; title = "Window"; ObjectID = "qod-hp-9wd"; */
+"qod-hp-9wd.title" = "Fenêtre";
+
+/* Class = "NSMenuItem"; title = "Sort by"; ObjectID = "rHB-xF-GgG"; */
+"rHB-xF-GgG.title" = "Trier par";
+
+/* Class = "NSMenuItem"; title = "Reveal in Finder"; ObjectID = "rXU-X3-UjC"; */
+"rXU-X3-UjC.title" = "Afficher dans le Finder";
+
+/* Class = "NSMenuItem"; title = "/plantuml - UML Diagram"; ObjectID = "raS-V6-70A"; */
+"raS-V6-70A.title" = "/plantuml - Diagramme UML";
+
+/* Class = "NSMenuItem"; title = "Bring All to Front"; ObjectID = "s6A-tQ-Sbe"; */
+"s6A-tQ-Sbe.title" = "Tout ramener au premier plan";
+
+/* Class = "NSMenuItem"; title = "Clean Typography"; ObjectID = "tyC-le-mn1"; */
+"tyC-le-mn1.title" = "Nettoyer la typographie";
+
+/* Class = "NSMenu"; title = "File"; ObjectID = "uMZ-sI-7ja"; */
+"uMZ-sI-7ja.title" = "Fichier";
+
+/* Class = "NSMenu"; title = "MiaoYan"; ObjectID = "uQy-DD-JDr"; */
+"uQy-DD-JDr.title" = "MiaoYan";
+
+/* Class = "NSMenuItem"; title = "Cut"; ObjectID = "uRl-iY-unG"; */
+"uRl-iY-unG.title" = "Couper";
+
+/* Class = "NSMenuItem"; title = "MiaoYan PPT"; ObjectID = "uUS-sg-zGt"; */
+"uUS-sg-zGt.title" = "MiaoYan PPT";
+
+/* Class = "NSTextFieldCell"; title = "MiaoYan"; ObjectID = "v9A-ZO-AAb"; */
+"v9A-ZO-AAb.title" = "MiaoYan";
+
+/* Class = "NSMenuItem"; title = "Copy"; ObjectID = "x3v-GG-iWU"; */
+"x3v-GG-iWU.title" = "Copier";
+
+/* Class = "NSMenuItem"; title = "Reveal in Finder"; ObjectID = "xSO-lW-k8f"; */
+"xSO-lW-k8f.title" = "Afficher dans le Finder";
+
+/* Class = "NSMenuItem"; title = "Quick Input"; ObjectID = "xgO-jF-1ab"; */
+"xgO-jF-1ab.title" = "Saisie rapide";
+
+/* Class = "NSTextFieldCell"; title = "Name"; ObjectID = "y7T-Rc-etT"; */
+"y7T-Rc-etT.title" = "Nom";
+
+/* Class = "NSMenuItem"; title = "Descending"; ObjectID = "ytU-K8-Ilj"; */
+"ytU-K8-Ilj.title" = "Décroissant";
+
+/* Class = "NSMenuItem"; title = "Ascending"; ObjectID = "yw9-Qh-ngF"; */
+"yw9-Qh-ngF.title" = "Croissant";

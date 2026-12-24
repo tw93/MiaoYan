@@ -48,7 +48,7 @@ final class GeneralPrefsViewController: BasePrefsViewController {
         languageDropdown = PrefsDropdown()
         languageDropdown.target = self
         languageDropdown.action = #selector(languageChanged(_:))
-        for language in [LanguageType.Chinese, .English, .Japanese, .ChineseTC] {
+        for language in [LanguageType.Chinese, .English, .Japanese, .ChineseTC, .German, .French, .Korean] {
             languageDropdown.addOption(language.description, value: language.rawValue)
         }
         languageRestartButton = makeRestartButton()

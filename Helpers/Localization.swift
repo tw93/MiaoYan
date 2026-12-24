@@ -41,7 +41,7 @@ enum I18n {
     }
 
     /// "Words: 12", with the full-width colon Chinese and Japanese use
-    /// (the "%@: %@" key is "%@：%@" there).
+    /// (the "%@: %@" key is "%@：%@" there) and the space French puts before it.
     static func labeled(_ key: String, _ value: String) -> String {
         String(format: str("%@: %@"), str(key), value)
     }
@@ -57,9 +57,10 @@ enum I18n {
         return NoteListDate.displayLocale(language: language)
     }
 
-    /// A counted string. English and Spanish take their singular and plural
-    /// from Localizable.stringsdict (`1 note`, `2 notes`); the other
-    /// languages have one form and read the .strings value.
+    /// A counted string. English, Spanish, German and French take their
+    /// singular and plural from Localizable.stringsdict (`1 note`,
+    /// `2 notes`); the other languages have one form and read the .strings
+    /// value.
     static func count(_ key: String, _ n: Int) -> String {
         let locale = bundle.preferredLocalizations.first.map(Locale.init(identifier:)) ?? .current
         return String(format: str(key), locale: locale, n)

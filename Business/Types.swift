@@ -82,6 +82,9 @@ enum LanguageType: Int {
     case English = 0x01
     case Japanese = 0x02
     case ChineseTC = 0x03
+    case German = 0x04
+    case French = 0x05
+    case Korean = 0x06
 
     @MainActor
     var description: String {
@@ -90,6 +93,9 @@ enum LanguageType: Int {
         case 0x01: return "English"
         case 0x02: return "日本語"
         case 0x03: return "繁體中文"
+        case 0x04: return "Deutsch"
+        case 0x05: return "Français"
+        case 0x06: return "한국어"
         default: return "简体中文"
         }
     }
@@ -110,6 +116,9 @@ enum LanguageType: Int {
         case "zh-Hans": return .Chinese
         case "zh-Hant": return .ChineseTC
         case "ja": return .Japanese
+        case "de": return .German
+        case "fr": return .French
+        case "ko": return .Korean
         default: return .English
         }
     }
@@ -117,7 +126,7 @@ enum LanguageType: Int {
     /// The interface language macOS picks for this app from the whole list of
     /// preferred languages, as it does for the storyboard's menus, so toasts
     /// and settings agree with them: `["ca-ES", "es-ES"]` is Spanish and
-    /// `["fr", "ja"]` Japanese, where reading only the first gave English.
+    /// `["it", "ja"]` Japanese, where reading only the first gave English.
     /// English when none of the list is one the app has.
     nonisolated static func systemLocalization(
         preferredLanguages: [String] = Locale.preferredLanguages, in bundle: Bundle = .main
@@ -135,7 +144,8 @@ enum LanguageType: Int {
         case .Chinese: return "zh-Hans"
         case .ChineseTC: return "zh-Hant"
         case .Japanese: return "ja"
-        case .English: return nil
+        case .Korean: return "ko"
+        case .English, .German, .French: return nil
         }
     }
 
@@ -145,6 +155,9 @@ enum LanguageType: Int {
         case 0x01: return "en"
         case 0x02: return "ja"
         case 0x03: return "zh-Hant"
+        case 0x04: return "de"
+        case 0x05: return "fr"
+        case 0x06: return "ko"
         default: return "zh-Hans"
         }
     }

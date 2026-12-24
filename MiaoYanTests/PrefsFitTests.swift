@@ -18,8 +18,8 @@ final class PrefsFitTests: XCTestCase {
             }
         }
         let spanish = try XCTUnwrap(Bundle.main.path(forResource: "es", ofType: "lproj").flatMap(Bundle.init(path:)))
-        for language in ["zh-Hans", "en", "ja", "zh-Hant", "es"] {
-            if let type = [LanguageType.Chinese, .English, .Japanese, .ChineseTC].first(where: { $0.code == language }) {
+        for language in ["zh-Hans", "en", "ja", "zh-Hant", "es", "de", "fr", "ko"] {
+            if let type = [LanguageType.Chinese, .English, .Japanese, .ChineseTC, .German, .French, .Korean].first(where: { $0.code == language }) {
                 UserDefaultsManagement.defaultLanguage = type.rawValue
                 I18n.overrideBundle = nil
             } else {

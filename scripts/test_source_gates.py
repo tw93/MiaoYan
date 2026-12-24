@@ -257,12 +257,22 @@ def strip_swift_comments(text):
     return "".join(out)
 
 
-def parse_strings_file(path):
+def strings_table(path):
     text = strip_swift_comments(path.read_text("utf-8"))
-    keys = set()
-    for match in re.finditer(r'"((?:\\.|[^"\\])*)"\s*=\s*"((?:\\.|[^"\\])*)"\s*;', text):
-        keys.add(unescape_strings_literal(match.group(1)))
-    return keys
+    return {
+        unescape_strings_literal(key): unescape_strings_literal(value)
+        for key, value in re.findall(r'"((?:\\.|[^"\\])*)"\s*=\s*"((?:\\.|[^"\\])*)"\s*;', text)
+    }
+
+
+def parse_strings_file(path):
+    return set(strings_table(path))
+
+
+def format_specifiers(text):
+    """The specifiers in argument order: `%2$@ %1$d` is `[d, @]`."""
+    found = re.findall(r"%(?:(\d+)\$)?([@dfsu]|l+[du])", text.replace("%%", ""))
+    return [kind for _, kind in sorted((int(place or index), kind) for index, (place, kind) in enumerate(found, 1))]
 
 
 def unescape_strings_literal(raw):
@@ -456,14 +466,15 @@ class EditorBufferOwnershipAndUndoGateTests(unittest.TestCase):
 
 class LocalizationSymmetryGateTests(unittest.TestCase):
     def test_localization_tables_variant_groups_and_i18n_keys_stay_in_sync(self):
-        """I-76, I-123, I-140: all 4 translated `.lproj` tables and `PBXVariantGroup` entries stay
-        symmetric, and every `I18n.str` / `I18n.count` literal resolves in every translated locale."""
+        """I-76, I-123, I-140: all 7 translated `.lproj` tables and `PBXVariantGroup` entries stay
+        symmetric, and every `I18n.str` / `I18n.count` literal resolves in every translated locale with the format
+        specifiers of its key; every menu item has a title in each `Main.strings`."""
         pbx = source("MiaoYan.xcodeproj/project.pbxproj")
         for group_name, expected in (
-            ("Main.storyboard", {"es", "ja", "zh-Hans", "zh-Hant"}),
-            ("Localizable.strings", {"es", "ja", "zh-Hans", "zh-Hant"}),
-            ("InfoPlist.strings", {"es", "ja", "zh-Hans", "zh-Hant"}),
-            ("Localizable.stringsdict", {"en", "es"}),
+            ("Main.storyboard", {"de", "es", "fr", "ja", "ko", "zh-Hans", "zh-Hant"}),
+            ("Localizable.strings", {"de", "es", "fr", "ja", "ko", "zh-Hans", "zh-Hant"}),
+            ("InfoPlist.strings", {"de", "es", "fr", "ja", "ko", "zh-Hans", "zh-Hant"}),
+            ("Localizable.stringsdict", {"de", "en", "es", "fr"}),
         ):
             m = re.search(
                 r"/\*\s*" + re.escape(group_name) + r"\s*\*/\s*=\s*\{\s*isa\s*=\s*PBXVariantGroup;.*?children\s*=\s*\((.*?)\);",
@@ -475,11 +486,14 @@ class LocalizationSymmetryGateTests(unittest.TestCase):
             self.assertTrue(expected.issubset(locales), f"{group_name} missing locales: {expected - locales}")
 
         loc_dir = ROOT / "Resources/Localization"
-        translated_locales = ("es", "ja", "zh-Hans", "zh-Hant")
+        translated_locales = ("de", "es", "fr", "ja", "ko", "zh-Hans", "zh-Hant")
         locale_keys = {}
         for loc in translated_locales:
             lproj = loc_dir / f"{loc}.lproj"
-            keys = parse_strings_file(lproj / "Localizable.strings")
+            table = strings_table(lproj / "Localizable.strings")
+            for key, value in table.items():
+                self.assertEqual(format_specifiers(value), format_specifiers(key), f"{loc}: {key!r}")
+            keys = set(table)
             sdict = lproj / "Localizable.stringsdict"
             if sdict.is_file():
                 keys |= set(plistlib.loads(sdict.read_bytes()).keys())
@@ -492,8 +506,28 @@ class LocalizationSymmetryGateTests(unittest.TestCase):
             self.assertEqual((missing, extra), (set(), set()), f"{loc} key drift: missing={missing}, extra={extra}")
 
         en_dict = set(plistlib.loads((loc_dir / "en.lproj/Localizable.stringsdict").read_bytes()).keys())
-        es_dict = set(plistlib.loads((loc_dir / "es.lproj/Localizable.stringsdict").read_bytes()).keys())
-        self.assertEqual(en_dict, es_dict)
+        for loc in ("de", "es", "fr"):
+            plurals = plistlib.loads((loc_dir / f"{loc}.lproj/Localizable.stringsdict").read_bytes())
+            self.assertEqual(en_dict, set(plurals), loc)
+            for key, entry in plurals.items():
+                for form in ("one", "other"):
+                    self.assertEqual(format_specifiers(entry["count"][form]), format_specifiers(key), f"{loc} {form}: {key!r}")
+
+        storyboard = ET.parse(loc_dir / "Base.lproj/Main.storyboard")
+        menu_titles = {
+            f"{item.attrib['id']}.title"
+            for tag in ("menuItem", "menu")
+            for item in storyboard.iter(tag)
+            if item.get("title") and item.get("isSeparatorItem") != "YES"
+        }
+        self.assertGreater(len(menu_titles), 100)
+        for loc in translated_locales:
+            missing = menu_titles - parse_strings_file(loc_dir / f"{loc}.lproj/Main.strings")
+            self.assertEqual(missing, set(), f"{loc} menu titles missing: {missing}")
+
+        self.assertLessEqual(
+            set(translated_locales) | {"en"}, set(plistlib.loads((ROOT / "Info.plist").read_bytes())["CFBundleLocalizations"])
+        )
 
         for path in prod_swift_files():
             code = strip_swift_comments(path.read_text("utf-8"))

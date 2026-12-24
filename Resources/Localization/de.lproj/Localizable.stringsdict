@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Couldn't restore %d note(s) from the Trash</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d Notiz konnte nicht aus dem Papierkorb wiederhergestellt werden</string>
+			<key>other</key>
+			<string>%d Notizen konnten nicht aus dem Papierkorb wiederhergestellt werden</string>
+		</dict>
+	</dict>
+	<key>Couldn't move %d note(s) to Trash</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d Notiz konnte nicht in den Papierkorb gelegt werden</string>
+			<key>other</key>
+			<string>%d Notizen konnten nicht in den Papierkorb gelegt werden</string>
+		</dict>
+	</dict>
+	<key>Move %d note(s) to the system Trash?</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d Notiz in den Papierkorb des Systems legen?</string>
+			<key>other</key>
+			<string>%d Notizen in den Papierkorb des Systems legen?</string>
+		</dict>
+	</dict>
+	<key>Move %d unused attachment(s) to Trash?</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d unbenutzten Anhang in den Papierkorb legen?</string>
+			<key>other</key>
+			<string>%d unbenutzte Anhänge in den Papierkorb legen?</string>
+		</dict>
+	</dict>
+	<key>Moved %d unused attachment(s) to Trash</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d unbenutzten Anhang in den Papierkorb gelegt</string>
+			<key>other</key>
+			<string>%d unbenutzte Anhänge in den Papierkorb gelegt</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

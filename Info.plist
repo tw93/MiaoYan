@@ -42,6 +42,10 @@
 		<string>zh-Hans</string>
 		<string>zh-Hant</string>
 		<string>ja</string>
+		<string>es</string>
+		<string>de</string>
+		<string>fr</string>
+		<string>ko</string>
 	</array>
 	<key>CFBundleName</key>
 	<string>$(PRODUCT_NAME)</string>

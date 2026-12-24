@@ -190,7 +190,7 @@ final class TableEditingTests: XCTestCase {
             XCTAssertTrue(storyboard.contains("<action selector=\"\(selector)\" target=\"Ady-hI-5gd\""), "\(selector) goes to the first responder")
             XCTAssertTrue(EditTextView.instancesRespond(to: Selector(selector)), selector)
         }
-        for language in ["es", "ja", "zh-Hans", "zh-Hant"] {
+        for language in ["es", "de", "fr", "ko", "ja", "zh-Hans", "zh-Hant"] {
             let strings = try String(contentsOf: localization.appendingPathComponent("\(language).lproj/Main.strings"), encoding: .utf8)
             for id in ids { XCTAssertTrue(strings.contains("\"\(id).title\" = \""), "\(language) \(id)") }
         }
@@ -456,7 +456,7 @@ final class TableEditingTests: XCTestCase {
         func template(_ key: String) -> SlashEdit? {
             ShortcutTemplateManager.shared.edit(for: key, replacing: NSRange(location: 0, length: 0), in: "")
         }
-        for code in ["en", "zh-Hans", "zh-Hant", "ja", "es"] {
+        for code in ["en", "zh-Hans", "zh-Hant", "ja", "es", "de", "fr", "ko"] {
             I18n.overrideBundle = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj").flatMap(Bundle.init(path:)))
             defer { I18n.overrideBundle = nil }
             let template = try XCTUnwrap(template("table"))
