@@ -76,6 +76,11 @@ final class OutlineController {
         emptyView?.centerXAnchor.constraint(equalTo: content.centerXAnchor).isActive = true
 
         let center = NotificationCenter.default
+        // Before the views in it are laid out: told by the text's own layout,
+        // the column changed after the text had its width for that pass, and
+        // a window zoomed or tiled left a blank there, or the column over it.
+        container.postsFrameChangedNotifications = true
+        center.addObserver(self, selector: #selector(widthChanged), name: NSView.frameDidChangeNotification, object: container)
         let clip = owner.editAreaScroll.contentView
         clip.postsBoundsChangedNotifications = true
         center.addObserver(self, selector: #selector(textChanged), name: NSText.didChangeNotification, object: owner.editArea)
@@ -148,6 +153,8 @@ final class OutlineController {
         if show, needsParse { parse() }
         if show { scheduleSectionUpdate() }
     }
+
+    @objc private func widthChanged() { refresh() }
 
     /// A page built while the column is open would draw its own panel too.
     func syncPage() {

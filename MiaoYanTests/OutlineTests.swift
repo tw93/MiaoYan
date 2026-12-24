@@ -70,6 +70,30 @@ final class OutlineTests: XCTestCase {
         }
     }
 
+    /// A window zoomed or tiled takes its new width in one step, and the text
+    /// kept the old one: a blank where the column had been, or the column
+    /// over the text, until the window was resized again.
+    @MainActor
+    func testTheTextTakesItsWidthWhenTheWindowChangesInOneStep() throws {
+        try withOutline { controller, outline, window in
+            guard !controller.sessionPreviewMode, !controller.sessionSplitMode else { throw XCTSkip("the app opened in another mode") }
+            let split = try XCTUnwrap(controller.editorContentSplitView)
+            let container = try XCTUnwrap(outline.pane.superview)
+            try setEditorWidth(800, controller, window)
+            outline.toggle()
+            for width: CGFloat in [600, 800, 600, 800] {
+                var size = window.contentLayoutRect.size
+                size.width += width - container.bounds.width
+                window.setContentSize(size)
+                window.layoutIfNeeded()
+                RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+                guard abs(container.bounds.width - width) < 1 else { throw XCTSkip("the window cannot take this width here") }
+                XCTAssertEqual(outline.isShown, width == 800)
+                XCTAssertEqual(split.frame.width, width == 800 ? 800 - OutlineController.paneWidth : 600, accuracy: 1)
+            }
+        }
+    }
+
     @MainActor
     private static func page() -> MPreviewView {
         let project = Project(url: FileManager.default.temporaryDirectory, label: "Page")
