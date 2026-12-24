@@ -61,6 +61,11 @@ final class DiskChangesTests: XCTestCase {
         return files.compactMap { try? String(contentsOf: $0, encoding: .utf8) }.sorted()
     }
 
+    @MainActor
+    private func versionTexts(of note: Note) -> [String] {
+        NoteVersionManager.shared.versions(for: note).compactMap { try? String(contentsOf: $0.url, encoding: .utf8) }
+    }
+
     private enum Change { case created, removed, renamed }
 
     /// The event FSEvents sends, which names the disk's own path.
@@ -134,6 +139,72 @@ final class DiskChangesTests: XCTestCase {
         XCTAssertFalse(exists("Draft.md"))
         XCTAssertEqual(moved.project.url.lastPathComponent, "Work")
         XCTAssertEqual(backups(), [], "its own file is no version written elsewhere")
+    }
+
+    /// Files renumbered by a script: the old name holds another note's file
+    /// when the save looks, and the text went over that one.
+    @MainActor
+    func testTextTypedGoesToItsOwnFileWhenItsNameIsTakenByAnother() throws {
+        try write("a", to: "A.md")
+        try write("c", to: "C.md")
+        let storage = makeStorage()
+        let first = try note("A.md", in: storage)
+        let third = try note("C.md", in: storage)
+        first.save(attributed: NSAttributedString(string: "a typed"))
+        try move("A.md", to: "B.md")
+        try move("C.md", to: "A.md")
+        XCTAssertTrue(first.flushPendingSave())
+        XCTAssertTrue(third.followMovedFile())
+
+        XCTAssertEqual(read("B.md"), "a typed")
+        XCTAssertEqual(read("A.md"), "c")
+        XCTAssertEqual(first.title, "B")
+        XCTAssertEqual(third.title, "A")
+        XCTAssertEqual(backups(), [])
+    }
+
+    /// Two or three notes that traded names keep their text and history.
+    @MainActor
+    func testNotesThatTradeNamesKeepTheirOwnTextAndHistory() async throws {
+        for names in [["A", "B"], ["A", "B", "C"]] {
+            for name in names { try write("text of \(name)", to: "\(name).md") }
+            let storage = makeStorage()
+            let manager = FileSystemEventManager(storage: storage, delegate: DiskHostStub())
+            let opened = try names.map { try note("\($0).md", in: storage) }
+            for (name, note) in zip(names, opened) {
+                NoteVersionManager.shared.saveConflictSnapshot(for: note.url, text: "history of \(name)")
+            }
+            // A takes B's name, B the next one, the last takes A's.
+            try move("\(names.last!).md", to: "Spare.md")
+            for index in stride(from: names.count - 2, through: 0, by: -1) { try move("\(names[index]).md", to: "\(names[index + 1]).md") }
+            try move("Spare.md", to: "\(names[0]).md")
+            for name in names { send(.renamed, "\(name).md", to: manager) }
+            try await wait(0.5)
+
+            XCTAssertEqual(notes(storage), names.map { "\($0).md" })
+            for (index, note) in opened.enumerated() {
+                let now = names[(index + 1) % names.count]
+                XCTAssertEqual(note.title, now)
+                XCTAssertEqual(note.content.string, "text of \(names[index])")
+                XCTAssertEqual(read("\(now).md"), "text of \(names[index])")
+                NoteVersionManager.shared.waitForPendingWork()
+                XCTAssertEqual(versionTexts(of: note), ["history of \(names[index])"])
+            }
+            for name in names { try FileManager.default.removeItem(at: library.appendingPathComponent("\(name).md")) }
+            for note in opened { NoteVersionManager.shared.removeVersions(for: note) }
+        }
+    }
+
+    /// Another editor moves the old file aside and writes a new one.
+    @MainActor
+    func testANoteStaysWhenAnEditorSavesThroughABackup() throws {
+        try write("old", to: "A.md")
+        let storage = makeStorage()
+        let open = try note("A.md", in: storage)
+        try move("A.md", to: "A backup.md")
+        try write("new", to: "A.md")
+        XCTAssertFalse(open.followMovedFile())
+        XCTAssertEqual(open.title, "A")
     }
 
     /// The list can be refreshed between the rename and its event, and then
@@ -535,6 +606,33 @@ final class DiskChangesTests: XCTestCase {
         try await wait(folderCheck)
         XCTAssertEqual(folders(storage), ["Work"])
         XCTAssertEqual(storage.noteList.count, 1)
+    }
+
+    /// A backup of the text typed meanwhile made the library's folder again,
+    /// empty, and a scan of the whole tree let every note go.
+    @MainActor
+    func testALibraryThatWentAwayIsNotMadeAgain() async throws {
+        try write("text", to: "Work/Note.md")
+        let storage = makeStorage()
+        let host = DiskHostStub()
+        let manager = FileSystemEventManager(storage: storage, delegate: host)
+        let open = try note("Work/Note.md", in: storage)
+        let away = library.deletingLastPathComponent().appendingPathComponent("Away-\(UUID().uuidString)")
+        try FileManager.default.moveItem(at: library, to: away)
+        defer { try? FileManager.default.removeItem(at: away) }
+        open.save(attributed: NSAttributedString(string: "typed"))
+        XCTAssertFalse(open.flushPendingSave())
+        manager.handleFileSystemEvent(
+            FileWatcherEvent(1, library.path, UInt32(kFSEventStreamEventFlagMustScanSubDirs) | UInt32(kFSEventStreamEventFlagItemIsDir)))
+        try await wait(folderCheck + 0.5)
+
+        XCTAssertFalse(exists(""), "no empty library stands in for the real one")
+        XCTAssertEqual(storage.noteList.count, 1)
+        XCTAssertTrue(open.needsSave)
+        NoteVersionManager.shared.waitForPendingWork()
+        XCTAssertEqual(versionTexts(of: open), ["typed"])
+        NoteVersionManager.shared.removeVersions(for: open)
+        open.discardPendingSave()
     }
 
     @MainActor

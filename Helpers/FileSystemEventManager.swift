@@ -589,7 +589,8 @@ class FileSystemEventManager {
         if followedFolders != nil || !whole.isEmpty { listArrivedNotes(storage.loadUnreadFolders()) }
         for folder in removed { removeFolder(folder) }
         if !whole.isEmpty {
-            for note in storage.noteList where isBelowWhole(note.url.path) && (note.isContentLoaded || Storage.isGone(note.url)) {
+            for note in storage.noteList
+            where isBelowWhole(note.url.path) && (note.isContentLoaded || Storage.isGone(note.url)) && !storage.isUnreachable(note.project) {
                 recheckPath(note.url)
             }
         }
@@ -704,6 +705,9 @@ class FileSystemEventManager {
     @MainActor
     private func reloadNote(note: Note) {
         if storage.deferDuringFolderMove(at: note.url, handler: { [weak self] url in self?.recheckPath(url) }) { return }
+        // The name belongs to another note's file now: read here, that text
+        // would become this note's.
+        if note.followMovedFile() { return }
         // Skip reload while a debounced save is pending: the disk content
         // we'd read might be from before our save lands. Re-check shortly
         // after the save fires so a real external change is not lost; a
@@ -848,6 +852,9 @@ class FileSystemEventManager {
                 .appendingPathComponent("com.tw93.miaoyan", isDirectory: true)
                 .appendingPathComponent(Self.conflictsFolderName, isDirectory: true)
         } else if let storageRoot = storage.getDefault()?.url ?? UserDefaultsManagement.storageUrl {
+            // An empty library made again at the old path would pass for the
+            // real one: its folders look deleted, and the next launch opens it.
+            guard !Storage.isGone(storageRoot) else { return nil }
             conflictsRoot = storageRoot.appendingPathComponent(Self.conflictsFolderName, isDirectory: true)
         } else {
             let err = NSError(

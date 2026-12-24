@@ -64,6 +64,11 @@ final class StorageRelocationTests: XCTestCase {
         XCTAssertEqual(locate(nil, chosen.path), .found(chosen))
         // Moved: the bookmark knows where, the stored path does not.
         XCTAssertEqual(locate(chosen, base.appendingPathComponent("Before").path), .found(chosen))
+
+        let trashed = base.appendingPathComponent(".Trash/Chosen", isDirectory: true)
+        try FileManager.default.createDirectory(at: trashed, withIntermediateDirectories: true)
+        let before = base.appendingPathComponent("Before").path
+        XCTAssertEqual(locate(trashed, before), .unavailable(path: before), "a library in the Trash is not opened from there")
     }
 
     @MainActor

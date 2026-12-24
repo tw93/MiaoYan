@@ -157,6 +157,13 @@ extension Storage {
         for folder in projects { folder.fileID = FileIdentity(at: folder.listedURL) ?? folder.fileID }
     }
 
+    /// Whether the library, or a linked folder on the way to `folder`, cannot
+    /// be found now, which says nothing about the notes in it.
+    func isUnreachable(_ folder: Project) -> Bool {
+        guard let root = getDefault(), !Self.isGone(root.url) else { return true }
+        return (folder.linkURL != nil && Self.isGone(folder.url)) || isBehindUnreachableLink(folder)
+    }
+
     private func isBehindUnreachableLink(_ folder: Project) -> Bool {
         var above = folder.parent
         while let project = above {
@@ -206,8 +213,23 @@ extension Note {
     /// nowhere the library lists.
     @discardableResult
     func followMovedFile() -> Bool {
-        guard let fileID, Storage.isGone(url), let target = Storage.currentURL(of: fileID, movedFrom: url) else { return false }
+        guard let target = movedFileURL else { return false }
         return follow(to: target)
+    }
+
+    /// Where this note's file went, nil while it is still at `url`. Another
+    /// listed note's file can have the name by now, when several were renamed
+    /// at once; a file no note has is an editor saving over this one, with
+    /// the old file kept beside it as a backup.
+    private var movedFileURL: URL? {
+        guard let fileID else { return nil }
+        if !Storage.isGone(url) {
+            guard let there = FileIdentity(at: url), there != fileID,
+                sharedStorage.noteList.contains(where: { $0 !== self && $0.fileID == there })
+            else { return nil }
+        }
+        guard let target = Storage.currentURL(of: fileID, movedFrom: url), target.path != url.path else { return nil }
+        return target
     }
 
     /// Goes on at `target`, which holds this note's file. A note listed
@@ -216,6 +238,14 @@ extension Note {
     @discardableResult
     func follow(to target: URL) -> Bool {
         guard !isMovingWithFolder, sharedStorage.folder(listing: target, for: self) != nil else { return false }
+        if let other = sharedStorage.getBy(url: target), other !== self, other.movedFileURL != nil {
+            // Its own file was renamed too, perhaps to this note's name: it
+            // goes first, with this one out of its way so that neither takes
+            // the other's history and pin.
+            let old = url
+            overwrite(url: old.deletingLastPathComponent().appendingPathComponent(".\(UUID().uuidString).\(old.pathExtension)"))
+            if !other.followMovedFile() { overwrite(url: old) }
+        }
         if let other = sharedStorage.getBy(url: target), other !== self {
             guard !other.needsSave, EditTextView.note !== other else { return false }
             other.retireAfterRemoval()

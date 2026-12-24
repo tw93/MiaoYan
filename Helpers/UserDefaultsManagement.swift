@@ -939,7 +939,10 @@ public enum UserDefaultsManagement {
     /// of a chosen one that is missing, it is another library, and what was
     /// written then went there.
     static func libraryLocation(bookmarked: URL?, storedPath: String?, defaultFolder: () -> URL?) -> LibraryLocation {
-        if let bookmarked, !Storage.isGone(bookmarked) { return .found(bookmarked) }
+        // A bookmark follows its folder into the Trash, where Empty Trash
+        // takes every note with it.
+        let isTrashed = bookmarked?.pathComponents.contains { $0 == ".Trash" || $0 == ".Trashes" } == true
+        if let bookmarked, !isTrashed, !Storage.isGone(bookmarked) { return .found(bookmarked) }
         if let storedPath {
             guard FileManager.default.isWritableFile(atPath: storedPath) else { return .unavailable(path: storedPath) }
             return .found(URL(fileURLWithPath: storedPath).resolvingSymlinksInPath())
