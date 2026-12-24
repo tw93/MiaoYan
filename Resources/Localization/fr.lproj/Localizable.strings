@@ -271,3 +271,13 @@
 
 /* The colon after a label takes a narrow no-break space */
 "%@: %@" = "%@ : %@";
+"Table of Contents" = "Table des matières";
+"No headings" = "Aucun titre";
+"%@, level %d" = "%@, niveau %d";
+"Dock beside the Text" = "Ancrer à côté du texte";
+"Float over the Preview" = "Afficher par-dessus l’aperçu";
+"Close Table of Contents" = "Fermer la table des matières";
+"Widen the window to show the table of contents" = "Élargissez la fenêtre pour afficher la table des matières";
+"Quick Open" = "Ouverture rapide";
+"Note title" = "Titre de la note";
+"Tags" = "Tags";

@@ -418,6 +418,9 @@
 /* Class = "NSMenuItem"; title = "Search"; ObjectID = "hPY-aY-QOE"; */
 "hPY-aY-QOE.title" = "검색";
 
+/* Class = "NSMenuItem"; title = "Quick Open…"; ObjectID = "Qck-Op-Itm"; */
+"Qck-Op-Itm.title" = "빠르게 열기…";
+
 /* Class = "NSMenuItem"; title = "/task - Task List"; ObjectID = "i2U-Vk-5TZ"; */
 "i2U-Vk-5TZ.title" = "/task - 할 일 목록";
 

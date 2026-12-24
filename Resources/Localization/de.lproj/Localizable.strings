@@ -268,3 +268,13 @@
 "Open in App Store" = "Im App Store öffnen";
 "Open Containing Folder" = "Übergeordneten Ordner öffnen";
 "Allow MiaoYan to open this folder" = "Erlaube MiaoYan, diesen Ordner zu öffnen";
+"Table of Contents" = "Inhaltsverzeichnis";
+"No headings" = "Keine Überschriften";
+"%@, level %d" = "%@, Ebene %d";
+"Dock beside the Text" = "Neben dem Text andocken";
+"Float over the Preview" = "Über der Vorschau schweben";
+"Close Table of Contents" = "Inhaltsverzeichnis schließen";
+"Widen the window to show the table of contents" = "Vergrößere das Fenster, um das Inhaltsverzeichnis anzuzeigen";
+"Quick Open" = "Schnell öffnen";
+"Note title" = "Titel der Notiz";
+"Tags" = "Tags";

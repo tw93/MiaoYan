@@ -275,3 +275,13 @@
 "Move %d note(s) to the system Trash?" = "메모 %d개를 시스템 휴지통으로 이동하겠습니까?";
 "Move %d unused attachment(s) to Trash?" = "사용하지 않는 첨부 파일 %d개를 휴지통으로 이동하겠습니까?";
 "Moved %d unused attachment(s) to Trash" = "사용하지 않는 첨부 파일 %d개를 휴지통으로 이동했습니다";
+"Table of Contents" = "목차";
+"No headings" = "제목 없음";
+"%@, level %d" = "%@, %d단계";
+"Dock beside the Text" = "본문 옆에 고정";
+"Float over the Preview" = "미리보기 위에 띄우기";
+"Close Table of Contents" = "목차 닫기";
+"Widen the window to show the table of contents" = "목차를 표시하려면 윈도우를 넓히십시오";
+"Quick Open" = "빠르게 열기";
+"Note title" = "메모 제목";
+"Tags" = "태그";
