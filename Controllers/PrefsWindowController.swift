@@ -139,7 +139,7 @@ final class PrefsWindowController: NSWindowController, NSWindowDelegate {
             switch UserDefaultsManagement.appearanceType {
             case .Light: NSAppearance(named: .aqua)
             case .Dark: NSAppearance(named: .darkAqua)
-            case .System, .Custom: nil
+            case .System: nil
             }
         window.backgroundColor = Theme.Settings.background
     }

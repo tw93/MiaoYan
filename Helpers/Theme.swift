@@ -151,21 +151,13 @@ enum Theme {
 
     /// The main window's text greys are Settings' warm Ink, not the system's cool label greys.
     static var textColor: Color {
-        if UserDefaultsManagement.appearanceType != .Custom {
-            return Ink.primary
-        } else {
-            return UserDefaultsManagement.fontColor
-        }
+        return Ink.primary
     }
 
     static var secondaryTextColor: Color {
-        if UserDefaultsManagement.appearanceType != .Custom {
-            // Tertiary: secondary Ink reads
-            // nearly as dark as the titles.
-            return Ink.tertiary
-        } else {
-            return UserDefaultsManagement.fontColor.withAlphaComponent(0.6)
-        }
+        // Tertiary: secondary Ink reads
+        // nearly as dark as the titles.
+        return Ink.tertiary
     }
 
     static var backgroundColor: Color {
@@ -173,7 +165,6 @@ enum Theme {
     }
 
     static var usesModernSystemChrome: Bool {
-        guard UserDefaultsManagement.appearanceType != .Custom else { return false }
         if #available(macOS 26.0, *) {
             return true
         }
@@ -181,26 +172,14 @@ enum Theme {
     }
 
     static var windowChromeBackgroundColor: Color {
-        if UserDefaultsManagement.appearanceType == .Custom {
-            return UserDefaultsManagement.bgColor
-        }
-
         return usesModernSystemChrome ? .windowBackgroundColor : backgroundColor
     }
 
     static var paneBackgroundColor: Color {
-        if UserDefaultsManagement.appearanceType == .Custom {
-            return UserDefaultsManagement.bgColor
-        }
-
         return backgroundColor
     }
 
     static var editorSurfaceBackgroundColor: Color {
-        if UserDefaultsManagement.appearanceType == .Custom {
-            return UserDefaultsManagement.bgColor
-        }
-
         return backgroundColor
     }
 
@@ -331,18 +310,10 @@ enum Theme {
     }
 
     static var panelBackgroundColor: Color {
-        if UserDefaultsManagement.appearanceType == .Custom {
-            return UserDefaultsManagement.bgColor
-        }
-
         return backgroundColor
     }
 
     static var panelSecondaryBackgroundColor: Color {
-        if UserDefaultsManagement.appearanceType == .Custom {
-            return UserDefaultsManagement.bgColor
-        }
-
         return Color(name: nil) { appearance in
             if appearance.isDark {
                 return Color.white.withAlphaComponent(0.045)
@@ -352,10 +323,8 @@ enum Theme {
         }
     }
 
-    /// A Custom appearance paints its own background, so its lines keep the
-    /// opaque `divider` colour instead of the paper-tuned hairline.
     static var panelHairlineColor: Color {
-        UserDefaultsManagement.appearanceType == .Custom ? dividerColor : columnHairline
+        columnHairline
     }
 
     /// A colour that follows light and dark from two hex values.
@@ -373,20 +342,20 @@ enum Theme {
     /// muted values (kaku/src/kaku_theme.rs). The highlight roles in the asset
     /// catalogue (`title`, `link`, `html`, `list`, `highlight`) carry Kaku's
     /// purple, teal and gold for the same reason: one palette across Kaku,
-    /// Mole and MiaoYan. A custom theme keeps its own text colour.
+    /// Mole and MiaoYan.
     static var editorTextColor: Color {
-        UserDefaultsManagement.appearanceType == .Custom ? textColor : dynamic(0x403E3C, 0xD5D4D6)
+        dynamic(0x403E3C, 0xD5D4D6)
     }
 
     static var editorMarkupColor: Color {
-        UserDefaultsManagement.appearanceType == .Custom ? textColor : dynamic(0x7A7872, 0x8E8B83)
+        dynamic(0x7A7872, 0x8E8B83)
     }
 
     /// HTML tags in the editor take the bold gold mixed toward the paper,
     /// 30% in light and 15% in dark (maintainer's pick, 2026-10-25). Code
     /// itself went back to Highlightr's colours on 2026-11-02.
     static var editorCodeColor: Color {
-        UserDefaultsManagement.appearanceType == .Custom ? textColor : dynamic(0xB89D4B, 0xBE9868)
+        dynamic(0xB89D4B, 0xBE9868)
     }
 
     static var titleColor: Color {
@@ -421,10 +390,6 @@ enum Theme {
     }
 
     static var sidebarActionColor: Color {
-        if UserDefaultsManagement.appearanceType == .Custom {
-            return UserDefaultsManagement.fontColor
-        }
-
         return NSColor(named: "toolbarIcon") ?? .labelColor
     }
 

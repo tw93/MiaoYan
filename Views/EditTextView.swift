@@ -1120,8 +1120,6 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
             resolvedDark = true
         case .System:
             resolvedDark = effectiveAppearance.isDark
-        case .Custom:
-            resolvedDark = AppEnvironment.current.userData.isDark
         }
 
         if appearanceType == .System {
@@ -1790,10 +1788,7 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
     }
 
     private func editorSearchBaseColor() -> NSColor {
-        if UserDefaultsManagement.appearanceType == .Custom {
-            return UserDefaultsManagement.bgColor
-        }
-        return editorUsesDarkTheme() ? Theme.previewDarkBackgroundColor : Theme.backgroundColor
+        editorUsesDarkTheme() ? Theme.previewDarkBackgroundColor : Theme.backgroundColor
     }
 
     private func editorUsesDarkTheme() -> Bool {
@@ -1802,7 +1797,7 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
             return false
         case .Dark:
             return true
-        case .System, .Custom:
+        case .System:
             return UserDataService.instance.isDark
         }
     }

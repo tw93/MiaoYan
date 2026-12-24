@@ -381,16 +381,12 @@ class MPreviewView: WKWebView, WKUIDelegate {
         switch UserDefaultsManagement.appearanceType {
         case .Light: return false
         case .Dark: return true
-        case .System, .Custom: return UserDataService.instance.isDark
+        case .System: return UserDataService.instance.isDark
         }
     }
 
     func determineBackgroundColor() -> NSColor {
-        if UserDefaultsManagement.appearanceType == .Custom {
-            return UserDefaultsManagement.bgColor
-        }
-
-        return determineDarkTheme() ? Theme.previewDarkBackgroundColor : Theme.backgroundColor
+        determineDarkTheme() ? Theme.previewDarkBackgroundColor : Theme.backgroundColor
     }
 
     /// The paper behind the page, in every layer that shows around it: the

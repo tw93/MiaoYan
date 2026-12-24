@@ -265,29 +265,14 @@ class MainWindowController: NSWindowController, NSWindowDelegate, NSWindowRestor
     func applyMiaoYanAppearance() {
         guard let window = window else { return }
 
-        let targetAppearance: NSAppearance?
-        let backgroundColor: NSColor
-
-        if UserDefaultsManagement.appearanceType != .Custom {
+        let targetAppearance: NSAppearance? =
             switch UserDefaultsManagement.appearanceType {
-            case .Light:
-                targetAppearance = NSAppearance(named: .aqua)
-                backgroundColor = Theme.windowChromeBackgroundColor
-            case .Dark:
-                targetAppearance = NSAppearance(named: .darkAqua)
-                backgroundColor = Theme.windowChromeBackgroundColor
-            case .System:
-                // In System mode, set appearance to nil to follow system
-                targetAppearance = nil
-                backgroundColor = Theme.windowChromeBackgroundColor
-            default:
-                targetAppearance = nil
-                backgroundColor = Theme.windowChromeBackgroundColor
+            case .Light: NSAppearance(named: .aqua)
+            case .Dark: NSAppearance(named: .darkAqua)
+            // In System mode, set appearance to nil to follow system
+            case .System: nil
             }
-        } else {
-            targetAppearance = nil
-            backgroundColor = UserDefaultsManagement.bgColor
-        }
+        let backgroundColor = Theme.windowChromeBackgroundColor
 
         // Only update if appearance actually changed
         let currentAppearance = window.appearance

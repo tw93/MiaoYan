@@ -40,7 +40,6 @@ class NoteCellView: NSTableCellView {
         let name: String
         let date: String
         let appearanceType: Int
-        let customColor: NSColor?
         let appearanceName: NSAppearance.Name
         let backgroundStyle: NSView.BackgroundStyle
         let noteID: ObjectIdentifier?
@@ -59,13 +58,11 @@ class NoteCellView: NSTableCellView {
 
     private func currentDrawState() -> DrawState {
         let note = objectValue as? Note
-        let custom = UserDefaultsManagement.appearanceType == .Custom
         return DrawState(
             fontsKey: Self.listFonts().key,
             name: name.stringValue,
             date: date.stringValue,
             appearanceType: UserDefaultsManagement.appearanceType.rawValue,
-            customColor: custom ? UserDefaultsManagement.fontColor : nil,
             appearanceName: effectiveAppearance.name,
             backgroundStyle: backgroundStyle,
             noteID: note.map { ObjectIdentifier($0) },

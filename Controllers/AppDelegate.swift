@@ -271,15 +271,13 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
     }
 
     func applyAppearance() {
-        guard UserDefaultsManagement.appearanceType != .Custom else { return }
-
         let targetAppearance: NSAppearance?
         switch UserDefaultsManagement.appearanceType {
         case .Dark:
             targetAppearance = NSAppearance(named: .darkAqua)
         case .Light:
             targetAppearance = NSAppearance(named: .aqua)
-        case .System, .Custom:
+        case .System:
             targetAppearance = nil
         }
 
@@ -293,7 +291,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
             isDark = true
         case .Light:
             isDark = false
-        case .System, .Custom:
+        case .System:
             isDark = NSApp.effectiveAppearance.isDark
         }
 

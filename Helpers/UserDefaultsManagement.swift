@@ -84,8 +84,6 @@ public enum UserDefaultsManagement {
     static var DefaultPreviewFontSize = 16
     static var DefaultPresentationFontSize = 24
     static let FullWidthValue = "Full Width"
-    static var DefaultFontColor = Color(red: 0.38, green: 0.38, blue: 0.38, alpha: 1.00)
-    static var DefaultBgColor = Color.white
     static var linkColor = Color(red: 0.23, green: 0.23, blue: 0.23, alpha: 1.00)
     static var fullScreen = false
     static var isWillFullScreen = false
@@ -111,11 +109,9 @@ public enum UserDefaultsManagement {
     static var isOnExportHtml = false
     private enum Constants {
         static let AppearanceTypeKey = "appearanceType"
-        static let BgColorKey = "bgColorKeyed"
 
         static let CodeFontNameKey = "codeFont"
         static let FontSizeKey = "fontsize"
-        static let FontColorKey = "fontColorKeyed"
         static let ImagesWidthKey = "imagesWidthKey"
         static let DefaultLanguageKey = "defaultLanguage"
         static let DefaultPicUpload = "defaultPicUpload"
@@ -174,10 +170,12 @@ public enum UserDefaultsManagement {
         return defaultFont
     }
 
+    /// A value this version does not know follows the system: early versions
+    /// could store 3 for a Custom appearance that no setting offers now.
     static var appearanceType: AppearanceType {
         get {
             if let result = UserDefaults.standard.object(forKey: Constants.AppearanceTypeKey) as? Int {
-                return AppearanceType(rawValue: result)!
+                return AppearanceType(rawValue: result) ?? .System
             }
             return AppearanceType.System
         }
@@ -804,38 +802,6 @@ public enum UserDefaultsManagement {
     }
     static var dateFont: Font! {
         return FontConfiguration.interfaceFont(size: CGFloat(dateFontSize))
-    }
-    static var fontColor: Color {
-        get {
-            if let returnFontColor = UserDefaults.standard.data(forKey: Constants.FontColorKey),
-                let color = try? NSKeyedUnarchiver.unarchivedObject(ofClass: Color.self, from: returnFontColor)
-            {
-                return color
-            } else {
-                return DefaultFontColor
-            }
-        }
-        set {
-            if let data = try? NSKeyedArchiver.archivedData(withRootObject: newValue, requiringSecureCoding: false) {
-                UserDefaults.standard.set(data, forKey: Constants.FontColorKey)
-            }
-        }
-    }
-    static var bgColor: Color {
-        get {
-            if let returnBgColor = UserDefaults.standard.data(forKey: Constants.BgColorKey),
-                let color = try? NSKeyedUnarchiver.unarchivedObject(ofClass: Color.self, from: returnBgColor)
-            {
-                return color
-            } else {
-                return DefaultBgColor
-            }
-        }
-        set {
-            if let data = try? NSKeyedArchiver.archivedData(withRootObject: newValue, requiringSecureCoding: false) {
-                UserDefaults.standard.set(data, forKey: Constants.BgColorKey)
-            }
-        }
     }
 
     // Cache to avoid multiple permission dialogs

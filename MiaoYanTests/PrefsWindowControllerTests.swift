@@ -201,6 +201,38 @@ final class PrefsWindowControllerTests: XCTestCase {
         XCTAssertEqual(controller.window?.level, .normal)
     }
 
+    /// Early versions could store 3 for a Custom appearance no setting has
+    /// offered for years: the panes were forced white and the text grey while
+    /// the Appearance row read System. It follows the system now, and so does any value
+    /// a later version may write.
+    @MainActor
+    func testAStoredAppearanceThisVersionDoesNotOfferFollowsTheSystem() throws {
+        let appDelegate = try XCTUnwrap(NSApp.delegate as? AppDelegate)
+        let stored = UserDefaults.standard.object(forKey: "appearanceType")
+        defer {
+            UserDefaults.standard.set(stored, forKey: "appearanceType")
+            appDelegate.applyAppearance()
+        }
+        for value in [3, 9] {
+            UserDefaults.standard.set(value, forKey: "appearanceType")
+            XCTAssertEqual(UserDefaultsManagement.appearanceType, .System, "\(value)")
+            appDelegate.applyAppearance()
+            XCTAssertNil(NSApp.appearance, "\(value)")
+            XCTAssertEqual(AppEnvironment.current.userData.isDark, NSApp.effectiveAppearance.isDark, "\(value)")
+            XCTAssertEqual(Theme.textColor, Theme.Ink.primary, "\(value)")
+            XCTAssertEqual(Theme.paneBackgroundColor, Theme.backgroundColor, "\(value)")
+
+            let page = GeneralPrefsViewController()
+            let dropdowns = Self.dropdowns(in: page.view)
+            XCTAssertTrue(dropdowns.contains { $0.selectedItem?.title == I18n.str("System") }, "\(value)")
+        }
+    }
+
+    @MainActor
+    private static func dropdowns(in view: NSView) -> [PrefsDropdown] {
+        view.subviews.flatMap { subview in (subview as? PrefsDropdown).map { [$0] } ?? dropdowns(in: subview) }
+    }
+
     /// ⌘W then reopening the storyboard window used to leave Always on Top
     /// and live appearance changes without an observer: windowWillClose
     /// removed both and makeNew() never added them back.
