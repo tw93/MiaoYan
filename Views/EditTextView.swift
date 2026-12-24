@@ -172,9 +172,24 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
         hasCapturedDefaultVerticalInset = true
         bottomPadding = 0
 
-        isContinuousSpellCheckingEnabled = false
-        isAutomaticSpellingCorrectionEnabled = false
-        isGrammarCheckingEnabled = false
+        isContinuousSpellCheckingEnabled = UserDefaultsManagement.checksSpelling
+        isAutomaticSpellingCorrectionEnabled = UserDefaultsManagement.correctsSpelling
+        isGrammarCheckingEnabled = UserDefaultsManagement.checksGrammar
+    }
+
+    override func toggleContinuousSpellChecking(_ sender: Any?) {
+        super.toggleContinuousSpellChecking(sender)
+        UserDefaultsManagement.checksSpelling = isContinuousSpellCheckingEnabled
+    }
+
+    override func toggleGrammarChecking(_ sender: Any?) {
+        super.toggleGrammarChecking(sender)
+        UserDefaultsManagement.checksGrammar = isGrammarCheckingEnabled
+    }
+
+    override func toggleAutomaticSpellingCorrection(_ sender: Any?) {
+        super.toggleAutomaticSpellingCorrection(sender)
+        UserDefaultsManagement.correctsSpelling = isAutomaticSpellingCorrectionEnabled
     }
 
     deinit {

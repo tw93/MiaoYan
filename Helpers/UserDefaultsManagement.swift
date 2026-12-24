@@ -142,6 +142,9 @@ public enum UserDefaultsManagement {
         static let OpenedFolderBookmarks = "openedFolderBookmarks"
         static let PreviewWidth = "previewWidth"
         static let CentersText = "centersText"
+        static let ChecksSpelling = "checksSpelling"
+        static let ChecksGrammar = "checksGrammar"
+        static let CorrectsSpelling = "correctsSpelling"
         static let PreviewLocation = "previewLocation"
         static let EditorLineBreak = "editorLineBreak"
         static let ButtonShow = "buttonShow"
@@ -683,6 +686,20 @@ public enum UserDefaultsManagement {
     static var centersText: Bool {
         get { UserDefaults.standard.bool(forKey: Constants.CentersText) }
         set { UserDefaults.standard.set(newValue, forKey: Constants.CentersText) }
+    }
+    /// Edit > Spelling and Grammar: off until the writer turns one on, and
+    /// then kept for the next launch.
+    static var checksSpelling: Bool {
+        get { UserDefaults.standard.bool(forKey: Constants.ChecksSpelling) }
+        set { UserDefaults.standard.set(newValue, forKey: Constants.ChecksSpelling) }
+    }
+    static var checksGrammar: Bool {
+        get { UserDefaults.standard.bool(forKey: Constants.ChecksGrammar) }
+        set { UserDefaults.standard.set(newValue, forKey: Constants.ChecksGrammar) }
+    }
+    static var correctsSpelling: Bool {
+        get { UserDefaults.standard.bool(forKey: Constants.CorrectsSpelling) }
+        set { UserDefaults.standard.set(newValue, forKey: Constants.CorrectsSpelling) }
     }
     /// How far from its usual place the text starts in a pane this wide: the
     /// one figure behind the editor, the preview's left margin and the

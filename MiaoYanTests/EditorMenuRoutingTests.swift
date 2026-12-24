@@ -37,6 +37,48 @@ final class EditorMenuRoutingTests: XCTestCase {
         XCTAssertEqual(standIn.string, "")
     }
 
+    /// The spelling choices start off, and one turned on in Edit > Spelling
+    /// and Grammar is still on in the editor of the next launch. A Mac whose
+    /// global domain refuses the checks reports them off whatever is set, so
+    /// the test's editor keeps the values it is given.
+    @MainActor
+    func testSpellingChoicesStartOffAndSurviveALaunch() {
+        final class Editor: EditTextView {
+            private var spelling = false
+            private var grammar = false
+            override var isContinuousSpellCheckingEnabled: Bool {
+                get { spelling }
+                set { spelling = newValue }
+            }
+            override var isGrammarCheckingEnabled: Bool {
+                get { grammar }
+                set { grammar = newValue }
+            }
+        }
+        let keys = ["checksSpelling", "checksGrammar", "correctsSpelling"]
+        let saved = keys.map { UserDefaults.standard.object(forKey: $0) }
+        keys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
+        defer { zip(keys, saved).forEach { UserDefaults.standard.set($1, forKey: $0) } }
+        func launchedEditor() -> EditTextView {
+            let editor = Editor(frame: NSRect(x: 0, y: 0, width: 400, height: 300))
+            editor.configureOnLoad()
+            return editor
+        }
+        func choices(_ editor: EditTextView) -> [Bool] {
+            [editor.isContinuousSpellCheckingEnabled, editor.isGrammarCheckingEnabled, editor.isAutomaticSpellingCorrectionEnabled]
+        }
+
+        let first = launchedEditor()
+        XCTAssertEqual(choices(first), [false, false, false])
+        first.toggleContinuousSpellChecking(nil)
+        XCTAssertEqual(choices(launchedEditor()), [true, false, false])
+        first.toggleGrammarChecking(nil)
+        first.toggleAutomaticSpellingCorrection(nil)
+        XCTAssertEqual(choices(launchedEditor()), [true, true, true])
+        first.toggleContinuousSpellChecking(nil)
+        XCTAssertEqual(choices(launchedEditor()), [false, true, true])
+    }
+
     /// File > Single Mode targets the Application scene's stand-in
     /// ViewController, whose outlets are nil. Its panel callback reloaded on
     /// that stand-in and trapped on `storageOutlineView` as soon as a folder

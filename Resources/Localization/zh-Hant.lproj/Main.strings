@@ -715,3 +715,24 @@
 
 /* Class = "NSMenuItem"; title = "Align Right"; ObjectID = "TbA-Rt-Itm"; */
 "TbA-Rt-Itm.title" = "靠右對齊";
+
+/* Class = "NSMenuItem"; title = "Spelling and Grammar"; ObjectID = "Spl-mI-r01"; */
+"Spl-mI-r01.title" = "拼字和文法檢查";
+
+/* Class = "NSMenu"; title = "Spelling and Grammar"; ObjectID = "Spl-sM-r02"; */
+"Spl-sM-r02.title" = "拼字和文法檢查";
+
+/* Class = "NSMenuItem"; title = "Show Spelling and Grammar"; ObjectID = "Spl-sG-r03"; */
+"Spl-sG-r03.title" = "顯示拼字和文法檢查";
+
+/* Class = "NSMenuItem"; title = "Check Document Now"; ObjectID = "Spl-cD-r04"; */
+"Spl-cD-r04.title" = "立即檢查文件";
+
+/* Class = "NSMenuItem"; title = "Check Spelling While Typing"; ObjectID = "Spl-cT-r06"; */
+"Spl-cT-r06.title" = "在輸入時同步檢查拼字";
+
+/* Class = "NSMenuItem"; title = "Check Grammar with Spelling"; ObjectID = "Spl-gR-r07"; */
+"Spl-gR-r07.title" = "檢查拼字文法";
+
+/* Class = "NSMenuItem"; title = "Correct Spelling Automatically"; ObjectID = "Spl-aC-r08"; */
+"Spl-aC-r08.title" = "自動修正拼字";

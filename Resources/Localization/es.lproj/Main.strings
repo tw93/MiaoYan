@@ -716,3 +716,24 @@
 
 /* Class = "NSMenuItem"; title = "Align Right"; ObjectID = "TbA-Rt-Itm"; */
 "TbA-Rt-Itm.title" = "Alinear a la derecha";
+
+/* Class = "NSMenuItem"; title = "Spelling and Grammar"; ObjectID = "Spl-mI-r01"; */
+"Spl-mI-r01.title" = "Ortografía y gramática";
+
+/* Class = "NSMenu"; title = "Spelling and Grammar"; ObjectID = "Spl-sM-r02"; */
+"Spl-sM-r02.title" = "Ortografía y gramática";
+
+/* Class = "NSMenuItem"; title = "Show Spelling and Grammar"; ObjectID = "Spl-sG-r03"; */
+"Spl-sG-r03.title" = "Mostrar ortografía y gramática";
+
+/* Class = "NSMenuItem"; title = "Check Document Now"; ObjectID = "Spl-cD-r04"; */
+"Spl-cD-r04.title" = "Comprobar documento ahora";
+
+/* Class = "NSMenuItem"; title = "Check Spelling While Typing"; ObjectID = "Spl-cT-r06"; */
+"Spl-cT-r06.title" = "Comprobar ortografía mientras se escribe";
+
+/* Class = "NSMenuItem"; title = "Check Grammar with Spelling"; ObjectID = "Spl-gR-r07"; */
+"Spl-gR-r07.title" = "Comprobar gramática con la ortografía";
+
+/* Class = "NSMenuItem"; title = "Correct Spelling Automatically"; ObjectID = "Spl-aC-r08"; */
+"Spl-aC-r08.title" = "Corregir ortografía automáticamente";
