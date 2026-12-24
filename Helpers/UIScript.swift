@@ -27,8 +27,11 @@
     ///   search <text>             search the storyboard window's list, as miaoyan://find does
     ///   row <n>                   select the note list's row n, as a click does
     ///   appearance light|dark     draw the interface light or dark
+    ///   mode editor|split|preview go to a mode, whatever the last run left
+    ///   columns                   show the sidebar and the note list, whatever the last run left
     ///   outline <n>|float|close   click row n of the docked table of contents, or its buttons
     ///   quickopen <text>|return|down|up   open Quick Open and type in it, or press a key there
+    ///   tags <text>|choose <tag>  focus the search field with this text and log the tags offered, or click one
     ///   js <script>               run a script in the preview's page and log what it returns
     ///   state                     log the caret, the editor's scroll and the preview's scroll
     ///   quit
@@ -176,11 +179,27 @@
                 case "appearance":
                     appearance(argument == "dark" ? .Dark : .Light)
                     await pause(600)
+                case "mode":
+                    guard let controller = AppContext.shared.viewController else { return record("error no window") }
+                    if controller.sessionPreviewMode, argument != "preview" { controller.togglePreview() }
+                    await pause(1000)
+                    if controller.sessionSplitMode != (argument == "split") { controller.toggleSplitMode(self) }
+                    await pause(1000)
+                    if argument == "preview", !controller.sessionPreviewMode { controller.togglePreview() }
+                    await pause(1000)
+                case "columns":
+                    guard let controller = AppContext.shared.viewController else { return record("error no window") }
+                    if !controller.isNotelistVisible { controller.toggleNoteList(self) }
+                    await pause(500)
+                    if !controller.isSidebarVisible { controller.toggleSidebarPanel(self) }
+                    await pause(500)
                 case "outline":
                     outline(argument)
                     await pause(500)
                 case "quickopen":
                     await quickOpen(argument)
+                case "tags":
+                    await tags(argument)
                 case "js":
                     guard let preview = editor?.markdownView else { return record("error no preview") }
                     let value = try? await preview.evaluateJavaScript(argument)
@@ -215,6 +234,21 @@
                 }
                 record("quickopen \(panel.found.count) at \(panel.selectedRow)")
                 await pause(500)
+            }
+
+            private func tags(_ argument: String) async {
+                guard let search = AppContext.shared.viewController?.search else { return record("error no search field") }
+                if argument.hasPrefix("choose ") {
+                    search.tagStrip.onChoose?(String(argument.dropFirst(7)))
+                } else {
+                    window?.makeFirstResponder(search)
+                    search.currentEditor()?.string = argument
+                    search.controlTextDidChange(Notification(name: NSControl.textDidChangeNotification))
+                }
+                await pause(900)
+                window?.contentView?.layoutSubtreeIfNeeded()
+                let strip = search.tagStrip
+                record("tags \(strip.isHidden ? "hidden" : strip.shownTags.joined(separator: " "))")
             }
 
             private func outline(_ argument: String) {

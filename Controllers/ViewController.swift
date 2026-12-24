@@ -1481,6 +1481,8 @@ class ViewController:
         editArea.delegate = self
         search.vcDelegate = self
         search.delegate = search
+        search.tagStrip.install(under: search, above: notesScrollView)
+        search.tagStrip.onChoose = { [weak self] in self?.search.choose(tag: $0) }
         sidebarSplitView.delegate = self
         storageOutlineView.viewDelegate = self
     }

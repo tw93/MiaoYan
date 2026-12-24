@@ -166,11 +166,21 @@ public enum NoteMetadataIndex {
     /// Aggregates the most frequent tags across note bodies, preserving first
     /// casing and sorting by note frequency descending, then case-insensitively.
     public static func topTags(in bodies: [String], limit: Int = 12) -> [String] {
+        topTags(ofNotes: bodies.map(extractTags), limit: limit)
+    }
+
+    /// One note's tags, for a caller that keeps them instead of its text.
+    public static func tags(in markdown: String) -> [String] {
+        extractTags(from: markdown)
+    }
+
+    /// The same ranking from tags already read, one list per note.
+    public static func topTags(ofNotes notes: [[String]], limit: Int) -> [String] {
         guard limit > 0 else { return [] }
         var counts: [String: Int] = [:]
         var display: [String: String] = [:]
-        for body in bodies {
-            for tag in extractTags(from: body) {
+        for tags in notes {
+            for tag in tags {
                 let lower = tag.lowercased()
                 counts[lower, default: 0] += 1
                 if display[lower] == nil { display[lower] = tag }

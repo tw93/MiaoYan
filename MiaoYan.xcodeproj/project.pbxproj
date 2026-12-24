@@ -90,6 +90,7 @@
 		452D621FD0BD8D78F323777C /* MiaoYanTests/GitHubAlertsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7D4BC0BCD2C364D59E53FA6 /* MiaoYanTests/GitHubAlertsTests.swift */; };
 		F51B4048259C36431AF78CA5 /* MiaoYanTests/NoteFrontmatterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7657AFD4D24AA71B9A256741 /* MiaoYanTests/NoteFrontmatterTests.swift */; };
 		AA00A1E5AA00A1E5AA00A105 /* MiaoYanTests/OutlineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A1E5AA00A1E5AA00A106 /* MiaoYanTests/OutlineTests.swift */; };
+		AA00A1E5AA00A1E5AA00A111 /* MiaoYanTests/TagStripTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A1E5AA00A1E5AA00A112 /* MiaoYanTests/TagStripTests.swift */; };
 		AA00A1E5AA00A1E5AA00A10B /* MiaoYanTests/QuickOpenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A1E5AA00A1E5AA00A10C /* MiaoYanTests/QuickOpenTests.swift */; };
 		27D0C2032E681510006BC2AC /* MiaoYanTests/ArchiveNoteImporterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27D0C2042E681510006BC2AC /* MiaoYanTests/ArchiveNoteImporterTests.swift */; };
 		96F4AD1BE5D7B03317A352EC /* MiaoYanTests/VideoPosterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 317CB0C2C46FD765AA149D37 /* MiaoYanTests/VideoPosterTests.swift */; };
@@ -172,6 +173,7 @@
 		D735E5BD1F2EF66000173215 /* NoteCellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D735E5BC1F2EF66000173215 /* NoteCellView.swift */; };
 		D735E5BF1F2F001500173215 /* NoteRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D735E5BE1F2F001500173215 /* NoteRowView.swift */; };
 		AA00A1E5AA00A1E5AA00A101 /* OutlinePaneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A1E5AA00A1E5AA00A102 /* OutlinePaneView.swift */; };
+		AA00A1E5AA00A1E5AA00A10D /* TagStripView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A1E5AA00A1E5AA00A10E /* TagStripView.swift */; };
 		AA00A1E5AA00A1E5AA00A107 /* QuickOpenPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A1E5AA00A1E5AA00A108 /* QuickOpenPanel.swift */; };
 		D74112281FABA21B00AB619A /* MainWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = D74112271FABA21B00AB619A /* MainWindow.swift */; };
 		D7465F28207F2CD600E46A52 /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D7465F27207F2CD600E46A52 /* Images.xcassets */; };
@@ -184,6 +186,7 @@
 		D75EE7FD2078C5460055F159 /* SidebarCellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D75EE7FC2078C5460055F159 /* SidebarCellView.swift */; };
 		D76025B2204EEF64000B9F59 /* TextFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = D76025B1204EEF64000B9F59 /* TextFormatter.swift */; };
 		D76447DC1F3A4F0700965F01 /* UserDefaultsManagement.swift in Sources */ = {isa = PBXBuildFile; fileRef = D76447DB1F3A4F0700965F01 /* UserDefaultsManagement.swift */; };
+		AA00A1E5AA00A1E5AA00A10F /* LibraryTags.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A1E5AA00A1E5AA00A110 /* LibraryTags.swift */; };
 		D777D7812009115C00D86B33 /* ImagesProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = D777D7802009115C00D86B33 /* ImagesProcessor.swift */; };
 		D7793C751F211C6000CA39B7 /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7793C741F211C6000CA39B7 /* ViewController.swift */; };
 		D77CC041216A608500582B97 /* EditorScrollView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D77CC040216A608500582B97 /* EditorScrollView.swift */; };
@@ -375,6 +378,7 @@
 		C7D4BC0BCD2C364D59E53FA6 /* MiaoYanTests/GitHubAlertsTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MiaoYanTests/GitHubAlertsTests.swift; sourceTree = SOURCE_ROOT; };
 		7657AFD4D24AA71B9A256741 /* MiaoYanTests/NoteFrontmatterTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MiaoYanTests/NoteFrontmatterTests.swift; sourceTree = SOURCE_ROOT; };
 		AA00A1E5AA00A1E5AA00A106 /* MiaoYanTests/OutlineTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MiaoYanTests/OutlineTests.swift; sourceTree = SOURCE_ROOT; };
+		AA00A1E5AA00A1E5AA00A112 /* MiaoYanTests/TagStripTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MiaoYanTests/TagStripTests.swift; sourceTree = SOURCE_ROOT; };
 		AA00A1E5AA00A1E5AA00A10C /* MiaoYanTests/QuickOpenTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MiaoYanTests/QuickOpenTests.swift; sourceTree = SOURCE_ROOT; };
 		27D0C2042E681510006BC2AC /* MiaoYanTests/ArchiveNoteImporterTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MiaoYanTests/ArchiveNoteImporterTests.swift; sourceTree = SOURCE_ROOT; };
 		317CB0C2C46FD765AA149D37 /* MiaoYanTests/VideoPosterTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MiaoYanTests/VideoPosterTests.swift; sourceTree = SOURCE_ROOT; };
@@ -453,6 +457,7 @@
 		D735E5BC1F2EF66000173215 /* NoteCellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteCellView.swift; sourceTree = "<group>"; };
 		D735E5BE1F2F001500173215 /* NoteRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteRowView.swift; sourceTree = "<group>"; };
 		AA00A1E5AA00A1E5AA00A102 /* OutlinePaneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutlinePaneView.swift; sourceTree = "<group>"; };
+		AA00A1E5AA00A1E5AA00A10E /* TagStripView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagStripView.swift; sourceTree = "<group>"; };
 		AA00A1E5AA00A1E5AA00A108 /* QuickOpenPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickOpenPanel.swift; sourceTree = "<group>"; };
 		D74112271FABA21B00AB619A /* MainWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainWindow.swift; sourceTree = "<group>"; };
 		D7465F27207F2CD600E46A52 /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Images.xcassets; sourceTree = "<group>"; };
@@ -464,6 +469,7 @@
 		D75EE7FC2078C5460055F159 /* SidebarCellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarCellView.swift; sourceTree = "<group>"; };
 		D76025B1204EEF64000B9F59 /* TextFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextFormatter.swift; sourceTree = "<group>"; };
 		D76447DB1F3A4F0700965F01 /* UserDefaultsManagement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDefaultsManagement.swift; sourceTree = "<group>"; };
+		AA00A1E5AA00A1E5AA00A110 /* LibraryTags.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryTags.swift; sourceTree = "<group>"; };
 		D76E10C0215A55CE0017F4A3 /* Date+.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Date+.swift"; sourceTree = "<group>"; };
 		D777D7802009115C00D86B33 /* ImagesProcessor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImagesProcessor.swift; sourceTree = "<group>"; };
 		D7793C741F211C6000CA39B7 /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewController.swift; sourceTree = "<group>"; };
@@ -596,6 +602,7 @@
 				C7D4BC0BCD2C364D59E53FA6 /* MiaoYanTests/GitHubAlertsTests.swift */,
 				7657AFD4D24AA71B9A256741 /* MiaoYanTests/NoteFrontmatterTests.swift */,
 				AA00A1E5AA00A1E5AA00A106 /* MiaoYanTests/OutlineTests.swift */,
+				AA00A1E5AA00A1E5AA00A112 /* MiaoYanTests/TagStripTests.swift */,
 				AA00A1E5AA00A1E5AA00A10C /* MiaoYanTests/QuickOpenTests.swift */,
 				27D0C2042E681510006BC2AC /* MiaoYanTests/ArchiveNoteImporterTests.swift */,
 				317CB0C2C46FD765AA149D37 /* MiaoYanTests/VideoPosterTests.swift */,
@@ -778,6 +785,7 @@
 				D735E5BC1F2EF66000173215 /* NoteCellView.swift */,
 				D735E5BE1F2F001500173215 /* NoteRowView.swift */,
 				AA00A1E5AA00A1E5AA00A102 /* OutlinePaneView.swift */,
+				AA00A1E5AA00A1E5AA00A10E /* TagStripView.swift */,
 				AA00A1E5AA00A1E5AA00A108 /* QuickOpenPanel.swift */,
 				D7A415131F2FBDA00099B82C /* NotesTableView.swift */,
 				D7508FC71F337E850047AB76 /* SearchTextField.swift */,
@@ -838,6 +846,7 @@
 				D7F95F391FF2759300E2A447 /* NotesTextProcessor.swift */,
 				D76025B1204EEF64000B9F59 /* TextFormatter.swift */,
 				D76447DB1F3A4F0700965F01 /* UserDefaultsManagement.swift */,
+				AA00A1E5AA00A1E5AA00A110 /* LibraryTags.swift */,
 				27C34C0D28928D0B007369E5 /* Emoji.swift */,
 				8FD4E9A039653D603B5A7868 /* Helpers/Diagnostics.swift */,
 				7A1E5C0260D94B3F8E21C4A4 /* Helpers/HeaderToolbar.swift */,
@@ -1068,6 +1077,7 @@
 				452D621FD0BD8D78F323777C /* MiaoYanTests/GitHubAlertsTests.swift in Sources */,
 				F51B4048259C36431AF78CA5 /* MiaoYanTests/NoteFrontmatterTests.swift in Sources */,
 				AA00A1E5AA00A1E5AA00A105 /* MiaoYanTests/OutlineTests.swift in Sources */,
+				AA00A1E5AA00A1E5AA00A111 /* MiaoYanTests/TagStripTests.swift in Sources */,
 				AA00A1E5AA00A1E5AA00A10B /* MiaoYanTests/QuickOpenTests.swift in Sources */,
 				27D0C2032E681510006BC2AC /* MiaoYanTests/ArchiveNoteImporterTests.swift in Sources */,
 				96F4AD1BE5D7B03317A352EC /* MiaoYanTests/VideoPosterTests.swift in Sources */,
@@ -1154,6 +1164,7 @@
 				D7DA9E2121033489001CF0BE /* NSMutableAttributedString+.swift in Sources */,
 				D7C302C521F320FD0041627F /* ImageAttachment+.swift in Sources */,
 				D76447DC1F3A4F0700965F01 /* UserDefaultsManagement.swift in Sources */,
+				AA00A1E5AA00A1E5AA00A10F /* LibraryTags.swift in Sources */,
 				2799407C218484C900727B20 /* TitleBarView.swift in Sources */,
 				276312952E76784A007BB5E9 /* AppDelegate+URLRoutes.swift in Sources */,
 				D75EE7FD2078C5460055F159 /* SidebarCellView.swift in Sources */,
@@ -1179,6 +1190,7 @@
 				D7D1DE68216D05A800AC1845 /* NameTextField.swift in Sources */,
 				D735E5BF1F2F001500173215 /* NoteRowView.swift in Sources */,
 				AA00A1E5AA00A1E5AA00A101 /* OutlinePaneView.swift in Sources */,
+				AA00A1E5AA00A1E5AA00A10D /* TagStripView.swift in Sources */,
 				AA00A1E5AA00A1E5AA00A107 /* QuickOpenPanel.swift in Sources */,
 				D76025B2204EEF64000B9F59 /* TextFormatter.swift in Sources */,
 				D7038E2620FB24E000A54E69 /* NoteAttachment.swift in Sources */,

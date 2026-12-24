@@ -64,6 +64,13 @@ class SearchTextField: NSSearchField, NSSearchFieldDelegate {
     public var timestamp: Int64?
     private var lastQueryLength: Int = 0
 
+    /// The library's tags, offered while the field is empty or holds a tag.
+    let tagStrip = TagStripView(frame: .zero)
+    private let libraryTags = LibraryTags()
+    private var rankedTags: [String] = []
+    /// Put away by Escape or by a choice, until the text changes.
+    private var isTagStripDismissed = false
+
     override var intrinsicContentSize: NSSize {
         var size = super.intrinsicContentSize
         size.height = SearchFieldCell.height
@@ -86,7 +93,58 @@ class SearchTextField: NSSearchField, NSSearchFieldDelegate {
     override func becomeFirstResponder() -> Bool {
         let result = super.becomeFirstResponder()
         needsDisplay = true
+        if result {
+            isTagStripDismissed = false
+            readTags()
+            // The field editor takes over once this returns.
+            DispatchQueue.main.async { [weak self] in self?.refreshTagStrip() }
+        }
         return result
+    }
+
+    override func textDidEndEditing(_ notification: Notification) {
+        super.textDidEndEditing(notification)
+        // Putting the tags away moves the list up. After a click that waits
+        // until a second one could no longer come, or it would land on
+        // another note than the first.
+        guard NSEvent.pressedMouseButtons != 0 else { return tagStrip.show([]) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + NSEvent.doubleClickInterval) { [weak self] in self?.refreshTagStrip() }
+    }
+
+    // MARK: - Tags
+
+    /// Reads the notes changed since the last time, off the main thread.
+    private func readTags() {
+        let files = AppEnvironment.current.storage.noteList
+            .filter { !$0.isTrash() && $0.project.showInCommon && !$0.project.isExternal }
+            .map { LibraryTags.File(url: $0.url, modified: $0.modifiedLocalAt) }
+        Task { @MainActor [weak self, libraryTags] in
+            let ranked = await libraryTags.ranked(files)
+            guard let self else { return }
+            self.rankedTags = ranked
+            self.refreshTagStrip()
+        }
+    }
+
+    func refreshTagStrip() {
+        // Letters being composed are not yet a tag's.
+        guard (currentEditor() as? NSTextView)?.hasMarkedText() != true else { return }
+        guard hasFocus(), !isTagStripDismissed, !vcDelegate.sessionPresentationMode, !UserDefaultsManagement.magicPPT else {
+            return tagStrip.show([])
+        }
+        tagStrip.show(LibraryTags.matching(stringValue, in: rankedTags) ?? [])
+    }
+
+    /// Searches the whole library for the tag, as `miaoyan://find` does: the
+    /// tags offered are the library's, not the selected folder's.
+    func choose(tag: String) {
+        searchTimer.invalidate()
+        isTagStripDismissed = true
+        tagStrip.show([])
+        stringValue = "#" + tag
+        currentEditor()?.selectedRange = NSRange(location: (stringValue as NSString).length, length: 0)
+        AppEnvironment.current.userData.searchTrigger = true
+        vcDelegate.updateTable(search: true, searchText: stringValue)
     }
 
     override func resignFirstResponder() -> Bool {
@@ -143,6 +201,8 @@ class SearchTextField: NSSearchField, NSSearchFieldDelegate {
             vcDelegate.storageOutlineView.selectRowIndexes([1], byExtendingSelection: false)
             return true
         case "cancelOperation:":
+            isTagStripDismissed = true
+            refreshTagStrip()
             stringValue = ""
             vcDelegate.cleanSearchAndRestoreSelection()
             return true
@@ -197,6 +257,8 @@ class SearchTextField: NSSearchField, NSSearchFieldDelegate {
         }
 
         searchTimer.invalidate()
+        isTagStripDismissed = false
+        refreshTagStrip()
 
         if stringValue.isEmpty {
             vcDelegate.cleanSearchAndRestoreSelection()
