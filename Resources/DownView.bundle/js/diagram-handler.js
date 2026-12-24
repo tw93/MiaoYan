@@ -130,14 +130,36 @@ const DiagramHandler = {
     });
   },
 
+  // Drops `skinparam name value` lines and whole `skinparam name { ... }`
+  // blocks, nested ones too; with only a block's first line gone, the rest of
+  // it was a syntax error. A block never closed loses its first line alone.
+  withoutSkinparams(source) {
+    const lines = source.split('\n');
+    const kept = [];
+    for (let i = 0; i < lines.length; i++) {
+      if (!/^\s*skinparam\s/i.test(lines[i])) {
+        kept.push(lines[i]);
+        continue;
+      }
+      let depth = 0;
+      for (let end = i; end < lines.length; end++) {
+        depth += (lines[end].match(/\{/g) || []).length - (lines[end].match(/\}/g) || []).length;
+        if (depth <= 0) {
+          i = end;
+          break;
+        }
+      }
+    }
+    return kept.join('\n');
+  },
+
   // The server URL for a PlantUML block drawn in the given theme.
   plantumlImageURL(code, isDark) {
     let plantumlContent = code.dataset.originalContent || code.innerText;
     const skinparams = window.ThemeConfig?.getPlantUMLSkinparams(isDark) || '';
 
     // Strip existing skinparam directives before injecting the themed preset
-    plantumlContent = plantumlContent.replace(/skinparam\s+[^\n]*/g, '');
-    plantumlContent = skinparams + '\n' + plantumlContent;
+    plantumlContent = skinparams + '\n' + this.withoutSkinparams(plantumlContent);
 
     return 'https://www.plantuml.com/plantuml/svg/~1' + window.plantumlEncoder.encode(plantumlContent);
   },

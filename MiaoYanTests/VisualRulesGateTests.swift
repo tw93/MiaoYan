@@ -268,6 +268,24 @@ final class VisualRulesGateTests: XCTestCase {
         }
     }
 
+    /// The page sets its own PlantUML colours, so the note's `skinparam` is
+    /// taken out; a block lost its first line only and drew a syntax error.
+    func testAWholeSkinparamBlockIsTakenOut() throws {
+        let context = try XCTUnwrap(JSContext())
+        context.evaluateScript("var sent; var window = { plantumlEncoder: { encode: function(text) { sent = text; return ''; } } };")
+        context.evaluateScript("var document = { addEventListener: function() {}, readyState: 'loading' };")
+        context.evaluateScript(try source("Resources/DownView.bundle/js/diagram-handler.js") + "\nvar handler = window.DiagramHandler || DiagramHandler;")
+        func sent(_ diagram: String) throws -> String {
+            context.setObject(diagram, forKeyedSubscript: "diagram" as NSString)
+            context.evaluateScript("handler.plantumlImageURL({ dataset: { originalContent: diagram } }, false)")
+            return try XCTUnwrap(context.objectForKeyedSubscript("sent").toString())
+        }
+        let block = "@startuml\nskinparam class {\n  BackgroundColor<<x>> red\n  Arrow {\n    Color blue\n  }\n}\nskinparam shadowing false\nclass A {\n  skinparam: int\n}\n@enduml"
+        XCTAssertEqual(try sent(block), "\n@startuml\nclass A {\n  skinparam: int\n}\n@enduml")
+        XCTAssertEqual(try sent("skinparam class { BackgroundColor red }\nA -> B: set skinparam x"), "\nA -> B: set skinparam x")
+        XCTAssertEqual(try sent("skinparam class {\nclass A"), "\nclass A", "a block never closed does not take the diagram with it")
+    }
+
     /// Every document icon Info.plist names ships in the app. `Markdown.icns` was deleted in 2020 while
     /// the plist kept naming it, so Finder drew `.md` files as a blank page for years.
     func testEveryDeclaredDocumentIconShipsInTheBundle() throws {
