@@ -202,7 +202,7 @@
 "Used in the sidebar and note list" = "사이드바와 메모 목록에 사용";
 "Presentation Font Size" = "프레젠테이션 서체 크기";
 "Used for MiaoYan PPT slides" = "MiaoYan PPT 슬라이드에 사용";
-"All Notes" = "모든 메모";
+"All Notes" = "전체";
 "Move the folder “%@” and everything in it to the Trash?" = "‘%@’ 폴더와 그 안의 모든 항목을 휴지통으로 이동하겠습니까?";
 "Move the link “%@” to the Trash? The folder it opens stays where it is." = "‘%@’ 링크를 휴지통으로 이동하겠습니까? 링크가 여는 폴더는 그대로 유지됩니다.";
 "No unused attachments" = "사용하지 않는 첨부 파일이 없습니다";

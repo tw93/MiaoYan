@@ -202,7 +202,7 @@
 "Used in the sidebar and note list" = "Pour la barre latérale et la liste des notes";
 "Presentation Font Size" = "Taille de police des présentations";
 "Used for MiaoYan PPT slides" = "Pour les diapositives MiaoYan PPT";
-"All Notes" = "Toutes les notes";
+"All Notes" = "Toutes";
 "Move the folder “%@” and everything in it to the Trash?" = "Placer le dossier « %@ » et tout son contenu dans la corbeille ?";
 "Move the link “%@” to the Trash? The folder it opens stays where it is." = "Placer le lien « %@ » dans la corbeille ? Le dossier qu’il ouvre reste à sa place.";
 "No unused attachments" = "Aucune pièce jointe inutilisée";
