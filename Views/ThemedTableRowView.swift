@@ -2,6 +2,9 @@ import Cocoa
 
 @MainActor
 class ThemedTableRowView: NSTableRowView {
+    /// Increase Contrast in System Settings. Replaced in tests.
+    static var increasesContrast: () -> Bool = { NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast }
+
     override var isEmphasized: Bool {
         get { false }
         set {}
@@ -35,6 +38,13 @@ class ThemedTableRowView: NSTableRowView {
             let path = NSBezierPath(roundedRect: selectionRect(), xRadius: 8, yRadius: 8)
             selectionBackgroundColor().resolvedColor(for: effectiveAppearance).setFill()
             path.fill()
+
+            // The sand fill is close to the paper; Increase Contrast asks
+            // for an edge that can be seen.
+            guard Self.increasesContrast() else { return }
+            let edge = NSBezierPath(roundedRect: selectionRect().insetBy(dx: 0.5, dy: 0.5), xRadius: 7.5, yRadius: 7.5)
+            Theme.editorTextColor.resolvedColor(for: effectiveAppearance).setStroke()
+            edge.stroke()
         }
     }
 }

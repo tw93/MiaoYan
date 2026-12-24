@@ -213,4 +213,41 @@ final class MainWindowKeysTests: XCTestCase {
             XCTAssertEqual(vc.notesTableView.selectedRow, 0)
         }
     }
+
+    /// VoiceOver said nothing when a toast came and went.
+    @MainActor
+    func testEveryToastIsSpoken() {
+        let manager = ToastManager()
+        var spoken: [String] = []
+        manager.announce = { spoken.append($0) }
+        let container = NSView(frame: NSRect(x: 0, y: 0, width: 500, height: 300))
+        manager.showToast(ToastFactory.makeToast(message: "Saved", style: .success), in: container)
+        manager.showToast(ToastFactory.makeToast(message: "note.pdf", title: "Exported"), in: container)
+        manager.showToast(ToastFactory.makeActionToast(message: "Moved to Trash", actionTitle: "Undo") {}, in: container)
+        manager.showToast(ToastFactory.makeToast(message: "Working"), in: container, persistent: true)
+        manager.dismissCurrentToast()
+        XCTAssertEqual(spoken, ["Saved", "Exported, note.pdf", "Moved to Trash", "Working"])
+    }
+
+    /// The selected row is a sand fill close to the paper; Increase Contrast
+    /// draws its edge.
+    @MainActor
+    func testIncreaseContrastDrawsTheSelectedRowsEdge() throws {
+        let previous = ThemedTableRowView.increasesContrast
+        defer { ThemedTableRowView.increasesContrast = previous }
+        let row = NoteRowView(frame: NSRect(x: 0, y: 0, width: 200, height: 60))
+        row.appearance = NSAppearance(named: .aqua)
+        row.isSelected = true
+        func brightness(at x: Int) throws -> CGFloat {
+            let rep = try XCTUnwrap(row.bitmapImageRepForCachingDisplay(in: row.bounds))
+            row.cacheDisplay(in: row.bounds, to: rep)
+            let scale = rep.pixelsWide / 200
+            return try XCTUnwrap(rep.colorAt(x: x * scale, y: 30 * scale)?.usingColorSpace(.sRGB)).brightnessComponent
+        }
+        ThemedTableRowView.increasesContrast = { false }
+        XCTAssertGreaterThan(try brightness(at: 8), 0.85)
+        ThemedTableRowView.increasesContrast = { true }
+        XCTAssertLessThan(try brightness(at: 8), 0.5)
+        XCTAssertGreaterThan(try brightness(at: 100), 0.85, "the fill stays")
+    }
 }

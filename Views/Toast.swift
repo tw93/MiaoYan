@@ -75,6 +75,14 @@ final class ToastManager {
     private var currentAnimationLayer: CALayer?
     private var pendingFade: DispatchWorkItem?
 
+    /// Speaks a toast to VoiceOver, which never reaches a view that comes and
+    /// goes on its own. Replaced in tests.
+    var announce: (String) -> Void = { text in
+        NSAccessibility.post(
+            element: NSApp.mainWindow ?? NSApp as Any, notification: .announcementRequested,
+            userInfo: [.announcement: text, .priority: NSAccessibilityPriorityLevel.high.rawValue])
+    }
+
     init(configuration: ToastConfiguration = .default) {
         self.configuration = configuration
     }
@@ -98,6 +106,15 @@ final class ToastManager {
         } else {
             let hold = duration ?? message.map { configuration.readingDuration(for: $0) } ?? configuration.minimumDuration
             show(toast, for: hold)
+        }
+        announce(Self.words(in: toast).joined(separator: ", "))
+    }
+
+    /// A toast's title and message, in reading order.
+    private static func words(in view: NSView) -> [String] {
+        view.subviews.flatMap { subview -> [String] in
+            if let label = subview as? NSTextField { return [label.stringValue] }
+            return words(in: subview)
         }
     }
 
