@@ -732,12 +732,22 @@ extension ViewController: FileSystemEventHost {
     }
 
     func fsRemove(_ notes: [Note]) {
-        guard notesTableView.numberOfRows > 0 else { return }
-        notesTableView.removeByNotes(notes: notes)
+        // Open but not in the list (a search, another folder), it has no row
+        // whose removal would close it, and typing into it would be lost.
+        let isOpenUnlisted = notes.contains { note in
+            note === EditTextView.note && !notesTableView.noteList.contains { $0 === note }
+        }
+        if notesTableView.numberOfRows > 0 { notesTableView.removeByNotes(notes: notes) }
+        if isOpenUnlisted { editArea.clear() }
     }
 
     func fsReload(_ note: Note) {
         notesTableView.reloadRow(note: note)
+        // Renamed outside MiaoYan: the old name left in the title field would
+        // rename the file back once the field is clicked and left.
+        if note === EditTextView.note, titleLabel.currentEditor() == nil, titleLabel.stringValue != note.getTitleWithoutLabel() {
+            updateTitle(newTitle: note.getTitleWithoutLabel())
+        }
     }
 
     func fsRefillEditor() {

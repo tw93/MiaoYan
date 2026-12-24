@@ -280,6 +280,8 @@
 "This note is read-only, so it was not moved" = "このノートは読み取り専用のため、移動しませんでした";
 "A file is still being copied into this note, so it was not moved" = "このノートにはまだファイルをコピー中のため、移動しませんでした";
 "This note no longer exists on disk, so edits are not saved" = "このノートはディスク上にもう存在しないため、変更は保存されません";
+"This note is no longer on disk. Your edits were backed up" = "このノートはディスク上にもうありません。変更内容はバックアップしました";
+"This note is no longer on disk. Your edits are in version history" = "このノートはディスク上にもうありません。変更内容はバージョン履歴にあります";
 "Version" = "バージョン";
 "Show Info" = "情報";
 "Copy URL" = "コピーする URL";

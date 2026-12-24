@@ -281,6 +281,8 @@
 "This note is read-only, so it was not moved" = "这篇笔记是只读的，没有移动";
 "A file is still being copied into this note, so it was not moved" = "这篇笔记还有文件在复制，没有移动";
 "This note no longer exists on disk, so edits are not saved" = "这篇笔记已不在磁盘上，修改不会保存";
+"This note is no longer on disk. Your edits were backed up" = "这篇笔记已不在磁盘上，修改已备份";
+"This note is no longer on disk. Your edits are in version history" = "这篇笔记已不在磁盘上，修改在版本历史里";
 "Version" = "版本";
 "Show Info" = "显示简介";
 "Copy URL" = "拷贝链接";

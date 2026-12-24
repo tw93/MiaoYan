@@ -26,7 +26,12 @@ public class Note: NSObject {
     /// The file as this app last read or wrote it. A save checks the file
     /// against it before writing: an edit made elsewhere since then is
     /// kept as a backup, not written over (`keepVersionWrittenElsewhere`).
-    var diskState: DiskState?
+    var diskState: DiskState? {
+        didSet { fileID = FileIdentity(at: url) ?? fileID }
+    }
+    /// Which file this note is, to find it again after a rename or a move
+    /// made outside MiaoYan (`followMovedFile`).
+    var fileID: FileIdentity?
     struct DiskState {
         let stamp: FileStamp?
         /// Every byte hashed; the stamp only spares the read.
@@ -90,6 +95,9 @@ public class Note: NSObject {
     /// A save refused because the file is gone has told the user once; a
     /// successful write re-arms it.
     private(set) var announcedMissingFile = false
+    /// The backup of text whose file is gone, written over while typing goes
+    /// on rather than one more file for every save refused.
+    private var missingFileBackup: URL?
     /// A write that failed (disk full, no permission) has been reported; the
     /// debounced save retries every 1.5 s while typing, and each retry used to
     /// raise the same sheet again. A successful write re-arms it.
@@ -529,7 +537,7 @@ public class Note: NSObject {
     }
 
     @objc func getRelativePath() -> String? {
-        url.path.replacingOccurrences(of: UserDefaultsManagement.storagePath!, with: "")
+        url.path.replacingOccurrences(of: UserDefaultsManagement.storagePath ?? "", with: "")
     }
 
     /// A file read: its text, whether it was damaged UTF-8, its stamp taken
@@ -824,6 +832,9 @@ public class Note: NSObject {
         }
         // Cancel pending debounce if we are saving immediately
         saveWorkItem?.cancel()
+        // Renamed or moved outside MiaoYan since the last event: the text
+        // belongs in that file under its new name.
+        if !allowsInitialFileCreation { followMovedFile() }
         // Only a loaded note is resident: a note written without being opened
         // (made in a folder not on screen) stayed in the set forever, so the
         // rename pass skipped it and its links kept the old title on disk.
@@ -842,11 +853,14 @@ public class Note: NSObject {
                     userInfo: [NSFilePathErrorKey: getURL().path])
                 AppDelegate.trackError(error, context: "Note.writeMissingFile")
                 // Typing into a note removed outside MiaoYan was dropped with
-                // nothing on screen; say so once, not on every keystroke.
-                // Marked only once shown: a save flushed with no window up
-                // (quitting, a background flush) leaves the next one to say it.
+                // nothing on screen; keep it, and say so once, not on every
+                // keystroke. Marked only once shown: a save flushed with no
+                // window up (quitting, a background flush) leaves the next
+                // one to say it.
+                let notice = keepTextOfMissingFile()
                 if !announcedMissingFile {
-                    announcedMissingFile = Self.showFailure(I18n.str("This note no longer exists on disk, so edits are not saved"))
+                    announcedMissingFile = Self.showFailure(
+                        notice ?? I18n.str("This note no longer exists on disk, so edits are not saved"))
                 }
                 return false
             }
@@ -904,9 +918,37 @@ public class Note: NSObject {
         }
         allowsInitialFileCreation = false
         announcedMissingFile = false
+        missingFileBackup = nil
         announcedWriteFailure = false
         hasUnpersistedChanges = false
         return true
+    }
+
+    /// The file is gone and nothing shows where to, so the text not saved yet
+    /// is kept as a conflict backup and in version history; the file itself
+    /// is never made again. `buffer` is the editor's text when the editor
+    /// holds this note, kept too when it differs. `isLast` is the call before
+    /// the note is let go: history takes the text then and the first time
+    /// only, or each save refused while typing would push an older version
+    /// out. Returns what to tell the user, nil when there was nothing to keep.
+    func keepTextOfMissingFile(buffer: String? = nil, isLast: Bool = false) -> String? {
+        guard !isRetired else { return nil }
+        let isBlank = { (text: String) in text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        var texts = needsSave ? [content.string] : []
+        if let buffer, buffer != content.string { texts.append(buffer) }
+        texts.removeAll(where: isBlank)
+        guard !texts.isEmpty else { return nil }
+        let isFirst = missingFileBackup == nil
+        var backedUp = true
+        for (index, text) in texts.enumerated() {
+            let backup = FileSystemEventManager.conflictBackup(
+                for: self, text: text, storage: sharedStorage, replacing: index == 0 ? missingFileBackup : nil)
+            if index == 0 { missingFileBackup = backup }
+            if backup == nil { backedUp = false }
+            if isFirst || isLast || backup == nil { NoteVersionManager.shared.saveConflictSnapshot(for: url, text: text) }
+        }
+        return I18n.str(
+            backedUp ? "This note is no longer on disk. Your edits were backed up" : "This note is no longer on disk. Your edits are in version history")
     }
 
     /// Writes through a sibling temporary item, then swaps it with the live

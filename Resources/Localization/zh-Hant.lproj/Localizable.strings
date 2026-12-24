@@ -257,6 +257,8 @@
 "This note is read-only, so it was not moved" = "這篇筆記是唯讀的，沒有移動";
 "A file is still being copied into this note, so it was not moved" = "這篇筆記還有檔案在複製，沒有移動";
 "This note no longer exists on disk, so edits are not saved" = "這篇筆記已不在磁碟上，修改不會儲存";
+"This note is no longer on disk. Your edits were backed up" = "這篇筆記已不在磁碟上，修改已備份";
+"This note is no longer on disk. Your edits are in version history" = "這篇筆記已不在磁碟上，修改在版本歷史裡";
 "Version" = "版本";
 "Show Info" = "顯示資訊";
 "Copy URL" = "拷貝連結";

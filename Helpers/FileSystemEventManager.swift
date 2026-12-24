@@ -36,9 +36,19 @@ class FileSystemEventManager {
         storage.getProjectPaths()
     }
 
+    /// Notes that went on under a new name or place since the windows were
+    /// last told, shown together as arrivals are.
+    private var followedNotes: [Note] = []
+    /// Notes whose file is gone while text waits to be saved, held briefly in
+    /// case the file turns up under another name.
+    private var heldNotes: [ObjectIdentifier: Note] = [:]
+    /// How long: a rename reaches the events as two, moments apart.
+    static let renameGrace: TimeInterval = 1
+
     init(storage: Storage, delegate: FileSystemEventHost) {
         self.storage = storage
         self.delegate = delegate
+        storage.noteFollowedItsFile = { [weak self] note in self?.noteFollowed(note) }
     }
 
     public func start() {
@@ -98,7 +108,7 @@ class FileSystemEventManager {
             if FileManager.default.fileExists(atPath: url.path) {
                 recheckNote(note)
             } else {
-                removeNote(note: note)
+                noteFileGone(note)
             }
         } else if FileManager.default.fileExists(atPath: url.path) {
             importNote(url)
@@ -176,7 +186,7 @@ class FileSystemEventManager {
             refreshTrashRow(afterLosing: url)
             return
         }
-        removeNote(note: note)
+        noteFileGone(note)
     }
 
     /// The Trash row shows only while the Trash holds a note, and the Trash
@@ -228,7 +238,7 @@ class FileSystemEventManager {
                 self?.renameNote(note: note)
             }
         } else {
-            removeNote(note: note)
+            noteFileGone(note)
         }
     }
 
@@ -328,6 +338,72 @@ class FileSystemEventManager {
         } else {
             reloadNote(note: note)
         }
+    }
+
+    // MARK: - Files renamed, moved or removed outside MiaoYan
+
+    /// The note goes on at the file's new path when the file is still in the
+    /// library. Otherwise the row goes, and the text not saved yet is kept.
+    private func noteFileGone(_ note: Note) {
+        if note.followMovedFile() { return }
+        guard note.needsSave || unsavedBuffer(of: note) != nil else {
+            removeNote(note: note)
+            return
+        }
+        guard heldNotes.updateValue(note, forKey: ObjectIdentifier(note)) == nil else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.renameGrace) { [weak self] in
+            Task { @MainActor [weak self] in self?.settleHeldNote(note) }
+        }
+    }
+
+    private func settleHeldNote(_ note: Note) {
+        guard heldNotes.removeValue(forKey: ObjectIdentifier(note)) != nil, storage.noteList.contains(where: { $0 === note }) else { return }
+        guard Storage.isGone(note.url) else {
+            recheckNote(note)
+            return
+        }
+        if note.followMovedFile() { return }
+        // A save refused meanwhile has said it already.
+        let isSaid = note.announcedMissingFile
+        if let notice = note.keepTextOfMissingFile(buffer: unsavedBuffer(of: note), isLast: true), !isSaid {
+            delegate?.fsToast(notice, style: .failure)
+        }
+        removeNote(note: note)
+    }
+
+    /// The editor's text when it holds `note` and the note has not taken it.
+    /// The buffer's owner decides, not the note selected: in preview the
+    /// buffer may still be another note's (#543).
+    private func unsavedBuffer(of note: Note) -> String? {
+        guard let buffer = delegate?.fsEditorBuffer, buffer.owner === note, buffer.text != note.content.string else { return nil }
+        return buffer.text
+    }
+
+    private func noteFollowed(_ note: Note) {
+        heldNotes[ObjectIdentifier(note)] = nil
+        followedNotes.append(note)
+        guard followedNotes.count == 1 else { return }
+        Task { @MainActor [weak self] in self?.showFollowedNotes() }
+    }
+
+    private func showFollowedNotes() {
+        let notes = followedNotes
+        followedNotes.removeAll()
+        // One whose save was refused while its file was away.
+        for note in notes where note.needsSave && !note.hasPendingSave { _ = note.flushPendingSave(globalStorage: false) }
+        let trashed = notes.filter { $0.isTrash() }
+        if !trashed.isEmpty {
+            // Moved to the library's Trash, as a delete on the iPhone does:
+            // what was typed goes into that copy.
+            for note in trashed where note.needsSave { _ = note.flushPendingSave(globalStorage: false) }
+            delegate?.fsRemove(trashed)
+            delegate?.fsReloadSidebar()
+        }
+        let listed = notes.filter { !$0.isTrash() }
+        guard !listed.isEmpty else { return }
+        for note in listed { delegate?.fsReload(note) }
+        // The open note stays the one selected under its new name.
+        delegate?.fsReloadList(selecting: listed.first { $0 === EditTextView.note }, completion: nil)
     }
 
     private func removeNote(note: Note) {
@@ -464,6 +540,12 @@ class FileSystemEventManager {
     /// Whether the backup was written.
     @discardableResult
     static func writeConflictBackup(for note: Note, editorContent: String, storage: Storage) -> Bool {
+        conflictBackup(for: note, text: editorContent, storage: storage) != nil
+    }
+
+    /// The backup written, or nil. `replacing` is an earlier one of the same
+    /// text to write over, for text that grows while its file is gone.
+    static func conflictBackup(for note: Note, text: String, storage: Storage, replacing earlier: URL? = nil) -> URL? {
         // Conflicts must NOT live in a note's folder, or they would be listed
         // as notes. They go to one hidden folder inside the storage root:
         // storage scanning skips hidden folders, and the watcher, which does
@@ -486,13 +568,13 @@ class FileSystemEventManager {
                 code: 1,
                 userInfo: [NSLocalizedDescriptionKey: "storageUrl unavailable, conflict backup skipped"])
             AppDelegate.trackError(err, context: "FileSystemEventManager.writeConflictBackup")
-            return false
+            return nil
         }
         do {
             try FileManager.default.createDirectory(at: conflictsRoot, withIntermediateDirectories: true)
         } catch {
             AppDelegate.trackError(error, context: "FileSystemEventManager.writeConflictBackup.createDir")
-            return false
+            return nil
         }
 
         // To the millisecond: two backups in one second wrote over each other.
@@ -509,14 +591,14 @@ class FileSystemEventManager {
         let maxPrefixBytes = max(1, Note.maxFileNameBytes - suffix.utf8.count)
         let rawPrefix = "\(safeProject)-\(safeBase)"
         let prefix = Self.truncateUTF8(rawPrefix, maxBytes: maxPrefixBytes)
-        let backupURL = conflictsRoot.appendingPathComponent(prefix + suffix)
+        let backupURL = earlier ?? conflictsRoot.appendingPathComponent(prefix + suffix)
         do {
-            try editorContent.write(to: backupURL, atomically: true, encoding: .utf8)
+            try text.write(to: backupURL, atomically: true, encoding: .utf8)
             pruneOldConflictBackups(in: conflictsRoot)
-            return true
+            return backupURL
         } catch {
             AppDelegate.trackError(error, context: "FileSystemEventManager.writeConflictBackup")
-            return false
+            return nil
         }
     }
 

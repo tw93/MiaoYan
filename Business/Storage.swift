@@ -58,6 +58,10 @@ class Storage {
 
     var pinned: Int = 0
 
+    /// A note went on under its file's new name or place (`Note.follow(to:)`);
+    /// the window's event manager refreshes what it shows.
+    var noteFollowedItsFile: ((Note) -> Void)?
+
     private var scopedURLs = [URL]()
     private(set) var isMovingFolder = false
     private var movingFolderPaths: (source: URL, target: URL)?
@@ -829,7 +833,7 @@ class Storage {
         return projectContaining(resolved)
     }
 
-    static func resolvingFolder(of url: URL) -> URL {
+    nonisolated static func resolvingFolder(of url: URL) -> URL {
         url.deletingLastPathComponent().resolvingSymlinksInPath().appendingPathComponent(url.lastPathComponent)
     }
 

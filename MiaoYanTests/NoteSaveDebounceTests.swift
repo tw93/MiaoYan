@@ -736,7 +736,7 @@ final class NoteSaveDebounceTests: XCTestCase {
         notices.windowUp = true
         note.save(content: NSMutableAttributedString(string: "typed more"))
         XCTAssertFalse(note.flushPendingSave(globalStorage: false))
-        XCTAssertEqual(notices.shown, [I18n.str("This note no longer exists on disk, so edits are not saved")], "the refused save is shown, not only logged")
+        XCTAssertEqual(notices.shown, [I18n.str("This note is no longer on disk. Your edits were backed up")], "the refused save is shown, not only logged")
         XCTAssertTrue(note.announcedMissingFile)
         note.save(content: NSMutableAttributedString(string: "and more"))
         XCTAssertFalse(note.flushPendingSave(globalStorage: false))
@@ -842,8 +842,7 @@ final class NoteSaveDebounceTests: XCTestCase {
         }
 
         let host = FileEventHostStub()
-        let removed = expectation(description: "the window drops both rows")
-        removed.expectedFulfillmentCount = 2
+        let removed = expectation(description: "the window drops the deleted row")
         host.onRemove = { _ in removed.fulfill() }
         let manager = FileSystemEventManager(storage: storage, delegate: host)
 
@@ -857,8 +856,8 @@ final class NoteSaveDebounceTests: XCTestCase {
         manager.handleFileSystemEvent(FileWatcherEvent(3, diskPath(newNameURL), file | UInt32(kFSEventStreamEventFlagItemRenamed)))
 
         XCTAssertFalse(storage.noteList.contains { $0 === deleted }, "a note deleted outside MiaoYan leaves storage")
-        XCTAssertFalse(storage.noteList.contains { $0 === renamed }, "the old name of a renamed note leaves storage")
-        XCTAssertNotNil(storage.getBy(url: newNameURL), "the new name is listed")
+        XCTAssertNil(storage.getBy(url: renamedURL), "the old name of a renamed note leaves storage")
+        XCTAssertTrue(storage.getBy(url: newNameURL) === renamed, "the same note goes on under the new name")
         await fulfillment(of: [removed], timeout: 2)
 
         deleted.save(attributed: NSAttributedString(string: "typed into the stale row"))
