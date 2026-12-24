@@ -603,14 +603,6 @@ class NotesTableView: NSTableView {
         }
     }
 
-    public func countVisiblePinned() -> Int {
-        var i = 0
-        for note in noteList where note.isPinned {
-            i += 1
-        }
-        return i
-    }
-
     /// Computes where `note` belongs in `list` under the active sort order.
     func sortedInsertionIndex(for note: Note, in list: [Note], storage: Storage, filter: String) -> Int {
         storage.inserting([note], into: list, filter: filter).rows.first ?? list.count
