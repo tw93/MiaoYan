@@ -387,3 +387,10 @@
 "Open in App Store" = "在 App Store 打開";
 "Open Containing Folder" = "打開所在檔案夾";
 "Allow MiaoYan to open this folder" = "允許妙言打開這個檔案夾";
+"Table of Contents" = "目錄";
+"No headings" = "沒有標題";
+"%@, level %d" = "%@，第 %d 級";
+"Dock beside the Text" = "固定到正文旁邊";
+"Float over the Preview" = "浮在預覽上方";
+"Close Table of Contents" = "關閉目錄";
+"Widen the window to show the table of contents" = "視窗拉寬一些就能顯示目錄";

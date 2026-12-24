@@ -134,6 +134,8 @@ class ViewController:
 
     var editorContentSplitView: EditorContentSplitView?
     var previewScrollView: EditorScrollView?
+    /// The table of contents, floating over the preview or docked beside the text.
+    private(set) lazy var outline = OutlineController(owner: self)
     nonisolated(unsafe) var splitScrollObserver: NSObjectProtocol?
     var splitScrollSuppressionCount: Int = 0
     var activeSplitScrollSource: SplitScrollSource = .editor
@@ -379,6 +381,7 @@ class ViewController:
         notesTableView.reloadData()
 
         setTableRowHeight()
+        outline.pane.refreshText()
         storageOutlineView.needsDisplay = true
         notesTableView.needsDisplay = true
     }
@@ -822,9 +825,8 @@ class ViewController:
         }
 
         if menuItem.action == #selector(toggleTOC(_:)) {
-            // TOC lives in the preview WebView; only meaningful in preview or
-            // split mode, and not in PPT (reveal.js template has no TOC).
-            return editArea.markdownView != nil && !sessionMagicPPTMode
+            // Slides have none (the reveal.js template has no TOC).
+            return !sessionMagicPPTMode
         }
 
         let canUseMenu = UserDefaultsManagement.canUseMenu
@@ -1220,7 +1222,6 @@ class ViewController:
         let topAnchor = titleBarView?.bottomAnchor ?? editAreaScrollParent.topAnchor
         NSLayoutConstraint.activate([
             contentSplitView.leadingAnchor.constraint(equalTo: editAreaScrollParent.leadingAnchor),
-            contentSplitView.trailingAnchor.constraint(equalTo: editAreaScrollParent.trailingAnchor),
             contentSplitView.topAnchor.constraint(equalTo: topAnchor),
             contentSplitView.bottomAnchor.constraint(equalTo: editAreaScrollParent.bottomAnchor),
         ])
@@ -1243,8 +1244,10 @@ class ViewController:
         }
         contentSplitView.onDisplayMode = { [weak self] mode in
             self?.editArea.isBesidePreview = mode == .sideBySide
+            self?.outline.refresh()
             self?.checkTitlebarTopConstraint()
         }
+        outline.install(beside: contentSplitView, titleBar: titleBarView, emptyView: emptyEditAreaView, in: editAreaScrollParent)
 
         // Set initial mode to editor only
         contentSplitView.setDisplayMode(.editorOnly, animated: false)

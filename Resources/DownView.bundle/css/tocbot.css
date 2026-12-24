@@ -158,8 +158,9 @@ body.darkmode .toc-nav .is-active-link {
   margin-top: 0;
 }
 
-/* TOC Pin Button */
-.toc-pin-btn {
+/* TOC header buttons: dock, then pin */
+.toc-pin-btn,
+.toc-dock-btn {
   position: absolute;
   top: 8px;
   right: 8px;
@@ -178,7 +179,12 @@ body.darkmode .toc-nav .is-active-link {
   transition: opacity 0.12s ease-out, background-color 0.12s ease-out;
 }
 
-.toc-pin-btn:hover {
+.toc-dock-btn {
+  right: 34px;
+}
+
+.toc-pin-btn:hover,
+.toc-dock-btn:hover {
   opacity: 0.8;
   background: rgba(0, 0, 0, 0.05);
 }
@@ -188,11 +194,13 @@ body.darkmode .toc-nav .is-active-link {
   color: var(--primary-color, #1C5D33);
 }
 
-body.darkmode .toc-pin-btn {
+body.darkmode .toc-pin-btn,
+body.darkmode .toc-dock-btn {
   color: var(--text-color, #D6D1C6);
 }
 
-body.darkmode .toc-pin-btn:hover {
+body.darkmode .toc-pin-btn:hover,
+body.darkmode .toc-dock-btn:hover {
   background: rgba(255, 255, 255, 0.08);
 }
 
@@ -206,4 +214,11 @@ body.darkmode .toc-nav.pinned .toc-pin-btn {
 
 .pin-icon {
   transition: transform 0.12s ease-out;
+}
+
+/* The app shows the headings in a column beside the page. */
+html.miaoyan-outline-docked .toc-nav,
+html.miaoyan-outline-docked .toc-hover-trigger,
+html.miaoyan-outline-docked #toc-red-dot-hint {
+  display: none !important;
 }

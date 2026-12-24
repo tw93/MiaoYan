@@ -508,6 +508,7 @@ extension ViewController {
     }
 
     func handleEditorContentResize() {
+        outline.refresh()
         editArea.updateTextContainerInset()
         checkTitlebarTopConstraint()
         if view.window?.inLiveResize == true {

@@ -1257,7 +1257,7 @@ extension ViewController {
         return editArea.sourceLine(atDocumentY: editAreaScroll.contentView.bounds.origin.y, lineStarts: lineStarts(for: storage))
     }
 
-    func scrollEditor(toTopPlace place: (line: Int, fraction: CGFloat)) {
+    func scrollEditor(toTopPlace place: (line: Int, fraction: CGFloat), headroom: CGFloat = 0) {
         guard let storage = editArea.textStorage, let layout = editArea.layoutManager, let container = editArea.textContainer,
             let y = editArea.documentY(ofSourceLine: place.line, fraction: place.fraction, lineStarts: lineStarts(for: storage))
         else { return }
@@ -1267,7 +1267,7 @@ extension ViewController {
         // note) stretches the range to reach it.
         let screen = NSRect(x: 0, y: y - editArea.textContainerOrigin.y, width: container.size.width, height: editAreaScroll.contentSize.height)
         layout.ensureLayout(forBoundingRect: screen, in: container)
-        restoreEditorScrollPosition(max(0, min(y, editorMaxScrollOffset)))
+        restoreEditorScrollPosition(max(0, min(y - headroom, editorMaxScrollOffset)))
     }
 
     /// The fallback when no line was kept: a ratio of the editor's scroll range.
@@ -1330,11 +1330,10 @@ extension ViewController {
         togglePresentation()
     }
 
-    /// Toggle the table-of-contents panel in the preview pane. Only meaningful
-    /// when a preview WebView exists (preview or split mode); the menu item is
-    /// disabled otherwise via `validateMenuItem`.
+    /// Shows or hides the table of contents, docked or floating, whichever
+    /// was used last (`OutlineController`).
     @IBAction func toggleTOC(_ sender: Any) {
-        editArea.markdownView?.toggleTOC()
+        outline.toggle()
     }
 
     // MARK: - Font Zoom

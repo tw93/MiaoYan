@@ -62,6 +62,8 @@ def run_once(app: Path, script: Path, library: Path, out: Path, timeout: int) ->
         "-storageUrl", str(notes),
         "-SUEnableAutomaticChecks", "NO",
         "-hasCreatedInitContent", "YES",
+        # A run starts with the table of contents shut, whatever the last one left.
+        "-outlineOpen", "NO", "-outlineDocked", "NO",
         "-MiaoYanScript", str(script.resolve()),
         "-MiaoYanShots", str(out.resolve()),
     ]

@@ -413,3 +413,10 @@
 "Open in App Store" = "在 App Store 打开";
 "Open Containing Folder" = "打开所在文件夹";
 "Allow MiaoYan to open this folder" = "允许妙言打开此文件夹";
+"Table of Contents" = "目录";
+"No headings" = "没有标题";
+"%@, level %d" = "%@，第 %d 级";
+"Dock beside the Text" = "固定到正文旁边";
+"Float over the Preview" = "浮在预览上方";
+"Close Table of Contents" = "关闭目录";
+"Widen the window to show the table of contents" = "窗口拉宽一些就能显示目录";

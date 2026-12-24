@@ -1136,7 +1136,7 @@ const TOC_CONFIG = {
 (function() {
   // Default no-op so a menu/shortcut trigger never hits an undefined call
   // before initTOC runs (or when there are too few headings to build a TOC).
-  window.MiaoYanTOC = { toggle: function() {}, refresh: function() {}, available: function() { return false; } };
+  window.MiaoYanTOC = { toggle: function() {}, setPinned: function() {}, refresh: function() {}, available: function() { return false; } };
 
   // Wired once per page. A note opened in place (MiaoYanCommon.showNote)
   // calls refresh, which recounts the headings and rebuilds the list.
@@ -1184,26 +1184,25 @@ const TOC_CONFIG = {
     // Menu / keyboard toggle: opening pins the panel so it stays visible
     // instead of auto-hiding; closing unpins and hides. Bypasses the
     // isPinned guard in hide() on purpose so the shortcut always works.
-    const menuToggle = () => {
-      if (!hasTOC) return;
-      if (nav.classList.contains('active')) {
-        isPinned = false;
-        localStorage.setItem('toc-pinned', 'false');
-        nav.classList.remove('pinned');
-        nav.classList.remove('active');
-        trigger.classList.remove('hidden');
-        startAutoHideTimer();
-      } else {
-        isPinned = true;
-        localStorage.setItem('toc-pinned', 'true');
-        nav.classList.add('pinned');
+    const setPinned = (pinned) => {
+      if (pinned && !hasTOC) return;
+      isPinned = pinned;
+      localStorage.setItem('toc-pinned', String(pinned));
+      nav.classList.toggle('pinned', pinned);
+      if (pinned) {
         show();
+      } else {
+        hide();
+        startAutoHideTimer();
       }
     };
+    const menuToggle = () => setPinned(!nav.classList.contains('active'));
     // The first-run hint (MPreviewView.showTOCTipIfNeeded) asks whether the
     // trigger is on screen: enough headings and a wide enough window.
-    const available = () => hasTOC && window.innerWidth >= TOC_CONFIG.MIN_SCREEN_WIDTH;
-    window.MiaoYanTOC = { toggle: menuToggle, refresh: (options) => refreshTOC(options), available };
+    // Docked beside the page (`miaoyan-outline-docked`), the panel is hidden.
+    const available = () => hasTOC && window.innerWidth >= TOC_CONFIG.MIN_SCREEN_WIDTH
+      && !document.documentElement.classList.contains('miaoyan-outline-docked');
+    window.MiaoYanTOC = { toggle: menuToggle, setPinned, refresh: (options) => refreshTOC(options), available };
 
     // Auto-scroll active link into view within TOC panel
     const scrollToActive = () => {
@@ -1244,6 +1243,12 @@ const TOC_CONFIG = {
         }
       });
     }
+
+    // The app docks the headings in a column of its own (OutlineController).
+    document.querySelector('.toc-dock-btn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      window.webkit?.messageHandlers?.dockOutline?.postMessage('');
+    });
 
     // Initialize pinned state
     if (isPinned) {

@@ -335,7 +335,9 @@ public enum NoteMetadataIndex {
         SourceLines.forEach(in: ns) { lineIndex, lineRange in
             if lineIndex < fmLines || codeStarts.contains(lineRange.location) { return true }
             let line = ns.substring(with: lineRange)
-            guard let (_, rawTitle, titleOffsetInLine) = parseATXHeading(line) else { return true }
+            guard let heading = parseATXHeading(line) else { return true }
+            let rawTitle = heading.title
+            let titleOffsetInLine = heading.offsetInLine
             let plainTitle = stripInlineHeadingFormatting(rawTitle)
             let candidateRange = NSRange(
                 location: lineRange.location + titleOffsetInLine,
@@ -445,7 +447,14 @@ public enum NoteMetadataIndex {
         return token
     }
 
-    static func parseATXHeading(_ line: String) -> (level: Int, title: String, offsetInLine: Int)? {
+    struct ATXHeading {
+        let level: Int
+        let title: String
+        /// UTF-16 offset of the title in its line.
+        let offsetInLine: Int
+    }
+
+    static func parseATXHeading(_ line: String) -> ATXHeading? {
         let ns = line as NSString
         let len = ns.length
         var pos = 0
@@ -471,7 +480,7 @@ public enum NoteMetadataIndex {
             raw = String(raw[..<closing.lowerBound]).trimmingCharacters(in: .whitespaces)
         }
         guard !raw.isEmpty else { return nil }
-        return (hashes, raw, pos)
+        return ATXHeading(level: hashes, title: raw, offsetInLine: pos)
     }
 
     private static func stripInlineHeadingFormatting(_ text: String) -> String {

@@ -89,6 +89,7 @@
 		33F1E2FF1B56462C8C96769E /* MiaoYanTests/PrefsWindowControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D206592CF7404E1D9AF623FD /* MiaoYanTests/PrefsWindowControllerTests.swift */; };
 		452D621FD0BD8D78F323777C /* MiaoYanTests/GitHubAlertsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7D4BC0BCD2C364D59E53FA6 /* MiaoYanTests/GitHubAlertsTests.swift */; };
 		F51B4048259C36431AF78CA5 /* MiaoYanTests/NoteFrontmatterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7657AFD4D24AA71B9A256741 /* MiaoYanTests/NoteFrontmatterTests.swift */; };
+		AA00A1E5AA00A1E5AA00A105 /* MiaoYanTests/OutlineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A1E5AA00A1E5AA00A106 /* MiaoYanTests/OutlineTests.swift */; };
 		27D0C2032E681510006BC2AC /* MiaoYanTests/ArchiveNoteImporterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27D0C2042E681510006BC2AC /* MiaoYanTests/ArchiveNoteImporterTests.swift */; };
 		96F4AD1BE5D7B03317A352EC /* MiaoYanTests/VideoPosterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 317CB0C2C46FD765AA149D37 /* MiaoYanTests/VideoPosterTests.swift */; };
 		76F1E473F65B25337074C879 /* MiaoYanTests/PdfFinisherTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40673373E5685C6BA836B402 /* MiaoYanTests/PdfFinisherTests.swift */; };
@@ -146,6 +147,7 @@
 		AA001001AA001001AA001001 /* NoteVersionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA001000AA001000AA001000 /* NoteVersionManager.swift */; };
 		F011E7A1C04D4B2E9A6D1002 /* FileFollowing.swift in Sources */ = {isa = PBXBuildFile; fileRef = F011E7A1C04D4B2E9A6D1001 /* FileFollowing.swift */; };
 		AA002001AA002001AA002001 /* VersionHistoryViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA002000AA002000AA002000 /* VersionHistoryViewController.swift */; };
+		AA00A1E5AA00A1E5AA00A103 /* OutlineController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A1E5AA00A1E5AA00A104 /* OutlineController.swift */; };
 		FFE37775B48103F8062AEBF8 /* OpenSourceLicensesWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30662441B3A931465168C185 /* OpenSourceLicensesWindowController.swift */; };
 		3FB6D80F8E4940D07129B87C /* THIRD-PARTY-NOTICES.md in Resources */ = {isa = PBXBuildFile; fileRef = CF7D0D83BF5CCFBC61EE1A58 /* THIRD-PARTY-NOTICES.md */; };
 		BAE809BB946B47E89F92E155 /* MiaoYanTests/StorageInitContentDecisionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B738F144215845899083B5C4 /* MiaoYanTests/StorageInitContentDecisionTests.swift */; };
@@ -167,6 +169,7 @@
 		D7315ED5215ED95600AB49D4 /* NSAppearance+.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7315ED4215ED95600AB49D4 /* NSAppearance+.swift */; };
 		D735E5BD1F2EF66000173215 /* NoteCellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D735E5BC1F2EF66000173215 /* NoteCellView.swift */; };
 		D735E5BF1F2F001500173215 /* NoteRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D735E5BE1F2F001500173215 /* NoteRowView.swift */; };
+		AA00A1E5AA00A1E5AA00A101 /* OutlinePaneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A1E5AA00A1E5AA00A102 /* OutlinePaneView.swift */; };
 		D74112281FABA21B00AB619A /* MainWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = D74112271FABA21B00AB619A /* MainWindow.swift */; };
 		D7465F28207F2CD600E46A52 /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D7465F27207F2CD600E46A52 /* Images.xcassets */; };
 		D7470D072170E890006B2A92 /* CustomTextStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7470D062170E890006B2A92 /* CustomTextStorage.swift */; };
@@ -368,6 +371,7 @@
 		D206592CF7404E1D9AF623FD /* MiaoYanTests/PrefsWindowControllerTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MiaoYanTests/PrefsWindowControllerTests.swift; sourceTree = SOURCE_ROOT; };
 		C7D4BC0BCD2C364D59E53FA6 /* MiaoYanTests/GitHubAlertsTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MiaoYanTests/GitHubAlertsTests.swift; sourceTree = SOURCE_ROOT; };
 		7657AFD4D24AA71B9A256741 /* MiaoYanTests/NoteFrontmatterTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MiaoYanTests/NoteFrontmatterTests.swift; sourceTree = SOURCE_ROOT; };
+		AA00A1E5AA00A1E5AA00A106 /* MiaoYanTests/OutlineTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MiaoYanTests/OutlineTests.swift; sourceTree = SOURCE_ROOT; };
 		27D0C2042E681510006BC2AC /* MiaoYanTests/ArchiveNoteImporterTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MiaoYanTests/ArchiveNoteImporterTests.swift; sourceTree = SOURCE_ROOT; };
 		317CB0C2C46FD765AA149D37 /* MiaoYanTests/VideoPosterTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MiaoYanTests/VideoPosterTests.swift; sourceTree = SOURCE_ROOT; };
 		40673373E5685C6BA836B402 /* MiaoYanTests/PdfFinisherTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MiaoYanTests/PdfFinisherTests.swift; sourceTree = SOURCE_ROOT; };
@@ -419,6 +423,7 @@
 		AA001000AA001000AA001000 /* NoteVersionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteVersionManager.swift; sourceTree = "<group>"; };
 		F011E7A1C04D4B2E9A6D1001 /* FileFollowing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileFollowing.swift; sourceTree = "<group>"; };
 		AA002000AA002000AA002000 /* VersionHistoryViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VersionHistoryViewController.swift; sourceTree = "<group>"; };
+		AA00A1E5AA00A1E5AA00A104 /* OutlineController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutlineController.swift; sourceTree = "<group>"; };
 		30662441B3A931465168C185 /* OpenSourceLicensesWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenSourceLicensesWindowController.swift; sourceTree = "<group>"; };
 		CF7D0D83BF5CCFBC61EE1A58 /* THIRD-PARTY-NOTICES.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "THIRD-PARTY-NOTICES.md"; sourceTree = "<group>"; };
 		B711EF5A3FFA7FB00A8FC27C /* MiaoYanTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MiaoYanTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -442,6 +447,7 @@
 		D7315ED4215ED95600AB49D4 /* NSAppearance+.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NSAppearance+.swift"; sourceTree = "<group>"; };
 		D735E5BC1F2EF66000173215 /* NoteCellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteCellView.swift; sourceTree = "<group>"; };
 		D735E5BE1F2F001500173215 /* NoteRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteRowView.swift; sourceTree = "<group>"; };
+		AA00A1E5AA00A1E5AA00A102 /* OutlinePaneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutlinePaneView.swift; sourceTree = "<group>"; };
 		D74112271FABA21B00AB619A /* MainWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainWindow.swift; sourceTree = "<group>"; };
 		D7465F27207F2CD600E46A52 /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Images.xcassets; sourceTree = "<group>"; };
 		D7470D062170E890006B2A92 /* CustomTextStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomTextStorage.swift; sourceTree = "<group>"; };
@@ -583,6 +589,7 @@
 				F011E7A1C04D4B2E9A6D2001 /* MiaoYanTests/DiskChangesTests.swift */,
 				C7D4BC0BCD2C364D59E53FA6 /* MiaoYanTests/GitHubAlertsTests.swift */,
 				7657AFD4D24AA71B9A256741 /* MiaoYanTests/NoteFrontmatterTests.swift */,
+				AA00A1E5AA00A1E5AA00A106 /* MiaoYanTests/OutlineTests.swift */,
 				27D0C2042E681510006BC2AC /* MiaoYanTests/ArchiveNoteImporterTests.swift */,
 				317CB0C2C46FD765AA149D37 /* MiaoYanTests/VideoPosterTests.swift */,
 				40673373E5685C6BA836B402 /* MiaoYanTests/PdfFinisherTests.swift */,
@@ -731,6 +738,7 @@
 				79ED9A0265AF40869D66861F /* ViewController+Export.swift */,
 				27B4A5A92E6924CC00C89EFF /* ViewController+Data.swift */,
 				AA002000AA002000AA002000 /* VersionHistoryViewController.swift */,
+				AA00A1E5AA00A1E5AA00A104 /* OutlineController.swift */,
 			);
 			path = Controllers;
 			sourceTree = "<group>";
@@ -761,6 +769,7 @@
 				272ABB5E285F305500CCD651 /* SidebarProjectView.swift */,
 				D735E5BC1F2EF66000173215 /* NoteCellView.swift */,
 				D735E5BE1F2F001500173215 /* NoteRowView.swift */,
+				AA00A1E5AA00A1E5AA00A102 /* OutlinePaneView.swift */,
 				D7A415131F2FBDA00099B82C /* NotesTableView.swift */,
 				D7508FC71F337E850047AB76 /* SearchTextField.swift */,
 				D7D372F3207B5B0F00AFBD9F /* SidebarNotesView.swift */,
@@ -1049,6 +1058,7 @@
 				F011E7A1C04D4B2E9A6D2002 /* MiaoYanTests/DiskChangesTests.swift in Sources */,
 				452D621FD0BD8D78F323777C /* MiaoYanTests/GitHubAlertsTests.swift in Sources */,
 				F51B4048259C36431AF78CA5 /* MiaoYanTests/NoteFrontmatterTests.swift in Sources */,
+				AA00A1E5AA00A1E5AA00A105 /* MiaoYanTests/OutlineTests.swift in Sources */,
 				27D0C2032E681510006BC2AC /* MiaoYanTests/ArchiveNoteImporterTests.swift in Sources */,
 				96F4AD1BE5D7B03317A352EC /* MiaoYanTests/VideoPosterTests.swift in Sources */,
 				76F1E473F65B25337074C879 /* MiaoYanTests/PdfFinisherTests.swift in Sources */,
@@ -1158,6 +1168,7 @@
 				D7169A5D2077BA140025D2C9 /* StorageView.swift in Sources */,
 				D7D1DE68216D05A800AC1845 /* NameTextField.swift in Sources */,
 				D735E5BF1F2F001500173215 /* NoteRowView.swift in Sources */,
+				AA00A1E5AA00A1E5AA00A101 /* OutlinePaneView.swift in Sources */,
 				D76025B2204EEF64000B9F59 /* TextFormatter.swift in Sources */,
 				D7038E2620FB24E000A54E69 /* NoteAttachment.swift in Sources */,
 				D74112281FABA21B00AB619A /* MainWindow.swift in Sources */,
@@ -1184,6 +1195,7 @@
 				AA001001AA001001AA001001 /* NoteVersionManager.swift in Sources */,
 				F011E7A1C04D4B2E9A6D1002 /* FileFollowing.swift in Sources */,
 				AA002001AA002001AA002001 /* VersionHistoryViewController.swift in Sources */,
+				AA00A1E5AA00A1E5AA00A103 /* OutlineController.swift in Sources */,
 				FFE37775B48103F8062AEBF8 /* OpenSourceLicensesWindowController.swift in Sources */,
 				D7CD5F6C1F51185F006AA35D /* NSFont+.swift in Sources */,
 				D7508FC81F337E850047AB76 /* SearchTextField.swift in Sources */,

@@ -411,3 +411,10 @@
 "Open in App Store" = "App Store で開く";
 "Open Containing Folder" = "このフォルダを開く";
 "Allow MiaoYan to open this folder" = "妙言にこのフォルダを開くことを許可";
+"Table of Contents" = "目次";
+"No headings" = "見出しなし";
+"%@, level %d" = "%@、レベル %d";
+"Dock beside the Text" = "本文の横に固定";
+"Float over the Preview" = "プレビューの上に浮かせる";
+"Close Table of Contents" = "目次を閉じる";
+"Widen the window to show the table of contents" = "ウインドウを広げると目次が表示されます";

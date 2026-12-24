@@ -13,7 +13,9 @@ public enum NoteOutline {
         public let line: Int
         /// 1-based line after the frontmatter, as the preview numbers its blocks.
         public let bodyLine: Int
-        /// UTF-16 offset of the first word in the full text.
+        /// UTF-16 offset of that line in the full text.
+        public let lineStart: Int
+        /// UTF-16 offset of the first word.
         public let offset: Int
     }
 
@@ -32,10 +34,11 @@ public enum NoteOutline {
         /// Text right under a list item, a quote or a table row is more of it.
         var isContinuation = false
 
-        func append(level: Int, raw: String, line: Int, offset: Int) {
+        func append(level: Int, raw: String, line: Int, lineStart: Int, offset: Int) {
             let title = displayTitle(raw)
             guard !title.isEmpty else { return }
-            found.append(Heading(level: level, title: title, line: line, bodyLine: line + 1 - frontmatter, offset: offset))
+            found.append(
+                Heading(level: level, title: title, line: line, bodyLine: line + 1 - frontmatter, lineStart: lineStart, offset: offset))
         }
 
         SourceLines.forEach(in: text) { index, range in
@@ -62,7 +65,7 @@ public enum NoteOutline {
             isIndented = isIndented || start - range.location >= 4
 
             if first == 0x23, !isIndented, let heading = NoteMetadataIndex.parseATXHeading(text.substring(with: range)) {
-                append(level: heading.level, raw: heading.title, line: index, offset: range.location + heading.offsetInLine)
+                append(level: heading.level, raw: heading.title, line: index, lineStart: range.location, offset: range.location + heading.offsetInLine)
                 paragraph = nil
                 isContinuation = false
                 return true
@@ -72,7 +75,7 @@ public enum NoteOutline {
             {
                 let raw = text.substring(with: above.range).components(separatedBy: .newlines)
                     .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.joined(separator: " ")
-                append(level: first == 0x3D ? 1 : 2, raw: raw, line: above.line, offset: above.range.location)
+                append(level: first == 0x3D ? 1 : 2, raw: raw, line: above.line, lineStart: above.range.location, offset: above.range.location)
                 paragraph = nil
                 return true
             }
@@ -95,10 +98,10 @@ public enum NoteOutline {
         return found
     }
 
-    /// The heading whose section holds `line` (0-based, of the full text):
-    /// the last one at or above it, or nil above the first.
-    public static func section(atLine line: Int, in headings: [Heading]) -> Int? {
-        section(in: headings) { $0.line <= line }
+    /// The heading whose section holds a UTF-16 offset of the full text: the
+    /// last one that starts at or above it, or nil above the first.
+    public static func section(atOffset offset: Int, in headings: [Heading]) -> Int? {
+        section(in: headings) { $0.lineStart <= offset }
     }
 
     /// The same for a line of the preview.

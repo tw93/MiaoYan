@@ -51,6 +51,9 @@ class MPreviewView: WKWebView, WKUIDelegate {
     /// because each `load(note:)` rebuilds the bundled HTML and the body
     /// element starts out without our class. Driven by setSplitChrome.
     private var splitChromeEnabled = false
+    /// The headings stand in a column beside the page, so the page hides its
+    /// own panel. Kept for every page loaded meanwhile.
+    private var isOutlineDocked = false
     private var lastRendererInitializationTime: TimeInterval = 0
     /// The page on screen is the slide template, which cannot take another
     /// note in place.
@@ -115,6 +118,7 @@ class MPreviewView: WKWebView, WKUIDelegate {
         userContentController.add(HandlerRevealBackgroundColor(), name: "revealBackgroundColor")
         userContentController.add(HandlerPreviewScroll(), name: "previewScroll")
         userContentController.add(HandlerTOCTip(), name: "tocTipClicked")
+        userContentController.add(HandlerDockOutline(), name: "dockOutline")
         userContentController.add(HandlerImageSize(), name: "imageSize")
         userContentController.add(HandlerImageProbe(), name: "imageProbe")
         // Set before the page draws, so a fresh page never shows the legacy
@@ -321,7 +325,7 @@ class MPreviewView: WKWebView, WKUIDelegate {
                 // to 1. A page whose tail is taller than the source (images,
                 // tables, code) would stop short of its own end there, so
                 // the part still missing is added as the editor closes in.
-                function scrollToLine(line, endLine, pull) {
+                function scrollToLine(line, endLine, pull, headroom) {
                     if (anchors.length === 0) { return false; }
                     var top = topForLine(line);
                     if (pull > 0 && typeof endLine === 'number') {
@@ -329,7 +333,7 @@ class MPreviewView: WKWebView, WKUIDelegate {
                         var missing = Math.max(0, doc.scrollHeight - window.innerHeight) - topForLine(endLine);
                         if (missing > 0) { top += missing * Math.min(pull, 1); }
                     }
-                    window.scrollTo(0, top);
+                    window.scrollTo(0, top - (headroom || 0));
                     placedAt = window.pageYOffset || 0;
                     return true;
                 }
@@ -345,6 +349,7 @@ class MPreviewView: WKWebView, WKUIDelegate {
                 window.__miaoyanSync = {
                     rebuild: function() { rebuildAnchors(); },
                     lineForScroll: lineForScroll,
+                    currentLine: function(inset) { return lineForScroll((window.pageYOffset || 0) + inset); },
                     scrollToLine: scrollToLine
                 };
 
@@ -601,6 +606,8 @@ class MPreviewView: WKWebView, WKUIDelegate {
                 completionHandler: nil)
         }
 
+        applyOutlineState()
+
         // Set up scroll observation after WebView is fully loaded
         setupScrollObserver()
         showTOCTipIfNeeded()
@@ -665,6 +672,7 @@ class MPreviewView: WKWebView, WKUIDelegate {
         for entry in waiting where entry.note === note {
             entry.block()
         }
+        (window?.contentViewController as? ViewController)?.outline.previewDidMove()
         if !splitChromeEnabled, !UserDefaultsManagement.magicPPT, !UserDefaultsManagement.presentation,
             let currentNote = note
         {
@@ -730,6 +738,45 @@ class MPreviewView: WKWebView, WKUIDelegate {
         runWhenPreviewReady { [weak self] in
             self?.evaluateJavaScript(
                 "window.MiaoYanTOC && window.MiaoYanTOC.toggle();", completionHandler: nil)
+        }
+    }
+
+    /// Opens the panel to stay.
+    func pinTOC() {
+        runWhenPreviewReady { [weak self] in
+            self?.evaluateJavaScript("window.MiaoYanTOC && window.MiaoYanTOC.setPinned(true);", completionHandler: nil)
+        }
+    }
+
+    func setOutlineDocked(_ docked: Bool) {
+        isOutlineDocked = docked
+        runWhenPreviewReady { [weak self] in self?.applyOutlineState() }
+    }
+
+    /// A page can load while the column opens or closes, and the page's
+    /// button takes its name from the interface's language. The panel is
+    /// unpinned too, or closing the column would uncover it.
+    private func applyOutlineState() {
+        evaluateJavaScript(
+            """
+            document.documentElement.classList.toggle('miaoyan-outline-docked', \(isOutlineDocked));
+            if (\(isOutlineDocked)) { window.MiaoYanTOC && window.MiaoYanTOC.setPinned(false); }
+            (() => {
+              const dock = document.querySelector('.toc-dock-btn');
+              if (!dock) return;
+              dock.title = \(HtmlManager.jsStringLiteral(I18n.str("Dock beside the Text")));
+              dock.setAttribute('aria-label', dock.title);
+            })();
+            """, completionHandler: nil)
+    }
+
+    /// The body line at the top of the page, or just under it: a heading
+    /// that was gone to stands a little below the edge and counts.
+    func readTopLine(_ completion: @escaping @MainActor (CGFloat) -> Void) {
+        guard hasLoadedTemplate, !isLoadingTemplate else { return }
+        evaluateJavaScript("window.__miaoyanSync ? window.__miaoyanSync.currentLine(24) : 0") { value, _ in
+            guard let line = (value as? NSNumber)?.doubleValue else { return }
+            completion(CGFloat(line))
         }
     }
 
@@ -930,6 +977,14 @@ class MPreviewView: WKWebView, WKUIDelegate {
     /// Scrolls the page to a source line of the note's body, which may fall
     /// part way down a line. `end` is the split editor's own end: the line at
     /// its top when scrolled all the way down, and how near that it is now.
+    /// Puts a heading's line near the top, `headroom` under the edge. The
+    /// page does not report its own moves, so the place is noted here, and
+    /// leaving the preview goes to it.
+    func scrollToLine(_ line: CGFloat, headroom: CGFloat) {
+        recordPreviewScroll(line: line)
+        evaluateJavaScript("window.__miaoyanSync && window.__miaoyanSync.scrollToLine(\(Double(line)), null, 0, \(Double(headroom)));", completionHandler: nil)
+    }
+
     public func scrollToLine(_ line: CGFloat, fallbackRatio: CGFloat? = nil, end: (line: CGFloat, pull: CGFloat)? = nil) {
         guard let script = Self.scrollToLineScript(line, fallbackRatio: fallbackRatio, end: end) else { return }
         evaluateJavaScript(script) { _, error in
@@ -1104,8 +1159,10 @@ class MPreviewView: WKWebView, WKUIDelegate {
                     rendered.processedHtml, css: css, currentName: currentName)
                 // From the first paint, or centred text would jump to the
                 // left once the page had loaded beside the editor.
-                if self.splitChromeEnabled, let tag = pageHTMLString.range(of: "<html") {
-                    pageHTMLString.replaceSubrange(tag, with: "<html class=\"miaoyan-split-mode\"")
+                let classes = [(self.splitChromeEnabled, "miaoyan-split-mode"), (self.isOutlineDocked, "miaoyan-outline-docked")]
+                    .filter(\.0).map(\.1)
+                if !classes.isEmpty, let tag = pageHTMLString.range(of: "<html") {
+                    pageHTMLString.replaceSubrange(tag, with: "<html class=\"\(classes.joined(separator: " "))\"")
                 }
                 guard let indexURL = HtmlManager.createTemporaryBundle(pageHTMLString: pageHTMLString) else {
                     throw PreviewError.temporaryBundleCreationFailed

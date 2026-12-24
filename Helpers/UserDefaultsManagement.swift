@@ -387,6 +387,18 @@ public enum UserDefaultsManagement {
         }
     }
 
+    /// The docked table of contents is wanted, room or not.
+    static var isOutlineOpen: Bool {
+        get { UserDefaults.standard.bool(forKey: "outlineOpen") }
+        set { UserDefaults.standard.set(newValue, forKey: "outlineOpen") }
+    }
+
+    /// Which form of the table of contents was used last.
+    static var prefersDockedOutline: Bool {
+        get { UserDefaults.standard.bool(forKey: "outlineDocked") }
+        set { UserDefaults.standard.set(newValue, forKey: "outlineDocked") }
+    }
+
     static var isSingleMode: Bool {
         get {
             if let result = UserDefaults.standard.object(forKey: Constants.IsSingleMode) as? Bool {

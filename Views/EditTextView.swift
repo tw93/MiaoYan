@@ -574,6 +574,7 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
     }
 
     private func applyNoteContent(note: Note, options: FillOptions, viewController: ViewController?) {
+        defer { viewController?.outline.noteDidChange() }
         if !isMagicPPTModeActive, let viewController {
             viewController.titleBarView.isHidden = false
             viewController.titleLabel.isHidden = false
@@ -786,6 +787,7 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
         }
         EditTextView.note = nil
         (window?.contentViewController as? ViewController)?.updateEmptyEditArea()
+        (window?.contentViewController as? ViewController)?.outline.noteDidChange()
     }
 
     // MARK: - Editor Utility Helpers

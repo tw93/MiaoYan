@@ -61,12 +61,15 @@ final class NoteOutlineTests: XCTestCase {
         XCTAssertEqual(titles("# \n#\n## **"), [], "a heading with no words has no row")
     }
 
-    func testTheSectionIsTheLastHeadingAtOrAboveTheLine() {
+    func testTheSectionIsTheLastHeadingAtOrAboveThePlace() {
         let headings = NoteOutline.headings(in: "intro\n\n# One\ntext\n## Two\ntext")
-        XCTAssertNil(NoteOutline.section(atLine: 1, in: headings))
-        XCTAssertEqual(NoteOutline.section(atLine: 2, in: headings), 0)
-        XCTAssertEqual(NoteOutline.section(atLine: 3, in: headings), 0)
-        XCTAssertEqual(NoteOutline.section(atLine: 5, in: headings), 1)
-        XCTAssertNil(NoteOutline.section(atLine: 5, in: []))
+        XCTAssertNil(NoteOutline.section(atOffset: 6, in: headings))
+        XCTAssertEqual(NoteOutline.section(atOffset: 7, in: headings), 0, "before the marks of its own line")
+        XCTAssertEqual(NoteOutline.section(atOffset: 17, in: headings), 0)
+        XCTAssertEqual(NoteOutline.section(atOffset: 18, in: headings), 1)
+        XCTAssertNil(NoteOutline.section(atBodyLine: 2, in: headings))
+        XCTAssertEqual(NoteOutline.section(atBodyLine: 4, in: headings), 0)
+        XCTAssertEqual(NoteOutline.section(atBodyLine: 99, in: headings), 1)
+        XCTAssertNil(NoteOutline.section(atOffset: 5, in: []))
     }
 }

@@ -26,6 +26,9 @@
     ///   bench <n> <command>       run a command n times, drawing after each, and log p50/p95/max
     ///   search <text>             search the storyboard window's list, as miaoyan://find does
     ///   row <n>                   select the note list's row n, as a click does
+    ///   appearance light|dark     draw the interface light or dark
+    ///   outline <n>|float|close   click row n of the docked table of contents, or its buttons
+    ///   js <script>               run a script in the preview's page and log what it returns
     ///   state                     log the caret, the editor's scroll and the preview's scroll
     ///   quit
     @MainActor
@@ -43,6 +46,7 @@
             let script: URL
             let shots: URL
             private var log: [String] = []
+            private var savedAppearance: AppearanceType?
 
             init(script: URL, shots: URL) {
                 self.script = script
@@ -98,7 +102,7 @@
 
             private static func all<T: NSView>(_ type: T.Type, in view: NSView?) -> [T] {
                 guard let view else { return [] }
-                return (view as? T).map { [$0] } ?? [] + view.subviews.flatMap { all(type, in: $0) }
+                return ((view as? T).map { [$0] } ?? []) + view.subviews.flatMap { all(type, in: $0) }
             }
 
             private func perform(_ line: String) async {
@@ -161,7 +165,48 @@
                 case "state":
                     await state()
                 default:
+                    await performView(command, argument)
+                }
+            }
+
+            /// The commands for how the window looks and the panels in it.
+            private func performView(_ command: String, _ argument: String) async {
+                switch command {
+                case "appearance":
+                    appearance(argument == "dark" ? .Dark : .Light)
+                    await pause(600)
+                case "outline":
+                    outline(argument)
+                    await pause(500)
+                case "js":
+                    guard let preview = editor?.markdownView else { return record("error no preview") }
+                    let value = try? await preview.evaluateJavaScript(argument)
+                    record("js \(value.map { "\($0)" } ?? "nothing")")
+                default:
                     record("error unknown command \(command)")
+                }
+            }
+
+            /// What choosing it in Settings does; `finish` puts the setting back.
+            private func appearance(_ type: AppearanceType) {
+                savedAppearance = savedAppearance ?? UserDefaultsManagement.appearanceType
+                UserDefaultsManagement.appearanceType = type
+                let app = NSApp.delegate as? AppDelegate
+                app?.applyAppearance()
+                app?.mainWindowController?.applyMiaoYanAppearance()
+                let controller = AppContext.shared.viewController
+                controller?.applyModernChromeStyling()
+                controller?.editArea.applyChosenAppearance()
+            }
+
+            private func outline(_ argument: String) {
+                guard let outline = AppContext.shared.viewController?.outline, outline.isShown else { return record("error the outline is not shown") }
+                switch argument {
+                case "float": outline.pane.onFloat?()
+                case "close": outline.pane.onClose?()
+                default:
+                    guard let row = Int(argument), outline.headings.indices.contains(row) else { return record("error outline needs a listed row") }
+                    outline.pane.choose(row)
                 }
             }
 
@@ -174,6 +219,9 @@
                     let y = try? await preview.evaluateJavaScript("Math.round(window.scrollY)") as? Int
                 {
                     line += " preview \(y)"
+                }
+                if let outline = AppContext.shared.viewController?.outline, outline.isShown {
+                    line += " outline \(outline.headings.count) at \(outline.pane.currentRow.map(String.init) ?? "none")"
                 }
                 record(line)
             }
@@ -263,6 +311,7 @@
             }
 
             private func finish() {
+                if let savedAppearance { UserDefaultsManagement.appearanceType = savedAppearance }
                 let text = log.joined(separator: "\n") + "\n"
                 try? text.write(to: shots.appendingPathComponent("script.log"), atomically: true, encoding: .utf8)
                 // Quitting through the app saves the notes as a normal quit does.

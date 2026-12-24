@@ -11,6 +11,15 @@ class HandlerTOCTip: NSObject, WKScriptMessageHandler {
         UserDefaultsManagement.hasShownTOCTip = true
     }
 }
+/// The floating panel's button that docks the table of contents beside the text.
+class HandlerDockOutline: NSObject, WKScriptMessageHandler {
+    func userContentController(
+        _ userContentController: WKUserContentController,
+        didReceive message: WKScriptMessage
+    ) {
+        (message.webView?.window?.contentViewController as? ViewController)?.outline.dock()
+    }
+}
 /// A remote image the page measured once it loaded (`data-measure`), kept so
 /// the next render reserves its box (`RemoteImageSizes`).
 class HandlerImageSize: NSObject, WKScriptMessageHandler {
@@ -121,6 +130,7 @@ class HandlerPreviewScroll: NSObject, WKScriptMessageHandler {
         else { return }
         Task { @MainActor in
             previewView.recordPreviewScroll(line: CGFloat(lineNum))
+            (previewView.window?.contentViewController as? ViewController)?.outline.previewDidMove()
         }
     }
 }

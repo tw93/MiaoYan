@@ -405,3 +405,10 @@
 "Open in App Store" = "Abrir en el App Store";
 "Open Containing Folder" = "Abrir carpeta contenedora";
 "Allow MiaoYan to open this folder" = "Permitir que MiaoYan abra esta carpeta";
+"Table of Contents" = "Índice";
+"No headings" = "Sin títulos";
+"%@, level %d" = "%@, nivel %d";
+"Dock beside the Text" = "Fijar junto al texto";
+"Float over the Preview" = "Mostrar sobre la vista previa";
+"Close Table of Contents" = "Cerrar índice";
+"Widen the window to show the table of contents" = "Amplía la ventana para ver el índice";
