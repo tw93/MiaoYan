@@ -89,12 +89,22 @@ extension Note {
             sharedStorage.removeBy(note: other)
         }
         overwrite(url: target)
-        fileID = FileIdentity(at: target) ?? fileID
+        fileID = FileIdentity(at: target)
         // A file written anew under the new name has no pin of its own.
         if isPinned, !PinSync.attribute(of: target) {
             try? target.setExtendedAttribute(data: Data([1]), forName: AppIdentifier.pinKey)
         }
         sharedStorage.noteFollowedItsFile?(self)
         return true
+    }
+    /// Takes the name as the disk spells it after a rename that changed only
+    /// its case: the old spelling still opens the file, so nothing is gone.
+    func adoptCaseOnDisk() {
+        // A new URL, since this one may remember the old name.
+        guard let name = (try? URL(fileURLWithPath: url.path).resourceValues(forKeys: [.nameKey]))?.name,
+            name != url.lastPathComponent, name.lowercased() == url.lastPathComponent.lowercased()
+        else { return }
+        overwrite(url: url.deletingLastPathComponent().appendingPathComponent(name))
+        sharedStorage.noteFollowedItsFile?(self)
     }
 }

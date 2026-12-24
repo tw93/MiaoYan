@@ -145,6 +145,7 @@ public class Note: NSObject {
         self.url = url
         self.project = project
         allowsInitialFileCreation = !FileManager.default.fileExists(atPath: url.path)
+        fileID = FileIdentity(at: url)
 
         super.init()
 

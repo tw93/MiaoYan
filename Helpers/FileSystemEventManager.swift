@@ -1,4 +1,5 @@
 import Foundation
+import MiaoYanCore
 
 /// What the main window does when notes change on disk behind its back:
 /// external edits, imports, removals and conflict backups. Tests stand in
@@ -44,6 +45,19 @@ class FileSystemEventManager {
     private var heldNotes: [ObjectIdentifier: Note] = [:]
     /// How long: a rename reaches the events as two, moments apart.
     static let renameGrace: TimeInterval = 1
+    /// Files that went and files that came in the last few seconds. Git and
+    /// some sync clients rename by writing a new file and deleting the old
+    /// one, so the two are matched by their bytes, in either order.
+    private var departedFiles: [FileIdentity: URL] = [:]
+    private var departedTexts: [DepartedText] = []
+    private struct DepartedText {
+        let url: URL
+        let size: Int64
+        let digest: Int
+    }
+    private var arrivedFiles: [URL] = []
+    private var matchEpoch = 0
+    private static let matchWindow: TimeInterval = 5
 
     init(storage: Storage, delegate: FileSystemEventHost) {
         self.storage = storage
@@ -235,6 +249,7 @@ class FileSystemEventManager {
 
         if fileExistsInFS {
             Task { @MainActor [weak self] in
+                note.adoptCaseOnDisk()
                 self?.renameNote(note: note)
             }
         } else {
@@ -267,6 +282,7 @@ class FileSystemEventManager {
 
         guard storage.getProjectBy(url: processedURL) != nil else { return }
 
+        if takesUpDepartedNote(processedURL) { return }
         PinSync.followRename(to: processedURL)
         guard let note = storage.initNote(url: processedURL) else { return }
         note.loadMetadataFromDisk()
@@ -345,7 +361,7 @@ class FileSystemEventManager {
     /// The note goes on at the file's new path when the file is still in the
     /// library. Otherwise the row goes, and the text not saved yet is kept.
     private func noteFileGone(_ note: Note) {
-        if note.followMovedFile() { return }
+        if note.followMovedFile() || followArrivedFile(note) { return }
         guard note.needsSave || unsavedBuffer(of: note) != nil else {
             removeNote(note: note)
             return
@@ -362,13 +378,74 @@ class FileSystemEventManager {
             recheckNote(note)
             return
         }
-        if note.followMovedFile() { return }
+        if note.followMovedFile() || followArrivedFile(note) { return }
         // A save refused meanwhile has said it already.
         let isSaid = note.announcedMissingFile
         if let notice = note.keepTextOfMissingFile(buffer: unsavedBuffer(of: note), isLast: true), !isSaid {
             delegate?.fsToast(notice, style: .failure)
         }
         removeNote(note: note)
+    }
+
+    /// The note goes on at a file that arrived just before its own went, with
+    /// the same bytes.
+    private func followArrivedFile(_ note: Note) -> Bool {
+        guard let known = note.diskState, let size = known.stamp?.size, size > 0 else { return false }
+        return arrivedFiles.contains { Self.holds($0, size: size, digest: known.digest) && note.follow(to: $0) }
+    }
+
+    /// A note file appeared at `url`. When it is a file that just went under
+    /// another name, the note still held for it goes on there and nothing is
+    /// left to import (true); one already let go hands over its history.
+    private func takesUpDepartedNote(_ url: URL) -> Bool {
+        arrivedFiles.append(url)
+        expireMatches()
+        guard !heldNotes.isEmpty || !departedFiles.isEmpty else { return false }
+        let id = FileIdentity(at: url)
+        for note in heldNotes.values {
+            let isSame = (id != nil && note.fileID == id) || note.diskState.map { Self.holds(url, size: $0.stamp?.size ?? 0, digest: $0.digest) } == true
+            if isSame, note.follow(to: url) { return true }
+        }
+        var old = id.flatMap { departedFiles.removeValue(forKey: $0) }
+        if old == nil, let index = departedTexts.firstIndex(where: { Self.holds(url, size: $0.size, digest: $0.digest) }) {
+            old = departedTexts.remove(at: index).url
+        }
+        if let old, Storage.isGone(old) {
+            AppEnvironment.current.versionManager.moveVersions(from: old, to: url)
+            PinSync.cloud.moved(from: old, to: url)
+        }
+        return false
+    }
+
+    private func noteDeparted(_ note: Note) {
+        guard !note.isTrash(), let id = note.fileID else { return }
+        departedFiles[id] = note.url
+        if let known = note.diskState, let size = known.stamp?.size, size > 0 {
+            departedTexts.append(DepartedText(url: note.url, size: size, digest: known.digest))
+        }
+        expireMatches()
+    }
+
+    /// Forgets both sides once nothing has come or gone for a while.
+    private func expireMatches() {
+        matchEpoch += 1
+        let epoch = matchEpoch
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.matchWindow) { [weak self] in
+            Task { @MainActor [weak self] in
+                guard let self, self.matchEpoch == epoch else { return }
+                self.departedFiles.removeAll()
+                self.departedTexts.removeAll()
+                self.arrivedFiles.removeAll()
+            }
+        }
+    }
+
+    /// Whether the file at `url` has these bytes. Empty files match nothing,
+    /// the size spares most reads, and one kept only in iCloud is not
+    /// downloaded for it.
+    private static func holds(_ url: URL, size: Int64, digest: Int) -> Bool {
+        guard size > 0, Note.stamp(at: url)?.size == size, !NoteText.isOnlineOnly(url), let data = try? Data(contentsOf: url) else { return false }
+        return Note.digest(data) == digest
     }
 
     /// The editor's text when it holds `note` and the note has not taken it.
@@ -408,6 +485,7 @@ class FileSystemEventManager {
 
     private func removeNote(note: Note) {
         let leavesTrash = note.isTrash()
+        noteDeparted(note)
         storage.removeNotes(notes: [note], fsRemove: false) { [weak self] _ in
             Task { @MainActor [weak self] in
                 self?.delegate?.fsRemove([note])
@@ -436,6 +514,8 @@ class FileSystemEventManager {
         // called every such note changed, so each iCloud touch loaded bodies
         // and reloaded the list, which dropped the selection.
         guard note.isContentLoaded else {
+            // Saved by another app, it is usually a new file.
+            note.fileID = FileIdentity(at: note.url) ?? note.fileID
             // The index reads it, off the main thread: a note indexed by its
             // title while only online gets its links once downloaded.
             if !note.isTrash(), !note.project.isExternal {
