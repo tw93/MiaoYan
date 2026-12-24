@@ -447,6 +447,40 @@ class HtmlManager {
         return resolvedConfinedAttachment(relativeOrSlashPath: url.path, noteFolder: noteFolder)
     }
 
+    /// The link a note wrote, `../Folder/Other.md#heading`, out of the
+    /// `miaoyan://attachment/?link=` address common.js gave it.
+    static func relativeLink(in url: URL) -> String? {
+        guard url.scheme == AppDelegate.HandledSchemes.miaoyan.rawValue,
+            url.host == AppDelegate.MiaoYanRoutes.attachment.rawValue
+        else { return nil }
+        return URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "link" }?.value
+    }
+
+    /// The path and heading of a relative link, percent-decoded.
+    static func relativeLinkParts(_ link: String) -> (path: String, heading: String?) {
+        let pieces = link.split(separator: "#", maxSplits: 1, omittingEmptySubsequences: false).map(String.init)
+        let written = String(pieces[0].prefix { $0 != "?" })
+        let heading = pieces.count > 1 ? pieces[1].removingPercentEncoding ?? pieces[1] : ""
+        return (written.removingPercentEncoding ?? written, heading.isEmpty ? nil : heading)
+    }
+
+    /// The file `path` names from the note's folder, when it exists and it
+    /// lies, symlinks resolved, in that folder or in the root of `roots` that holds it.
+    static func relativeLinkTarget(_ path: String, noteFolder: URL, roots: [URL]) -> URL? {
+        guard !path.isEmpty, !path.hasPrefix("/"), !path.contains("\0") else { return nil }
+        func prefix(_ folder: URL) -> String {
+            let path = folder.resolvingSymlinksInPath().standardizedFileURL.path
+            return path.hasSuffix("/") ? path : path + "/"
+        }
+        let folder = prefix(noteFolder)
+        let target = noteFolder.appendingPathComponent(path).standardizedFileURL
+        let resolved = target.resolvingSymlinksInPath().standardizedFileURL.path
+        guard ([folder] + roots.map(prefix).filter(folder.hasPrefix)).contains(where: resolved.hasPrefix),
+            FileManager.default.fileExists(atPath: resolved)
+        else { return nil }
+        return target
+    }
+
     private static func resolvedConfinedAttachment(relativeOrSlashPath path: String, noteFolder: URL) -> URL? {
         guard path.hasPrefix("/files/") || path.hasPrefix("/i/") else { return nil }
         let base = noteFolder.resolvingSymlinksInPath().standardizedFileURL

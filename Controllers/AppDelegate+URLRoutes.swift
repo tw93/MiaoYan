@@ -190,6 +190,33 @@ extension AppDelegate {
         }
     }
 
+    /// A relative link clicked in `note`: a note opens here, any other file as
+    /// an attachment, and a target that is missing or outside the library is reported.
+    @MainActor
+    static func openRelativeLink(_ link: String, in note: Note) {
+        let storage = note.sharedStorage
+        let (path, heading) = HtmlManager.relativeLinkParts(link)
+        let isNote = storage.allowedExtensions.contains((path as NSString).pathExtension.lowercased())
+        let roots = note.project.isExternal ? [] : storage.getRootProjects().filter { !$0.isTrash && !$0.isExternal }.map(\.url)
+        guard let file = HtmlManager.relativeLinkTarget(path, noteFolder: note.project.url, roots: roots) else {
+            _ = Note.showFailure(I18n.str(isNote ? "No note has this title" : "Folder or file no longer exists"))
+            return
+        }
+        guard isNote else {
+            openAttachment(file.resolvingSymlinksInPath())
+            return
+        }
+        guard let target = storage.getBy(url: file) ?? storage.addLibraryNote(at: file) ?? storage.openFromFinder(file), !target.isTrash()
+        else {
+            _ = Note.showFailure(I18n.str("No note has this title"))
+            return
+        }
+        if let vc = ViewController.shared() {
+            if target.project.isExternal { vc.storageOutlineView.reloadSidebar() }
+            (NSApp.delegate as? AppDelegate)?.openLibraryNote(target, in: vc, headingFragment: heading)
+        }
+    }
+
     /// A title or a query from Alfred or Shortcuts may be form-encoded
     /// (`Hello+World`), so `new` and `find` read `+` as a space; a goto keeps
     /// its `+`, so `[[C++]]` opens C++.

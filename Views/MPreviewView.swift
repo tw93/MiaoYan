@@ -996,10 +996,13 @@ class MPreviewView: WKWebView, WKUIDelegate {
             // here on its own, and a web page the note embeds can click its
             // own links from a script.
             if navigationAction.navigationType == .linkActivated, navigationAction.sourceFrame.isMainFrame,
-                let currentNote = displayedNote ?? note,
-                let file = HtmlManager.noteAttachmentURL(forAttachmentLink: url, noteFolder: currentNote.project.url)
+                let currentNote = displayedNote ?? note
             {
-                AppDelegate.openAttachment(file)
+                if let link = HtmlManager.relativeLink(in: url) {
+                    AppDelegate.openRelativeLink(link, in: currentNote)
+                } else if let file = HtmlManager.noteAttachmentURL(forAttachmentLink: url, noteFolder: currentNote.project.url) {
+                    AppDelegate.openAttachment(file)
+                }
             }
             return .cancel
         }

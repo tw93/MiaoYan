@@ -1063,6 +1063,101 @@ final class WikilinkIndexTests: XCTestCase {
             targetURL
         )
     }
+
+    /// `[Other](Other.md)`, as GitHub and Obsidian write a link to another
+    /// note, did nothing in the preview.
+    @MainActor
+    func testARelativeLinkInThePreviewOpensTheNoteItNames() async throws {
+        let vc = try XCTUnwrap(ViewController.shared(), "the test host opened no storyboard window")
+        let root = try XCTUnwrap(vc.storage.getRootProject())
+        let suffix = UUID().uuidString.prefix(8)
+        let folderA = root.url.appendingPathComponent("RelA-\(suffix)", isDirectory: true)
+        let folderB = root.url.appendingPathComponent("Rel B-\(suffix)", isDirectory: true)
+        for folder in [folderA, folderB] { try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true) }
+        let source = "[near](Near.md) [far](<../Rel B-\(suffix)/\u{8FDC}.md#part-two>) [gone](Gone.md) [file](gone.csv)"
+        try source.write(to: folderA.appendingPathComponent("Source.md"), atomically: true, encoding: .utf8)
+        try "near".write(to: folderA.appendingPathComponent("Near.md"), atomically: true, encoding: .utf8)
+        try "far\n\n## Part Two".write(to: folderB.appendingPathComponent("\u{8FDC}.md"), atomically: true, encoding: .utf8)
+        let project = Project(url: folderA, label: folderA.lastPathComponent, parent: root)
+        _ = vc.storage.add(project: project)
+        vc.storage.loadMissingNotes(for: project)
+        let showFailure = Note.showFailure
+        let lastSelected = UserDefaultsManagement.lastSelectedURL
+        let lastProject = UserDefaultsManagement.lastProjectPath
+        defer {
+            Note.showFailure = showFailure
+            UserDefaultsManagement.lastSelectedURL = lastSelected
+            UserDefaultsManagement.lastProjectPath = lastProject
+            for project in vc.storage.getProjects() where project.url.lastPathComponent.hasSuffix(suffix) { vc.storage.removeBy(project: project) }
+            for folder in [folderA, folderB] { try? FileManager.default.removeItem(at: folder) }
+            vc.storageOutlineView.reloadSidebar()
+        }
+        var reported: [String] = []
+        Note.showFailure = {
+            reported.append($0)
+            return true
+        }
+
+        let note = try XCTUnwrap(vc.storage.getBy(url: folderA.appendingPathComponent("Source.md")))
+        let preview = MPreviewView(frame: CGRect(x: 0, y: 0, width: 600, height: 400), note: note, closure: nil)
+        let window = PdfExportController.makeOffscreenWindow(contentRect: preview.frame)
+        window.contentView = preview
+        window.orderFrontRegardless()
+        defer { window.orderOut(nil) }
+        func wait(_ what: String, _ done: () async -> Bool) async throws {
+            let deadline = Date().addingTimeInterval(8)
+            while Date() < deadline {
+                if await done() { return }
+                try await Task.sleep(nanoseconds: 25_000_000)
+            }
+            XCTFail("timed out: \(what)")
+        }
+        func click(_ index: Int) async throws {
+            _ = try await preview.evaluateJavaScript("document.querySelectorAll('#write a')[\(index)].click(); true")
+        }
+        try await wait("the page") {
+            (try? await preview.evaluateJavaScript("document.readyState === 'complete' && document.querySelectorAll('#write a').length === 4")) as? Bool == true
+        }
+
+        try await click(0)
+        try await wait("the note beside it") { EditTextView.note?.url.lastPathComponent == "Near.md" }
+        try await click(1)
+        try await wait("the note in a folder not listed yet") { EditTextView.note?.url.lastPathComponent == "\u{8FDC}.md" }
+        XCTAssertEqual(EditTextView.note?.project.url.lastPathComponent, folderB.lastPathComponent, "listed in its own folder")
+        XCTAssertEqual(reported, [])
+        try await click(2)
+        try await wait("a missing note is reported") { reported == [I18n.str("No note has this title")] }
+        try await click(3)
+        try await wait("a missing file is reported") { reported.last == I18n.str("Folder or file no longer exists") }
+    }
+
+    @MainActor
+    func testARelativeLinkStaysInTheLibrary() throws {
+        let base = try scratchFolder()
+        let library = base.appendingPathComponent("Library", isDirectory: true)
+        let folder = library.appendingPathComponent("Work", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        for file in [folder.appendingPathComponent("a b.csv"), library.appendingPathComponent("Top.md"), base.appendingPathComponent("Secret.md")] {
+            try Data("x".utf8).write(to: file)
+        }
+        try FileManager.default.createSymbolicLink(
+            at: folder.appendingPathComponent("leak.md"), withDestinationURL: base.appendingPathComponent("Secret.md"))
+        func target(_ link: String, roots: [URL]) -> String? {
+            HtmlManager.relativeLinkTarget(HtmlManager.relativeLinkParts(link).path, noteFolder: folder, roots: roots)?.lastPathComponent
+        }
+        XCTAssertEqual(target("a%20b.csv", roots: []), "a b.csv")
+        XCTAssertEqual(target("./a%20b.csv?raw=1#row", roots: []), "a b.csv")
+        XCTAssertEqual(target("../Top.md#one", roots: [library]), "Top.md")
+        XCTAssertNil(target("../Top.md", roots: []), "a file opened on its own reaches its folder only")
+        for link in ["../../Secret.md", "%2e%2e/%2E%2E/Secret.md", "..%2F..%2FSecret.md", "leak.md", "/etc/hosts", "Gone.md", "", "a%00.md"] {
+            XCTAssertNil(target(link, roots: [library]), link)
+        }
+        XCTAssertNil(target("../../Secret.md", roots: [library, URL(fileURLWithPath: "/usr")]), "a root the note is not in counts for nothing")
+        XCTAssertEqual(HtmlManager.relativeLinkParts("b.md#%E4%B8%80").heading, "\u{4E00}")
+        let address = try XCTUnwrap(URL(string: "miaoyan://attachment/?link=..%2Fa%2520b.md%23c"))
+        XCTAssertEqual(HtmlManager.relativeLink(in: address), "../a%20b.md#c")
+        XCTAssertNil(HtmlManager.relativeLink(in: try XCTUnwrap(URL(string: "https://x.example/?link=a.md"))))
+    }
 }
 
 private final class UndoHolder: NSObject, NSTextViewDelegate {

@@ -68,7 +68,9 @@ const MiaoYanCommon = {
   // `file:///files/...` before `decidePolicyFor` because `loadFileURL` grants
   // read access only to `wkPreview`. Rewriting `href` lets both clicks and
   // the context menu's "Open Link" reach the app while leaving HTML exports
-  // (where `window.webkit` is absent) untouched.
+  // (where `window.webkit` is absent) untouched. Any other relative link
+  // (`Other.md`, `../Folder/data.csv`) travels as written in `?link=`: the
+  // app finds it from the note's folder, which the page does not know.
   setupAttachmentLinks(scope = document) {
     if (!window.webkit?.messageHandlers) return;
     const roots = Array.isArray(scope) ? scope : [scope];
@@ -78,7 +80,12 @@ const MiaoYanCommon = {
       anchors.forEach((anchor) => {
         const raw = (anchor.getAttribute('href') || '').trim();
         const match = raw.match(/^\/?(files|i)\/(.+)$/);
-        if (!match) return;
+        if (!match) {
+          if (raw && !/^(?:[a-z][a-z0-9+.-]*:|[#/?])/i.test(raw)) {
+            anchor.setAttribute('href', `miaoyan://attachment/?link=${encodeURIComponent(raw)}`);
+          }
+          return;
+        }
         let rest = match[2];
         const hashIdx = rest.indexOf('#');
         if (hashIdx !== -1) rest = rest.slice(0, hashIdx);
