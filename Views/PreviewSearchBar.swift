@@ -3,7 +3,29 @@ import Cocoa
 
 @MainActor
 class PreviewSearchBar: NSView {
-    private final class SearchField: NSSearchField {
+    /// Without its magnifier and clear button a search field starts its text
+    /// on the capsule's rounded edge; keep it as far in as the list's search.
+    private final class InsetCell: NSSearchFieldCell {
+        override func searchTextRect(forBounds rect: NSRect) -> NSRect {
+            var text = super.searchTextRect(forBounds: rect)
+            text.origin.x = rect.minX + SearchFieldCell.padding
+            text.size.width = rect.width - SearchFieldCell.padding * 2
+            return text
+        }
+
+        override func drawingRect(forBounds rect: NSRect) -> NSRect {
+            searchTextRect(forBounds: rect)
+        }
+    }
+
+    private class InsetField: NSSearchField {
+        override class var cellClass: AnyClass? {
+            get { InsetCell.self }
+            set {}
+        }
+    }
+
+    private final class SearchField: InsetField {
         override func performKeyEquivalent(with event: NSEvent) -> Bool {
             if handlePreviewShortcuts(event) {
                 return true
@@ -49,7 +71,7 @@ class PreviewSearchBar: NSView {
     }
 
     private let searchField = SearchField()
-    private let replaceField = NSSearchField()
+    private let replaceField = InsetField()
     private let matchLabel = NSTextField()
     private let previousButton = NSButton()
     private let nextButton = NSButton()

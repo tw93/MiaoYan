@@ -79,6 +79,19 @@ final class EditorMenuRoutingTests: XCTestCase {
         XCTAssertEqual(choices(launchedEditor()), [false, true, true])
     }
 
+    /// Both fields of the find bar began their text on the capsule's edge.
+    @MainActor
+    func testTheFindBarsTextStartsInsideItsFields() throws {
+        let bar = PreviewSearchBar(frame: NSRect(x: 0, y: 0, width: 360, height: 76))
+        let fields = bar.subviews.compactMap { $0 as? NSSearchField }
+        XCTAssertEqual(fields.count, 2)
+        for field in fields {
+            let text = try XCTUnwrap(field.cell).drawingRect(forBounds: NSRect(x: 0, y: 0, width: 180, height: 26))
+            XCTAssertEqual(text.minX, SearchFieldCell.padding)
+            XCTAssertEqual(text.maxX, 180 - SearchFieldCell.padding)
+        }
+    }
+
     /// Return in the replace field went to nothing and Escape left the bar
     /// open: the field had no delegate. Typing there must not search again,
     /// and Command-Delete there must not clear the search.

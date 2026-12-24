@@ -3,7 +3,7 @@ import Cocoa
 
 class SearchFieldCell: NSSearchFieldCell {
     static let height: CGFloat = 30
-    private static let padding: CGFloat = 12
+    static let padding: CGFloat = 12
     private static let lineHeight: CGFloat = 17.0
     /// The placeholder and field editor sat slightly high; nudge the text rect
     /// down. The control is flipped (y grows downward) so a positive value
