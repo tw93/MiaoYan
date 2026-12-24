@@ -29,23 +29,35 @@ final class InlineMarksTests: XCTestCase {
         return closed.replacingCharacters(in: NSRange(location: selection.location, length: 0), with: "⟦")
     }
 
-    private func check(_ cases: [(InlineMark, String, String?)], line: UInt = #line) {
-        for (mark, from, to) in cases {
-            XCTAssertEqual(toggle(mark, from), to, "\(mark) on \(from)", line: line)
+    private struct Case {
+        let mark: InlineMark
+        let from: String
+        let to: String?
+
+        init(_ mark: InlineMark, _ from: String, _ to: String?) {
+            self.mark = mark
+            self.from = from
+            self.to = to
+        }
+    }
+
+    private func check(_ cases: [Case], line: UInt = #line) {
+        for item in cases {
+            XCTAssertEqual(toggle(item.mark, item.from), item.to, "\(item.mark) on \(item.from)", line: line)
         }
     }
 
     func testEveryMarkGoesOnAndComesOffWithTheWordsStillSelected() {
         check([
-            (.bold, "a ⟦word⟧ b", "a **⟦word⟧** b"), (.bold, "a **⟦word⟧** b", "a ⟦word⟧ b"),
-            (.italic, "a ⟦word⟧ b", "a *⟦word⟧* b"), (.italic, "a *⟦word⟧* b", "a ⟦word⟧ b"),
-            (.underline, "a ⟦word⟧ b", "a <u>⟦word⟧</u> b"), (.underline, "a <u>⟦word⟧</u> b", "a ⟦word⟧ b"),
-            (.strikethrough, "a ⟦word⟧ b", "a ~~⟦word⟧~~ b"), (.strikethrough, "a ~~⟦word⟧~~ b", "a ⟦word⟧ b"),
-            (.code, "a ⟦word⟧ b", "a `⟦word⟧` b"), (.code, "a `⟦word⟧` b", "a ⟦word⟧ b"),
-            (.bold, "__⟦word⟧__", "⟦word⟧"), (.italic, "_⟦word⟧_", "⟦word⟧"),
+            Case(.bold, "a ⟦word⟧ b", "a **⟦word⟧** b"), Case(.bold, "a **⟦word⟧** b", "a ⟦word⟧ b"),
+            Case(.italic, "a ⟦word⟧ b", "a *⟦word⟧* b"), Case(.italic, "a *⟦word⟧* b", "a ⟦word⟧ b"),
+            Case(.underline, "a ⟦word⟧ b", "a <u>⟦word⟧</u> b"), Case(.underline, "a <u>⟦word⟧</u> b", "a ⟦word⟧ b"),
+            Case(.strikethrough, "a ⟦word⟧ b", "a ~~⟦word⟧~~ b"), Case(.strikethrough, "a ~~⟦word⟧~~ b", "a ⟦word⟧ b"),
+            Case(.code, "a ⟦word⟧ b", "a `⟦word⟧` b"), Case(.code, "a `⟦word⟧` b", "a ⟦word⟧ b"),
+            Case(.bold, "__⟦word⟧__", "⟦word⟧"), Case(.italic, "_⟦word⟧_", "⟦word⟧"),
             // The marks selected with the word.
-            (.bold, "a ⟦**word**⟧ b", "a ⟦word⟧ b"), (.code, "⟦`word`⟧", "⟦word⟧"),
-            (.bold, "**⟦word**⟧", "⟦word⟧"),
+            Case(.bold, "a ⟦**word**⟧ b", "a ⟦word⟧ b"), Case(.code, "⟦`word`⟧", "⟦word⟧"),
+            Case(.bold, "**⟦word**⟧", "⟦word⟧"),
         ])
     }
 
@@ -53,70 +65,70 @@ final class InlineMarksTests: XCTestCase {
     /// its own and italic must not take one star of two.
     func testBoldAndItalicAreToldApart() {
         check([
-            (.italic, "**⟦word⟧**", "***⟦word⟧***"), (.bold, "*⟦word⟧*", "***⟦word⟧***"),
-            (.bold, "***⟦word⟧***", "*⟦word⟧*"), (.italic, "***⟦word⟧***", "**⟦word⟧**"),
-            (.bold, "⟦***word***⟧", "⟦*word*⟧"), (.italic, "⟦***word***⟧", "⟦**word**⟧"),
-            (.italic, "**a *⟦b⟧* c**", "**a ⟦b⟧ c**"), (.bold, "2 * ⟦3⟧ * 4", "2 * **⟦3⟧** * 4"),
+            Case(.italic, "**⟦word⟧**", "***⟦word⟧***"), Case(.bold, "*⟦word⟧*", "***⟦word⟧***"),
+            Case(.bold, "***⟦word⟧***", "*⟦word⟧*"), Case(.italic, "***⟦word⟧***", "**⟦word⟧**"),
+            Case(.bold, "⟦***word***⟧", "⟦*word*⟧"), Case(.italic, "⟦***word***⟧", "⟦**word**⟧"),
+            Case(.italic, "**a *⟦b⟧* c**", "**a ⟦b⟧ c**"), Case(.bold, "2 * ⟦3⟧ * 4", "2 * **⟦3⟧** * 4"),
         ])
     }
 
     func testACaretTakesTheMarkOffItsWordOrGetsAnEmptyPair() {
         check([
-            (.bold, "a **wo‸rd** b", "a wo‸rd b"), (.bold, "**two wor‸ds**", "two wor‸ds"),
-            (.bold, "**word‸**", "word‸"), (.italic, "***wo‸rd***", "**wo‸rd**"), (.code, "`x‸`", "x‸"),
-            (.bold, "a ‸", "a **‸**"), (.bold, "a **‸**", "a ‸"),
-            (.italic, "**‸**", "***‸***"), (.italic, "***‸***", "**‸**"), (.bold, "***‸***", "*‸*"),
-            (.underline, "‸", "<u>‸</u>"), (.underline, "<u>‸</u>", "‸"), (.strikethrough, "~~‸~~", "‸"), (.code, "`‸`", "‸"),
+            Case(.bold, "a **wo‸rd** b", "a wo‸rd b"), Case(.bold, "**two wor‸ds**", "two wor‸ds"),
+            Case(.bold, "**word‸**", "word‸"), Case(.italic, "***wo‸rd***", "**wo‸rd**"), Case(.code, "`x‸`", "x‸"),
+            Case(.bold, "a ‸", "a **‸**"), Case(.bold, "a **‸**", "a ‸"),
+            Case(.italic, "**‸**", "***‸***"), Case(.italic, "***‸***", "**‸**"), Case(.bold, "***‸***", "*‸*"),
+            Case(.underline, "‸", "<u>‸</u>"), Case(.underline, "<u>‸</u>", "‸"), Case(.strikethrough, "~~‸~~", "‸"), Case(.code, "`‸`", "‸"),
         ])
     }
 
     func testPartOfAMarkedPhraseLosesTheMarkAlone() {
         check([
-            (.bold, "**one ⟦two⟧ three**", "**one** ⟦two⟧ **three**"), (.bold, "**⟦one⟧ two**", "⟦one⟧ **two**"),
-            (.bold, "**one ⟦two⟧**", "**one** ⟦two⟧"), (.bold, "**\u{4F60}⟦\u{597D}⟧\u{4E16}**", "**\u{4F60}**⟦\u{597D}⟧**\u{4E16}**"),
+            Case(.bold, "**one ⟦two⟧ three**", "**one** ⟦two⟧ **three**"), Case(.bold, "**⟦one⟧ two**", "⟦one⟧ **two**"),
+            Case(.bold, "**one ⟦two⟧**", "**one** ⟦two⟧"), Case(.bold, "**\u{4F60}⟦\u{597D}⟧\u{4E16}**", "**\u{4F60}**⟦\u{597D}⟧**\u{4E16}**"),
             // Another phrase inside is not cut in two.
-            (.bold, "**one *two ⟦three⟧* four**", "**one** *two ⟦three⟧* **four**"),
-            (.bold, "__one ⟦two⟧ three__", "one ⟦two⟧ three"),
+            Case(.bold, "**one *two ⟦three⟧* four**", "**one** *two ⟦three⟧* **four**"),
+            Case(.bold, "__one ⟦two⟧ three__", "one ⟦two⟧ three"),
         ])
     }
 
     func testAPartlyMarkedSelectionIsMarkedAsOne() {
         check([
-            (.bold, "⟦**one** two⟧", "**⟦one two⟧**"), (.bold, "**one ⟦two** three⟧", "**one ⟦two three⟧**"),
-            (.bold, "**one**⟦two⟧", "**one⟦two⟧**"), (.bold, "⟦**one** **two**⟧", "⟦one two⟧"),
+            Case(.bold, "⟦**one** two⟧", "**⟦one two⟧**"), Case(.bold, "**one ⟦two** three⟧", "**one ⟦two three⟧**"),
+            Case(.bold, "**one**⟦two⟧", "**one⟦two⟧**"), Case(.bold, "⟦**one** **two**⟧", "⟦one two⟧"),
             // Marks nest: a phrase the selection cuts into is marked on both sides of the cut.
-            (.strikethrough, "**one ⟦two** three⟧", "**one ~~⟦two~~** ~~three⟧~~"),
+            Case(.strikethrough, "**one ⟦two** three⟧", "**one ~~⟦two~~** ~~three⟧~~"),
         ])
     }
 
     func testMarksGoAroundInlineCodeNotIntoIt() {
         check([
-            (.bold, "`⟦word⟧`", "**`⟦word⟧`**"), (.bold, "**`⟦word⟧`**", "`⟦word⟧`"),
-            (.italic, "`a*b` ⟦c⟧ `d*e`", "`a*b` *⟦c⟧* `d*e`"), (.code, "⟦a`b⟧", "``⟦a`b⟧``"), (.code, "``⟦a`b⟧``", "⟦a`b⟧"),
+            Case(.bold, "`⟦word⟧`", "**`⟦word⟧`**"), Case(.bold, "**`⟦word⟧`**", "`⟦word⟧`"),
+            Case(.italic, "`a*b` ⟦c⟧ `d*e`", "`a*b` *⟦c⟧* `d*e`"), Case(.code, "⟦a`b⟧", "``⟦a`b⟧``"), Case(.code, "``⟦a`b⟧``", "⟦a`b⟧"),
             // Selected with its marks, a word still gets the code inside them.
-            (.code, "⟦***word***⟧", "⟦***`word`***⟧"), (.code, "⟦one\n**two**⟧", "`⟦one`\n**`two`**⟧"),
+            Case(.code, "⟦***word***⟧", "⟦***`word`***⟧"), Case(.code, "⟦one\n**two**⟧", "`⟦one`\n**`two`**⟧"),
         ])
     }
 
     /// A mark does not reach across lines, and one put before `- ` ends the list.
     func testEveryLineIsMarkedPastItsMarker() {
         check([
-            (.bold, "⟦- one\n- two⟧", "- **⟦one**\n- **two⟧**"), (.bold, "- **⟦one**\n- **two⟧**", "- ⟦one\n- two⟧"),
-            (.bold, "⟦# Title\n\n> quote\n1. [ ] task⟧", "# **⟦Title**\n\n> **quote**\n1. [ ] **task⟧**"),
-            (.italic, "⟦* one⟧", "* *⟦one⟧*"), (.bold, "⟦**one**\ntwo⟧", "⟦**one**\n**two⟧**"),
-            (.bold, "⟦one\r\ntwo\r\n⟧", "**⟦one**\r\n**two⟧**\r\n"),
-            (.bold, "⟦one\n```\ncode\n```\ntwo⟧", "**⟦one**\n```\ncode\n```\n**two⟧**"),
-            (.bold, "⟦| a | b |\n| --- | --- |\n| c |  |⟧", "| **⟦a** | **b** |\n| --- | --- |\n| **c⟧** |  |"),
+            Case(.bold, "⟦- one\n- two⟧", "- **⟦one**\n- **two⟧**"), Case(.bold, "- **⟦one**\n- **two⟧**", "- ⟦one\n- two⟧"),
+            Case(.bold, "⟦# Title\n\n> quote\n1. [ ] task⟧", "# **⟦Title**\n\n> **quote**\n1. [ ] **task⟧**"),
+            Case(.italic, "⟦* one⟧", "* *⟦one⟧*"), Case(.bold, "⟦**one**\ntwo⟧", "⟦**one**\n**two⟧**"),
+            Case(.bold, "⟦one\r\ntwo\r\n⟧", "**⟦one**\r\n**two⟧**\r\n"),
+            Case(.bold, "⟦one\n```\ncode\n```\ntwo⟧", "**⟦one**\n```\ncode\n```\n**two⟧**"),
+            Case(.bold, "⟦| a | b |\n| --- | --- |\n| c |  |⟧", "| **⟦a** | **b** |\n| --- | --- |\n| **c⟧** |  |"),
         ])
     }
 
     func testSpacesStayOutsideAndNothingToMarkIsNil() {
         check([
-            (.bold, "a⟦ word ⟧b", "a **⟦word⟧** b"), (.bold, "a⟦  ⟧b", nil), (.bold, "⟦---⟧", nil),
-            (.bold, "⟦\u{4F60}\u{597D}⟧\u{FF0C}\u{4E16}\u{754C}", "**⟦\u{4F60}\u{597D}⟧**\u{FF0C}\u{4E16}\u{754C}"),
-            (.bold, "⟦\u{1F600}⟧", "**⟦\u{1F600}⟧**"), (.italic, "snake_⟦case⟧_name", "snake_*⟦case⟧*_name"),
+            Case(.bold, "a⟦ word ⟧b", "a **⟦word⟧** b"), Case(.bold, "a⟦  ⟧b", nil), Case(.bold, "⟦---⟧", nil),
+            Case(.bold, "⟦\u{4F60}\u{597D}⟧\u{FF0C}\u{4E16}\u{754C}", "**⟦\u{4F60}\u{597D}⟧**\u{FF0C}\u{4E16}\u{754C}"),
+            Case(.bold, "⟦\u{1F600}⟧", "**⟦\u{1F600}⟧**"), Case(.italic, "snake_⟦case⟧_name", "snake_*⟦case⟧*_name"),
             // Read as marked although its punctuation keeps cmark from it.
-            (.bold, "**⟦(\u{4F60})⟧**\u{597D}", "⟦(\u{4F60})⟧\u{597D}"),
+            Case(.bold, "**⟦(\u{4F60})⟧**\u{597D}", "⟦(\u{4F60})⟧\u{597D}"),
         ])
     }
 
