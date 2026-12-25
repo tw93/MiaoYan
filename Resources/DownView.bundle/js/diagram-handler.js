@@ -75,7 +75,7 @@ const DiagramHandler = {
       // 2. Render fresh
       const elementId = 'mermaid-' + Math.random().toString(36).substr(2, 9);
       const loader = this.createLoadingIndicator('Mermaid diagram');
-      element.parentNode.insertBefore(loader, element);
+      if (!element.querySelector('svg')) element.parentNode.insertBefore(loader, element);
       // Mermaid measures its labels where it draws, so it draws in an empty
       // copy of the block, as wide as the page: left to itself it measured
       // other label sizes, and a gantt chart takes its width from there.
@@ -99,6 +99,7 @@ const DiagramHandler = {
         console.error('Mermaid rendering failed:', error);
         // Keep the original fenced-block source in place; do not inject verbose error HTML
         // into the DOM (it leaks into PDF exports and prints).
+        element.textContent = content;
         element.dataset.mermaidRendered = 'failed';
         element.setAttribute('data-processed', 'true');
         const pre = element.closest('pre');
@@ -222,7 +223,9 @@ const DiagramHandler = {
   // Mermaid, PlantUML and Markmap bake their palette into what they draw.
   retheme() {
     document.querySelectorAll('.language-mermaid[data-mermaid-source]').forEach((element) => {
-      element.textContent = element.dataset.mermaidSource;
+      // One already drawn stays until it is drawn again, or its source showed
+      // for a moment at every change of theme.
+      if (!element.querySelector('svg')) element.textContent = element.dataset.mermaidSource;
       element.removeAttribute('data-processed');
       delete element.dataset.mermaidRendered;
       element.closest('pre')?.classList.remove('mermaid-source-fallback');
