@@ -69,6 +69,30 @@ final class EditorBufferTests: XCTestCase {
         XCTAssertEqual(note.content.string, "- [x] buy milk")
     }
 
+    /// Every link and list item was an edit of its own as a long note opened,
+    /// and the window stood empty for seconds while each was gone over.
+    @MainActor
+    func testALongNoteOpensInAFewEdits() throws {
+        setMode()
+        let body = (0..<2100).map { "- item \($0) https://example.com/\($0)" }.joined(separator: "\n")
+        let note = makeLoadedNote("long.md", body: body)
+        defer { note.discardPendingSave() }
+        let host = EditorHost()
+        let storage = try XCTUnwrap(host.textView.textStorage)
+        var edits = 0
+        let observer = NotificationCenter.default.addObserver(forName: NSTextStorage.didProcessEditingNotification, object: storage, queue: nil) { _ in
+            edits += 1
+        }
+        defer { NotificationCenter.default.removeObserver(observer) }
+        host.show(note)
+        XCTAssertLessThan(edits, 20)
+        let last = storage.length - 1
+        XCTAssertNotNil(storage.attribute(.link, at: last, effectiveRange: nil))
+        let style = try XCTUnwrap(storage.attribute(.paragraphStyle, at: last, effectiveRange: nil) as? NSParagraphStyle)
+        XCTAssertGreaterThan(style.headIndent, 0)
+        XCTAssertEqual(style.lineSpacing, NSTextStorage.getParagraphStyle().lineSpacing)
+    }
+
     /// New text from disk keeps the caret where it was, clamped to the new length.
     @MainActor
     func testRefillWithNewTextKeepsTheCaret() async throws {

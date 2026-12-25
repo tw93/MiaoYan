@@ -737,19 +737,22 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
             processor.highlightKeyword(search: search)
             isHighlighted = true
         }
+        // One edit for the passes below: each of a long note's links and list
+        // items was an edit of its own, which the text system went over again
+        // one by one, and the window stood empty meanwhile.
+        storage.beginEditing()
         // Links in this same pass: deferred, an <img> URL flashed the code colour first.
         NotesTextProcessor(storage: storage, range: NSRange(0..<storage.length)).highlightLinks(opening: note)
-        textStorage?.updateParagraphStyle()
+        storage.updateParagraphStyle()
         // publishStorage took the typing attributes from the text before it
         // had a line height, so text typed or expanded (`/video`) before the
         // caret moved had none and its wrapped lines sat closer than the
         // rest of the note (2026-11-22).
         typingAttributes[.paragraphStyle] = NSTextStorage.getParagraphStyle()
         // Apply letter spacing after all formatting is complete
-        if let storage = textStorage {
-            storage.applyEditorLetterSpacing()
-            ListHangingIndent.drawStructure(of: storage)
-        }
+        storage.applyEditorLetterSpacing()
+        ListHangingIndent.drawStructure(of: storage)
+        storage.endEditing()
         restoreCursorPosition(needScrollToCursor: options.needScrollToCursor)
         if options.jumpsToSearchMatch {
             scrollToFirstSearchMatchIfNeeded(search: getSearchText())
