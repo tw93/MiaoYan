@@ -16,6 +16,8 @@ protocol ExportHost: AnyObject {
     func toastUpdate(message: String)
     func toastDismiss()
     func toastExport(status: Bool)
+    /// The file is written at `url`; ends the export as `toastExport` does.
+    func toastExported(to url: URL)
     /// Restores the state an export changed (busy flag, the mode it switched
     /// into). `toastExport` calls it; a cancelled save panel calls it alone.
     func endExport()
@@ -950,7 +952,7 @@ extension MPreviewView {
         // The write runs off the main thread and hands back only its outcome,
         // so the host never leaves the main actor.
         Task {
-            let saved = await Task.detached(priority: .utility) { () -> Bool? in
+            let saved = await Task.detached(priority: .utility) { () -> Result<URL, Error>? in
                 guard let downloadsURL = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first else {
                     return nil
                 }
@@ -968,17 +970,20 @@ extension MPreviewView {
 
                 do {
                     try data.write(to: fileURL, options: .atomic)
-                    return true
+                    return .success(fileURL)
                 } catch {
-                    return false
+                    return .failure(error)
                 }
             }.value
 
-            if saved == false {
+            switch saved {
+            case .success(let url):
+                vc.toastExported(to: url)
+            case .failure:
                 // Fallback: use save panel for sandboxed environments (e.g., App Store)
                 Self.presentSavePanel(data: data, filename: filename, extension: `extension`, viewController: vc)
-            } else {
-                vc.toastExport(status: saved == true)
+            case nil:
+                vc.toastExport(status: false)
             }
         }
     }
@@ -993,7 +998,7 @@ extension MPreviewView {
             if result == NSApplication.ModalResponse.OK, let url = savePanel.url {
                 do {
                     try data.write(to: url, options: .atomic)
-                    viewController.toastExport(status: true)
+                    viewController.toastExported(to: url)
                 } catch {
                     viewController.toastExport(status: false)
                 }

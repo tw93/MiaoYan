@@ -75,7 +75,6 @@ class BasePrefsViewController: NSViewController {
 
     /// Restarts MiaoYan to apply a change that only takes effect at launch.
     @objc func restartToApply(_ sender: Any?) {
-        UserDefaultsManagement.isFirstLaunch = true
         DispatchQueue.main.asyncAfter(deadline: .now() + UIDelay.short) {
             AppDelegate.relaunchApp()
         }

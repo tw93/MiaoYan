@@ -65,6 +65,14 @@ final class ExportToastTests: XCTestCase {
         XCTAssertFalse(UserDefaultsManagement.isOnExportPPT)
     }
 
+    /// The sandboxed build's save panel can put the file anywhere.
+    @MainActor
+    func testTheToastNamesDownloadsOnlyForAFileThere() throws {
+        let downloads = try XCTUnwrap(FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first)
+        XCTAssertEqual(ViewController.exportedMessage(for: downloads.appendingPathComponent("a.pdf")), I18n.str("Saved to Downloads"))
+        XCTAssertEqual(ViewController.exportedMessage(for: URL(fileURLWithPath: "/tmp/a.pdf")), I18n.str("Saved"))
+    }
+
     @MainActor
     func testActionToastIsOpaqueAndUsesCustomButtonHighlight() throws {
         XCTAssertEqual(ToastConfiguration.default.opacity, 1.0)
@@ -93,6 +101,7 @@ final class RecordingExportHost: ExportHost {
     func toastUpdate(message: String) {}
     func toastDismiss() { dismissCount += 1 }
     func toastExport(status: Bool) { exportStatuses.append(status) }
+    func toastExported(to url: URL) { exportStatuses.append(true) }
     func endExport() {}
     func finishPPTExport() { finishPPTCount += 1 }
 }

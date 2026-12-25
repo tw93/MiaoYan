@@ -122,7 +122,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         observeSystemAppearanceChanges()
         OverlayScrollers.start()
 
-        addGlobalKeyboardMonitor()
         guard appContext.storage.getDefault() != nil else {
             askForLibrary()
             return
@@ -611,33 +610,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         let message = newValue ? I18n.str("Window stays on top") : I18n.str("Window normal mode")
         if let vc = resolveViewController() {
             vc.toast(message: message)
-        }
-    }
-
-    private func addGlobalKeyboardMonitor() {
-        NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
-            let flags = event.modifierFlags.intersection([.command, .shift, .option, .control])
-            let key = event.charactersIgnoringModifiers?.lowercased()
-
-            if event.keyCode == 17 || key == "t",  // kVK_ANSI_T
-                flags == [.command, .shift]
-            {
-                if let vc = self.resolveViewController() {
-                    vc.pin(vc.notesTableView.selectedRowIndexes)
-                    return nil
-                }
-            }
-
-            if event.keyCode == 35 || key == "p",  // kVK_ANSI_P
-                flags == [.command, .option]
-            {
-                if let vc = self.resolveViewController() {
-                    vc.toggleMagicPPT(self)
-                    return nil
-                }
-            }
-
-            return event
         }
     }
 }

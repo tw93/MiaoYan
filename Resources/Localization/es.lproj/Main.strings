@@ -761,3 +761,6 @@
 
 /* Class = "NSMenuItem"; title = "Divider"; ObjectID = "Fmt-Dv-Itm"; */
 "Fmt-Dv-Itm.title" = "Separador";
+
+/* Class = "NSMenuItem"; title = "MiaoYan PPT"; ObjectID = "Tgl-PPT-View"; */
+"Tgl-PPT-View.title" = "MiaoYan PPT";

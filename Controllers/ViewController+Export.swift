@@ -57,12 +57,23 @@ extension ViewController {
     }
 
     public func toastExport(status: Bool) {
-        if status {
-            toast(message: I18n.str("Saved to Downloads"), style: .success)
-        } else {
-            toast(message: I18n.str("Export failed"), style: .failure)
+        toast(message: I18n.str(status ? "Saved" : "Export failed"), style: status ? .success : .failure)
+        endExport()
+    }
+
+    func toastExported(to url: URL) {
+        toast(message: Self.exportedMessage(for: url), actionTitle: I18n.str("Show in Finder")) {
+            NSWorkspace.shared.activateFileViewerSelecting([url])
         }
         endExport()
+    }
+
+    /// Names Downloads only for a file that is there: the sandboxed build's
+    /// save panel can put it anywhere.
+    static func exportedMessage(for url: URL) -> String {
+        let downloads = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first
+        let isInDownloads = url.deletingLastPathComponent().standardizedFileURL.path == downloads?.standardizedFileURL.path
+        return I18n.str(isInDownloads ? "Saved to Downloads" : "Saved")
     }
 
     public func endExport() {

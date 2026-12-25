@@ -516,3 +516,6 @@
 
 /* Class = "NSMenuItem"; title = "Ascending"; ObjectID = "yw9-Qh-ngF"; */
 "yw9-Qh-ngF.title" = "오름차순";
+
+/* Class = "NSMenuItem"; title = "MiaoYan PPT"; ObjectID = "Tgl-PPT-View"; */
+"Tgl-PPT-View.title" = "MiaoYan PPT";

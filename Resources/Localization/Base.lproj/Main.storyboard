@@ -272,6 +272,12 @@ CA
                                                 <action selector="togglePresentation:" target="N0L-g4-qwj" id="Dr0-AZ-Kga"/>
                                             </connections>
                                         </menuItem>
+                                        <menuItem title="MiaoYan PPT" image="rectangle.on.rectangle" catalog="system" keyEquivalent="p" id="Tgl-PPT-View">
+                                            <modifierMask key="keyEquivalentModifierMask" option="YES" command="YES"/>
+                                            <connections>
+                                                <action selector="toggleMagicPPT:" target="L4m-js-agn" id="Act-Tgl-PPT"/>
+                                            </connections>
+                                        </menuItem>
                                         <menuItem title="Toggle Split View" image="square.split.2x1" catalog="system" keyEquivalent="\" id="Tgl-Spl-View">
                                             <connections>
                                                 <action selector="toggleSplitMode:" target="Ady-hI-5gd" id="Act-Tgl-Spl"/>
