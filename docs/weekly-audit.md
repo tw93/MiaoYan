@@ -468,9 +468,9 @@ new menu item and `I18n` key in all four languages; 792 quoted tokens in the gui
 
 - Audited: MiaoYan from `V4.17.0`, MiaoYan-Pro alongside it. Read-only reviews first, then the fixes, then fresh
   reviewers on each batch, whose findings are fixed too.
-- Mechanical: `check_incidents.py` 213 rows, 0 problems; SwiftLint and swift-format `--strict` clean; 876 app
-  tests and 228 core tests pass, and the key fuzz test at 20000 runs.
-- Next window from: `e40ef5df` (the last fix of this run).
+- Mechanical: `check_incidents.py` 214 rows, 0 problems; SwiftLint and swift-format `--strict` clean; 877 app
+  tests and 232 core tests pass, and the key fuzz test at 20000 runs.
+- Next window from: `09298863` (the last fix of this run).
 
 ### Fixed
 
