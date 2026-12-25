@@ -1627,6 +1627,7 @@ a { color: inherit; }
 <li><strong>The PDF is Letter, not A4.</strong> That is Pandoc's LaTeX default. Add <code>-V papersize=a4</code>.</li>
 <li><strong>A link prints as plain text.</strong> That is intended in MiaoYan. Keep the address visible in the link text.</li>
 </ul>
+<p>For a quick one-page export without installing Pandoc, open your resume in <a href="/tools/markdown-to-pdf/">Markdown to PDF</a>, and check final length with the <a href="/tools/markdown-word-counter/">Markdown Word Counter</a>.</p>
 <h2 id="faq">FAQ</h2>
 <h3 id="will-a-markdown-resume-pass-applicant-tracking-systems">Will a Markdown resume pass applicant tracking systems?</h3>
 <p>That depends on the system, and it only ever sees the PDF, not the Markdown. What you control is that the PDF holds real text in reading order: both Pandoc routes above produce selectable text that <code>pdftotext resume.pdf -</code> reads top to bottom, so run that on your file before you send it.</p>

@@ -76,7 +76,7 @@ MiaoYan/
 
 如果需要和别人实时协作、共享数据库，或者把网页剪藏进托管工作区，纯文件夹并不是合适的工具。想用同一批文件发布网站，纯文件夹是个好起点，但还得再加一个静态站点生成器。
 
-妙言是专为这种 Markdown 文件夹工作流做的 Mac 原生应用，内置分栏编辑预览、wikilink 和版本历史。源码在 [GitHub](https://github.com/tw93/MiaoYan)，[App Store](https://apps.apple.com/app/id6759252269) 版本一次购买覆盖 Mac、iPhone 和 iPad。如果你从 Obsidian 过来，先看 [Mac 上的 Obsidian 替代品](/zh/blog/obsidian-alternative-mac/)。
+妙言是专为这种 Markdown 文件夹工作流做的 Mac 原生应用，内置分栏编辑预览、wikilink 和版本历史。源码在 [GitHub](https://github.com/tw93/MiaoYan)，[App Store](https://apps.apple.com/app/id6759252269) 版本一次购买覆盖 Mac、iPhone 和 iPad。如果你从 Obsidian 过来，先看 [Mac 上的 Obsidian 替代品](/zh/blog/obsidian-alternative-mac/)。平时也用 NetNewsWire 读 RSS 的话，可以搭配同款阅读风格的 [NetNewsWire 妙言主题](/zh/tools/netnewswire-theme/)。
 
 ## 常见问题
 

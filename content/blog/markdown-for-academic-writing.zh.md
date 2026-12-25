@@ -98,7 +98,9 @@ sed 's#](/i/#](i/#g' paper.md | \
 1. 导出的文档里引用原样留下 `[@knuth1984]`，说明命令行[漏写了](https://pandoc.org/MANUAL.html#option--citeproc) `--citeproc` 参数；变成加粗问号 `(**knuth1984?)` 说明 Citeproc 已经跑了，但 `refs.bib` 里找不到这个键，检查大小写拼写或确认 Zotero 已经重新导出了最新 `.bib` 文件。
 2. 妙言预览区允许超宽的 `$$...$$` 公式在各自容器里横向滚动，但纸面和 PDF 没有滚动条，导出前记得用 `\begin{aligned} ... \end{aligned}` 在等号处手动折行，避免右边被截断。
 3. 裸写的 `\begin{align}` 在妙言预览里会变成普通文字，因为数学预处理器只识别 `$...$`、`$$...$$`、`\(...\)` 和 `\[...\]` 四对定界符，把多行对齐统一写成包在 `$$...$$` 里面的 `aligned` 环境，妙言预览和 Pandoc 编译两边都能稳稳兼容。
-4. Pandoc 默认把 ```` ```mermaid ```` 当成代码围栏处理，不装 Lua 过滤器不会自己画图；需要走 Pandoc 出终稿时先把图导出成 PNG 或 SVG 引用，或者直接用妙言内置的 PDF 导出与网页端 [Markdown 转 Word](/zh/tools/markdown-to-word/) 工具，这两处都会自动把 Mermaid 渲染成清晰图片。
+4. Pandoc 默认把 ```` ```mermaid ```` 当成代码围栏处理，不装 Lua 过滤器不会自己画图；需要走 Pandoc 出终稿时先把图导出成 PNG 或 SVG 引用，或者直接用妙言内置的 PDF 导出、网页端 [Markdown 转 PDF](/zh/tools/markdown-to-pdf/) 与 [Markdown 转 Word](/zh/tools/markdown-to-word/) 工具，这些入口都会自动把 Mermaid 渲染成清晰图片。
+
+统计论文或投稿正文字数时，可以用 [Markdown 字数统计](/zh/tools/markdown-word-counter/)，默认排除 YAML Frontmatter 和代码块。
 
 ## 常见问题
 

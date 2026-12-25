@@ -64,7 +64,7 @@ After any bulk pass, diff the result and look at code fences, URLs and product n
 - Run Clean Typography a second time. The "already clean" message tells you the note is stable.
 - Look at one code fence and one link with Chinese text near it.
 
-For the rest of the syntax and what MiaoYan renders, see the [Markdown cheat sheet](/blog/markdown-cheat-sheet/); plain files also make a bulk pass safer, as [local-first Markdown notes](/blog/local-first-markdown-notes/) explains.
+For the rest of the syntax and what MiaoYan renders, see the [Markdown cheat sheet](/blog/markdown-cheat-sheet/); plain files also make a bulk pass safer, as [local-first Markdown notes](/blog/local-first-markdown-notes/) explains. If you read RSS feeds in NetNewsWire with the same calm spacing, try the [MiaoYan Theme for NetNewsWire](/tools/netnewswire-theme/).
 
 ## FAQ
 

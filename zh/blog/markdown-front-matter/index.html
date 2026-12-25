@@ -20,8 +20,8 @@
 <meta property="og:title" content="Markdown front matter 写法与渲染 · 妙言博客">
 <meta property="og:description" content="YAML 与 TOML front matter 的写法、各生成器常用键、GitHub 的显示，以及妙言的处理。">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/markdown-front-matter.webp">
-<meta property="article:published_time" content="2026-10-19">
-<meta property="article:modified_time" content="2026-12-25">
+<meta property="article:published_time" content="2026-10-01">
+<meta property="article:modified_time" content="2026-12-26">
 <meta property="article:section" content="Markdown 写作">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -1507,7 +1507,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown front matter 写法与渲染", "item": "https://miaoyan.app/zh/blog/markdown-front-matter/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/markdown-front-matter/#article", "headline": "Markdown front matter 写法与渲染", "description": "YAML 与 TOML front matter 的写法、各生成器常用键、GitHub 的显示，以及妙言的处理。", "url": "https://miaoyan.app/zh/blog/markdown-front-matter/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/markdown-front-matter/", "datePublished": "2026-10-19", "dateModified": "2026-12-25", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/markdown-front-matter.webp", "timeRequired": "PT5M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "Thing", "name": "Markdown", "sameAs": "https://daringfireball.net/projects/markdown/"}, "mentions": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Front matter 算 Markdown 的一部分吗？", "acceptedAnswer": {"@type": "Answer", "text": "不算。CommonMark 没有定义它，这是静态站点生成器和部分编辑器的约定，它们会在渲染正文之前把它剥掉。"}}, {"@type": "Question", "name": "能在笔记开头用 --- 当分隔线吗？", "acceptedAnswer": {"@type": "Answer", "text": "用 ***，或者先写一个标题。在妙言里，以 --- 开头、后面直到另一行 --- 都是 key: value 行的笔记会被当成 front matter。"}}, {"@type": "Question", "name": "GitHub 的 README 会显示 front matter 吗？", "acceptedAnswer": {"@type": "Answer", "text": "GitHub 2013 年的公告说，文档顶部的 YAML 元数据会显示成表格，它的写作与格式文档里没有提到 front matter。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown front matter 写法与渲染", "item": "https://miaoyan.app/zh/blog/markdown-front-matter/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/markdown-front-matter/#article", "headline": "Markdown front matter 写法与渲染", "description": "YAML 与 TOML front matter 的写法、各生成器常用键、GitHub 的显示，以及妙言的处理。", "url": "https://miaoyan.app/zh/blog/markdown-front-matter/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/markdown-front-matter/", "datePublished": "2026-10-01", "dateModified": "2026-12-26", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/markdown-front-matter.webp", "timeRequired": "PT6M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "Thing", "name": "Markdown", "sameAs": "https://daringfireball.net/projects/markdown/"}, "mentions": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Front matter 算 Markdown 的一部分吗？", "acceptedAnswer": {"@type": "Answer", "text": "不算。CommonMark 没有定义它，这是静态站点生成器和部分编辑器的约定，它们会在渲染正文之前把它剥掉。"}}, {"@type": "Question", "name": "能在笔记开头用 --- 当分隔线吗？", "acceptedAnswer": {"@type": "Answer", "text": "用 ***，或者先写一个标题。在妙言里，以 --- 开头、后面直到另一行 --- 都是 key: value 行的笔记会被当成 front matter。"}}, {"@type": "Question", "name": "GitHub 的 README 会显示 front matter 吗？", "acceptedAnswer": {"@type": "Answer", "text": "GitHub 2013 年的公告说，文档顶部的 YAML 元数据会显示成表格，它的写作与格式文档里没有提到 front matter。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1528,7 +1528,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
   <article class="blog-article">
     <nav class="blog-crumb" aria-label="Breadcrumb"><a href="/zh/blog/">博客</a></nav>
     <h1 class="blog-title">Markdown front matter 写法与渲染</h1>
-    <p class="blog-meta"><span><a href="/zh/blog/#topic-writing">Markdown 写作</a></span><span><time datetime="2026-10-19">2026年10月19日</time></span><span>约 5 分钟</span></p>
+    <p class="blog-meta"><span><a href="/zh/blog/#topic-writing">Markdown 写作</a></span><span><time datetime="2026-10-01">2026年10月1日</time></span><span>约 6 分钟</span></p>
     <figure class="blog-cover" aria-hidden="true"><img src="/img/blog/cards/markdown-front-matter.webp" width="1600" height="900" alt="" fetchpriority="high"></figure>
     <div class="blog-body">
 <p>Front matter 是 Markdown 文件最顶部的一段元数据，用两行 <code>---</code> 围起来，内容写成 YAML，这样静态站点生成器在渲染正文之前就能读到标题、日期和标签。它必须放在第一行，上面不能有任何东西，结尾要有独占一行的 <code>---</code>，值里带冒号时要加引号。妙言会在预览和导出里隐藏这样的一段，前提是文件以 <code>---</code> 开头、用另一行 <code>---</code> 收尾，而且中间看起来像 YAML，用 <code>+++</code> 写的 TOML front matter 不会被识别。</p>
@@ -1597,12 +1597,38 @@ tags = [&quot;markdown&quot;, &quot;notes&quot;]
 <h2 id="幻灯片模式和-分隔符">幻灯片模式和 <code>---</code> 分隔符</h2>
 <p>幻灯片模式里 <code>---</code> 同时是分页符。妙言在文本交给幻灯片渲染之前就去掉了 front matter，所以顶部的元数据块不会变成一页。以 <code>---</code> 当分隔符开头的幻灯片会保留第一页，因为两行之间的文字不是 YAML。元数据放进一个只有 <code>key: value</code> 行的干净块里。分隔符本身的用法见 <a href="/zh/blog/markdown-to-slides/">Markdown 转幻灯片</a>。</p>
 <h2 id="没有生效时">没有生效时</h2>
-<ul>
-<li><strong>预览里显示出元数据。</strong> 第一个 <code>---</code> 前面有空行或空格，结尾行是 <code>----</code> 或 <code>...</code>，或者这个块用的是 <code>+++</code>。</li>
-<li><strong>正文上方出现标题。</strong> 块没有被识别为 front matter 时，后面紧跟 <code>---</code> 的一行文字在 CommonMark 里是 setext 标题，某个键就会变成一个大标题。</li>
-<li><strong>生成器忽略了文件。</strong> 检查文件开头有没有字节顺序标记，值里有没有没加引号的冒号。</li>
-<li><strong>文字不见了。</strong> 笔记顶部的两行 <code>---</code> 之间如果每一行都是 <code>key: value</code> 这样的 YAML 写法，妙言会把它们隐藏，即使那是想写的正文。</li>
-</ul>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>常见原因</th>
+<th>解决办法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>预览里把元数据原样显示出来了</td>
+<td>第一个 <code>---</code> 前有空行或空格、结尾是 <code>----</code> 或 <code>...</code>，或用了 <code>+++</code></td>
+<td>确保第 1 行就是 <code>---</code>，结尾独占一行 <code>---</code></td>
+</tr>
+<tr>
+<td>第一个字段变成大标题</td>
+<td>块没被认成 front matter，紧跟 <code>---</code> 的文字在 CommonMark 里成了二级标题</td>
+<td>修好首尾 <code>---</code> 或在上面加空行</td>
+</tr>
+<tr>
+<td>静态站点生成器忽略了文件</td>
+<td>文件开头带 UTF-8 BOM，或字段值里有未加引号的冒号</td>
+<td>另存为无 BOM 的 UTF-8，含冒号的值加引号</td>
+</tr>
+<tr>
+<td>正文开头几行突然消失</td>
+<td>文件顶部两行 <code>---</code> 之间每行都像 <code>key: value</code>，被妙言当成 YAML</td>
+<td>顶部做分割线改用 <code>***</code>，或先写标题</td>
+</tr>
+</tbody>
+</table>
+<p>发稿前如果想确认 Frontmatter 有没有被算进字数，可以贴进 <a href="/zh/tools/markdown-word-counter/">Markdown 字数统计</a> 一键核对。</p>
 <p>笔记还要发布到别处的话，可以看 <a href="/zh/blog/markdown-cheat-sheet/">Markdown 语法速查与 GFM 差异</a>，了解各家渲染器在 CommonMark 之外加了什么。</p>
 <h2 id="常见问题">常见问题</h2>
 <h3 id="front-matter-算-markdown-的一部分吗">Front matter 算 Markdown 的一部分吗？</h3>
@@ -1625,7 +1651,7 @@ tags = [&quot;markdown&quot;, &quot;notes&quot;]
   </aside>
   <nav class="blog-related" aria-labelledby="blog-related-title">
     <h2 class="blog-related-title" id="blog-related-title">继续阅读</h2>
-    <ul class="blog-related-list"><li><a href="/zh/blog/markdown-editor-for-mac/"><span class="blog-related-cat">Markdown 写作</span><span class="blog-related-name">Mac 上怎么选 Markdown 编辑器</span><span class="blog-related-meta">约 9 分钟</span></a></li><li><a href="/zh/blog/markdown-footnotes/"><span class="blog-related-cat">Markdown 写作</span><span class="blog-related-name">Markdown 脚注怎么写，哪里能渲染</span><span class="blog-related-meta">约 5 分钟</span></a></li><li><a href="/zh/blog/markdown-images/"><span class="blog-related-cat">Markdown 写作</span><span class="blog-related-name">Markdown 图片：插入、调整大小与路径</span><span class="blog-related-meta">约 7 分钟</span></a></li></ul>
+    <ul class="blog-related-list"><li><a href="/zh/blog/markdown-editor-for-mac/"><span class="blog-related-cat">Markdown 写作</span><span class="blog-related-name">Mac 上怎么选 Markdown 编辑器</span><span class="blog-related-meta">约 9 分钟</span></a></li><li><a href="/zh/blog/markdown-footnotes/"><span class="blog-related-cat">Markdown 写作</span><span class="blog-related-name">Markdown 脚注怎么写，哪里能渲染</span><span class="blog-related-meta">约 6 分钟</span></a></li><li><a href="/zh/blog/markdown-images/"><span class="blog-related-cat">Markdown 写作</span><span class="blog-related-name">Markdown 图片：插入、调整大小与路径</span><span class="blog-related-meta">约 7 分钟</span></a></li></ul>
   </nav>
 </main>
 </div>

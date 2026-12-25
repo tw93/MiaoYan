@@ -131,7 +131,7 @@ MiaoYan's preview is built with cmark-gfm, so the rules above are what you see. 
 - Return on an item or quote line that has only the marker removes the marker and leaves an empty line, which ends the list or quote.
 - Return with the caret in the middle of the line, inside a fenced code block, or with Shift held gives a plain newline with no marker.
 
-The same continuation also copies `- [ ]` for task lists, with the box reset to open; that is covered in [Markdown task lists](/blog/markdown-task-lists/).
+The same continuation also copies `- [ ]` for task lists, with the box reset to open; that is covered in [Markdown task lists](/blog/markdown-task-lists/). You can practice nested lists interactively in [Learn Markdown](/learn/).
 
 ## FAQ
 

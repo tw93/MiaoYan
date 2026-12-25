@@ -44,11 +44,11 @@
   <!-- blog:start -->
   <url>
     <loc>https://miaoyan.app/blog/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/zh/blog/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/blog/markdown-editor-for-mac/</loc>
@@ -196,11 +196,11 @@
   </url>
   <url>
     <loc>https://miaoyan.app/blog/markdown-collapsible-sections/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/zh/blog/markdown-collapsible-sections/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/blog/markdown-escape-characters/</loc>
@@ -212,19 +212,19 @@
   </url>
   <url>
     <loc>https://miaoyan.app/blog/markdown-footnotes/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/zh/blog/markdown-footnotes/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/blog/markdown-front-matter/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/zh/blog/markdown-front-matter/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/blog/markdown-images/</loc>
@@ -707,14 +707,6 @@
     <lastmod>2026-12-25</lastmod>
   </url>
   <url>
-    <loc>https://miaoyan.app/blog/compare-two-markdown-drafts/</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://miaoyan.app/zh/blog/compare-two-markdown-drafts/</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
     <loc>https://miaoyan.app/blog/apple-shortcuts-and-siri-markdown-notes/</loc>
     <lastmod>2026-12-25</lastmod>
   </url>
@@ -747,22 +739,30 @@
     <lastmod>2026-12-25</lastmod>
   </url>
   <url>
+    <loc>https://miaoyan.app/blog/compare-two-markdown-drafts/</loc>
+    <lastmod>2026-12-26</lastmod>
+  </url>
+  <url>
+    <loc>https://miaoyan.app/zh/blog/compare-two-markdown-drafts/</loc>
+    <lastmod>2026-12-26</lastmod>
+  </url>
+  <url>
     <loc>https://miaoyan.app/blog/mac-markdown-editor-benchmark/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/zh/blog/mac-markdown-editor-benchmark/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <!-- blog:end -->
   <!-- tools:start -->
   <url>
     <loc>https://miaoyan.app/tools/</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/zh/tools/</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/tools/mermaid-editor/</loc>
@@ -846,51 +846,51 @@
   </url>
   <url>
     <loc>https://miaoyan.app/tools/markdown-to-pdf/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/zh/tools/markdown-to-pdf/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/tools/markdown-to-wechat/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/zh/tools/markdown-to-wechat/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/tools/markdown-word-counter/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/zh/tools/markdown-word-counter/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/tools/markdown-diff/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/zh/tools/markdown-diff/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/tools/latex-equation-editor/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/zh/tools/latex-equation-editor/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/tools/markdown-to-html/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/zh/tools/markdown-to-html/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/tools/notes-to-markdown/</loc>

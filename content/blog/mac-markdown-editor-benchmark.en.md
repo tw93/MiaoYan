@@ -90,3 +90,25 @@ Obsidian only opens files inside a vault, so open the `notes` folder as a vault 
 ## What to choose from this
 
 For everyday notes, choose by how you want to write, because the launch times are close. If memory is tight, MacDown 3000 and MiaoYan leave the most room. If you regularly open files of several megabytes, start with Obsidian. For features, prices and sync, see [Choosing a Markdown editor for Mac](/blog/markdown-editor-for-mac/), and for licenses, see [Open-source Markdown editors for Mac](/blog/open-source-markdown-editor-mac/).
+
+## FAQ
+
+### Which Mac Markdown editor launched fastest with a normal note?
+
+With the 12 KB note on M2 Pro, MiaoYan 4.17.0 was ready in a median of 0.77 s (window at 0.52 s), followed by MacDown 3000 at 0.88 s, Obsidian at 1.00 s, Typora at 1.02 s, MarkText at 1.14 s and Zettlr at 1.67 s.
+
+### Which editor used the least memory and disk space?
+
+MacDown 3000 used the least of both (110 MB memory, 24 MB on disk), followed by MiaoYan (147 MB memory, 44 MB on disk). The three Electron editors (MarkText, Obsidian and Zettlr) took 450 MB to 580 MB on disk and 251 MB to 439 MB in memory.
+
+### Which editor handled a 2 MB Markdown file best?
+
+Obsidian opened the 2 MB, 23,529-line file in 1.05 s using 295 MB of memory, roughly the same speed as a small note. MiaoYan took 3.48 s at 223 MB, MarkText took 9.22 s at 1,989 MB and MacDown 3000 took 10.36 s at 1,563 MB.
+
+### Why did Typora use 306 MB of memory despite a 51 MB app bundle?
+
+Typora renders inside macOS system WebKit helper processes. Its app bundle stays small because it does not ship Chromium, while the WebKit processes still count toward total physical memory when the document is open.
+
+### How can I reproduce these measurements?
+
+Download `make-notes.py`, `edbench.swift` and `bench.py` from `/assets/bench/2026-12-25/` linked above, generate the identical 12 KB and 2 MB test notes with `python3 make-notes.py notes`, and compare disk size with `du -sk /Applications/<App>.app`.

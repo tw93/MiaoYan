@@ -21,7 +21,7 @@
 <meta property="og:description" content="把旧稿和新稿贴进 Markdown diff。页面标出增删的行，中文按字、英文按词高亮改动，草稿不会被上传。">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/compare-two-markdown-drafts.webp">
 <meta property="article:published_time" content="2026-12-19">
-<meta property="article:modified_time" content="2026-12-19">
+<meta property="article:modified_time" content="2026-12-26">
 <meta property="article:section" content="Markdown 写作">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -1507,7 +1507,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "两份 Markdown 草稿怎么在浏览器里对比", "item": "https://miaoyan.app/zh/blog/compare-two-markdown-drafts/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/compare-two-markdown-drafts/#article", "headline": "两份 Markdown 草稿怎么在浏览器里对比", "description": "把旧稿和新稿贴进 Markdown diff。页面标出增删的行，中文按字、英文按词高亮改动，草稿不会被上传。", "url": "https://miaoyan.app/zh/blog/compare-two-markdown-drafts/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/compare-two-markdown-drafts/", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/compare-two-markdown-drafts.webp", "timeRequired": "PT5M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "Thing", "name": "Markdown", "sameAs": "https://daringfireball.net/projects/markdown/"}, "mentions": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "页面会把两份草稿上传走吗？", "acceptedAnswer": {"@type": "Answer", "text": "不会。对比在这个页面里算完。草稿留在两个输入框里，上一对存在这只浏览器的存储里。"}}, {"@type": "Question", "name": "为什么中文改动亮一个字，英文改动亮一个词？", "acceptedAnswer": {"@type": "Answer", "text": "行内比较把一个汉字、一个假名或一个韩文音节当成一个记号，把一串字母或数字当成一个记号。"}}, {"@type": "Question", "name": "打开忽略空白之后两边看起来一样，文本到底变了没有？", "acceptedAnswer": {"@type": "Answer", "text": "空格可能还不一样。忽略空白是在收起空白之后，才把一行判成没变。要看空格，把这个开关关掉。"}}, {"@type": "Question", "name": "复制之前必须先切到单栏视图吗？", "acceptedAnswer": {"@type": "Answer", "text": "不用。复制 Diff 写出的始终是带 --- original.md 和 +++ revised.md 的差异文本，和当前是分栏还是单栏无关。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "两份 Markdown 草稿怎么在浏览器里对比", "item": "https://miaoyan.app/zh/blog/compare-two-markdown-drafts/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/compare-two-markdown-drafts/#article", "headline": "两份 Markdown 草稿怎么在浏览器里对比", "description": "把旧稿和新稿贴进 Markdown diff。页面标出增删的行，中文按字、英文按词高亮改动，草稿不会被上传。", "url": "https://miaoyan.app/zh/blog/compare-two-markdown-drafts/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/compare-two-markdown-drafts/", "datePublished": "2026-12-19", "dateModified": "2026-12-26", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/compare-two-markdown-drafts.webp", "timeRequired": "PT5M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "Thing", "name": "Markdown", "sameAs": "https://daringfireball.net/projects/markdown/"}, "mentions": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "页面会把两份草稿上传走吗？", "acceptedAnswer": {"@type": "Answer", "text": "不会。对比在这个页面里算完。草稿留在两个输入框里，上一对存在这只浏览器的存储里。"}}, {"@type": "Question", "name": "为什么中文改动亮一个字，英文改动亮一个词？", "acceptedAnswer": {"@type": "Answer", "text": "行内比较把一个汉字、一个假名或一个韩文音节当成一个记号，把一串字母或数字当成一个记号。"}}, {"@type": "Question", "name": "打开忽略空白之后两边看起来一样，文本到底变了没有？", "acceptedAnswer": {"@type": "Answer", "text": "空格可能还不一样。忽略空白是在收起空白之后，才把一行判成没变。要看空格，把这个开关关掉。"}}, {"@type": "Question", "name": "复制之前必须先切到单栏视图吗？", "acceptedAnswer": {"@type": "Answer", "text": "不用。复制 Diff 写出的始终是带 --- original.md 和 +++ revised.md 的差异文本，和当前是分栏还是单栏无关。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1547,6 +1547,43 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <li>点复制 Diff。剪贴板里是单栏格式的差异文本，头两行是 <code>--- original.md</code> 和 <code>+++ revised.md</code>，后面每一行以空格、减号或加号开头。状态行写已复制 Unified Diff。左右互换会交换两边，并写已互换左右文本。清空会清掉两边，写已清空内容，并在你再次输入之前留着撤销。</li>
 </ol>
 <p>不管当前是分栏还是单栏，复制 Diff 写出的都是同一份差异文本，不必先切到单栏视图。</p>
+<h2 id="按钮功能速查">按钮功能速查</h2>
+<table>
+<thead>
+<tr>
+<th>按钮</th>
+<th>实际作用</th>
+<th>会改写原文吗</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单栏视图</td>
+<td>在左右两栏与单栏汇总之间切换</td>
+<td>不会</td>
+</tr>
+<tr>
+<td>忽略空白</td>
+<td>比对时合并行内连续空格并忽略行首尾空白</td>
+<td>不会（界面仍显示原文）</td>
+</tr>
+<tr>
+<td>左右互换</td>
+<td>交换原文与修改稿两栏内容</td>
+<td>会，对调左右</td>
+</tr>
+<tr>
+<td>清空 / 撤销</td>
+<td>清空两边，再次输入前可一键撤销恢复</td>
+<td>会</td>
+</tr>
+<tr>
+<td>复制 Diff</td>
+<td>输出标准 <code>--- original.md</code> / <code>+++ revised.md</code> 补丁</td>
+<td>不会</td>
+</tr>
+</tbody>
+</table>
 <h2 id="这次对比不会做的事">这次对比不会做的事</h2>
 <p>这个工具不解析 Markdown。标题改了字，就是一行变了，不是一节被搬走。表格多了一列，就是连续几行变了。代码块和正文一样，按行比较。</p>
 <p>中间不同的那段，如果两边行数相乘超过 250 万，工具会跳过逐行对齐，把这一段的旧行记作删除，新行记作新增。界面仍可能按顺序把旧行和新行放在一排，并标出行内差异。如果一对行里的记号数相乘超过 4 万，工具会直接标出整行。想仔细看一份很长的稿子，可以分节对比。</p>
@@ -1577,7 +1614,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
   </aside>
   <nav class="blog-related" aria-labelledby="blog-related-title">
     <h2 class="blog-related-title" id="blog-related-title">继续阅读</h2>
-    <ul class="blog-related-list"><li><a href="/zh/blog/markdown-editor-for-mac/"><span class="blog-related-cat">Markdown 写作</span><span class="blog-related-name">Mac 上怎么选 Markdown 编辑器</span><span class="blog-related-meta">约 9 分钟</span></a></li><li><a href="/zh/blog/markdown-for-academic-writing/"><span class="blog-related-cat">Markdown 写作</span><span class="blog-related-name">用 Markdown 做学术写作：引用、公式与投稿导出</span><span class="blog-related-meta">约 10 分钟</span></a></li><li><a href="/zh/blog/mac-markdown-editor-benchmark/"><span class="blog-related-cat">Markdown 写作</span><span class="blog-related-name">Mac 上六款 Markdown 编辑器，速度和内存实测</span><span class="blog-related-meta">约 7 分钟</span></a></li></ul>
+    <ul class="blog-related-list"><li><a href="/zh/blog/markdown-editor-for-mac/"><span class="blog-related-cat">Markdown 写作</span><span class="blog-related-name">Mac 上怎么选 Markdown 编辑器</span><span class="blog-related-meta">约 9 分钟</span></a></li><li><a href="/zh/blog/markdown-for-academic-writing/"><span class="blog-related-cat">Markdown 写作</span><span class="blog-related-name">用 Markdown 做学术写作：引用、公式与投稿导出</span><span class="blog-related-meta">约 11 分钟</span></a></li><li><a href="/zh/blog/mac-markdown-editor-benchmark/"><span class="blog-related-cat">Markdown 写作</span><span class="blog-related-name">Mac 上六款 Markdown 编辑器，速度和内存实测</span><span class="blog-related-meta">约 8 分钟</span></a></li></ul>
   </nav>
 </main>
 </div>

@@ -44,6 +44,15 @@ Logseq 作为开源、本地优先的 Roam 替代品口碑一直不错，但真�
 | 图表与导出 | 依赖插件，基础导出 | 内置 Mermaid、Markmap、KaTeX，导出 Word、PDF、HTML、PPT |
 | 平台与价格 | 全平台，AGPL 开源，Sync 另行订阅 | Mac、iPhone、iPad 原生 Swift 6，Mac 版 MIT 开源免费，App Store ¥88 或美区 $12.99 一次买断 |
 
+### 常见语法迁移对照
+
+| Logseq 写法 | 迁入妙言后 |
+| --- | --- |
+| `id:: ...`、`collapsed:: true` | 自动清理，正文不再混杂块属性 |
+| `- TODO ...` / `- DOING ...` / `- DONE ...` | 转为 `- [ ] ...` / `- [x] ...`，配合 `todo:` 筛选 |
+| `2026_12_13.md` 日记文件名 | 可直接打开，或改为 `2026-12-13.md` |
+| `((块 ID))` 引用 | 无自动等价语法，需要时改为 `[[标题#小节]]` |
+
 Logseq 的特性与协议基于 2026 年 12 月核对的公开文档。
 
 Mac 版在 [GitHub](https://github.com/tw93/MiaoYan) 以 MIT 开源免费提供，也支持 `brew install --cask miaoyan`；[App Store](https://apps.apple.com/app/id6759252269) 通用版支持先下载试写 5 篇，¥88、美区 $12.99 一次买断解锁 Mac、iPhone 和 iPad，无订阅。

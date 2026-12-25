@@ -137,6 +137,8 @@ Front matter is useful for the build, not for the content. Put `pagetitle: Maya 
 - **The PDF is Letter, not A4.** That is Pandoc's LaTeX default. Add `-V papersize=a4`.
 - **A link prints as plain text.** That is intended in MiaoYan. Keep the address visible in the link text.
 
+For a quick one-page export without installing Pandoc, open your resume in [Markdown to PDF](/tools/markdown-to-pdf/), and check final length with the [Markdown Word Counter](/tools/markdown-word-counter/).
+
 ## FAQ
 
 ### Will a Markdown resume pass applicant tracking systems?

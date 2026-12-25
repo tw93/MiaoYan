@@ -96,7 +96,7 @@ graph LR
 
 GitHub 渲染 GFM 规范，它的[语法文档](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax)另外写了脚注和五种提示框，GFM 规范本身也说明 GitHub 在转成 HTML 之后还会做后处理和净化。
 
-别的编辑器各自挑扩展，版本间也会变，所以想知道某个工具到底怎么样，上面的测试文件最可靠。选编辑器的话看 [Mac 上怎么选 Markdown 编辑器](/zh/blog/markdown-editor-for-mac/)。
+别的编辑器各自挑扩展，版本间也会变，所以想知道某个工具到底怎么样，上面的测试文件最可靠。如果想直接查看转换出来的 HTML 标签，可以把示例贴进 [Markdown 转 HTML](/zh/tools/markdown-to-html/)。选编辑器的话看 [Mac 上怎么选 Markdown 编辑器](/zh/blog/markdown-editor-for-mac/)。
 
 ## 常见问题
 

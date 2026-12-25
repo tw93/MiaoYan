@@ -8,7 +8,7 @@
 <meta name="apple-itunes-app" content="app-id=6759252269">
 <script>document.documentElement.classList.add('js')</script>
 <title>Compare two Markdown drafts in the browser · MiaoYan Blog</title>
-<meta name="description" content="Paste the older draft and the newer draft into Markdown diff. The page marks added and removed lines, and highlights changed characters in Chinese and changed words in English, without uploading the text.">
+<meta name="description" content="Compare two Markdown drafts in your browser with line alignment, inline CJK and word highlights, whitespace ignore, and unified diff copy.">
 <link rel="canonical" href="https://miaoyan.app/blog/compare-two-markdown-drafts/">
 <link rel="alternate" hreflang="en" href="https://miaoyan.app/blog/compare-two-markdown-drafts/">
 <link rel="alternate" hreflang="zh-CN" href="https://miaoyan.app/zh/blog/compare-two-markdown-drafts/">
@@ -18,10 +18,10 @@
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://miaoyan.app/blog/compare-two-markdown-drafts/">
 <meta property="og:title" content="Compare two Markdown drafts in the browser · MiaoYan Blog">
-<meta property="og:description" content="Paste the older draft and the newer draft into Markdown diff. The page marks added and removed lines, and highlights changed characters in Chinese and changed words in English, without uploading the text.">
+<meta property="og:description" content="Compare two Markdown drafts in your browser with line alignment, inline CJK and word highlights, whitespace ignore, and unified diff copy.">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/compare-two-markdown-drafts.webp">
 <meta property="article:published_time" content="2026-12-19">
-<meta property="article:modified_time" content="2026-12-19">
+<meta property="article:modified_time" content="2026-12-26">
 <meta property="article:section" content="Writing in Markdown">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -1505,7 +1505,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MiaoYan", "item": "https://miaoyan.app/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://miaoyan.app/blog/"}, {"@type": "ListItem", "position": 3, "name": "Compare two Markdown drafts in the browser", "item": "https://miaoyan.app/blog/compare-two-markdown-drafts/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/blog/compare-two-markdown-drafts/#article", "headline": "Compare two Markdown drafts in the browser", "description": "Paste the older draft and the newer draft into Markdown diff. The page marks added and removed lines, and highlights changed characters in Chinese and changed words in English, without uploading the text.", "url": "https://miaoyan.app/blog/compare-two-markdown-drafts/", "mainEntityOfPage": "https://miaoyan.app/blog/compare-two-markdown-drafts/", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "inLanguage": "en", "image": "https://miaoyan.app/img/blog/cards/compare-two-markdown-drafts.webp", "timeRequired": "PT5M", "articleSection": "Writing in Markdown", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/blog/#blog"}, "about": {"@type": "Thing", "name": "Markdown", "sameAs": "https://daringfireball.net/projects/markdown/"}, "mentions": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does the page upload the two drafts?", "acceptedAnswer": {"@type": "Answer", "text": "No. The diff is computed in the page. The drafts stay in the two fields, and the last pair is saved in this browser's storage."}}, {"@type": "Question", "name": "Why does a Chinese edit highlight one character, while an English edit highlights a word?", "acceptedAnswer": {"@type": "Answer", "text": "The inner comparison treats one Han character, one kana character, or one Hangul syllable as a token, and treats a run of letters or digits as a single token."}}, {"@type": "Question", "name": "The two sides look the same after Ignore whitespace. Did the text change?", "acceptedAnswer": {"@type": "Answer", "text": "Spaces may still differ. Ignore whitespace treats a line as unchanged after collapsing whitespace. Turn it off to see the spaces."}}, {"@type": "Question", "name": "Do I have to switch to Unified view before copying?", "acceptedAnswer": {"@type": "Answer", "text": "No. Copy diff always copies the diff as text, with --- original.md and +++ revised.md, whichever view is showing."}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MiaoYan", "item": "https://miaoyan.app/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://miaoyan.app/blog/"}, {"@type": "ListItem", "position": 3, "name": "Compare two Markdown drafts in the browser", "item": "https://miaoyan.app/blog/compare-two-markdown-drafts/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/blog/compare-two-markdown-drafts/#article", "headline": "Compare two Markdown drafts in the browser", "description": "Compare two Markdown drafts in your browser with line alignment, inline CJK and word highlights, whitespace ignore, and unified diff copy.", "url": "https://miaoyan.app/blog/compare-two-markdown-drafts/", "mainEntityOfPage": "https://miaoyan.app/blog/compare-two-markdown-drafts/", "datePublished": "2026-12-19", "dateModified": "2026-12-26", "inLanguage": "en", "image": "https://miaoyan.app/img/blog/cards/compare-two-markdown-drafts.webp", "timeRequired": "PT6M", "articleSection": "Writing in Markdown", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/blog/#blog"}, "about": {"@type": "Thing", "name": "Markdown", "sameAs": "https://daringfireball.net/projects/markdown/"}, "mentions": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does the page upload the two drafts?", "acceptedAnswer": {"@type": "Answer", "text": "No. The diff is computed in the page. The drafts stay in the two fields, and the last pair is saved in this browser's storage."}}, {"@type": "Question", "name": "Why does a Chinese edit highlight one character, while an English edit highlights a word?", "acceptedAnswer": {"@type": "Answer", "text": "The inner comparison treats one Han character, one kana character, or one Hangul syllable as a token, and treats a run of letters or digits as a single token."}}, {"@type": "Question", "name": "The two sides look the same after Ignore whitespace. Did the text change?", "acceptedAnswer": {"@type": "Answer", "text": "Spaces may still differ. Ignore whitespace treats a line as unchanged after collapsing whitespace. Turn it off to see the spaces."}}, {"@type": "Question", "name": "Do I have to switch to Unified view before copying?", "acceptedAnswer": {"@type": "Answer", "text": "No. Copy diff always copies the diff as text, with --- original.md and +++ revised.md, whichever view is showing."}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1526,7 +1526,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
   <article class="blog-article">
     <nav class="blog-crumb" aria-label="Breadcrumb"><a href="/blog/">Blog</a></nav>
     <h1 class="blog-title">Compare two Markdown drafts in the browser</h1>
-    <p class="blog-meta"><span><a href="/blog/#topic-writing">Writing in Markdown</a></span><span><time datetime="2026-12-19">Dec 19, 2026</time></span><span>5 min read</span></p>
+    <p class="blog-meta"><span><a href="/blog/#topic-writing">Writing in Markdown</a></span><span><time datetime="2026-12-19">Dec 19, 2026</time></span><span>6 min read</span></p>
     <figure class="blog-cover" aria-hidden="true"><img src="/img/blog/cards/compare-two-markdown-drafts.webp" width="1600" height="900" alt="" fetchpriority="high"></figure>
     <div class="blog-body">
 <p>To see what changed between two Markdown drafts, open <a href="/tools/markdown-diff/">Markdown diff</a>. Paste the old draft into Original text and the new draft into Revised text. The page marks added and removed lines and shows what changed within a line. It compares and keeps the drafts in this browser, so you can pick up where you left off after a reload.</p>
@@ -1545,6 +1545,43 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <li>Press Copy diff. The clipboard receives the changes in unified diff style. The first two lines are <code>--- original.md</code> and <code>+++ revised.md</code>. Each following line starts with a space, a minus, or a plus. The status line reads <code>Unified diff copied.</code> Swap sides exchanges the two fields and reads <code>Swapped left and right panes.</code> Clear empties both fields, reads <code>Cleared.</code>, and shows Undo until you type again.</li>
 </ol>
 <p>Copy diff writes the same text whichever view is on screen. You do not have to switch to Unified view first.</p>
+<h2 id="quick-reference-for-every-control">Quick reference for every control</h2>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>What it does</th>
+<th>Changes the text?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unified view</td>
+<td>Toggles between two columns and one stacked column</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Ignore whitespace</td>
+<td>Collapses inline spaces and trims line ends during comparison</td>
+<td>No (original text stays displayed)</td>
+</tr>
+<tr>
+<td>Swap sides</td>
+<td>Exchanges Original text and Revised text</td>
+<td>Yes, flips the two panes</td>
+</tr>
+<tr>
+<td>Clear / Undo</td>
+<td>Empties both panes; Undo restores them until you type again</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Copy diff</td>
+<td>Copies standard <code>--- original.md</code> / <code>+++ revised.md</code> unified diff</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
 <h2 id="what-this-pass-will-not-do">What this pass will not do</h2>
 <p>The tool does not parse Markdown. A renamed heading is a changed line, not a moved section. A table that gained a column is a run of changed lines. Code fences are lines of text, same as prose.</p>
 <p>If the two line counts in the changed section multiply to more than 2,500,000, the tool skips line alignment. It counts that section’s old lines as removed and its new lines as added. The display can still pair those lines by order and highlight words inside them. If the token counts for a single pair multiply to more than 40,000, the tool highlights the whole line. For a closer look at a long draft, compare it one section at a time.</p>
@@ -1575,7 +1612,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
   </aside>
   <nav class="blog-related" aria-labelledby="blog-related-title">
     <h2 class="blog-related-title" id="blog-related-title">Keep reading</h2>
-    <ul class="blog-related-list"><li><a href="/blog/markdown-editor-for-mac/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Choosing a Markdown editor for Mac</span><span class="blog-related-meta">9 min read</span></a></li><li><a href="/blog/markdown-for-academic-writing/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Markdown for academic writing: citations, math and Pandoc</span><span class="blog-related-meta">6 min read</span></a></li><li><a href="/blog/mac-markdown-editor-benchmark/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Mac Markdown editor speed and memory, measured</span><span class="blog-related-meta">7 min read</span></a></li></ul>
+    <ul class="blog-related-list"><li><a href="/blog/markdown-editor-for-mac/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Choosing a Markdown editor for Mac</span><span class="blog-related-meta">9 min read</span></a></li><li><a href="/blog/markdown-for-academic-writing/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Markdown for academic writing: citations, math and Pandoc</span><span class="blog-related-meta">6 min read</span></a></li><li><a href="/blog/mac-markdown-editor-benchmark/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Mac Markdown editor speed and memory, measured</span><span class="blog-related-meta">8 min read</span></a></li></ul>
   </nav>
 </main>
 </div>

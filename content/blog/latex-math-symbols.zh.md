@@ -283,6 +283,8 @@ $$
 4. **命令显示成了普通文字。** 要么这个名字不在 KaTeX 里，要么拼错了。KaTeX 0.16.0 不认 `\mathbbm{1}`、`\mathds{1}` 和 `\usepackage{amsmath}`，`\mathbb{1}` 和 `\bm{x}` 可以用。妙言解析不了公式时会把原文连同美元符号一起显示出来。
 5. **正文里的美元符号。** 价格可能被当成公式的开头，见 [Markdown 里写 LaTeX 公式](/zh/blog/latex-math-in-markdown/) 里关于美元符号的一节。
 
+想即时预览任意符号或把单个公式导出成二倍高清 PNG，可以打开 [LaTeX 公式编辑器](/zh/tools/latex-equation-editor/)。
+
 ## 常见问题
 
 ### 为什么求和的上下限在符号旁边，不在上下方？

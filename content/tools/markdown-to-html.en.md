@@ -4,6 +4,22 @@ Paste Markdown or open a local `.md` file on the left and get clean HTML on the 
 
 Turn on Full page to wrap the output in a self-contained `<!doctype html>` file with MiaoYan's warm paper stylesheets inlined, and switch to Preview at any time to check how the rendered HTML looks before copying or downloading.
 
+## Mode comparison
+
+| Option | Output | Best for |
+| --- | --- | --- |
+| Fragment (default) | Body markup only, no `<html>` or `<style>` | CMS blocks, static site templates, docs snippets |
+| Full page | Standalone `<!doctype html>` with inlined MiaoYan CSS | Sharing a single `.html` file that opens cleanly anywhere |
+| [Markdown to WeChat](/tools/markdown-to-wechat/) | Inline `style=""` on every element, external links moved to footnotes | WeChat Official Accounts and strict email editors |
+
+## How Markdown is converted
+
+- **Safe escaping.** The converter runs with raw HTML disabled (`html: false`) so pasted `<script>` or stray tags are escaped as text instead of executed.
+- **Auto-linked URLs and code highlighting.** Bare `https://` URLs become links (`linkify: true`), and fenced code blocks with a language tag are highlighted with `highlight.js`.
+- **Clean metadata.** A leading YAML frontmatter block (`--- ... ---`) is stripped automatically before conversion.
+
+If you also need command-line conversion with Pandoc or want to compare how MiaoYan's Mac app exports HTML, read [Markdown to HTML](/blog/markdown-to-html/) and [CommonMark vs GFM](/blog/commonmark-vs-gfm/).
+
 ## FAQ
 
 ### What is the difference between Fragment and Full page mode?

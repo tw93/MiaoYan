@@ -1592,6 +1592,40 @@ flowchart LR
 <h2 id="what-you-get">What you get</h2>
 <p>Write or paste Markdown on the left, check the MiaoYan preview on the right, and click Save as PDF. Your browser opens its print dialog on the preview frame itself, with the site's header, toolbar and buttons kept out of the page, so you get a clean PDF carrying headings, tables, highlighted code blocks, task lists, LaTeX math and rendered Mermaid diagrams.</p>
 <p>You can open a <code>.md</code> file from disk or drop one onto the editor. Shortcuts match MiaoYan on the Mac: <code>⌘B</code> bold, <code>⌘I</code> italic, <code>⌘K</code> link and <code>⌘S</code> to download the Markdown. Your last draft stays in this browser.</p>
+<h2 id="before-you-print">Before you print</h2>
+<ul>
+<li><strong>Turn off Headers and footers</strong> in the browser print dialog so the page URL and date do not print along the margins.</li>
+<li><strong>Turn on Background graphics</strong> if you want tinted code blocks, callouts and Mermaid panels to keep their <code>#F5F4ED</code> fill instead of printing flat white.</li>
+<li><strong>Check local images.</strong> Browsers cannot read relative disk paths like <code>i/photo.png</code> from a dropped <code>.md</code> file. Use reachable HTTPS image URLs here, or export from the MiaoYan Mac app when your images live next to the note.</li>
+</ul>
+<h2 id="browser-pdf-vs-desktop-tools">Browser PDF vs desktop tools</h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Best for</th>
+<th>Trade-off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>This browser page</td>
+<td>Quick single-file PDFs with KaTeX math and vector Mermaid</td>
+<td>Relative local images cannot load</td>
+</tr>
+<tr>
+<td>MiaoYan on Mac</td>
+<td>Notes with local <code>i/</code> attachments and offline fonts</td>
+<td>Mac only</td>
+</tr>
+<tr>
+<td>Pandoc + LaTeX / Typst</td>
+<td>Academic papers, custom margins, citations and running heads</td>
+<td>Requires local CLI setup</td>
+</tr>
+</tbody>
+</table>
+<p>For more print tips and resume layouts, read <a href="/blog/markdown-to-pdf-mac/">Markdown to PDF on Mac</a>, <a href="/blog/markdown-resume/">Markdown resume</a> and <a href="/blog/markdown-for-academic-writing/">Markdown for academic writing</a>.</p>
 <section class="faq tool-faq"><h2 id="faq">FAQ</h2><details><summary><span>How do I remove the URL and date at the top and bottom of the PDF?</span></summary><p>In the print dialog, open More settings and turn off Headers and footers. Turn on Background graphics if you want code blocks, callouts and Mermaid panels to keep their warm tinted fill.</p></details><details><summary><span>Are LaTeX math formulas and Mermaid diagrams included in the PDF?</span></summary><p>Yes. KaTeX renders equations and <code>\ce</code> chemistry inline before the print dialog opens, and Mermaid diagrams print as crisp vector SVG graphics that stay sharp at any zoom level.</p></details><details><summary><span>Can I choose A4 or US Letter paper size?</span></summary><p>Yes. Pick Paper size and Margins directly inside your browser's print dialog before choosing Save as PDF.</p></details><details><summary><span>Is my Markdown file uploaded to a server?</span></summary><p>No. Parsing, KaTeX, Mermaid and PDF printing all run locally inside your browser, and nothing is sent to a server.</p></details></section>
 
   </div>

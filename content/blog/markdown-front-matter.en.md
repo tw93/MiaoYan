@@ -65,10 +65,14 @@ In slide mode `---` is also the slide separator. The front matter is removed bef
 
 ## When it does not work
 
-- **The metadata shows in the preview.** There is a blank line or a space before the first `---`, the closing line is `----` or `...`, or the block uses `+++`.
-- **A heading appears above the body.** If the block is not recognized as front matter, a line of text directly followed by `---` is a setext heading in CommonMark, so one of your keys turns into a large heading.
-- **A generator ignores the file.** Check for a byte order mark at the start of the file and for an unquoted colon in a value.
-- **Text vanished.** Two `---` lines at the top of a note hide everything between them in MiaoYan when every line between them looks like `key: value` YAML, even if it was meant to be body text.
+| Symptom | Likely cause | Fix |
+| --- | --- | --- |
+| Metadata shows in preview | Blank line/space before `---`, closing line is `----` or `...`, or `+++` TOML delimiters | Start line 1 with `---` and close with exact `---` |
+| First key turns into a large heading | Unrecognized block followed by `---` becomes a CommonMark setext heading | Fix the opening/closing `---` lines or add a blank line |
+| Static site generator ignores the file | UTF-8 BOM at byte 0 or an unquoted colon inside a value | Save as UTF-8 without BOM and quote values with `:` |
+| Body text vanishes in MiaoYan | Two `---` lines at line 1 wrap lines that all look like `key: value` | Use `***` for a top divider or put a heading first |
+
+If you want to verify how word count handles front matter before publishing, paste the file into the [Markdown Word Counter](/tools/markdown-word-counter/).
 
 For notes that you also publish elsewhere, see [Markdown cheat sheet](/blog/markdown-cheat-sheet/) for what each renderer adds beyond CommonMark.
 

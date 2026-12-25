@@ -19,10 +19,12 @@ zh/blog/, and the marked blog blocks of sitemap.xml and llms.txt. The header,
 footer and scripts come from scripts/build-site.py, so the chrome stays one copy.
 The output is committed; Vercel serves it as static files.
 
-    python3 scripts/build-blog.py           write
+    python3 scripts/build-blog.py           write (posts dated <= today)
     python3 scripts/build-blog.py --check   fail on stale output, an unknown
                                             category, a missing figure or a
                                             broken internal link
+    python3 scripts/build-blog.py --include-future  preview scheduled posts
+    python3 scripts/build-blog.py --today YYYY-MM-DD  override publish date
 
 The Chinese pages use the SC font subset: run python3 scripts/build-fonts.py
 after a Chinese post changes (build-fonts.py --check says when).
@@ -718,12 +720,25 @@ def broken_links(files):
     return sorted(set(broken))
 
 
+def parse_publish_date(argv):
+    if "--today" in argv:
+        idx = argv.index("--today")
+        if idx + 1 >= len(argv):
+            raise BuildError("--today requires a YYYY-MM-DD date")
+        return date.fromisoformat(argv[idx + 1])
+    return date.today()
+
+
 def main():
     check = "--check" in sys.argv
+    include_future = "--include-future" in sys.argv
     try:
-        posts = load_posts()
+        today = parse_publish_date(sys.argv)
+        all_posts = load_posts()
+        posts = all_posts if include_future else [p for p in all_posts if date.fromisoformat(p["date"]) <= today]
+        scheduled = len(all_posts) - len(posts)
         files = outputs(posts)
-    except BuildError as error:
+    except (BuildError, ValueError) as error:
         sys.exit(f"blog: {error}")
     broken = broken_links(files)
     for line in broken:
@@ -736,7 +751,8 @@ def main():
         if changed or stale or broken:
             print("blog is out of date or broken: run python3 scripts/build-blog.py", file=sys.stderr)
             return 1
-        print(f"blog-ok ({len(posts)} posts)")
+        note = f", {scheduled} scheduled" if scheduled else ""
+        print(f"blog-ok ({len(posts)} posts{note})")
         return 0
     if broken:
         return 1
@@ -750,7 +766,8 @@ def main():
         for d in sorted((ROOT / route(lang).strip("/")).rglob("*"), reverse=True):
             if d.is_dir() and not any(d.iterdir()):
                 d.rmdir()
-    print(f"blog: {len(posts)} posts, {len(files)} files")
+    note = f", {scheduled} scheduled (after {today.isoformat()})" if scheduled else ""
+    print(f"blog: {len(posts)} posts, {len(files)} files{note}")
     return 0
 
 

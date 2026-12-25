@@ -1503,7 +1503,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "Markdown 在线工具", "item": "https://miaoyan.app/zh/tools/"}, {"@type": "ListItem", "position": 3, "name": "妙言 Markdown 转 HTML", "item": "https://miaoyan.app/zh/tools/markdown-to-html/"}]}, {"@type": "WebApplication", "@id": "https://miaoyan.app/zh/tools/markdown-to-html/#app", "name": "妙言 Markdown 转 HTML", "description": "免费的 Markdown 转 HTML 在线工具，浏览器本地运行，支持干净语义片段与内联妙言样式的完整页面双模式切换，保留代码高亮并可实时预览与下载 .html。", "url": "https://miaoyan.app/zh/tools/markdown-to-html/", "inLanguage": "zh-CN", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "publisher": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "「完整页面」和默认的片段模式有什么区别？", "acceptedAnswer": {"@type": "Answer", "text": "片段模式只输出干净的正文 HTML 标签，不含 <html> 和 <style>，适合嵌入已有网站或编辑器；完整页面会内联妙言的预览样式表，下载后双击就能在任何浏览器里直接打开阅读。"}}, {"@type": "Question", "name": "文档开头的 YAML Frontmatter 会被一起转进去吗？", "acceptedAnswer": {"@type": "Answer", "text": "不会。开头的 --- ... --- 元数据会自动剔除，不会混进生成的 HTML 正文里。"}}, {"@type": "Question", "name": "转换过程会上传文件吗？", "acceptedAnswer": {"@type": "Answer", "text": "不会。解析、高亮和样式内联都在浏览器本地完成，不会向服务器发送任何内容。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "Markdown 在线工具", "item": "https://miaoyan.app/zh/tools/"}, {"@type": "ListItem", "position": 3, "name": "Markdown 转 HTML", "item": "https://miaoyan.app/zh/tools/markdown-to-html/"}]}, {"@type": "WebApplication", "@id": "https://miaoyan.app/zh/tools/markdown-to-html/#app", "name": "Markdown 转 HTML", "description": "免费的 Markdown 转 HTML 在线工具，浏览器本地运行，支持干净语义片段与内联妙言样式的完整页面双模式切换，保留代码高亮并可实时预览与下载 .html。", "url": "https://miaoyan.app/zh/tools/markdown-to-html/", "inLanguage": "zh-CN", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "publisher": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "「完整页面」和默认的片段模式有什么区别？", "acceptedAnswer": {"@type": "Answer", "text": "片段模式只输出干净的正文 HTML 标签，不含 <html> 和 <style>，适合嵌入已有网站或编辑器；完整页面会内联妙言的预览样式表，下载后双击就能在任何浏览器里直接打开阅读。"}}, {"@type": "Question", "name": "文档开头的 YAML Frontmatter 会被一起转进去吗？", "acceptedAnswer": {"@type": "Answer", "text": "不会。开头的 --- ... --- 元数据会自动剔除，不会混进生成的 HTML 正文里。"}}, {"@type": "Question", "name": "转换过程会上传文件吗？", "acceptedAnswer": {"@type": "Answer", "text": "不会。解析、高亮和样式内联都在浏览器本地完成，不会向服务器发送任何内容。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1522,7 +1522,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </header>
 <main class="tool-page">
   <nav class="blog-crumb" aria-label="Breadcrumb"><a href="/zh/tools/">Markdown 在线工具</a></nav>
-  <h1 class="section-title">妙言 Markdown 转 HTML</h1>
+  <h1 class="section-title">Markdown 转 HTML</h1>
   <p class="section-lede">把 Markdown 实时转成干净的语义化 HTML 片段，或一键包裹为内联妙言暖纸样式的独立网页文件，支持切换预览、复制与下载 .html。</p>
   <div class="tool html-tool" id="html-tool">
     <div class="tool-bar">
@@ -1597,12 +1597,46 @@ flowchart LR
 <h2 id="片段模式与完整页面">片段模式与完整页面</h2>
 <p>左边粘贴 Markdown 或打开本地 <code>.md</code> 文件，右边实时生成干净的 HTML 代码。默认输出语义化 HTML 片段（仅含 <code>&lt;h1&gt;</code>、<code>&lt;p&gt;</code>、<code>&lt;ul&gt;</code>、<code>&lt;table&gt;</code>、<code>&lt;pre&gt;&lt;code&gt;</code> 等正文标签），方便直接贴进 CMS、博客模板或邮件正文。</p>
 <p>打开「完整页面」开关后，会自动包裹成一份带 <code>&lt;!doctype html&gt;</code> 并内联妙言暖纸样式表的独立网页文件；随时可以切换到「预览」核对实际排版效果，满意后一键复制或下载 <code>.html</code>。</p>
+<h2 id="三种-html-输出怎么选">三种 HTML 输出怎么选</h2>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>输出形态</th>
+<th>适合场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>片段模式（默认）</td>
+<td>仅正文 HTML 标签，不含 <code>&lt;html&gt;</code> 与 <code>&lt;style&gt;</code></td>
+<td>嵌入已有博客、CMS、静态站模板</td>
+</tr>
+<tr>
+<td>完整页面</td>
+<td>自包含 <code>&lt;!doctype html&gt;</code>，内联妙言样式表</td>
+<td>单独发给同事或保存归档，双击即看</td>
+</tr>
+<tr>
+<td><a href="/zh/tools/markdown-to-wechat/">公众号排版</a></td>
+<td>每个元素都写好内联 <code>style</code>，外链转文末参考</td>
+<td>微信公众号后台和限制 <code>&lt;style&gt;</code> 的邮件编辑器</td>
+</tr>
+</tbody>
+</table>
+<h2 id="转换细节">转换细节</h2>
+<ul>
+<li><strong>安全转义。</strong> 解析器默认关闭原始 HTML 执行（<code>html: false</code>），原文里的 <code>&lt;script&gt;</code> 或尖括号标签会被安全转义为文本。</li>
+<li><strong>自动识别网址与代码高亮。</strong> 正文里的裸链接自动转为可点击链接（<code>linkify: true</code>），带语言标记的围栏代码块用 <code>highlight.js</code> 上色。</li>
+<li><strong>自动剔除 Frontmatter。</strong> 文件开头由 <code>--- ... ---</code> 包裹的 YAML 元数据不会混进正文 HTML。</li>
+</ul>
+<p>需要命令行批量转换（例如 Pandoc）或对比客户端导出行为，可以看 <a href="/zh/blog/markdown-to-html/">Markdown 转 HTML</a> 和 <a href="/zh/blog/commonmark-vs-gfm/">CommonMark 与 GFM 的区别</a>。</p>
 <section class="faq tool-faq"><h2 id="常见问题">常见问题</h2><details><summary><span>「完整页面」和默认的片段模式有什么区别？</span></summary><p>片段模式只输出干净的正文 HTML 标签，不含 <code>&lt;html&gt;</code> 和 <code>&lt;style&gt;</code>，适合嵌入已有网站或编辑器；完整页面会内联妙言的预览样式表，下载后双击就能在任何浏览器里直接打开阅读。</p></details><details><summary><span>文档开头的 YAML Frontmatter 会被一起转进去吗？</span></summary><p>不会。开头的 <code>--- ... ---</code> 元数据会自动剔除，不会混进生成的 HTML 正文里。</p></details><details><summary><span>转换过程会上传文件吗？</span></summary><p>不会。解析、高亮和样式内联都在浏览器本地完成，不会向服务器发送任何内容。</p></details></section>
 
   </div>
   <nav class="blog-related" aria-labelledby="tool-related-title">
     <h2 class="blog-related-title" id="tool-related-title">更多 Markdown 工具</h2>
-    <ul class="blog-related-list"><li><a href="/zh/tools/html-to-markdown/"><span class="blog-related-name">网页和 Word 转 Markdown</span><span class="blog-related-meta">粘贴网页、Word 或 Google 文档，或者打开一个 .docx，标题、列表、表格、链接和代码都会变成 Markdown。</span></a></li><li><a href="/zh/tools/markdown-to-pdf/"><span class="blog-related-name">妙言 Markdown 转 PDF</span><span class="blog-related-meta">粘贴或打开 Markdown 文件，按妙言的暖纸排版实时预览，保留代码高亮、LaTeX 公式与矢量 Mermaid 图，浏览器本地直接存成干净的 PDF。</span></a></li><li><a href="/zh/tools/markdown-to-wechat/"><span class="blog-related-name">妙言 Markdown 公众号排版</span><span class="blog-related-meta">在 375px 手机宽度下用妙言暖纸排版实时预览 Markdown，一键内联样式复制到微信公众号，自动把外链转为文末参考链接，Mermaid 图自动转高清图片。</span></a></li></ul>
+    <ul class="blog-related-list"><li><a href="/zh/tools/html-to-markdown/"><span class="blog-related-name">网页和 Word 转 Markdown</span><span class="blog-related-meta">粘贴网页、Word 或 Google 文档，或者打开一个 .docx，标题、列表、表格、链接和代码都会变成 Markdown。</span></a></li><li><a href="/zh/tools/markdown-to-pdf/"><span class="blog-related-name">Markdown 转 PDF</span><span class="blog-related-meta">粘贴或打开 Markdown 文件，按妙言的暖纸排版实时预览，保留代码高亮、LaTeX 公式与矢量 Mermaid 图，浏览器本地直接存成干净的 PDF。</span></a></li><li><a href="/zh/tools/markdown-to-wechat/"><span class="blog-related-name">Markdown 公众号排版</span><span class="blog-related-meta">在 375px 手机宽度下用妙言暖纸排版实时预览 Markdown，一键内联样式复制到微信公众号，自动把外链转为文末参考链接，Mermaid 图自动转高清图片。</span></a></li></ul>
   </nav>
   <section class="tool-app" aria-labelledby="tool-app-title">
     <div class="tool-app-text">

@@ -4,6 +4,18 @@ Paste Markdown or open a local `.md` file on the left and the summary on the rig
 
 By default, YAML frontmatter and fenced code blocks are excluded so metadata and code snippets do not inflate your article length. You can toggle Ignore frontmatter, Ignore code blocks or Strip Markdown syntax at any time, and click any item in the heading outline to jump straight to that line in the editor.
 
+## Why different tools show different counts
+
+| Tool | Rule on mixed CJK + English text | Common surprise |
+| --- | --- | --- |
+| This counter & MiaoYan | 1 per CJK char + 1 per Latin/digit run | Matches Chinese and English writing norms |
+| `wc -w` in Terminal | Splits strictly on whitespace | Counts an entire Chinese paragraph as 1 word |
+| Raw character count | Counts every letter, space and symbol | Inflates English words by 5 to 6x |
+
+The file opener accepts UTF-8 Markdown or plain text files and falls back to GB18030 decoding for legacy Chinese `.txt` exports. Headings from `#` to `####` appear in the clickable outline so you can audit article structure alongside word count.
+
+Useful companions when preparing a draft for publication: [Chinese Typography Cleaner](/tools/chinese-typography-cleaner/), [Markdown Diff](/tools/markdown-diff/) and [Markdown for academic writing](/blog/markdown-for-academic-writing/).
+
 ## FAQ
 
 ### How are Chinese and English mixed documents counted?

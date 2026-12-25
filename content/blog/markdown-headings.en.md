@@ -84,7 +84,7 @@ MiaoYan renders notes with cmark-gfm, so both `#` and underline headings follow 
 
 ## Checking your headings
 
-Open the outline (`⌘5` in MiaoYan, or the Outline button on GitHub) and read it as a list; if it makes sense without the body text, the structure is good. Then look for jumps from `##` to `####`, a `#` at a line start with no space after it, and a stray `---` under a paragraph. Click each in-page link in every place the note is read.
+Open the outline (`⌘5` in MiaoYan, or the Outline button on GitHub) and read it as a list; if it makes sense without the body text, the structure is good. Then look for jumps from `##` to `####`, a `#` at a line start with no space after it, and a stray `---` under a paragraph. Click each in-page link in every place the note is read. To practice headings alongside lists and links in your browser, try [Learn Markdown](/learn/).
 
 ## FAQ
 

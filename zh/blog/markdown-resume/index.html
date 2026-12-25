@@ -1629,6 +1629,7 @@ a { color: inherit; }
 <li><strong>PDF 是 Letter 不是 A4。</strong> 这是 Pandoc 的 LaTeX 默认值，加上 <code>-V papersize=a4</code>。</li>
 <li><strong>链接印出来像普通文字。</strong> 妙言就是这样设计的，把地址写在链接文字里。</li>
 </ul>
+<p>如果不想装 Pandoc，可以直接把简历放进在线工具 <a href="/zh/tools/markdown-to-pdf/">Markdown 转 PDF</a> 导出，再用 <a href="/zh/tools/markdown-word-counter/">Markdown 字数统计</a> 核对篇幅。</p>
 <h2 id="常见问题">常见问题</h2>
 <h3 id="markdown-简历能通过招聘系统的筛选吗">Markdown 简历能通过招聘系统的筛选吗？</h3>
 <p>这取决于具体的系统，它们只看到 PDF，看不到 Markdown，你能控制的是 PDF 里有按阅读顺序排好的真实文字，上面 Pandoc 的两条路导出的都是能选中的文字，<code>pdftotext resume.pdf -</code> 能从上到下读出来，投递前对自己的文件跑一下就行。</p>

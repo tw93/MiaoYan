@@ -64,7 +64,7 @@
 - 再跑一次“清理排版”，提示“排版无需清理”说明已经稳定。
 - 随手看一个代码块和一个带中文的链接有没有被误改。
 
-其他语法和妙言实际能渲染什么，看 [Markdown 语法速查与 GFM 差异](/zh/blog/markdown-cheat-sheet/)，笔记保持成普通文件也让批量处理更安全，见 [本地优先的 Markdown 笔记怎么管](/zh/blog/local-first-markdown-notes/)。
+其他语法和妙言实际能渲染什么，看 [Markdown 语法速查与 GFM 差异](/zh/blog/markdown-cheat-sheet/)，笔记保持成普通文件也让批量处理更安全，见 [本地优先的 Markdown 笔记怎么管](/zh/blog/local-first-markdown-notes/)。平时用 NetNewsWire 读 RSS 的话，也可以装上同款行距字距的 [NetNewsWire 妙言主题](/zh/tools/netnewswire-theme/)。
 
 ## 常见问题
 

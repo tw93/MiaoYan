@@ -1592,6 +1592,35 @@ struct NoteStatistics {
 <h2 id="how-it-counts">How it counts</h2>
 <p>Paste Markdown or open a local <code>.md</code> file on the left and the summary on the right updates as you type. Word counting uses the exact rule MiaoYan uses across Mac, iPhone and iPad: each Chinese, Japanese or Korean character counts as one word, and each continuous run of Latin letters or digits counts as one word.</p>
 <p>By default, YAML frontmatter and fenced code blocks are excluded so metadata and code snippets do not inflate your article length. You can toggle Ignore frontmatter, Ignore code blocks or Strip Markdown syntax at any time, and click any item in the heading outline to jump straight to that line in the editor.</p>
+<h2 id="why-different-tools-show-different-counts">Why different tools show different counts</h2>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Rule on mixed CJK + English text</th>
+<th>Common surprise</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>This counter &amp; MiaoYan</td>
+<td>1 per CJK char + 1 per Latin/digit run</td>
+<td>Matches Chinese and English writing norms</td>
+</tr>
+<tr>
+<td><code>wc -w</code> in Terminal</td>
+<td>Splits strictly on whitespace</td>
+<td>Counts an entire Chinese paragraph as 1 word</td>
+</tr>
+<tr>
+<td>Raw character count</td>
+<td>Counts every letter, space and symbol</td>
+<td>Inflates English words by 5 to 6x</td>
+</tr>
+</tbody>
+</table>
+<p>The file opener accepts UTF-8 Markdown or plain text files and falls back to GB18030 decoding for legacy Chinese <code>.txt</code> exports. Headings from <code>#</code> to <code>####</code> appear in the clickable outline so you can audit article structure alongside word count.</p>
+<p>Useful companions when preparing a draft for publication: <a href="/tools/chinese-typography-cleaner/">Chinese Typography Cleaner</a>, <a href="/tools/markdown-diff/">Markdown Diff</a> and <a href="/blog/markdown-for-academic-writing/">Markdown for academic writing</a>.</p>
 <section class="faq tool-faq"><h2 id="faq">FAQ</h2><details><summary><span>How are Chinese and English mixed documents counted?</span></summary><p>Each CJK character counts as one word and each English word or number counts as one word, matching MiaoYan's built-in counter and avoiding the over-counting caused by counting every character or under-counting caused by splitting only on spaces.</p></details><details><summary><span>How are reading time and speaking time calculated?</span></summary><p>Reading time uses 300 words per minute (matching MiaoYan on Mac and iOS) and speaking time uses 180 words per minute, rounded up to the nearest minute once there is text.</p></details><details><summary><span>Why ignore code blocks and frontmatter by default?</span></summary><p>Technical posts often include YAML metadata and long code examples. Keeping them out by default gives you the real prose word count; turn either switch off to include everything in the file.</p></details><details><summary><span>Does my text leave the browser?</span></summary><p>No. Counting, outline parsing and file reading all happen locally in your browser, and your last draft stays in browser storage.</p></details></section>
 
   </div>

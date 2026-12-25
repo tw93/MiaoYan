@@ -137,6 +137,8 @@ front matter 适合管构建，不适合选内容。文件开头写上 `pagetitl
 - **PDF 是 Letter 不是 A4。** 这是 Pandoc 的 LaTeX 默认值，加上 `-V papersize=a4`。
 - **链接印出来像普通文字。** 妙言就是这样设计的，把地址写在链接文字里。
 
+如果不想装 Pandoc，可以直接把简历放进在线工具 [Markdown 转 PDF](/zh/tools/markdown-to-pdf/) 导出，再用 [Markdown 字数统计](/zh/tools/markdown-word-counter/) 核对篇幅。
+
 ## 常见问题
 
 ### Markdown 简历能通过招聘系统的筛选吗？

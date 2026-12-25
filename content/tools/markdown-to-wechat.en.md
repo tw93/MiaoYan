@@ -4,6 +4,15 @@ Write or paste Markdown on the left and preview it at phone width (`375px`) on t
 
 Because WeChat Official Accounts disables external links inside article bodies, any external link in your Markdown is automatically turned into a numbered superscript and listed in a References section at the bottom, while links to `mp.weixin.qq.com` stay clickable. Mermaid diagrams are rendered to crisp 2x PNG images automatically so editors that strip inline SVG keep every diagram intact.
 
+## Checklist before pasting into WeChat
+
+- **Tidy Chinese and English spacing first.** If your draft mixes Chinese text with English names or numbers, run it through the [Chinese Typography Cleaner](/tools/chinese-typography-cleaner/) so spacing and punctuation match across the whole post.
+- **Keep code lines short.** On a `375px` screen, very long lines scroll horizontally inside the code block rather than wrapping awkwardly.
+- **Check formulas and local images.** WeChat strips KaTeX webfonts, so equations paste as TeX source and local relative image paths (`i/photo.png`) must be uploaded separately in WeChat.
+- **Use long images when layout must be exact.** If a post relies heavily on math or wide tables, save a single image with [Markdown to Image](/tools/markdown-to-image/) instead.
+
+For the full WeChat workflow, see [Markdown to WeChat formatting](/blog/markdown-to-wechat/).
+
 ## FAQ
 
 ### Why does the preview open at phone width?

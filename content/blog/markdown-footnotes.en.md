@@ -41,6 +41,15 @@ Pandoc also has inline notes, `^[text of the note]`, which need no label and no 
 
 The common mistake is moving a note between these. A note written for MiaoYan or Pandoc and pasted into a GitHub wiki page leaves `[^1]` visible in the text.
 
+## Footnote forms side by side
+
+| Form | Syntax | MiaoYan | GitHub `.md` | Pandoc |
+| --- | --- | --- | --- | --- |
+| Numbered | `[^1]` + `[^1]: note` | Yes | Yes | Yes |
+| Named label | `[^size]` + `[^size]: note` | Yes | Yes | Yes |
+| Multi-paragraph | Indented lines under definition | Yes | Not documented | Yes |
+| Inline note | `^[note text]` | No | No | Yes |
+
 ## What MiaoYan does
 
 MiaoYan renders Markdown with a Swift package of cmark-gfm. In `Business/Markdown.swift`, the parser is created with the footnotes option and five syntax extensions are attached by name: `table`, `footnotes`, `strikethrough`, `tasklist` and `autolink`. Footnotes are therefore on by default, with no setting to turn on. The parser output goes to HTML with raw HTML allowed, and the web view shows it. HTML export and PDF export build on the same rendering, so a footnote that works in the preview works there too. cmark-gfm turns each marker into a superscript number linking to the note, and collects the definitions into a numbered list in a `footnotes` section at the end, each with a link back to the text. Clicking or tapping a `[^1]` superscript in the preview on Mac, iPhone or iPad opens an inline popover with that footnote's text so you stay at your reading position, while Option-clicking jumps down to the list at the bottom.

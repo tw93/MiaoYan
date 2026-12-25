@@ -1503,7 +1503,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "Markdown 在线工具", "item": "https://miaoyan.app/zh/tools/"}, {"@type": "ListItem", "position": 3, "name": "妙言 Markdown 文本对比", "item": "https://miaoyan.app/zh/tools/markdown-diff/"}]}, {"@type": "WebApplication", "@id": "https://miaoyan.app/zh/tools/markdown-diff/#app", "name": "妙言 Markdown 文本对比", "description": "免费的 Markdown 与文本差异对比工具，全程浏览器本地运行，支持分栏与单栏视图、中英文行内逐字高亮、忽略空白字符、左右互换与复制标准 Unified Diff。", "url": "https://miaoyan.app/zh/tools/markdown-diff/", "inLanguage": "zh-CN", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "publisher": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "中英文混排文章能精确标出改了哪几个字吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以。行内比对会把中文、日文、韩文按单字拆分，英文与数字按整词拆分，改了一个字就只高亮那一个字，不会把整句话染红。"}}, {"@type": "Question", "name": "普通纯文本也能对比吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以。不只是 Markdown，普通文章、代码片段和配置文件都可以直接贴进来对比。"}}, {"@type": "Question", "name": "对比的内容会上传到服务器吗？", "acceptedAnswer": {"@type": "Answer", "text": "不会。全部差异计算都在你的浏览器本地完成，不会向服务器发送任何文字。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "Markdown 在线工具", "item": "https://miaoyan.app/zh/tools/"}, {"@type": "ListItem", "position": 3, "name": "Markdown 文本对比", "item": "https://miaoyan.app/zh/tools/markdown-diff/"}]}, {"@type": "WebApplication", "@id": "https://miaoyan.app/zh/tools/markdown-diff/#app", "name": "Markdown 文本对比", "description": "免费的 Markdown 与文本差异对比工具，全程浏览器本地运行，支持分栏与单栏视图、中英文行内逐字高亮、忽略空白字符、左右互换与复制标准 Unified Diff。", "url": "https://miaoyan.app/zh/tools/markdown-diff/", "inLanguage": "zh-CN", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "publisher": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "中英文混排文章能精确标出改了哪几个字吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以。行内比对会把中文、日文、韩文按单字拆分，英文与数字按整词拆分，改了一个字就只高亮那一个字，不会把整句话染红。"}}, {"@type": "Question", "name": "普通纯文本也能对比吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以。不只是 Markdown，普通文章、代码片段和配置文件都可以直接贴进来对比。"}}, {"@type": "Question", "name": "对比的内容会上传到服务器吗？", "acceptedAnswer": {"@type": "Answer", "text": "不会。全部差异计算都在你的浏览器本地完成，不会向服务器发送任何文字。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1522,7 +1522,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </header>
 <main class="tool-page">
   <nav class="blog-crumb" aria-label="Breadcrumb"><a href="/zh/tools/">Markdown 在线工具</a></nav>
-  <h1 class="section-title">妙言 Markdown 文本对比</h1>
+  <h1 class="section-title">Markdown 文本对比</h1>
   <p class="section-lede">左右贴入原文与修改稿，实时分栏或单栏高亮每一行及行内具体改动的中英文词句，支持忽略空白与复制标准 Diff 补丁。</p>
   <div class="tool diff-tool" id="diff-tool">
     <div class="tool-bar">
@@ -1572,12 +1572,44 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <h2 id="怎么对比文本差异">怎么对比文本差异</h2>
 <p>左边贴入原文，右边贴入修改稿（或者 AI 润色后的版本），下方会实时高亮每一行的新增、删除与修改内容。改动行还会把行内具体变动的词和汉字标出来，一眼就能核对出改了哪些措辞。</p>
 <p>支持分栏对照与单栏汇总两种视图，可以一键忽略空白字符差异、对调左右文本，也可以直接复制标准 Unified Diff 补丁，贴进 GitHub Issue 或代码评审里。</p>
+<h2 id="常见使用场景">常见使用场景</h2>
+<ul>
+<li><strong>核对 AI 润色稿。</strong> 左边放自己写的原稿，右边放改写稿，一眼看出有没有被悄悄改掉事实、数字或链接。</li>
+<li><strong>忽略缩进噪声。</strong> 两个编辑器重排了空格或缩进时，打开「忽略空白」只看真正改了字的地方。</li>
+<li><strong>导出标准补丁。</strong> 无论当前在分栏还是单栏视图，点「复制 Diff」都会输出带 <code>--- original.md</code> 和 <code>+++ revised.md</code> 头的标准 Unified Diff。</li>
+<li><strong>误清可撤销。</strong> 点清空后，在重新输入之前都可以点撤销恢复左右两栏的内容。</li>
+</ul>
+<h2 id="边界与其他选择">边界与其他选择</h2>
+<p>工具按纯文本行做最长公共子序列对齐，不解析 Markdown 语法结构。如果差异片段两侧行数相乘超过 250 万，会跳过逐行对齐；单行内 token 组合超过 4 万时，会直接整行标色。长文建议分章节对比。</p>
+<table>
+<thead>
+<tr>
+<th>需求</th>
+<th>更合适的方案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>手头两份草稿快速对比</td>
+<td>当前浏览器文本对比工具</td>
+</tr>
+<tr>
+<td>查看妙言里同一篇笔记的历史快照</td>
+<td>客户端<a href="/zh/blog/markdown-note-version-history/">版本历史</a>（Mac 最多保留 20 份）</td>
+</tr>
+<tr>
+<td>长期追踪整个文件夹的多人修改</td>
+<td><a href="/zh/blog/git-for-markdown-notes/">用 Git 管理 Markdown 笔记</a></td>
+</tr>
+</tbody>
+</table>
+<p>更细的比对规则和边界见 <a href="/zh/blog/compare-two-markdown-drafts/">两份 Markdown 草稿怎么在浏览器里对比</a>。</p>
 <section class="faq tool-faq"><h2 id="常见问题">常见问题</h2><details><summary><span>中英文混排文章能精确标出改了哪几个字吗？</span></summary><p>可以。行内比对会把中文、日文、韩文按单字拆分，英文与数字按整词拆分，改了一个字就只高亮那一个字，不会把整句话染红。</p></details><details><summary><span>普通纯文本也能对比吗？</span></summary><p>可以。不只是 Markdown，普通文章、代码片段和配置文件都可以直接贴进来对比。</p></details><details><summary><span>对比的内容会上传到服务器吗？</span></summary><p>不会。全部差异计算都在你的浏览器本地完成，不会向服务器发送任何文字。</p></details></section>
 
   </div>
   <nav class="blog-related" aria-labelledby="tool-related-title">
     <h2 class="blog-related-title" id="tool-related-title">更多 Markdown 工具</h2>
-    <ul class="blog-related-list"><li><a href="/zh/tools/markdown-word-counter/"><span class="blog-related-name">妙言 Markdown 字数统计</span><span class="blog-related-meta">实时统计 Markdown 的总字数、中文字符、英文词数、不含空格字符数、段落与阅读和朗读时长，默认排除 Frontmatter 和代码块，附带可点击跳转的标题大纲。</span></a></li><li><a href="/zh/tools/chinese-typography-cleaner/"><span class="blog-related-name">中英文排版整理</span><span class="blog-related-meta">粘贴中文或 Markdown，自动在中英文、数字之间加空格，把中文后面的半角标点换成全角，改了哪里都会标出来，代码和链接不动。</span></a></li><li><a href="/zh/tools/markdown-viewer/"><span class="blog-related-name">Markdown 在线预览</span><span class="blog-related-meta">打开或粘贴 Markdown，按妙言的预览样式实时显示，公式、代码和 Mermaid 图都会画出来，写完一键复制到公众号，也能存成 Word、PDF、HTML 和 Markdown。</span></a></li></ul>
+    <ul class="blog-related-list"><li><a href="/zh/tools/markdown-word-counter/"><span class="blog-related-name">Markdown 字数统计</span><span class="blog-related-meta">实时统计 Markdown 的总字数、中文字符、英文词数、不含空格字符数、段落与阅读和朗读时长，默认排除 Frontmatter 和代码块，附带可点击跳转的标题大纲。</span></a></li><li><a href="/zh/tools/chinese-typography-cleaner/"><span class="blog-related-name">中英文排版整理</span><span class="blog-related-meta">粘贴中文或 Markdown，自动在中英文、数字之间加空格，把中文后面的半角标点换成全角，改了哪里都会标出来，代码和链接不动。</span></a></li><li><a href="/zh/tools/markdown-viewer/"><span class="blog-related-name">Markdown 在线预览</span><span class="blog-related-meta">打开或粘贴 Markdown，按妙言的预览样式实时显示，公式、代码和 Mermaid 图都会画出来，写完一键复制到公众号，也能存成 Word、PDF、HTML 和 Markdown。</span></a></li></ul>
   </nav>
   <section class="tool-app" aria-labelledby="tool-app-title">
     <div class="tool-app-text">

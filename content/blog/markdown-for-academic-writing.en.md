@@ -97,7 +97,9 @@ MiaoYan for Mac is open source on [GitHub](https://github.com/tw93/MiaoYan), and
 1. Raw `[@knuth1984]` in output means `--citeproc` [was omitted](https://pandoc.org/MANUAL.html#option--citeproc); bold `(**knuth1984?)` means the key is missing or misspelled in `refs.bib`.
 2. Wide `$$...$$` formulas scroll horizontally in MiaoYan's preview, whereas PDF pages clip at the margin. Break long equations across lines with `\begin{aligned} ... \end{aligned}`.
 3. Bare `\begin{align}` stays plain text in MiaoYan; wrap `aligned` inside `$$...$$` so both KaTeX and Pandoc render it.
-4. Pandoc treats ```` ```mermaid ```` fences as code unless a filter renders them; export SVG or PNG figures for Pandoc, or use MiaoYan's PDF export and [Markdown to Word](/tools/markdown-to-word/) tool.
+4. Pandoc treats ```` ```mermaid ```` fences as code unless a filter renders them; export SVG or PNG figures for Pandoc, or use MiaoYan's PDF export, [Markdown to PDF](/tools/markdown-to-pdf/) and [Markdown to Word](/tools/markdown-to-word/) tools.
+
+To check prose length without counting YAML front matter or code blocks, paste a draft into the [Markdown Word Counter](/tools/markdown-word-counter/).
 
 ## FAQ
 

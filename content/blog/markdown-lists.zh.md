@@ -131,7 +131,7 @@ The number of windows in my house is
 - 在只剩标记的空条目或空引用行上回车，会删掉标记留下一个空行，列表或引用到此结束。
 - 光标在行中间、在围栏代码块里，或者按 Shift-回车，只换行，不加标记。
 
-同样的续写也适用于任务列表的 `- [ ]`，新行的方框会重置为未完成，见 [Markdown 任务列表](/zh/blog/markdown-task-lists/)。
+同样的续写也适用于任务列表的 `- [ ]`，新行的方框会重置为未完成，见 [Markdown 任务列表](/zh/blog/markdown-task-lists/)。想交互练习多级列表写法，可以去 [Markdown 闯关](/zh/learn/) 练手。
 
 ## 常见问题
 

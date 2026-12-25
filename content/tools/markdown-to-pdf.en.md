@@ -4,6 +4,22 @@ Write or paste Markdown on the left, check the MiaoYan preview on the right, and
 
 You can open a `.md` file from disk or drop one onto the editor. Shortcuts match MiaoYan on the Mac: `⌘B` bold, `⌘I` italic, `⌘K` link and `⌘S` to download the Markdown. Your last draft stays in this browser.
 
+## Before you print
+
+- **Turn off Headers and footers** in the browser print dialog so the page URL and date do not print along the margins.
+- **Turn on Background graphics** if you want tinted code blocks, callouts and Mermaid panels to keep their `#F5F4ED` fill instead of printing flat white.
+- **Check local images.** Browsers cannot read relative disk paths like `i/photo.png` from a dropped `.md` file. Use reachable HTTPS image URLs here, or export from the MiaoYan Mac app when your images live next to the note.
+
+## Browser PDF vs desktop tools
+
+| Method | Best for | Trade-off |
+| --- | --- | --- |
+| This browser page | Quick single-file PDFs with KaTeX math and vector Mermaid | Relative local images cannot load |
+| MiaoYan on Mac | Notes with local `i/` attachments and offline fonts | Mac only |
+| Pandoc + LaTeX / Typst | Academic papers, custom margins, citations and running heads | Requires local CLI setup |
+
+For more print tips and resume layouts, read [Markdown to PDF on Mac](/blog/markdown-to-pdf-mac/), [Markdown resume](/blog/markdown-resume/) and [Markdown for academic writing](/blog/markdown-for-academic-writing/).
+
 ## FAQ
 
 ### How do I remove the URL and date at the top and bottom of the PDF?

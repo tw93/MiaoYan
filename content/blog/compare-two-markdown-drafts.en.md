@@ -21,6 +21,16 @@ The line under the result reads `+N added, −N removed, M unchanged`. When the 
 
 Copy diff writes the same text whichever view is on screen. You do not have to switch to Unified view first.
 
+## Quick reference for every control
+
+| Control | What it does | Changes the text? |
+| --- | --- | --- |
+| Unified view | Toggles between two columns and one stacked column | No |
+| Ignore whitespace | Collapses inline spaces and trims line ends during comparison | No (original text stays displayed) |
+| Swap sides | Exchanges Original text and Revised text | Yes, flips the two panes |
+| Clear / Undo | Empties both panes; Undo restores them until you type again | Yes |
+| Copy diff | Copies standard `--- original.md` / `+++ revised.md` unified diff | No |
+
 ## What this pass will not do
 
 The tool does not parse Markdown. A renamed heading is a changed line, not a moved section. A table that gained a column is a run of changed lines. Code fences are lines of text, same as prose.

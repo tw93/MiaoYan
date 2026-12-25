@@ -97,6 +97,8 @@ $$
 
 **完全不支持公式的渠道**，像邮件正文、RSS 阅读器或过滤脚本的内容后台，连基础 TeX 引擎都没有，这种场景直接退回原生 HTML 上下标写法（`H<sub>2</sub>SO<sub>4</sub>`、`SO<sub>4</sub><sup>2-</sup>`），具体兼容范围见 [Markdown 上标和下标怎么写](/zh/blog/markdown-superscript-subscript/)。
 
+想在线测试 `\ce`、`\pu` 并导出二倍高清 PNG，可以打开内置 `mhchem` 的 [LaTeX 公式编辑器](/zh/tools/latex-equation-editor/)。
+
 妙言在 [App Store](https://apps.apple.com/app/id6759252269) 一次购买通用 Mac、iPhone 和 iPad，Mac 版源码托管在 [GitHub](https://github.com/tw93/MiaoYan)。
 
 ## 常见问题

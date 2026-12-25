@@ -71,7 +71,7 @@ A README breaks in small ways: a table whose delimiter row has a different numbe
 
 In MiaoYan, open the README as a note and press `⌘\` to toggle the split view, with the Markdown and the rendered page side by side. The preview uses the cmark-gfm parser with tables, footnotes, strikethrough, task lists and autolinks enabled, renders Mermaid, and passes raw HTML through, so the centred `<div>` and `<img width="...">` patterns in many READMEs show up as written. It also converts `> [!NOTE]` style quotes into styled callouts like GitHub's. It cannot check what depends on GitHub itself: relative links resolve against the branch you push, shields.io badges need a network connection, and the Outline menu only exists on github.com. After pushing, open the repository page once to confirm.
 
-Any local Markdown preview does the job; the point is to look at the rendered result before others do. If you are choosing a Mac editor for this, see [choosing a Markdown editor for Mac](/blog/markdown-editor-for-mac/).
+Any local Markdown preview does the job; the point is to look at the rendered result before others do. You can also open raw `.md` files right in Chrome or Edge with the [MiaoYan Markdown Viewer extension](https://chromewebstore.google.com/detail/miaoyan-markdown-viewer-r/jfbhohfabjdpiinkigocnlgkhaopnaee). If you are choosing a Mac editor for this, see [choosing a Markdown editor for Mac](/blog/markdown-editor-for-mac/).
 
 ## FAQ
 

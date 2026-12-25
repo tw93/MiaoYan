@@ -21,25 +21,25 @@
       <description>把旧稿和新稿贴进 Markdown diff。页面标出增删的行，中文按字、英文按词高亮改动，草稿不会被上传。</description>
     </item>
     <item>
-      <title>Mac 上的 Roam Research 轻量替代品：回归本地 Markdown 双链笔记</title>
-      <link>https://miaoyan.app/zh/blog/roam-research-alternative-mac/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/roam-research-alternative-mac/</guid>
-      <pubDate>Sun, 13 Dec 2026 01:00:00 +0000</pubDate>
-      <description>不想再为 Roam Research 每月 $15 的云端订阅买单？对比妙言的本地 .md 文件、双链与反向链接、买断制价格，附 Roam 导出清理与迁移步骤。</description>
-    </item>
-    <item>
-      <title>Mac 上的 Logseq 轻量替代品：回到纯文本 Markdown 文档</title>
-      <link>https://miaoyan.app/zh/blog/logseq-alternative-mac/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/logseq-alternative-mac/</guid>
-      <pubDate>Sun, 13 Dec 2026 01:00:00 +0000</pubDate>
-      <description>想要本地 Markdown 文件与双链，又嫌块级大纲和数据库转型太重？对比 Logseq 与原生妙言，附 Logseq 属性行清理与目录迁移方法。</description>
-    </item>
-    <item>
       <title>Mac 上的 Notion 本地 Markdown 替代品：离线快写的妙言</title>
       <link>https://miaoyan.app/zh/blog/notion-alternative-mac/</link>
       <guid isPermaLink="true">https://miaoyan.app/zh/blog/notion-alternative-mac/</guid>
       <pubDate>Sun, 13 Dec 2026 01:00:00 +0000</pubDate>
       <description>把个人笔记从 Notion 迁回 Mac、iPhone 和 iPad 本地纯 .md 文件，对比优缺点，附 Notion ZIP 导出自动去 UUID、转提示块与整理图片的迁移方法。</description>
+    </item>
+    <item>
+      <title>Mac 上的 Logseq 轻量替代品：回到纯文本 Markdown 文档</title>
+      <link>https://miaoyan.app/zh/blog/logseq-alternative-mac/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/logseq-alternative-mac/</guid>
+      <pubDate>Sat, 12 Dec 2026 01:00:00 +0000</pubDate>
+      <description>想要本地 Markdown 文件与双链，又嫌块级大纲和数据库转型太重？对比 Logseq 与原生妙言，附 Logseq 属性行清理与目录迁移方法。</description>
+    </item>
+    <item>
+      <title>Mac 上的 Roam Research 轻量替代品：回归本地 Markdown 双链笔记</title>
+      <link>https://miaoyan.app/zh/blog/roam-research-alternative-mac/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/roam-research-alternative-mac/</guid>
+      <pubDate>Fri, 11 Dec 2026 01:00:00 +0000</pubDate>
+      <description>不想再为 Roam Research 每月 $15 的云端订阅买单？对比妙言的本地 .md 文件、双链与反向链接、买断制价格，附 Roam 导出清理与迁移步骤。</description>
     </item>
     <item>
       <title>用快捷指令、Siri 和 URL 自动化管理 Markdown 笔记</title>
@@ -343,284 +343,284 @@
       <description>在 Markdown 里写 Mermaid 流程图，选方向、定节点形状、给连线加标签、用子图分组，并排查 end 关键字和引号错误。</description>
     </item>
     <item>
-      <title>Mac 上怎么选 Markdown 编辑器</title>
-      <link>https://miaoyan.app/zh/blog/markdown-editor-for-mac/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-editor-for-mac/</guid>
-      <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>从纯文件、所见即所得、公式图表、同步和性能几方面比较 Typora、Obsidian、iA Writer、Bear、Zettlr、VS Code 与妙言。</description>
-    </item>
-    <item>
-      <title>Markdown 语法速查与 GFM 差异</title>
-      <link>https://miaoyan.app/zh/blog/markdown-cheat-sheet/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-cheat-sheet/</guid>
-      <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>常用 Markdown 语法加示例，区分 CommonMark、GFM 与应用扩展，并说明妙言实际能渲染什么。</description>
-    </item>
-    <item>
-      <title>Markdown 里写 LaTeX 公式</title>
-      <link>https://miaoyan.app/zh/blog/latex-math-in-markdown/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/latex-math-in-markdown/</guid>
-      <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>行内与块级公式的写法、常用 LaTeX 结构、美元符号和下划线的坑，以及妙言如何用 KaTeX 渲染。</description>
-    </item>
-    <item>
-      <title>Markdown 里画 Mermaid 图：流程图、时序图、甘特图和时间线</title>
-      <link>https://miaoyan.app/zh/blog/mermaid-diagrams-in-markdown/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/mermaid-diagrams-in-markdown/</guid>
-      <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>流程图、时序图、甘特图和时间线的 Mermaid 写法示例，对比 PlantUML 与 Markmap，并说明妙言哪些图离线可用。</description>
-    </item>
-    <item>
-      <title>Markdown 转幻灯片：用 --- 分页</title>
-      <link>https://miaoyan.app/zh/blog/markdown-to-slides/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-to-slides/</guid>
-      <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>用 --- 把笔记分成幻灯片，配置 reveal.js 选项，并比较妙言 PPT 模式与 Marp、Slidev。</description>
-    </item>
-    <item>
-      <title>在 Mac 上把 Markdown 转成 PDF</title>
-      <link>https://miaoyan.app/zh/blog/markdown-to-pdf-mac/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-to-pdf-mac/</guid>
-      <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>妙言把笔记印成 A4 或 Letter 的 PDF。要改纸张或边距，用 Pandoc、Typora 或别的应用打印。</description>
-    </item>
-    <item>
-      <title>Mac 上的 Typora 替代品</title>
-      <link>https://miaoyan.app/zh/blog/typora-alternative-mac/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/typora-alternative-mac/</guid>
-      <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>为什么有人离开 Typora，所见即所得与分栏预览的取舍，笔记、公式和图片能带走什么，以及两者各自强在哪里。</description>
-    </item>
-    <item>
-      <title>本地优先的 Markdown 笔记怎么管</title>
-      <link>https://miaoyan.app/zh/blog/local-first-markdown-notes/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/local-first-markdown-notes/</guid>
-      <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>为什么把笔记存成自己文件夹里的纯 Markdown 文件，要付出什么，以及妙言怎么读取你选的文件夹。</description>
-    </item>
-    <item>
-      <title>跨设备同步 Markdown 笔记的几种做法</title>
-      <link>https://miaoyan.app/zh/blog/sync-markdown-notes-across-devices/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/sync-markdown-notes-across-devices/</guid>
-      <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>用 iCloud 云盘、坚果云、Dropbox 或 git 同步笔记文件夹，在妙言里设置笔记位置，并避开冲突副本。</description>
-    </item>
-    <item>
-      <title>Markdown 笔记里的 Wikilink 与反向链接</title>
-      <link>https://miaoyan.app/zh/blog/wikilinks-and-backlinks/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/wikilinks-and-backlinks/</guid>
-      <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>[[wikilink]] 和普通 Markdown 链接有什么不同，妙言支持什么，反向链接怎么生成，可移植性上要付出什么。</description>
-    </item>
-    <item>
-      <title>在终端里使用 Markdown 笔记：miao 命令行</title>
-      <link>https://miaoyan.app/zh/blog/markdown-notes-from-terminal/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-notes-from-terminal/</guid>
-      <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>安装 miao，掌握 open、new、search、list、cat，写脚本，并配合 AI 编码 Agent 和妙言 skill 使用。</description>
-    </item>
-    <item>
-      <title>Mac 上更轻的 Obsidian 替代品</title>
-      <link>https://miaoyan.app/zh/blog/obsidian-alternative-mac/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/obsidian-alternative-mac/</guid>
-      <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>妙言和 Obsidian 相比有什么、没有什么，怎么打开 vault，以及哪些语法能带过来。</description>
-    </item>
-    <item>
-      <title>Markdown 笔记的版本历史怎么用</title>
-      <link>https://miaoyan.app/zh/blog/markdown-note-version-history/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-note-version-history/</guid>
-      <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>妙言如何保存和恢复笔记版本、存在哪里、有什么限制，以及 Time Machine 和 git 怎么补上它覆盖不到的部分。</description>
-    </item>
-    <item>
-      <title>把备忘录导出为 Markdown 再交给妙言</title>
-      <link>https://miaoyan.app/zh/blog/apple-notes-to-markdown/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/apple-notes-to-markdown/</guid>
-      <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>Tahoe 可把备忘录导出为 Markdown，Sequoia 只能导出 PDF。核对文件后放进妙言打开的文件夹。</description>
-    </item>
-    <item>
-      <title>Mac 上的 Bear 替代品：纯 Markdown 文件</title>
-      <link>https://miaoyan.app/zh/blog/bear-alternative-mac/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/bear-alternative-mac/</guid>
-      <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>把 Bear 笔记导出成 Markdown，搬进妙言读取的文件夹，说清没有标签的代价和纯文件的好处。</description>
-    </item>
-    <item>
-      <title>Markdown 里的中英文空格</title>
-      <link>https://miaoyan.app/zh/blog/chinese-english-spacing/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/chinese-english-spacing/</guid>
-      <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>为什么中英文之间要加空格、有哪些例外，以及妙言的清理排版怎么处理又不碰代码。</description>
-    </item>
-    <item>
-      <title>CommonMark 与 GFM 有什么区别</title>
-      <link>https://miaoyan.app/zh/blog/commonmark-vs-gfm/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/commonmark-vs-gfm/</guid>
-      <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>CommonMark、GFM 与应用扩展各管什么，妙言实现到哪一层，以及检查任意应用的测试文件。</description>
-    </item>
-    <item>
-      <title>Markdown 代码块：围栏、语言标记与嵌套</title>
-      <link>https://miaoyan.app/zh/blog/markdown-code-blocks/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-code-blocks/</guid>
-      <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>围栏与行内代码的写法、围栏嵌套、语言名与 diff，以及妙言预览实际能高亮什么。</description>
-    </item>
-    <item>
-      <title>Markdown 折叠：details 与 summary 的写法</title>
-      <link>https://miaoyan.app/zh/blog/markdown-collapsible-sections/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-collapsible-sections/</guid>
-      <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>用 details 和 summary 写折叠区，让里面的 Markdown 正常渲染，以及妙言的预览与导出表现。</description>
-    </item>
-    <item>
-      <title>Markdown 转义字符：反斜杠、实体与行内代码</title>
-      <link>https://miaoyan.app/zh/blog/markdown-escape-characters/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-escape-characters/</guid>
-      <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>反斜杠能转义哪些字符、什么时候需要，实体和行内代码的替代做法，以及妙言里的美元符号。</description>
-    </item>
-    <item>
-      <title>Markdown 脚注怎么写，哪里能渲染</title>
-      <link>https://miaoyan.app/zh/blog/markdown-footnotes/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-footnotes/</guid>
-      <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>脚注的 [^1] 写法、命名与多段落脚注，以及 GitHub、Pandoc、妙言的支持情况和排错。</description>
-    </item>
-    <item>
-      <title>Markdown front matter 写法与渲染</title>
-      <link>https://miaoyan.app/zh/blog/markdown-front-matter/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-front-matter/</guid>
-      <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>YAML 与 TOML front matter 的写法、各生成器常用键、GitHub 的显示，以及妙言的处理。</description>
-    </item>
-    <item>
-      <title>Markdown 图片：插入、调整大小与路径</title>
-      <link>https://miaoyan.app/zh/blog/markdown-images/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-images/</guid>
-      <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>图片语法、用 HTML 设宽度、路径为何会坏，以及妙言的图片存放、预览和导出行为。</description>
-    </item>
-    <item>
-      <title>Markdown 换行：软换行、硬换行与妙言的设置</title>
-      <link>https://miaoyan.app/zh/blog/markdown-line-breaks/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-line-breaks/</guid>
-      <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>单个回车为什么不换行，反斜杠、两个空格和 &lt;br&gt; 有何区别，以及妙言的换行方式如何影响预览和导出。</description>
-    </item>
-    <item>
-      <title>Markdown 链接与锚点：行内、引用和标题跳转</title>
-      <link>https://miaoyan.app/zh/blog/markdown-links-and-anchors/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-links-and-anchors/</guid>
-      <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>行内、引用式与自动链接，网址里的空格和括号，GitHub 的标题锚点，以及妙言预览如何处理片段和相对链接。</description>
-    </item>
-    <item>
-      <title>iPad 上写 Markdown：文件、同步和编辑器</title>
-      <link>https://miaoyan.app/zh/blog/markdown-on-ipad/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-on-ipad/</guid>
-      <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>iPad 写 Markdown 需要什么，妙言怎么打开 Mac 的 iCloud 文件夹，笔记没出现时怎么查。</description>
-    </item>
-    <item>
-      <title>Markdown 表格：对齐、竖线与单元格换行</title>
-      <link>https://miaoyan.app/zh/blog/markdown-tables/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-tables/</guid>
-      <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>表格写法、列对齐、转义竖线、单元格内换行，妙言里宽表格的表现，以及合并单元格时退回 HTML。</description>
-    </item>
-    <item>
-      <title>Markdown 待办列表与复选框写法</title>
-      <link>https://miaoyan.app/zh/blog/markdown-task-lists/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-task-lists/</guid>
-      <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>- [ ] 与 - [x] 的写法、嵌套、各处渲染差异，妙言点击复选框如何改写原文，以及用 ripgrep 找未完成事项。</description>
-    </item>
-    <item>
-      <title>用 Markdown 大纲画 Markmap 思维导图</title>
-      <link>https://miaoyan.app/zh/blog/markmap-mind-maps/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markmap-mind-maps/</guid>
-      <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>用 markmap 围栏把标题和列表画成思维导图，妙言离线渲染的行为、选项限制，以及和 Mermaid mindmap 的区别。</description>
-    </item>
-    <item>
-      <title>Markdown 里写 PlantUML：围栏、服务器渲染与隐私</title>
-      <link>https://miaoyan.app/zh/blog/plantuml-in-markdown/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/plantuml-in-markdown/</guid>
-      <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>用 plantuml 围栏画时序图、类图和活动图，妙言如何经 plantuml.com 渲染、隐私代价，以及本地渲染和 Mermaid 的替代做法。</description>
-    </item>
-    <item>
-      <title>Markdown 是什么</title>
-      <link>https://miaoyan.app/zh/blog/what-is-markdown/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/what-is-markdown/</guid>
-      <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>Markdown 的来历、覆盖大多数写作的十个记号、怎么变成 HTML、不擅长什么，以及在妙言里写第一篇。</description>
-    </item>
-    <item>
-      <title>Markdown 分割线怎么写，以及 --- 的坑</title>
-      <link>https://miaoyan.app/zh/blog/markdown-horizontal-line/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-horizontal-line/</guid>
-      <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>三种分割线写法、紧贴文字变标题的坑、HTML 写法，以及妙言里 --- 兼作分页符和 front matter 围栏。</description>
-    </item>
-    <item>
-      <title>Markdown 注释：HTML 注释与 [//]: # 写法</title>
-      <link>https://miaoyan.app/zh/blog/markdown-comments/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-comments/</guid>
-      <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>用 &lt;!-- --&gt; 或 [//]: # 写注释，哪里隐藏、哪里会漏出来，以及妙言在预览和导出里怎么处理。</description>
-    </item>
-    <item>
-      <title>Markdown 加粗、斜体与删除线的写法和坑</title>
-      <link>https://miaoyan.app/zh/blog/markdown-bold-italic-strikethrough/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-bold-italic-strikethrough/</guid>
-      <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>加粗、斜体、删除线怎么写，为什么紧贴中文标点会失效，以及妙言「格式」菜单里的快捷键。</description>
-    </item>
-    <item>
-      <title>Markdown 下划线、文字颜色与居中的写法</title>
-      <link>https://miaoyan.app/zh/blog/markdown-underline-and-color/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-underline-and-color/</guid>
-      <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>Markdown 没有下划线、颜色、居中和上下标语法，用 HTML 补，并说明 GitHub 会去掉什么、妙言能渲染什么。</description>
-    </item>
-    <item>
-      <title>Markdown 引用与嵌套列表的缩进规则</title>
-      <link>https://miaoyan.app/zh/blog/markdown-blockquotes-and-nested-lists/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-blockquotes-and-nested-lists/</guid>
-      <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>引用、嵌套引用和提示框怎么写，嵌套列表为什么要缩进 2、3 或 4 个空格，四个空格何时变成代码块。</description>
-    </item>
-    <item>
-      <title>Mac 上怎么打开 .md 文件</title>
-      <link>https://miaoyan.app/zh/blog/open-md-file-mac/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/open-md-file-mac/</guid>
-      <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>md 是纯文本。用文本编辑、快速查看或 Markdown 应用打开，用显示简介设默认应用，避开富文本的坑。</description>
-    </item>
-    <item>
-      <title>Markdown 转 HTML：命令行与妙言导出</title>
-      <link>https://miaoyan.app/zh/blog/markdown-to-html/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-to-html/</guid>
-      <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>用 Pandoc、cmark-gfm、markdown-it 转 HTML，片段与完整页面，原始 HTML 的安全，以及妙言的 HTML 导出。</description>
-    </item>
-    <item>
-      <title>Markdown 转 Word：Pandoc 与妙言导出</title>
-      <link>https://miaoyan.app/zh/blog/markdown-to-word/</link>
-      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-to-word/</guid>
-      <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
-      <description>用 Pandoc 把 Markdown 转成 docx，用参考文档设置含中文的字体，或者从妙言直接导出 Word。</description>
-    </item>
-    <item>
       <title>用 Markdown 文件做卡片笔记法</title>
       <link>https://miaoyan.app/zh/blog/zettelkasten-markdown-notes/</link>
       <guid isPermaLink="true">https://miaoyan.app/zh/blog/zettelkasten-markdown-notes/</guid>
       <pubDate>Mon, 19 Oct 2026 01:00:00 +0000</pubDate>
       <description>卢曼卡片盒的做法、原子笔记、文件命名、妙言里的双向链接与反向链接，以及什么时候 Obsidian 更合适。</description>
+    </item>
+    <item>
+      <title>Markdown 转 Word：Pandoc 与妙言导出</title>
+      <link>https://miaoyan.app/zh/blog/markdown-to-word/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-to-word/</guid>
+      <pubDate>Sun, 18 Oct 2026 01:00:00 +0000</pubDate>
+      <description>用 Pandoc 把 Markdown 转成 docx，用参考文档设置含中文的字体，或者从妙言直接导出 Word。</description>
+    </item>
+    <item>
+      <title>Markdown 转 HTML：命令行与妙言导出</title>
+      <link>https://miaoyan.app/zh/blog/markdown-to-html/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-to-html/</guid>
+      <pubDate>Sat, 17 Oct 2026 01:00:00 +0000</pubDate>
+      <description>用 Pandoc、cmark-gfm、markdown-it 转 HTML，片段与完整页面，原始 HTML 的安全，以及妙言的 HTML 导出。</description>
+    </item>
+    <item>
+      <title>Mac 上怎么打开 .md 文件</title>
+      <link>https://miaoyan.app/zh/blog/open-md-file-mac/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/open-md-file-mac/</guid>
+      <pubDate>Fri, 16 Oct 2026 01:00:00 +0000</pubDate>
+      <description>md 是纯文本。用文本编辑、快速查看或 Markdown 应用打开，用显示简介设默认应用，避开富文本的坑。</description>
+    </item>
+    <item>
+      <title>Markdown 引用与嵌套列表的缩进规则</title>
+      <link>https://miaoyan.app/zh/blog/markdown-blockquotes-and-nested-lists/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-blockquotes-and-nested-lists/</guid>
+      <pubDate>Thu, 15 Oct 2026 01:00:00 +0000</pubDate>
+      <description>引用、嵌套引用和提示框怎么写，嵌套列表为什么要缩进 2、3 或 4 个空格，四个空格何时变成代码块。</description>
+    </item>
+    <item>
+      <title>Markdown 下划线、文字颜色与居中的写法</title>
+      <link>https://miaoyan.app/zh/blog/markdown-underline-and-color/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-underline-and-color/</guid>
+      <pubDate>Wed, 14 Oct 2026 01:00:00 +0000</pubDate>
+      <description>Markdown 没有下划线、颜色、居中和上下标语法，用 HTML 补，并说明 GitHub 会去掉什么、妙言能渲染什么。</description>
+    </item>
+    <item>
+      <title>Markdown 加粗、斜体与删除线的写法和坑</title>
+      <link>https://miaoyan.app/zh/blog/markdown-bold-italic-strikethrough/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-bold-italic-strikethrough/</guid>
+      <pubDate>Tue, 13 Oct 2026 01:00:00 +0000</pubDate>
+      <description>加粗、斜体、删除线怎么写，为什么紧贴中文标点会失效，以及妙言「格式」菜单里的快捷键。</description>
+    </item>
+    <item>
+      <title>Markdown 注释：HTML 注释与 [//]: # 写法</title>
+      <link>https://miaoyan.app/zh/blog/markdown-comments/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-comments/</guid>
+      <pubDate>Mon, 12 Oct 2026 01:00:00 +0000</pubDate>
+      <description>用 &lt;!-- --&gt; 或 [//]: # 写注释，哪里隐藏、哪里会漏出来，以及妙言在预览和导出里怎么处理。</description>
+    </item>
+    <item>
+      <title>Markdown 分割线怎么写，以及 --- 的坑</title>
+      <link>https://miaoyan.app/zh/blog/markdown-horizontal-line/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-horizontal-line/</guid>
+      <pubDate>Sun, 11 Oct 2026 01:00:00 +0000</pubDate>
+      <description>三种分割线写法、紧贴文字变标题的坑、HTML 写法，以及妙言里 --- 兼作分页符和 front matter 围栏。</description>
+    </item>
+    <item>
+      <title>Markdown 是什么</title>
+      <link>https://miaoyan.app/zh/blog/what-is-markdown/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/what-is-markdown/</guid>
+      <pubDate>Sat, 10 Oct 2026 01:00:00 +0000</pubDate>
+      <description>Markdown 的来历、覆盖大多数写作的十个记号、怎么变成 HTML、不擅长什么，以及在妙言里写第一篇。</description>
+    </item>
+    <item>
+      <title>Markdown 里写 PlantUML：围栏、服务器渲染与隐私</title>
+      <link>https://miaoyan.app/zh/blog/plantuml-in-markdown/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/plantuml-in-markdown/</guid>
+      <pubDate>Fri, 09 Oct 2026 01:00:00 +0000</pubDate>
+      <description>用 plantuml 围栏画时序图、类图和活动图，妙言如何经 plantuml.com 渲染、隐私代价，以及本地渲染和 Mermaid 的替代做法。</description>
+    </item>
+    <item>
+      <title>用 Markdown 大纲画 Markmap 思维导图</title>
+      <link>https://miaoyan.app/zh/blog/markmap-mind-maps/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markmap-mind-maps/</guid>
+      <pubDate>Thu, 08 Oct 2026 01:00:00 +0000</pubDate>
+      <description>用 markmap 围栏把标题和列表画成思维导图，妙言离线渲染的行为、选项限制，以及和 Mermaid mindmap 的区别。</description>
+    </item>
+    <item>
+      <title>Markdown 待办列表与复选框写法</title>
+      <link>https://miaoyan.app/zh/blog/markdown-task-lists/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-task-lists/</guid>
+      <pubDate>Wed, 07 Oct 2026 01:00:00 +0000</pubDate>
+      <description>- [ ] 与 - [x] 的写法、嵌套、各处渲染差异，妙言点击复选框如何改写原文，以及用 ripgrep 找未完成事项。</description>
+    </item>
+    <item>
+      <title>Markdown 表格：对齐、竖线与单元格换行</title>
+      <link>https://miaoyan.app/zh/blog/markdown-tables/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-tables/</guid>
+      <pubDate>Tue, 06 Oct 2026 01:00:00 +0000</pubDate>
+      <description>表格写法、列对齐、转义竖线、单元格内换行，妙言里宽表格的表现，以及合并单元格时退回 HTML。</description>
+    </item>
+    <item>
+      <title>iPad 上写 Markdown：文件、同步和编辑器</title>
+      <link>https://miaoyan.app/zh/blog/markdown-on-ipad/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-on-ipad/</guid>
+      <pubDate>Mon, 05 Oct 2026 01:00:00 +0000</pubDate>
+      <description>iPad 写 Markdown 需要什么，妙言怎么打开 Mac 的 iCloud 文件夹，笔记没出现时怎么查。</description>
+    </item>
+    <item>
+      <title>Markdown 链接与锚点：行内、引用和标题跳转</title>
+      <link>https://miaoyan.app/zh/blog/markdown-links-and-anchors/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-links-and-anchors/</guid>
+      <pubDate>Sun, 04 Oct 2026 01:00:00 +0000</pubDate>
+      <description>行内、引用式与自动链接，网址里的空格和括号，GitHub 的标题锚点，以及妙言预览如何处理片段和相对链接。</description>
+    </item>
+    <item>
+      <title>Markdown 换行：软换行、硬换行与妙言的设置</title>
+      <link>https://miaoyan.app/zh/blog/markdown-line-breaks/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-line-breaks/</guid>
+      <pubDate>Sat, 03 Oct 2026 01:00:00 +0000</pubDate>
+      <description>单个回车为什么不换行，反斜杠、两个空格和 &lt;br&gt; 有何区别，以及妙言的换行方式如何影响预览和导出。</description>
+    </item>
+    <item>
+      <title>Markdown 图片：插入、调整大小与路径</title>
+      <link>https://miaoyan.app/zh/blog/markdown-images/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-images/</guid>
+      <pubDate>Fri, 02 Oct 2026 01:00:00 +0000</pubDate>
+      <description>图片语法、用 HTML 设宽度、路径为何会坏，以及妙言的图片存放、预览和导出行为。</description>
+    </item>
+    <item>
+      <title>Markdown front matter 写法与渲染</title>
+      <link>https://miaoyan.app/zh/blog/markdown-front-matter/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-front-matter/</guid>
+      <pubDate>Thu, 01 Oct 2026 01:00:00 +0000</pubDate>
+      <description>YAML 与 TOML front matter 的写法、各生成器常用键、GitHub 的显示，以及妙言的处理。</description>
+    </item>
+    <item>
+      <title>Markdown 脚注怎么写，哪里能渲染</title>
+      <link>https://miaoyan.app/zh/blog/markdown-footnotes/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-footnotes/</guid>
+      <pubDate>Wed, 30 Sep 2026 01:00:00 +0000</pubDate>
+      <description>脚注的 [^1] 写法、命名与多段落脚注，以及 GitHub、Pandoc、妙言的支持情况和排错。</description>
+    </item>
+    <item>
+      <title>Markdown 转义字符：反斜杠、实体与行内代码</title>
+      <link>https://miaoyan.app/zh/blog/markdown-escape-characters/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-escape-characters/</guid>
+      <pubDate>Tue, 29 Sep 2026 01:00:00 +0000</pubDate>
+      <description>反斜杠能转义哪些字符、什么时候需要，实体和行内代码的替代做法，以及妙言里的美元符号。</description>
+    </item>
+    <item>
+      <title>Markdown 折叠：details 与 summary 的写法</title>
+      <link>https://miaoyan.app/zh/blog/markdown-collapsible-sections/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-collapsible-sections/</guid>
+      <pubDate>Mon, 28 Sep 2026 01:00:00 +0000</pubDate>
+      <description>用 details 和 summary 写折叠区，让里面的 Markdown 正常渲染，以及妙言的预览与导出表现。</description>
+    </item>
+    <item>
+      <title>Markdown 代码块：围栏、语言标记与嵌套</title>
+      <link>https://miaoyan.app/zh/blog/markdown-code-blocks/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-code-blocks/</guid>
+      <pubDate>Sun, 27 Sep 2026 01:00:00 +0000</pubDate>
+      <description>围栏与行内代码的写法、围栏嵌套、语言名与 diff，以及妙言预览实际能高亮什么。</description>
+    </item>
+    <item>
+      <title>CommonMark 与 GFM 有什么区别</title>
+      <link>https://miaoyan.app/zh/blog/commonmark-vs-gfm/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/commonmark-vs-gfm/</guid>
+      <pubDate>Sat, 26 Sep 2026 01:00:00 +0000</pubDate>
+      <description>CommonMark、GFM 与应用扩展各管什么，妙言实现到哪一层，以及检查任意应用的测试文件。</description>
+    </item>
+    <item>
+      <title>Markdown 里的中英文空格</title>
+      <link>https://miaoyan.app/zh/blog/chinese-english-spacing/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/chinese-english-spacing/</guid>
+      <pubDate>Fri, 25 Sep 2026 01:00:00 +0000</pubDate>
+      <description>为什么中英文之间要加空格、有哪些例外，以及妙言的清理排版怎么处理又不碰代码。</description>
+    </item>
+    <item>
+      <title>Mac 上的 Bear 替代品：纯 Markdown 文件</title>
+      <link>https://miaoyan.app/zh/blog/bear-alternative-mac/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/bear-alternative-mac/</guid>
+      <pubDate>Thu, 24 Sep 2026 01:00:00 +0000</pubDate>
+      <description>把 Bear 笔记导出成 Markdown，搬进妙言读取的文件夹，说清没有标签的代价和纯文件的好处。</description>
+    </item>
+    <item>
+      <title>把备忘录导出为 Markdown 再交给妙言</title>
+      <link>https://miaoyan.app/zh/blog/apple-notes-to-markdown/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/apple-notes-to-markdown/</guid>
+      <pubDate>Wed, 23 Sep 2026 01:00:00 +0000</pubDate>
+      <description>Tahoe 可把备忘录导出为 Markdown，Sequoia 只能导出 PDF。核对文件后放进妙言打开的文件夹。</description>
+    </item>
+    <item>
+      <title>Markdown 笔记的版本历史怎么用</title>
+      <link>https://miaoyan.app/zh/blog/markdown-note-version-history/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-note-version-history/</guid>
+      <pubDate>Tue, 22 Sep 2026 01:00:00 +0000</pubDate>
+      <description>妙言如何保存和恢复笔记版本、存在哪里、有什么限制，以及 Time Machine 和 git 怎么补上它覆盖不到的部分。</description>
+    </item>
+    <item>
+      <title>Mac 上更轻的 Obsidian 替代品</title>
+      <link>https://miaoyan.app/zh/blog/obsidian-alternative-mac/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/obsidian-alternative-mac/</guid>
+      <pubDate>Mon, 21 Sep 2026 01:00:00 +0000</pubDate>
+      <description>妙言和 Obsidian 相比有什么、没有什么，怎么打开 vault，以及哪些语法能带过来。</description>
+    </item>
+    <item>
+      <title>在终端里使用 Markdown 笔记：miao 命令行</title>
+      <link>https://miaoyan.app/zh/blog/markdown-notes-from-terminal/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-notes-from-terminal/</guid>
+      <pubDate>Sun, 20 Sep 2026 01:00:00 +0000</pubDate>
+      <description>安装 miao，掌握 open、new、search、list、cat，写脚本，并配合 AI 编码 Agent 和妙言 skill 使用。</description>
+    </item>
+    <item>
+      <title>Markdown 笔记里的 Wikilink 与反向链接</title>
+      <link>https://miaoyan.app/zh/blog/wikilinks-and-backlinks/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/wikilinks-and-backlinks/</guid>
+      <pubDate>Sat, 19 Sep 2026 01:00:00 +0000</pubDate>
+      <description>[[wikilink]] 和普通 Markdown 链接有什么不同，妙言支持什么，反向链接怎么生成，可移植性上要付出什么。</description>
+    </item>
+    <item>
+      <title>跨设备同步 Markdown 笔记的几种做法</title>
+      <link>https://miaoyan.app/zh/blog/sync-markdown-notes-across-devices/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/sync-markdown-notes-across-devices/</guid>
+      <pubDate>Fri, 18 Sep 2026 01:00:00 +0000</pubDate>
+      <description>用 iCloud 云盘、坚果云、Dropbox 或 git 同步笔记文件夹，在妙言里设置笔记位置，并避开冲突副本。</description>
+    </item>
+    <item>
+      <title>本地优先的 Markdown 笔记怎么管</title>
+      <link>https://miaoyan.app/zh/blog/local-first-markdown-notes/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/local-first-markdown-notes/</guid>
+      <pubDate>Thu, 17 Sep 2026 01:00:00 +0000</pubDate>
+      <description>为什么把笔记存成自己文件夹里的纯 Markdown 文件，要付出什么，以及妙言怎么读取你选的文件夹。</description>
+    </item>
+    <item>
+      <title>Mac 上的 Typora 替代品</title>
+      <link>https://miaoyan.app/zh/blog/typora-alternative-mac/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/typora-alternative-mac/</guid>
+      <pubDate>Wed, 16 Sep 2026 01:00:00 +0000</pubDate>
+      <description>为什么有人离开 Typora，所见即所得与分栏预览的取舍，笔记、公式和图片能带走什么，以及两者各自强在哪里。</description>
+    </item>
+    <item>
+      <title>在 Mac 上把 Markdown 转成 PDF</title>
+      <link>https://miaoyan.app/zh/blog/markdown-to-pdf-mac/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-to-pdf-mac/</guid>
+      <pubDate>Tue, 15 Sep 2026 01:00:00 +0000</pubDate>
+      <description>妙言把笔记印成 A4 或 Letter 的 PDF。要改纸张或边距，用 Pandoc、Typora 或别的应用打印。</description>
+    </item>
+    <item>
+      <title>Markdown 转幻灯片：用 --- 分页</title>
+      <link>https://miaoyan.app/zh/blog/markdown-to-slides/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-to-slides/</guid>
+      <pubDate>Mon, 14 Sep 2026 01:00:00 +0000</pubDate>
+      <description>用 --- 把笔记分成幻灯片，配置 reveal.js 选项，并比较妙言 PPT 模式与 Marp、Slidev。</description>
+    </item>
+    <item>
+      <title>Markdown 里画 Mermaid 图：流程图、时序图、甘特图和时间线</title>
+      <link>https://miaoyan.app/zh/blog/mermaid-diagrams-in-markdown/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/mermaid-diagrams-in-markdown/</guid>
+      <pubDate>Sun, 13 Sep 2026 01:00:00 +0000</pubDate>
+      <description>流程图、时序图、甘特图和时间线的 Mermaid 写法示例，对比 PlantUML 与 Markmap，并说明妙言哪些图离线可用。</description>
+    </item>
+    <item>
+      <title>Markdown 里写 LaTeX 公式</title>
+      <link>https://miaoyan.app/zh/blog/latex-math-in-markdown/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/latex-math-in-markdown/</guid>
+      <pubDate>Sat, 12 Sep 2026 01:00:00 +0000</pubDate>
+      <description>行内与块级公式的写法、常用 LaTeX 结构、美元符号和下划线的坑，以及妙言如何用 KaTeX 渲染。</description>
+    </item>
+    <item>
+      <title>Markdown 语法速查与 GFM 差异</title>
+      <link>https://miaoyan.app/zh/blog/markdown-cheat-sheet/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-cheat-sheet/</guid>
+      <pubDate>Fri, 11 Sep 2026 01:00:00 +0000</pubDate>
+      <description>常用 Markdown 语法加示例，区分 CommonMark、GFM 与应用扩展，并说明妙言实际能渲染什么。</description>
+    </item>
+    <item>
+      <title>Mac 上怎么选 Markdown 编辑器</title>
+      <link>https://miaoyan.app/zh/blog/markdown-editor-for-mac/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-editor-for-mac/</guid>
+      <pubDate>Thu, 10 Sep 2026 01:00:00 +0000</pubDate>
+      <description>从纯文件、所见即所得、公式图表、同步和性能几方面比较 Typora、Obsidian、iA Writer、Bear、Zettlr、VS Code 与妙言。</description>
     </item>
   </channel>
 </rss>

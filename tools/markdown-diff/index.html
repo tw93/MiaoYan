@@ -1570,6 +1570,38 @@ Write concise, clear release notes before publishing.</textarea>
 <h2 id="how-it-compares">How it compares</h2>
 <p>Paste the original Markdown on the left and the revised version on the right to see every added, removed and edited line highlighted below. Modified lines highlight exact changed words and CJK characters inline, so spotting small phrasing tweaks in an article or an AI-edited draft takes seconds.</p>
 <p>Switch between Split view and Unified view, ignore whitespace changes when reformatting indentation, swap the two panes, or copy a standard unified diff patch for GitHub issues, pull requests and code reviews.</p>
+<h2 id="common-workflows">Common workflows</h2>
+<ul>
+<li><strong>Review AI-edited drafts.</strong> Paste your original note on the left and the model's rewrite on the right to verify no facts, links or code samples shifted silently.</li>
+<li><strong>Check copy edits before publishing.</strong> Turn on Ignore whitespace when one editor reflowed spaces or indentation so only real word changes stand out.</li>
+<li><strong>Share a compact patch.</strong> Copy diff always emits <code>--- original.md</code> and <code>+++ revised.md</code> unified syntax regardless of whether Split or Unified view is active.</li>
+<li><strong>Undo an accidental clear.</strong> After pressing Clear, an Undo button restores both panes until you type again.</li>
+</ul>
+<h2 id="limits-and-alternatives">Limits and alternatives</h2>
+<p>The tool compares plain lines without parsing Markdown structure. For very large diffs, line alignment skips sections where old line count times new line count exceeds 2,500,000, and inline token diffing falls back to whole-line highlighting when a pair exceeds 40,000 token combinations.</p>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Best option</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Two drafts you already have on screen</td>
+<td>This browser diff tool</td>
+</tr>
+<tr>
+<td>Past snapshots of one note inside MiaoYan</td>
+<td>In-app <a href="/blog/markdown-note-version-history/">version history</a> (up to 20 snapshots on Mac)</td>
+</tr>
+<tr>
+<td>Multi-file history across weeks or teams</td>
+<td><a href="/blog/git-for-markdown-notes/">Git for Markdown notes</a></td>
+</tr>
+</tbody>
+</table>
+<p>For a full walkthrough of edge cases, see <a href="/blog/compare-two-markdown-drafts/">Compare two Markdown drafts in the browser</a>.</p>
 <section class="faq tool-faq"><h2 id="faq">FAQ</h2><details><summary><span>How does it handle Chinese and English mixed edits?</span></summary><p>Inline highlights tokenize Chinese, Japanese and Korean characters individually while keeping English words together, so editing one Chinese character in a sentence marks only that character rather than the entire paragraph.</p></details><details><summary><span>Can I compare plain text as well as Markdown?</span></summary><p>Yes. Any plain text, prose draft, config snippet or Markdown document works in both panes.</p></details><details><summary><span>Is the diff sent to a server?</span></summary><p>No. All diffing runs locally inside your browser and your last comparison stays in browser storage.</p></details></section>
 
   </div>

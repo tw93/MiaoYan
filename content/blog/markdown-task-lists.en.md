@@ -67,7 +67,7 @@ To count open tasks per file, add `-c`, which prints a number per file. This is 
 
 ## Limits and when to use something else
 
-A task list is a checklist, not a task manager. It has no due dates, no reminders and no recurrence, and the only state is open or done. For a shopping list, a release checklist or a daily plan inside a note, it is the right size. For deadlines and reminders, use a dedicated tool and keep the note as the reference.
+A task list is a checklist, not a task manager. It has no due dates, no reminders and no recurrence, and the only state is open or done. For a shopping list, a release checklist or a daily plan inside a note, it is the right size. For deadlines and reminders, use a dedicated tool and keep the note as the reference. You can also practice task lists and other GFM syntax interactively in [Learn Markdown](/learn/).
 
 ## FAQ
 

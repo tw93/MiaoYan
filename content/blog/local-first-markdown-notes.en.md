@@ -76,7 +76,7 @@ A quick sanity check after any move: open the folder in Finder, confirm the file
 
 If you need real-time collaboration with other people, shared databases, or web clipping into a hosted workspace, a plain folder is the wrong tool. If you want to publish a site from the same files, a plain folder is a good start, but you will need a static site generator.
 
-MiaoYan is a native Mac app for exactly this folder-of-Markdown workflow, with split editing and preview, wikilinks and version history built in. The source is on [GitHub](https://github.com/tw93/MiaoYan), and the [App Store](https://apps.apple.com/app/id6759252269) version covers Mac, iPhone and iPad with one purchase. If you are coming from Obsidian, read [an Obsidian alternative for Mac](/blog/obsidian-alternative-mac/) first.
+MiaoYan is a native Mac app for exactly this folder-of-Markdown workflow, with split editing and preview, wikilinks and version history built in. The source is on [GitHub](https://github.com/tw93/MiaoYan), and the [App Store](https://apps.apple.com/app/id6759252269) version covers Mac, iPhone and iPad with one purchase. If you are coming from Obsidian, read [an Obsidian alternative for Mac](/blog/obsidian-alternative-mac/) first. And if you also read RSS feeds in NetNewsWire, the [MiaoYan Theme for NetNewsWire](/tools/netnewswire-theme/) brings the same calm typography there.
 
 ## FAQ
 

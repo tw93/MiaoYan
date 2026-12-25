@@ -44,6 +44,15 @@ If you live inside Logseq queries, PDF highlights or flashcards, stay with Logse
 | Diagrams & export | Plugins, basic export | Built-in Mermaid, Markmap, KaTeX, Word, PDF, HTML, PPT |
 | Platforms & price | macOS, Windows, Linux, iOS, Android; AGPL open source, paid Sync | macOS, iOS, iPadOS; native Swift 6, free MIT Mac app or $12.99 one-time App Store purchase |
 
+### Quick syntax cleanup map
+
+| Logseq syntax | After cleaning for MiaoYan |
+| --- | --- |
+| `id:: ...`, `collapsed:: true` | Removed (clean prose without internal block metadata) |
+| `- TODO ...` / `- DOING ...` / `- DONE ...` | `- [ ] ...` / `- [x] ...` (works with `todo:` search) |
+| `2026_12_13.md` journal name | Opens as is, or rename to `2026-12-13.md` |
+| `((block-id))` reference | No automatic equivalent; rewrite as `[[Title#Heading]]` if needed |
+
 Logseq's features and licensing reflect its public documentation checked in December 2026.
 
 The Mac app is free and MIT open source on [GitHub](https://github.com/tw93/MiaoYan) and via `brew install --cask miaoyan`, and the [App Store](https://apps.apple.com/app/id6759252269) version lets you download to try up to 5 notes before unlocking Mac, iPhone and iPad once for $12.99 USD or ¥88 CNY with no subscription.

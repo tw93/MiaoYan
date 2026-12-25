@@ -1547,7 +1547,21 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
   <div class="blog-body tool-body">
 <h2 id="what-you-get">What you get</h2>
 <p>Write LaTeX math or <code>\ce</code> chemistry on the left and watch KaTeX render it live on MiaoYan's warm paper on the right, using the exact KaTeX 0.16.47 and <code>mhchem</code> bundle that MiaoYan ships on Mac, iPhone and iPad.</p>
-<p>Pick a preset template to start quickly, toggle between block (<code>$$...$$</code>) and inline (<code>$...$</code>) layout, copy Markdown-ready math in one click, or export a crisp 2x PNG image for slides, chats and documents.</p>
+<p>Pick a preset template to start quickly, toggle between block (<code>$$...$$</code>) and inline (<code>$...$</code>) layout, copy Markdown-ready math or raw LaTeX in one click, or export a crisp 2x PNG image for slides, chats and documents.</p>
+<h2 id="quick-reference-and-pitfalls">Quick reference and pitfalls</h2>
+<ul>
+<li><strong>Block vs inline.</strong> Use <code>$$...$$</code> on its own lines for display equations, matrices and multi-line <code>aligned</code> blocks; use <code>$...$</code> without padding spaces inside a sentence (for example <code>$E = mc^2$</code>).</li>
+<li><strong>Chemistry with <code>mhchem</code>.</strong> Wrap formulas in <code>\ce{...}</code>, such as <code>\ce{H2SO4}</code> or <code>\ce{2H2 + O2 -&gt; 2H2O}</code>. Keep spaces around arrows (<code>-&gt;</code>, <code>&lt;=&gt;</code>) so reactions parse cleanly.</li>
+<li><strong>Strict safety defaults.</strong> Rendering runs with <code>trust: false</code> and <code>throwOnError: true</code>, so unsafe HTML/macro commands are blocked and syntax mistakes surface immediately in the status line.</li>
+<li><strong>Prices and literal <code>$</code> signs.</strong> When mixing formulas with money in a Markdown note, escape literal dollar signs (<code>\$5</code>) or keep currency outside math delimiters.</li>
+</ul>
+<h2 id="related-guides">Related guides</h2>
+<ul>
+<li><a href="/blog/latex-math-in-markdown/">LaTeX math in Markdown</a>: how editors, GitHub and MiaoYan handle <code>$</code> and <code>$$</code>.</li>
+<li><a href="/blog/latex-math-symbols/">LaTeX math symbols cheat sheet</a>: Greek letters, arrows, operators and sets.</li>
+<li><a href="/blog/latex-matrices-and-cases-in-markdown/">Matrices, cases and aligned equations</a>: multi-line layouts ready to copy.</li>
+<li><a href="/blog/chemical-formulas-in-markdown-mhchem/">Chemical formulas with mhchem</a>: <code>\ce</code> and <code>\pu</code> examples.</li>
+</ul>
 <section class="faq tool-faq"><h2 id="faq">FAQ</h2><details><summary><span>Does it support chemical formulas like <code>\ce{H2O}</code>?</span></summary><p>Yes. The <code>mhchem</code> extension is bundled alongside KaTeX, so reaction arrows, isotopes and state symbols such as <code>\ce{2H2 + O2 -&gt; 2H2O}</code> render out of the box.</p></details><details><summary><span>What happens if my LaTeX syntax has a typo?</span></summary><p>The last valid equation stays dimmed on the canvas while the status line beneath the editor points out the KaTeX parse error, so you can fix a missing brace without losing your place.</p></details><details><summary><span>Are formulas sent to a server when exporting PNG?</span></summary><p>No. Rendering, font embedding and 2x PNG generation all run locally in your browser.</p></details></section>
 
   </div>

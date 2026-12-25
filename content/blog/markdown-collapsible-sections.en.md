@@ -73,6 +73,15 @@ Export offers HTML, Image and PDF, and the image and PDF exports both start from
 
 If the content must appear on paper, write `<details open>` for those blocks. They then start expanded in the preview and in the export. [Markdown to PDF on Mac](/blog/markdown-to-pdf-mac/) covers the rest of the PDF settings.
 
+## Support across renderers
+
+| Environment | Collapsible `<details>` | Default state when exporting |
+| --- | --- | --- |
+| MiaoYan preview | Yes (native WebKit widget) | Closed unless `open` is set |
+| MiaoYan PDF & Image export | Yes | Matches current open/closed state in preview |
+| GitHub `.md`, issues & PRs | Yes (blank line required after `</summary>`) | Closed unless `open` is set |
+| Renderers stripping raw HTML | No (shows plain text or drops tags) | Always flat |
+
 ## Accessibility
 
 A native `<details>` is a disclosure widget. According to MDN, the reader can toggle it by clicking, or by focusing it and pressing the space bar, and the contents of the element provide the accessible description for the `<summary>`. That is better than a hand-made toggle, but only if the label is useful. Write a summary that says what is inside, such as "Build steps for Linux", not "Click here" or "More". Keep the label short, since it is the only text visible when the section is closed.

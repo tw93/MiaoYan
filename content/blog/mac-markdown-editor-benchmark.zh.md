@@ -90,3 +90,25 @@ Obsidian 只能打开仓库里的文件，要先把 `notes` 文件夹作为仓�
 ## 看完这些数字该选哪个
 
 平时写笔记，几款的启动时间差不多，按自己喜欢的写法选就好，内存比较紧张的话，MacDown 3000 和妙言占得最少，经常要开几 MB 的大文件，先试 Obsidian。功能、价格和同步的比较见 [Mac 上怎么选 Markdown 编辑器](/zh/blog/markdown-editor-for-mac/)，开源协议和各自适合谁见 [Mac 开源 Markdown 编辑器](/zh/blog/open-source-markdown-editor-mac/)。
+
+## 常见问题
+
+### 打开普通笔记时，哪款 Mac Markdown 编辑器最快？
+
+在 M2 Pro 测试机上打开 12 KB 笔记，妙言 4.17.0 中位数 0.77 秒可用（窗口 0.52 秒出现），其后依次是 MacDown 3000（0.88 秒）、Obsidian（1.00 秒）、Typora（1.02 秒）、MarkText（1.14 秒）和 Zettlr（1.67 秒）。
+
+### 哪款占内存和磁盘空间最少？
+
+MacDown 3000 两项都最低（110 MB 内存、24 MB 安装体积），其次是妙言（147 MB 内存、44 MB 安装体积）。三款 Electron 编辑器（MarkText、Obsidian、Zettlr）安装体积在 450 MB 到 580 MB 之间，内存占用在 251 MB 到 439 MB 之间。
+
+### 打开 2 MB 的超大 Markdown 文件谁表现最好？
+
+Obsidian 打开 2 MB、23,529 行的文件只用了 1.05 秒、内存 295 MB，几乎和小笔记一样快。妙言用时 3.48 秒、内存 223 MB，MarkText 用时 9.22 秒、内存 1,989 MB，MacDown 3000 用时 10.36 秒、内存 1,563 MB。
+
+### 为什么 Typora 安装包只有 51 MB，内存却占了 306 MB？
+
+Typora 使用 macOS 自带的 WebKit 渲染文档，不用自带 Chromium 所以安装包很小，但打开文档时系统启动的 WebKit 辅助进程同样占用物理内存，合并统计后就是 306 MB。
+
+### 我怎么在自己电脑上复现这组测试？
+
+下载上文 `/assets/bench/2026-12-25/` 目录里的 `make-notes.py`、`edbench.swift` 和 `bench.py`，运行 `python3 make-notes.py notes` 生成完全相同的 12 KB 和 2 MB 测试文件，再用 `du -sk /Applications/<应用名>.app` 核对安装体积。

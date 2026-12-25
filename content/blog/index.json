@@ -2,7 +2,7 @@
   "posts": [
     {
       "slug": "markdown-editor-for-mac",
-      "date": "2026-10-19",
+      "date": "2026-09-10",
       "modified": "2026-12-25",
       "category": "writing",
       "en": {
@@ -16,7 +16,7 @@
     },
     {
       "slug": "markdown-cheat-sheet",
-      "date": "2026-10-19",
+      "date": "2026-09-11",
       "modified": "2026-12-25",
       "category": "writing",
       "en": {
@@ -30,7 +30,7 @@
     },
     {
       "slug": "latex-math-in-markdown",
-      "date": "2026-10-19",
+      "date": "2026-09-12",
       "modified": "2026-12-25",
       "category": "writing",
       "en": {
@@ -44,7 +44,7 @@
     },
     {
       "slug": "mermaid-diagrams-in-markdown",
-      "date": "2026-10-19",
+      "date": "2026-09-13",
       "modified": "2026-12-25",
       "category": "writing",
       "en": {
@@ -58,7 +58,7 @@
     },
     {
       "slug": "markdown-to-slides",
-      "date": "2026-10-19",
+      "date": "2026-09-14",
       "modified": "2026-12-25",
       "category": "writing",
       "en": {
@@ -72,7 +72,7 @@
     },
     {
       "slug": "markdown-to-pdf-mac",
-      "date": "2026-10-19",
+      "date": "2026-09-15",
       "modified": "2026-12-25",
       "category": "writing",
       "en": {
@@ -86,7 +86,7 @@
     },
     {
       "slug": "typora-alternative-mac",
-      "date": "2026-10-19",
+      "date": "2026-09-16",
       "modified": "2026-12-25",
       "category": "writing",
       "en": {
@@ -100,7 +100,7 @@
     },
     {
       "slug": "local-first-markdown-notes",
-      "date": "2026-10-19",
+      "date": "2026-09-17",
       "modified": "2026-12-25",
       "category": "notes",
       "en": {
@@ -114,7 +114,7 @@
     },
     {
       "slug": "sync-markdown-notes-across-devices",
-      "date": "2026-10-19",
+      "date": "2026-09-18",
       "modified": "2026-12-25",
       "category": "notes",
       "en": {
@@ -128,7 +128,7 @@
     },
     {
       "slug": "wikilinks-and-backlinks",
-      "date": "2026-10-19",
+      "date": "2026-09-19",
       "modified": "2026-12-25",
       "category": "notes",
       "en": {
@@ -142,7 +142,7 @@
     },
     {
       "slug": "markdown-notes-from-terminal",
-      "date": "2026-10-19",
+      "date": "2026-09-20",
       "modified": "2026-12-01",
       "category": "notes",
       "en": {
@@ -156,7 +156,7 @@
     },
     {
       "slug": "obsidian-alternative-mac",
-      "date": "2026-10-19",
+      "date": "2026-09-21",
       "modified": "2026-12-25",
       "category": "notes",
       "en": {
@@ -170,7 +170,7 @@
     },
     {
       "slug": "markdown-note-version-history",
-      "date": "2026-10-19",
+      "date": "2026-09-22",
       "modified": "2026-12-25",
       "category": "notes",
       "en": {
@@ -184,7 +184,7 @@
     },
     {
       "slug": "apple-notes-to-markdown",
-      "date": "2026-10-19",
+      "date": "2026-09-23",
       "modified": "2026-12-25",
       "category": "notes",
       "en": {
@@ -198,7 +198,7 @@
     },
     {
       "slug": "bear-alternative-mac",
-      "date": "2026-10-19",
+      "date": "2026-09-24",
       "modified": "2026-12-25",
       "category": "notes",
       "en": {
@@ -212,7 +212,7 @@
     },
     {
       "slug": "chinese-english-spacing",
-      "date": "2026-10-19",
+      "date": "2026-09-25",
       "modified": "2026-12-19",
       "category": "writing",
       "en": {
@@ -226,7 +226,7 @@
     },
     {
       "slug": "commonmark-vs-gfm",
-      "date": "2026-10-19",
+      "date": "2026-09-26",
       "modified": "2026-12-25",
       "category": "writing",
       "en": {
@@ -240,7 +240,7 @@
     },
     {
       "slug": "markdown-code-blocks",
-      "date": "2026-10-19",
+      "date": "2026-09-27",
       "modified": "2026-12-25",
       "category": "writing",
       "en": {
@@ -254,8 +254,8 @@
     },
     {
       "slug": "markdown-collapsible-sections",
-      "date": "2026-10-19",
-      "modified": "2026-12-25",
+      "date": "2026-09-28",
+      "modified": "2026-12-26",
       "category": "writing",
       "en": {
         "title": "Collapsible sections in Markdown and GitHub with details",
@@ -268,7 +268,7 @@
     },
     {
       "slug": "markdown-escape-characters",
-      "date": "2026-10-19",
+      "date": "2026-09-29",
       "modified": "2026-12-25",
       "category": "writing",
       "en": {
@@ -282,8 +282,8 @@
     },
     {
       "slug": "markdown-footnotes",
-      "date": "2026-10-19",
-      "modified": "2026-12-25",
+      "date": "2026-09-30",
+      "modified": "2026-12-26",
       "category": "writing",
       "en": {
         "title": "Markdown footnotes: syntax, support and fallbacks",
@@ -296,8 +296,8 @@
     },
     {
       "slug": "markdown-front-matter",
-      "date": "2026-10-19",
-      "modified": "2026-12-25",
+      "date": "2026-10-01",
+      "modified": "2026-12-26",
       "category": "writing",
       "en": {
         "title": "Markdown front matter: YAML, TOML and MiaoYan",
@@ -310,7 +310,7 @@
     },
     {
       "slug": "markdown-images",
-      "date": "2026-10-19",
+      "date": "2026-10-02",
       "modified": "2026-12-25",
       "category": "writing",
       "en": {
@@ -324,7 +324,7 @@
     },
     {
       "slug": "markdown-line-breaks",
-      "date": "2026-10-19",
+      "date": "2026-10-03",
       "modified": "2026-12-25",
       "category": "writing",
       "en": {
@@ -338,7 +338,7 @@
     },
     {
       "slug": "markdown-links-and-anchors",
-      "date": "2026-10-19",
+      "date": "2026-10-04",
       "modified": "2026-12-25",
       "category": "writing",
       "en": {
@@ -352,7 +352,7 @@
     },
     {
       "slug": "markdown-on-ipad",
-      "date": "2026-10-19",
+      "date": "2026-10-05",
       "modified": "2026-12-25",
       "category": "notes",
       "en": {
@@ -366,7 +366,7 @@
     },
     {
       "slug": "markdown-tables",
-      "date": "2026-10-19",
+      "date": "2026-10-06",
       "modified": "2026-12-25",
       "category": "writing",
       "en": {
@@ -380,7 +380,7 @@
     },
     {
       "slug": "markdown-task-lists",
-      "date": "2026-10-19",
+      "date": "2026-10-07",
       "modified": "2026-12-25",
       "category": "writing",
       "en": {
@@ -394,7 +394,7 @@
     },
     {
       "slug": "markmap-mind-maps",
-      "date": "2026-10-19",
+      "date": "2026-10-08",
       "modified": "2026-12-25",
       "category": "writing",
       "en": {
@@ -408,7 +408,7 @@
     },
     {
       "slug": "plantuml-in-markdown",
-      "date": "2026-10-19",
+      "date": "2026-10-09",
       "modified": "2026-12-25",
       "category": "writing",
       "en": {
@@ -422,7 +422,7 @@
     },
     {
       "slug": "what-is-markdown",
-      "date": "2026-10-19",
+      "date": "2026-10-10",
       "modified": "2026-12-25",
       "category": "writing",
       "en": {
@@ -436,7 +436,7 @@
     },
     {
       "slug": "markdown-horizontal-line",
-      "date": "2026-10-19",
+      "date": "2026-10-11",
       "modified": "2026-12-25",
       "category": "writing",
       "en": {
@@ -450,7 +450,7 @@
     },
     {
       "slug": "markdown-comments",
-      "date": "2026-10-19",
+      "date": "2026-10-12",
       "modified": "2026-12-25",
       "category": "writing",
       "en": {
@@ -464,7 +464,7 @@
     },
     {
       "slug": "markdown-bold-italic-strikethrough",
-      "date": "2026-10-19",
+      "date": "2026-10-13",
       "modified": "2026-12-25",
       "category": "writing",
       "en": {
@@ -478,7 +478,7 @@
     },
     {
       "slug": "markdown-underline-and-color",
-      "date": "2026-10-19",
+      "date": "2026-10-14",
       "modified": "2026-12-25",
       "category": "writing",
       "en": {
@@ -492,7 +492,7 @@
     },
     {
       "slug": "markdown-blockquotes-and-nested-lists",
-      "date": "2026-10-19",
+      "date": "2026-10-15",
       "modified": "2026-12-25",
       "category": "writing",
       "en": {
@@ -506,7 +506,7 @@
     },
     {
       "slug": "open-md-file-mac",
-      "date": "2026-10-19",
+      "date": "2026-10-16",
       "modified": "2026-12-25",
       "category": "notes",
       "en": {
@@ -520,7 +520,7 @@
     },
     {
       "slug": "markdown-to-html",
-      "date": "2026-10-19",
+      "date": "2026-10-17",
       "modified": "2026-12-25",
       "category": "writing",
       "en": {
@@ -534,7 +534,7 @@
     },
     {
       "slug": "markdown-to-word",
-      "date": "2026-10-19",
+      "date": "2026-10-18",
       "modified": "2026-12-25",
       "category": "writing",
       "en": {
@@ -1149,20 +1149,6 @@
       }
     },
     {
-      "slug": "compare-two-markdown-drafts",
-      "date": "2026-12-19",
-      "modified": "2026-12-19",
-      "category": "writing",
-      "en": {
-        "title": "Compare two Markdown drafts in the browser",
-        "description": "Paste the older draft and the newer draft into Markdown diff. The page marks added and removed lines, and highlights changed characters in Chinese and changed words in English, without uploading the text."
-      },
-      "zh": {
-        "title": "两份 Markdown 草稿怎么在浏览器里对比",
-        "description": "把旧稿和新稿贴进 Markdown diff。页面标出增删的行，中文按字、英文按词高亮改动，草稿不会被上传。"
-      }
-    },
-    {
       "slug": "apple-shortcuts-and-siri-markdown-notes",
       "date": "2026-12-01",
       "modified": "2026-12-25",
@@ -1178,7 +1164,7 @@
     },
     {
       "slug": "roam-research-alternative-mac",
-      "date": "2026-12-13",
+      "date": "2026-12-11",
       "modified": "2026-12-25",
       "category": "notes",
       "en": {
@@ -1192,7 +1178,7 @@
     },
     {
       "slug": "logseq-alternative-mac",
-      "date": "2026-12-13",
+      "date": "2026-12-12",
       "modified": "2026-12-25",
       "category": "notes",
       "en": {
@@ -1219,9 +1205,23 @@
       }
     },
     {
+      "slug": "compare-two-markdown-drafts",
+      "date": "2026-12-19",
+      "modified": "2026-12-26",
+      "category": "writing",
+      "en": {
+        "title": "Compare two Markdown drafts in the browser",
+        "description": "Compare two Markdown drafts in your browser with line alignment, inline CJK and word highlights, whitespace ignore, and unified diff copy."
+      },
+      "zh": {
+        "title": "两份 Markdown 草稿怎么在浏览器里对比",
+        "description": "把旧稿和新稿贴进 Markdown diff。页面标出增删的行，中文按字、英文按词高亮改动，草稿不会被上传。"
+      }
+    },
+    {
       "slug": "mac-markdown-editor-benchmark",
       "date": "2026-12-25",
-      "modified": "2026-12-25",
+      "modified": "2026-12-26",
       "category": "writing",
       "en": {
         "title": "Mac Markdown editor speed and memory, measured",

@@ -1674,6 +1674,7 @@ $$
 <p><strong>发往 GitHub.com</strong>，GitHub 网页端用 <a href="https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/writing-mathematical-expressions" target="_blank" rel="noopener">MathJax</a> 渲染公式并内置了 <code>mhchem</code>，README、Issue 和 PR 里都能直接写 <code>$\ce{...}$</code>；不过 GitHub 的行内公式如果混有多个下划线或反斜杠，偶尔会和 GFM 强调语法撞车，稳妥做法是改成独立成行的 <code>$$</code> 块，或者用 GitHub 支持的 <code>$`\ce{...}`$</code> 反引号包住。</p>
 <p><strong>浏览器在线预览</strong>，核心的 <code>katex.min.js</code> 本身不含 <code>\ce</code>，必须额外加载 <code>mhchem.min.js</code>。妙言客户端以及网页端的免费工具 <a href="/zh/tools/markdown-viewer/">Markdown 在线预览</a>、<a href="/zh/tools/markdown-to-word/">Markdown 转 Word</a> 和 <a href="/zh/tools/markdown-slides/">妙言 PPT</a> 都一起加载了 <code>mhchem.min.js</code>；遇到只挂了基础 <code>katex.min.js</code> 的第三方预览器时，再退回 <code>$\mathrm{H_2SO_4}$</code> 写法。</p>
 <p><strong>完全不支持公式的渠道</strong>，像邮件正文、RSS 阅读器或过滤脚本的内容后台，连基础 TeX 引擎都没有，这种场景直接退回原生 HTML 上下标写法（<code>H&lt;sub&gt;2&lt;/sub&gt;SO&lt;sub&gt;4&lt;/sub&gt;</code>、<code>SO&lt;sub&gt;4&lt;/sub&gt;&lt;sup&gt;2-&lt;/sup&gt;</code>），具体兼容范围见 <a href="/zh/blog/markdown-superscript-subscript/">Markdown 上标和下标怎么写</a>。</p>
+<p>想在线测试 <code>\ce</code>、<code>\pu</code> 并导出二倍高清 PNG，可以打开内置 <code>mhchem</code> 的 <a href="/zh/tools/latex-equation-editor/">LaTeX 公式编辑器</a>。</p>
 <p>妙言在 <a href="https://apps.apple.com/app/id6759252269" target="_blank" rel="noopener">App Store</a> 一次购买通用 Mac、iPhone 和 iPad，Mac 版源码托管在 <a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a>。</p>
 <h2 id="常见问题">常见问题</h2>
 <h3 id="为什么有的编辑器里写-ce-会报-undefined-control-sequence">为什么有的编辑器里写 <code>\ce</code> 会报 <code>Undefined control sequence</code>？</h3>
@@ -1698,7 +1699,7 @@ $$
   </aside>
   <nav class="blog-related" aria-labelledby="blog-related-title">
     <h2 class="blog-related-title" id="blog-related-title">继续阅读</h2>
-    <ul class="blog-related-list"><li><a href="/zh/blog/markdown-editor-for-mac/"><span class="blog-related-cat">Markdown 写作</span><span class="blog-related-name">Mac 上怎么选 Markdown 编辑器</span><span class="blog-related-meta">约 9 分钟</span></a></li><li><a href="/zh/blog/latex-matrices-and-cases-in-markdown/"><span class="blog-related-cat">Markdown 写作</span><span class="blog-related-name">Markdown 里的 LaTeX 矩阵、分段函数与多行对齐公式</span><span class="blog-related-meta">约 9 分钟</span></a></li><li><a href="/zh/blog/markdown-for-academic-writing/"><span class="blog-related-cat">Markdown 写作</span><span class="blog-related-name">用 Markdown 做学术写作：引用、公式与投稿导出</span><span class="blog-related-meta">约 10 分钟</span></a></li></ul>
+    <ul class="blog-related-list"><li><a href="/zh/blog/markdown-editor-for-mac/"><span class="blog-related-cat">Markdown 写作</span><span class="blog-related-name">Mac 上怎么选 Markdown 编辑器</span><span class="blog-related-meta">约 9 分钟</span></a></li><li><a href="/zh/blog/latex-matrices-and-cases-in-markdown/"><span class="blog-related-cat">Markdown 写作</span><span class="blog-related-name">Markdown 里的 LaTeX 矩阵、分段函数与多行对齐公式</span><span class="blog-related-meta">约 9 分钟</span></a></li><li><a href="/zh/blog/markdown-for-academic-writing/"><span class="blog-related-cat">Markdown 写作</span><span class="blog-related-name">用 Markdown 做学术写作：引用、公式与投稿导出</span><span class="blog-related-meta">约 11 分钟</span></a></li></ul>
   </nav>
 </main>
 </div>

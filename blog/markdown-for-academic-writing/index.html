@@ -1595,8 +1595,9 @@ $$
 <li>Raw <code>[@knuth1984]</code> in output means <code>--citeproc</code> <a href="https://pandoc.org/MANUAL.html#option--citeproc" target="_blank" rel="noopener">was omitted</a>; bold <code>(**knuth1984?)</code> means the key is missing or misspelled in <code>refs.bib</code>.</li>
 <li>Wide <code>$$...$$</code> formulas scroll horizontally in MiaoYan's preview, whereas PDF pages clip at the margin. Break long equations across lines with <code>\begin{aligned} ... \end{aligned}</code>.</li>
 <li>Bare <code>\begin{align}</code> stays plain text in MiaoYan; wrap <code>aligned</code> inside <code>$$...$$</code> so both KaTeX and Pandoc render it.</li>
-<li>Pandoc treats <code>```mermaid</code> fences as code unless a filter renders them; export SVG or PNG figures for Pandoc, or use MiaoYan's PDF export and <a href="/tools/markdown-to-word/">Markdown to Word</a> tool.</li>
+<li>Pandoc treats <code>```mermaid</code> fences as code unless a filter renders them; export SVG or PNG figures for Pandoc, or use MiaoYan's PDF export, <a href="/tools/markdown-to-pdf/">Markdown to PDF</a> and <a href="/tools/markdown-to-word/">Markdown to Word</a> tools.</li>
 </ol>
+<p>To check prose length without counting YAML front matter or code blocks, paste a draft into the <a href="/tools/markdown-word-counter/">Markdown Word Counter</a>.</p>
 <h2 id="faq">FAQ</h2>
 <h3 id="can-i-split-a-thesis-into-one-markdown-file-per-chapter">Can I split a thesis into one Markdown file per chapter?</h3>
 <p>Yes. Keep <code>01-intro.md</code>, <code>02-methods.md</code>, and sibling chapters in one folder for fast editing in MiaoYan, then compile them together (<code>pandoc metadata.yaml 01-intro.md 02-methods.md --citeproc -o thesis.pdf</code>) for unified citations and numbering.</p>
@@ -1620,7 +1621,7 @@ $$
   </aside>
   <nav class="blog-related" aria-labelledby="blog-related-title">
     <h2 class="blog-related-title" id="blog-related-title">Keep reading</h2>
-    <ul class="blog-related-list"><li><a href="/blog/markdown-editor-for-mac/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Choosing a Markdown editor for Mac</span><span class="blog-related-meta">9 min read</span></a></li><li><a href="/blog/chemical-formulas-in-markdown-mhchem/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Chemical formulas in Markdown with KaTeX mhchem: \ce and \pu</span><span class="blog-related-meta">6 min read</span></a></li><li><a href="/blog/compare-two-markdown-drafts/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Compare two Markdown drafts in the browser</span><span class="blog-related-meta">5 min read</span></a></li></ul>
+    <ul class="blog-related-list"><li><a href="/blog/markdown-editor-for-mac/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Choosing a Markdown editor for Mac</span><span class="blog-related-meta">9 min read</span></a></li><li><a href="/blog/chemical-formulas-in-markdown-mhchem/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Chemical formulas in Markdown with KaTeX mhchem: \ce and \pu</span><span class="blog-related-meta">6 min read</span></a></li><li><a href="/blog/compare-two-markdown-drafts/"><span class="blog-related-cat">Writing in Markdown</span><span class="blog-related-name">Compare two Markdown drafts in the browser</span><span class="blog-related-meta">6 min read</span></a></li></ul>
   </nav>
 </main>
 </div>

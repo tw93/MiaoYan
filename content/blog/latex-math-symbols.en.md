@@ -283,6 +283,8 @@ Dots between terms are `\ldots` on the baseline, as in `a_1, \ldots, a_n`, and `
 4. **A command shows as plain text.** The name is either not in KaTeX or has a typo. KaTeX 0.16.0 rejects `\mathbbm{1}`, `\mathds{1}` and `\usepackage{amsmath}`, while `\mathbb{1}` and `\bm{x}` work. When MiaoYan cannot parse a formula it shows the source, dollar signs included.
 5. **Dollar signs in prose.** Prices can start a formula; see the dollar section of [LaTeX math in Markdown](/blog/latex-math-in-markdown/).
 
+To test any symbol or export a single equation as a 2x PNG, open the [LaTeX Equation Editor](/tools/latex-equation-editor/).
+
 ## FAQ
 
 ### Why is my sum limit beside the symbol instead of above it?

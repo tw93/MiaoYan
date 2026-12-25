@@ -94,7 +94,7 @@ In MiaoYan, expect the table, task boxes, strikethrough and `www.example.com` au
 
 ## How other tools differ
 
-GitHub renders the GFM spec and its [documented syntax](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax) adds footnotes and the five alert types; the GFM spec itself notes that GitHub also post-processes and sanitizes the HTML. Other editors each choose their own extensions and change them between releases, so the test file above is the reliable way to learn what a given tool does. For choosing an editor, see [Choosing a Markdown editor for Mac](/blog/markdown-editor-for-mac/).
+GitHub renders the GFM spec and its [documented syntax](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax) adds footnotes and the five alert types; the GFM spec itself notes that GitHub also post-processes and sanitizes the HTML. Other editors each choose their own extensions and change them between releases, so the test file above is the reliable way to learn what a given tool does. To inspect generated markup quickly, paste a sample into [Markdown to HTML](/tools/markdown-to-html/). For choosing an editor, see [Choosing a Markdown editor for Mac](/blog/markdown-editor-for-mac/).
 
 ## FAQ
 

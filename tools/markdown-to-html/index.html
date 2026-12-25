@@ -1595,6 +1595,40 @@ flowchart LR
 <h2 id="fragment-or-standalone-page">Fragment or standalone page</h2>
 <p>Paste Markdown or open a local <code>.md</code> file on the left and get clean HTML on the right immediately. By default, the tool outputs a semantic HTML fragment (<code>&lt;h1&gt;</code>, <code>&lt;p&gt;</code>, <code>&lt;ul&gt;</code>, <code>&lt;table&gt;</code>, <code>&lt;pre&gt;&lt;code&gt;</code>) ready to drop into a CMS, blog template, or email body.</p>
 <p>Turn on Full page to wrap the output in a self-contained <code>&lt;!doctype html&gt;</code> file with MiaoYan's warm paper stylesheets inlined, and switch to Preview at any time to check how the rendered HTML looks before copying or downloading.</p>
+<h2 id="mode-comparison">Mode comparison</h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Output</th>
+<th>Best for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fragment (default)</td>
+<td>Body markup only, no <code>&lt;html&gt;</code> or <code>&lt;style&gt;</code></td>
+<td>CMS blocks, static site templates, docs snippets</td>
+</tr>
+<tr>
+<td>Full page</td>
+<td>Standalone <code>&lt;!doctype html&gt;</code> with inlined MiaoYan CSS</td>
+<td>Sharing a single <code>.html</code> file that opens cleanly anywhere</td>
+</tr>
+<tr>
+<td><a href="/tools/markdown-to-wechat/">Markdown to WeChat</a></td>
+<td>Inline <code>style=""</code> on every element, external links moved to footnotes</td>
+<td>WeChat Official Accounts and strict email editors</td>
+</tr>
+</tbody>
+</table>
+<h2 id="how-markdown-is-converted">How Markdown is converted</h2>
+<ul>
+<li><strong>Safe escaping.</strong> The converter runs with raw HTML disabled (<code>html: false</code>) so pasted <code>&lt;script&gt;</code> or stray tags are escaped as text instead of executed.</li>
+<li><strong>Auto-linked URLs and code highlighting.</strong> Bare <code>https://</code> URLs become links (<code>linkify: true</code>), and fenced code blocks with a language tag are highlighted with <code>highlight.js</code>.</li>
+<li><strong>Clean metadata.</strong> A leading YAML frontmatter block (<code>--- ... ---</code>) is stripped automatically before conversion.</li>
+</ul>
+<p>If you also need command-line conversion with Pandoc or want to compare how MiaoYan's Mac app exports HTML, read <a href="/blog/markdown-to-html/">Markdown to HTML</a> and <a href="/blog/commonmark-vs-gfm/">CommonMark vs GFM</a>.</p>
 <section class="faq tool-faq"><h2 id="faq">FAQ</h2><details><summary><span>What is the difference between Fragment and Full page mode?</span></summary><p>Fragment mode outputs only the clean body markup with no <code>&lt;html&gt;</code> or <code>&lt;style&gt;</code> tags, which fits static site generators, CMS blocks and newsletters. Full page mode produces a standalone <code>.html</code> file with MiaoYan's typography styles embedded so it opens nicely on its own in any browser.</p></details><details><summary><span>Does it strip YAML frontmatter?</span></summary><p>Yes. Leading YAML frontmatter (<code>--- ... ---</code>) is removed automatically so metadata does not leak into the generated HTML.</p></details><details><summary><span>Is raw HTML inside Markdown executed?</span></summary><p>No. Raw HTML tags in Markdown are escaped for safety, and the preview iframe runs without scripts. Everything stays inside your browser.</p></details></section>
 
   </div>

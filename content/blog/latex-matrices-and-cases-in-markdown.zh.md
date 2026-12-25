@@ -137,7 +137,7 @@ $$
 
 妙言不需要敲 `\\\\`，在交给 `cmark-gfm` 解析之前，应用里的 `protectMarkdownMath` 预处理会先一步扫出代码块和行内代码，再定位成对闭合的数学定界符，把公式里的字符编码保护起来，让 `\\`、`\{`、`}`、`_` 和 `|` 绕过 Markdown 的转义与斜体规则原样抵达 KaTeX；同时给公式内部的换行打上标记，不管你在设置（`⌘,`）的编辑器页里把“换行方式”设成“每次换行”还是“GitHub 风格”，多行矩阵和分段函数排出来都完全一致。
 
-从 V4.12.0 起，妙言在 Mac、iPhone 和 iPad 里离线内置了 KaTeX 0.16.47，超出正文宽度的宽矩阵会在自己的容器里左右滑动，不会被页面边缘硬截断；只有打印和导出 PDF 没法滑动，导出前记得先把超宽推导用 `aligned` 拆行。手头没装客户端时，可以把公式贴进在线的 [Markdown 在线预览](/zh/tools/markdown-viewer/) 直接看排版效果，要是交作业或写材料得交 `.docx`，丢进 [Markdown 转 Word](/zh/tools/markdown-to-word/) 就能把 KaTeX 生成的 MathML 直接转成 Word 原生可点击修改的公式对象，不会糊成死图片。妙言可在 [App Store](https://apps.apple.com/app/id6759252269) 一次购买覆盖 Mac、iPhone 和 iPad，Mac 版源码开源在 [GitHub](https://github.com/tw93/MiaoYan)。
+从 V4.12.0 起，妙言在 Mac、iPhone 和 iPad 里离线内置了 KaTeX 0.16.47，超出正文宽度的宽矩阵会在自己的容器里左右滑动，不会被页面边缘硬截断；只有打印和导出 PDF 没法滑动，导出前记得先把超宽推导用 `aligned` 拆行。手头没装客户端时，可以把公式贴进在线的 [LaTeX 公式编辑器](/zh/tools/latex-equation-editor/) 或 [Markdown 在线预览](/zh/tools/markdown-viewer/) 直接看排版效果，要是交作业或写材料得交 `.docx`，丢进 [Markdown 转 Word](/zh/tools/markdown-to-word/) 就能把 KaTeX 生成的 MathML 直接转成 Word 原生可点击修改的公式对象，不会糊成死图片。妙言可在 [App Store](https://apps.apple.com/app/id6759252269) 一次购买覆盖 Mac、iPhone 和 iPad，Mac 版源码开源在 [GitHub](https://github.com/tw93/MiaoYan)。
 
 ## 常见问题
 
