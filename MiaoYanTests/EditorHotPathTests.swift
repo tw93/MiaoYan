@@ -334,7 +334,7 @@ final class EditorHotPathTests: XCTestCase {
     /// jumped up to the previous line. `/img` still takes its slash with it.
     @MainActor
     func testTemplateExpansionKeepsTheLineItWasTypedOn() throws {
-        for (typed, kept) in [("img", "intro\n"), ("/img", "intro\n"), ("a/img", "intro\na")] {
+        for (typed, kept) in [("img", "intro\n"), ("/img", "intro\n"), ("看/img", "intro\n看")] {
             let body = "intro\n\(typed)\nafter\n"
             let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 480, height: 320))
             editor.publishStorage(NSAttributedString(string: body), owner: nil)

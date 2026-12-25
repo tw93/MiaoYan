@@ -449,6 +449,16 @@ final class TableEditingTests: XCTestCase {
         XCTAssertEqual(pipe.usingColorSpace(.sRGB), word.usingColorSpace(.sRGB))
     }
 
+    @MainActor
+    func testAPathIsNotATemplateButAWordAfterASlashIs() throws {
+        for (text, expands) in [("src/img", false), ("../table", false), ("/img", true), ("img", true), ("看图/img", true), ("a /img", true)] {
+            let editor = EditTextView(frame: NSRect(x: 0, y: 0, width: 400, height: 200))
+            editor.string = text
+            editor.setSelectedRange(NSRange(location: (text as NSString).length, length: 0))
+            XCTAssertEqual(editor.handleShortcutExpansion(), expands, text)
+        }
+    }
+
     /// The first header is selected and the rows under it are as wide as the
     /// headers, in every language's words.
     @MainActor

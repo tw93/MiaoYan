@@ -139,6 +139,9 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
     }
     // Tracks whether the last ESC key press was consumed by the IME
     var shouldIgnoreEscapeNavigation = false
+    /// Escape went down in the editor. A panel over it (Quick Open, the find
+    /// bar) closes on the key down, and only the key up reaches the editor.
+    private var isEscapeDown = false
     // Coalesce identical back-to-back appearance callbacks without dropping a real dark/light flip.
     private var lastAppearanceChangeTime: TimeInterval = 0
     private var lastAppliedAppearanceState: (isDark: Bool, type: AppearanceType)?
@@ -1350,6 +1353,7 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
         if handleWikilinkCompletionKeyDown(event) { return }
 
         if event.keyCode == kVK_Escape {
+            isEscapeDown = true
             if hasMarkedText() {
                 shouldIgnoreEscapeNavigation = true
                 super.keyDown(with: event)
@@ -1519,7 +1523,9 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
 
     override func keyUp(with event: NSEvent) {
         if event.keyCode == kVK_Escape {
-            if shouldIgnoreEscapeNavigation {
+            let beganHere = isEscapeDown
+            isEscapeDown = false
+            if shouldIgnoreEscapeNavigation || !beganHere {
                 shouldIgnoreEscapeNavigation = false
                 super.keyUp(with: event)
                 return

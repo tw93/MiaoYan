@@ -278,4 +278,45 @@ final class MainWindowKeysTests: XCTestCase {
         XCTAssertLessThan(try brightness(at: 8), 0.5)
         XCTAssertGreaterThan(try brightness(at: 100), 0.85, "the fill stays")
     }
+
+    /// The panel closes as Escape goes down, so the editor gets the key up
+    /// alone; it moved the focus to the note list.
+    @MainActor
+    func testEscapeThatBeganElsewhereLeavesTheEditorFocused() throws {
+        try withListedNotes { vc, window in
+            window.makeFirstResponder(vc.editArea)
+            func escape(_ type: NSEvent.EventType) throws -> NSEvent {
+                try XCTUnwrap(
+                    NSEvent.keyEvent(
+                        with: type, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                        characters: "\u{1B}", charactersIgnoringModifiers: "\u{1B}", isARepeat: false, keyCode: UInt16(kVK_Escape)))
+            }
+            vc.editArea.keyUp(with: try escape(.keyUp))
+            XCTAssertTrue(window.firstResponder === vc.editArea)
+            vc.editArea.keyDown(with: try escape(.keyDown))
+            vc.editArea.keyUp(with: try escape(.keyUp))
+            XCTAssertTrue(window.firstResponder === vc.notesTableView, "pressed in the editor it still goes to the list")
+        }
+    }
+
+    /// `---` anywhere made a note slides, and a new type size left it in the
+    /// source.
+    @MainActor
+    func testANewTypeSizeKeepsThePreviewOfANoteWithATable() throws {
+        try withListedNotes { vc, _ in
+            let note = try XCTUnwrap(EditTextView.note)
+            note.content = NSMutableAttributedString(string: "| a |\n| --- |\n| b |\n")
+            defer { note.discardPendingSave() }
+            vc.enablePreview()
+            for _ in 0..<50 where vc.editArea.markdownView?.pageStyleIsCurrent != true || vc.editArea.markdownView?.hasLoadedTemplate != true { settle() }
+            let sizes = (UserDefaultsManagement.fontSize, UserDefaultsManagement.previewFontSize)
+            defer { (UserDefaultsManagement.fontSize, UserDefaultsManagement.previewFontSize) = sizes }
+            vc.adjustFontSize(by: 1)
+            for _ in 0..<8 {
+                settle()
+                XCTAssertTrue(vc.sessionPreviewMode)
+            }
+            XCTAssertEqual(vc.editArea.markdownView?.pageStyleIsCurrent, true)
+        }
+    }
 }

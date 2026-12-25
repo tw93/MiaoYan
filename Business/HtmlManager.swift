@@ -323,7 +323,6 @@ class HtmlManager {
 
     // Constants
     private static let cdnBaseURL = "https://cdn.miaoyan.app/Resources"
-    private static let imgTagMinLength = 26
     private static let imageNotFoundPlaceholder =
         // Two literals: SwiftLint's ignores_urls drops the URL from the line
         // length on macOS only, so as one line it failed the Linux lint job.
@@ -1274,9 +1273,17 @@ class HtmlManager {
             matchRanges.append(contentsOf: matches.map { $0.range })
         }
 
-        matchRanges.sort { $0.location > $1.location }
+        // The outermost of two that overlap: `<br></br>` matches both patterns,
+        // and replacing it twice cut the first placeholder in half.
+        matchRanges.sort { $0.location == $1.location ? $0.length > $1.length : $0.location < $1.location }
+        var end = 0
+        matchRanges = matchRanges.filter { range in
+            guard range.location >= end else { return false }
+            end = NSMaxRange(range)
+            return true
+        }
 
-        for range in matchRanges {
+        for range in matchRanges.reversed() {
             guard range.location + range.length <= content.utf16.count,
                 let swiftRange = Range(range, in: content)
             else { continue }
@@ -1312,24 +1319,38 @@ class HtmlManager {
         return restoredContent
     }
 
-    static func adjustCursorForProtectedContent(cursor: Int, original: String, protected: String) -> Int {
-        let lengthDiff = protected.count - original.count
-        return max(0, min(cursor + lengthDiff, protected.count))
+    /// The caret at `cursor` in the text the placeholders stand for, as an
+    /// offset into `protected`. Only the tags before it move it; all offsets
+    /// are UTF-16, as Prettier's and the text view's are.
+    static func cursorInProtected(_ cursor: Int, protected: String, placeholders: [String: String]) -> Int {
+        var shift = 0
+        for (range, tagLength) in placeholderRanges(in: protected, placeholders: placeholders) {
+            let start = range.location + shift
+            if cursor <= start { break }
+            if cursor < start + tagLength { return range.location + min(cursor - start, range.length) }
+            shift += tagLength - range.length
+        }
+        return max(0, min(cursor - shift, (protected as NSString).length))
     }
 
-    static func adjustCursorAfterRestore(originalOffset: Int, protected: String, restored: String) -> Int {
-        let lengthDiff = restored.count - protected.count
-        var adjustedOffset = originalOffset + lengthDiff
-
-        adjustedOffset = max(0, min(adjustedOffset, restored.count))
-
-        if adjustedOffset <= imgTagMinLength && restored.hasPrefix("<img") {
-            if let endIndex = restored.firstIndex(of: ">") {
-                let tagEndPosition = restored.distance(from: restored.startIndex, to: endIndex) + 1
-                adjustedOffset = max(adjustedOffset, tagEndPosition)
-            }
+    /// The way back: `cursor` in `formatted`, which still holds placeholders,
+    /// as an offset into the text with its tags restored.
+    static func cursorInRestored(_ cursor: Int, formatted: String, placeholders: [String: String]) -> Int {
+        var shift = 0
+        for (range, tagLength) in placeholderRanges(in: formatted, placeholders: placeholders) {
+            if cursor <= range.location { break }
+            if cursor < NSMaxRange(range) { return range.location + shift + min(cursor - range.location, tagLength) }
+            shift += tagLength - range.length
         }
+        return max(0, cursor + shift)
+    }
 
-        return adjustedOffset
+    private static func placeholderRanges(in text: String, placeholders: [String: String]) -> [(range: NSRange, tagLength: Int)] {
+        let text = text as NSString
+        return placeholders.compactMap { placeholder, tag in
+            let range = text.range(of: placeholder)
+            return range.location == NSNotFound ? nil : (range, (tag as NSString).length)
+        }
+        .sorted { $0.range.location < $1.range.location }
     }
 }

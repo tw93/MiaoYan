@@ -147,6 +147,12 @@ extension EditTextView {
             return nil
         }
 
+        // `src/img` and `../img` are paths. Words written without spaces run
+        // straight into the slash, so only a Latin character before it counts.
+        if components.count > 1, let before = components[components.count - 2].last, before.isASCII, !before.isWhitespace {
+            return nil
+        }
+
         return lastComponent
     }
 

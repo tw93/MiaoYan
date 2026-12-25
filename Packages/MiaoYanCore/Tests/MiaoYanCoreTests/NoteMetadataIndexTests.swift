@@ -34,6 +34,7 @@ final class NoteMetadataIndexTests: XCTestCase {
         let first = "---\ntags:\n  - Design\n  - iOS\n---\nBody"
         let second = "Notes for #ios and #mac"
         XCTAssertEqual(NoteMetadataIndex.extractTags(from: first), ["Design", "iOS"])
+        XCTAssertEqual(NoteMetadataIndex.extractTags(from: "看\u{FF08}#灵感\u{FF09}和《#书》、#笔记"), ["灵感", "书", "笔记"])
         let top = NoteMetadataIndex.topTags(in: [first, second], limit: 5)
         XCTAssertEqual(top.first?.lowercased(), "ios")
         XCTAssertEqual(top.count, 3)

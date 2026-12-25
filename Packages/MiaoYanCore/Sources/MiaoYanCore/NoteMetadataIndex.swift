@@ -84,12 +84,44 @@ public enum NoteMetadataIndex {
     private static let inlineCodeRegex = try? NSRegularExpression(pattern: #"`+[^`\r\n]+`+"#)
     private static let markdownLinkDestRegex = try? NSRegularExpression(pattern: #"\]\([^\)\r\n]*\)"#)
     private static let bareURLRegex = try? NSRegularExpression(pattern: #"https?://[^\s\)\]>]+"#, options: [.caseInsensitive])
-    private static let fullWidthTagDelimiters = "\u{FF0C}。\u{FF1B}\u{FF1A}\u{FF01}\u{FF1F}「」『』【】"
+    private static let fullWidthTagDelimiters = "\u{FF0C}。\u{FF1B}\u{FF1A}\u{FF01}\u{FF1F}、「」『』【】《》〈〉〔〕\u{FF08}\u{FF09}\u{201C}\u{201D}\u{2018}\u{2019}"
     private static let inlineTagRegex = try? NSRegularExpression(
         pattern: #"(?:^|(?<=[\s\(\[\{,;:\#(fullWidthTagDelimiters)]))#([\p{L}\p{M}\p{N}_-]+(?:/[\p{L}\p{M}\p{N}_-]+)*)"#)
     private static let sixLetterHexWords: Set<String> = [
         "accede", "beaded", "bedded", "decade", "deface", "efface", "facade",
     ]
+
+    /// The end of the inline `#tag` that starts at `index`, nil when none does,
+    /// for the Mac's Clean Typography, which leaves a tag as written.
+    public static func inlineTagEnd(in characters: [Character], at index: Int) -> Int? {
+        guard characters.indices.contains(index), characters[index] == "#" else { return nil }
+        if index > 0 {
+            let before = characters[index - 1]
+            guard before.isWhitespace || "([{,;:".contains(before) || fullWidthTagDelimiters.contains(before) else { return nil }
+        }
+        func isTagCharacter(_ c: Character) -> Bool {
+            c == "_" || c == "-"
+                || c.unicodeScalars.allSatisfy {
+                    switch $0.properties.generalCategory {
+                    case .uppercaseLetter, .lowercaseLetter, .titlecaseLetter, .modifierLetter, .otherLetter, .nonspacingMark, .spacingMark,
+                        .enclosingMark, .decimalNumber, .letterNumber, .otherNumber:
+                        return true
+                    default: return false
+                    }
+                }
+        }
+        var end = index + 1
+        while end < characters.count {
+            if isTagCharacter(characters[end]) {
+                end += 1
+            } else if characters[end] == "/", end > index + 1, end + 1 < characters.count, isTagCharacter(characters[end + 1]) {
+                end += 1
+            } else {
+                break
+            }
+        }
+        return end > index + 1 ? end : nil
+    }
 
     /// Extracts deduplicated tags from YAML frontmatter (`tags:`) and inline
     /// `#tag` / `#parent/child` tokens outside fenced/inline code, headings,

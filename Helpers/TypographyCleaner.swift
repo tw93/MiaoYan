@@ -1,4 +1,5 @@
 import Foundation
+import MiaoYanCore
 
 /// Pure-string typography cleanup for CJK/Latin mixed markdown, aimed at text
 /// pasted from AI tools: pangu spacing, punctuation width normalization, stray
@@ -122,6 +123,21 @@ enum TypographyCleaner {
         }
 
         return output.joined(separator: "\n")
+    }
+
+    /// Where the caret at `offset` in `text` stands in `cleaned`: after the
+    /// same words, whatever was added or taken out above them.
+    static func caret(_ offset: Int, in text: String, cleaned: String) -> Int {
+        let source = text as NSString
+        let offset = min(offset, source.length)
+        guard offset > 0 else { return 0 }
+        let lineStart = source.lineRange(for: NSRange(location: offset, length: 0)).location
+        // At the start of a line the lines above are measured with a word
+        // after them, or a blank line that stays would not count.
+        let atLineStart = lineStart == offset && offset < source.length && source.character(at: offset) != 0x0A
+        let above = source.substring(to: offset)
+        let length = (clean(atLineStart ? above + "x" : above) as NSString).length - (atLineStart ? 1 : 0)
+        return max(0, min(length, (cleaned as NSString).length))
     }
 
     // MARK: - Fences
@@ -305,6 +321,15 @@ enum TypographyCleaner {
                 } else {
                     noWikilinkClose = true
                 }
+            }
+
+            // Tag: a space inside `#AI笔记` ends the tag at `#AI`.
+            if c == "#", let end = NoteMetadataIndex.inlineTagEnd(in: chars, at: i) {
+                flushPlain(upTo: i)
+                segments.append(Segment(text: String(chars[i..<end]), isProtected: true, isInlineCode: false))
+                plainStart = end
+                i = end
+                continue
             }
 
             // Link / image target: "](" up to the matching ")".

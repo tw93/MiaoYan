@@ -220,4 +220,50 @@ final class TypographyCleanerTests: XCTestCase {
         let once = TypographyCleaner.clean(messy)
         XCTAssertEqual(TypographyCleaner.clean(once), once)
     }
+
+    /// A space put inside a tag ended it there: `#2026复盘` lost its tag, as a
+    /// number alone is none.
+    func testATagStaysAsWritten() {
+        for text in ["#AI笔记 今天", "#2026复盘 内容", "- #项目A计划/第2期", "看 #读书2024笔记\u{FF0C}很好"] {
+            XCTAssertEqual(TypographyCleaner.clean(text), text)
+        }
+        XCTAssertEqual(TypographyCleaner.clean("代码#AI笔记"), "代码#AI 笔记", "no tag starts inside a word")
+    }
+
+    /// The caret kept its number, not its place, so every space added above
+    /// moved it back by one.
+    func testTheCaretStaysAfterTheSameWords() {
+        let text = "使用Swift开发\n\n\n\n第3章共10节\n尾行"
+        let cleaned = TypographyCleaner.clean(text)
+        for word in ["开发", "第", "章共", "尾行"] {
+            XCTAssertEqual(
+                TypographyCleaner.caret((text as NSString).range(of: word).location + 1, in: text, cleaned: cleaned),
+                (cleaned as NSString).range(of: word).location + 1, word)
+        }
+        XCTAssertEqual(
+            TypographyCleaner.caret((text as NSString).range(of: "第").location, in: text, cleaned: cleaned),
+            (cleaned as NSString).range(of: "第").location, "the start of a line under blank ones")
+    }
+
+    // MARK: - Format (Prettier)
+
+    func testOverlappingHTMLTagsComeBackWhole() {
+        for text in ["a <br></br> b", "x <img src=\"a\"></img> y", "<div>hi</div> <br> <u>x</u>"] {
+            let (protected, placeholders) = HtmlManager.protectHTMLTags(in: text)
+            XCTAssertEqual(HtmlManager.restoreHTMLTags(in: protected, with: placeholders), text)
+        }
+    }
+
+    /// The length of every tag, those under the caret included, used to be
+    /// added to the caret, counted in characters beside UTF-16 offsets.
+    func testTheCaretIsMovedOnlyByTheTagsBeforeIt() {
+        let text = "😀 one <br> two <img src=\"a-long-address.png\"> three"
+        let (protected, placeholders) = HtmlManager.protectHTMLTags(in: text)
+        for word in ["one", "two", "three"] {
+            let caret = (text as NSString).range(of: word).location
+            let inside = HtmlManager.cursorInProtected(caret, protected: protected, placeholders: placeholders)
+            XCTAssertEqual(inside, (protected as NSString).range(of: word).location, word)
+            XCTAssertEqual(HtmlManager.cursorInRestored(inside, formatted: protected, placeholders: placeholders), caret, word)
+        }
+    }
 }

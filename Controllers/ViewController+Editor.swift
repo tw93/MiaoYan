@@ -5,7 +5,6 @@ import Prettier
 import PrettierMarkdown
 
 struct MarkdownFormatOutput: Sendable {
-    let protectedContent: String
     let placeholders: [String: String]
     let formattedString: String
     let cursorOffset: Int
@@ -33,7 +32,7 @@ actor MarkdownFormatWorker {
         }
 
         let (protectedContent, placeholders) = HtmlManager.protectHTMLTags(in: content)
-        let adjustedCursor = HtmlManager.adjustCursorForProtectedContent(cursor: cursor, original: content, protected: protectedContent)
+        let adjustedCursor = HtmlManager.cursorInProtected(cursor, protected: protectedContent, placeholders: placeholders)
         let result = getFormatter().format(protectedContent, withCursorAtLocation: adjustedCursor)
 
         if Task.isCancelled {
@@ -43,7 +42,6 @@ actor MarkdownFormatWorker {
         switch result {
         case .success(let formatResult):
             return MarkdownFormatOutput(
-                protectedContent: protectedContent,
                 placeholders: placeholders,
                 formattedString: formatResult.formattedString,
                 cursorOffset: formatResult.cursorOffset
@@ -970,6 +968,11 @@ extension ViewController {
             newContent = restoredContent.removeLastNewLine()
         }
 
+        let caret =
+            newContent == content
+            ? editArea.selectedRange().location
+            : HtmlManager.cursorInRestored(output.cursorOffset, formatted: output.formattedString, placeholders: output.placeholders)
+
         guard editArea.replaceWholeBuffer(with: newContent, note: note) else {
             isFormatting = false
             updateFormatButtonState(isFormatting: false)
@@ -977,8 +980,7 @@ extension ViewController {
             return
         }
 
-        let adjustedCursorOffset = HtmlManager.adjustCursorAfterRestore(originalOffset: output.cursorOffset, protected: output.protectedContent, restored: newContent)
-        editArea.setSelectedRange(NSRange(location: adjustedCursorOffset, length: 0))
+        editArea.setSelectedRange(NSRange(location: min(caret, (newContent as NSString).length), length: 0))
         formatContent = newContent
         note.save(attributed: editArea.attributedString())
 
@@ -1034,7 +1036,7 @@ extension ViewController {
         editArea.insertText(cleaned, replacementRange: NSRange(location: 0, length: (editArea.string as NSString).length))
         editArea.saveTextStorageContent(to: note)
         note.save()
-        editArea.setSelectedRange(NSRange(location: min(cursor, (cleaned as NSString).length), length: 0))
+        editArea.setSelectedRange(NSRange(location: TypographyCleaner.caret(cursor, in: content, cleaned: cleaned), length: 0))
         formatContent = cleaned
         restoreEditorScrollPosition(top)
         toast(message: I18n.str("Typography cleaned up"), style: .success)
@@ -1389,8 +1391,10 @@ extension ViewController {
         toast(message: String(format: I18n.str("Font size: %d"), size), style: .info)
     }
 
+    /// The View menu's target is the storyboard's stand-in controller, so the
+    /// window's own does the work.
     @IBAction func toggleMagicPPT(_ sender: Any) {
-        toggleMagicPPT()
+        (ViewController.shared() ?? self).toggleMagicPPT()
     }
 
     @IBAction func formatText(_ sender: NSButton) {
