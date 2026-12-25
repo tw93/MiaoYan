@@ -129,7 +129,7 @@
 "Version History" = "Historique des versions";
 "Current Version" = "Version actuelle";
 "Restore to This Version" = "Restaurer cette version";
-"Restored to version from %@" = "Version du %@ restaurée";
+"Restored to version from %@" = "Version restaurée : %@";
 "No Version History" = "Aucun historique des versions";
 "Words" = "Mots";
 "Characters" = "Caractères";

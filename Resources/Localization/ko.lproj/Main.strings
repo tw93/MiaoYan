@@ -41,7 +41,7 @@
 "6dh-zS-Vam.title" = "실행 복귀";
 
 /* Class = "NSMenuItem"; title = "Shift Right"; ObjectID = "6f5-hD-IGa"; */
-"6f5-hD-IGa.title" = "오른쪽으로 이동";
+"6f5-hD-IGa.title" = "들여쓰기";
 
 /* Class = "NSMenuItem"; title = "Underline"; ObjectID = "6nc-Nb-dtR"; */
 "6nc-Nb-dtR.title" = "밑줄체";
@@ -173,7 +173,7 @@
 "IQv-IB-iLA.title" = "MiaoYan";
 
 /* Class = "NSMenuItem"; title = "Shift Left"; ObjectID = "Iba-Po-ajH"; */
-"Iba-Po-ajH.title" = "왼쪽으로 이동";
+"Iba-Po-ajH.title" = "내어쓰기";
 
 /* Class = "NSMenuItem"; title = "Show Info"; ObjectID = "IcI-sb-NY5"; */
 "IcI-sb-NY5.title" = "정보 가져오기";

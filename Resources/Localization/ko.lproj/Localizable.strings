@@ -143,7 +143,7 @@
 "All Fonts" = "모든 서체";
 "Not installed" = "설치되지 않음";
 "Install the font first" = "먼저 서체를 설치하십시오";
-"MiaoYan does not bundle this font. Double-click the downloaded file to install it, and MiaoYan switches to it on its own. Personal non-commercial use is free; commercial work needs a license from Tsanger." = "이 서체는 MiaoYan에 포함되어 있지 않습니다. 다운로드한 파일을 이중 클릭하여 설치하면 MiaoYan에 자동으로 적용됩니다. 개인적, 비상업적 사용은 무료이며 상업적으로 사용하려면 Tsanger의 라이선스가 필요합니다.";
+"MiaoYan does not bundle this font. Double-click the downloaded file to install it, and MiaoYan switches to it on its own. Personal non-commercial use is free; commercial work needs a license from Tsanger." = "이 서체는 MiaoYan에 포함되어 있지 않습니다. 다운로드한 파일을 두 번 클릭하여 설치하면 MiaoYan에 자동으로 적용됩니다. 개인적, 비상업적 사용은 무료이며 상업적으로 사용하려면 Tsanger의 라이선스가 필요합니다.";
 "Download Font" = "서체 다운로드";
 "Chinese" = "중국어";
 "Latin" = "라틴 문자";
@@ -176,11 +176,11 @@
 "Restart" = "다시 시작";
 "Change" = "변경";
 "Follow the system, or stay light or dark" = "시스템 설정을 따르거나 라이트 또는 다크로 유지";
-"Takes effect after MiaoYan restarts" = "MiaoYan을 다시 시작하면 적용됩니다";
+"Takes effect after MiaoYan restarts" = "MiaoYan을 다시 시작하면 적용";
 "Button Display" = "버튼 표시";
 "When the title bar buttons show" = "제목 막대의 버튼을 표시할 시점";
 "Activate Shortcut" = "활성화 단축키";
-"Bring MiaoYan to the front from any app" = "어느 앱에서든 MiaoYan을 맨 앞으로 가져옵니다";
+"Bring MiaoYan to the front from any app" = "어느 앱에서든 MiaoYan을 맨 앞으로 가져오기";
 "Default Mode" = "기본 모드";
 "Write alone, or with the preview beside it" = "편집기만 표시하거나 옆에 미리보기를 함께 표시";
 "Split" = "분할";

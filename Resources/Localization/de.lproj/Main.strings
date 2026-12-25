@@ -41,7 +41,7 @@
 "6dh-zS-Vam.title" = "Wiederholen";
 
 /* Class = "NSMenuItem"; title = "Shift Right"; ObjectID = "6f5-hD-IGa"; */
-"6f5-hD-IGa.title" = "Nach rechts einrücken";
+"6f5-hD-IGa.title" = "Einzug erhöhen";
 
 /* Class = "NSMenuItem"; title = "Underline"; ObjectID = "6nc-Nb-dtR"; */
 "6nc-Nb-dtR.title" = "Unterstrichen";
@@ -173,7 +173,7 @@
 "IQv-IB-iLA.title" = "MiaoYan";
 
 /* Class = "NSMenuItem"; title = "Shift Left"; ObjectID = "Iba-Po-ajH"; */
-"Iba-Po-ajH.title" = "Nach links einrücken";
+"Iba-Po-ajH.title" = "Einzug verringern";
 
 /* Class = "NSMenuItem"; title = "Show Info"; ObjectID = "IcI-sb-NY5"; */
 "IcI-sb-NY5.title" = "Informationen";
@@ -350,7 +350,7 @@
 "Xz5-n4-O0W.title" = "Suchen …";
 
 /* Class = "NSMenuItem"; title = "Find and Replace…"; ObjectID = "YEy-JH-Tfz"; */
-"YEy-JH-Tfz.title" = "Suchen und ersetzen …";
+"YEy-JH-Tfz.title" = "Suchen und Ersetzen …";
 
 /* Class = "NSMenuItem"; title = "/fold - Collapsible Section"; ObjectID = "YFF-9q-sOk"; */
 "YFF-9q-sOk.title" = "/fold - Einklappbarer Abschnitt";
@@ -419,7 +419,7 @@
 "hPY-aY-QOE.title" = "Suchen";
 
 /* Class = "NSMenuItem"; title = "Quick Open…"; ObjectID = "Qck-Op-Itm"; */
-"Qck-Op-Itm.title" = "Schnell öffnen …";
+"Qck-Op-Itm.title" = "Schnell öffnen …";
 
 /* Class = "NSMenuItem"; title = "/task - Task List"; ObjectID = "i2U-Vk-5TZ"; */
 "i2U-Vk-5TZ.title" = "/task - Aufgabenliste";

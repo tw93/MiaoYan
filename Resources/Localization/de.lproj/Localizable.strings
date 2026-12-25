@@ -129,7 +129,7 @@
 "Version History" = "Versionsverlauf";
 "Current Version" = "Aktuelle Version";
 "Restore to This Version" = "Diese Version wiederherstellen";
-"Restored to version from %@" = "Version vom %@ wiederhergestellt";
+"Restored to version from %@" = "Version wiederhergestellt: %@";
 "No Version History" = "Kein Versionsverlauf";
 "Words" = "Wörter";
 "Characters" = "Zeichen";
@@ -214,7 +214,7 @@
 "Text Position" = "Textposition";
 "Left" = "Links";
 "Centered" = "Zentriert";
-"Centered text also wraps at Preview Width while editing" = "Zentriert gilt die Breite der Vorschau auch im Editor";
+"Centered text also wraps at Preview Width while editing" = "„Zentriert“ nutzt die Breite der Vorschau auch im Editor";
 "Used in the editor" = "Für den Editor";
 "Used in the preview and exports" = "Für Vorschau und Export";
 "The folder your notes are stored in" = "Der Ordner mit deinen Notizen";
