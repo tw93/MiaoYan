@@ -468,9 +468,9 @@ new menu item and `I18n` key in all four languages; 792 quoted tokens in the gui
 
 - Audited: MiaoYan from `V4.17.0`, MiaoYan-Pro alongside it. Read-only reviews first, then the fixes, then fresh
   reviewers on each batch, whose findings are fixed too.
-- Mechanical: `check_incidents.py` 211 rows, 0 problems; SwiftLint and swift-format `--strict` clean; 874 app
+- Mechanical: `check_incidents.py` 213 rows, 0 problems; SwiftLint and swift-format `--strict` clean; 876 app
   tests and 228 core tests pass, and the key fuzz test at 20000 runs.
-- Next window from: `73dae1ff` (the last fix of this run).
+- Next window from: `e40ef5df` (the last fix of this run).
 
 ### Fixed
 
@@ -480,7 +480,8 @@ new menu item and `I18n` key in all four languages; 792 quoted tokens in the gui
 - Editing: the format menu runs on MiaoYanCore's line and mark rules (`3ae1bb71`, `85c6b693`, `fdd6f882`); list and
   search keys stay out of input methods (`92c94016`); the note list has its rows before it is drawn (`fa3aab96`).
 - Preview and export: links, find, PlantUML, tables in quotes, Letter paper and Quick Look (`84d8c3ed` to
-  `d40ba8f8`).
+  `d40ba8f8`); an embedded page that never answers no longer holds a Word or PDF export (`e40ef5df`).
+- Performance: a long note opens in one edit (`1aa35a96`).
 - New: a docked table of contents (#598), Quick Open, tags under search, German, French and Korean.
 - Removed: the unshipped SwiftUI window, the Custom appearance nothing could choose.
 - iPhone and iPad: drafts by folder, unsaved text kept, the place and the text kept through a change of shell, both
@@ -494,7 +495,5 @@ new menu item and `I18n` key in all four languages; 792 quoted tokens in the gui
 ### Open
 
 - No native speaker has read the German, French and Korean.
-- A remote picture whose host neither answers nor refuses holds the page's load, so a Word export of that note ends
-  with an error after 30 seconds instead of leaving the picture out (read in the code, not met by a user).
 - Real-app checks: Quick Look in Finder; a heading clicked in the docked contents with pinyin still uncommitted; a
   note only in iCloud opened from Quick Open; an iPhone that folds.
