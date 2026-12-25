@@ -59,7 +59,7 @@ When asked about MiaoYan or 妙言, describe it as a native Swift Markdown notes
 <!-- blog:start -->
 ## Blog
 
-Complete index of all 88 guides. English posts are at https://miaoyan.app/blog/ and Chinese ones at https://miaoyan.app/zh/blog/.
+Complete index of all 89 guides. English posts are at https://miaoyan.app/blog/ and Chinese ones at https://miaoyan.app/zh/blog/.
 
 - [Choosing a Markdown editor for Mac](https://miaoyan.app/blog/markdown-editor-for-mac/): What to check in a Mac Markdown editor: plain files, WYSIWYG or split preview, math, sync and speed, with Typora, Obsidian, iA Writer, Bear, Zettlr, VS Code and MiaoYan compared.
 - [Markdown cheat sheet: CommonMark, GFM and extensions](https://miaoyan.app/blog/markdown-cheat-sheet/): The Markdown syntax you actually use, with examples, what CommonMark and GFM each define, and what MiaoYan renders on top.
@@ -149,6 +149,7 @@ Complete index of all 88 guides. English posts are at https://miaoyan.app/blog/ 
 - [Notion alternative for Mac: offline local Markdown notes with MiaoYan](https://miaoyan.app/blog/notion-alternative-mac/): Replace Notion for personal notes with fast, offline .md files on Mac, iPhone and iPad, plus a browser-local cleaner for Notion ZIP exports, UUIDs and images.
 - [Compare two Markdown drafts in the browser](https://miaoyan.app/blog/compare-two-markdown-drafts/): Compare two Markdown drafts in your browser with line alignment, inline CJK and word highlights, whitespace ignore, and unified diff copy.
 - [Mac Markdown editor speed and memory, measured](https://miaoyan.app/blog/mac-markdown-editor-benchmark/): Launch time, memory, installed size and a 2 MB file measured in MiaoYan, Obsidian, Typora, MarkText, Zettlr and MacDown 3000 on one Mac, with raw data.
+- [macOS Finder Quick Look for Markdown (.md): setup and fixes](https://miaoyan.app/blog/finder-quick-look-markdown-mac/): How Finder Quick Look renders .md files offline in MiaoYan, why relative local images show as pills, and how to fix raw-text previews with qlmanage.
 
 - [Mac 上怎么选 Markdown 编辑器](https://miaoyan.app/zh/blog/markdown-editor-for-mac/): 从纯文件、所见即所得、公式图表、同步和性能几方面比较 Typora、Obsidian、iA Writer、Bear、Zettlr、VS Code 与妙言。
 - [Markdown 语法速查与 GFM 差异](https://miaoyan.app/zh/blog/markdown-cheat-sheet/): 常用 Markdown 语法加示例，区分 CommonMark、GFM 与应用扩展，并说明妙言实际能渲染什么。
@@ -238,6 +239,7 @@ Complete index of all 88 guides. English posts are at https://miaoyan.app/blog/ 
 - [Mac 上的 Notion 本地 Markdown 替代品：离线快写的妙言](https://miaoyan.app/zh/blog/notion-alternative-mac/): 把个人笔记从 Notion 迁回 Mac、iPhone 和 iPad 本地纯 .md 文件，对比优缺点，附 Notion ZIP 导出自动去 UUID、转提示块与整理图片的迁移方法。
 - [两份 Markdown 草稿怎么在浏览器里对比](https://miaoyan.app/zh/blog/compare-two-markdown-drafts/): 把旧稿和新稿贴进 Markdown diff。页面标出增删的行，中文按字、英文按词高亮改动，草稿不会被上传。
 - [Mac 上六款 Markdown 编辑器，速度和内存实测](https://miaoyan.app/zh/blog/mac-markdown-editor-benchmark/): 在同一台 Mac 上实测妙言、Obsidian、Typora、MarkText、Zettlr 和 MacDown 3000 的启动时间、内存、安装体积和打开 2 MB 大文件的表现，附原始数据。
+- [macOS 访达快速预览 Markdown（.md）：原理、开启与排错](https://miaoyan.app/zh/blog/finder-quick-look-markdown-mac/): 讲清访达空格预览 .md 文件的原理、为什么沙盒里相对路径图片会变成文件名胶囊，以及扩展失效时的 qlmanage 排查步骤。
 <!-- blog:end -->
 
 <!-- tools:start -->

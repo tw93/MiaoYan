@@ -7,6 +7,13 @@
     <description>在 Mac、iPhone 和 iPad 上用 Markdown 写作，把笔记存成本地文件的指南。</description>
     <language>zh-CN</language>
     <item>
+      <title>macOS 访达快速预览 Markdown（.md）：原理、开启与排错</title>
+      <link>https://miaoyan.app/zh/blog/finder-quick-look-markdown-mac/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/finder-quick-look-markdown-mac/</guid>
+      <pubDate>Sat, 26 Dec 2026 01:00:00 +0000</pubDate>
+      <description>讲清访达空格预览 .md 文件的原理、为什么沙盒里相对路径图片会变成文件名胶囊，以及扩展失效时的 qlmanage 排查步骤。</description>
+    </item>
+    <item>
       <title>Mac 上六款 Markdown 编辑器，速度和内存实测</title>
       <link>https://miaoyan.app/zh/blog/mac-markdown-editor-benchmark/</link>
       <guid isPermaLink="true">https://miaoyan.app/zh/blog/mac-markdown-editor-benchmark/</guid>

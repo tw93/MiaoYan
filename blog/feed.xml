@@ -7,6 +7,13 @@
     <description>Guides to writing in Markdown and keeping Markdown notes as local files on Mac, iPhone and iPad.</description>
     <language>en</language>
     <item>
+      <title>macOS Finder Quick Look for Markdown (.md): setup and fixes</title>
+      <link>https://miaoyan.app/blog/finder-quick-look-markdown-mac/</link>
+      <guid isPermaLink="true">https://miaoyan.app/blog/finder-quick-look-markdown-mac/</guid>
+      <pubDate>Sat, 26 Dec 2026 01:00:00 +0000</pubDate>
+      <description>How Finder Quick Look renders .md files offline in MiaoYan, why relative local images show as pills, and how to fix raw-text previews with qlmanage.</description>
+    </item>
+    <item>
       <title>Mac Markdown editor speed and memory, measured</title>
       <link>https://miaoyan.app/blog/mac-markdown-editor-benchmark/</link>
       <guid isPermaLink="true">https://miaoyan.app/blog/mac-markdown-editor-benchmark/</guid>

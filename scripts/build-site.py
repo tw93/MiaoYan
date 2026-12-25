@@ -76,7 +76,7 @@ COPY = {
             ("Local-first", "Your Markdown files stay in a folder you choose. MiaoYan does not collect note data; iCloud Drive, Nutstore, or another file-sync client can handle cross-device sync."),
             ("Focused", "A clear three-column layout keeps folders, notes, and writing together. Dark mode, distraction-free writing, and keyboard shortcuts are built in without a plugin system to maintain."),
             ("Native", "Built as a native app instead of on Electron. Split mode pairs real-time preview with two-way scroll sync."),
-            ("Capable", "Wikilinks with live completion and backlinks, #tag and todo: search, LaTeX and chemistry formulas, Mermaid, S3/R2 image upload, version history, a CLI, and Markdown slides cover the work around writing."),
+            ("Capable", "Wikilinks with live completion and backlinks, #tag and todo: search, LaTeX and chemistry formulas, Mermaid, Finder Quick Look, Notion/Roam/Logseq import, S3/R2 image upload, version history, a CLI, and Markdown slides cover the work around writing."),
         ],
         "compare_title": "Who MiaoYan is for",
         "compare": [
@@ -130,7 +130,7 @@ COPY = {
             ("本地", "Markdown 文件保存在你选择的本地文件夹，不收集笔记数据，跨设备时可交给 iCloud 云盘、坚果云或你熟悉的文件同步工具"),
             ("专注", "三栏布局把文件夹、笔记列表和编辑器放在一起，支持深色模式、无干扰写作和常用快捷键，无需维护复杂插件系统"),
             ("原生", "原生开发，不依赖 Electron，分栏模式实时预览，编辑区和预览双向滚动同步"),
-            ("够用", "内置双链实时补全与反向链接、#标签与 todo: 搜索、LaTeX 与化学公式、Mermaid 图表、S3 / R2 图床上传、版本历史、自动排版与命令行工具，也能一键开启幻灯片演示"),
+            ("够用", "内置双链实时补全与反向链接、#标签与 todo: 搜索、LaTeX 与化学公式、Mermaid 图表、访达快速预览、Notion / Roam / Logseq 导入、S3 / R2 图床上传、版本历史、自动排版与命令行工具，也能一键开启幻灯片演示"),
         ],
         "compare_title": "妙言适合谁",
         "compare": [
@@ -184,7 +184,7 @@ COPY = {
             ("本地", "Markdown 檔案保存在你選擇的本機檔案夾，不收集筆記資料，跨裝置時可交給 iCloud 雲碟、堅果雲或你熟悉的檔案同步工具"),
             ("專注", "三欄佈局把檔案夾、筆記清單和編輯器放在一起，支援深色模式、無干擾寫作和常用鍵盤快速鍵，無需維護複雜外掛系統"),
             ("原生", "原生開發，不依賴 Electron，分欄模式即時預覽，編輯區和預覽雙向捲動同步"),
-            ("夠用", "內建雙鏈即時補全與反向連結、#標籤與 todo: 搜尋、LaTeX 與化學公式、Mermaid 圖表、S3 / R2 圖床上傳、版本歷史、自動排版與命令列工具，也能一鍵開啟投影片簡報"),
+            ("夠用", "內建雙鏈即時補全與反向連結、#標籤與 todo: 搜尋、LaTeX 與化學公式、Mermaid 圖表、Finder 快速預覽、Notion / Roam / Logseq 匯入、S3 / R2 圖床上傳、版本歷史、自動排版與命令列工具，也能一鍵開啟投影片簡報"),
         ],
         "compare_title": "妙言適合誰",
         "compare": [
@@ -238,7 +238,7 @@ COPY = {
             ("ローカルファースト", "Markdownファイルは自分で選んだフォルダに保存され、MiaoYanはノートのデータを集めません。デバイス間の同期はiCloud DriveやNutstoreなどのファイル同期ツールに任せられます。"),
             ("集中", "フォルダ、ノート一覧、エディタの3ペイン構成で、書くのに必要なものがひとつの画面に揃います。ダークモード、集中して書ける画面、キーボードショートカットを内蔵し、管理するプラグインはありません。"),
             ("ネイティブ", "Electronを使わずネイティブで開発しています。分割モードはリアルタイムプレビューと双方向スクロール同期で、Markdownの編集に集中できます。"),
-            ("必要十分", "補完付きの双方向リンクとバックリンク、#タグやtodo:検索、LaTeXと化学式、Mermaid、S3 / R2画像アップロード、バージョン履歴、自動整形、CLI、スライド表示を内蔵しています。"),
+            ("必要十分", "補完付きの双方向リンクとバックリンク、#タグやtodo:検索、LaTeXと化学式、Mermaid、Finderクイックルック、Notion・Roam・Logseqの読み込み、S3 / R2画像アップロード、バージョン履歴、自動整形、CLI、スライド表示を内蔵しています。"),
         ],
         "compare_title": "MiaoYanが向いている人",
         "compare": [
@@ -292,7 +292,7 @@ COPY = {
             ("로컬 우선", "마크다운 파일은 직접 고른 폴더에 저장되고, MiaoYan은 노트 데이터를 수집하지 않습니다. 기기 간 동기화는 iCloud Drive나 Nutstore 같은 파일 동기화 도구에 맡기면 됩니다."),
             ("집중", "폴더, 노트 목록, 편집기로 이루어진 3단 구성으로 쓰는 데 필요한 것이 한 화면에 모입니다. 다크 모드, 방해 없는 글쓰기, 키보드 단축키가 들어 있고 관리할 플러그인은 없습니다."),
             ("네이티브", "Electron이 아닌 네이티브 앱입니다. 분할 모드는 실시간 미리보기와 양방향 스크롤 동기화로 마크다운 편집에 집중하게 해 줍니다."),
-            ("충분한 기능", "자동 완성을 지원하는 양방향 링크와 백링크, #태그 및 todo: 검색, LaTeX와 화학식, Mermaid, S3 / R2 이미지 업로드, 버전 기록, 자동 서식, CLI, 슬라이드 발표까지 갖췄습니다."),
+            ("충분한 기능", "자동 완성을 지원하는 양방향 링크와 백링크, #태그 및 todo: 검색, LaTeX와 화학식, Mermaid, Finder 훑어보기, Notion·Roam·Logseq 가져오기, S3 / R2 이미지 업로드, 버전 기록, 자동 서식, CLI, 슬라이드 발표까지 갖췄습니다."),
         ],
         "compare_title": "MiaoYan이 맞는 사람",
         "compare": [
@@ -346,7 +346,7 @@ COPY = {
             ("Lokal zuerst", "Deine Markdown-Dateien bleiben in einem Ordner deiner Wahl. MiaoYan erfasst keine Notizdaten; iCloud Drive, Nutstore oder ein anderer Sync-Client gleicht sie zwischen Geräten ab."),
             ("Fokussiert", "Ordner, Notizen und Editor in drei klaren Spalten. Dark Mode, ablenkungsfreies Schreiben und Tastaturkürzel sind eingebaut, ohne Plugin-System, das gepflegt werden muss."),
             ("Nativ", "Nativ gebaut statt mit Electron. Der geteilte Modus verbindet Echtzeitvorschau mit synchronem Scrollen in beide Richtungen."),
-            ("Gut ausgestattet", "Wikilinks mit Live-Vervollständigung und Backlinks, #Tag- und todo:-Suche, LaTeX und Chemieformeln, Mermaid, S3-/R2-Bildupload, Versionsverlauf, CLI und Markdown-Präsentationen decken die Arbeit rund ums Schreiben ab."),
+            ("Gut ausgestattet", "Wikilinks mit Live-Vervollständigung und Backlinks, #Tag- und todo:-Suche, LaTeX und Chemieformeln, Mermaid, Finder-Übersicht, Notion-/Roam-/Logseq-Import, S3-/R2-Bildupload, Versionsverlauf, CLI und Markdown-Präsentationen decken die Arbeit rund ums Schreiben ab."),
         ],
         "compare_title": "Für wen MiaoYan gedacht ist",
         "compare": [
@@ -400,7 +400,7 @@ COPY = {
             ("Local d'abord", "Vos fichiers Markdown restent dans le dossier de votre choix. MiaoYan ne collecte aucune donnée de vos notes ; iCloud Drive, Nutstore ou un autre client de synchronisation s'occupe des autres appareils."),
             ("Épuré", "Dossiers, notes et éditeur sur trois colonnes claires. Mode sombre, écriture sans distraction et raccourcis clavier sont intégrés, sans système d'extensions à entretenir."),
             ("Natif", "Développé nativement plutôt qu'avec Electron. Le mode partagé associe aperçu en temps réel et défilement synchronisé dans les deux sens."),
-            ("Bien équipé", "Wikilinks avec saisie semi-automatique et rétroliens, recherche #tag et todo:, LaTeX et formules chimiques, Mermaid, envoi d'images S3/R2, historique des versions, CLI et diaporamas Markdown couvrent tout ce qui entoure l'écriture."),
+            ("Bien équipé", "Wikilinks avec saisie semi-automatique et rétroliens, recherche #tag et todo:, LaTeX et formules chimiques, Mermaid, Aperçu rapide dans le Finder, import Notion/Roam/Logseq, envoi d'images S3/R2, historique des versions, CLI et diaporamas Markdown couvrent tout ce qui entoure l'écriture."),
         ],
         "compare_title": "À qui s'adresse MiaoYan",
         "compare": [
@@ -454,7 +454,7 @@ COPY = {
             ("Local primero", "Tus archivos Markdown se quedan en la carpeta que elijas. MiaoYan no recopila datos de tus notas; iCloud Drive, Nutstore u otro cliente de sincronización se encarga del resto de dispositivos."),
             ("Enfocado", "Carpetas, notas y editor en tres columnas claras. Modo oscuro, escritura sin distracciones y atajos de teclado integrados, sin un sistema de plugins que mantener."),
             ("Nativo", "Hecho de forma nativa en lugar de con Electron. El modo dividido combina vista previa en tiempo real con desplazamiento sincronizado en ambos sentidos."),
-            ("Completo", "Wikilinks con autocompletado y backlinks, búsqueda por #etiquetas y todo:, LaTeX y fórmulas químicas, Mermaid, subida de imágenes a S3/R2, historial de versiones, una CLI y presentaciones en Markdown cubren el trabajo alrededor de la escritura."),
+            ("Completo", "Wikilinks con autocompletado y backlinks, búsqueda por #etiquetas y todo:, LaTeX y fórmulas químicas, Mermaid, Vista rápida en el Finder, importación de Notion/Roam/Logseq, subida de imágenes a S3/R2, historial de versiones, una CLI y presentaciones en Markdown cubren el trabajo alrededor de la escritura."),
         ],
         "compare_title": "Para quién es MiaoYan",
         "compare": [

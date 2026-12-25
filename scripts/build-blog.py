@@ -647,6 +647,7 @@ FEATURED_LLMS_SLUGS = {
     "markdown-cheat-sheet",
     "markdown-to-pdf-mac",
     "open-md-file-mac",
+    "finder-quick-look-markdown-mac",
 }
 
 

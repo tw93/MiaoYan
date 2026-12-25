@@ -1231,6 +1231,45 @@
         "title": "Mac 上六款 Markdown 编辑器，速度和内存实测",
         "description": "在同一台 Mac 上实测妙言、Obsidian、Typora、MarkText、Zettlr 和 MacDown 3000 的启动时间、内存、安装体积和打开 2 MB 大文件的表现，附原始数据。"
       }
+    },
+    {
+      "slug": "finder-quick-look-markdown-mac",
+      "date": "2026-12-26",
+      "category": "notes",
+      "en": {
+        "title": "macOS Finder Quick Look for Markdown (.md): setup and fixes",
+        "description": "How Finder Quick Look renders .md files offline in MiaoYan, why relative local images show as pills, and how to fix raw-text previews with qlmanage."
+      },
+      "zh": {
+        "title": "macOS 访达快速预览 Markdown（.md）：原理、开启与排错",
+        "description": "讲清访达空格预览 .md 文件的原理、为什么沙盒里相对路径图片会变成文件名胶囊，以及扩展失效时的 qlmanage 排查步骤。"
+      }
+    },
+    {
+      "slug": "chrome-edge-markdown-viewer",
+      "date": "2026-12-27",
+      "category": "notes",
+      "en": {
+        "title": "Preview local and GitHub raw .md files in Chrome and Edge",
+        "description": "Read local file:// drafts and raw Markdown URLs offline with zero <all_urls> permission, auto-reload on save, Mermaid, KaTeX and Markmap."
+      },
+      "zh": {
+        "title": "用 Chrome 和 Edge 离线预览本地与 GitHub raw Markdown 文件",
+        "description": "不申请 <all_urls> 权限，在浏览器标签页离线渲染本地 .md 与在线 raw Markdown，支持保存自动刷新、Mermaid、KaTeX 与 Markmap。"
+      }
+    },
+    {
+      "slug": "markdown-word-count-guide",
+      "date": "2026-12-28",
+      "category": "writing",
+      "en": {
+        "title": "How Markdown word count works across Chinese, English and code",
+        "description": "Why wc -w and character counters disagree on mixed CJK and English Markdown, the exact rule MiaoYan uses, and a Terminal script to check drafts."
+      },
+      "zh": {
+        "title": "Markdown 字数统计口径详解：中英文混排、代码与 Frontmatter",
+        "description": "为什么 wc -w 和纯字符统计在中英文 Markdown 上偏差很大，妙言三端共享的精确规则，以及终端里可复核的统计脚本。"
+      }
     }
   ]
 }
