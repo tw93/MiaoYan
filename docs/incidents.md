@@ -246,3 +246,15 @@ note which rows it finds. `Introduced` is kept when known, for the time a defect
 | I-212 | 2026-12-25 | Mac: a 2 MB note left the window empty for seconds as it opened (benchmark run of V4.17.0) | unknown | 1aa35a96 | unit | `testALongNoteOpensInAFewEdits` |
 | I-213 | 2026-12-25 | Mac: a note with an embedded page whose host never answered failed to export to Word, and its PDF took a minute (weekly audit) | b6a914ae | e40ef5df | unit | `testExportsGoOnWithoutAnEmbeddedPageThatNeverAnswers` |
 | I-214 | 2026-12-25 | Mac: closing `**bold**`, a link, a heading or a list marker changed the face of its marks, so the words between them jumped sideways (maintainer) | e1207349 | 09298863 | unit | `testTypingNeverMovesTheTextBeforeIt` |
+| I-215 | 2026-12-25 | Mac: Latin emphasis `*word*` was drawn bold italic like `***word***` in the preview and every export (review) | unknown | 78d03f78 | unit | `testPreviewSharesTheFamilyReadingRhythm` |
+| I-216 | 2026-12-25 | Mac: a new type size left the preview of a note holding `---`, a table's or frontmatter's, for its source (review) | unknown | 78d03f78 | unit | `testANewTypeSizeKeepsThePreviewOfANoteWithATable` |
+| I-217 | 2026-12-25 | Mac: Clean Typography put a space inside `#AI笔记` and ended the tag there (review) | unknown | da44c600 | unit | `testATagStaysAsWritten` |
+| I-218 | 2026-12-25 | Mac: Format left pieces of its own placeholder in a note holding `<br></br>` (review) | unknown | da44c600 | unit | `testOverlappingHTMLTagsComeBackWhole` |
+| I-219 | 2026-12-25 | Mac: Format moved the caret by the length of tags under it, and Clean Typography left it at its old number (review) | unknown | da44c600 | unit | `testTheCaretIsMovedOnlyByTheTagsBeforeIt` |
+| I-220 | 2026-12-25 | Mac: Tab after a path such as `src/img` replaced its last part with a template (review) | unknown | da44c600 | unit | `testAPathIsNotATemplateButAWordAfterASlashIs` |
+| I-221 | 2026-12-25 | Mac: Escape closing Quick Open moved the focus from the text to the note list (review) | unknown | da44c600 | unit | `testEscapeThatBeganElsewhereLeavesTheEditorFocused` |
+| I-222 | 2026-12-25 | Mac: an export saved elsewhere through the save panel was announced as saved to Downloads (review) | unknown | f505a5d9 | unit | `testTheToastNamesDownloadsOnlyForAFileThere` |
+| I-223 | 2026-12-25 | CLI: `miao search` missed titles, other cases and linked folders, and listed `.miaoyan-conflicts` copies (review) | unknown | 38c32a67 | unit | `test_titles_and_linked_folders_are_found_in_any_case_and_conflict_copies_are_not` |
+| I-224 | 2026-12-25 | Mac: the marks of a list search were written into the note's text and stayed after the search was cleared (review) | unknown | 56754e93 | unit | `testSearchMarksAreDrawnAndNeverWritten` |
+| I-225 | 2026-12-25 | Mac: an exported HTML page had no title, and a light one took dark paper on a Mac set to dark (review) | unknown | 56754e93 | unit | `testAnExportedPageStandsOnItsOwn` |
+| I-226 | 2026-12-25 | Mac: half of every Mermaid label was cut off in a PDF (found exporting the guide) | unknown | 2273b47a | unit | `testAMermaidLabelPrintsInsideItsBox` |
