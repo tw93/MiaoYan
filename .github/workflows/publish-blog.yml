@@ -1,0 +1,55 @@
+name: Publish Scheduled Blog Posts
+
+on:
+  schedule:
+    # 09:00 Asia/Shanghai daily (01:00 UTC)
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: publish-blog
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    name: Build and push due blog posts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TZ: Asia/Shanghai
+    steps:
+      - name: Checkout vercel branch
+        uses: actions/checkout@v4
+        with:
+          ref: vercel
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        run: python3 -m pip install --quiet markdown
+
+      - name: Rebuild site and blog for today
+        run: |
+          python3 -I scripts/build-site.py
+          python3 -I scripts/build-blog.py
+          python3 -I scripts/build-blog.py --check
+
+      - name: Commit and push if new posts went live
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "No scheduled posts due today."
+            exit 0
+          fi
+          TODAY="$(date +%F)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add blog/ zh/blog/ index.html zh/index.html sitemap.xml llms.txt llms-full.txt
+          git commit -m "chore(blog): publish scheduled posts for ${TODAY}"
+          git push origin vercel
