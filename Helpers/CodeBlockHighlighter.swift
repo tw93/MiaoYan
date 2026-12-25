@@ -103,8 +103,8 @@ enum CodeBlockHighlighter {
             guard let tag = match?.range, tag.upperBound <= attributedString.length,
                 NotesTextProcessor.getSpanCodeBlockRange(content: attributedString, range: tag) == nil
             else { return }
-            attributedString.fixAttributes(in: tag)
             attributedString.addAttributes(attributes, range: tag)
+            attributedString.fixAttributes(in: tag)
         }
     }
 

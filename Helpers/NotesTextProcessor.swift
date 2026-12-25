@@ -651,7 +651,8 @@ public class NotesTextProcessor {
 
     @MainActor public static let imageInlineRegex = MarklightRegex(pattern: imageInlinePattern, options: [.allowCommentsAndWhitespace, .dotMatchesLineSeparators])
 
-    fileprivate static let allTodoInlinePattern = "((-\\ \\[(?:\\ |x)\\])\\ )"
+    /// Without the space after the box, which moved the box as it was typed.
+    fileprivate static let allTodoInlinePattern = "(-\\ \\[(?:\\ |x)\\])"
 
     @MainActor public static let allTodoInlineRegex = MarklightRegex(pattern: allTodoInlinePattern, options: [.allowCommentsAndWhitespace, .anchorsMatchLines])
 

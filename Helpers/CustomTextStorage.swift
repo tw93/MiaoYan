@@ -16,7 +16,11 @@ extension NSTextStorage: @retroactive @preconcurrency NSTextStorageDelegate {
 
     @MainActor private func process(textStorage: NSTextStorage, range editedRange: NSRange, changeInLength delta: Int) {
         guard let note = EditTextView.note, note.isMarkdown() else { return }
-        guard editedRange.length != textStorage.length || EditTextView.shouldForceRescan else { return }
+        // A whole new text is a note just opened, styled on its way in. The
+        // first keys of an empty note look the same but for their length, and
+        // without a pass of their own they changed face at the next key.
+        let isFirstTyping = delta == textStorage.length && delta <= 16
+        guard editedRange.length != textStorage.length || EditTextView.shouldForceRescan || isFirstTyping else { return }
 
         let isInitialLoad = editedRange.length == textStorage.length && EditTextView.shouldForceRescan
 

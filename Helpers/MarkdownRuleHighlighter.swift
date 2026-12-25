@@ -1,4 +1,5 @@
 import Cocoa
+import MiaoYanCore
 
 @MainActor
 enum MarkdownRuleHighlighter {
@@ -56,6 +57,20 @@ enum MarkdownRuleHighlighter {
         }
 
         attributedString.fixAttributes(in: range)
+    }
+
+    /// Markdown's own punctuation in the system face a size down, since
+    /// TsangerJinKai draws `*`, `#` and `>` wide and heavy. Which characters
+    /// take it never depends on a closed pair (`MarkupGlyphs`). A long note's
+    /// simplified pass keeps the text face throughout: a face of their own
+    /// for 200,000 marks took each key there from 5 ms to 23.
+    private static func setMarkupFace(_ attributedString: NSMutableAttributedString, range: NSRange) {
+        guard !NotesTextProcessor.hideSyntax else { return }
+        let face = NotesTextProcessor.markupFont
+        for marks in MarkupGlyphs.ranges(in: attributedString.mutableString, range: range)
+        where attributedString.attribute(.codeBlock, at: marks.location, effectiveRange: nil) == nil {
+            attributedString.addAttribute(.font, value: face, range: marks)
+        }
     }
 
     /// `range` of `string` with inline code filled with backticks, so a `*`,
@@ -135,17 +150,11 @@ enum MarkdownRuleHighlighter {
             attributedString.addAttributes(hiddenAttributes, range: range())
         }
 
-        // Markdown's own punctuation (`#`, `**`, `>`, `-`, brackets) in the
-        // quiet markup colour and the system face a size down: TsangerJinKai
-        // draws `<`, `>`, `*` and `"` wide and heavy, and they stood out
-        // against the text they wrap.
-        let markupAttributes: [NSAttributedString.Key: Any] = [
-            .font: NotesTextProcessor.markupFont,
-            .foregroundColor: NotesTextProcessor.syntaxColor,
-        ]
+        // Colour alone: a face given here would come and go with the pair,
+        // and the words between would move. `setMarkupFace` gives the face.
         func markSyntax(_ range: NSRange) {
             guard range.length > 0, range.upperBound <= attributedString.length else { return }
-            attributedString.addAttributes(markupAttributes, range: range)
+            attributedString.addAttribute(.foregroundColor, value: NotesTextProcessor.syntaxColor, range: range)
         }
         /// The same `length` characters at both ends of a delimited span.
         func markDelimiters(of range: NSRange, length: Int) {
@@ -243,14 +252,7 @@ enum MarkdownRuleHighlighter {
                 attributedString.addAttribute(.markHighlight, value: true, range: innerRange)
                 attributedString.addAttribute(.backgroundColor, value: Theme.editorHighlightFill, range: innerRange)
             }
-            // Keep the body font on `==` so closing `==text=` -> `==text==`
-            // never shifts glyph widths or line height.
-            if delimiterLength > 0, range.length >= delimiterLength * 2 {
-                let openRange = NSRange(location: range.location, length: delimiterLength)
-                let closeRange = NSRange(location: range.upperBound - delimiterLength, length: delimiterLength)
-                attributedString.addAttribute(.foregroundColor, value: NotesTextProcessor.syntaxColor, range: openRange)
-                attributedString.addAttribute(.foregroundColor, value: NotesTextProcessor.syntaxColor, range: closeRange)
-            }
+            markDelimiters(of: range, length: delimiterLength)
         }
 
         NotesTextProcessor.codeLineRegex.matches(string, range: paragraphRange) { result in
@@ -500,6 +502,8 @@ enum MarkdownRuleHighlighter {
             guard let range = result?.range else { return }
             markDelimiters(of: range, length: 1)
         }
+
+        setMarkupFace(attributedString, range: paragraphRange)
 
         // Fenced blocks are found once per pass, on the first emoji, rather
         // than by rescanning the whole document for every match.

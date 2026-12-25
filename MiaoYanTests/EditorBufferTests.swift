@@ -69,6 +69,70 @@ final class EditorBufferTests: XCTestCase {
         XCTAssertEqual(note.content.string, "- [x] buy milk")
     }
 
+    /// Closing `**bold**` changed the face of its marks, so the words between
+    /// them jumped to the left (maintainer, 2026-12-25). Typed one character
+    /// at a time, nothing before the caret may move, whatever the syntax.
+    @MainActor
+    func testTypingNeverMovesTheTextBeforeIt() throws {
+        let previous = UserDefaultsManagement.fontName
+        defer { UserDefaultsManagement.fontName = previous }
+        for face in [previous, "Times New Roman"] {
+            UserDefaultsManagement.fontName = face
+            try checkTypingMovesNothing(in: face)
+        }
+    }
+
+    @MainActor
+    private func checkTypingMovesNothing(in face: String) throws {
+        setMode()
+        let lines = [
+            "- **多少啊** 后面", "字*斜体*字", "a ***both*** b", "__bold__ and _it_ x", "~~删掉~~ 了", "==高亮== 了",
+            "用 `code*a` 和 ``a`b`` 好", "看[链接](https://a.b/c_d#e)吧", "![图](/i/a_b.png) x", "见[[笔记]]吧", "脚注[^1] x",
+            "- [ ] 待办 x", "- [x] 做完 x", "* 星 x", "+ 加 x", "1. 第一 x", "12) x", "> 引用 **粗** x", "> > 深 x",
+            "# 标题 *斜* #", "## 二 ##", "<https://a.b/c> x", "<span class=\"a#b\">x</span> *y*", "<!-- 注 # --> x",
+            "公式 $a_1*b$ x", "```js``` x", "2 * 3 * 4", "C# 和 F# [x] (y)", "标题\n--- x", "标题\n=== x", "**粗[链](u)** x", "😀 *a* 1️⃣ x",
+        ]
+        let note = makeLoadedNote("typing.md", body: "")
+        defer { note.discardPendingSave() }
+        let host = EditorHost()
+        host.show(note)
+        let storage = try XCTUnwrap(host.textView.textStorage)
+        let manager = try XCTUnwrap(host.textView.layoutManager)
+        let container = try XCTUnwrap(host.textView.textContainer)
+        func positions() -> [CGPoint] {
+            manager.ensureLayout(for: container)
+            return (0..<storage.length).map { index in
+                let glyph = manager.glyphIndexForCharacter(at: index)
+                let line = manager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+                let place = manager.location(forGlyphAt: glyph)
+                return CGPoint(x: line.minX + place.x, y: line.minY)
+            }
+        }
+        for line in lines {
+            host.show(note)
+            XCTAssertEqual(storage.length, 0)
+            var before: [CGPoint] = []
+            var typed = ""
+            for character in line {
+                typed.append(character)
+                // The storage as the editor's typing leaves it, without the pairs and lists it adds.
+                let attributes = host.textView.typingAttributes
+                storage.replaceCharacters(
+                    in: NSRange(location: storage.length, length: 0), with: NSAttributedString(string: String(character), attributes: attributes))
+                let now = positions()
+                if let moved = before.indices.first(where: { abs(before[$0].x - now[$0].x) > 0.01 || abs(before[$0].y - now[$0].y) > 0.01 }) {
+                    XCTFail("\(face): \(typed.debugDescription) moved character \(moved) by \(now[moved].x - before[moved].x), \(now[moved].y - before[moved].y)")
+                }
+                before = now
+            }
+        }
+        guard face != "Times New Roman" else { return }
+        XCTAssertNotEqual(
+            ("*" as NSString).size(withAttributes: [.font: NotesTextProcessor.markupFont]).width,
+            ("*" as NSString).size(withAttributes: [.font: NotesTextProcessor.font]).width,
+            "with one width for both faces the check above proves nothing")
+    }
+
     /// Every link and list item was an edit of its own as a long note opened,
     /// and the window stood empty for seconds while each was gone over.
     @MainActor
