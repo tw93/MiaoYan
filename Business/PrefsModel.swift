@@ -101,19 +101,14 @@ struct EditorSettings {
         NotesTextProcessor.refreshFonts()
         guard let vc = ViewController.shared() else { return }
 
-        let wasPreviewOn = UserDefaultsManagement.preview
         vc.editArea.updateTextContainerInset()
         vc.checkTitlebarTopConstraint()
-        if wasPreviewOn {
-            vc.disablePreview()
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak vc] in
-                vc?.refillEditArea(force: true)
-                if let vc, !vc.isMiaoYanPPT(needToast: false) {
-                    vc.enablePreview()
-                }
-            }
-        } else {
-            vc.refillEditArea(force: true)
+        // The page on screen takes the new type where the reader is. It used
+        // to close for 0.2s, and a note holding `---` (frontmatter, a table)
+        // was taken for slides and stayed in the source.
+        if UserDefaultsManagement.preview, let note = EditTextView.note, vc.editArea.markdownView?.restyle(showing: note) == true {
+            return
         }
+        vc.refillEditArea(force: true)
     }
 }

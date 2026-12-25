@@ -448,8 +448,13 @@ blockquote blockquote {
 }
 
 .heti em {
-  font-weight: bold;
   -webkit-font-smoothing: antialiased;
+}
+
+/* A CJK face has no italic, so its emphasis is the bold one; Latin emphasis
+   slants below and keeps the weight of the words around it. */
+.heti em[lang] {
+  font-weight: bold;
 }
 
 .heti i {

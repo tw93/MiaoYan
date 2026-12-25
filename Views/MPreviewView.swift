@@ -1205,6 +1205,39 @@ class MPreviewView: WKWebView, WKUIDelegate {
         pageStyle == nil || pageStyle == HtmlManager.previewStyle()
     }
 
+    /// Gives the page on screen the settings in force now, with the line the
+    /// reader is on kept at the top. False when the page cannot take them
+    /// (still loading, slides, an export, another note) and must load again.
+    func restyle(showing note: Note) -> Bool {
+        guard hasLoadedTemplate, !isLoadingTemplate, inPlaceNote == nil, self.note === note, !pageIsSlides,
+            !UserDefaultsManagement.magicPPT, !UserDefaultsManagement.isOnExportHtml, !UserDefaultsManagement.isOnExportPPT,
+            !Self.isExporting
+        else { return false }
+        let css = HtmlManager.previewStyle()
+        pageStyle = css
+        evaluateJavaScript(Self.restyleScript(css: css), completionHandler: nil)
+        // How a line break reads is in the HTML, not the style.
+        updateContent(note: note)
+        return true
+    }
+
+    static func restyleScript(css: String) -> String {
+        """
+        (function(css) {
+            var style = document.getElementById('note-style');
+            if (!style) { return false; }
+            var sync = window.__miaoyanSync;
+            var line = sync && window.pageYOffset > 0 ? sync.currentLine(0) : null;
+            style.textContent = css;
+            if (line !== null) {
+                sync.rebuild();
+                sync.scrollToLine(line);
+            }
+            return true;
+        })(\(HtmlManager.jsStringLiteral(css)));
+        """
+    }
+
     /// Header probes still queued for the note on screen would hold the next
     /// note's images behind them, up to 15s each on a dead host; they move to
     /// the back of the queue.

@@ -55,6 +55,9 @@ final class VisualRulesGateTests: XCTestCase {
         // CJK emphasis is marked with its lang and never slanted (Emphasis.markCJK).
         XCTAssertNotNil(typography.range(of: ".heti em:not([lang]) {"))
         XCTAssertNil(typography.range(of: ".heti em:not(:lang(zh))"))
+        // Only CJK emphasis is bold: a bold rule for every `em` drew `*word*` as `***word***`.
+        let everyEm = try XCTUnwrap(typography.range(of: #"\n\.heti em \{[^}]*\}"#, options: .regularExpression))
+        XCTAssertNil(typography[everyEm].range(of: "font-weight"))
         // Links are told apart by the green alone; an underline at rest read ugly
         // (maintainer 2026-11-04).
         let link = try XCTUnwrap(typography.range(of: #"\n\.heti a,\n\.heti a:hover \{[^}]*\}"#, options: .regularExpression))
