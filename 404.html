@@ -1508,9 +1508,40 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
     </div>
   </nav>
 </header>
-<main class="lost">
-  <h1>Page not found</h1>
-  <p>This page does not exist. <a href="/">Go to the home page</a>.</p>
+<main class="lost" data-not-found>
+  <h1 data-title>Page not found</h1>
+  <p data-line>The page may have moved, or the address may be wrong.</p>
+  <p><a href="/" data-home>Home</a></p>
+  <script>(function () {
+    // One 404.html answers every path, so the language comes from the path, then the browser.
+    var T = {
+      "zh": ["zh-CN", "没找到这个页面", "可能换了位置，也可能是地址写错了", "回首页"],
+      "tw": ["zh-Hant", "找不到這個頁面", "可能換了位置，也可能是網址寫錯了", "回首頁"],
+      "ja": ["ja", "ページが見つかりません", "移動したか、アドレスが間違っているかもしれません。", "ホームへ"],
+      "ko": ["ko", "페이지를 찾을 수 없습니다", "페이지가 옮겨졌거나 주소가 잘못되었을 수 있습니다.", "홈으로"],
+      "de": ["de", "Seite nicht gefunden", "Die Seite wurde vielleicht verschoben, oder die Adresse stimmt nicht.", "Startseite"],
+      "fr": ["fr", "Page introuvable", "La page a peut-être été déplacée, ou l’adresse est incorrecte.", "Accueil"],
+      "es": ["es", "Página no encontrada", "Puede que la página se haya movido o que la dirección no sea correcta.", "Inicio"]
+    };
+    var first = location.pathname.split("/")[1].toLowerCase(), lang = T[first] ? first : "";
+    if (!lang) {
+      var own = String(navigator.language || "en").toLowerCase(), short = own.split("-")[0];
+      lang = short === "zh" ? (/hant|tw|hk|mo/.test(own) && T.tw ? "tw" : "zh") : short === "pt" ? "pt-br" : short;
+    }
+    var root = document.querySelector("[data-not-found]"), t = T[lang];
+    root.querySelectorAll("[data-other]").forEach(function (el) { el.remove(); });
+    if (!t) return;
+    document.documentElement.lang = t[0];
+    document.title = t[1] + " · MiaoYan";
+    ["title", "line", "home", "help"].forEach(function (name, i) {
+      var el = root.querySelector("[data-" + name + "]");
+      if (!el) return;
+      el.textContent = t[i + 1];
+      if (name === "home") el.href = "/" + lang + "/";
+      if (name === "help") el.href = "/" + lang + "/help";
+    });
+    root.querySelectorAll("[data-en]").forEach(function (el) { el.remove(); });
+  })();</script>
 </main>
 </div>
 <footer>
