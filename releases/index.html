@@ -108,14 +108,14 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=1a03ec830761") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=f687f36633df") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=d768b0141033") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=36034ebdb8b3") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -668,6 +668,8 @@ html:is([lang="zh-CN"], [lang="zh-Hant"], [lang="ja"], [lang="ko"]) .blog-title 
 .blog-body blockquote p { margin-bottom: 10px; }
 .blog-body table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: var(--text-button); }
 .blog-body :is(th, td) { text-align: left; padding: 8px 16px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+/* Chinese breaks between any two characters, so a narrow phone stacked a row's label one per line. */
+.blog-body :is(th, td):first-child { min-width: 5em; }
 .blog-body th { font-weight: 600; color: var(--near-black); }
 .blog-body img { border-radius: 10px; }
 .blog-figure { margin: 32px 0; }
@@ -1520,6 +1522,10 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <main class="blog-index releases">
   <h1 class="section-title">Release Notes</h1>
   <p class="section-lede">MiaoYan has been open source since 2020 and maintained ever since, with issues and pull requests handled promptly, and the iPhone and iPad versions have lately had concentrated work on writing and reading.</p>
+  <section class="release" id="v4-18-0">
+    <h2 class="release-title">V4.18.0 <span class="release-name">Nergigante</span> <time class="release-date" datetime="2026-12-25">2026-12-25</time></h2>
+    <div class="release-notes"><ol><li>Search now lists the tags used in your notes, and a tap or click shows every note with that tag</li></ol><h3 class="release-device">Mac</h3><ol><li>The table of contents can now stay docked beside your text while you edit, split, or preview, and a click on a heading takes you there</li><li>Quick Open is new: press ⇧⌘O and type part of a title to open that note</li><li>The app now speaks German, French, and Korean</li><li>Move or rename notes and folders in Finder and MiaoYan follows right away, keeping what you&#x27;re typing and the version history</li><li>If your notes folder can&#x27;t be found at launch, MiaoYan asks what to do instead of switching to another folder</li><li>Choose bold, italic, and other formats again to remove them; the Format menu gains headings, lists, quotes, and dividers, with ⌃⌘1 to ⌃⌘3 for heading levels</li><li>Search now lists every matching note, and relative links to other notes and files open with a click</li><li>On macOS 26.0, the buttons at the top of the window are no longer covered and respond to clicks</li></ol><h3 class="release-device">iPhone and iPad</h3><ol><li>Each folder keeps its own unfinished new note, and text that couldn&#x27;t be saved is kept for you to recover next time</li><li>When a note was edited on two devices, the version you don&#x27;t pick stays in version history</li><li>Copy, save, or share a picture in a note, and delete a single note from the Trash for good</li><li>Only notes with something written in them count toward the free notes; blank notes and to-dos ticked while reading don&#x27;t</li></ol><h3 class="release-device">iPad</h3><ol><li>Your place, unfinished note, and search stay put when the window changes size, and a hardware keyboard has the Mac&#x27;s common shortcuts</li></ol></div>
+  </section>
   <section class="release" id="v4-17-0">
     <h2 class="release-title">V4.17.0 <span class="release-name">Amatsu</span> <time class="release-date" datetime="2026-12-23">2026-12-23</time></h2>
     <div class="release-notes"><ol><li>Scripts inside a note no longer run in the preview, slides, or exports; other HTML shows as before</li><li>A single tilde no longer strikes text through, so approximate values show as typed</li><li>Your unlock now stays on when the App Store briefly can&#x27;t find your purchase, and a purchase that doesn&#x27;t unlock tells you why</li></ol><h3 class="release-device">iPhone and iPad</h3><ol><li>Dragging a selection past the edge of the editor now scrolls at a pace set by your finger, so you can stop on the line you want, and selecting upward no longer jumps to the end of the note</li><li>First launch no longer gets stuck connecting to iCloud with a large library; when iCloud does not respond, the app says so and lets you try again or choose another folder</li></ol><h3 class="release-device">Mac</h3><ol><li>The new Text Position setting centers your text in a wide window, with the editor and preview at the same width so nothing shifts when you switch</li><li>Notion, Roam Research, and Logseq imports keep blank lines and code as written, links to attachments keep working, and you are told when an archive is damaged or only partly imported</li><li>Word exports now include SVG and PlantUML diagrams and photos over 15 MB, and keep image widths; Mermaid text now fits its boxes</li><li>Typing right after a rename is no longer lost, several files copied in Finder paste at once, and tables and code blocks inserted with a slash stay separate from the text around them</li><li>When two devices edit the same note at once, the other version is kept in version history; searching no longer downloads every note stored only in iCloud</li><li>Right-click a note opened from Finder to open its containing folder, and Finder&#x27;s Quick Look now shows the text of HTML in a note</li></ol></div>
