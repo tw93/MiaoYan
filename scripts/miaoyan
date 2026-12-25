@@ -113,17 +113,30 @@ if [[ -z "$NOTES_PATH" || ! -d "$NOTES_PATH" ]]; then
     exit 1
 fi
 
-# URL encode helper
+# URL encode helper, byte by byte: python3 is not there without the command
+# line tools, and asking for it opens their installer.
 urlencode() {
-    # The text goes in as an argument, never into the Python source, so quotes,
-    # backslashes and triple quotes in a title are just characters.
-    python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$1"
+    local LC_ALL=C text="$1" encoded="" char i
+    for ((i = 0; i < ${#text}; i++)); do
+        char="${text:i:1}"
+        case "$char" in
+            [a-zA-Z0-9._~-]) encoded+="$char" ;;
+            *) encoded+=$(printf '%%%02X' "$(($(printf '%d' "'$char") & 255))") ;;
+        esac
+    done
+    printf '%s\n' "$encoded"
+}
+
+# Every note, linked folders included, without the Trash or a hidden folder
+# (`.miaoyan-conflicts` keeps copies of a note, not notes).
+find_notes() {
+    find -L "$NOTES_PATH" -mindepth 1 \( -name ".*" -o -name "Trash" \) -prune -o -type f -name "*.md" "$@" 2>/dev/null || true
 }
 
 # Find note file by title (searches recursively, excludes Trash)
 find_note() {
     local title="${1%.md}"
-    find "$NOTES_PATH" -name "*.md" -not -path "*/Trash/*" | while read -r f; do
+    find_notes -print | while read -r f; do
         basename="${f##*/}"
         name="${basename%.md}"
         [[ "$name" == "$title" ]] && echo "$f" && return
@@ -244,10 +257,18 @@ cmd_search() {
 
     tmp_file=$(mktemp)
 
+    # Notes whose title holds the words come first, as in the app.
+    shopt -s nocasematch
+    find_notes -print | sort | while IFS= read -r f; do
+        title="${f##*/}"
+        [[ "${title%.md}" == *"$query"* ]] && echo "$f"
+    done >"$tmp_file" || true
+    shopt -u nocasematch
+
     if command -v rg >/dev/null 2>&1; then
-        rg -n --no-heading --color never -F --glob "*.md" --glob "!**/Trash/**" -- "$query" "$NOTES_PATH" >"$tmp_file" || true
+        rg -n --no-heading --color never -i -F --follow --no-ignore --glob "*.md" --glob "!**/Trash/**" -- "$query" "$NOTES_PATH" >>"$tmp_file" 2>/dev/null || true
     else
-        find "$NOTES_PATH" -type f -name "*.md" -not -path "*/Trash/*" -exec grep -nHF -- "$query" {} + >"$tmp_file" 2>/dev/null || true
+        find_notes -exec grep -nHiF -- "$query" {} + >>"$tmp_file" 2>/dev/null || true
     fi
 
     if [[ ! -s "$tmp_file" ]]; then
@@ -270,6 +291,12 @@ cmd_open() {
 
     # Prefer opening a resolved file or folder path to enter single mode
     file=$(resolve_open_path "$arg")
+    # The library itself is what the app shows; as a folder it would open
+    # apart, with its subfolders gone from the sidebar.
+    if [[ -d "$file" && "$file" -ef "$NOTES_PATH" ]]; then
+        open -a MiaoYan
+        return
+    fi
     if [[ -n "$file" ]]; then
         open -a MiaoYan "$file"
         return

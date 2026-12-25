@@ -30,9 +30,9 @@ error() { echo -e "${RED}▸${NC} $1" >&2; exit 1; }
 # override (e.g. `MIAOYAN_INSTALL_REF=main` for local development).
 INSTALL_REF="${MIAOYAN_INSTALL_REF:-}"
 if [[ -z "$INSTALL_REF" ]]; then
-    INSTALL_REF=$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" \
-        | grep -m1 '"tag_name"' \
-        | cut -d'"' -f4)
+    # The page redirects to the tag and, unlike the API, has no hourly limit.
+    latest_url=$(curl -fsSLI -o /dev/null -w '%{url_effective}' "https://github.com/$REPO/releases/latest" 2>/dev/null || true)
+    [[ "$latest_url" == */releases/tag/* ]] && INSTALL_REF="${latest_url##*/releases/tag/}"
     if [[ -z "$INSTALL_REF" ]]; then
         warn "Could not resolve latest release tag, falling back to main"
         INSTALL_REF="main"
