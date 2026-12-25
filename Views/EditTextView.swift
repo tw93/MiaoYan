@@ -1671,9 +1671,10 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
     }
 
     private func clearEditorSearchHighlights() {
-        // Highlights move with edits but editorSearchRanges do not, so clear the whole text.
-        guard let layoutManager, let length = textStorage?.length else { return }
-        layoutManager.removeTemporaryAttribute(.backgroundColor, forCharacterRange: NSRange(location: 0, length: length))
+        // Highlights move with edits but editorSearchRanges do not, so clear the
+        // whole text. The list search's marks go with them, colour and all, or
+        // their light words stayed on the bare page.
+        LinkHighlighter.clearMatches(in: self)
     }
 
     private func focusSearchResult(at index: Int) {

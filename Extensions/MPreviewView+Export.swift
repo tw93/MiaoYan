@@ -395,6 +395,34 @@ extension MPreviewView {
         exportPdfViaPrintOperation(note: note, viewController: vc)
     }
 
+    private static var editorPdfController: PdfExportController?
+
+    /// A PDF of the note in the editor: its page is loaded, its diagrams drawn
+    /// and its media waited for in the print window alone.
+    static func exportPdfFromEditor() {
+        guard let (vc, note) = ExportHosts.target(), claimExport(vc) else { return }
+        vc.toastPersistent(message: "\(I18n.str("Exporting...")) 20%")
+        let controller = PdfExportController(
+            note: note, html: editorPdfHTML(for: note, title: vc.exportTitle),
+            baseURL: HtmlManager.previewBundleURL(), viewController: vc)
+        editorPdfController = controller
+        controller.run { success in
+            finishPrintExport(success: success, viewController: vc)
+            editorPdfController = nil
+        }
+    }
+
+    /// The preview's own page, light whatever the app is, links between notes
+    /// included.
+    static func editorPdfHTML(for note: Note, title: String) -> String {
+        let rendered =
+            previewHTML(
+                markdown: note.getPrettifiedContent(), useGithubLineBreak: UserDefaultsManagement.editorLineBreak == "Github",
+                imagesStorage: note.project.url) ?? ""
+        let css = HtmlManager.previewStyle(notePage: true)
+        return (try? HtmlManager.htmlFromTemplate(rendered, css: css, currentName: title, forceLightMode: true, notePage: true)) ?? ""
+    }
+
     private func exportPdfViaPrintOperation(note: Note, viewController vc: ExportHost) {
         vc.toastUpdate(message: "\(I18n.str("Exporting...")) 20%")
 

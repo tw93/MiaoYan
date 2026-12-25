@@ -1320,7 +1320,7 @@ final class MermaidExportTests: XCTestCase {
         let note = try wordNote(body)
         _ = HtmlManager.ensurePreviewResourcesAvailable()
         let host = RecordingExportHost()
-        let html = WordExportController.buildLightModeHTML(for: note, title: "PDF")
+        let html = MPreviewView.editorPdfHTML(for: note, title: "PDF")
         let pdf = PdfExportController(note: note, html: html, baseURL: HtmlManager.previewBundleURL(), viewController: host)
         var printed: Data?
         pdf.save = { data, _, _ in printed = data }

@@ -84,8 +84,6 @@ class ViewController:
         set { sessionState.splitViewMode = newValue }
     }
 
-    /// Holds the page a PDF is made from while the editor stays on screen.
-    var offscreenExport: NSWindow?
     var isExportingNote: Bool { sessionIsExporting || sessionIsExportingPPT || sessionIsExportingHTML }
 
     var sessionIsExporting: Bool {

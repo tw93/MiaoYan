@@ -33,8 +33,10 @@ extension ViewController {
             return
         }
 
-        if type == "PDF", !shouldShowPreview, let note = exportNote {
-            exportPdfOffscreen(note)
+        // From the editor the PDF is made from a page of its own, so the
+        // window no longer turns to the preview and back.
+        if type == "PDF", !shouldShowPreview {
+            MPreviewView.exportPdfFromEditor()
             return
         }
 
@@ -58,25 +60,6 @@ extension ViewController {
             default:
                 break
             }
-        }
-    }
-
-    /// From the editor the PDF is made from a page of its own, so the window
-    /// no longer turns to the preview and back.
-    private func exportPdfOffscreen(_ note: Note) {
-        toastPersistent(message: "\(I18n.str("Exporting...")) 0%")
-        let frame = NSRect(x: 0, y: 0, width: 900, height: 900)
-        let window = PdfExportController.makeOffscreenWindow(contentRect: frame)
-        let page = MPreviewView(frame: frame, note: note, closure: nil)
-        window.contentView = page
-        offscreenExport = window
-        page.runWhenShowing(note) { [weak page] in page?.exportPdf() }
-        page.load(note: note, force: true)
-        // A page that never loads would leave the export running for good.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 30) { [weak self, weak window] in
-            guard let self, let window, self.offscreenExport === window, !MPreviewView.isExporting else { return }
-            self.toastDismiss()
-            self.toastExport(status: false)
         }
     }
 
@@ -105,7 +88,6 @@ extension ViewController {
         sessionIsExportingPPT = false
         sessionIsExportingHTML = false
         shouldDisablePPTAfterExport = false
-        offscreenExport = nil
         if shouldRestorePreviewAfterExport {
             disablePreview()
             shouldRestorePreviewAfterExport = false

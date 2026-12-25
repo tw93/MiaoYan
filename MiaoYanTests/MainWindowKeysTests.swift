@@ -337,9 +337,12 @@ final class MainWindowKeysTests: XCTestCase {
             XCTAssertNil(editor.textStorage?.attribute(.backgroundColor, at: 0, effectiveRange: nil))
             editor.saveTextStorageContent(to: note)
             XCTAssertNil(note.content.attribute(.backgroundColor, at: 0, effectiveRange: nil))
-            LinkHighlighter.clearMatches(in: editor)
-            let left = layout.temporaryAttribute(.backgroundColor, atCharacterIndex: 0, effectiveRange: nil)
-            XCTAssertNil(left)
+            // The find bar takes the marks away whole, not their background alone.
+            editor.showSearchBar()
+            editor.hideSearchBar()
+            let left = layout.temporaryAttributes(atCharacterIndex: 0, effectiveRange: nil)
+            XCTAssertNil(left[.backgroundColor])
+            XCTAssertNil(left[.foregroundColor])
         }
     }
 
