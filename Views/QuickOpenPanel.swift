@@ -311,6 +311,8 @@ private final class QuickOpenCellView: NSTableCellView {
         setAccessibilityRole(.staticText)
         title.font = FontConfiguration.interfaceFont(size: 14)
         title.textColor = Theme.Ink.primary
+        // The end of a path names the folder.
+        folder.lineBreakMode = .byTruncatingHead
         folder.font = FontConfiguration.interfaceFont(size: 12)
         folder.textColor = Theme.Ink.tertiary
         // A long title gives way first, and the folder has its own limit.

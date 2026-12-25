@@ -427,8 +427,8 @@
 /* Class = "NSMenu"; title = "Format"; ObjectID = "iRO-fj-L79"; */
 "iRO-fj-L79.title" = "Format";
 
-/* Class = "NSMenuItem"; title = "Format"; ObjectID = "ieJ-a6-SUU"; */
-"ieJ-a6-SUU.title" = "Mettre en forme";
+/* Class = "NSMenuItem"; title = "Format Document"; ObjectID = "ieJ-a6-SUU"; */
+"ieJ-a6-SUU.title" = "Mettre le document en forme";
 
 /* Class = "NSMenuItem"; title = "Import"; ObjectID = "imP-fl-mn1"; */
 "imP-fl-mn1.title" = "Importer";
@@ -519,3 +519,21 @@
 
 /* Class = "NSMenuItem"; title = "MiaoYan PPT"; ObjectID = "Tgl-PPT-View"; */
 "Tgl-PPT-View.title" = "MiaoYan PPT";
+
+/* Class = "NSMenuItem"; title = "Show Info"; ObjectID = "Fil-Inf-Itm"; */
+"Fil-Inf-Itm.title" = "Lire les informations";
+
+/* Class = "NSMenuItem"; title = "Version History"; ObjectID = "Fil-Ver-Itm"; */
+"Fil-Ver-Itm.title" = "Historique des versions";
+
+/* Class = "NSMenuItem"; title = "Help"; ObjectID = "Hlp-Mn-Itm"; */
+"Hlp-Mn-Itm.title" = "Aide";
+
+/* Class = "NSMenu"; title = "Help"; ObjectID = "Hlp-Mn-Sub"; */
+"Hlp-Mn-Sub.title" = "Aide";
+
+/* Class = "NSMenu"; title = "Export"; ObjectID = "Exp-Mn-Sub"; */
+"Exp-Mn-Sub.title" = "Exporter";
+
+/* Class = "NSMenu"; title = "Move"; ObjectID = "Mov-Mn-Sub"; */
+"Mov-Mn-Sub.title" = "Déplacer";

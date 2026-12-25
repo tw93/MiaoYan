@@ -32,7 +32,6 @@
 "New" = "Nouvelle note";
 "New Folder" = "Nouveau dossier";
 "New Subfolder" = "Nouveau sous-dossier";
-"New project" = "Nouveau dossier";
 "Notes" = "Notes";
 "OK" = "OK";
 "Please try again" = "Veuillez réessayer";
@@ -138,7 +137,7 @@
 "Modified" = "Modifiée";
 "Created" = "Créée";
 "Backlinks" = "Rétroliens";
-"Project name" = "Nom du dossier";
+"Folder name" = "Nom du dossier";
 "Recommended" = "Recommandées";
 "All Fonts" = "Toutes les polices";
 "Not installed" = "Non installée";
@@ -281,3 +280,5 @@
 "Quick Open" = "Ouverture rapide";
 "Note title" = "Titre de la note";
 "Tags" = "Tags";
+"Close Opened Files" = "Fermer les fichiers ouverts";
+"This name cannot be used for a folder" = "Ce nom ne peut pas être utilisé pour un dossier";

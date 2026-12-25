@@ -152,6 +152,18 @@ CA
                                                 <action selector="reloadCurrentNote:" target="L4m-js-agn" id="Rld-Act-1"/>
                                             </connections>
                                         </menuItem>
+                                        <menuItem title="Show Info" image="info.circle" catalog="system" keyEquivalent="i" id="Fil-Inf-Itm">
+                                            <modifierMask key="keyEquivalentModifierMask" option="YES" command="YES"/>
+                                            <connections>
+                                                <action selector="showInfo:" target="L4m-js-agn" id="Fil-Inf-Act"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Version History" image="clock.arrow.circlepath" catalog="system" keyEquivalent="H" id="Fil-Ver-Itm">
+                                            <modifierMask key="keyEquivalentModifierMask" shift="YES" command="YES"/>
+                                            <connections>
+                                                <action selector="showVersionHistory:" target="L4m-js-agn" id="Fil-Ver-Act"/>
+                                            </connections>
+                                        </menuItem>
                                         <menuItem isSeparatorItem="YES" id="Zbi-vT-xIA"/>
                                         <menuItem title="Move to Trash" identifier="fileMenu.delete" id="TjZ-PX-YVo">
                                             <string key="keyEquivalent" base64-UTF8="YES">
@@ -161,17 +173,13 @@ CA
                                                 <action selector="deleteNote:" target="L4m-js-agn" id="QZA-ii-6Ou"/>
                                             </connections>
                                         </menuItem>
-                                        <menuItem title="Export" id="e9r-bH-IZj">
+                                        <menuItem title="Export" identifier="fileMenu.export" id="e9r-bH-IZj">
                                             <modifierMask key="keyEquivalentModifierMask"/>
-                                            <connections>
-                                                <action selector="exportMenu:" target="L4m-js-agn" id="5pU-ef-qZe"/>
-                                            </connections>
+                                            <menu key="submenu" title="Export" id="Exp-Mn-Sub"/>
                                         </menuItem>
-                                        <menuItem title="Move" id="CvG-Kp-kdK">
+                                        <menuItem title="Move" identifier="fileMenu.move" id="CvG-Kp-kdK">
                                             <modifierMask key="keyEquivalentModifierMask"/>
-                                            <connections>
-                                                <action selector="moveMenu:" target="L4m-js-agn" id="CDY-Sr-IPD"/>
-                                            </connections>
+                                            <menu key="submenu" title="Move" id="Mov-Mn-Sub"/>
                                         </menuItem>
                                         <menuItem title="Close" keyEquivalent="w" id="kIy-TN-XMS">
                                             <connections>
@@ -181,142 +189,113 @@ CA
                                     </items>
                                 </menu>
                             </menuItem>
-                            <menuItem title="Folder" id="Fuh-qO-nt2">
+                            <menuItem title="Edit" id="5QF-Oa-p0T">
                                 <modifierMask key="keyEquivalentModifierMask"/>
-                                <menu key="submenu" title="Folder" id="BYI-2F-BJo">
+                                <menu key="submenu" title="Edit" identifier="editMenu" id="W48-6f-4Dl">
                                     <items>
-                                        <menuItem title="New Folder" keyEquivalent="N" identifier="folderMenu.newFolder" id="SrH-fe-Hog">
+                                        <menuItem title="Undo" keyEquivalent="z" id="dRJ-4n-Yzg">
                                             <connections>
-                                                <action selector="add:" target="3kq-Pd-JKK" id="fyK-RN-gx8"/>
+                                                <action selector="undo:" target="Ady-hI-5gd" id="M6e-cu-g7V"/>
                                             </connections>
                                         </menuItem>
-                                        <menuItem title="Rename Folder" keyEquivalent="" identifier="folderMenu.renameFolder" id="Tap-iY-hyA">
-                                            <modifierMask key="keyEquivalentModifierMask" shift="YES"/>
+                                        <menuItem title="Redo" keyEquivalent="Z" id="6dh-zS-Vam">
                                             <connections>
-                                                <action selector="renameMenu:" target="yxb-XH-bXh" id="fjN-9b-ISI"/>
+                                                <action selector="redo:" target="Ady-hI-5gd" id="oIA-Rs-6OD"/>
                                             </connections>
                                         </menuItem>
-                                        <menuItem title="Show in Finder" keyEquivalent="r" identifier="folderMenu.showInFinder" id="F5A-zs-zwP">
-                                            <modifierMask key="keyEquivalentModifierMask" option="YES" command="YES"/>
+                                        <menuItem isSeparatorItem="YES" id="qr8-Ko-cve"/>
+                                        <menuItem title="Cut" keyEquivalent="x" id="uRl-iY-unG">
                                             <connections>
-                                                <action selector="revealInFinder:" target="yxb-XH-bXh" id="7V6-4X-pMA"/>
+                                                <action selector="cut:" target="Ady-hI-5gd" id="YJe-68-I9s"/>
                                             </connections>
                                         </menuItem>
-                                        <menuItem title="Open in Terminal" keyEquivalent="j" identifier="folderMenu.openInTerminal" id="OiT-03-mnu">
+                                        <menuItem title="Copy" keyEquivalent="c" id="x3v-GG-iWU">
                                             <connections>
-                                                <action selector="openInTerminal:" target="L4m-js-agn" id="OiT-04-act"/>
+                                                <action selector="noteCopy:" target="Ady-hI-5gd" id="zTp-S5-AZJ"/>
                                             </connections>
                                         </menuItem>
-                                    </items>
-                                </menu>
-                            </menuItem>
-                            <menuItem title="View" id="H8h-7b-M4v">
-                                <modifierMask key="keyEquivalentModifierMask"/>
-                                <menu key="submenu" title="View" identifier="viewMenu" id="HyV-fh-RgO">
-                                    <items>
-                                        <menuItem title="Sort by" identifier="viewMenu.sortBy" id="rHB-xF-GgG">
+                                        <menuItem title="Paste" keyEquivalent="v" id="gVA-U4-sdL">
+                                            <connections>
+                                                <action selector="paste:" target="Ady-hI-5gd" id="UvS-8e-Qdg"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Paste and Match Style" keyEquivalent="V" id="WeT-3V-zwk">
+                                            <connections>
+                                                <action selector="pasteAsPlainText:" target="Ady-hI-5gd" id="cEh-KX-wJQ"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem isSeparatorItem="YES" id="mLd-rz-NNd"/>
+                                        <menuItem title="Select All" keyEquivalent="a" id="Ruw-6m-B2m">
+                                            <connections>
+                                                <action selector="selectAll:" target="Ady-hI-5gd" id="VNm-Mi-diN"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Find" id="4EN-yA-p0u">
                                             <modifierMask key="keyEquivalentModifierMask"/>
-                                            <menu key="submenu" title="Sort by" id="05n-RU-nOV">
+                                            <menu key="submenu" title="Find" identifier="findMenu" id="1b7-l0-nxx">
                                                 <items>
-                                                    <menuItem title="Modification date" identifier="SB.modificationDate" id="dCc-l5-XB2">
-                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                    <menuItem title="Find…" tag="1" keyEquivalent="f" identifier="findMenu.find" id="Xz5-n4-O0W">
                                                         <connections>
-                                                            <action selector="sortBy:" target="L4m-js-agn" id="UCf-WH-qOL"/>
+                                                            <action selector="textFinder:" target="L4m-js-agn" id="mFD-Ug-i7L"/>
                                                         </connections>
                                                     </menuItem>
-                                                    <menuItem title="Creation date" identifier="SB.creationDate" id="eTL-dh-GvM">
-                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                    <menuItem title="Find and Replace…" tag="12" keyEquivalent="f" identifier="findMenu.findAndReplace" id="YEy-JH-Tfz">
+                                                        <modifierMask key="keyEquivalentModifierMask" option="YES" command="YES"/>
                                                         <connections>
-                                                            <action selector="sortBy:" target="L4m-js-agn" id="2Jk-Qh-1MD"/>
+                                                            <action selector="textFinder:" target="L4m-js-agn" id="Poh-Ps-jaI"/>
                                                         </connections>
                                                     </menuItem>
-                                                    <menuItem title="Title" identifier="SB.title" id="1qV-pJ-ZQT">
-                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                    <menuItem title="Find Next" tag="2" keyEquivalent="g" identifier="findMenu.next" id="q09-fT-Sye">
                                                         <connections>
-                                                            <action selector="sortBy:" target="L4m-js-agn" id="Diu-Vl-cVb"/>
+                                                            <action selector="textFinder:" target="L4m-js-agn" id="nrJ-XJ-kW7"/>
                                                         </connections>
                                                     </menuItem>
-                                                    <menuItem isSeparatorItem="YES" id="uh4-ND-Sy3"/>
-                                                    <menuItem title="Ascending" identifier="Ascending" id="yw9-Qh-ngF">
-                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                    <menuItem title="Find Previous" tag="3" keyEquivalent="G" identifier="findMenu.prev" id="OwM-mh-QMV">
                                                         <connections>
-                                                            <action selector="sortDirectionBy:" target="L4m-js-agn" id="72C-Zv-AR5"/>
+                                                            <action selector="textFinder:" target="L4m-js-agn" id="8pM-AX-2ZQ"/>
                                                         </connections>
                                                     </menuItem>
-                                                    <menuItem title="Descending" identifier="Descending" id="ytU-K8-Ilj">
-                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                    <menuItem title="Jump to Selection" keyEquivalent="j" id="S0p-oC-mLd">
+                                                        <modifierMask key="keyEquivalentModifierMask" option="YES" command="YES"/>
                                                         <connections>
-                                                            <action selector="sortDirectionBy:" target="L4m-js-agn" id="Izp-F4-sJU"/>
+                                                            <action selector="centerSelectionInVisibleArea:" target="Ady-hI-5gd" id="IOG-6D-g5B"/>
                                                         </connections>
                                                     </menuItem>
                                                 </items>
                                             </menu>
                                         </menuItem>
-                                        <menuItem title="Hide/Show Sidebar" keyEquivalent="1" id="DCh-5P-PZe">
-                                            <connections>
-                                                <action selector="toggleSidebarPanel:" target="Ady-hI-5gd" id="fCd-4G-Daa"/>
-                                            </connections>
-                                        </menuItem>
-                                        <menuItem title="Hide/Show Note List" keyEquivalent="2" id="WHt-T4-l9c">
-                                            <connections>
-                                                <action selector="toggleNoteList:" target="Ady-hI-5gd" id="G22-P2-hks"/>
-                                            </connections>
-                                        </menuItem>
-                                        <menuItem title="Toggle Preview" keyEquivalent="3" id="PdU-Em-Ugm">
-                                            <connections>
-                                                <action selector="togglePreview:" target="N0L-g4-qwj" id="2w1-01-aD6"/>
-                                            </connections>
-                                        </menuItem>
-                                        <menuItem title="Toggle Presentation" keyEquivalent="4" id="9ib-os-JZv">
-                                            <connections>
-                                                <action selector="togglePresentation:" target="N0L-g4-qwj" id="Dr0-AZ-Kga"/>
-                                            </connections>
-                                        </menuItem>
-                                        <menuItem title="MiaoYan PPT" image="rectangle.on.rectangle" catalog="system" keyEquivalent="p" id="Tgl-PPT-View">
-                                            <modifierMask key="keyEquivalentModifierMask" option="YES" command="YES"/>
-                                            <connections>
-                                                <action selector="toggleMagicPPT:" target="L4m-js-agn" id="Act-Tgl-PPT"/>
-                                            </connections>
-                                        </menuItem>
-                                        <menuItem title="Toggle Split View" image="square.split.2x1" catalog="system" keyEquivalent="\" id="Tgl-Spl-View">
-                                            <connections>
-                                                <action selector="toggleSplitMode:" target="Ady-hI-5gd" id="Act-Tgl-Spl"/>
-                                            </connections>
-                                        </menuItem>
-                                        <menuItem title="Table of Contents" image="list.bullet" catalog="system" keyEquivalent="5" identifier="viewMenu.toggleTOC" id="Tgl-TOC-Menu">
-                                            <connections>
-                                                <action selector="toggleTOC:" target="N0L-g4-qwj" id="Act-Tgl-TOC"/>
-                                            </connections>
-                                        </menuItem>
-                                        <menuItem isSeparatorItem="YES" id="Sep-Before-Zoom"/>
-                                        <menuItem title="Zoom In" keyEquivalent="+" identifier="viewMenu.zoomIn" id="Zoom-In-Menu">
-                                            <connections>
-                                                <action selector="zoomInFontSize:" target="Ady-hI-5gd" id="Act-Zoom-In"/>
-                                            </connections>
-                                        </menuItem>
-                                        <menuItem title="Zoom Out" keyEquivalent="-" identifier="viewMenu.zoomOut" id="Zoom-Out-Menu">
-                                            <connections>
-                                                <action selector="zoomOutFontSize:" target="Ady-hI-5gd" id="Act-Zoom-Out"/>
-                                            </connections>
-                                        </menuItem>
-                                        <menuItem title="Actual Size" keyEquivalent="0" identifier="viewMenu.actualSize" id="Zoom-Reset-Menu">
-                                            <connections>
-                                                <action selector="resetFontSize:" target="Ady-hI-5gd" id="Act-Zoom-Reset"/>
-                                            </connections>
-                                        </menuItem>
-                                        <menuItem isSeparatorItem="YES" id="Sep-Before-OnTop"/>
-                                        <menuItem title="Always On Top" keyEquivalent="t" identifier="viewMenu.alwaysOnTop" id="Always-On-Top-Menu">
-                                            <modifierMask key="keyEquivalentModifierMask" option="YES" command="YES"/>
-                                            <connections>
-                                                <action selector="toggleAlwaysOnTop:" target="Voe-Tx-rLC" id="Act-Always-On-Top"/>
-                                            </connections>
-                                        </menuItem>
-                                        <menuItem isSeparatorItem="YES" id="Sep-After-OnTop"/>
-                                        <menuItem title="Enter Full Screen" keyEquivalent="f" id="4J7-dP-txa">
-                                            <modifierMask key="keyEquivalentModifierMask" control="YES" command="YES"/>
-                                            <connections>
-                                                <action selector="toggleFullScreen:" target="Ady-hI-5gd" id="dU3-MA-1Rq"/>
-                                            </connections>
+                                        <menuItem title="Spelling and Grammar" id="Spl-mI-r01">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <menu key="submenu" title="Spelling and Grammar" identifier="spellingMenu" id="Spl-sM-r02">
+                                                <items>
+                                                    <menuItem title="Show Spelling and Grammar" keyEquivalent=":" id="Spl-sG-r03">
+                                                        <connections>
+                                                            <action selector="showGuessPanel:" target="Ady-hI-5gd" id="Spl-sG-a03"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem title="Check Document Now" keyEquivalent=";" id="Spl-cD-r04">
+                                                        <connections>
+                                                            <action selector="checkSpelling:" target="Ady-hI-5gd" id="Spl-cD-a04"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem isSeparatorItem="YES" id="Spl-sP-r05"/>
+                                                    <menuItem title="Check Spelling While Typing" id="Spl-cT-r06">
+                                                        <connections>
+                                                            <action selector="toggleContinuousSpellChecking:" target="Ady-hI-5gd" id="Spl-cT-a06"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem title="Check Grammar with Spelling" id="Spl-gR-r07">
+                                                        <connections>
+                                                            <action selector="toggleGrammarChecking:" target="Ady-hI-5gd" id="Spl-gR-a07"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem title="Correct Spelling Automatically" id="Spl-aC-r08">
+                                                        <connections>
+                                                            <action selector="toggleAutomaticSpellingCorrection:" target="Ady-hI-5gd" id="Spl-aC-a08"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                </items>
+                                            </menu>
                                         </menuItem>
                                     </items>
                                 </menu>
@@ -544,14 +523,8 @@ CA
                                                 <action selector="shiftRight:" target="Ady-hI-5gd" id="grw-c0-v2G"/>
                                             </connections>
                                         </menuItem>
-                                    </items>
-                                </menu>
-                            </menuItem>
-                            <menuItem title="Edit" id="5QF-Oa-p0T">
-                                <modifierMask key="keyEquivalentModifierMask"/>
-                                <menu key="submenu" title="Edit" identifier="editMenu" id="W48-6f-4Dl">
-                                    <items>
-                                        <menuItem title="Format" keyEquivalent="L" id="ieJ-a6-SUU">
+                                        <menuItem isSeparatorItem="YES" id="Rxo-kf-s7K"/>
+                                        <menuItem title="Format Document" keyEquivalent="L" id="ieJ-a6-SUU">
                                             <connections>
                                                 <action selector="formatText:" target="N0L-g4-qwj" id="ReZ-85-j4f"/>
                                             </connections>
@@ -561,110 +534,145 @@ CA
                                                 <action selector="cleanTypography:" target="N0L-g4-qwj" id="tyC-le-ac1"/>
                                             </connections>
                                         </menuItem>
-                                        <menuItem isSeparatorItem="YES" id="Rxo-kf-s7K"/>
-                                        <menuItem title="Undo" keyEquivalent="z" id="dRJ-4n-Yzg">
+                                    </items>
+                                </menu>
+                            </menuItem>
+                            <menuItem title="Folder" id="Fuh-qO-nt2">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <menu key="submenu" title="Folder" id="BYI-2F-BJo">
+                                    <items>
+                                        <menuItem title="New Folder" keyEquivalent="N" identifier="folderMenu.newFolder" id="SrH-fe-Hog">
                                             <connections>
-                                                <action selector="undo:" target="Ady-hI-5gd" id="M6e-cu-g7V"/>
+                                                <action selector="add:" target="3kq-Pd-JKK" id="fyK-RN-gx8"/>
                                             </connections>
                                         </menuItem>
-                                        <menuItem title="Redo" keyEquivalent="Z" id="6dh-zS-Vam">
+                                        <menuItem title="Rename Folder" keyEquivalent="" identifier="folderMenu.renameFolder" id="Tap-iY-hyA">
+                                            <modifierMask key="keyEquivalentModifierMask" shift="YES"/>
                                             <connections>
-                                                <action selector="redo:" target="Ady-hI-5gd" id="oIA-Rs-6OD"/>
+                                                <action selector="renameMenu:" target="yxb-XH-bXh" id="fjN-9b-ISI"/>
                                             </connections>
                                         </menuItem>
-                                        <menuItem isSeparatorItem="YES" id="qr8-Ko-cve"/>
-                                        <menuItem title="Cut" keyEquivalent="x" id="uRl-iY-unG">
+                                        <menuItem title="Show in Finder" keyEquivalent="r" identifier="folderMenu.showInFinder" id="F5A-zs-zwP">
+                                            <modifierMask key="keyEquivalentModifierMask" option="YES" command="YES"/>
                                             <connections>
-                                                <action selector="cut:" target="Ady-hI-5gd" id="YJe-68-I9s"/>
+                                                <action selector="revealInFinder:" target="yxb-XH-bXh" id="7V6-4X-pMA"/>
                                             </connections>
                                         </menuItem>
-                                        <menuItem title="Copy" keyEquivalent="c" id="x3v-GG-iWU">
+                                        <menuItem title="Open in Terminal" keyEquivalent="j" identifier="folderMenu.openInTerminal" id="OiT-03-mnu">
                                             <connections>
-                                                <action selector="noteCopy:" target="Ady-hI-5gd" id="zTp-S5-AZJ"/>
+                                                <action selector="openInTerminal:" target="L4m-js-agn" id="OiT-04-act"/>
                                             </connections>
                                         </menuItem>
-                                        <menuItem title="Paste" keyEquivalent="v" id="gVA-U4-sdL">
-                                            <connections>
-                                                <action selector="paste:" target="Ady-hI-5gd" id="UvS-8e-Qdg"/>
-                                            </connections>
-                                        </menuItem>
-                                        <menuItem title="Paste and Match Style" keyEquivalent="V" id="WeT-3V-zwk">
-                                            <connections>
-                                                <action selector="pasteAsPlainText:" target="Ady-hI-5gd" id="cEh-KX-wJQ"/>
-                                            </connections>
-                                        </menuItem>
-                                        <menuItem isSeparatorItem="YES" id="mLd-rz-NNd"/>
-                                        <menuItem title="Select All" keyEquivalent="a" id="Ruw-6m-B2m">
-                                            <connections>
-                                                <action selector="selectAll:" target="Ady-hI-5gd" id="VNm-Mi-diN"/>
-                                            </connections>
-                                        </menuItem>
-                                        <menuItem title="Find" id="4EN-yA-p0u">
+                                    </items>
+                                </menu>
+                            </menuItem>
+                            <menuItem title="View" id="H8h-7b-M4v">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <menu key="submenu" title="View" identifier="viewMenu" id="HyV-fh-RgO">
+                                    <items>
+                                        <menuItem title="Sort by" identifier="viewMenu.sortBy" id="rHB-xF-GgG">
                                             <modifierMask key="keyEquivalentModifierMask"/>
-                                            <menu key="submenu" title="Find" identifier="findMenu" id="1b7-l0-nxx">
+                                            <menu key="submenu" title="Sort by" id="05n-RU-nOV">
                                                 <items>
-                                                    <menuItem title="Find…" tag="1" keyEquivalent="f" identifier="findMenu.find" id="Xz5-n4-O0W">
+                                                    <menuItem title="Modification date" identifier="SB.modificationDate" id="dCc-l5-XB2">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
                                                         <connections>
-                                                            <action selector="textFinder:" target="L4m-js-agn" id="mFD-Ug-i7L"/>
+                                                            <action selector="sortBy:" target="L4m-js-agn" id="UCf-WH-qOL"/>
                                                         </connections>
                                                     </menuItem>
-                                                    <menuItem title="Find and Replace…" tag="12" keyEquivalent="f" identifier="findMenu.findAndReplace" id="YEy-JH-Tfz">
-                                                        <modifierMask key="keyEquivalentModifierMask" option="YES" command="YES"/>
+                                                    <menuItem title="Creation date" identifier="SB.creationDate" id="eTL-dh-GvM">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
                                                         <connections>
-                                                            <action selector="textFinder:" target="L4m-js-agn" id="Poh-Ps-jaI"/>
+                                                            <action selector="sortBy:" target="L4m-js-agn" id="2Jk-Qh-1MD"/>
                                                         </connections>
                                                     </menuItem>
-                                                    <menuItem title="Find Next" tag="2" keyEquivalent="g" identifier="findMenu.next" id="q09-fT-Sye">
+                                                    <menuItem title="Title" identifier="SB.title" id="1qV-pJ-ZQT">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
                                                         <connections>
-                                                            <action selector="textFinder:" target="L4m-js-agn" id="nrJ-XJ-kW7"/>
+                                                            <action selector="sortBy:" target="L4m-js-agn" id="Diu-Vl-cVb"/>
                                                         </connections>
                                                     </menuItem>
-                                                    <menuItem title="Find Previous" tag="3" keyEquivalent="G" identifier="findMenu.prev" id="OwM-mh-QMV">
+                                                    <menuItem isSeparatorItem="YES" id="uh4-ND-Sy3"/>
+                                                    <menuItem title="Ascending" identifier="Ascending" id="yw9-Qh-ngF">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
                                                         <connections>
-                                                            <action selector="textFinder:" target="L4m-js-agn" id="8pM-AX-2ZQ"/>
+                                                            <action selector="sortDirectionBy:" target="L4m-js-agn" id="72C-Zv-AR5"/>
                                                         </connections>
                                                     </menuItem>
-                                                    <menuItem title="Jump to Selection" keyEquivalent="j" id="S0p-oC-mLd">
-                                                        <modifierMask key="keyEquivalentModifierMask" option="YES" command="YES"/>
+                                                    <menuItem title="Descending" identifier="Descending" id="ytU-K8-Ilj">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
                                                         <connections>
-                                                            <action selector="centerSelectionInVisibleArea:" target="Ady-hI-5gd" id="IOG-6D-g5B"/>
+                                                            <action selector="sortDirectionBy:" target="L4m-js-agn" id="Izp-F4-sJU"/>
                                                         </connections>
                                                     </menuItem>
                                                 </items>
                                             </menu>
                                         </menuItem>
-                                        <menuItem title="Spelling and Grammar" id="Spl-mI-r01">
-                                            <modifierMask key="keyEquivalentModifierMask"/>
-                                            <menu key="submenu" title="Spelling and Grammar" identifier="spellingMenu" id="Spl-sM-r02">
-                                                <items>
-                                                    <menuItem title="Show Spelling and Grammar" keyEquivalent=":" id="Spl-sG-r03">
-                                                        <connections>
-                                                            <action selector="showGuessPanel:" target="Ady-hI-5gd" id="Spl-sG-a03"/>
-                                                        </connections>
-                                                    </menuItem>
-                                                    <menuItem title="Check Document Now" keyEquivalent=";" id="Spl-cD-r04">
-                                                        <connections>
-                                                            <action selector="checkSpelling:" target="Ady-hI-5gd" id="Spl-cD-a04"/>
-                                                        </connections>
-                                                    </menuItem>
-                                                    <menuItem isSeparatorItem="YES" id="Spl-sP-r05"/>
-                                                    <menuItem title="Check Spelling While Typing" id="Spl-cT-r06">
-                                                        <connections>
-                                                            <action selector="toggleContinuousSpellChecking:" target="Ady-hI-5gd" id="Spl-cT-a06"/>
-                                                        </connections>
-                                                    </menuItem>
-                                                    <menuItem title="Check Grammar with Spelling" id="Spl-gR-r07">
-                                                        <connections>
-                                                            <action selector="toggleGrammarChecking:" target="Ady-hI-5gd" id="Spl-gR-a07"/>
-                                                        </connections>
-                                                    </menuItem>
-                                                    <menuItem title="Correct Spelling Automatically" id="Spl-aC-r08">
-                                                        <connections>
-                                                            <action selector="toggleAutomaticSpellingCorrection:" target="Ady-hI-5gd" id="Spl-aC-a08"/>
-                                                        </connections>
-                                                    </menuItem>
-                                                </items>
-                                            </menu>
+                                        <menuItem title="Hide/Show Sidebar" keyEquivalent="1" id="DCh-5P-PZe">
+                                            <connections>
+                                                <action selector="toggleSidebarPanel:" target="Ady-hI-5gd" id="fCd-4G-Daa"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Hide/Show Note List" keyEquivalent="2" id="WHt-T4-l9c">
+                                            <connections>
+                                                <action selector="toggleNoteList:" target="Ady-hI-5gd" id="G22-P2-hks"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Toggle Preview" keyEquivalent="3" id="PdU-Em-Ugm">
+                                            <connections>
+                                                <action selector="togglePreview:" target="N0L-g4-qwj" id="2w1-01-aD6"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Toggle Presentation" keyEquivalent="4" id="9ib-os-JZv">
+                                            <connections>
+                                                <action selector="togglePresentation:" target="N0L-g4-qwj" id="Dr0-AZ-Kga"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="MiaoYan PPT" image="rectangle.on.rectangle" catalog="system" keyEquivalent="p" id="Tgl-PPT-View">
+                                            <modifierMask key="keyEquivalentModifierMask" option="YES" command="YES"/>
+                                            <connections>
+                                                <action selector="toggleMagicPPT:" target="L4m-js-agn" id="Act-Tgl-PPT"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Toggle Split View" image="square.split.2x1" catalog="system" keyEquivalent="\" id="Tgl-Spl-View">
+                                            <connections>
+                                                <action selector="toggleSplitMode:" target="Ady-hI-5gd" id="Act-Tgl-Spl"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Table of Contents" image="list.bullet" catalog="system" keyEquivalent="5" identifier="viewMenu.toggleTOC" id="Tgl-TOC-Menu">
+                                            <connections>
+                                                <action selector="toggleTOC:" target="N0L-g4-qwj" id="Act-Tgl-TOC"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem isSeparatorItem="YES" id="Sep-Before-Zoom"/>
+                                        <menuItem title="Zoom In" keyEquivalent="+" identifier="viewMenu.zoomIn" id="Zoom-In-Menu">
+                                            <connections>
+                                                <action selector="zoomInFontSize:" target="Ady-hI-5gd" id="Act-Zoom-In"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Zoom Out" keyEquivalent="-" identifier="viewMenu.zoomOut" id="Zoom-Out-Menu">
+                                            <connections>
+                                                <action selector="zoomOutFontSize:" target="Ady-hI-5gd" id="Act-Zoom-Out"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Actual Size" keyEquivalent="0" identifier="viewMenu.actualSize" id="Zoom-Reset-Menu">
+                                            <connections>
+                                                <action selector="resetFontSize:" target="Ady-hI-5gd" id="Act-Zoom-Reset"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem isSeparatorItem="YES" id="Sep-Before-OnTop"/>
+                                        <menuItem title="Always On Top" keyEquivalent="t" identifier="viewMenu.alwaysOnTop" id="Always-On-Top-Menu">
+                                            <modifierMask key="keyEquivalentModifierMask" option="YES" command="YES"/>
+                                            <connections>
+                                                <action selector="toggleAlwaysOnTop:" target="Voe-Tx-rLC" id="Act-Always-On-Top"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem isSeparatorItem="YES" id="Sep-After-OnTop"/>
+                                        <menuItem title="Enter Full Screen" keyEquivalent="f" id="4J7-dP-txa">
+                                            <modifierMask key="keyEquivalentModifierMask" control="YES" command="YES"/>
+                                            <connections>
+                                                <action selector="toggleFullScreen:" target="Ady-hI-5gd" id="dU3-MA-1Rq"/>
+                                            </connections>
                                         </menuItem>
                                     </items>
                                 </menu>
@@ -698,6 +706,10 @@ CA
                                         </menuItem>
                                     </items>
                                 </menu>
+                            </menuItem>
+                            <menuItem title="Help" id="Hlp-Mn-Itm">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <menu key="submenu" title="Help" systemMenu="help" identifier="helpMenu" id="Hlp-Mn-Sub"/>
                             </menuItem>
                         </items>
                     </menu>
@@ -754,7 +766,7 @@ CA
                                             <customView autoresizesSubviews="NO" translatesAutoresizingMaskIntoConstraints="NO" id="vp7-cq-QSI" customClass="OutlineHeaderView" customModule="MiaoYan" customModuleProvider="target">
                                                 <rect key="frame" x="0.0" y="599" width="170" height="36"/>
                                                 <subviews>
-                                                    <button autoresizesSubviews="NO" toolTip="New Project" translatesAutoresizingMaskIntoConstraints="NO" id="Yei-Or-qiI" userLabel="Add Project">
+                                                    <button autoresizesSubviews="NO" toolTip="New Folder" translatesAutoresizingMaskIntoConstraints="NO" id="Yei-Or-qiI" userLabel="Add Project">
                                                         <rect key="frame" x="144" y="15" width="18" height="18"/>
                                                         <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="addProject" imagePosition="only" alignment="center" lineBreakMode="truncatingTail" imageScaling="proportionallyUpOrDown" inset="2" id="noO-8i-RXn">
                                                             <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>

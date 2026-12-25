@@ -547,6 +547,7 @@ extension ViewController {
     }
 
     func cleanSearchAndRestoreSelection() {
+        LinkHighlighter.clearMatches(in: editArea)
         UserDataService.instance.searchTrigger = false
 
         updateTable(search: false) {

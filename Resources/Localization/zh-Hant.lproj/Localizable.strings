@@ -72,7 +72,6 @@
 "Export" = "導出";
 
 /* No comment provided by engineer. */
-"New project" = "新增檔案夾";
 
 /* No comment provided by engineer. */
 
@@ -242,7 +241,7 @@
 "Modified" = "修改";
 "Created" = "建立";
 "Backlinks" = "反向連結";
-"Project name" = "檔案夾名稱";
+"Folder name" = "檔案夾名稱";
 "Recommended" = "推薦";
 "All Fonts" = "全部字體";
 "Not installed" = "未安裝";
@@ -397,3 +396,5 @@
 "Quick Open" = "快速打開";
 "Note title" = "筆記標題";
 "Tags" = "標籤";
+"Close Opened Files" = "關閉打開的檔案";
+"This name cannot be used for a folder" = "這個名稱不能用作檔案夾名稱";

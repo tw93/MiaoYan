@@ -285,10 +285,11 @@ final class MainWindowKeysTests: XCTestCase {
     func testEscapeThatBeganElsewhereLeavesTheEditorFocused() throws {
         try withListedNotes { vc, window in
             window.makeFirstResponder(vc.editArea)
+            let number = window.windowNumber
             func escape(_ type: NSEvent.EventType) throws -> NSEvent {
                 try XCTUnwrap(
                     NSEvent.keyEvent(
-                        with: type, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                        with: type, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: number, context: nil,
                         characters: "\u{1B}", charactersIgnoringModifiers: "\u{1B}", isARepeat: false, keyCode: UInt16(kVK_Escape)))
             }
             vc.editArea.keyUp(with: try escape(.keyUp))
@@ -317,6 +318,52 @@ final class MainWindowKeysTests: XCTestCase {
                 XCTAssertTrue(vc.sessionPreviewMode)
             }
             XCTAssertEqual(vc.editArea.markdownView?.pageStyleIsCurrent, true)
+        }
+    }
+
+    /// The marks of a list search went into the text and on into the note, and
+    /// stayed after the search was cleared.
+    @MainActor
+    func testSearchMarksAreDrawnAndNeverWritten() throws {
+        try withListedNotes { vc, _ in
+            let editor = try XCTUnwrap(vc.editArea)
+            let note = try XCTUnwrap(EditTextView.note)
+            let layout = try XCTUnwrap(editor.layoutManager)
+            vc.search.stringValue = "text"
+            editor.fill(note: note, options: FillOptions(highlight: true, saveTyping: false, force: false, needScrollToCursor: false))
+            settle()
+            let marked = layout.temporaryAttribute(.backgroundColor, atCharacterIndex: 0, effectiveRange: nil)
+            XCTAssertNotNil(marked)
+            XCTAssertNil(editor.textStorage?.attribute(.backgroundColor, at: 0, effectiveRange: nil))
+            editor.saveTextStorageContent(to: note)
+            XCTAssertNil(note.content.attribute(.backgroundColor, at: 0, effectiveRange: nil))
+            LinkHighlighter.clearMatches(in: editor)
+            let left = layout.temporaryAttribute(.backgroundColor, atCharacterIndex: 0, effectiveRange: nil)
+            XCTAssertNil(left)
+        }
+    }
+
+    /// File > Export and File > Move opened over the note list and out of
+    /// place without it; they are submenus of the File menu.
+    @MainActor
+    func testTheFileMenuHoldsWhatTheListsMenuExportsAndMoves() throws {
+        try withListedNotes { vc, _ in
+            let file = try XCTUnwrap(NSApp.mainMenu?.items.compactMap(\.submenu).first { $0.identifier?.rawValue == "fileMenu" })
+            @MainActor func submenu(_ name: String) throws -> NSMenu {
+                let menu = try XCTUnwrap(file.items.first { $0.identifier?.rawValue == name }?.submenu)
+                menu.delegate?.menuNeedsUpdate?(menu)
+                return menu
+            }
+            let export = try submenu("fileMenu.export")
+            let source = try XCTUnwrap(vc.noteMenu.items.first { $0.identifier?.rawValue == "noteMenu.export" }?.submenu)
+            XCTAssertEqual(export.items.map(\.title), source.items.map(\.title))
+            XCTAssertEqual(export.items.compactMap(\.action), source.items.compactMap(\.action))
+            XCTAssertFalse(export.items.isEmpty)
+            let move = try submenu("fileMenu.move")
+            XCTAssertTrue(move.items.contains { $0.action == #selector(ViewController.deleteNote(_:)) })
+            vc.notesTableView.deselectAll(nil)
+            let empty = try submenu("fileMenu.export")
+            XCTAssertTrue(empty.items.isEmpty)
         }
     }
 }

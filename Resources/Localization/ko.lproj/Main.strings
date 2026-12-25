@@ -427,8 +427,8 @@
 /* Class = "NSMenu"; title = "Format"; ObjectID = "iRO-fj-L79"; */
 "iRO-fj-L79.title" = "포맷";
 
-/* Class = "NSMenuItem"; title = "Format"; ObjectID = "ieJ-a6-SUU"; */
-"ieJ-a6-SUU.title" = "서식 정리";
+/* Class = "NSMenuItem"; title = "Format Document"; ObjectID = "ieJ-a6-SUU"; */
+"ieJ-a6-SUU.title" = "문서 서식 정리";
 
 /* Class = "NSMenuItem"; title = "Import"; ObjectID = "imP-fl-mn1"; */
 "imP-fl-mn1.title" = "가져오기";
@@ -519,3 +519,21 @@
 
 /* Class = "NSMenuItem"; title = "MiaoYan PPT"; ObjectID = "Tgl-PPT-View"; */
 "Tgl-PPT-View.title" = "MiaoYan PPT";
+
+/* Class = "NSMenuItem"; title = "Show Info"; ObjectID = "Fil-Inf-Itm"; */
+"Fil-Inf-Itm.title" = "정보 가져오기";
+
+/* Class = "NSMenuItem"; title = "Version History"; ObjectID = "Fil-Ver-Itm"; */
+"Fil-Ver-Itm.title" = "버전 기록";
+
+/* Class = "NSMenuItem"; title = "Help"; ObjectID = "Hlp-Mn-Itm"; */
+"Hlp-Mn-Itm.title" = "도움말";
+
+/* Class = "NSMenu"; title = "Help"; ObjectID = "Hlp-Mn-Sub"; */
+"Hlp-Mn-Sub.title" = "도움말";
+
+/* Class = "NSMenu"; title = "Export"; ObjectID = "Exp-Mn-Sub"; */
+"Exp-Mn-Sub.title" = "내보내기";
+
+/* Class = "NSMenu"; title = "Move"; ObjectID = "Mov-Mn-Sub"; */
+"Mov-Mn-Sub.title" = "이동";

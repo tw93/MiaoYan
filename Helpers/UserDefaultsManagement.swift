@@ -102,7 +102,8 @@ public enum UserDefaultsManagement {
     /// The list's dates; the interface floor is 12pt (AGENTS.md).
     static var dateFontSize = 12
     static var marginSize = 24
-    static var realSidebarSize = 138
+    /// Wide enough for All Notes in every language; it cut すべてのノート at 138.
+    static var realSidebarSize = 160
     static var sidebarSize = 280
     static var isOnExport = false
     static var isOnExportPPT = false

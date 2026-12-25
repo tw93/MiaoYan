@@ -12,6 +12,8 @@ extension ViewController {
             controller.openFromQuickOpen(url)
         }
         controller.quickOpenPanel = panel
+        // The search field keeps its place under the panel, and its tags with it.
+        controller.search.hideTags()
         panel.present(over: window)
     }
 
@@ -21,7 +23,11 @@ extension ViewController {
             toast(message: I18n.str("No note has this title"))
             return
         }
-        (NSApp.delegate as? AppDelegate)?.openLibraryNote(note, in: self)
+        // Return goes on to the note: to its text, or its page in preview,
+        // not back to the search field or the list the panel was opened from.
+        let isReading = sessionPreviewMode
+        (NSApp.delegate as? AppDelegate)?.openLibraryNote(note, in: self, wantsEditing: !isReading)
+        if isReading { view.window?.makeFirstResponder(editArea.markdownView) }
     }
 
     /// Every note of the library but the Trash's and the one on screen, the
@@ -35,7 +41,8 @@ extension ViewController {
         func add(_ title: String, _ url: URL, _ date: Date) {
             guard !title.isEmpty, url != current else { return }
             let folder = url.deletingLastPathComponent()
-            let name = folder.path == root?.path ? "" : folder.lastPathComponent
+            // Its path in the library, so two folders of one name are told apart.
+            let name = folder.path == root?.path ? "" : root.map { folder.path.replacingOccurrences(of: $0.path + "/", with: "", options: .anchored) } ?? ""
             dated.append((QuickOpenPanel.Item(title: title, folder: name, url: url), date))
         }
         for note in storage.noteList {

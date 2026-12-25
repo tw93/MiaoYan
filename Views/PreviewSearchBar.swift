@@ -404,6 +404,9 @@ extension PreviewSearchBar: NSSearchFieldDelegate {
             return replaceFieldCommand(commandSelector)
         }
         switch commandSelector {
+        case #selector(NSResponder.insertTab(_:)) where mode == .replace, #selector(NSResponder.insertBacktab(_:)) where mode == .replace:
+            window?.makeFirstResponder(replaceField)
+            return true
         case #selector(NSResponder.cancelOperation(_:)):
             onClose?()
             return true
@@ -426,6 +429,9 @@ extension PreviewSearchBar: NSSearchFieldDelegate {
 
     private func replaceFieldCommand(_ commandSelector: Selector) -> Bool {
         switch commandSelector {
+        case #selector(NSResponder.insertTab(_:)), #selector(NSResponder.insertBacktab(_:)):
+            window?.makeFirstResponder(searchField)
+            return true
         case #selector(NSResponder.cancelOperation(_:)):
             onClose?()
             return true

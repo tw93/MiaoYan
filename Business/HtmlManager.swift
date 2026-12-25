@@ -274,7 +274,7 @@ class HtmlManager {
                 /* A diagram still drawing when the export starts is copied
                    with its "Rendering ..." line, which nothing removes in the
                    copy; the diagram itself is what the export waits for. */
-                .toc-nav, .toc-hover-trigger, .toc-pin-btn, #toc-red-dot-hint, .heading-anchor, .diagram-loading {
+                .toc-nav, .toc-hover-trigger, #toc-red-dot-hint, .heading-anchor, .diagram-loading {
                     display: none !important;
                 }
             }
@@ -1125,6 +1125,13 @@ class HtmlManager {
         ]
         if let language = LanguageType.current.documentLanguage {
             replacements["<html>"] = "<html lang=\"\(language)\">"
+        }
+
+        if UserDefaultsManagement.isOnExportHtml {
+            replacements["<title></title>"] = "<title>\(currentName.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;"))</title>"
+            // The file keeps the look it was exported with; a light one took
+            // dark paper under its dark text on a Mac set to dark.
+            replacements["(prefers-color-scheme: dark)"] = "not all"
         }
 
         if UserDefaultsManagement.isOnExportPPT {

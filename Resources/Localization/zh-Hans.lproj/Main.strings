@@ -328,7 +328,7 @@
 /* Class = "NSMenuItem"; title = "Find Previous"; ObjectID = "OwM-mh-QMV"; */
 "OwM-mh-QMV.title" = "查找上一个";
 
-/* Class = "NSMenuItem"; title = "Format"; ObjectID = "ieJ-a6-SUU"; */
+/* Class = "NSMenuItem"; title = "Format Document"; ObjectID = "ieJ-a6-SUU"; */
 "ieJ-a6-SUU.title" = "文档排版";
 
 /* Class = "NSMenuItem"; title = "Clean Typography"; ObjectID = "tyC-le-mn1"; */
@@ -676,3 +676,21 @@
 
 /* Class = "NSMenuItem"; title = "MiaoYan PPT"; ObjectID = "Tgl-PPT-View"; */
 "Tgl-PPT-View.title" = "妙言 PPT";
+
+/* Class = "NSMenuItem"; title = "Show Info"; ObjectID = "Fil-Inf-Itm"; */
+"Fil-Inf-Itm.title" = "显示简介";
+
+/* Class = "NSMenuItem"; title = "Version History"; ObjectID = "Fil-Ver-Itm"; */
+"Fil-Ver-Itm.title" = "版本历史";
+
+/* Class = "NSMenuItem"; title = "Help"; ObjectID = "Hlp-Mn-Itm"; */
+"Hlp-Mn-Itm.title" = "帮助";
+
+/* Class = "NSMenu"; title = "Help"; ObjectID = "Hlp-Mn-Sub"; */
+"Hlp-Mn-Sub.title" = "帮助";
+
+/* Class = "NSMenu"; title = "Export"; ObjectID = "Exp-Mn-Sub"; */
+"Exp-Mn-Sub.title" = "导出";
+
+/* Class = "NSMenu"; title = "Move"; ObjectID = "Mov-Mn-Sub"; */
+"Mov-Mn-Sub.title" = "移动";

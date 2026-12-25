@@ -127,47 +127,25 @@ enum LinkHighlighter {
         }
     }
 
-    static func highlightKeyword(in storage: NSTextStorage, search: String, remove: Bool, titleColor: NSColor) {
-        guard !search.isEmpty else { return }
-
-        let range = NSRange(location: 0, length: storage.length)
-        guard range.length > 0 else { return }
-
-        guard let regex = getSearchRegex(for: search) else {
-            return
+    /// Marks the list search's words in the editor. The marks are drawn by the
+    /// layout alone: written into the text they went on into the note, and
+    /// stayed after the search was cleared.
+    static func markMatches(of search: String, in textView: NSTextView) {
+        guard let layoutManager = textView.layoutManager else { return }
+        clearMatches(in: textView)
+        guard !search.isEmpty, let regex = getSearchRegex(for: search) else { return }
+        let text = textView.string
+        regex.enumerateMatches(in: text, options: [], range: NSRange(location: 0, length: (text as NSString).length)) { result, _, _ in
+            guard let range = result?.range, range.length > 0 else { return }
+            layoutManager.addTemporaryAttributes(
+                [.backgroundColor: Theme.titleColor, .foregroundColor: Theme.selectionTextColor], forCharacterRange: range)
         }
+    }
 
-        if remove {
-            regex.enumerateMatches(in: storage.string, options: [], range: range) { result, _, _ in
-                guard let subRange = result?.range,
-                    subRange.upperBound <= storage.length
-                else {
-                    return
-                }
-
-                let hasHighlight = storage.attribute(NoteAttribute.highlight, at: subRange.location, effectiveRange: nil) != nil
-                storage.removeAttribute(hasHighlight ? NoteAttribute.highlight : .backgroundColor, range: subRange)
-            }
-            return
-        }
-
-        let attributedString = NSMutableAttributedString(attributedString: storage)
-        regex.enumerateMatches(in: storage.string, options: [], range: range) { result, _, _ in
-            guard let subRange = result?.range,
-                subRange.upperBound <= storage.length,
-                subRange.location < attributedString.length
-            else {
-                return
-            }
-
-            let hasBackground = attributedString.attribute(.backgroundColor, at: subRange.location, effectiveRange: nil) != nil
-            if hasBackground {
-                attributedString.addAttribute(NoteAttribute.highlight, value: true, range: subRange)
-            }
-            attributedString.addAttribute(.backgroundColor, value: titleColor, range: subRange)
-            attributedString.addAttribute(.foregroundColor, value: Theme.selectionTextColor, range: subRange)
-        }
-
-        storage.setAttributedString(attributedString)
+    static func clearMatches(in textView: NSTextView) {
+        guard let layoutManager = textView.layoutManager else { return }
+        let all = NSRange(location: 0, length: (textView.string as NSString).length)
+        layoutManager.removeTemporaryAttribute(.backgroundColor, forCharacterRange: all)
+        layoutManager.removeTemporaryAttribute(.foregroundColor, forCharacterRange: all)
     }
 }

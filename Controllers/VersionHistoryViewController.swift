@@ -120,9 +120,9 @@ final class VersionHistoryViewController: NSViewController {
     private var changes: [Int: VersionChanges] = [:]
     private let restoreButton = NSButton()
 
-    // In the app's language, as the note list's dates are: with the app set
-    // to Chinese on an English system, the system locale wrote "2 hours ago".
-    private static let displayLocale = Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en")
+    // In the app's language with the system's 12 or 24-hour clock, as the note
+    // list's dates are.
+    private static let displayLocale = I18n.currentLocale
     private let relativeFormatter: RelativeDateTimeFormatter = {
         let f = RelativeDateTimeFormatter()
         f.locale = VersionHistoryViewController.displayLocale
@@ -202,6 +202,9 @@ final class VersionHistoryViewController: NSViewController {
     override func keyDown(with event: NSEvent) {
         if event.keyCode == 53 { dismiss(self) } else { super.keyDown(with: event) }
     }
+
+    /// Escape in the version's text, which offers to complete a word instead.
+    override func cancelOperation(_ sender: Any?) { dismiss(self) }
 
     // MARK: - Layout
 
@@ -656,7 +659,7 @@ private final class VersionHistoryCellView: NSView {
         secondaryField.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
         countsField.translatesAutoresizingMaskIntoConstraints = false
-        countsField.font = .monospacedDigitSystemFont(ofSize: 11, weight: .regular)
+        countsField.font = .monospacedDigitSystemFont(ofSize: 12, weight: .regular)
         countsField.textColor = Theme.secondaryTextColor
         countsField.setContentCompressionResistancePriority(.required, for: .horizontal)
         countsField.setContentHuggingPriority(.required, for: .horizontal)

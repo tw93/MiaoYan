@@ -748,4 +748,15 @@ final class PrintExportScriptTests: XCTestCase {
         guard FontCatalog.isInstalled(family: "Zapfino") else { throw XCTSkip("Zapfino is not installed") }
         XCTAssertFalse(FontCatalog.hasBoldFace(forStored: "Zapfino"))
     }
+
+    /// An exported page had no title, and took dark paper under dark text on
+    /// a Mac set to dark.
+    @MainActor
+    func testAnExportedPageStandsOnItsOwn() throws {
+        UserDefaultsManagement.isOnExportHtml = true
+        defer { UserDefaultsManagement.isOnExportHtml = false }
+        let page = try HtmlManager.htmlFromTemplate("<p>x</p>", css: "", currentName: "A & B", forceLightMode: true, notePage: true)
+        XCTAssertTrue(page.contains("<title>A &amp; B</title>"))
+        XCTAssertFalse(page.contains("(prefers-color-scheme: dark)"))
+    }
 }

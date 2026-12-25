@@ -10,26 +10,23 @@ extension ViewController {
         activeShortcut()
     }
 
+    /// File > Show Info, whose target is the storyboard's stand-in controller.
     @IBAction func showInfo(_ sender: Any) {
-        let selectedCell = notesTableView.view(atColumn: 0, row: notesTableView.selectedRow, makeIfNecessary: false)
-
-        guard let positioningView = selectedCell else {
-            return
+        guard let vc = ViewController.shared() else { return }
+        if vc.popover.isShown { return vc.popover.performClose(nil) }
+        let list = vc.notesTableView!
+        let row = list.selectedRow
+        // Beside the selected row, or under the title while the list is away.
+        let isListShown = !list.isHiddenOrHasHiddenAncestor && list.visibleRect.width > 1
+        if isListShown, row >= 0, let cell = list.view(atColumn: 0, row: row, makeIfNecessary: false) {
+            vc.popover.show(relativeTo: .zero, of: cell, preferredEdge: .maxX)
+            if let window = vc.popover.contentViewController?.view.window {
+                window.setFrameOrigin(NSPoint(x: window.frame.origin.x + 18, y: window.frame.origin.y))
+            }
+        } else if EditTextView.note != nil {
+            vc.popover.show(relativeTo: .zero, of: vc.titleLabel, preferredEdge: .minY)
         }
-        let positioningRect = NSRect.zero
-
-        let preferredEdge = NSRectEdge(rectEdge: .maxXEdge)
-
-        popover.show(relativeTo: positioningRect, of: positioningView, preferredEdge: preferredEdge)
-
-        let popoverWindowX = popover.contentViewController?.view.window?.frame.origin.x ?? 0
-        let popoverWindowY = popover.contentViewController?.view.window?.frame.origin.y ?? 0
-
-        popover.contentViewController?.view.window?.setFrameOrigin(
-            NSPoint(x: popoverWindowX + 18, y: popoverWindowY)
-        )
-
-        popover.contentViewController?.view.window?.makeKey()
+        vc.popover.contentViewController?.view.window?.makeKey()
     }
 
     @IBAction func searchAndCreate(_ sender: Any) {
@@ -270,36 +267,6 @@ extension ViewController {
             }
         }
         return collected.sorted { $0.path < $1.path }
-    }
-
-    @IBAction func moveMenu(_ sender: Any) {
-        guard let vc = ViewController.shared() else { return }
-        if vc.notesTableView.selectedRow >= 0 {
-            vc.loadMoveMenu()
-
-            let moveTitle = I18n.str("Move")
-            let moveMenu = vc.noteMenu.item(withTitle: moveTitle)
-            let view = vc.notesTableView.rect(ofRow: vc.notesTableView.selectedRow)
-            let x = vc.splitView.subviews[0].frame.width + 5
-            let general = moveMenu?.submenu?.item(at: 0)
-
-            moveMenu?.submenu?.popUp(positioning: general, at: NSPoint(x: x, y: view.origin.y + 8), in: vc.notesTableView)
-        }
-    }
-
-    @IBAction func exportMenu(_ sender: Any) {
-        guard let vc = ViewController.shared() else { return }
-        if vc.notesTableView.selectedRow >= 0 {
-            // Found by identifier: the menu's title is translated in Main.strings
-            // and did not match the Localizable "Export" in Japanese and
-            // Traditional Chinese, so a title lookup came back empty.
-            let exportMenu = vc.noteMenu.items.first { $0.identifier?.rawValue == "noteMenu.export" }
-            let view = vc.notesTableView.rect(ofRow: vc.notesTableView.selectedRow)
-            let x = vc.splitView.subviews[0].frame.width + 5
-            let general = exportMenu?.submenu?.item(at: 0)
-
-            exportMenu?.submenu?.popUp(positioning: general, at: NSPoint(x: x, y: view.origin.y + 8), in: vc.notesTableView)
-        }
     }
 
     @IBAction func fileName(_ sender: NSTextField) {
@@ -841,13 +808,7 @@ extension ViewController {
                     return
                 }
 
-                if let textFinderAction = NSTextFinder.Action(rawValue: sender.tag) {
-                    if textFinderAction == .showReplaceInterface {
-                        webView.showSearchBar(mode: .replace)
-                        return
-                    }
-                }
-
+                // The page is read-only, so Find and Replace finds.
                 webView.showSearchBar(mode: .find)
                 return
             }
@@ -1387,7 +1348,9 @@ extension ViewController {
         noteMenu.setSubmenu(moveMenu, for: moveMenuItem)
     }
 
+    /// File > Version History, whose target is the storyboard's stand-in.
     @IBAction func showVersionHistory(_ sender: Any) {
+        if let window = ViewController.shared(), window !== self { return window.showVersionHistory(sender) }
         guard let note = notesTableView.getSelectedNote() else { return }
         NoteVersionManager.shared.saveVersionIfNeeded(for: note, force: false) { [weak self] in
             guard let self else { return }
@@ -1510,15 +1473,6 @@ extension ViewController {
             return true
         }
 
-        if event.modifierFlags.contains(.command),
-            event.modifierFlags.contains(.shift),
-            !event.modifierFlags.contains(.control),
-            event.keyCode == kVK_ANSI_H
-        {
-            showVersionHistory(self)
-            return false
-        }
-
         if event.modifierFlags.contains(.shift), event.modifierFlags.contains(.control), event.keyCode == kVK_ANSI_H {
             exportHtml(self)
             return false
@@ -1586,11 +1540,6 @@ extension ViewController {
                 }
                 formatContent = ""
             }
-        }
-
-        if event.modifierFlags.contains(.command), event.modifierFlags.contains(.option), event.keyCode == kVK_ANSI_I, !sessionPresentationMode {
-            toggleInfo()
-            return false
         }
 
         if event.modifierFlags.contains(.command), event.modifierFlags.contains(.option), event.keyCode == kVK_ANSI_U {
@@ -1787,19 +1736,6 @@ extension ViewController {
         return true
     }
 
-    // MARK: - Info Panel Management
-    func toggleInfo() {
-        if popoverVisible {
-            popover.performClose(nil)
-        } else {
-            showInfo("")
-        }
-    }
-
-    private var popoverVisible: Bool {
-        popover.isShown
-    }
-
     func toastInSingleMode() {
         toast(message: I18n.str("Press ⌘⇧W to leave single-file mode"))
     }
@@ -1850,6 +1786,33 @@ final class MoveMenuFiller: NSObject, NSMenuDelegate {
         items += destinations.folders.map { item($0.project, depth: $0.depth) }
         return items
     }
+}
+
+/// Fills File > Export and File > Move as they open, with what the note list's
+/// own menu offers for the selected notes.
+@MainActor
+final class NoteSubmenuFiller: NSObject, NSMenuDelegate {
+    static let shared = NoteSubmenuFiller()
+
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        menu.removeAllItems()
+        guard let vc = ViewController.shared(), vc.notesTableView.selectedRow >= 0, UserDefaultsManagement.canUseMenu else { return }
+        vc.loadMoveMenu()
+        let isExport = menu.supermenu?.items.first { $0.submenu === menu }?.identifier?.rawValue == "fileMenu.export"
+        // A file from outside the library has no Move, only its own folder.
+        let source = vc.noteMenu.items.first { $0.identifier?.rawValue == (isExport ? "noteMenu.export" : "noteMenu.move") }?.submenu
+        if !isExport, let source { MoveMenuFiller.shared.menuNeedsUpdate(source) }
+        menu.autoenablesItems = source?.autoenablesItems ?? true
+        for item in source?.items ?? [] {
+            if let copy = item.copy() as? NSMenuItem { menu.addItem(copy) }
+        }
+    }
+
+    /// Asked for every key with Command; filling the menu lists the folders.
+    func menuHasKeyEquivalent(
+        _ menu: NSMenu, for event: NSEvent, target: AutoreleasingUnsafeMutablePointer<AnyObject?>,
+        action: UnsafeMutablePointer<Selector?>
+    ) -> Bool { false }
 }
 
 /// Fills File > Open Recent each time it opens with recently opened external

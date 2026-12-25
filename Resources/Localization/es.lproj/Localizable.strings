@@ -76,7 +76,6 @@
 "New Subfolder" = "Nueva subcarpeta";
 
 /* No comment provided by engineer. */
-"New project" = "Nueva carpeta";
 
 /* Sidebar label */
 "Notes" = "Notas";
@@ -259,7 +258,7 @@
 "Modified" = "Modificado";
 "Created" = "Creado";
 "Backlinks" = "Enlaces inversos";
-"Project name" = "Nombre de carpeta";
+"Folder name" = "Nombre de carpeta";
 "Recommended" = "Recomendadas";
 "All Fonts" = "Todas las fuentes";
 "Not installed" = "No instalada";
@@ -415,3 +414,5 @@
 "Quick Open" = "Apertura rápida";
 "Note title" = "Título de la nota";
 "Tags" = "Etiquetas";
+"Close Opened Files" = "Cerrar archivos abiertos";
+"This name cannot be used for a folder" = "Este nombre no se puede usar para una carpeta";

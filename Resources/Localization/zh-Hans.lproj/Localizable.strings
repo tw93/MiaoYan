@@ -44,7 +44,6 @@
 "New Subfolder" = "新建子文件夹";
 
 /* No comment provided by engineer. */
-"New project" = "新建文件夹";
 
 /* Sidebar label */
 "Notes" = "妙言";
@@ -266,7 +265,7 @@
 "Modified" = "修改";
 "Created" = "创建";
 "Backlinks" = "反向链接";
-"Project name" = "文件夹名称";
+"Folder name" = "文件夹名称";
 "Recommended" = "推荐";
 "All Fonts" = "全部字体";
 "Not installed" = "未安装";
@@ -423,3 +422,5 @@
 "Quick Open" = "快速打开";
 "Note title" = "笔记标题";
 "Tags" = "标签";
+"Close Opened Files" = "关闭打开的文件";
+"This name cannot be used for a folder" = "这个名称不能用作文件夹名";

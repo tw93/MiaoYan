@@ -845,7 +845,8 @@ class ClipboardManager {
             }
             note.undoManager.removeAllActions()
             note.save()
-            if let vc = textView.window?.contentViewController as? ViewController {
+            // Another note may be on screen by now; it has nothing to reload.
+            if EditTextView.note === note, let vc = textView.window?.contentViewController as? ViewController {
                 vc.refillEditArea(suppressSave: true)
             }
             return true

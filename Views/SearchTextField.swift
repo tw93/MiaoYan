@@ -135,6 +135,12 @@ class SearchTextField: NSSearchField, NSSearchFieldDelegate {
         tagStrip.show(LibraryTags.matching(stringValue, in: rankedTags) ?? [])
     }
 
+    /// Puts the tags away until the field is typed in again.
+    func hideTags() {
+        isTagStripDismissed = true
+        tagStrip.show([])
+    }
+
     /// Searches the whole library for the tag, as `miaoyan://find` does: the
     /// tags offered are the library's, not the selected folder's.
     func choose(tag: String) {

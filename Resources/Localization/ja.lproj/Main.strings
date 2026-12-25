@@ -533,8 +533,8 @@
 /* Class = "NSMenu"; title = "Format"; ObjectID = "iRO-fj-L79"; */
 "iRO-fj-L79.title" = "フォーマット";
 
-/* Class = "NSMenuItem"; title = "Format"; ObjectID = "ieJ-a6-SUU"; */
-"ieJ-a6-SUU.title" = "整形";
+/* Class = "NSMenuItem"; title = "Format Document"; ObjectID = "ieJ-a6-SUU"; */
+"ieJ-a6-SUU.title" = "文書を整形";
 
 /* Class = "NSMenuItem"; title = "Clean Typography"; ObjectID = "tyC-le-mn1"; */
 "tyC-le-mn1.title" = "組版クリーンアップ";
@@ -764,3 +764,21 @@
 
 /* Class = "NSMenuItem"; title = "MiaoYan PPT"; ObjectID = "Tgl-PPT-View"; */
 "Tgl-PPT-View.title" = "妙言 スライド";
+
+/* Class = "NSMenuItem"; title = "Show Info"; ObjectID = "Fil-Inf-Itm"; */
+"Fil-Inf-Itm.title" = "情報";
+
+/* Class = "NSMenuItem"; title = "Version History"; ObjectID = "Fil-Ver-Itm"; */
+"Fil-Ver-Itm.title" = "バージョン履歴";
+
+/* Class = "NSMenuItem"; title = "Help"; ObjectID = "Hlp-Mn-Itm"; */
+"Hlp-Mn-Itm.title" = "ヘルプ";
+
+/* Class = "NSMenu"; title = "Help"; ObjectID = "Hlp-Mn-Sub"; */
+"Hlp-Mn-Sub.title" = "ヘルプ";
+
+/* Class = "NSMenu"; title = "Export"; ObjectID = "Exp-Mn-Sub"; */
+"Exp-Mn-Sub.title" = "書き出す";
+
+/* Class = "NSMenu"; title = "Move"; ObjectID = "Mov-Mn-Sub"; */
+"Mov-Mn-Sub.title" = "移動";

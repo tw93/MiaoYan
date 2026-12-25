@@ -131,7 +131,8 @@ class SidebarProjectView: NSOutlineView,
         guard !sidebarItem.isTrash() else { return false }
 
         if sidebarItem.project != nil {
-            menuItem.title = MenuTitles.deleteFolder
+            // A file opened from outside the library is only taken off the list.
+            menuItem.title = sidebarItem.type == .Opened ? I18n.str("Close Opened Files") : MenuTitles.deleteFolder
         }
 
         return sidebarItem.project?.isDefault == false
@@ -1105,9 +1106,9 @@ class SidebarProjectView: NSOutlineView,
 
         let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 320, height: 26))
         field.focusRingType = .none
-        field.placeholderString = I18n.str("Project name")
+        field.placeholderString = I18n.str("Folder name")
         let alert = MiaoYanAlert.make(
-            message: I18n.str("New project"),
+            message: I18n.str("New Folder"),
             style: .informational,
             buttons: [I18n.str("Add"), I18n.str("Cancel")]
         )
@@ -1135,8 +1136,12 @@ class SidebarProjectView: NSOutlineView,
     }
 
     private func addChild(field: NSTextField, project: Project) {
-        let value = field.stringValue
+        let value = field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !value.isEmpty else {
+            return
+        }
+        guard storage.isUsableFolderName(value, in: project.url) else {
+            MiaoYanAlert.show(message: I18n.str("This name cannot be used for a folder"), style: .warning, for: window)
             return
         }
 
@@ -1157,17 +1162,8 @@ class SidebarProjectView: NSOutlineView,
 
             reloadSidebar()
 
-            // Auto expand the parent
-            // We need to find the item to expand it. `reloadSidebar` rebuilds `sidebarItems`.
-            // Expansion restoration might handle it if we saved state, but new item needs explicit expansion potentially.
-            DispatchQueue.main.async {
-                if AppContext.shared.viewController != nil {
-                    // Try to find and expand
-                    // Complex to find exact item after reload without tree traversal,
-                    // but `reloadSidebar` maintains selection?
-                    // Let's rely on user expanding for now, or existing auto-save.
-                }
-            }
+            // Opens the folders above it, so the new one is on screen.
+            _ = revealRow(forProjectPath: projectURL.path)
 
         } catch {
             MiaoYanAlert.show(

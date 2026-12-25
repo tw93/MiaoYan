@@ -378,6 +378,21 @@ class Storage {
         }
     }
 
+    /// Whether a folder of this name in `parent` would be listed as one: not
+    /// empty, hidden, an attachment folder or the library's Trash, and not a
+    /// way out of `parent`.
+    func isUsableFolderName(_ name: String, in parent: URL) -> Bool {
+        guard !name.isEmpty,
+            !name.contains("/"),
+            !name.hasPrefix("."),
+            !Self.attachmentDirectoryNames.contains(name.lowercased()),
+            Note.fileNameFits(name, ext: "")
+        else { return false }
+        let parentPath = parent.resolvingSymlinksInPath().path
+        let isUnderRoot = getRootProjects().contains { $0.url.resolvingSymlinksInPath().path == parentPath }
+        return !isUnderRoot || name.caseInsensitiveCompare("Trash") != .orderedSame
+    }
+
     /// Renames a folder in place for both sidebars, a linked one by its link:
     /// the folder it points to keeps its name. Returns nil when the name
     /// is empty, unchanged, reserved (`.` / `i` / `files` / root `Trash`), or
@@ -385,18 +400,7 @@ class Storage {
     func renameFolder(_ project: Project, to name: String) throws -> URL? {
         let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let oldURL = project.listedURL
-        guard !name.isEmpty,
-            name != oldURL.lastPathComponent,
-            !name.contains("/"),
-            !name.hasPrefix("."),
-            !Self.attachmentDirectoryNames.contains(name.lowercased()),
-            Note.fileNameFits(name, ext: "")
-        else { return nil }
-        let parentPath = oldURL.deletingLastPathComponent().resolvingSymlinksInPath().path
-        let isUnderRoot = getRootProjects().contains { $0.url.resolvingSymlinksInPath().path == parentPath }
-        if isUnderRoot, name.caseInsensitiveCompare("Trash") == .orderedSame {
-            return nil
-        }
+        guard name != oldURL.lastPathComponent, isUsableFolderName(name, in: oldURL.deletingLastPathComponent()) else { return nil }
         guard !isMovingFolder else { throw FolderMoveError.busy }
         // Renaming the library root or the Trash would leave the stored
         // location and its bookmark pointing at a folder that is gone.

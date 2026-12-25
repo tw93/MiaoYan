@@ -83,7 +83,7 @@ body.darkmode .toc-hover-trigger {
 }
 
 body.darkmode .toc-nav {
-  background: #282828;
+  background: #282724;
   border: 0.5px solid var(--border-color, #454545);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }

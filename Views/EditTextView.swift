@@ -77,7 +77,6 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
     public var viewDelegate: ViewController?
     nonisolated(unsafe) private var linkHighlightTimer: Timer?
     private weak var cachedViewController: ViewController?
-    var isHighlighted: Bool = false
     let storage = Storage.sharedInstance()
     let caretWidth: CGFloat = 1
     var initRange = NSRange(location: 0, length: 0)
@@ -731,12 +730,6 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
         } else {
             publishStorage(note.content, owner: note)
         }
-        if options.highlight {
-            let search = getSearchText()
-            let processor = NotesTextProcessor(storage: storage)
-            processor.highlightKeyword(search: search)
-            isHighlighted = true
-        }
         // One edit for the passes below: each of a long note's links and list
         // items was an edit of its own, which the text system went over again
         // one by one, and the window stood empty meanwhile.
@@ -753,6 +746,7 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
         storage.applyEditorLetterSpacing()
         ListHangingIndent.drawStructure(of: storage)
         storage.endEditing()
+        if options.highlight { LinkHighlighter.markMatches(of: getSearchText(), in: self) }
         restoreCursorPosition(needScrollToCursor: options.needScrollToCursor)
         if options.jumpsToSearchMatch {
             scrollToFirstSearchMatchIfNeeded(search: getSearchText())

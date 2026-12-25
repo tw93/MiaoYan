@@ -77,7 +77,6 @@
 "New Subfolder" = "新規サブフォルダ";
 
 /* No comment provided by engineer. */
-"New project" = "新規フォルダ";
 
 /* Sidebar label */
 "Notes" = "妙言";
@@ -265,7 +264,7 @@
 "Modified" = "更新";
 "Created" = "作成";
 "Backlinks" = "バックリンク";
-"Project name" = "フォルダ名";
+"Folder name" = "フォルダ名";
 "Recommended" = "おすすめ";
 "All Fonts" = "すべてのフォント";
 "Not installed" = "未インストール";
@@ -421,3 +420,5 @@
 "Quick Open" = "クイックオープン";
 "Note title" = "ノートのタイトル";
 "Tags" = "タグ";
+"Close Opened Files" = "開いたファイルを閉じる";
+"This name cannot be used for a folder" = "この名前はフォルダに使えません";

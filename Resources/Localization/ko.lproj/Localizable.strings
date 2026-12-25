@@ -32,7 +32,6 @@
 "New" = "새로운 메모";
 "New Folder" = "새로운 폴더";
 "New Subfolder" = "새로운 하위 폴더";
-"New project" = "새로운 폴더";
 "Notes" = "메모";
 "OK" = "확인";
 "Please try again" = "다시 시도하십시오";
@@ -138,7 +137,7 @@
 "Modified" = "수정일";
 "Created" = "생성일";
 "Backlinks" = "백링크";
-"Project name" = "폴더 이름";
+"Folder name" = "폴더 이름";
 "Recommended" = "추천";
 "All Fonts" = "모든 서체";
 "Not installed" = "설치되지 않음";
@@ -285,3 +284,5 @@
 "Quick Open" = "빠르게 열기";
 "Note title" = "메모 제목";
 "Tags" = "태그";
+"Close Opened Files" = "열린 파일 닫기";
+"This name cannot be used for a folder" = "이 이름은 폴더에 사용할 수 없습니다";

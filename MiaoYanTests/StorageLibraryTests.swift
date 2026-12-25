@@ -285,4 +285,15 @@ final class StorageLibraryTests: XCTestCase {
         storage.loadProjects()
         return storage
     }
+
+    @MainActor
+    func testANewFolderNeedsANameTheSidebarLists() {
+        let storage = Storage.sharedInstance()
+        let parent = FileManager.default.temporaryDirectory.appendingPathComponent("Folder")
+        for name in ["", "..", ".hidden", "a/b", "i", "files", String(repeating: "长", count: 90)] {
+            XCTAssertFalse(storage.isUsableFolderName(name, in: parent), name)
+        }
+        XCTAssertTrue(storage.isUsableFolderName("Trash", in: parent), "only the library's own Trash is taken")
+        XCTAssertTrue(storage.isUsableFolderName("旅行 2026", in: parent))
+    }
 }

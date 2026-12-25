@@ -824,12 +824,6 @@ public class NotesTextProcessor {
 
         LinkHighlighter.highlightLinks(in: storage, range: range, note: EditTextView.note)
     }
-
-    func highlightKeyword(search: String = "", remove: Bool = false) {
-        guard let storage = storage, !search.isEmpty else { return }
-
-        LinkHighlighter.highlightKeyword(in: storage, search: search, remove: remove, titleColor: titleColor)
-    }
 }
 
 class CodeTextProcessor {
