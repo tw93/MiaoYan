@@ -33,7 +33,7 @@ jobs:
           python-version: '3.12'
 
       - name: Install Python dependencies
-        run: python3 -m pip install --quiet markdown
+        run: python3 -m pip install --quiet markdown fonttools brotli
 
       - name: Rebuild site and blog for today
         run: |
