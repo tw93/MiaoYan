@@ -16,6 +16,7 @@
 - [Diagrams (Mermaid, PlantUML, Markmap)](#diagrams)
 - [Blockquotes](#blockquotes)
 - [Task Lists](#task-lists)
+- [Only in MiaoYan](#only-in-miaoyan)
 - [Footnotes](#footnotes)
 - [Horizontal Rules](#horizontal-rules)
 
@@ -292,6 +293,26 @@ The Mad Hatter shared his philosophy:
 
 ---
 
+## Only in MiaoYan
+
+Type two opening brackets for a list of your notes and pick one to link to it, such as [[Introduction to MiaoYan]]. On the Mac, hold `⌘` and click the link to open it while you write.
+
+A word right after a number sign is a tag. Click the search field and the tags you have used are listed under it. This note is tagged #wonderland
+
+> [!TIP]
+> Start a quote with `[!TIP]` and it becomes a callout. `NOTE`, `IMPORTANT`, `WARNING` and `CAUTION` work the same way.
+
+<details>
+<summary>Why is a raven like a writing desk?</summary>
+
+Longer parts can be folded away. On the Mac, type `/fold` and press `Tab` for one like this.
+
+</details>
+
+Chemistry works too, such as $\ce{2H2 + O2 -> 2H2O}$. Switch to the source to see how it is written.
+
+---
+
 ## Footnotes
 
 Alice's adventures in Wonderland[^1] have inspired countless adaptations[^2]. The story was written by Lewis Carroll[^3] and first published in 1865. The Mad Hatter's character[^4] was inspired by the phrase "mad as a hatter," which came from hat-makers who suffered mercury poisoning[^5].
@@ -348,9 +369,3 @@ Alice's emotional journey through Wonderland:
 ---
 
 *"It's no use going back to yesterday, because I was a different person then."* (Alice)
-
-**End of Markdown Demonstration**
-
----
-
-> This document showcases MiaoYan's comprehensive Markdown support through the beloved story of Alice in Wonderland. From basic formatting to advanced features like mathematical formulas and diagrams, MiaoYan helps you create beautiful, structured documents with ease.
