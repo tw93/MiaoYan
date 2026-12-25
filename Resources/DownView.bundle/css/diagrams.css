@@ -107,8 +107,11 @@ pre:has(.language-mermaid) {
   stroke: none !important;
 }
 
-/* A label's lines are centred by Mermaid, not set left as a paragraph. */
+/* A label's lines are centred by Mermaid, not set left as a paragraph, and
+   its box is as tall as its lines: a paragraph's margin in the print and
+   export sheets pushed half of every label out of it. */
 .heti .language-mermaid foreignObject p {
+  margin: 0 !important;
   text-align: inherit;
 }
 

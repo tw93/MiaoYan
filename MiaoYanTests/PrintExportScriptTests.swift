@@ -759,4 +759,23 @@ final class PrintExportScriptTests: XCTestCase {
         XCTAssertTrue(page.contains("<title>A &amp; B</title>"))
         XCTAssertFalse(page.contains("(prefers-color-scheme: dark)"))
     }
+
+    /// A Mermaid label is a paragraph in a box as tall as its text; the print
+    /// sheet's paragraph margin cut every label in half in the PDF.
+    @MainActor
+    func testAMermaidLabelPrintsInsideItsBox() async throws {
+        let webView = try await loadPrintedPreview(
+            "<pre><code class=\"language-mermaid\">graph TD\nA[王子服游学] -->|一见钟情| B[Ask her name]</code></pre>",
+            untilBeforeSetup: "!!document.querySelector('.language-mermaid[data-processed] svg')")
+        let found = try await webView.evaluateJavaScript(
+            """
+            Array.from(document.querySelectorAll('.language-mermaid foreignObject')).filter(box => box.querySelector('p')).map(box => {
+              const outer = box.getBoundingClientRect(), text = box.querySelector('p').getBoundingClientRect();
+              return Math.max(outer.top - text.top, text.bottom - outer.bottom);
+            })
+            """)
+        let overflow = try XCTUnwrap(found as? [Double])
+        XCTAssertGreaterThanOrEqual(overflow.count, 3)
+        XCTAssertLessThan(try XCTUnwrap(overflow.max()), 1.5, "\(overflow)")
+    }
 }
