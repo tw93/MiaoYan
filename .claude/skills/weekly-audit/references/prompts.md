@@ -12,7 +12,7 @@ Read-only audit of the MiaoYan repository (macOS Markdown editor: AppKit editor 
 WKWebView preview MPreviewView with Resources/DownView.bundle; one storyboard main window) at
 <HEAD>. Do NOT edit, stage, commit, build or run tests; read, grep and git log only. Exclude
 .claude/worktrees, build, .build and the vendored preview files (*.min.js, *.min.css, js/vendor,
-js/mermaid-layout-elk*.js, ppt/) from every grep. Scope: <SCOPE>. The iPhone and iPad app:
+ppt/) from every grep. Scope: <SCOPE>. The iPhone and iPad app:
 <PRO> (its MiaoYanMobile/ and AGENTS.md; read-only, and never quote its code into this repo).
 Read AGENTS.md and every file in .claude/rules/ first: Working Rules, the risk areas, preview and fonts and the
 product preferences record decisions and measurements; before reporting a candidate, grep

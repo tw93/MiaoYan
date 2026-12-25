@@ -262,9 +262,7 @@ final class VersionHistoryViewController: NSViewController {
 
         let icon = NSImageView()
         icon.translatesAutoresizingMaskIntoConstraints = false
-        if #available(macOS 11, *),
-            let img = NSImage(systemSymbolName: "clock.arrow.circlepath", accessibilityDescription: nil)
-        {
+        if let img = NSImage(systemSymbolName: "clock.arrow.circlepath", accessibilityDescription: nil) {
             let cfg = NSImage.SymbolConfiguration(pointSize: 32, weight: .light)
             icon.image = img.withSymbolConfiguration(cfg)
             icon.contentTintColor = Theme.secondaryTextColor
@@ -317,9 +315,7 @@ final class VersionHistoryViewController: NSViewController {
         let closeBtn = NSButton(title: "", target: self, action: #selector(cancelAction))
         closeBtn.translatesAutoresizingMaskIntoConstraints = false
         closeBtn.isBordered = false
-        if #available(macOS 11, *),
-            let img = NSImage(systemSymbolName: "xmark", accessibilityDescription: nil)
-        {
+        if let img = NSImage(systemSymbolName: "xmark", accessibilityDescription: nil) {
             let cfg = NSImage.SymbolConfiguration(pointSize: 9, weight: .bold)
             closeBtn.image = img.withSymbolConfiguration(cfg)
             closeBtn.imageScaling = .scaleProportionallyDown

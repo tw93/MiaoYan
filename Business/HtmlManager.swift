@@ -970,7 +970,6 @@ class HtmlManager {
     /// Times the bundle has been walked this launch, for tests.
     @MainActor private(set) static var bundleSyncCount = 0
     /// Path, modification date and length of the custom CSS last copied.
-    @MainActor private static var customCSSStamp: String?
 
     /// Keeps the preview's cached copy of DownView.bundle usable. Every full
     /// preview load and every return to the app calls this, and walking the
@@ -999,31 +998,6 @@ class HtmlManager {
                 bundleSyncCount += 1
             } catch {
                 AppDelegate.trackError(error, context: "HtmlManager.ensurePreviewResourcesAvailable.copyBundleResource")
-            }
-        }
-
-        if let customCSS = UserDefaultsManagement.markdownPreviewCSS {
-            let cssDst = webkitPreviewURL.appendingPathComponent("css", isDirectory: true)
-            let styleDst = cssDst.appendingPathComponent("markdown-preview.css", isDirectory: false)
-            let attributes = try? fileManager.attributesOfItem(atPath: customCSS.path)
-            let stamp = "\(customCSS.path)|\(String(describing: attributes?[.modificationDate]))|\(String(describing: attributes?[.size]))"
-            if stamp != customCSSStamp || !fileManager.fileExists(atPath: styleDst.path) {
-                do {
-                    try fileManager.createDirectory(at: cssDst, withIntermediateDirectories: true, attributes: nil)
-                    let needsRefresh =
-                        !fileManager.fileExists(atPath: styleDst.path)
-                        || !fileManager.contentsEqual(atPath: customCSS.path, andPath: styleDst.path)
-                    if needsRefresh {
-                        if fileManager.fileExists(atPath: styleDst.path) {
-                            try fileManager.removeItem(at: styleDst)
-                        }
-                        try fileManager.copyItem(at: customCSS, to: styleDst)
-                        repairedResources = true
-                    }
-                    customCSSStamp = stamp
-                } catch {
-                    AppDelegate.trackError(error, context: "HtmlManager.ensurePreviewResourcesAvailable.copyCustomCSS")
-                }
             }
         }
 

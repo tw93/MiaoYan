@@ -135,13 +135,7 @@ public class Note: NSObject {
         hasUnpersistedChanges = false
     }
 
-    private var decryptedTemporarySrc: URL?
-    public var ciphertextWriter = OperationQueue()
-
     init(url: URL, with project: Project) {
-        ciphertextWriter.maxConcurrentOperationCount = 1
-        ciphertextWriter.qualityOfService = .userInteractive
-
         self.url = url
         self.project = project
         allowsInitialFileCreation = !FileManager.default.fileExists(atPath: url.path)
@@ -157,9 +151,6 @@ public class Note: NSObject {
         project: Project? = nil,
         type: NoteType? = nil
     ) {
-        ciphertextWriter.maxConcurrentOperationCount = 1
-        ciphertextWriter.qualityOfService = .userInteractive
-
         let resolvedProject = project ?? Storage.sharedInstance().getMainProject()
         let resolvedName =
             (name?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false)
@@ -187,7 +178,7 @@ public class Note: NSObject {
     }
 
     public func getURL() -> URL {
-        decryptedTemporarySrc ?? url
+        url
     }
 
     public func loadProject(url: URL) {

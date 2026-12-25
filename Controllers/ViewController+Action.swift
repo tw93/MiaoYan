@@ -1326,8 +1326,7 @@ extension ViewController {
         moveMenuItem.title = I18n.str("Move")
         moveMenuItem.setIdentifier("noteMenu.move")
 
-        if #available(macOS 11.0, *),
-            let symbolName = MenuIconRegistry.symbol(for: moveMenuItem),
+        if let symbolName = MenuIconRegistry.symbol(for: moveMenuItem),
             let image = NSImage(systemSymbolName: symbolName, accessibilityDescription: moveMenuItem.title)
         {
             image.isTemplate = true
@@ -1340,9 +1339,7 @@ extension ViewController {
             historyItem.action = #selector(vc.showVersionHistory(_:))
             historyItem.keyEquivalent = "H"
             historyItem.keyEquivalentModifierMask = [.command]
-            if #available(macOS 11, *) {
-                historyItem.image = NSImage(systemSymbolName: "clock.arrow.circlepath", accessibilityDescription: nil)
-            }
+            historyItem.image = NSImage(systemSymbolName: "clock.arrow.circlepath", accessibilityDescription: nil)
             noteMenu.addItem(historyItem)
         }
 
@@ -1362,9 +1359,7 @@ extension ViewController {
             trashMenu.title = I18n.str("Trash")
             trashMenu.action = #selector(vc.deleteNote(_:))
             trashMenu.tag = 555
-            if #available(macOS 11.0, *) {
-                trashMenu.image = NSImage(systemSymbolName: "trash", accessibilityDescription: "Trash")
-            }
+            trashMenu.image = NSImage(systemSymbolName: "trash", accessibilityDescription: "Trash")
             moveMenu.addItem(trashMenu)
             moveMenu.addItem(NSMenuItem.separator())
         }
@@ -1386,10 +1381,8 @@ extension ViewController {
             }
         }
 
-        if #available(macOS 11.0, *) {
-            moveMenu.applyMenuIcons()
-            noteMenu.applyMenuIcons()
-        }
+        moveMenu.applyMenuIcons()
+        noteMenu.applyMenuIcons()
 
         noteMenu.setSubmenu(moveMenu, for: moveMenuItem)
     }
@@ -1410,11 +1403,9 @@ extension ViewController {
         item.setIdentifier("noteMenu.openFolder")
         item.target = target
         item.action = #selector(ViewController.openExternalNoteFolder(_:))
-        if #available(macOS 11, *) {
-            let image = NSImage(systemSymbolName: "folder", accessibilityDescription: title)
-            image?.isTemplate = true
-            item.image = image
-        }
+        let image = NSImage(systemSymbolName: "folder", accessibilityDescription: title)
+        image?.isTemplate = true
+        item.image = image
         return item
     }
 

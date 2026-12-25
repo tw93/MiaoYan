@@ -149,9 +149,7 @@ class MPreviewView: WKWebView, WKUIDelegate {
         wantsLayer = true
         layer?.isOpaque = false
         // Use sRGB color space to avoid HDR tone mapping
-        if #available(macOS 10.12, *) {
-            layer?.contentsFormat = .RGBA8Uint
-        }
+        layer?.contentsFormat = .RGBA8Uint
         // Optimize layer rendering during resize
         layerContentsRedrawPolicy = .onSetNeedsDisplay
         layer?.drawsAsynchronously = false
@@ -401,9 +399,7 @@ class MPreviewView: WKWebView, WKUIDelegate {
     private func applyBackgroundColor(_ color: NSColor) {
         layer?.backgroundColor = color.cgColor
         // Fill under-page area with the same color to cover rubber-banding gaps (macOS 12+)
-        if #available(macOS 12.0, *) {
-            setValue(color, forKey: "underPageBackgroundColor")
-        }
+        setValue(color, forKey: "underPageBackgroundColor")
         if let hostingScrollView = subviews.compactMap({ $0 as? NSScrollView }).first {
             hostingScrollView.backgroundColor = color
             hostingScrollView.contentView.backgroundColor = color

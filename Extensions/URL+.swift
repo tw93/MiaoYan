@@ -1,4 +1,3 @@
-import CoreServices
 import Foundation
 
 extension URL {
@@ -66,50 +65,8 @@ extension URL {
         self.attributes?[.size] as? UInt64 ?? UInt64(0)
     }
 
-    public func removingFragment() -> URL {
-        var string = absoluteString
-
-        if let query = query {
-            string = string.replacingOccurrences(of: "?\(query)", with: "")
-        }
-
-        if let fragment = fragment {
-            string = string.replacingOccurrences(of: "#\(fragment)", with: "")
-        }
-
-        return URL(string: string) ?? self
-    }
-
     public var typeIdentifier: String? {
         (try? resourceValues(forKeys: [.typeIdentifierKey]))?.typeIdentifier
-    }
-
-    public var fileUTType: CFString? {
-        let unmanagedFileUTI = UTTypeCreatePreferredIdentifierForTag(
-            kUTTagClassFilenameExtension,
-            pathExtension as CFString,
-            nil
-        )
-        return unmanagedFileUTI?.takeRetainedValue()
-    }
-
-    public var isVideo: Bool {
-        guard let fileUTI = fileUTType else { return false }
-
-        return UTTypeConformsTo(fileUTI, kUTTypeMovie)
-            || UTTypeConformsTo(fileUTI, kUTTypeVideo)
-            || UTTypeConformsTo(fileUTI, kUTTypeQuickTimeMovie)
-            || UTTypeConformsTo(fileUTI, kUTTypeMPEG)
-            || UTTypeConformsTo(fileUTI, kUTTypeMPEG2Video)
-            || UTTypeConformsTo(fileUTI, kUTTypeMPEG2TransportStream)
-            || UTTypeConformsTo(fileUTI, kUTTypeMPEG4)
-            || UTTypeConformsTo(fileUTI, kUTTypeAppleProtectedMPEG4Video)
-            || UTTypeConformsTo(fileUTI, kUTTypeAVIMovie)
-    }
-
-    public var isImage: Bool {
-        guard let fileUTI = fileUTType else { return false }
-        return UTTypeConformsTo(fileUTI, kUTTypeImage)
     }
 
     public func isInside(directory: URL) -> Bool {

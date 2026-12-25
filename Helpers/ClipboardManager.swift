@@ -181,7 +181,6 @@ class ClipboardManager {
             saveClipboard(data: jpgData, note: note)
             textView.saveTextStorageContent(to: note)
             note.save()
-            textView.textStorage?.sizeAttachmentImages()
             return true
         }
 
@@ -422,7 +421,6 @@ class ClipboardManager {
             saveClipboard(data: data, note: note, ext: ext, url: url)
             textView.saveTextStorageContent(to: note)
             note.save()
-            textView.textStorage?.sizeAttachmentImages()
             return true
         }
 

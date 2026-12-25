@@ -49,33 +49,6 @@
       "version_source": "no banner; esbuild bundle. Refresh when next vendored and record version then."
     },
     {
-      "name": "mermaid-layout-elk.js",
-      "version": "unknown",
-      "source_url": "https://github.com/mermaid-js/mermaid (elk layout plugin)",
-      "license": "MIT",
-      "sha256": "31fbc8ea3468ddfb1f6c19a95a1e51230a230076cfb3330fb1be8b40dcf42705",
-      "purpose": "ELK auto-layout plugin for Mermaid.",
-      "version_source": "no banner."
-    },
-    {
-      "name": "mermaid-layout-elk-render.js",
-      "version": "unknown",
-      "source_url": "https://github.com/mermaid-js/mermaid (elk layout plugin)",
-      "license": "MIT",
-      "sha256": "340ed89b6df9c2b99df62c48e01c27d5deca9a47d51a1ca599442611b81a5448",
-      "purpose": "ELK render entry point chunk loaded by mermaid-layout-elk.js.",
-      "version_source": "no banner."
-    },
-    {
-      "name": "mermaid-layout-elk-chunk.js",
-      "version": "unknown",
-      "source_url": "https://github.com/mermaid-js/mermaid (elk layout plugin)",
-      "license": "MIT",
-      "sha256": "3a5c5345325742c2088edaaaa67661f00082d20a3e1902e4864ac5feb5e918f9",
-      "purpose": "Dynamic chunk loaded by mermaid-layout-elk.js.",
-      "version_source": "no banner."
-    },
-    {
       "name": "katex.min.js",
       "version": "0.16.47",
       "source_url": "https://github.com/KaTeX/KaTeX/releases",

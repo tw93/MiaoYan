@@ -27,7 +27,7 @@ heavy.
   `git log --oneline <window>..HEAD`.
 - Exclude `.claude/worktrees/`, `build/`, `.build/` and the vendored files in
   `Resources/DownView.bundle` (every `*.min.js` and `*.min.css`, `js/vendor/`,
-  `js/mermaid-layout-elk*.js`, `ppt/`) from every grep and read; the bundle's own
+  `ppt/`) from every grep and read; the bundle's own
   code is `index.html`, `ppt.html`, the other `js/*.js` and `css/*.css`.
 - Run the mechanical checks first and hand their output to the agents:
   `python3 scripts/check_incidents.py`, `python3 scripts/check_guidance_budget.py`,

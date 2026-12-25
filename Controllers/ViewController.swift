@@ -486,10 +486,8 @@ class ViewController:
         cacheMenuItems()
 
         // Apply modern icons to menus
-        if #available(macOS 11.0, *) {
-            noteMenu.applyMenuIcons()
-            storageOutlineView.menu?.applyMenuIcons()
-        }
+        noteMenu.applyMenuIcons()
+        storageOutlineView.menu?.applyMenuIcons()
 
         updateSortMenuState()
         checkSidebarConstraint()

@@ -487,9 +487,7 @@ class SidebarProjectView: NSOutlineView,
         cell.label.lineBreakMode = .byTruncatingTail
         cell.label.cell?.truncatesLastVisibleLine = true
         cell.label.cell?.wraps = false
-        if #available(macOS 10.14, *) {
-            cell.label.maximumNumberOfLines = 1
-        }
+        cell.label.maximumNumberOfLines = 1
 
         cell.label.font = baseFont
         cell.label.textColor = Theme.textColor

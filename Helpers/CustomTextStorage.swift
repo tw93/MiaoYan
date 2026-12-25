@@ -40,8 +40,6 @@ extension NSTextStorage: @retroactive @preconcurrency NSTextStorageDelegate {
             ListHangingIndent.apply(in: paragraphs, of: textStorage)
         }
 
-        loadImages(in: textStorage, checkRange: editedRange)
-
         EditTextView.shouldForceRescan = false
         EditTextView.lastRemoved = nil
     }
@@ -273,36 +271,6 @@ extension NSTextStorage: @retroactive @preconcurrency NSTextStorageDelegate {
     private func isSyntaxBoundaryParagraph(_ paragraph: String) -> Bool {
         let trimmed = paragraph.trimmingCharacters(in: .whitespacesAndNewlines)
         return trimmed.isEmpty || trimmed.hasPrefix("```")
-    }
-
-    // Critical: Mark this function as @MainActor and remove Task dispatching
-    @MainActor
-    private func loadImages(in textStorage: NSTextStorage, checkRange: NSRange) {
-        var start = checkRange.lowerBound
-        var finish = checkRange.upperBound
-
-        if checkRange.upperBound < textStorage.length {
-            finish = checkRange.upperBound + 1
-        }
-        if checkRange.lowerBound > 1 {
-            start = checkRange.lowerBound - 1
-        }
-
-        let affectedRange = NSRange(location: start, length: finish - start)
-
-        textStorage.enumerateAttribute(.attachment, in: affectedRange, options: []) { value, range, _ in
-            guard let attachment = value as? NSTextAttachment else { return }
-
-            // Paragraph style: Get and set directly on main thread
-            let paragraph = NSTextStorage.getParagraphStyle()
-            textStorage.addAttribute(.paragraphStyle, value: paragraph, range: range)
-
-            // Image: Call directly on main thread (assuming loadImage is @MainActor)
-            let imageKey = NSAttributedString.Key(AppIdentifier.imageURLKey)
-            if let url = textStorage.attribute(imageKey, at: range.location, effectiveRange: nil) as? URL {
-                loadImage(attachment: attachment, url: url, range: range)
-            }
-        }
     }
 }
 

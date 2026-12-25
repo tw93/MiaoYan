@@ -83,7 +83,6 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
     var initRange = NSRange(location: 0, length: 0)
     public var timer: Timer?
     public var markdownView: MPreviewView?
-    public static var imagesLoaderQueue = OperationQueue()
     private var imagePreviewManager: ImagePreviewManager?
     var wikilinkPopup: WikilinkCompletionPopup?
     var dismissedWikilinkOpenOffset: Int?
@@ -166,8 +165,6 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
     /// What the storyboard editor sets up in `awakeFromNib`; tests run it
     /// for an editor made in code.
     func configureOnLoad() {
-        EditTextView.imagesLoaderQueue.maxConcurrentOperationCount = 3
-        EditTextView.imagesLoaderQueue.qualityOfService = .userInteractive
         imagePreviewManager = ImagePreviewManager(textView: self)
         clipboardManager = ClipboardManager(textView: self)
         menuManager = EditorMenuManager(textView: self)
@@ -815,7 +812,6 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
             }
         }
         if note.isMarkdown() {
-            deleteUnusedImages(checkRange: affectedCharRange)
             if textStorage?.length == 0 {
                 typingAttributes[.foregroundColor] = Theme.textColor
             }
@@ -1235,74 +1231,6 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
             container.containerSize = NSSize(width: textWidth, height: CGFloat.greatestFiniteMagnitude)
         }
         if abs(oldWidth - textWidth) > 0.5, let storage = textStorage { TableColumnAligner.widthChanged(of: storage) }
-    }
-
-    private func deleteUnusedImages(checkRange: NSRange) {
-        guard let storage = textStorage else { return }
-        guard let note = EditTextView.note else { return }
-        var removedImages = [URL: URL]()
-        storage.enumerateAttribute(.attachment, in: checkRange) { value, range, _ in
-            if value is NSTextAttachment {
-                let filePathKey = NSAttributedString.Key(rawValue: AppIdentifier.imagePathKey)
-                if let filePath = storage.attribute(filePathKey, at: range.location, effectiveRange: nil) as? String {
-                    if let note = EditTextView.note {
-                        guard let imageURL = note.getImageUrl(imageName: filePath) else { return }
-                        do {
-                            guard let resultingItemUrl = Storage.sharedInstance().systemTrashDestination(for: imageURL) else { return }
-                            try FileManager.default.moveItem(at: imageURL, to: resultingItemUrl)
-                            removedImages[resultingItemUrl] = imageURL
-                        } catch {
-                            AppDelegate.trackError(error, context: "EditTextView.savePasteboard")
-                        }
-                    }
-                }
-            }
-        }
-        if !removedImages.isEmpty {
-            note.undoManager.beginUndoGrouping()
-            note.undoManager.setActionName(I18n.str("Move Images to Trash"))
-            note.undoManager.registerUndo(withTarget: self, selector: #selector(unDeleteImages), object: removedImages)
-            note.undoManager.endUndoGrouping()
-        }
-    }
-
-    @objc public func unDeleteImages(_ urls: [URL: URL]) {
-        guard let note = EditTextView.note else { return }
-        note.undoManager.beginUndoGrouping()
-        note.undoManager.setActionName(I18n.str("Restore Images"))
-        var restoredImages = [URL: URL]()
-        for (src, dst) in urls {
-            do {
-                try FileManager.default.moveItem(at: src, to: dst)
-                restoredImages[dst] = src
-            } catch {
-                AppDelegate.trackError(error, context: "EditTextView.insertMarkdown")
-            }
-        }
-        if !restoredImages.isEmpty {
-            note.undoManager.registerUndo(withTarget: self, selector: #selector(deleteRestoredImages), object: restoredImages)
-        }
-        note.undoManager.endUndoGrouping()
-    }
-
-    @objc private func deleteRestoredImages(_ urls: [URL: URL]) {
-        guard let note = EditTextView.note else { return }
-        note.undoManager.beginUndoGrouping()
-        note.undoManager.setActionName(I18n.str("Move Images to Trash"))
-        var deletedImages = [URL: URL]()
-        for (src, _) in urls {
-            do {
-                guard let resultingItemUrl = Storage.sharedInstance().systemTrashDestination(for: src) else { continue }
-                try FileManager.default.moveItem(at: src, to: resultingItemUrl)
-                deletedImages[resultingItemUrl] = src
-            } catch {
-                AppDelegate.trackError(error, context: "EditTextView.handlePaste")
-            }
-        }
-        if !deletedImages.isEmpty {
-            note.undoManager.registerUndo(withTarget: self, selector: #selector(unDeleteImages), object: deletedImages)
-        }
-        note.undoManager.endUndoGrouping()
     }
 
     override func makeTouchBar() -> NSTouchBar? {

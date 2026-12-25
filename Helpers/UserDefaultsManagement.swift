@@ -112,14 +112,12 @@ public enum UserDefaultsManagement {
 
         static let CodeFontNameKey = "codeFont"
         static let FontSizeKey = "fontsize"
-        static let ImagesWidthKey = "imagesWidthKey"
         static let DefaultLanguageKey = "defaultLanguage"
         static let DefaultPicUpload = "defaultPicUpload"
         static let LastSelectedPath = "lastSelectedPath"
         static let LastProject = "lastProject"
         static let LastProjectPath = "lastProjectPath"
         static let SidebarRowsIncludeBrand = "sidebarRowsIncludeBrand"
-        static let MarkdownPreviewCSS = "markdownPreviewCSS"
         static let PreviewFontSize = "previewFontSize"
         static let PresentationFontSize = "presentationFontSize"
         static let ProjectsKey = "projects"
@@ -992,9 +990,11 @@ public enum UserDefaultsManagement {
     private class EditorStateManager {
         @MainActor static let shared = EditorStateManager()
         private var _currentMode: EditorMode = .normal
-        private init() {
-            // Read from UserDefaults
-            if let storedMode = UserDefaults.standard.string(forKey: Constants.EditorModeKey),
+        @MainActor private init() {
+            // Tests start in the editor, whatever mode a scripted run of the
+            // same bundle id left in the settings (as `testLibrary`).
+            if UserDefaultsManagement.testLibrary == nil,
+                let storedMode = UserDefaults.standard.string(forKey: Constants.EditorModeKey),
                 let mode = EditorMode(rawValue: storedMode)
             {
                 _currentMode = mode
@@ -1128,15 +1128,6 @@ public enum UserDefaultsManagement {
         }
     }
     static var restoreCursorPosition = true
-    static var imagesWidth: Float {
-        get {
-            UserDefaults.standard.object(forKey: Constants.ImagesWidthKey) as? Float ?? 300
-        }
-        set {
-            UserDefaults.standard.set(newValue, forKey: Constants.ImagesWidthKey)
-        }
-    }
-
     static var projects: [URL] {
         get {
             guard let defaults = UserDefaults(suiteName: "group.miaoyan-manager") else {
@@ -1153,25 +1144,6 @@ public enum UserDefaultsManagement {
             }
             let data = try? NSKeyedArchiver.archivedData(withRootObject: newValue, requiringSecureCoding: false)
             defaults.set(data, forKey: Constants.ProjectsKey)
-        }
-    }
-    static var markdownPreviewCSS: URL? {
-        get {
-            if let path = UserDefaults.standard.object(forKey: Constants.MarkdownPreviewCSS) as? String,
-                let encodedPath = path.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed)
-            {
-                if FileManager.default.fileExists(atPath: path) {
-                    return URL(string: "file://" + encodedPath)
-                }
-            }
-            return nil
-        }
-        set {
-            if let url = newValue {
-                UserDefaults.standard.set(url.path, forKey: Constants.MarkdownPreviewCSS)
-            } else {
-                UserDefaults.standard.set(nil, forKey: Constants.MarkdownPreviewCSS)
-            }
         }
     }
     private static func scrollPositionKey(for projectURL: URL?) -> String {
