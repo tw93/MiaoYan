@@ -297,6 +297,16 @@ enum QuickLookMarkdownRenderer {
           hyphens: auto;
           text-autospace: normal;
         }
+        @media screen {
+          .heti > :is(h1, h2, h3) {
+            text-wrap-style: balance;
+          }
+
+          .heti td[align="right"] {
+            font-variant-numeric: tabular-nums;
+          }
+        }
+
         .heti h1, .heti h2, .heti h3, .heti h4, .heti h5, .heti h6 {
           position: relative;
           margin: 0;

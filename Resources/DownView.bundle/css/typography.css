@@ -70,6 +70,16 @@ a {
   margin-block-end: 0 !important;
 }
 
+@media screen {
+  .heti > :is(h1, h2, h3) {
+    text-wrap-style: balance;
+  }
+
+  .heti td[align="right"] {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
 /* Headings */
 .heti h1,
 .heti h2,
