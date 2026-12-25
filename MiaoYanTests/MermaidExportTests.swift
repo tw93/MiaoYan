@@ -1293,6 +1293,59 @@ final class MermaidExportTests: XCTestCase {
         return (try String(contentsOf: folder.appendingPathComponent("word/document.xml"), encoding: .utf8), images)
     }
 
+    /// An embedded page whose host takes the connection and never answers held
+    /// the page's load for a minute: Word gave up at 30 seconds with an error,
+    /// and a PDF waited it out.
+    @MainActor
+    func testExportsGoOnWithoutAnEmbeddedPageThatNeverAnswers() async throws {
+        let limits = (word: WordExportController.loadLimit, pdf: PdfExportController.loadLimit)
+        WordExportController.loadLimit = 2
+        PdfExportController.loadLimit = 2
+        defer { (WordExportController.loadLimit, PdfExportController.loadLimit) = limits }
+        let listener = socket(AF_INET, SOCK_STREAM, 0)
+        defer { close(listener) }
+        var address = sockaddr_in()
+        address.sin_family = sa_family_t(AF_INET)
+        address.sin_addr.s_addr = inet_addr("127.0.0.1")
+        var size = socklen_t(MemoryLayout<sockaddr_in>.size)
+        let bound = withUnsafeMutablePointer(to: &address) { pointer in
+            pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) {
+                Darwin.bind(listener, $0, size) == 0 && listen(listener, 8) == 0 && getsockname(listener, $0, &size) == 0
+            }
+        }
+        XCTAssertTrue(bound)
+        let port = UInt16(bigEndian: address.sin_port)
+        let body = "Before\n\n<iframe src=\"http://127.0.0.1:\(port)/never\"></iframe>\n\nAfter"
+
+        let note = try wordNote(body)
+        _ = HtmlManager.ensurePreviewResourcesAvailable()
+        let host = RecordingExportHost()
+        let html = WordExportController.buildLightModeHTML(for: note, title: "PDF")
+        let pdf = PdfExportController(note: note, html: html, baseURL: HtmlManager.previewBundleURL(), viewController: host)
+        var printed: Data?
+        pdf.save = { data, _, _ in printed = data }
+        let ended = expectation(description: "the PDF export ends")
+        pdf.run { _ in ended.fulfill() }
+        await fulfillment(of: [ended], timeout: 15)
+        let text = try XCTUnwrap(PDFDocument(data: try XCTUnwrap(printed))?.string)
+        XCTAssertTrue(text.contains("Before") && text.contains("After"))
+
+        // A plain image may still arrive, and a PDF has only the page's own.
+        let page = tempDirectory.appendingPathComponent("slow-image.html")
+        try "<!doctype html><p>Text</p><img src=\"http://127.0.0.1:\(port)/slow.png\">".write(to: page, atomically: true, encoding: .utf8)
+        let webView = makeWebView()
+        webView.loadFileURL(page, allowingReadAccessTo: tempDirectory)
+        let wentOn = expectation(description: "an export that fetches images itself goes on")
+        let waits = expectation(description: "an export that prints the page waits")
+        waits.isInverted = true
+        StalledExportLoad.watch(webView, after: 1, keepsImages: false) { wentOn.fulfill() }
+        StalledExportLoad.watch(webView, after: 1, keepsImages: true) { waits.fulfill() }
+        await fulfillment(of: [wentOn, waits], timeout: 3)
+
+        let word = try await exportedWord(body)
+        XCTAssertTrue(word.xml.contains("Before") && word.xml.contains("After"))
+    }
+
     /// The widths pictures show at in the document, in CSS pixels (9525 EMU each).
     private func shownWidths(_ xml: String) throws -> [Int] {
         let regex = try NSRegularExpression(pattern: #"<wp:extent cx="(\d+)""#)

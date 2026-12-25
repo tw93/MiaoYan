@@ -82,7 +82,7 @@ final class ExportToastTests: XCTestCase {
 }
 
 @MainActor
-private final class RecordingExportHost: ExportHost {
+final class RecordingExportHost: ExportHost {
     var exportStatuses: [Bool] = []
     var dismissCount = 0
     var finishPPTCount = 0

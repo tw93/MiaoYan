@@ -29,6 +29,9 @@ final class WordExportController: NSObject {
 
     private static let mediaWaitMaxAttempts = 80  // 80 * 120ms ≈ 9.6s
     private static let exportTimeout: TimeInterval = 30.0
+    /// The pictures are fetched again for the document, so little is lost.
+    static var loadLimit: TimeInterval = 6
+    private var hasLoaded = false
     private static let pageSize = NSSize(width: 680, height: 900)
     /// Kept back from the remote images for building the document.
     private static let packingTime: TimeInterval = 5.0
@@ -101,6 +104,7 @@ final class WordExportController: NSObject {
         }
         indexURL = url
         webView?.loadFileURL(url, allowingReadAccessTo: baseURL)
+        if let webView { StalledExportLoad.watch(webView, after: Self.loadLimit, keepsImages: false) { [weak self] in self?.didFinishNavigation() } }
     }
 
     /// Always renders in light mode with frontmatter stripped and wikilinks
@@ -124,7 +128,8 @@ final class WordExportController: NSObject {
     // MARK: - Post-load pipeline
 
     fileprivate func didFinishNavigation() {
-        guard !finished else { return }
+        guard !finished, !hasLoaded else { return }
+        hasLoaded = true
         host?.toastUpdate(message: "\(I18n.str("Exporting...")) 35%")
         Task { @MainActor [weak self] in
             guard let self, !self.finished, let web = self.webView else { return }

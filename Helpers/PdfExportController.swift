@@ -47,8 +47,14 @@ final class PdfExportController: NSObject {
     private var tempURL: URL?
     private var indexURL: URL?
     private var mediaWaitAttempts = 0
+    private var hasLoaded = false
+    /// Long enough for a slow embedded page, which prints once it is in.
+    static var loadLimit: TimeInterval = 20
     private static let mediaWaitMaxAttempts = 80  // 80 * 120ms ≈ 9.6s
     private let paper = ExportPaper.preferred()
+    var save: @MainActor (Data, String, ExportHost) -> Void = {
+        MPreviewView.saveToDownloadsWithFilename(data: $0, extension: "pdf", filename: $1, viewController: $2)
+    }
 
     init(note: Note, html: String, baseURL: URL, viewController: ExportHost) {
         self.note = note
@@ -130,11 +136,14 @@ final class PdfExportController: NSObject {
         // loadFileURL call site): local images come through LocalMediaSchemeHandler, and with
         // `/` a sandboxed build's network process was refused the page itself (#578).
         webView?.loadFileURL(url, allowingReadAccessTo: baseURL)
+        if let webView { StalledExportLoad.watch(webView, after: Self.loadLimit, keepsImages: true) { [weak self] in self?.didFinishNavigation() } }
     }
 
     // MARK: - Post-load pipeline
 
     fileprivate func didFinishNavigation() {
+        guard !hasLoaded else { return }
+        hasLoaded = true
         // Each video prints as its poster or first frame: in print it came
         // out as an empty box, or hidden when it had not drawn.
         Task { @MainActor [weak self] in
@@ -422,7 +431,7 @@ final class PdfExportController: NSObject {
                 self.fail()
                 return
             }
-            MPreviewView.saveToDownloadsWithFilename(data: finalData, extension: "pdf", filename: title, viewController: vc)
+            self.save(finalData, title, vc)
             try? FileManager.default.removeItem(at: url)
             self.tempURL = nil
             self.teardown()
@@ -471,6 +480,35 @@ final class PdfExportController: NSObject {
         }
         func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
             Task { @MainActor [weak owner] in owner?.didFailNavigation() }
+        }
+    }
+}
+
+/// Goes on with an export whose page is there but whose load does not end: an
+/// embedded page, a `<picture>` or a CSS picture whose host neither answers nor
+/// refuses holds `didFinish` for a minute. Asked again each second until the
+/// load ends on its own, for a page still being read at first.
+@MainActor
+enum StalledExportLoad {
+    /// `keepsImages` waits for plain images still on their way, for an export
+    /// that prints the page and so has only the pictures the page has.
+    static func watch(_ webView: WKWebView, after seconds: TimeInterval, keepsImages: Bool, goOn: @escaping @MainActor () -> Void) {
+        let images = keepsImages ? "Array.prototype.every.call(document.images, (i) => i.complete || i.closest('picture'))" : "true"
+        let script = """
+            location.protocol !== 'file:' || document.readyState === 'loading' ? 'wait'
+                : document.readyState === 'complete' ? 'loaded' : \(images) ? 'stalled' : 'wait'
+            """
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { [weak webView] in
+            guard let webView else { return }
+            webView.evaluateJavaScript(script) { [weak webView] result, _ in
+                switch result as? String {
+                case "stalled": goOn()
+                case "loaded": break
+                default:
+                    guard let webView else { return }
+                    watch(webView, after: 1, keepsImages: keepsImages, goOn: goOn)
+                }
+            }
         }
     }
 }
