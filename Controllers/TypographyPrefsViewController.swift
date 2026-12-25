@@ -3,6 +3,8 @@ import Cocoa
 @MainActor
 final class TypographyPrefsViewController: BasePrefsViewController, NSMenuDelegate {
     private var settings = EditorSettings()
+    private let sample = NSTextField(wrappingLabelWithString: "")
+    private var committedSample = NSAttributedString()
     private var fontPopUps: [NSPopUpButton] = []
     private var editorSizePopUp: PrefsDropdown!
     private var previewSizePopUp: PrefsDropdown!
@@ -19,6 +21,9 @@ final class TypographyPrefsViewController: BasePrefsViewController, NSMenuDelega
             sizes: [14, 16, 18, 20, 22, 24, 26, 28, 32, 36, 42],
             action: #selector(presentationFontSizeChanged(_:)))
 
+        editorSizePopUp.menu?.delegate = self
+        previewSizePopUp.menu?.delegate = self
+        presentationSizePopUp.menu?.delegate = self
         addSections([
             [
                 PrefsRowView(title: I18n.str("Editor Font"), detail: I18n.str("Used in the editor"), controls: [editorFont, editorSizePopUp]),
@@ -29,7 +34,81 @@ final class TypographyPrefsViewController: BasePrefsViewController, NSMenuDelega
             [
                 PrefsRowView(title: I18n.str("Presentation Font Size"), detail: I18n.str("Used for MiaoYan PPT slides"), controls: [presentationSizePopUp])
             ],
+            [sampleView()],
         ])
+    }
+
+    private func sampleView() -> NSView {
+        let container = NSView()
+        container.translatesAutoresizingMaskIntoConstraints = false
+        sample.translatesAutoresizingMaskIntoConstraints = false
+        sample.maximumNumberOfLines = 2
+        sample.lineBreakMode = .byTruncatingTail
+        sample.textColor = Theme.Settings.primaryText
+        sample.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        container.addSubview(sample)
+        // Reserve two lines at the largest editor size. Menu tracking never moves the controls.
+        NSLayoutConstraint.activate([
+            container.heightAnchor.constraint(equalToConstant: 104),
+            sample.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+            sample.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+            sample.centerYAnchor.constraint(equalTo: container.centerYAnchor),
+        ])
+        return container
+    }
+
+    func menu(_ menu: NSMenu, willHighlight item: NSMenuItem?) {
+        guard let item, item.isEnabled, !item.isSeparatorItem,
+            let popup = (fontPopUps + [editorSizePopUp, previewSizePopUp, presentationSizePopUp]).first(where: { $0.menu === menu })
+        else {
+            sample.attributedStringValue = committedSample
+            return
+        }
+        sample.attributedStringValue = specimen(for: popup, item: item)
+    }
+
+    func menuDidClose(_ menu: NSMenu) {
+        sample.attributedStringValue = committedSample
+    }
+
+    private func commitSample(_ popup: NSPopUpButton) {
+        committedSample = specimen(for: popup, item: popup.selectedItem)
+        sample.attributedStringValue = committedSample
+    }
+
+    private func specimen(for popup: NSPopUpButton, item: NSMenuItem?) -> NSAttributedString {
+        let family = item?.representedObject as? String
+        let size = item?.tag
+        var text = "\(I18n.str("Notes"))  Markdown\nAa Bb Cc  0123456789"
+        let font: NSFont
+        var style = NSMutableParagraphStyle()
+        switch popup.action {
+        case #selector(previewFontChanged(_:)), #selector(previewFontSizeChanged(_:)):
+            let points = CGFloat(popup === previewSizePopUp ? size ?? settings.previewFontSize : settings.previewFontSize)
+            font = FontConfiguration.textFont(named: family ?? settings.previewFontName, size: points)
+            style.minimumLineHeight = points * 1.64  // typography.css .heti
+            style.maximumLineHeight = style.minimumLineHeight
+        case #selector(codeFontChanged(_:)):
+            let points = CGFloat(settings.editorFontSize)
+            let name = family ?? settings.codeFontName
+            font =
+                name == FontConfiguration.followTextFont
+                ? FontConfiguration.editorFont(size: points)
+                : NSFont(name: name, size: points) ?? NSFont.userFixedPitchFont(ofSize: points) ?? NSFont.systemFont(ofSize: points)
+            text = "let count = 1024\nprint(\"0O 1lI\")"
+            style = NSTextStorage.getParagraphStyle()
+        case #selector(windowFontChanged(_:)):
+            font = FontConfiguration.textFont(named: family ?? settings.windowFontName, size: CGFloat(UserDefaultsManagement.nameFontSize))
+        case #selector(presentationFontSizeChanged(_:)):
+            font = FontConfiguration.textFont(named: settings.previewFontName, size: CGFloat(size ?? settings.presentationFontSize))
+            text = I18n.str("MiaoYan PPT")
+        default:
+            let points = popup === editorSizePopUp ? size ?? settings.editorFontSize : settings.editorFontSize
+            font = FontConfiguration.textFont(named: family ?? settings.editorFontName, size: CGFloat(points))
+            style = NSTextStorage.editorParagraphStyle(fontSize: points)
+        }
+        style.lineBreakMode = .byTruncatingTail
+        return NSAttributedString(string: text, attributes: [.font: font, .paragraphStyle: style])
     }
 
     private func makeFontDropdown(kind: FontListKind, currentName: String, action: Selector) -> PrefsDropdown {
@@ -185,23 +264,27 @@ final class TypographyPrefsViewController: BasePrefsViewController, NSMenuDelega
         _ = editorSizePopUp.selectItem(withTag: settings.editorFontSize)
         _ = previewSizePopUp.selectItem(withTag: settings.previewFontSize)
         _ = presentationSizePopUp.selectItem(withTag: settings.presentationFontSize)
+        commitSample(editorSizePopUp)
     }
 
     // MARK: - Actions
     @objc private func editorFontChanged(_ sender: NSPopUpButton) {
         guard let actualFontName = resolveSelection(sender, previous: settings.editorFontName) else { return }
         settings.editorFontName = actualFontName
+        commitSample(sender)
         settings.applyChanges()
     }
 
     @objc private func editorFontSizeChanged(_ sender: NSPopUpButton) {
         guard let item = sender.selectedItem else { return }
         settings.editorFontSize = item.tag
+        commitSample(sender)
         settings.applyChanges()
     }
 
     @objc private func windowFontChanged(_ sender: NSPopUpButton) {
         guard let actualFontName = resolveSelection(sender, previous: settings.windowFontName) else { return }
+        commitSample(sender)
         if settings.windowFontName == actualFontName { return }
         settings.windowFontName = actualFontName
         // Live-apply interface font without restart
@@ -211,24 +294,28 @@ final class TypographyPrefsViewController: BasePrefsViewController, NSMenuDelega
     @objc private func previewFontChanged(_ sender: NSPopUpButton) {
         guard let actualFontName = resolveSelection(sender, previous: settings.previewFontName) else { return }
         settings.previewFontName = actualFontName
+        commitSample(sender)
         settings.applyChanges()
     }
 
     @objc private func previewFontSizeChanged(_ sender: NSPopUpButton) {
         guard let item = sender.selectedItem else { return }
         settings.previewFontSize = item.tag
+        commitSample(sender)
         settings.applyChanges()
     }
 
     @objc private func codeFontChanged(_ sender: NSPopUpButton) {
         guard let actualFontName = resolveSelection(sender, previous: settings.codeFontName) else { return }
         settings.codeFontName = actualFontName
+        commitSample(sender)
         settings.applyChanges()
     }
 
     @objc private func presentationFontSizeChanged(_ sender: NSPopUpButton) {
         guard let item = sender.selectedItem else { return }
         settings.presentationFontSize = item.tag
+        commitSample(sender)
         // Only a running presentation needs redrawing at the new size; outside
         // it the value is just stored, and opening a presentation picks it up.
         // Redraw in place: leaving and entering again queued the first exit's

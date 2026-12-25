@@ -6,6 +6,44 @@ import XCTest
 
 final class PrefsWindowControllerTests: XCTestCase {
     @MainActor
+    func testFontMenuPreviewsWithoutWritingAndRestoresOnClose() throws {
+        let controller = TypographyPrefsViewController()
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: PrefsMetrics.windowWidth, height: 520),
+            styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentViewController = controller
+        window.setContentSize(NSSize(width: PrefsMetrics.windowWidth, height: 520))
+        defer { window.orderOut(nil) }
+        func descendants(_ view: NSView) -> [NSView] {
+            view.subviews.flatMap { [$0] + descendants($0) }
+        }
+        let views = descendants(controller.view)
+        let popups = views.compactMap { $0 as? NSPopUpButton }
+        let sample = try XCTUnwrap(views.compactMap { $0 as? NSTextField }.first { $0.maximumNumberOfLines == 2 })
+        let initial = sample.attributedStringValue
+        let size = UserDefaultsManagement.fontSize
+        let code = UserDefaultsManagement.codeFontName
+        let sizeMenu = try XCTUnwrap(popups.first { $0.action == NSSelectorFromString("editorFontSizeChanged:") }?.menu)
+        let points = size == 28 ? 12 : 28
+        let item = try XCTUnwrap(sizeMenu.item(withTag: points))
+        sizeMenu.delegate?.menu?(sizeMenu, willHighlight: item)
+        let attributes = sample.attributedStringValue.attributes(at: 0, effectiveRange: nil)
+        XCTAssertEqual((attributes[.font] as? NSFont)?.pointSize, CGFloat(points))
+        XCTAssertEqual((attributes[.paragraphStyle] as? NSParagraphStyle)?.minimumLineHeight, NSTextStorage.editorParagraphStyle(fontSize: points).minimumLineHeight)
+        XCTAssertEqual(UserDefaultsManagement.fontSize, size)
+        sizeMenu.delegate?.menuDidClose?(sizeMenu)
+        XCTAssertEqual(sample.attributedStringValue, initial)
+        let codeMenu = try XCTUnwrap(popups.first { $0.action == NSSelectorFromString("codeFontChanged:") }?.menu)
+        let menlo = try XCTUnwrap(codeMenu.items.first { $0.representedObject as? String == "Menlo" })
+        codeMenu.delegate?.menu?(codeMenu, willHighlight: menlo)
+        XCTAssertEqual((sample.attributedStringValue.attribute(.font, at: 0, effectiveRange: nil) as? NSFont)?.familyName, "Menlo")
+        XCTAssertEqual(UserDefaultsManagement.codeFontName, code)
+        codeMenu.delegate?.menuDidClose?(codeMenu)
+        XCTAssertEqual(sample.attributedStringValue, initial)
+    }
+
+    @MainActor
     func testFontMenusRefreshInstalledFamiliesWithoutChangingSelection() throws {
         let controller = TypographyPrefsViewController()
         func popups(in view: NSView) -> [NSPopUpButton] {

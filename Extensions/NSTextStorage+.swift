@@ -6,9 +6,12 @@ extension NSTextStorage {
     // Read line height/spacing config, return paragraph style → UI state, main thread safe
     @MainActor
     public static func getParagraphStyle() -> NSMutableParagraphStyle {
-        let paragraphStyle = NSMutableParagraphStyle()
-        let fontSize = UserDefaultsManagement.fontSize
+        editorParagraphStyle(fontSize: UserDefaultsManagement.fontSize)
+    }
 
+    @MainActor
+    static func editorParagraphStyle(fontSize: Int) -> NSMutableParagraphStyle {
+        let paragraphStyle = NSMutableParagraphStyle()
         let editorLineHeight = UserDefaultsManagement.editorLineHeight
         let editorLineSpacing = UserDefaultsManagement.editorLineSpacing
         let lineHeight = CGFloat(editorLineHeight * CGFloat(fontSize)) + editorLineSpacing
