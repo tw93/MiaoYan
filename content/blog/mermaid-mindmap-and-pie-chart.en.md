@@ -69,7 +69,7 @@ pie title Weekly engineering hours
 ```
 ````
 
-Start with `pie` and an optional `title`. Each slice puts its label in straight double quotes, followed by a colon and a positive number (up to two decimal places). Values need not sum to `100`; Mermaid totals them and prints rounded whole percentages on the wedges.
+Start with `pie` and an optional `title`. Each slice puts its label in straight double quotes, followed by a colon and a [positive number](https://mermaid.js.org/syntax/pie.html#syntax) (up to two decimal places). Values need not sum to `100`; Mermaid totals them and prints rounded whole percentages on the wedges.
 
 Adding `showData` right after `pie` appends each raw number in square brackets beside its legend label:
 
@@ -141,7 +141,7 @@ Wedges always display rounded percentages, while `pie showData` prints each raw 
 
 ### Do Mermaid `mindmap` and `pie` blocks render on GitHub?
 
-Yes. GitHub renders both inside `mermaid` fences in READMEs, issues, and pull requests, whereas `markmap` fences stay plain code there.
+Yes. [GitHub renders both](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams#creating-mermaid-diagrams) inside `mermaid` fences in READMEs, issues, and pull requests, whereas `markmap` fences stay plain code there.
 
 ### How many slices work cleanly in a Mermaid `pie` chart?
 

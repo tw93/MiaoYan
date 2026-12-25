@@ -37,9 +37,9 @@ This is read from the app's source, so it describes behavior rather than promise
 | Covers attachments | No, note text only | Yes, files on the disk | Yes, files you add |
 | Survives losing the Mac | No | Yes, if the disk is separate | Yes, with a remote |
 
-Apple's documentation says Time Machine backs up files that were not part of the macOS installation and performs hourly, daily and weekly backups once it is on. On APFS disks it also keeps local snapshots, hourly, for up to 24 hours or until the disk needs the space. Apple recommends a backup location other than the internal disk, such as an external drive or network disk.
+[Apple's documentation](https://support.apple.com/en-us/guide/mac-help/mh35860/mac) says Time Machine backs up files that were not part of the macOS installation and performs hourly, daily and weekly backups once it is on. On APFS disks it also keeps local snapshots, hourly, for up to 24 hours or until the disk needs the space. Apple recommends a backup location other than the internal disk, such as an external drive or network disk.
 
-Git's own documentation describes each commit as a snapshot of your project that you can revert to or compare with later. That is exactly the property a note history needs, but nothing is recorded until you commit.
+[Git's own documentation](https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository) describes each commit as a snapshot of your project that you can revert to or compare with later. That is exactly the property a note history needs, but nothing is recorded until you commit.
 
 What MiaoYan's history does not cover:
 

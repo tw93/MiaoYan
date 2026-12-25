@@ -13,9 +13,9 @@ draft: false
 The note starts here.
 ```
 
-The opening `---` must be the first line. The keys are plain YAML, so lists can be written inline as above or as `- item` lines, and a value with a colon, such as `title: "Note: a test"`, needs quotes. Jekyll's documentation describes the same shape, a set of valid YAML between triple-dashed lines, and notes that a file with an empty pair of dashes is still processed by Jekyll. It also warns that a UTF-8 byte order mark at the start of the file breaks things, which is one reason a file that looks correct can fail.
+The opening `---` must be the first line. The keys are plain YAML, so lists can be written inline as above or as `- item` lines, and a value with a colon, such as `title: "Note: a test"`, needs quotes. [Jekyll's documentation](https://jekyllrb.com/docs/front-matter/) describes the same shape, a set of valid YAML between triple-dashed lines, and notes that a file with an empty pair of dashes is still processed by Jekyll. It also warns that a UTF-8 byte order mark at the start of the file breaks things, which is one reason a file that looks correct can fail.
 
-Pandoc is slightly more flexible. Its manual says a YAML metadata block is delimited by `---` at the top and either `---` or `...` at the bottom, that the opening line must not be followed by a blank line, and that the block can appear later in the document if a blank line precedes it.
+Pandoc is slightly more flexible. [Its manual](https://pandoc.org/MANUAL.html#extension-yaml_metadata_block) says a YAML metadata block is delimited by `---` at the top and either `---` or `...` at the bottom, that the opening line must not be followed by a blank line, and that the block can appear later in the document if a blank line precedes it.
 
 ## Keys that generators use
 
@@ -27,7 +27,7 @@ There is no universal key list, because each generator defines its own.
 | Jekyll | YAML between triple dashes | `layout`, `title`, `date`, `published` |
 | Astro | YAML, or TOML | custom properties such as a title, description and tags |
 
-Hugo's documentation says it determines the format by looking at the delimiters, so `+++` means TOML, and it lists `date`, `draft`, `title` and `weight` as the most common fields. Jekyll uses `layout` and `title` in its basic example, `date` as a post variable, and `published: false` to keep a post out of the generated site. Astro's Markdown guide says front matter defines custom properties such as a title, description and tags, which your own components then read.
+[Hugo's documentation](https://gohugo.io/content-management/front-matter/) says it determines the format by looking at the delimiters, so `+++` means TOML, and it lists `date`, `draft`, `title` and `weight` as the most common fields. Jekyll uses `layout` and `title` in its basic example, `date` as a post variable, and `published: false` to keep a post out of the generated site. Astro's Markdown guide says front matter defines custom properties such as a title, description and tags, which your own components then read.
 
 TOML front matter looks like this:
 

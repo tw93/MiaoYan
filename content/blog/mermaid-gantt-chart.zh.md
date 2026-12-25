@@ -38,7 +38,7 @@ Launch   :milestone, 2026-11-14, 0d
 
 时长是数字加单位，可以是 `ms`、`s`、`m`、`h`、`d`、`w`、`M` 或 `y`，也可以写 `1.5d` 这样的小数，不过 Mermaid 11.14.0 会把天和周的时长取整到整天，`1.5d` 画出来是两天，半天更适合写成 `12h`，注意小写 `m` 是分钟，大写 `M` 才是月。写错的时长会被忽略，任务长度变成零，所以条会消失而不报错。
 
-`after <id>` 让任务在另一个任务结束后开始，可以写多个 id，比如 `after edit prev`，这时取它们结束时间里最晚的一个，适合「两边都做完才开始测试」。`until <id>` 让任务一直持续到另一个任务或里程碑开始，文档标注它从 Mermaid 10.9.0 起可用。
+`after <id>` 让任务在另一个任务结束后开始，可以写多个 id，比如 `after edit prev`，这时取它们结束时间里最晚的一个，适合“两边都做完才开始测试”。`until <id>` 让任务一直持续到另一个任务或里程碑开始，文档标注它从 [Mermaid 10.9.0 起](https://mermaid.js.org/syntax/gantt.html#syntax)可用。
 
 ## dateFormat 和 axisFormat
 
@@ -67,11 +67,11 @@ weekday      monday
 
 ## 排除周末和休息日
 
-`excludes weekends` 让条跳过周六和周日，也可以排除某个星期几，比如 `sunday`，或者 `YYYY-MM-DD` 形式的具体日期，多个值写在同一行，用逗号或空格隔开，比如 `excludes weekends, 2026-12-25`，不要分成两行写，Mermaid 11.14.0 里第二行 `excludes` 会覆盖第一行。另外 `weekdays` 不是合法值。
+`excludes weekends` 让条跳过周六和周日，也可以排除某个星期几，比如 `sunday`，或者 `YYYY-MM-DD` 形式的具体日期，多个值写在同一行，用逗号或空格隔开，比如 `excludes weekends, 2026-12-25`，不要分成两行写，Mermaid 11.14.0 里第二行 `excludes` 会覆盖第一行。另外 `weekdays` [不是合法值](https://mermaid.js.org/syntax/gantt.html#excludes)。
 
 对任务的影响有两面，落在任务中间的休息日会把条往右拉长，一个 5d 的任务跨过周末就会晚两天结束，落在两个顺序任务之间的休息日会被跳过，后一个任务从下一个工作日开始。
 
-如果你的周末不是周六周日，写 `weekend friday` 或 `weekend saturday` 就能改哪两天算周末，文档标注这个功能从 Mermaid 11.0.0 起可用。
+如果你的周末不是周六周日，写 `weekend friday` 或 `weekend saturday` 就能改哪两天算周末，文档标注这个功能从 [Mermaid 11.0.0 起](https://mermaid.js.org/syntax/gantt.html#weekend-v11-0-0)可用。
 
 ## 标出今天
 
@@ -111,7 +111,7 @@ gantt
 
 带 `mermaid` 语言名的围栏块对 Markdown 解析器来说只是文本，预览在页面加载后找到它，把文本交给 Mermaid 库，库解析甘特图语法，把每个 `after` 引用换算成日期，应用排除规则，再画成 SVG。
 
-妙言 V4.11.0 自带 Mermaid 11.14.0，从应用内的文件运行，所以甘特图离线也能渲染。打包文件里的甘特图语法包含 `tickInterval`、`weekend`、`until`、`todayMarker` 和 `vert` 标签。更新的 Mermaid 版本才加的写法这里没有，用新选项之前先拿一张小图试。
+妙言自带 Mermaid 11.14.0，从应用内的文件运行，所以甘特图离线也能渲染。打包文件里的甘特图语法包含 `tickInterval`、`weekend`、`until`、`todayMarker` 和 `vert` 标签。更新的 Mermaid 版本才加的写法这里没有，用新选项之前先拿一张小图试。
 
 ## 常见错误
 

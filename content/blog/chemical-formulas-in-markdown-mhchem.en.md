@@ -88,8 +88,8 @@ Under the hood, three details in MiaoYan's pipeline keep chemical notation from 
 
 When notes leave MiaoYan, check what the target loads:
 
-- **GitHub.com** renders `$...$` and `$$...$$` via MathJax with `mhchem` enabled, so `\ce{...}` works in READMEs and issues. Wrap inline formulas with underscores in `` $`\ce{...}`$ `` or `$$` blocks so GFM emphasis leaves them alone.
-- **Browser tools without `mhchem`.** Core KaTeX omits `\ce` unless `mhchem.min.js` is loaded alongside it. MiaoYan's apps and its web [Markdown viewer](/tools/markdown-viewer/), [Markdown to Word](/tools/markdown-to-word/) and [Markdown slides](/tools/markdown-slides/) tools load `mhchem.min.js`, whereas third-party viewers that load bare `katex.min.js` need `$\mathrm{H_2SO_4}$` instead.
+- **GitHub.com** renders `$...$` and `$$...$$` [via MathJax](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/writing-mathematical-expressions) with `mhchem` enabled, so `\ce{...}` works in READMEs and issues. Wrap inline formulas with underscores in `` $`\ce{...}`$ `` or `$$` blocks so GFM emphasis leaves them alone.
+- **Browser tools without `mhchem`.** [Core KaTeX](https://katex.org/docs/support_table.html) omits `\ce` unless `mhchem.min.js` is loaded alongside it. MiaoYan's apps and its web [Markdown viewer](/tools/markdown-viewer/), [Markdown to Word](/tools/markdown-to-word/) and [Markdown slides](/tools/markdown-slides/) tools load `mhchem.min.js`, whereas third-party viewers that load bare `katex.min.js` need `$\mathrm{H_2SO_4}$` instead.
 - **Targets without math.** Email and RSS strip scripts; fall back to `H<sub>2</sub>SO<sub>4</sub>` and `SO<sub>4</sub><sup>2-</sup>`, covered in [Markdown superscript and subscript](/blog/markdown-superscript-subscript/).
 
 MiaoYan is on the [App Store](https://apps.apple.com/app/id6759252269) for Mac, iPhone, and iPad, with the Mac source on [GitHub](https://github.com/tw93/MiaoYan).

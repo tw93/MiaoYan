@@ -15,9 +15,9 @@ If you use Apple devices only, iCloud Drive is the shortest path. MiaoYan's App 
 
 Cloud drives sync files, not notes. Each service watches the folder, notices that a file's contents or modification time changed, and uploads the whole file. Other devices download the new version and replace the old one. The service has no idea that the file is Markdown, so it cannot merge two edits the way a text-aware tool would.
 
-That is where conflicts come from. Suppose you edit `Ideas.md` on the Mac while the iPhone is offline, and also edit it on the iPhone. When the iPhone reconnects, the service now holds two versions of one file with no common record of who changed what. It keeps both. Dropbox's help page describes this as a conflicted copy created when "multiple people edit the same file at the same time" or when someone edits a file offline while another person edits it. It names the copy with the editor's username, the words "conflicted copy" and the date.
+That is where conflicts come from. Suppose you edit `Ideas.md` on the Mac while the iPhone is offline, and also edit it on the iPhone. When the iPhone reconnects, the service now holds two versions of one file with no common record of who changed what. It keeps both. [Dropbox's help page](https://help.dropbox.com/organize/conflicted-copy) describes this as a conflicted copy created when "multiple people edit the same file at the same time" or when someone edits a file offline while another person edits it. It names the copy with the editor's username, the words "conflicted copy" and the date.
 
-One situation looks like a conflict but is not. A file that is still downloading may be read as missing by an editor, which is why the notes folder needs to be available offline. Obsidian's sync guide notes the same issue, warning that files not kept offline can be treated as missing.
+One situation looks like a conflict but is not. A file that is still downloading may be read as missing by an editor, which is why the notes folder needs to be available offline. [Obsidian's sync guide](https://obsidian.md/help/sync-notes) notes the same issue, warning that files not kept offline can be treated as missing.
 
 ## Set the storage path in MiaoYan
 
@@ -36,7 +36,7 @@ On iPhone, pick the same cloud-drive folder in the system Files app. The README 
 
 ## What each service documents
 
-- **iCloud Drive.** Apple's guide describes Download Now to fetch an item for offline use, and Keep Downloaded to keep it on the Mac even when Optimize Mac Storage moves older documents to iCloud. For a notes folder, use Keep Downloaded so search and the editor never encounter a placeholder file.
+- **iCloud Drive.** [Apple's guide](https://support.apple.com/en-us/guide/mac-help/mchl1a02d711/mac) describes Download Now to fetch an item for offline use, and Keep Downloaded to keep it on the Mac even when Optimize Mac Storage moves older documents to iCloud. For a notes folder, use Keep Downloaded so search and the editor never encounter a placeholder file.
 - **Obsidian's sync notes.** Obsidian's documentation notes that iCloud can sync vaults between Apple devices, warns that iCloud Drive on Windows may cause duplication or corruption, and says files must stay available offline or may be treated as missing. The same applies to any folder of notes, whichever app opens it.
 - **Git.** Git records snapshots when you commit, and Obsidian's guide notes that syncing is not automatic: you push and pull yourself. That is a feature if you want deliberate history and a drawback if you want it to just work.
 

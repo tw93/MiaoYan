@@ -91,7 +91,7 @@ $$
 
 如果笔记还要发到别的平台，提前看清目标环境加载了什么脚本能少走弯路：
 
-**发往 GitHub.com**，GitHub 网页端用 MathJax 渲染公式并内置了 `mhchem`，README、Issue 和 PR 里都能直接写 `$\ce{...}$`；不过 GitHub 的行内公式如果混有多个下划线或反斜杠，偶尔会和 GFM 强调语法撞车，稳妥做法是改成独立成行的 `$$` 块，或者用 GitHub 支持的 `` $`\ce{...}`$ `` 反引号包住。
+**发往 GitHub.com**，GitHub 网页端用 [MathJax](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/writing-mathematical-expressions) 渲染公式并内置了 `mhchem`，README、Issue 和 PR 里都能直接写 `$\ce{...}$`；不过 GitHub 的行内公式如果混有多个下划线或反斜杠，偶尔会和 GFM 强调语法撞车，稳妥做法是改成独立成行的 `$$` 块，或者用 GitHub 支持的 `` $`\ce{...}`$ `` 反引号包住。
 
 **浏览器在线预览**，核心的 `katex.min.js` 本身不含 `\ce`，必须额外加载 `mhchem.min.js`。妙言客户端以及网页端的免费工具 [Markdown 在线预览](/zh/tools/markdown-viewer/)、[Markdown 转 Word](/zh/tools/markdown-to-word/) 和 [妙言 PPT](/zh/tools/markdown-slides/) 都一起加载了 `mhchem.min.js`；遇到只挂了基础 `katex.min.js` 的第三方预览器时，再退回 `$\mathrm{H_2SO_4}$` 写法。
 
@@ -103,7 +103,7 @@ $$
 
 ### 为什么有的编辑器里写 `\ce` 会报 `Undefined control sequence`？
 
-`\ce` 和 `\pu` 不在 KaTeX 核心包里，而是放在单独的 `mhchem.min.js` 扩展文件里。妙言从 V4.12.0 起在预览和幻灯片里默认内置了这个扩展；在没加载该扩展的 KaTeX 环境里，需要手动引入 `mhchem.min.js`，或者改用 `$\mathrm{H_2SO_4}$` 拼写。
+`\ce` 和 `\pu` 不在 KaTeX [核心包](https://katex.org/docs/support_table.html)里，而是放在单独的 `mhchem.min.js` 扩展文件里。妙言从 V4.12.0 起在预览和幻灯片里默认内置了这个扩展；在没加载该扩展的 KaTeX 环境里，需要手动引入 `mhchem.min.js`，或者改用 `$\mathrm{H_2SO_4}$` 拼写。
 
 ### 为什么写 `\ce{Fe2+}` 出来的是右下角下标 2 而不是二价铁离子？
 

@@ -53,7 +53,7 @@ iPhone 和 iPad 上，妙言没有账号也没有自己的同步服务，App 打
 
 ## 什么时候留在 Bear
 
-标签是你找笔记的主要方式，主要在 iPhone 上随手记，或者喜欢那种带样式的单栏编辑器，就留在 Bear。想要基于文件夹的 Mac 编辑器，或者想先试试纯文件再决定，可以读[Mac 上怎么选 Markdown 编辑器](/zh/blog/markdown-editor-for-mac/)，里面比较了几个主流选择，[本地优先的 Markdown 笔记怎么管](/zh/blog/local-first-markdown-notes/)讲了为什么一个普通文件夹值得这点取舍。
+标签是你找笔记的主要方式，主要在 iPhone 上随手记，或者喜欢那种带样式的单栏编辑器，就留在 Bear。想要基于文件夹的 Mac 编辑器，或者想先试试纯文件再决定，可以读[Mac 上怎么选 Markdown 编辑器](/zh/blog/markdown-editor-for-mac/)，里面比较了几个主流选择，[本地优先的 Markdown 笔记怎么管](/zh/blog/local-first-markdown-notes/)讲了为什么一个普通文件夹值得这点取舍，也在考虑 Ulysses 的话可以看 [Ulysses 替代品](/zh/blog/ulysses-alternative-mac/)。
 
 迁移可以放心试，导出不会改动 Bear 里的任何内容，保留 Bear，导出一次，在妙言里打开副本（Mac 版在 [GitHub](https://github.com/tw93/MiaoYan) 或 `brew install --cask miaoyan` 免费开源，[App Store](https://apps.apple.com/app/id6759252269) 通用版支持先下载试写 5 篇，¥88 一次买断解锁 Mac、iPhone 和 iPad，无订阅），两边用上一周再决定。
 
@@ -65,7 +65,7 @@ iPhone 和 iPad 上，妙言没有账号也没有自己的同步服务，App 打
 
 ### 妙言支持 Bear 的 #标签吗？
 
-妙言侧边栏没有标签树，但正文里的 `#tag` 与 `#父/子` 标签会被索引，可在搜索框里按 `#tag` 过滤。侧栏分类仍以文件夹为准，建议把最常用的顶层标签整理成文件夹。
+妙言侧边栏没有标签树，但正文里的 `#tag` 与 `#父/子` 标签会被索引，可在搜索框里按 `#tag` 过滤。侧栏分类仍以文件夹为准，建议把最常用的顶层标签整理成文件夹，怎么分可以看[标签与文件夹](/zh/blog/markdown-tags-and-folders/)。
 
 ### 能直接读 Bear 的数据库吗？
 

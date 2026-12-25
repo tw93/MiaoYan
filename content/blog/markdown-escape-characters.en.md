@@ -2,7 +2,7 @@ Put a backslash in front of any ASCII punctuation character and Markdown treats 
 
 ## What a backslash can escape
 
-CommonMark allows a backslash before any of these 32 characters, and nothing else:
+[CommonMark allows a backslash](https://spec.commonmark.org/0.31.2/#backslash-escapes) before any of these 32 characters, and nothing else:
 
 ```text
 ! " # $ % & ' ( ) * + , - . / : ; < = > ? @ [ \ ] ^ _ ` { | } ~
@@ -14,7 +14,7 @@ A backslash before a letter, digit, space or non-ASCII character is just a backs
 
 Most punctuation is harmless in the middle of a sentence. The cases that bite are these.
 
-**Asterisks.** `*` opens emphasis even inside a word, so `5*6*78` renders with an italic 6, per the spec. Write `5\*6\*78` for literal asterisks.
+**Asterisks.** `*` opens emphasis even inside a word, so `5*6*78` renders with an italic 6, per [the spec](https://spec.commonmark.org/0.31.2/#emphasis-and-strong-emphasis). Write `5\*6\*78` for literal asterisks.
 
 **Underscores.** CommonMark does not allow `_` emphasis inside words, so `snake_case_name` stays as typed. The spec itself says it is best to put such names in code spans. You need `\_` when two underscores sit at word edges on the same line, for example `_draft` and `final_` around other text, which can pair up as emphasis.
 
@@ -24,7 +24,7 @@ Most punctuation is harmless in the middle of a sentence. The cases that bite ar
 
 **Square brackets and angle brackets.** `\[not a link](/foo)` stays literal. `<div>` is raw HTML, and MiaoYan's renderer lets raw HTML through, so a bare `<div>` in your prose can vanish into the page. Write `\<div>` or `&lt;div&gt;`.
 
-**Pipes in tables.** In a GFM table a `|` ends the cell, even inside backticks. Write `\|`, and GFM's spec example shows it working in plain text, code spans and bold. The [cheat sheet](/blog/markdown-cheat-sheet/) repeats this in its table section.
+**Pipes in tables.** In a GFM table a `|` ends the cell, even inside backticks. Write `\|`, and [GFM's spec example](https://github.github.com/gfm/#tables-extension-) shows it working in plain text, code spans and bold. The [cheat sheet](/blog/markdown-cheat-sheet/) repeats this in its table section.
 
 **Tildes.** `~~text~~` is strikethrough. For a literal double tilde, `\~\~`.
 

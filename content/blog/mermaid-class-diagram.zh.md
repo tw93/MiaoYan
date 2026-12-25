@@ -1,4 +1,4 @@
-在 Markdown 里画类图，做法是开一个语言名为 `mermaid` 的围栏代码块，第一行写 `classDiagram`，用 `class 类名` 声明类，再用 `<|--` 表示继承、`*--` 表示组合这类箭头把它们连起来，支持 Mermaid 的预览会把文字渲染成 SVG。妙言自带 Mermaid 11.14.0 并且离线运行，所以下面的写法都不需要联网，也可以直接贴进网页端的 [Mermaid 在线编辑器](/zh/tools/mermaid-editor/) 预览。命名空间的显示标签和嵌套命名空间是 Mermaid 11.15.0 才有的，这篇不涉及。
+在 Markdown 里画类图，做法是开一个语言名为 `mermaid` 的围栏代码块，第一行写 `classDiagram`，用 `class 类名` 声明类，再用 `<|--` 表示继承、`*--` 表示组合这类箭头把它们连起来，支持 Mermaid 的预览会把文字渲染成 SVG。妙言自带 Mermaid 11.14.0 并且离线运行，所以下面的写法都不需要联网，也可以直接贴进网页端的 [Mermaid 在线编辑器](/zh/tools/mermaid-editor/) 预览。命名空间的显示标签和嵌套命名空间是 [Mermaid 11.15.0](https://mermaid.js.org/syntax/classDiagram.html#namespace-labels-v11-15-0) 才有的，这篇不涉及。
 
 ## 声明一个类
 ````markdown
@@ -9,7 +9,7 @@ classDiagram
 ```
 ````
 
-一个类只要写了名字就存在了，可以用 `class Note` 声明，也可以直接出现在 `Folder <|-- Notebook` 这样的关系里。Mermaid 文档说类名只应包含字母、数字、下划线和短横线，名字里要带空格或标点时，可以用 `class Note["Note with a label"]` 给类加一个显示标签，或者用反引号把名字括起来。
+一个类只要写了名字就存在了，可以用 `class Note` 声明，也可以直接出现在 `Folder <|-- Notebook` 这样的关系里。[Mermaid 文档](https://mermaid.js.org/syntax/classDiagram.html#define-a-class)说类名只应包含字母、数字、下划线和短横线，名字里要带空格或标点时，可以用 `class Note["Note with a label"]` 给类加一个显示标签，或者用反引号把名字括起来。
 
 ## 属性和方法
 
@@ -58,7 +58,7 @@ classDiagram
 ```
 ````
 
-嵌套泛型比如 `List~List~int~~` 可以用，带逗号的泛型比如 `Map~K, V~` 文档写明目前不支持，11.14.0 虽然能画出简单的情况，也别依赖它。类型参数不算类名的一部分，所以关系里写 `Repository` 和 `Repository~T~` 指的是同一个类，同一张图里也不能有两个名字相同、类型参数不同的类。
+嵌套泛型比如 `List~List~int~~` 可以用，带逗号的泛型比如 `Map~K, V~` 文档写明[目前不支持](https://mermaid.js.org/syntax/classDiagram.html#generic-types)，11.14.0 虽然能画出简单的情况，也别依赖它。类型参数不算类名的一部分，所以关系里写 `Repository` 和 `Repository~T~` 指的是同一个类，同一张图里也不能有两个名字相同、类型参数不同的类。
 
 ## 关系
 
@@ -206,14 +206,14 @@ classDiagram
 
 - **代码块一直是代码。** Mermaid 解析失败时妙言会保留围栏里的原文，也不会弹出错误信息，可以逐行删掉内容二分查找出错的那一行。
 - **方法显示成了属性。** 没有括号就当属性，补上 `()`。
-- **在线文档里的写法报错。** 官网文档对应最新的 Mermaid，命名空间标签和嵌套命名空间需要 11.15.0，比妙言 V4.11.0 自带的 11.14.0 新，所以 `namespace Core["Core layer"]` 或者命名空间里再套命名空间都会解析失败，代码块保持原样，更新的图表类型也可能没有。
+- **在线文档里的写法报错。** 官网文档对应最新的 Mermaid，命名空间标签和嵌套命名空间需要 11.15.0，比妙言自带的 11.14.0 新，所以 `namespace Core["Core layer"]` 或者命名空间里再套命名空间都会解析失败，代码块保持原样，更新的图表类型也可能没有。
 - **模型太大看不清。** 按命名空间拆成几张图。如果更习惯 PlantUML 的类图写法，见 [Markdown 里的 PlantUML](/zh/blog/plantuml-in-markdown/)，它需要联网。
 
 ## 常见问题
 
 ### 组合和聚合有什么区别？
 
-两个都是「拥有」，组合（`*--`）里部分离开整体就不存在，比如笔记的版本，聚合（`o--`）里部分可以独立存在，比如标签，Mermaid 只是一个画实心菱形、一个画空心菱形。
+两个都是“拥有”，组合（`*--`）里部分离开整体就不存在，比如笔记的版本，聚合（`o--`）里部分可以独立存在，比如标签，Mermaid 只是一个画实心菱形、一个画空心菱形。
 
 ### 接口怎么画？
 

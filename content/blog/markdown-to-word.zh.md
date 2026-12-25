@@ -6,7 +6,7 @@
 pandoc note.md -o note.docx
 ```
 
-在笔记所在的文件夹里运行，这样笔记引用的图片才找得到。Pandoc 手册说 `--resource-path` 默认是工作目录，只在 Pandoc 自己要找图片时才起作用，写 docx 就属于这种情况。图片在别处时用 `--resource-path` 列出文件夹，并且自己把 `.` 也写上，因为一旦设置了这个选项，工作目录除非列出来，否则不再被搜索。
+在笔记所在的文件夹里运行，这样笔记引用的图片才找得到。[Pandoc 手册](https://pandoc.org/MANUAL.html#option--resource-path)说 `--resource-path` 默认是工作目录，只在 Pandoc 自己要找图片时才起作用，写 docx 就属于这种情况。图片在别处时用 `--resource-path` 列出文件夹，并且自己把 `.` 也写上，因为一旦设置了这个选项，工作目录除非列出来，否则不再被搜索。
 
 粘贴进妙言的图片在笔记里写成 `/i/name.png`，前面带斜杠，Pandoc 会把它当成从磁盘根目录算起的路径，于是提示 `Could not fetch resource`，用图片的描述文字顶替图片。在笔记所在文件夹里转换时把这个斜杠去掉就行：
 
@@ -28,7 +28,7 @@ Pandoc 不是从零画一份 Word 文档，而是把你的内容填进一份参�
 
 [[figure:markdown-to-word|从 Markdown 笔记到 Word 的两条路，Pandoc 配参考文档直接写出 .docx，妙言的 HTML 导出要在浏览器里打开再粘贴进 Word，PDF 导出则是固定的页面。|Pandoc 直接写出 .docx，样式取自参考文档，妙言的 HTML 导出只能粘贴进 Word，PDF 导出则是固定的页面。]]
 
-所以格式不在 Markdown 里，`##` 变成 Heading 2 段落，代码围栏变成 Source Code，它们长什么样由参考文档决定。公式也不会被丢掉，手册写明 docx 输出里的 TeX 公式会写成 OMML，也就是 Word 自己的公式格式，到了 Word 里是可以直接编辑的公式。
+所以格式不在 Markdown 里，`##` 变成 Heading 2 段落，代码围栏变成 Source Code，它们长什么样由参考文档决定。公式也不会被丢掉，手册写明 docx 输出里的 TeX 公式会[写成 OMML](https://pandoc.org/MANUAL.html#extension-tex_math_dollars)，也就是 Word 自己的公式格式，到了 Word 里是可以直接编辑的公式。
 
 ## 设置字体，尤其是中文
 
@@ -48,7 +48,7 @@ pandoc note.md -o note.docx --reference-doc=custom-reference.docx
 妙言的文件 > 导出子菜单有 Word、HTML、图片、PDF 和妙言 PPT PDF，对方还要接着改就导 Word，只看渲染后的样子就用另外几种。
 
 - **Word。** 文件 > 导出 > Word 按渲染后的笔记生成 `.docx`，固定用浅色，开头的 front matter 不会带进去，标题、表格和代码还能接着改，KaTeX 公式会变成 Word 公式，Mermaid 和 Markmap 图以图片放进文档。它没有参考文档可以设，公司有固定模板的还是走 Pandoc。
-- **PDF。** 文件 > 导出 > PDF 把预览打印到固定的 A4 页面，保存在下载目录，对方只读，或者图表必须保持原样时用它，内容见 [Mac 上把 Markdown 导出 PDF](/zh/blog/markdown-to-pdf-mac/)。
+- **PDF。** 文件 > 导出 > PDF 把预览按你所在地区的纸张印出来，美国、加拿大和墨西哥是 Letter，其他地方是 A4，保存在下载目录，对方只读，或者图表必须保持原样时用它，内容见 [Mac 上把 Markdown 导出 PDF](/zh/blog/markdown-to-pdf-mac/)。
 - **HTML。** 文件 > 导出 > HTML 写出 `标题.html`，样式和脚本从妙言的 CDN 加载，本地图片则嵌在文件里，见 [Markdown 转 HTML](/zh/blog/markdown-to-html/)。可以用浏览器打开，选中内容再粘贴进 Word，但 Word 对粘贴进来的 HTML 保留多少并不固定，拿自己的笔记试一次再检查结果。
 - **图片。** 写出整个预览的 PNG，更适合单张插图，不适合当文档。
 - **网页端 Markdown 转 Word。** 没装妙言时，把笔记贴进 [Markdown 转 Word 在线工具](/zh/tools/markdown-to-word/)，全程在浏览器本地完成，不会上传文本，各级标题、表格、引用和代码会映射为原生 Word 样式，`$...$` 与 `$$...$$` 公式会转成 Word 可直接点击编辑的 OMML 公式，Mermaid 代码块也会自动渲染成高清图片嵌进文档。
@@ -67,7 +67,7 @@ pandoc note.md -o note.docx --reference-doc=custom-reference.docx
 
 图表方面，妙言在预览和 PDF 导出里会渲染 Mermaid 和 Markmap，一个可行的办法是存成图片再插进去，Mermaid 源码仍留在笔记里，单张图可以从 [Mermaid 在线编辑器](/zh/tools/mermaid-editor/) 下载 PNG 或 SVG，连着表格和提示块的一整段可以用 [Markdown 转长图](/zh/tools/markdown-to-image/) 转成一张。PlantUML 需要网络，预览要向 PlantUML 服务器取 SVG。
 
-提示块的框会丢。妙言会把 `> [!NOTE]` 引用块渲染成带样式的提示块，Pandoc 手册说它的 `alerts` 扩展支持 GitHub 风格的 Markdown alert，`--list-extensions` 显示这个扩展在 `gfm` 里开着、在 Pandoc 自己的 Markdown 里关着。在 Pandoc 3.12.1 里，`-f gfm` 会把提示块变成一行 Note 加正文，都是 First Paragraph 样式，没有框也没有颜色，用 Pandoc 自己的 Markdown 则保留为以 `[!NOTE]` 开头的引用。
+提示块的框会丢。妙言会把 `> [!NOTE]` 引用块渲染成带样式的提示块，Pandoc 手册说它的 `alerts` 扩展支持 [GitHub 风格的 Markdown alert](https://pandoc.org/MANUAL.html#extension-alerts)，`--list-extensions` 显示这个扩展在 `gfm` 里开着、在 Pandoc 自己的 Markdown 里关着。在 Pandoc 3.12.1 里，`-f gfm` 会把提示块变成一行 Note 加正文，都是 First Paragraph 样式，没有框也没有颜色，用 Pandoc 自己的 Markdown 则保留为以 `[!NOTE]` 开头的引用。
 
 ## 转完之后的检查
 

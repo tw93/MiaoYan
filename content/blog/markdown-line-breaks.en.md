@@ -2,7 +2,7 @@ A single newline inside a paragraph is not a line break in CommonMark. It is a s
 
 ## Soft breaks, hard breaks and paragraphs
 
-CommonMark defines three things that look similar in the editor. A regular line ending that is not preceded by two or more spaces or a backslash is a soft break, and the spec says a renderer may output it as either a line ending or a space; in a browser both look like a space. A hard break is a backslash at the end of the line, or two or more spaces at the end of the line, and it renders as `<br />`. A blank line ends the paragraph and starts a new one with its own block spacing.
+CommonMark defines three things that look similar in the editor. A regular line ending that is not preceded by two or more spaces or a backslash is a soft break, and [the spec says](https://spec.commonmark.org/0.31.2/#soft-line-breaks) a renderer may output it as either a line ending or a space; in a browser both look like a space. A hard break is a backslash at the end of the line, or two or more spaces at the end of the line, and it renders as `<br />`. A blank line ends the paragraph and starts a new one with its own block spacing.
 
 ```markdown
 Soft break: this line
@@ -24,7 +24,7 @@ The spec also notes that a renderer may provide an option to render soft breaks 
 
 ## Why the same file looks different in different places
 
-GitHub documents two behaviors. In issues, pull requests and discussions, a single newline renders as a line break automatically. In an `.md` file the same text renders on one line, and you need two trailing spaces, a backslash or a `<br />` to break it. So a comment you drafted in an issue looks wrong once pasted into a README, and the reverse.
+[GitHub documents](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#line-breaks) two behaviors. In issues, pull requests and discussions, a single newline renders as a line break automatically. In an `.md` file the same text renders on one line, and you need two trailing spaces, a backslash or a `<br />` to break it. So a comment you drafted in an issue looks wrong once pasted into a README, and the reverse.
 
 Other editors choose their own side. Some preview panes follow the strict rule, some break at every newline to feel closer to a chat box, and some expose a switch. If you move notes between tools, the text file is identical and only the renderer's flag changes. That is also why a spec-conforming parser and a note app can disagree about the same file without either being buggy.
 
@@ -46,7 +46,7 @@ A note that reads well in the default mode but has no blank lines between paragr
 
 ## Which break to put in a file you share
 
-Prefer a blank line when you mean a paragraph, and a backslash when you mean a break inside one. Two trailing spaces are valid but fragile: they are invisible, and many tools remove them. EditorConfig defines `trim_trailing_whitespace`, which removes all whitespace before each newline when set to true, and an editor or formatter that applies it will quietly turn your hard breaks into soft ones. A backslash is visible, survives trimming and is part of the CommonMark spec. Use `<br>` when the break must work inside a table cell, and accept that it is HTML and shows literally in tools that do not render it.
+Prefer a blank line when you mean a paragraph, and a backslash when you mean a break inside one. Two trailing spaces are valid but fragile: they are invisible, and many tools remove them. [EditorConfig](https://spec.editorconfig.org/#supported-pairs) defines `trim_trailing_whitespace`, which removes all whitespace before each newline when set to true, and an editor or formatter that applies it will quietly turn your hard breaks into soft ones. A backslash is visible, survives trimming and is part of the CommonMark spec. Use `<br>` when the break must work inside a table cell, and accept that it is HTML and shows literally in tools that do not render it.
 
 One boundary applies. The CommonMark spec says neither hard-break syntax works at the end of a paragraph or another block such as a heading, because there is no following line to break into, and a backslash inside code is just a backslash.
 

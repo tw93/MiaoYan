@@ -66,7 +66,7 @@ pie title 每周研发时间分配
 ```
 ````
 
-第一行写 `pie`，同一行后面或下一行可以用 `title` 加上图表标题。下面每一行用英文双引号包住分类名，打个冒号再跟上大于零的整数或最多两位小数。数字不需要自己先凑够 `100`，Mermaid 会把所有行的数值加总做分母，算出每一项的四舍五入整数百分比印在扇形上。
+第一行写 `pie`，同一行后面或下一行可以用 `title` 加上图表标题。下面每一行用英文双引号包住分类名，打个冒号再跟上[大于零的整数或最多两位小数](https://mermaid.js.org/syntax/pie.html#syntax)。数字不需要自己先凑够 `100`，Mermaid 会把所有行的数值加总做分母，算出每一项的四舍五入整数百分比印在扇形上。
 
 只看百分比有时候不知道基数有多大，在 `pie` 后面紧跟一个区分大小写的 `showData`，右侧图例每项后面就会多出一对方括号，把你填的原始数字原样列出来：
 
@@ -116,7 +116,7 @@ pie ShowData
     "缓存" : -5
 ```
 
-上面第一段在 `mindmap` 底下并列写了两个同级根，把两项都往里缩进两格挂到同一个总标题下就能恢复；第二段把区分大小写的 `showData` 写成了大写 `S`，第一项漏了英文双引号，第二项填了负数，中文输入法下顺手打出全角弯引号 `“缓存”` 同样会报词法错误。另外饼图配色虽然内置了十二档循环色，一旦切分超过六七块，窄扇区上的百分比文字很容易叠在一起，把零碎小项合并成一项「其他」，或者干脆改列一张 Markdown 表格会好读得多。
+上面第一段在 `mindmap` 底下并列写了两个同级根，把两项都往里缩进两格挂到同一个总标题下就能恢复；第二段把区分大小写的 `showData` 写成了大写 `S`，第一项漏了英文双引号，第二项填了负数，中文输入法下顺手打出全角弯引号 `“缓存”` 同样会报词法错误。另外饼图配色虽然内置了十二档循环色，一旦切分超过六七块，窄扇区上的百分比文字很容易叠在一起，把零碎小项合并成一项“其他”，或者干脆改列一张 Markdown 表格会好读得多。
 
 在 Mac 上敲 `/mermaid` 或 `/markmap` 再按 `Tab` 就能直接生成可用模板，遇到肉眼看不出哪里缩进歪了的大图，贴进 [Mermaid 在线编辑器](/zh/tools/mermaid-editor/) 就能定位具体报错行。妙言已上架 [App Store](https://apps.apple.com/app/id6759252269)，一次购买通用 Mac、iPhone 和 iPad，源码在 [GitHub](https://github.com/tw93/MiaoYan) 持续开源维护。
 
@@ -132,7 +132,7 @@ pie ShowData
 
 ### GitHub 上的 README 支持渲染 `mindmap` 和 `pie` 吗？
 
-都支持。GitHub 原生集成了 Mermaid 渲染，这两类代码块推上去就能直接显示成图表，而 `markmap` 围栏在 GitHub 上不会渲染成导图。
+都支持。GitHub [原生集成了 Mermaid 渲染](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams#creating-mermaid-diagrams)，这两类代码块推上去就能直接显示成图表，而 `markmap` 围栏在 GitHub 上不会渲染成导图。
 
 ### 为什么我填了 `0.2` 的小分类，图例里有名字但饼图上找不到那块扇形？
 

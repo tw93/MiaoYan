@@ -47,7 +47,7 @@ stop
 
 In the newer activity syntax, `:text;` is one action, and `if (...) then (yes) ... else (no) ... endif` is a branch, with `start` and `stop` at the ends, as on the PlantUML activity diagram page. The `@startuml` and `@enduml` lines are part of PlantUML's own input, so keep them in the fence.
 
-In MiaoYan you can type `/plantuml` and press `Tab`, or choose "/plantuml - UML Diagram" from the Tab Quick Input submenu of the Format menu. It inserts a two-participant sequence diagram with the message text selected; the placeholder text is in Chinese.
+In MiaoYan you can type `/plantuml` and press `Tab`, or choose "/plantuml - UML Diagram" from the Quick Input submenu of the Format menu. It inserts a two-participant sequence diagram with the message text selected; the placeholder text follows MiaoYan's interface language.
 
 ## How MiaoYan renders it
 
@@ -64,13 +64,13 @@ The URL is hardcoded in the preview script, and there is no setting to change it
 
 ## Privacy
 
-The encoded text sits in the path of an ordinary HTTPS request. PlantUML's encoding is Deflate compression plus a base64-like alphabet, not encryption, so the server can read your diagram in full, plus the usual request metadata such as your IP address, each time the preview renders it. Class names, service names, hostnames and the labels on arrows are all part of that text. PlantUML's server page says nothing about how long the public server keeps what it receives, so treat the content as shared with a third party.
+The encoded text sits in the path of an ordinary HTTPS request. [PlantUML's encoding](https://plantuml.com/text-encoding) is Deflate compression plus a base64-like alphabet, not encryption, so the server can read your diagram in full, plus the usual request metadata such as your IP address, each time the preview renders it. Class names, service names, hostnames and the labels on arrows are all part of that text. PlantUML's server page says nothing about how long the public server keeps what it receives, so treat the content as shared with a third party.
 
-PlantUML's server page also explains how to host the server yourself. What differs between apps is whether they let you choose the address. MiaoYan does not.
+[PlantUML's server page](https://plantuml.com/server) also explains how to host the server yourself. What differs between apps is whether they let you choose the address. MiaoYan does not.
 
 ## Running PlantUML locally
 
-If a diagram should not leave your machine, render it yourself and embed the picture. PlantUML's command-line page documents:
+If a diagram should not leave your machine, render it yourself and embed the picture. [PlantUML's command-line page](https://plantuml.com/command-line) documents:
 
 ````bash
 java -jar plantuml.jar --svg diagram.puml

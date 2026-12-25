@@ -16,7 +16,7 @@ Notion 的定价页按套餐列出了离线行为。免费版可以选择要下�
 
 ## 同步和价格
 
-截至 2026 年 11 月，Obsidian 的定价页把应用本身写成免费且不受限制，也不用注册，付费的都是可选附加项：
+截至 2026 年 11 月，[Obsidian 的定价页](https://obsidian.md/zh/pricing)把应用本身写成免费且不受限制，也不用注册，付费的都是可选附加项：
 
 | Obsidian 项目 | 价格（美元） |
 | --- | --- |
@@ -27,7 +27,7 @@ Notion 的定价页按套餐列出了离线行为。免费版可以选择要下�
 
 Sync 包含端到端加密、版本历史和共享仓库协作，定价页也写了你不必购买商用许可。因为仓库就是文件夹，也可以改用网盘同步，不过 Obsidian 的帮助提醒 Dropbox、Google Drive 和 OneDrive 可能和 Sync 冲突，并建议备份文件以避免同步冲突。同一个仓库只用一种同步方式比较稳，这些取舍对任何笔记文件夹都一样，[跨设备同步 Markdown 笔记](/zh/blog/sync-markdown-notes-across-devices/)里有展开。
 
-Notion 按成员每月计费，截至 2026 年 11 月，定价页上 Free 是 0 美元，Plus 按年付每月 10 美元、按月付 12 美元，Business 按年付每月 20 美元、按月付 24 美元，Enterprise 需要单独报价。各档差别写得很清楚：页面历史免费版 7 天，Plus 30 天，Business 90 天；单个文件上传免费版最大 5 MB，付费版最大 5 GB；Business 加上了 SAML SSO、细粒度的数据库权限和私有团队空间。多人的免费工作区对块的数量有上限，页面没有写具体数字，只有一个人的免费工作区页面和块不限。
+Notion 按成员每月计费，截至 2026 年 11 月，[定价页](https://www.notion.com/zh-cn/pricing)上 Free 是 0 美元，Plus 按年付每月 10 美元、按月付 12 美元，Business 按年付每月 20 美元、按月付 24 美元，Enterprise 需要单独报价。各档差别写得很清楚：页面历史免费版 7 天，Plus 30 天，Business 90 天；单个文件上传免费版最大 5 MB，付费版最大 5 GB；Business 加上了 SAML SSO、细粒度的数据库权限和私有团队空间。免费工作区的块数也有上限，具体多少没有写，[帮助页](https://www.notion.com/help/understanding-block-usage)说只有你一个人用也一样受限。
 
 ## 协作和分享
 
@@ -47,11 +47,10 @@ Obsidian 的回答是插件。它的帮助列出了 29 个核心插件，其中�
 
 Obsidian 几乎没有什么要导出，仓库本身就是导出结果，换工具只要让另一个应用指向这个文件夹，[本地优先的 Markdown 笔记](/zh/blog/local-first-markdown-notes/)讲了这种格式给你什么、又让你付出什么。
 
-Notion 的帮助写了三种导出格式。PDF 适用于任何页面或数据库；HTML 导出一个压缩包，每个页面一个文件，子页面放在各自的文件夹里，资源单独保存；Markdown 和 CSV 把普通页面转成 Markdown，把数据库转成 CSV 文件。几个要紧的细节：
+[Notion 的帮助](https://www.notion.com/zh-cn/help/export-your-content)写了三种导出格式。PDF 适用于任何页面或数据库；HTML 导出一个压缩包，每个页面一个文件，子页面放在各自的文件夹里，资源单独保存；Markdown 和 CSV 把普通页面转成 Markdown，把数据库转成 CSV 文件。几个要紧的细节：
 
 - 提示块（Callout）在 Markdown 导出里会变成 HTML，因为 Markdown 没有对应的写法。
 - 导出数据库只能选当前视图或默认视图，不能一次导出全部视图，表单视图不能导出。
-- 关联属性在 CSV 里变成纯文本网址，这份 CSV 也不能再导入来恢复关联。
 - 子页面嵌套在文件夹里，路径太长时在 Windows 上解压可能出错。
 - 导出整个工作区最多可能要 30 小时，下载链接 7 天后失效。
 
@@ -59,7 +58,7 @@ Obsidian 自己的 Notion 导入指南说得更直接。它推荐用 Importer �
 
 ## 手机应用
 
-Obsidian 有 iOS、iPadOS 和 Android 的应用，编辑时屏幕底部有可自定义的工具栏，从顶部下拉可以触发一个快捷操作。Notion 有桌面端、手机端和网页端。手机上的编辑体验好不好，拿自己的笔记各试一下最准。
+Obsidian 有 iOS、iPadOS 和 Android 的应用，编辑时屏幕底部有可自定义的工具栏，从顶部下拉可以触发一条命令。Notion 有桌面端、手机端和网页端。手机上的编辑体验好不好，拿自己的笔记各试一下最准。
 
 ## 两个都不需要的时候
 

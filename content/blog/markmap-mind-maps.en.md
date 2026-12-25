@@ -1,8 +1,8 @@
-To get a mind map from a Markdown outline, put the outline in a fenced code block tagged `markmap`: headings and nested list items become branches, and the preview draws them as an SVG tree. In MiaoYan the Markmap library is bundled inside the app, so a map renders offline and its text does not leave your Mac. The trade-off is control. The colors, spacing and starting expansion are fixed by the app, the map in the normal preview does not respond to clicks or the scroll wheel, and the options you may know from Markmap's own documentation do not change anything here. The outline below opens in the [Markmap editor](/tools/markmap-editor/), where you can fold its branches and download the map as PNG or SVG.
+To get a mind map from a Markdown outline, put the outline in a fenced code block tagged `markmap`: headings and nested list items [become branches](https://markmap.js.org/docs/guide/writing), and the preview draws them as an SVG tree. In MiaoYan the Markmap library is bundled inside the app, so a map renders offline and its text does not leave your Mac. The trade-off is control. The colors, spacing and starting expansion are fixed by the app, the map in the normal preview does not respond to clicks or the scroll wheel, and the options you may know from Markmap's own documentation do not change anything here. The outline below opens in the [Markmap editor](/tools/markmap-editor/), where you can fold its branches and download the map as PNG or SVG.
 
 ## What Markmap does
 
-Markmap's own documentation describes it as a combination of Markdown and mind map: it parses Markdown, extracts the hierarchy, and renders an interactive map. A heading level or list indent decides which node is the parent of which. Because the input is an ordinary outline, you can write the structure as notes first and see it as a map second, and the note still reads as text in any editor.
+[Markmap's documentation](https://markmap.js.org/docs/introduction) says it turns Markdown into an interactive mind map: it parses Markdown, extracts the hierarchy, and renders an interactive map. A heading level or list indent decides which node is the parent of which. Because the input is an ordinary outline, you can write the structure as notes first and see it as a map second, and the note still reads as text in any editor.
 
 ## Syntax
 
@@ -25,7 +25,7 @@ Markmap's own documentation describes it as a combination of Markdown and mind m
 
 The first `#` heading becomes the root, `##` headings are its branches, and list items hang below the nearest heading. Lists nest by indentation, two spaces per level is the convention used here. You can mix levels: a list under a `##` heading is one level deeper than the heading.
 
-You do not have to type the fence. In MiaoYan, type `/markmap` and press `Tab`, or open the Tab Quick Input submenu in the Format menu and pick "/markmap - Mind Map". It inserts a small template with a root, two branches and three items, with the root title selected; the placeholder text is in Chinese.
+You do not have to type the fence. In MiaoYan, type `/markmap` and press `Tab`, or open the Quick Input submenu in the Format menu and pick "/markmap - Mind Map". It inserts a small template with a root, two branches and three items, with the root title selected; the placeholder text follows MiaoYan's interface language.
 
 ## How it works in MiaoYan
 
@@ -40,23 +40,25 @@ Reading the loader, a few behaviors are fixed:
 
 ## Options: what to expect
 
-Upstream Markmap lets a document set options in front matter under a `markmap` key. Its options page lists `color`, `colorFreezeLevel`, `maxWidth` and `initialExpandLevel`, for example `initialExpandLevel: 2` to collapse deeper levels on first render:
+Upstream Markmap lets a document set options in front matter under a `markmap` key. [Its options page](https://markmap.js.org/docs/guide/options) lists `color`, `colorDepth`, `wrapWidth` and `foldLevel`, for example `foldLevel: 2` to collapse deeper levels on first render:
 
 ````markdown
 ---
 markmap:
-  initialExpandLevel: 2
-  colorFreezeLevel: 2
+  foldLevel: 2
+  colorDepth: 2
 ---
 ````
 
-The Markmap library bundled with MiaoYan recognises this block inside a fence and strips it from the outline. But the app's own loader creates the map with fixed options and does not feed the parsed ones back. Loading the preview files with `initialExpandLevel: 1` still drew every level. If you need collapsed levels or custom colors, use the Markmap web tools or a full Markmap-enabled editor for that map, then bring a screenshot into the note.
+Version 0.18 and earlier used other names, and [the migration page](https://markmap.js.org/docs/migration) maps `initialExpandLevel` to `foldLevel`, `colorFreezeLevel` to `colorDepth` and `maxWidth` to `wrapWidth`.
+
+The Markmap library bundled with MiaoYan is one of those earlier versions, and it recognises this block inside a fence and strips it from the outline. But the app's own loader creates the map with fixed options and does not feed the parsed ones back. Loading the preview files with `initialExpandLevel: 1` still drew every level. If you need collapsed levels or custom colors, use the Markmap web tools or a full Markmap-enabled editor for that map, then bring a screenshot into the note.
 
 One option does exist in MiaoYan, but only in presentation mode: a comment `<!--markmap-height=400-->` inside the block sets the pixel height when you present the note as slides. In the normal preview the height is computed.
 
 ## Markmap or Mermaid mindmap
 
-Mermaid has its own `mindmap` diagram type, started with the keyword `mindmap` and built from indentation, with one root and several node shapes. The Mermaid documentation calls it experimental. The Mermaid bundled with MiaoYan is version 11.14.0 and draws a `mindmap` block, but since the syntax may still change, keep a small example to check after updates.
+Mermaid has its own `mindmap` diagram type, started with the keyword `mindmap` and built from indentation, with one root and several node shapes. [The Mermaid documentation](https://mermaid.js.org/syntax/mindmap.html#icons) calls it experimental. The Mermaid bundled with MiaoYan is version 11.14.0 and draws a `mindmap` block, but since the syntax may still change, keep a small example to check after updates.
 
 The two solve different problems. Markmap reads the headings and lists you already have, so it suits an outline that doubles as a note. Mermaid mindmap is a separate syntax, useful when the map should live in the same document language as your flowcharts and sequence diagrams. The [Mermaid diagrams in Markdown](/blog/mermaid-diagrams-in-markdown/) post covers that side, and the [Markdown cheat sheet](/blog/markdown-cheat-sheet/) shows the fence form for all three diagram languages.
 

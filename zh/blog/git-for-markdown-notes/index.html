@@ -21,7 +21,7 @@
 <meta property="og:description" content="给本地 Markdown 笔记文件夹配上 Git，解决中文文件名转义与长段对比，配好 .gitignore，并避开把 .git 放进云盘的损坏陷阱。">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/git-for-markdown-notes.webp">
 <meta property="article:published_time" content="2026-11-27">
-<meta property="article:modified_time" content="2026-11-27">
+<meta property="article:modified_time" content="2026-12-25">
 <meta property="article:section" content="笔记管理">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -1507,7 +1507,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "用 Git 管理 Markdown 笔记：配置与云盘避坑", "item": "https://miaoyan.app/zh/blog/git-for-markdown-notes/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/git-for-markdown-notes/#article", "headline": "用 Git 管理 Markdown 笔记：配置与云盘避坑", "description": "给本地 Markdown 笔记文件夹配上 Git，解决中文文件名转义与长段对比，配好 .gitignore，并避开把 .git 放进云盘的损坏陷阱。", "url": "https://miaoyan.app/zh/blog/git-for-markdown-notes/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/git-for-markdown-notes/", "datePublished": "2026-11-27", "dateModified": "2026-11-27", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/git-for-markdown-notes.webp", "timeRequired": "PT9M", "articleSection": "笔记管理", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "已经放在 iCloud 云盘里的 Git 仓库报错损坏了怎么救？", "acceptedAnswer": {"@type": "Answer", "text": "先把整个文件夹复制到本地目录（比如 ~/Documents/NotesRecovery）脱离网盘同步，确认所有带云朵图标的占位文件都已完整下载，再跑 git fsck --full 检查。如果 .git/objects 已经缺块且之前推过远端，最干净的办法是在非网盘目录重新 git clone 一份，再把本地最新的 .md 正文拷过去提交。"}}, {"@type": "Question", "name": "为什么 git diff 看中文长段落总是整段变红变绿？", "acceptedAnswer": {"@type": "Answer", "text": "Git 默认按换行符切分对比单元，一段两百字没硬换行的 Markdown 在它眼里就是同一行。查看改动时加上 git diff --word-diff 或 git log -p --word-diff，就会只标出真正改动的那几个词。"}}, {"@type": "Question", "name": ".git 文件夹会出现在妙言左侧的文件夹栏里吗？", "acceptedAnswer": {"@type": "Answer", "text": "不会。妙言扫描笔记库时默认跳过所有以英文句点 . 开头的隐藏目录，.git/、.github/ 和 .miaoyan-conflicts/ 都不会出现在侧边栏里。"}}, {"@type": "Question", "name": "i/ 目录里的本地图片该不该一起提交进 Git？", "acceptedAnswer": {"@type": "Answer", "text": "普通截图和流程图直接一起提交最好，换电脑克隆仓库后图文链接完全自包含不会断。只有几十上百兆的视频附件或大量未压缩原图，才需要挂 Git LFS 或改走 S3、R2 图床。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "用 Git 管理 Markdown 笔记：配置与云盘避坑", "item": "https://miaoyan.app/zh/blog/git-for-markdown-notes/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/git-for-markdown-notes/#article", "headline": "用 Git 管理 Markdown 笔记：配置与云盘避坑", "description": "给本地 Markdown 笔记文件夹配上 Git，解决中文文件名转义与长段对比，配好 .gitignore，并避开把 .git 放进云盘的损坏陷阱。", "url": "https://miaoyan.app/zh/blog/git-for-markdown-notes/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/git-for-markdown-notes/", "datePublished": "2026-11-27", "dateModified": "2026-12-25", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/git-for-markdown-notes.webp", "timeRequired": "PT10M", "articleSection": "笔记管理", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "Thing", "name": "Markdown", "sameAs": "https://daringfireball.net/projects/markdown/"}, "mentions": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "已经放在 iCloud 云盘里的 Git 仓库报错损坏了怎么救？", "acceptedAnswer": {"@type": "Answer", "text": "先把整个文件夹复制到本地目录（比如 ~/Documents/NotesRecovery）脱离网盘同步，确认所有带云朵图标的占位文件都已完整下载，再跑 git fsck --full 检查。如果 .git/objects 已经缺块且之前推过远端，最干净的办法是在非网盘目录重新 git clone 一份，再把本地最新的 .md 正文拷过去提交。"}}, {"@type": "Question", "name": "为什么 git diff 看中文长段落总是整段变红变绿？", "acceptedAnswer": {"@type": "Answer", "text": "Git 默认按换行符切分对比单元，一段两百字没硬换行的 Markdown 在它眼里就是同一行。查看改动时加上 git diff --word-diff 或 git log -p --word-diff，就会只标出真正改动的那几个词。"}}, {"@type": "Question", "name": ".git 文件夹会出现在妙言左侧的文件夹栏里吗？", "acceptedAnswer": {"@type": "Answer", "text": "不会。妙言扫描笔记库时默认跳过所有以英文句点 . 开头的隐藏目录，.git/、.github/ 和 .miaoyan-conflicts/ 都不会出现在侧边栏里。"}}, {"@type": "Question", "name": "i/ 目录里的本地图片该不该一起提交进 Git？", "acceptedAnswer": {"@type": "Answer", "text": "普通截图和流程图直接一起提交最好，换电脑克隆仓库后图文链接完全自包含不会断。只有几十上百兆的视频附件或大量未压缩原图，才需要挂 Git LFS 或改走 S3、R2 图床。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1528,14 +1528,14 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
   <article class="blog-article">
     <nav class="blog-crumb" aria-label="Breadcrumb"><a href="/zh/blog/">博客</a></nav>
     <h1 class="blog-title">用 Git 管理 Markdown 笔记：配置与云盘避坑</h1>
-    <p class="blog-meta"><span><a href="/zh/blog/#topic-notes">笔记管理</a></span><span><time datetime="2026-11-27">2026年11月27日</time></span><span>约 9 分钟</span></p>
+    <p class="blog-meta"><span><a href="/zh/blog/#topic-notes">笔记管理</a></span><span><time datetime="2026-11-27">2026年11月27日</time></span><span>约 10 分钟</span></p>
     <figure class="blog-cover" aria-hidden="true"><img src="/img/blog/cards/git-for-markdown-notes.webp" width="1600" height="900" alt="" fetchpriority="high"></figure>
     <div class="blog-body">
-<p>想要永久留住笔记的每一次大改记录、按词对比长段落删改、拉分支重写大纲，再加一份不怕丢电脑的异地加密备份，直接在本地纯文本 Markdown 文件夹里建一个 Git 仓库就够了。每篇笔记本来就是 UTF-8 纯文本，<code>git log -S</code>、<code>git diff --word-diff</code> 和分支切换开箱即用，不依赖任何专有插件或数据库。唯一不能踩的红线是别把 <code>.git</code> 目录直接建在 iCloud 云盘、Dropbox 或坚果云的同步文件夹里，网盘按单文件异步搬运的机制迟早会把正在写入的 <code>.git/objects</code> 和 <code>.git/index</code> 搞坏。</p>
+<p>想要永久留住笔记的每一次大改记录、按词对比长段落删改、拉分支重写大纲，再加一份不怕丢电脑的异地加密备份，直接在本地纯文本 Markdown 文件夹里建一个 Git 仓库就够了。每篇笔记本来就是 UTF-8 纯文本，<code>git log -S</code>、<code>git diff --word-diff</code> 和分支切换开箱即用，不依赖任何专有插件或数据库。唯一不能踩的红线是别把 <code>.git</code> 目录直接建在 iCloud 云盘、Dropbox 或坚果云的同步文件夹里，<a href="https://git-scm.com/docs/gitfaq#sync-working-tree" target="_blank" rel="noopener">网盘按单文件异步搬运的机制</a>迟早会把正在写入的 <code>.git/objects</code> 和 <code>.git/index</code> 搞坏。</p>
 <h2 id="给-markdown-笔记库接上-git-能多出什么能力">给 Markdown 笔记库接上 Git 能多出什么能力</h2>
 <p>网盘同步只管把最新状态复制到所有设备，连误删文件也会原样同步过去；Git 管的是整棵目录树在时间轴上的快照：</p>
 <p><strong>追回几年前删掉的一段话</strong>，哪怕某篇笔记改过名或者某段内容半年前就被整段删光，跑一行 <code>git log -S "关键词" -p</code> 就能顺着历史提交把当年加上或删掉这句话的那次改动精确翻出来；查单篇改名文件的完整前世今生可以加 <code>git log --follow 路径/笔记.md</code>。</p>
-<p><strong>按词而不是按整行看散文修改</strong>，Markdown 里的自然段常常是一整行软换行长句，默认 <code>git diff</code> 只要改了一个标点就会把整段标成一红一绿，根本看不出改了哪几个字；加上 <code>--word-diff</code>（或 <code>--color-words</code>）就能在行内直接标出增删的词句：</p>
+<p><strong>按词而不是按整行看散文修改</strong>，Markdown 里的自然段常常是一整行软换行长句，默认 <code>git diff</code> 只要改了一个标点就会把整段标成一红一绿，根本看不出改了哪几个字；加上 <code>--word-diff</code>（或 <code>--color-words</code>）就能<a href="https://git-scm.com/docs/git-diff#Documentation/git-diff.txt---word-diffmode" target="_blank" rel="noopener">在行内直接标出增删的词句</a>：</p>
 <pre><code class="language-bash">git diff --word-diff HEAD~1 -- &quot;项目复盘.md&quot;
 </code></pre>
 <p><strong>拉分支放心大改结构</strong>，大刀阔斧删减长文或者重排整个目录前，跑一句 <code>git switch -c draft-v2</code> 切出新分支随便折腾，随时能和 <code>main</code> 对照或回退。</p>
@@ -1544,7 +1544,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <p>很多人第一次折腾笔记版本管理时，最容易图省事直接在 <code>iCloud 云盘/MiaoYan</code> 或 <code>~/Dropbox/Notes</code> 里敲 <code>git init</code>，想在手机上继续走云盘同步、在 Mac 上顺便提交 Git。这套组合跑不了多久，终端里就会蹦出 <code>fatal: bad object HEAD</code> 或索引损坏报错。</p>
 <p>症结在 Git 写底层数据库的顺序上。每一次执行 <code>git commit</code> 或 <code>git pull --rebase</code> 都不是改单个文件，而是先往 <code>.git/objects/</code> 里写压缩对象，再用 <code>.git/index.lock</code> 锁住并重写暂存区索引，最后更新 <code>.git/refs/heads/</code> 和 <code>.git/HEAD</code> 里的分支指针。网盘客户端只盯着单个文件的修改时间异步上传下载，完全不懂多文件事务，马上就会撞上三类事故：</p>
 <p><strong>部分文件抢跑同步</strong>，第一台电脑刚提交完，网盘可能先把短短一行的 <code>.git/refs/heads/main</code> 传到了第二台 Mac，而 <code>.git/objects/</code> 里对应的新对象还没传完，分支指针直接指向一个不存在的哈希值。</p>
-<p><strong>系统自动清理本地副本</strong>，macOS 开启「优化 Mac 储存空间」后，iCloud 云盘会把很久没直接打开过的 <code>.git/objects/</code> 松散对象卸载成 <code>.icloud</code> 占位文件，Git 命令直接按本地路径读取时就会当场报对象丢失。</p>
+<p><strong>系统自动清理本地副本</strong>，macOS 开启“优化 Mac 储存空间”后，iCloud 云盘会把很久没直接打开过的 <code>.git/objects/</code> 松散对象卸载成 <code>.icloud</code> 占位文件，Git 命令直接按本地路径读取时就会当场报对象丢失。</p>
 <p><strong>内部元数据生成冲突副本</strong>，两台设备先后唤醒时，Dropbox 或 iCloud 很容易在内部目录造出 <code>.git/index (conflicted copy)</code> 或 <code>.git/HEAD 2</code>，整个仓库状态当场分裂。</p>
 <p>稳妥的原则是一个目录只认一个管家。如果平时只在电脑上写（或手机端专门用 Working Copy 这类原生 Git 客户端读写），就把笔记库放在纯本地的 <code>~/Documents/Notes</code> 直接建库；如果你在 Mac、iPhone 和 iPad 上都用妙言打开同一个 <code>iCloud 云盘</code> 目录，就让云盘目录保持干净不放 <code>.git</code>，在本地另建一个备份仓库，提交前用 <code>rsync</code> 单向同步过去：</p>
 <pre><code class="language-bash">rsync -a --delete \
@@ -1563,7 +1563,7 @@ git config core.quotepath false
 git config pull.rebase true
 git config rebase.autoStash true
 </code></pre>
-<p><strong><code>core.quotepath false</code> 解决中文路径八进制转义</strong>，Git 默认把该项设为 <code>true</code>，遇到 <code>0x80</code> 以上的非 ASCII 字节就会用双引号包起来打成八进制，<code>git status</code> 里的 <code>读书笔记.md</code> 会变成一长串天书一样的 <code>"\350\257\273\344\271\246\347\254\224\350\256\260.md"</code>；关掉之后，中英文与日韩文标题都会原样正常显示。</p>
+<p><strong><code>core.quotepath false</code> 解决中文路径<a href="https://git-scm.com/docs/git-config#Documentation/git-config.txt-corequotePath" target="_blank" rel="noopener">八进制转义</a></strong>，Git 默认把该项设为 <code>true</code>，遇到 <code>0x80</code> 以上的非 ASCII 字节就会用双引号包起来打成八进制，<code>git status</code> 里的 <code>读书笔记.md</code> 会变成一长串天书一样的 <code>"\350\257\273\344\271\246\347\254\224\350\256\260.md"</code>；关掉之后，中英文与日韩文标题都会原样正常显示。</p>
 <p><strong><code>pull.rebase true</code> 配合 <code>rebase.autoStash true</code> 省去手动暂存</strong>，两台电脑来回拉取时，哪怕当前笔记改了两句还没提交，拉取时 Git 也会自动先把工作区改动存进临时栈、把远端提交线性垫到底下，再把你刚写的字放回来，不会留下一堆毫无意义的合并提交。</p>
 <p>接着在笔记库根目录放一份贴合妙言目录结构的 <code>.gitignore</code>：</p>
 <pre><code class="language-gitignore">.DS_Store
@@ -1571,7 +1571,7 @@ git config rebase.autoStash true
 Trash/
 </code></pre>
 <p>这三行分别对应磁盘上的真实目录：<code>.DS_Store</code> 是访达自动生成的窗口视图残留；<code>.miaoyan-conflicts/</code> 是外部修改覆盖正在编辑的笔记时，妙言在笔记库根目录生成的隐藏冲突备份文件夹（默认保留最近 100 份及 30 天内的记录）；<code>Trash/</code> 则是妙言在笔记库内建的废纸篓目录，忽略它可以避免把删掉的废稿也提交进历史，如果你连废纸篓里的阶段稿也想一并入库，把 <code>Trash/</code> 那行删掉即可。</p>
-<p>另外要留心 <code>i/</code> 和 <code>files/</code> 里的二进制体积。妙言默认把粘贴的图片放进同级 <code>i/</code> 目录，拖入的视频和 PDF 放进 <code>files/</code> 目录。纯 Markdown 文字写上十年也就几兆，但往 <code>files/</code> 里塞几十段高清录屏，哪怕以后删掉文件，<code>.git/objects/pack</code> 也会永远背着那几百兆历史包袱。提交前可以先跑一次妙言菜单里的「清理未使用的附件」，大体积公开发布配图直接走妙言内置的 S3 或 Cloudflare R2 上传（密钥存在系统钥匙串里），或者把 <code>*.mov</code>、<code>*.mp4</code> 交给 Git LFS 管理。</p>
+<p>另外要留心 <code>i/</code> 和 <code>files/</code> 里的二进制体积。妙言默认把粘贴的图片放进同级 <code>i/</code> 目录，拖入的视频和 PDF 放进 <code>files/</code> 目录。纯 Markdown 文字写上十年也就几兆，但往 <code>files/</code> 里塞几十段高清录屏，哪怕以后删掉文件，<code>.git/objects/pack</code> 也会永远背着那几百兆历史包袱。提交前可以先跑一次妙言菜单里的“清理未使用的附件”，大体积公开发布配图直接走妙言内置的 S3 或 Cloudflare R2 上传（密钥存在系统钥匙串里），或者把 <code>*.mov</code>、<code>*.mp4</code> 交给 Git LFS 管理。</p>
 <h2 id="一份按需运行的同步提交脚本">一份按需运行的同步提交脚本</h2>
 <p>不要用定时任务每分钟自动跑一次 <code>git commit</code>。一分钟一提交会把写了一半的残句切成几千条碎记录，还容易在保存瞬间撞上锁文件。更顺手的做法是在写完一节后手动敲一下别名命令（也可以配合 <a href="/zh/blog/markdown-notes-from-terminal/">在终端里使用 Markdown 笔记：miao 命令行</a> 里的脚本一起用）：</p>
 <pre><code class="language-bash">#!/usr/bin/env bash
@@ -1597,7 +1597,7 @@ fi
 </code></pre>
 <p>脚本会先拉取远端更新，再用 <code>git diff --cached --quiet</code> 检查有没有实质改动，没改过任何文件就直接静默退出，有改动才统计变动文件数生成带时间戳的提交并推送到远端。</p>
 <h2 id="妙言自带版本历史和-git-各自管哪一段">妙言自带版本历史和 Git 各自管哪一段</h2>
-<p>接上 Git 以后，妙言自带的「版本历史」（<code>⇧⌘H</code>）依然大有用处，因为两边负责的时间尺度完全互补。</p>
+<p>接上 Git 以后，妙言自带的“版本历史”（<code>⇧⌘H</code>）依然大有用处，因为两边负责的时间尺度完全互补。</p>
 <p>你边想边删改草稿的那一两个小时里，根本顾不上手敲 <code>git commit</code>。妙言会在后台按约五分钟一次的编辑间隔以及每次切换笔记的时机，自动在 <code>~/Library/Application Support/com.tw93.miaoyan/Versions/</code> 下为单篇笔记保留最多 20 个快照（从 V4.12.0 起整个资料库快照总量控制在 200 MB 以内），列表里直接标出 <code>+N -M</code> 增删行数，点开后新增行标绿、改写行标黄。由于快照存在应用支持目录而不是笔记文件夹里，它半点不会弄脏 <code>git status</code>，刚删错一段话按 <code>⇧⌘H</code> 秒级就能找回来；完整机制见 <a href="/zh/blog/markdown-note-version-history/">Markdown 笔记的版本历史怎么用</a>。</p>
 <p>等一篇文章定稿或一周复盘结束，再跑一次 Git 提交，把超过 20 版以外的长期里程碑、<code>i/</code> 目录下的配图以及异地容灾备份稳稳落盘。而且当你在终端执行 <code>git switch</code> 切分支或 <code>git pull</code> 拉下新文件时，妙言的文件监听会立刻刷新侧栏与笔记列表，不需要重启应用。</p>
 <p>妙言可在 <a href="https://apps.apple.com/app/id6759252269" target="_blank" rel="noopener">App Store</a> 一次购买同时用于 Mac、iPhone 和 iPad，Mac 版源码在 <a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a> 开源。</p>

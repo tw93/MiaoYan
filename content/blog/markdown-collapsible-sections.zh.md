@@ -16,13 +16,13 @@ make test
 </details>
 ````
 
-`<details>` 是容器，`<summary>` 是一直可见的标题，标题之后的内容在点击前都是隐藏的。想默认展开就加 `open` 属性，写成 `<details open>`；MDN 说明 `open` 是布尔属性，所以 `open="false"` 依然是展开，要收起必须把整个属性删掉。
+`<details>` 是容器，`<summary>` 是一直可见的标题，标题之后的内容在点击前都是隐藏的。想默认展开就加 `open` 属性，写成 `<details open>`；[MDN 说明](https://developer.mozilla.org/zh-CN/docs/Web/HTML/Reference/Elements/details) `open` 是布尔属性，所以 `open="false"` 依然是展开，要收起必须把整个属性删掉。
 
-GitHub 文档给出的也是同样的结构，`</summary>` 后面留空行，里面可以放代码块，如果同一篇内容也要发到 GitHub，照这个写法两边表现一致。
+[GitHub 文档](https://docs.github.com/zh/get-started/writing-on-github/working-with-advanced-formatting/organizing-information-with-collapsed-sections#creating-a-collapsed-section)给出的也是同样的结构，`</summary>` 后面留空行，里面可以放代码块，如果同一篇内容也要发到 GitHub，照这个写法两边表现一致。
 
 ## 为什么要留空行
 
-空行不是排版习惯，而是由 CommonMark 处理 HTML 的方式决定的。以 `<details` 或 `<summary` 开头的行会开启一个 HTML 块，规范把这两个名字都列在会开启 HTML 块的标签里，这种块到第一个空行才结束，块里的内容原样输出，不再按 Markdown 解析。
+空行不是排版习惯，而是由 CommonMark 处理 HTML 的方式决定的。以 `<details` 或 `<summary` 开头的行会开启一个 HTML 块，[规范](https://spec.commonmark.org/0.31.2/#html-blocks)把这两个名字都列在会开启 HTML 块的标签里，这种块到第一个空行才结束，块里的内容原样输出，不再按 Markdown 解析。
 
 所以下面这样写是不行的。
 
@@ -69,13 +69,13 @@ macOS 的细节。
 
 ## 导出和打印
 
-「导出」子菜单有 HTML、图片和 PDF，图片和 PDF 都以预览当前的样子为准。图片是给预览页面截一张快照，PDF 是把预览当前的 HTML 拷进打印流程，中间没有任何展开 `<details>` 的处理。点击标题时浏览器会给这个元素加上或去掉 `open` 属性，所以在预览里点开的块导出时是展开的，收起的块导出后只剩标题那一行。如果导出时只开着编辑区，妙言会先打开预览，这时没写 `open` 的块都是收起的。
+“导出”子菜单有 HTML、图片和 PDF，图片和 PDF 都以预览当前的样子为准。图片是给预览页面截一张快照，PDF 是把预览当前的 HTML 拷进打印流程，中间没有任何展开 `<details>` 的处理。点击标题时浏览器会给这个元素加上或去掉 `open` 属性，所以在预览里点开的块导出时是展开的，收起的块导出后只剩标题那一行。如果导出时只开着编辑区，妙言会先打开预览，这时没写 `open` 的块都是收起的。
 
 内容必须出现在纸面上时，这些块就写成 `<details open>`，预览和导出里都会默认展开，PDF 的其他设置见[在 Mac 上把 Markdown 转成 PDF](/zh/blog/markdown-to-pdf-mac/)。
 
 ## 可访问性
 
-原生 `<details>` 是一个展开控件，按 MDN 的说明，读者可以点击它，或聚焦后按空格键切换，元素里的内容会成为 `<summary>` 的可访问描述，比自己拼的开关要好，前提是标题写得有用。标题写清里面是什么，比如「Linux 构建步骤」，不要写「点击这里」或「更多」，也要写短，因为收起时只有这行文字可见。
+原生 `<details>` 是一个展开控件，按 MDN 的说明，读者可以点击它，或聚焦后按空格键切换，元素里的内容会成为 `<summary>` 的可访问描述，比自己拼的开关要好，前提是标题写得有用。标题写清里面是什么，比如“Linux 构建步骤”，不要写“点击这里”或“更多”，也要写短，因为收起时只有这行文字可见。
 
 读者完成任务必须看到的信息不要折叠，折叠适合可选的细节，比如日志、很长的输出或某个平台的补充说明。
 

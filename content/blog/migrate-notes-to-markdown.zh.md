@@ -2,7 +2,7 @@ Notion 和 Evernote 都能把笔记导出来，但谁也不会直接给你一个
 
 ## 从 Notion 导出
 
-打开页面，点右上角的 `•••`，选 `Export`，在导出窗口里选 `Markdown & CSV`。Notion 帮助页说，不是数据库的页面会变成 Markdown 文件，整页数据库会变成 CSV，每个子页面各有一个 Markdown 文件，标注块（Callout）因为 Markdown 里没有对应写法会导成 HTML，不过妙言的预览允许原始 HTML，照样能显示。想带上整棵页面树就勾上 `Include subpages`。
+打开页面，点右上角的 `•••`，选 `Export`，在导出窗口里选 `Markdown & CSV`。[Notion 帮助页](https://www.notion.com/zh-cn/help/export-your-content)说，不是数据库的页面会变成 Markdown 文件，整页数据库会变成 CSV，每个子页面各有一个 Markdown 文件，标注块（Callout）因为 Markdown 里没有对应写法会导成 HTML，不过妙言的预览允许原始 HTML，照样能显示。想带上整棵页面树就勾上 `Include subpages`。
 
 帮助页讲文件夹和资源时说的是 HTML 与 PDF 导出，包含子页面时解压后每个页面在自己的文件夹里，图片等资源单独存在其中，Markdown & CSV 它没有这么说，所以解压后先看一眼实际的目录再决定怎么清理。Windows 解压时遇到路径过长的报错，可以取消勾选 `Create folders for subpages`，或者换 7-Zip 之类的工具解压。
 
@@ -17,13 +17,13 @@ Notion 和 Evernote 都能把笔记导出来，但谁也不会直接给你一个
 
 ## 从 Evernote 导出
 
-Evernote 帮助页说，导出只能在 Mac 或 Windows 的桌面版里做，网页版不行，免费账号也能导出。选中笔记本或几条笔记，右键选 `Export...`，格式有 ENEX、单页 HTML 和多页 HTML，再勾选要带上的属性（标签、创建日期、作者等），点 `Export`，文件会存到桌面。一次最多导出 100 条笔记，或者整个笔记本，ENEX 文件的大小上限可以在 300 MB 到 2 GB 之间选，属性会作为元数据存在 ENEX 或 HTML 文件里。
+[Evernote 帮助页](https://help.evernote.com/hc/en-us/articles/209005557-Export-Notes-and-Notebooks-as-ENEX-or-HTML)说，导出只能在 Mac 或 Windows 的桌面版里做，网页版不行，免费账号也能导出。选中笔记本或几条笔记，右键选 `Export...`，格式有 ENEX、单页 HTML 和多页 HTML，再勾选要带上的属性（标签、创建日期、作者等），点 `Export`，文件会存到桌面。一次最多导出 100 条笔记，或者整个笔记本，ENEX 文件的大小上限可以在 300 MB 到 2 GB 之间选，属性会作为元数据存在 ENEX 或 HTML 文件里。
 
 选 ENEX，下面两个转换工具读的都是它。两个工具里 evernote2md 是一条命令，Yarle 多一个桌面应用和更多选项。
 
 ### 用 evernote2md 转换
 
-它的 README 给的安装方式是 `brew install evernote2md`，或者去 Releases 页面下载，命令格式是：
+它的 [README](https://github.com/wormi4ok/evernote2md) 给的安装方式是 `brew install evernote2md`，或者去 Releases 页面下载，命令格式是：
 
 ```bash
 evernote2md [flags] [input] [outputDir]
@@ -78,9 +78,9 @@ created: 2024-03-02
 
 ## 在妙言里打开
 
-想把迁移好的文件夹当成笔记库，选妙言 > 设置…（Command-逗号），点笔记位置旁边的 `更改`，选中文件夹。妙言会检查它是不是可写的目录，不是就提示「无法使用这个文件夹」并保留原来的位置，选对之后会出现 `重新启动` 按钮，新文件夹下次启动才生效。
+想把迁移好的文件夹当成笔记库，选妙言 > 设置…（Command-逗号），点笔记位置旁边的 `更改`，选中文件夹。妙言会检查它是不是可写的目录，不是就提示“无法使用这个文件夹”并保留原来的位置，选对之后会出现 `重新启动` 按钮，新文件夹下次启动才生效。
 
-想把笔记加进已有的笔记库，用文件 > 导入，打开面板的提示是「选择要导入的 Markdown 文件或文件夹」，可以多选。扫描会递归进入文件夹，保留 `.md`、`.markdown` 和 `.txt` 文件，跳过隐藏项和名为 `i`、`files`、`.Trash` 的文件夹。导入只会把笔记文件按文件名复制进主笔记文件夹，不复制图片文件夹，也不保留原来的目录结构，名字重复时副本会叫 `Name Copy.md`，再重复是 `Name Copy 2.md`。笔记里有图片链接的话，图片文件夹要手动复制，或者改用笔记位置，链接才不会断，什么都没匹配到会弹出「没有可导入的 Markdown 文件」。
+想把笔记加进已有的笔记库，用文件菜单里的导入，可以一次选多个文件、文件夹或导出的 `.zip`。Notion、Roam 和 Logseq 的 `.zip` 会解压成笔记库里单独的一个文件夹，附件保留，链接也会改好。其他文件和文件夹，扫描会递归进入文件夹，保留 `.md`、`.markdown` 和 `.txt` 文件，跳过隐藏项和名为 `i`、`files`、`.Trash` 的文件夹。这种导入只会把笔记文件按文件名复制进主笔记文件夹，不复制图片文件夹，也不保留原来的目录结构，名字重复时副本会叫 `Name Copy.md`，再重复是 `Name Copy 2.md`。笔记里有图片链接的话，图片文件夹要手动复制，或者改用笔记位置，链接才不会断，什么都没匹配到会弹出“没有可导入的 Markdown 文件”。
 
 侧栏会隐藏只有附件文件、没有笔记也没有子文件夹的文件夹，以及没有直接放笔记的 `assets` 文件夹，所以只放图片的 `assets` 或 `image` 不会出现在列表里，文件还在磁盘上。为什么值得费这番功夫留下纯文件，见[本地优先的 Markdown 笔记](/zh/blog/local-first-markdown-notes/)。
 

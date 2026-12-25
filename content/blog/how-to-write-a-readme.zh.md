@@ -12,14 +12,14 @@ GitHub 会在三个位置找这个文件。仓库里有多个 README 时，显�
 
 这个顺序对应第一次来的访问者会依次问的问题，妙言自己的 README 大体也是这个路子。
 
-1. **名称和一句话介绍。** 妙言的是「A native Mac app for local Markdown notes」，紧跟在标题下面，说清它是什么，不写它想成为什么。
+1. **名称和一句话介绍。** 妙言的是“A native Mac app for local Markdown notes”，紧跟在标题下面，说清它是什么，不写它想成为什么。
 2. **截图或演示。** 标题下面放一张图，妙言的 README 在徽章下面是一张 Mac、iPad、iPhone 的拼图。
-3. **特性。** 三到五条，每条是一个事实，「笔记是你选的文件夹里的 Markdown 文件」比「强大灵活」有用得多。
+3. **特性。** 三到五条，每条是一个事实，“笔记是你选的文件夹里的 Markdown 文件”比“强大灵活”有用得多。
 4. **安装。** 有多条路径时用编号列表，妙言列了 App Store、Homebrew 和 GitHub Releases，Homebrew 那条是代码块里的 `brew install --cask miaoyan`。
 5. **用法。** 最短的可运行示例，放进围栏代码块，命令行工具就写真实命令，应用就写新用户第一步要用的那个快捷键。
 6. **配置。** 只写人们真会改的选项，并写出默认值。
 7. **参与贡献。** 怎么报 bug、怎么提补丁，或者链到 `CONTRIBUTING.md`。
-8. **许可证。** 一行，比如「MIT License」，并和仓库里的 `LICENSE` 文件一致。
+8. **许可证。** 一行，比如“MIT License”，并和仓库里的 `LICENSE` 文件一致。
 
 没话可说的章节就别写，某一节长过一屏，就挪到 `docs/` 下面的文件里再链过去。代码要放在带语言名的围栏代码块里，GitHub 才会高亮，围栏的写法和嵌套代码要用更长围栏的规则见 [Markdown 代码块](/zh/blog/markdown-code-blocks/)。
 
@@ -40,7 +40,7 @@ GitHub 会在三个位置找这个文件。仓库里有多个 README 时，显�
 
 ## 徽章
 
-徽章是标题旁边的一小张图，通常来自 shields.io，用来显示下载量、构建状态、许可证、支持的平台。shields.io 官网对自己的描述是「Concise, consistent, and legible badges」，它给出的静态徽章地址形如 `https://img.shields.io/badge/any%20text-you%20like-blue`，`/badge/` 后面依次是文字、第二段文字和颜色。
+徽章是标题旁边的一小张图，通常来自 shields.io，用来显示下载量、构建状态、许可证、支持的平台。shields.io 官网对自己的描述是“Concise, consistent, and legible badges”，它给出的静态徽章地址形如 `https://img.shields.io/badge/any%20text-you%20like-blue`，`/badge/` 后面依次是文字、第二段文字和颜色。
 
 ```markdown
 ![macOS 12.0+](https://img.shields.io/badge/macOS-12.0%2B-orange?style=flat-square)
@@ -67,7 +67,7 @@ README 如果还会在别处被阅读，就在那边也测一遍。
 
 README 容易出一些小毛病，表格的分隔行和表头单元格数量对不上就退回普通文字，相对路径写错，围栏没闭合把后面整页吞掉，最好在 GitHub 替你发现之前先预览。
 
-在妙言里把 README 当笔记打开，按 `⌘\` 切换分栏，Markdown 和渲染结果并排显示。按 V4.11.0 的源码，预览用的是 cmark-gfm，开启了表格、脚注、删除线、任务列表和自动链接，会渲染 Mermaid，原始 HTML 直接放行，所以很多 README 里居中的 `<div>` 和带 `width` 的 `<img>` 会按写的样子显示，`> [!NOTE]` 这类引用也会转成和 GitHub 类似的提示块。依赖 GitHub 本身的东西它查不了，相对链接要等推送后按分支解析，shields.io 徽章需要联网，Outline 菜单只在 github.com 上有，推送之后再打开一次仓库页确认。
+在妙言里把 README 当笔记打开，按 `⌘\` 切换分栏，Markdown 和渲染结果并排显示。预览用的是 cmark-gfm，开启了表格、脚注、删除线、任务列表和自动链接，会渲染 Mermaid，原始 HTML 直接放行，所以很多 README 里居中的 `<div>` 和带 `width` 的 `<img>` 会按写的样子显示，`> [!NOTE]` 这类引用也会转成和 GitHub 类似的提示块。依赖 GitHub 本身的东西它查不了，相对链接要等推送后按分支解析，shields.io 徽章需要联网，Outline 菜单只在 github.com 上有，推送之后再打开一次仓库页确认。
 
 任何本地的 Markdown 预览都行，关键是在别人之前先看到渲染结果，在 Mac 上选编辑器可以看 [Mac 上怎么选 Markdown 编辑器](/zh/blog/markdown-editor-for-mac/)。
 

@@ -8,7 +8,7 @@
 
 ## 方法一，在线生成器
 
-tablesgenerator.com 的 Markdown 表格页面写明，可以从 Excel、Google Sheets 或 LibreOffice Calc 复制单元格，点中它网格左上角的单元格按 Ctrl+V，网格会自动长到合适大小。它也能通过 **File / Import CSV or Excel file** 导入文件，支持 `.csv` 和 `.xlsx`，Excel 工作簿可以选工作表。Markdown 代码显示在编辑器下方，点 **Copy to clipboard** 复制。
+tablesgenerator.com 的 [Markdown 表格页面](https://tablesgenerator.com/markdown_tables)写明，可以从 Excel、Google Sheets 或 LibreOffice Calc 复制单元格，点中它网格左上角的单元格按 Ctrl+V，网格会自动长到合适大小。它也能通过 **File / Import CSV or Excel file** 导入文件，支持 `.csv` 和 `.xlsx`，Excel 工作簿可以选工作表。Markdown 代码显示在编辑器下方，点 **Copy to clipboard** 复制。
 
 同一页面上几项会改变结果的选项如下。
 
@@ -43,7 +43,7 @@ pandoc -f tsv -t gfm data.tsv
 
 **竖线会被转义。** 内容是 `a|b` 的单元格输出成 `a\|b`，表格结构不会散。转义规则本身见 [Markdown 转义字符](/zh/blog/markdown-escape-characters/)。
 
-**单元格里有换行时，Pandoc 不再写竖线表格。** 只要有一个单元格带换行，`gfm` 输出的就是完整的 HTML `<table>`，换行写成 `<br />`。这和 Pandoc 手册里说的竖线表格单元格不能包含块级元素、不能跨多行是吻合的。想要竖线表格，转换前先把单元格里的换行去掉。
+**单元格里有换行时，Pandoc 不再写竖线表格。** 只要有一个单元格带换行，`gfm` 输出的就是完整的 HTML `<table>`，换行写成 `<br />`。这和 [Pandoc 手册](https://pandoc.org/MANUAL.html#extension-pipe_tables)里说的竖线表格单元格不能包含块级元素、不能跨多行是吻合的。想要竖线表格，转换前先把单元格里的换行去掉。
 
 **中日韩文字按显示宽度补空格。** Pandoc 把一个汉字算作两列宽，所以内容是 `中文` 的单元格比内容是 `ab` 的少补两个空格，等宽字体下各列是对齐的，这只影响原始文件。
 
@@ -75,13 +75,13 @@ pbpaste | awk -F'\t' '{
 | 对齐 | 通常丢失，tablesgenerator.com 除外 |
 | 表头 | 一律是第一行 |
 
-这些限制来自 GFM 规范，表头行和分隔行的单元格数量必须一样，否则整块不会被识别成表格，数据行单元格比表头少会补空单元格，多出来的被忽略，单元格里也不能放块级元素。
+这些限制来自 [GFM 规范](https://github.github.com/gfm/#tables-extension-)，表头行和分隔行的单元格数量必须一样，否则整块不会被识别成表格，数据行单元格比表头少会补空单元格，多出来的被忽略，单元格里也不能放块级元素。
 
 表格依赖合并单元格或单元格内的列表时，写成带 `colspan` 或 `rowspan` 的 HTML `<table>`，或者拆成两张更简单的表。
 
 ## 在妙言里粘贴表格
 
-妙言没有 CSV 或 TSV 导入，粘贴制表符分隔的文本时也不会自动变成竖线，它转换的是 HTML。剪贴板里带有包含 `<table>`、标题、列表、引用或代码块的 HTML 版本时，编辑器会插入 Markdown 而不是纯文本。表格这部分，V4.11.0 的源码是这样处理的。
+妙言没有 CSV 或 TSV 导入，粘贴制表符分隔的文本时也不会自动变成竖线，它转换的是 HTML。剪贴板里带有包含 `<table>`、标题、列表、引用或代码块的 HTML 版本时，编辑器会插入 Markdown 而不是纯文本。表格是这样处理的。
 
 - 第一行一律成为表头，不管有没有 `th`。
 - 单元格里的竖线转义成 `\|`。

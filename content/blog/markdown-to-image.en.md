@@ -2,7 +2,7 @@ To turn a Markdown note into one long image on a Mac, the shortest route is an a
 
 ## Export a note as an image in MiaoYan
 
-Select the note in the list, then choose File > Export, which opens the Export submenu beside the selected row with HTML, Image, PDF and MiaoYan PPT PDF. The Chinese interface calls the item 图片 under 导出 (while Share as Image on iPhone and iPad makes 1080px long images and 3:4 paged cards across nine paper palettes). With the note list focused and slide mode off, `Control + Shift + I` exports the full preview PNG. With no row selected, nothing is exported.
+Select the note in the list, then choose File > Export, which opens the Export submenu beside the selected row with HTML, Image, PDF, Word and MiaoYan PPT PDF. The Chinese interface calls the item 图片 under 导出 (while Share as Image on iPhone and iPad makes 1080px long images and 3:4 paged cards across nine paper palettes). With the note list focused and slide mode off, `Control + Shift + I` exports the full preview PNG. With no row selected, nothing is exported.
 
 If the preview is hidden, MiaoYan switches it on, waits one second, exports, and switches it off again. A toast shows `Exporting...` with a percentage, then `Saved to Downloads` (已导出到下载文件夹 in Chinese) or `Export failed`. The file is `Note title.png`; if that name is already in Downloads, the time is added to the name as `_yyyy-MM-dd_HH-mm-ss`. If the write to Downloads fails, as it can in a sandboxed build, a save panel opens instead. The shortcut, the preview switch and the file naming are the same as for PDF, which [Markdown to PDF on Mac](/blog/markdown-to-pdf-mac/) walks through.
 
@@ -34,7 +34,7 @@ If you are not at your Mac or only have a snippet on the clipboard, open MiaoYan
 
 ### A browser full-page screenshot
 
-Export the note to HTML, open it in Chrome, and use DevTools device mode. Open DevTools, click Toggle device toolbar, then in the More options menu choose Capture a full size screenshot. Chrome's documentation lists it next to Capture screenshot, which saves only the visible viewport. The width is whatever device width you set in the toolbar, which makes this route good for a phone-shaped image.
+Export the note to HTML, open it in Chrome, and use DevTools device mode. Open DevTools, click Toggle device toolbar, then in the More options menu choose Capture a full size screenshot. [Chrome's documentation](https://developer.chrome.com/docs/devtools/device-mode#screenshot) lists it next to Capture screenshot, which saves only the visible viewport. The width is whatever device width you set in the toolbar, which makes this route good for a phone-shaped image.
 
 The catch is the HTML itself. MiaoYan's HTML export loads its stylesheets and scripts from a CDN, so the page needs a network while you capture it, and the details are in [Markdown to HTML](/blog/markdown-to-html/).
 
@@ -46,7 +46,7 @@ Pandoc can build a page that needs no network:
 pandoc -s --embed-resources --css=style.css note.md -o note.html
 ```
 
-In Pandoc's manual, `-s` produces a complete document rather than a fragment, `--embed-resources` puts scripts, stylesheets and images into the file as `data:` URIs, and `--css` links a style sheet and should be used with `-s`. Open `note.html` in Chrome and take the full-size screenshot from device mode as above. Chrome's headless mode can run the browser from a script, but its current documentation describes only the `--headless` switch and no screenshot option, so for a one-off image the DevTools route is the documented one.
+In [Pandoc's manual](https://pandoc.org/MANUAL.html#option--embed-resources), `-s` produces a complete document rather than a fragment, `--embed-resources` puts scripts, stylesheets and images into the file as `data:` URIs, and `--css` links a style sheet and should be used with `-s`. Open `note.html` in Chrome and take the full-size screenshot from device mode as above. Chrome's headless mode can run the browser from a script, but its current documentation describes only the `--headless` switch and no screenshot option, so for a one-off image the DevTools route is the documented one.
 
 ## Tips for an image people read on a phone
 

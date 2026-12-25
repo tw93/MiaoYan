@@ -1,4 +1,4 @@
-可以，CommonMark 把原始 HTML 当作语言的一部分，分两种写法，段落里的标签会原样放行，写在行首的标签可以开启一个 HTML 块，整块原样输出。真正有差别的是查看的地方，GFM 会过滤九个标签，GitHub 在此之上还会清理一大批，妙言的预览则什么都放行，所以同一份笔记可能在这里好好的，换个地方 HTML 就没了。
+可以，CommonMark 把原始 HTML 当作语言的一部分，分两种写法，段落里的标签会原样放行，写在行首的标签可以开启一个 HTML 块，整块原样输出。真正有差别的是查看的地方，GFM 会过滤九个标签，GitHub 在此之上还会清理一大批，妙言的预览会显示所有标签，只是不运行笔记里的脚本，所以同一份笔记可能在这里好好的，换个地方 HTML 就没了。
 
 ## 原始 HTML 有两种
 
@@ -54,7 +54,7 @@ HTML 块里 Markdown 是关掉的，规范说结束条件之前的所有内容�
 
 ## GitHub 在此之上还会去掉什么
 
-GitHub 先做这层过滤，再对结果做清理。[github/markup 的 README](https://github.com/github/markup) 说 HTML 会被清理，「aggressively removing things that could harm you and your kin」，列出 `script` 标签、行内样式、`class` 和 `id` 属性。2026-11-14 用 GitHub 的 Markdown API（`gh api markdown -f text='...' -f mode=gfm`）实测的结果如下，和这句话有一处不同。
+GitHub 先做这层过滤，再对结果做清理。[github/markup 的 README](https://github.com/github/markup) 说 HTML 会被清理，“aggressively removing things that could harm you and your kin”，列出 `script` 标签、行内样式、`class` 和 `id` 属性。2026-11-14 用 GitHub 的 Markdown API（`gh api markdown -f text='...' -f mode=gfm`）实测的结果如下，和这句话有一处不同。
 
 | 输入 | GitHub 返回的 |
 |---|---|
@@ -72,7 +72,7 @@ GitHub 先做这层过滤，再对结果做清理。[github/markup 的 README](h
 
 ## 通用性比较好的标签
 
-下表列出多数笔记真正用得到的 HTML 和对应的详细文章，「GitHub」一列是上面的 API 结果。
+下表列出多数笔记真正用得到的 HTML 和对应的详细文章，“GitHub”一列是上面的 API 结果。
 
 | 标签 | 用途 | GitHub | 妙言预览 | 详细 |
 |---|---|---|---|---|
@@ -88,11 +88,11 @@ GitHub 先做这层过滤，再对结果做清理。[github/markup 的 README](h
 
 ## 妙言怎么处理 HTML
 
-V4.11.0 的预览用 cmark-gfm 解析，按名字挂了五个扩展，`table`、`footnotes`、`strikethrough`、`tasklist` 和 `autolink`（`Business/Markdown.swift` 第 22 行），tagfilter 不在其中。渲染时传的是 `CMARK_OPT_UNSAFE`，cmark 默认会把原始 HTML 换成占位注释，这里不换，所以每个标签和每个属性都会到预览里，`style` 和 `iframe` 也不例外。
+预览用 cmark-gfm 解析，按名字挂了五个扩展，`table`、`footnotes`、`strikethrough`、`tasklist` 和 `autolink`（`Business/Markdown.swift` 第 22 行），tagfilter 不在其中。渲染时传的是 `CMARK_OPT_UNSAFE`，cmark 默认会把原始 HTML 换成占位注释，这里不换，所以每个标签和每个属性都会到预览里，`style` 和 `iframe` 也不例外。
 
-从解析器到屏幕之间，除了改写图片地址，不再动这些 HTML。渲染出来的 HTML 被填进预览模板的 `DOWN_HTML` 位置，写成临时的 `index-<uuid>.html`，用 `loadFileURL` 打开，V4.10.0 起读取权限只给这个文件所在的文件夹，本地图片改走应用自己的 `miaoyan-file` 地址，所在的 web view 配置里 `allowsContentJavaScript` 为 true，模板没有声明 Content-Security-Policy，这条路径上也没有删除 `script` 标签的步骤。
+从解析器到屏幕之间，除了改写图片地址，不再动这些 HTML。渲染出来的 HTML 被填进预览模板的 `DOWN_HTML` 位置，写成临时的 `index-<uuid>.html`，用 `loadFileURL` 打开，V4.10.0 起读取权限只给这个文件所在的文件夹，本地图片改走应用自己的 `miaoyan-file` 地址。拦住脚本的是页面本身，从 V4.17.0 起它带了 Content-Security-Policy，只允许妙言自己的脚本运行，笔记里的 `<script>`、`onclick` 这类 `on…` 属性和 `javascript:` 链接都不起作用，标签还留在 HTML 里，只是没有效果。
 
-同一个渲染器也供 PDF 和 HTML 导出使用，见 [Markdown 转 HTML](/zh/blog/markdown-to-html/)。
+幻灯片、PDF 和 HTML 导出用的是同一个渲染器，脚本也一样不会运行，见 [Markdown 转 HTML](/zh/blog/markdown-to-html/)。
 
 ## HTML 没有出现时
 
@@ -100,7 +100,7 @@ V4.11.0 的预览用 cmark-gfm 解析，按名字挂了五个扩展，`table`、
 - **标签变成了文字。** 渲染器用了 tagfilter 把 `<` 替换掉了，换成九个之外的标签。
 - **标签没了，文字还在。** 像 GitHub 那样被清理器去掉了，换成目标处会保留的标签。
 - **样式没了。** GitHub 会去掉行内样式，改用 `<mark>`、`<ins>` 或 `align`。
-- **只有妙言里正常。** 预览什么都放行，到读者会看的地方再检查一遍。
+- **只有妙言里正常。** 预览会保留 GitHub 去掉的标签和属性，到读者会看的地方再检查一遍。
 
 ## 常见问题
 
@@ -118,4 +118,4 @@ GFM 的 tagfilter 会把九个标签的 `<` 换成 `&lt;`，GitHub 又对输出�
 
 ### 妙言会去掉笔记里的 HTML 吗？
 
-不会，预览保留原始 HTML 和属性，适合试一个标签，不适合用来判断别的读者会看到什么。
+不会，预览保留原始 HTML 和属性，只是不运行脚本，适合试一个标签，不适合用来判断别的读者会看到什么。

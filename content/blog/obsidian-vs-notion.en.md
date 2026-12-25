@@ -16,7 +16,7 @@ Notion's pricing page lists offline behavior by plan. On Free you can choose pag
 
 ## Sync and price
 
-As of November 2026, Obsidian's app is described on its pricing page as free without limits and with no sign-up required. Paid add-ons are optional:
+As of November 2026, Obsidian's app is described on [its pricing page](https://obsidian.md/pricing) as free without limits and with no sign-up required. Paid add-ons are optional:
 
 | Obsidian item | Price (USD) |
 | --- | --- |
@@ -27,7 +27,7 @@ As of November 2026, Obsidian's app is described on its pricing page as free wit
 
 Sync includes end-to-end encryption, version history and collaboration on shared vaults. The pricing page also says you are not required to pay for a commercial license. Because the vault is a folder, you can sync it with a cloud drive instead, but Obsidian's help warns that Dropbox, Google Drive and OneDrive can conflict with Sync and says to back up your files to avoid sync conflicts. Use one sync method per vault. The same trade-offs apply to any notes folder, and [Sync Markdown notes across devices](/blog/sync-markdown-notes-across-devices/) goes through them.
 
-Notion's pricing is per member per month. As of November 2026, its pricing page lists Free at $0, Plus at $10 billed annually or $12 billed monthly, Business at $20 billed annually or $24 billed monthly, and Enterprise at custom pricing, all in USD. Page history is 7 days on Free, 30 on Plus and 90 on Business. File uploads are up to 5 MB per file on Free and up to 5 GB on paid plans. Business adds SAML SSO, granular database permissions and private teamspaces. A Free workspace with several members has a limit on blocks, which the page does not quantify; a solo Free workspace has unlimited pages and blocks.
+Notion's pricing is per member per month. As of November 2026, [its pricing page](https://www.notion.com/pricing) lists Free at $0, Plus at $10 billed annually or $12 billed monthly, Business at $20 billed annually or $24 billed monthly, and Enterprise at custom pricing, all in USD. Page history is 7 days on Free, 30 on Plus and 90 on Business. File uploads are up to 5 MB per file on Free and up to 5 GB on paid plans. Business adds SAML SSO, granular database permissions and private teamspaces. A Free workspace also has a limited number of blocks, which Notion does not quantify, and [its help page](https://www.notion.com/help/understanding-block-usage) says the limit applies even when you are the only person in it.
 
 ## Collaboration and sharing
 
@@ -47,11 +47,10 @@ Graph view is a core Obsidian feature too, and it visualizes relationships betwe
 
 Obsidian has little to export, since the vault is already the export. Moving away means pointing another app at the folder; [Local-first Markdown notes](/blog/local-first-markdown-notes/) covers what that format gives you and costs you.
 
-Notion's help describes three export formats. PDF works for any page or database. HTML produces a zip with a page per file, subpages in their own folders and assets saved separately. Markdown and CSV turns ordinary pages into Markdown and databases into CSV files. Details that matter:
+[Notion's help](https://www.notion.com/help/export-your-content) describes three export formats. PDF works for any page or database. HTML produces a zip with a page per file, subpages in their own folders and assets saved separately. Markdown and CSV turns ordinary pages into Markdown and databases into CSV files. Details that matter:
 
 - Callout blocks are exported as HTML in the Markdown output, because there is no Markdown equivalent.
 - Exporting a database covers only the current view or the default view, not all views at once, and form views cannot be exported.
-- Relation properties become plain-text URLs in CSV, and that CSV cannot be imported back to restore the relations.
 - Subpages are nested in folders, and long paths can break extraction on Windows.
 - A workspace export can take up to 30 hours, and the download link expires after 7 days.
 
@@ -59,7 +58,7 @@ Obsidian's own Notion import guide goes further. It recommends the Importer plug
 
 ## Mobile apps
 
-Obsidian has mobile apps for iOS and iPadOS and for Android, with a customizable toolbar at the bottom of the screen while you edit and a quick action you trigger by pulling down from the top. Notion has desktop, mobile and web apps. Editing quality on a phone is best judged by trying both with your own notes.
+Obsidian has mobile apps for iOS and iPadOS and for Android, with a customizable toolbar at the bottom of the screen while you edit and a command you trigger by pulling down from the top. Notion has desktop, mobile and web apps. Editing quality on a phone is best judged by trying both with your own notes.
 
 ## When you need neither
 

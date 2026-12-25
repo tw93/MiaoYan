@@ -1,8 +1,8 @@
-想把一份 Markdown 大纲变成思维导图，做法是把大纲放进语言名为 `markmap` 的围栏代码块，标题和嵌套的列表项会变成分支，预览里画成 SVG 树。妙言把 Markmap 库打包在应用里，所以导图离线也能渲染，文字不会离开你的 Mac。代价是可控的东西少，颜色、间距和初始展开层级都由应用固定，普通预览里的导图不响应点击和滚轮，Markmap 官方文档里的那些选项在这里也不会生效。下面的大纲示例可以在 [Markmap 思维导图](/zh/tools/markmap-editor/) 工具里打开，能折叠分支，也能下载成 PNG 或 SVG。
+想把一份 Markdown 大纲变成思维导图，做法是把大纲放进语言名为 `markmap` 的围栏代码块，标题和嵌套的列表项会[变成分支](https://markmap.js.org/docs/guide/writing)，预览里画成 SVG 树。妙言把 Markmap 库打包在应用里，所以导图离线也能渲染，文字不会离开你的 Mac。代价是可控的东西少，颜色、间距和初始展开层级都由应用固定，普通预览里的导图不响应点击和滚轮，Markmap 官方文档里的那些选项在这里也不会生效。下面的大纲示例可以在 [Markmap 思维导图](/zh/tools/markmap-editor/) 工具里打开，能折叠分支，也能下载成 PNG 或 SVG。
 
 ## Markmap 是什么
 
-Markmap 官方文档把它描述成 Markdown 和思维导图的结合，它解析 Markdown，取出层级结构，再渲染成可以交互的导图，标题级别或列表缩进决定谁是谁的父节点。输入就是普通大纲，所以可以先把结构当笔记写下来，再让它渲染成导图，笔记在任何编辑器里仍然是可读的文字。
+按 [Markmap 官方文档](https://markmap.js.org/docs/introduction)的说法，它把 Markdown 变成可以交互的思维导图，做法是解析 Markdown，取出层级结构，再渲染出来，标题级别或列表缩进决定谁是谁的父节点。输入就是普通大纲，所以可以先把结构当笔记写下来，再让它渲染成导图，笔记在任何编辑器里仍然是可读的文字。
 
 ## 写法
 
@@ -25,7 +25,7 @@ Markmap 官方文档把它描述成 Markdown 和思维导图的结合，它解�
 
 第一个 `#` 标题是根节点，`##` 标题是它的分支，列表项挂在最近的标题下面。列表按缩进嵌套，这里习惯每级两个空格，层级可以混用，`##` 标题下的列表比标题深一层。
 
-围栏不用手打，在妙言里输入 `/markmap` 再按 `Tab`，或者在格式菜单的 Tab 快捷输入子菜单里选 `/markmap` 那一项，会插入一个带根节点、两个分支和三个条目的小模板，根节点标题处于选中状态，占位文字是中文。
+围栏不用手打，在妙言里输入 `/markmap` 再按 `Tab`，或者在格式菜单的快捷输入子菜单里选 `/markmap` 那一项，会插入一个带根节点、两个分支和三个条目的小模板，根节点标题处于选中状态，占位文字跟随界面语言。
 
 ## 妙言里是怎么渲染的
 
@@ -40,23 +40,25 @@ Markmap 官方文档把它描述成 Markdown 和思维导图的结合，它解�
 
 ## 选项：别抱太大期望
 
-Markmap 上游允许在文档的 front matter 里用 `markmap` 键设置选项，选项页列出了 `color`、`colorFreezeLevel`、`maxWidth` 和 `initialExpandLevel`，比如用 `initialExpandLevel: 2` 让更深的层级首次渲染时折叠起来：
+Markmap 上游允许在文档的 front matter 里用 `markmap` 键设置选项，[选项页](https://markmap.js.org/docs/guide/options)列出了 `color`、`colorDepth`、`wrapWidth` 和 `foldLevel`，比如用 `foldLevel: 2` 让更深的层级首次渲染时折叠起来：
 
 ````markdown
 ---
 markmap:
-  initialExpandLevel: 2
-  colorFreezeLevel: 2
+  foldLevel: 2
+  colorDepth: 2
 ---
 ````
 
-妙言打包的 Markmap 库能识别围栏里的这段并把它从大纲中剥掉，但应用自己的加载器是用固定选项创建导图的，不会把解析出来的选项再传回去。用预览文件加载带 `initialExpandLevel: 1` 的块，所有层级照样全部画出来。需要折叠层级或自定义颜色的话，可以用 Markmap 官方的网页工具或支持完整选项的编辑器画这一张，再把截图放进笔记。
+0.18 和更早的版本用的是另一套名字，[迁移页](https://markmap.js.org/docs/migration)里 `initialExpandLevel` 对应 `foldLevel`，`colorFreezeLevel` 对应 `colorDepth`，`maxWidth` 对应 `wrapWidth`。
+
+妙言打包的 Markmap 库属于更早的版本，能识别围栏里的这段并把它从大纲中剥掉，但应用自己的加载器是用固定选项创建导图的，不会把解析出来的选项再传回去。用预览文件加载带 `initialExpandLevel: 1` 的块，所有层级照样全部画出来。需要折叠层级或自定义颜色的话，可以用 Markmap 官方的网页工具或支持完整选项的编辑器画这一张，再把截图放进笔记。
 
 妙言里有一个选项，但只在演示模式下有效：块里写一行 `<!--markmap-height=400-->`，把笔记当幻灯片演示时，导图高度就按这个像素值来，普通预览里高度仍然是算出来的。
 
 ## Markmap 还是 Mermaid 的 mindmap
 
-Mermaid 有自己的 `mindmap` 图表类型，以关键字 `mindmap` 开头，靠缩进表示层级，只有一个根节点，节点可以有多种形状，Mermaid 文档把它标为实验性功能。妙言打包的 Mermaid 是 11.14.0，能画出 `mindmap` 块，不过语法以后还可能变，留一个小例子，更新以后试一下。
+Mermaid 有自己的 `mindmap` 图表类型，以关键字 `mindmap` 开头，靠缩进表示层级，只有一个根节点，节点可以有多种形状，[Mermaid 文档](https://mermaid.js.org/syntax/mindmap.html#icons)把它标为实验性功能。妙言打包的 Mermaid 是 11.14.0，能画出 `mindmap` 块，不过语法以后还可能变，留一个小例子，更新以后试一下。
 
 两者解决的问题不同。Markmap 读你已经写好的标题和列表，适合本身就是笔记的大纲，Mermaid mindmap 是另一套语法，适合希望导图和流程图、时序图用同一种图表语言写在一份文档里的情况。后一种可以看 [Markdown 里画 Mermaid 图](/zh/blog/mermaid-diagrams-in-markdown/)，三种图表语言的围栏写法在 [Markdown 语法速查与 GFM 差异](/zh/blog/markdown-cheat-sheet/) 里也有。
 

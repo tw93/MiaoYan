@@ -10,7 +10,7 @@ A Markdown task list is an ordinary list item that starts with `[ ]` for an open
   - [x] Compress the first one
 ````
 
-The GFM specification defines a task list item as a list item whose first block is a paragraph that begins with the marker and at least one whitespace character before any other content. The marker is a left bracket, either a whitespace character or the letter `x` in lowercase or uppercase, and a right bracket. If the character between the brackets is whitespace the box is unchecked, otherwise it is checked. The spec also states that it does not define how the checkbox is interacted with, which is why behavior differs between apps.
+[The GFM specification](https://github.github.com/gfm/#task-list-items-extension-) defines a task list item as a list item whose first block is a paragraph that begins with the marker and at least one whitespace character before any other content. The marker is a left bracket, either a whitespace character or the letter `x` in lowercase or uppercase, and a right bracket. If the character between the brackets is whitespace the box is unchecked, otherwise it is checked. The spec also states that it does not define how the checkbox is interacted with, which is why behavior differs between apps.
 
 Two details cause most failures. The space after the closing bracket is required, so `- [ ]Buy milk` is not a task. And `[]` with nothing inside is not the marker either, so write exactly one space for an open task.
 
@@ -24,7 +24,7 @@ That is the standard. MiaoYan's click toggle, described below, accepts all of th
 
 ## What renders where
 
-- **GitHub.** GitHub's formatting guide uses this exact syntax. In issues and comments, GitHub's docs say the tasks render with a clickable checkbox. Treat that click as a GitHub feature, not as part of Markdown.
+- **GitHub.** GitHub's formatting guide uses this exact syntax. In issues and comments, [GitHub's docs](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/about-tasklists#about-tasklists) say the tasks render with a clickable checkbox. Treat that click as a GitHub feature, not as part of Markdown.
 - **CommonMark without the GFM extension.** The item is a normal bullet whose text begins with `[ ]`. You see the brackets.
 - **Other editors.** Whether a rendered box can be clicked is not part of the spec, so each editor decides for itself. Test a click once before relying on it.
 

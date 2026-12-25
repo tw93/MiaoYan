@@ -21,7 +21,7 @@
 <meta property="og:description" content="CommonMark 和 GFM 都没有定义列表，学会冒号写法、支持它的工具，以及 HTML 和表格这些通用替代写法。">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/markdown-definition-lists.webp">
 <meta property="article:published_time" content="2026-11-02">
-<meta property="article:modified_time" content="2026-11-02">
+<meta property="article:modified_time" content="2026-12-25">
 <meta property="article:section" content="Markdown 写作">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -1507,7 +1507,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown 定义列表怎么写，哪里能用，不能用怎么办", "item": "https://miaoyan.app/zh/blog/markdown-definition-lists/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/markdown-definition-lists/#article", "headline": "Markdown 定义列表怎么写，哪里能用，不能用怎么办", "description": "CommonMark 和 GFM 都没有定义列表，学会冒号写法、支持它的工具，以及 HTML 和表格这些通用替代写法。", "url": "https://miaoyan.app/zh/blog/markdown-definition-lists/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/markdown-definition-lists/", "datePublished": "2026-11-02", "dateModified": "2026-11-02", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/markdown-definition-lists.webp", "timeRequired": "PT7M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "GitHub 支持 Markdown 定义列表吗？", "acceptedAnswer": {"@type": "Answer", "text": "GFM 规范没有定义这种语法，GitHub 的格式化文档也没提，所以用替代写法或 HTML，并且在最终阅读的地方检查结果。"}}, {"@type": "Question", "name": "冒号写法是 Pandoc 独有的吗？", "acceptedAnswer": {"@type": "Answer", "text": "不是。它出自 PHP Markdown Extra，kramdown、Python-Markdown 和 markdown-it-deflist 也能读，各自有一点细节差别。"}}, {"@type": "Question", "name": "MkDocs 怎么写定义列表？", "acceptedAnswer": {"@type": "Answer", "text": "在 mkdocs.yml 的 markdown_extensions 里加上 def_list，然后写术语加 : 定义 的形式。"}}, {"@type": "Question", "name": "为什么 dd 里的加粗没生效？", "acceptedAnswer": {"@type": "Answer", "text": "以 <dd> 开头的行属于 HTML 块，CommonMark 会原样输出不解析，把内容单独放几行，前后各留空行就行。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown 定义列表怎么写，哪里能用，不能用怎么办", "item": "https://miaoyan.app/zh/blog/markdown-definition-lists/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/markdown-definition-lists/#article", "headline": "Markdown 定义列表怎么写，哪里能用，不能用怎么办", "description": "CommonMark 和 GFM 都没有定义列表，学会冒号写法、支持它的工具，以及 HTML 和表格这些通用替代写法。", "url": "https://miaoyan.app/zh/blog/markdown-definition-lists/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/markdown-definition-lists/", "datePublished": "2026-11-02", "dateModified": "2026-12-25", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/markdown-definition-lists.webp", "timeRequired": "PT7M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "Thing", "name": "Markdown", "sameAs": "https://daringfireball.net/projects/markdown/"}, "mentions": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "GitHub 支持 Markdown 定义列表吗？", "acceptedAnswer": {"@type": "Answer", "text": "GFM 规范没有定义这种语法，GitHub 的格式化文档也没提，所以用替代写法或 HTML，并且在最终阅读的地方检查结果。"}}, {"@type": "Question", "name": "冒号写法是 Pandoc 独有的吗？", "acceptedAnswer": {"@type": "Answer", "text": "不是。它出自 PHP Markdown Extra，kramdown、Python-Markdown 和 markdown-it-deflist 也能读，各自有一点细节差别。"}}, {"@type": "Question", "name": "MkDocs 怎么写定义列表？", "acceptedAnswer": {"@type": "Answer", "text": "在 mkdocs.yml 的 markdown_extensions 里加上 def_list，然后写术语加 : 定义 的形式。"}}, {"@type": "Question", "name": "为什么 dd 里的加粗没生效？", "acceptedAnswer": {"@type": "Answer", "text": "以 <dd> 开头的行属于 HTML 块，CommonMark 会原样输出不解析，把内容单独放几行，前后各留空行就行。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1531,7 +1531,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
     <p class="blog-meta"><span><a href="/zh/blog/#topic-writing">Markdown 写作</a></span><span><time datetime="2026-11-02">2026年11月2日</time></span><span>约 7 分钟</span></p>
     <figure class="blog-cover" aria-hidden="true"><img src="/img/blog/cards/markdown-definition-lists.webp" width="1600" height="900" alt="" fetchpriority="high"></figure>
     <div class="blog-body">
-<p>标准 Markdown 没有定义列表。CommonMark 和 GitHub Flavored Markdown 都没有定义这个语法，常见的「术语一行，下一行写 <code>: 定义</code>」只在额外支持它的处理器里有效，比如 Pandoc、kramdown、PHP Markdown Extra，以及开了 <code>def_list</code> 扩展的 Python-Markdown（MkDocs 可以加载它）和装了 <code>markdown-it-deflist</code> 插件的 markdown-it。靠不住的地方就直接写 HTML 的 <code>&lt;dl&gt;</code>、<code>&lt;dt&gt;</code> 和 <code>&lt;dd&gt;</code>，或者改成加粗术语加一段文字，或者做成两列表格。妙言的预览能渲染 HTML 写法，冒号写法会原样显示成普通文字。</p>
+<p>标准 Markdown 没有定义列表。CommonMark 和 GitHub Flavored Markdown 都没有定义这个语法，常见的“术语一行，下一行写 <code>: 定义</code>”只在额外支持它的处理器里有效，比如 Pandoc、kramdown、PHP Markdown Extra，以及开了 <code>def_list</code> 扩展的 Python-Markdown（MkDocs 可以加载它）和装了 <code>markdown-it-deflist</code> 插件的 markdown-it。靠不住的地方就直接写 HTML 的 <code>&lt;dl&gt;</code>、<code>&lt;dt&gt;</code> 和 <code>&lt;dd&gt;</code>，或者改成加粗术语加一段文字，或者做成两列表格。妙言的预览能渲染 HTML 写法，冒号写法会原样显示成普通文字。</p>
 <h2 id="定义列表是什么">定义列表是什么</h2>
 <p>定义列表把术语和解释配成对，比如术语表、命令行参数说明、配置项清单。HTML 早就有对应的元素，整个列表是 <code>&lt;dl&gt;</code>，每个术语是 <code>&lt;dt&gt;</code>，每条解释是 <code>&lt;dd&gt;</code>，一个术语可以有几条解释，几个术语也可以共用一条。</p>
 <p>它读起来像 Markdown 自带的功能，是因为好几个有名的处理器都认一种纯文本简写。这个简写属于扩展，不是语言本身的一部分，所以同一篇笔记在一个工具里是整齐的术语表，换一个工具就成了一堆冒号。什么算标准、什么算扩展，可以看 <a href="/zh/blog/commonmark-vs-gfm/">CommonMark 和 GFM 有什么区别</a>。</p>
@@ -1543,7 +1543,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </code></pre>
 <p>CommonMark 或 GFM 的解析器只会读出一个段落，冒号那行是它的第二行。用 Pandoc 3.13 跑 <code>pandoc -f gfm -t html</code>，得到的是 <code>&lt;p&gt;Apple : A fruit.&lt;/p&gt;</code>，两行被连在一起，文字没丢，只是没有结构。</p>
 <h2 id="冒号写法">冒号写法</h2>
-<p>大家说的冒号写法出自 PHP Markdown Extra，Pandoc 和 kramdown 沿用它，各自在细节上有些不同。术语单独占一行，每条解释从下一行开始，以冒号起头：</p>
+<p>大家说的冒号写法出自 <a href="https://michelf.ca/projects/php-markdown/extra/#def-list" target="_blank" rel="noopener">PHP Markdown Extra</a>，Pandoc 和 kramdown 沿用它，各自在细节上有些不同。术语单独占一行，每条解释从下一行开始，以冒号起头：</p>
 <pre><code class="language-markdown">Apple
 :   Pomaceous fruit of plants of the genus Malus.
 :   An American computer company.
@@ -1563,9 +1563,9 @@ Pear
 <p>处理器开着这个功能才行。</p>
 <ul>
 <li><strong>Pandoc</strong> 自己的 Markdown 里叫 <code>definition_lists</code> 扩展，默认开启，用 <code>-f gfm</code> 或 <code>-f commonmark</code> 时是关的，上面的输出就是这样。</li>
-<li><strong>kramdown</strong> 在它的语法参考里有专门的定义列表一节。</li>
+<li><strong>kramdown</strong> 在它的<a href="https://kramdown.gettalong.org/syntax.html#definition-lists" target="_blank" rel="noopener">语法参考</a>里有专门的定义列表一节。</li>
 <li><strong>Python-Markdown</strong> 自带 <code>def_list</code> 扩展，用 <code>markdown.markdown(text, extensions=['def_list'])</code> 开启。MkDocs 基于 Python-Markdown，默认只启用 <code>meta</code>、<code>toc</code>、<code>tables</code> 和 <code>fenced_code</code>，所以 MkDocs 站点要在 <code>mkdocs.yml</code> 的 <code>markdown_extensions</code> 下自己加上 <code>def_list</code>。</li>
-<li><strong>markdown-it</strong> 需要单独的 <code>markdown-it-deflist</code> 插件，用 <code>.use(require('markdown-it-deflist'))</code> 加载，它的 README 说语法和 Pandoc 在 <code>commonmark_x</code> 下的定义列表基本兼容。</li>
+<li><strong>markdown-it</strong> 需要单独的 <code>markdown-it-deflist</code> 插件，用 <code>.use(require('markdown-it-deflist'))</code> 加载，<a href="https://github.com/markdown-it/markdown-it-deflist" target="_blank" rel="noopener">它的 README</a> 说语法和 Pandoc 在 <code>commonmark_x</code> 下的定义列表基本兼容。</li>
 </ul>
 <p>GitHub 的基本写作和格式语法那一页没有提定义列表，所以不要指望 README 里冒号写法能用，依赖它之前先拿一篇临时笔记试一下。</p>
 <h2 id="html-兜底写法">HTML 兜底写法</h2>
@@ -1598,7 +1598,7 @@ Pear
 <p>用 Pandoc 的 <code>-f gfm</code> 跑，<code>&lt;dd&gt;</code> 里得到的是强调、行内代码和真正的列表，而同一行写的 <code>&lt;dd&gt;**not parsed**&lt;/dd&gt;</code> 仍然是字面文字。里面的内容不要缩进四个空格，否则会变成代码块。</p>
 <p>这比冒号写法费事，适合结构本身有用的场合，比如别的工具或样式表要读取的术语表。</p>
 <h2 id="妙言里是什么情况">妙言里是什么情况</h2>
-<p>妙言的预览用 cmark-gfm 解析 Markdown，创建解析器时带了脚注选项，再按名字挂上四个扩展，<code>table</code>、<code>footnotes</code>、<code>strikethrough</code> 和 <code>tasklist</code>，里面没有定义列表扩展，cmark-gfm 核心也不带，所以术语行加一行 <code>: A fruit.</code> 仍是同一个段落。换行设置用默认的「每次换行」时，每个换行都会变成 <code>&lt;br&gt;</code>，冒号那行看起来还是单独一行，换成「GitHub 风格」两行就会用空格连在一起。渲染时传了允许原始 HTML 的选项，<code>&lt;dl&gt;</code> 会照写的样子渲染，上面的空行写法在 <code>&lt;dd&gt;</code> 里也能得到强调、行内代码和列表，而同一行写的 <code>&lt;dd&gt;**not parsed**&lt;/dd&gt;</code> 仍是字面文字。</p>
+<p>妙言的预览用 cmark-gfm 解析 Markdown，创建解析器时带了脚注选项，再按名字挂上五个扩展，<code>table</code>、<code>footnotes</code>、<code>strikethrough</code>、<code>tasklist</code> 和 <code>autolink</code>，里面没有定义列表扩展，cmark-gfm 核心也不带，所以术语行加一行 <code>: A fruit.</code> 仍是同一个段落。换行设置用默认的“每次换行”时，每个换行都会变成 <code>&lt;br&gt;</code>，冒号那行看起来还是单独一行，换成“GitHub 风格”两行就会用空格连在一起。渲染时传了允许原始 HTML 的选项，<code>&lt;dl&gt;</code> 会照写的样子渲染，上面的空行写法在 <code>&lt;dd&gt;</code> 里也能得到强调、行内代码和列表，而同一行写的 <code>&lt;dd&gt;**not parsed**&lt;/dd&gt;</code> 仍是字面文字。</p>
 <p>所以在妙言里想要真正的术语表就写 HTML，从 Pandoc 笔记带过来的冒号写法会显示成文字。用妙言导出 HTML 时 <code>&lt;dl&gt;</code> 会跟着带出去，导出的细节见 <a href="/zh/blog/markdown-to-html/">Markdown 转 HTML</a>。</p>
 <h2 id="哪里都能用的替代写法">哪里都能用的替代写法</h2>
 <p>笔记要在好几个地方都读得顺，就别靠扩展，用普通 Markdown。</p>

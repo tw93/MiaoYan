@@ -21,7 +21,7 @@
 <meta property="og:description" content="用 YYYY-MM-DD.md 一天一个文件做日记，配简短模板、创建今天文件的脚本、日期间的 wikilink 和搜索。">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/daily-notes-markdown.webp">
 <meta property="article:published_time" content="2026-11-01">
-<meta property="article:modified_time" content="2026-12-01">
+<meta property="article:modified_time" content="2026-12-25">
 <meta property="article:section" content="笔记管理">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -1507,7 +1507,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "用 Markdown 写每日笔记：一天一个文件加一个脚本", "item": "https://miaoyan.app/zh/blog/daily-notes-markdown/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/daily-notes-markdown/#article", "headline": "用 Markdown 写每日笔记：一天一个文件加一个脚本", "description": "用 YYYY-MM-DD.md 一天一个文件做日记，配简短模板、创建今天文件的脚本、日期间的 wikilink 和搜索。", "url": "https://miaoyan.app/zh/blog/daily-notes-markdown/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/daily-notes-markdown/", "datePublished": "2026-11-01", "dateModified": "2026-12-01", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/daily-notes-markdown.webp", "timeRequired": "PT8M", "articleSection": "笔记管理", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "妙言有每日笔记功能吗？", "acceptedAnswer": {"@type": "Answer", "text": "没有，V4.11.0 里既没有打开今天笔记的命令，也没有模板设置，上面的命名约定加脚本多一步就能达到同样的效果。"}}, {"@type": "Question", "name": "按新建时能自动套上模板吗？", "acceptedAnswer": {"@type": "Answer", "text": "不能直接做到。手动的办法是留一篇叫「Template」的笔记，按 Command D 制作副本得到「Template Copy」，再用 Command R 重命名，不过脚本更快。"}}, {"@type": "Question", "name": "周记或月记怎么做？", "acceptedAnswer": {"@type": "Answer", "text": "用同样的写法，比如 2026-W46.md 或 2026-11.md，在汇总里链接到具体的日子，date +%G-W%V 会输出 ISO 周数。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "用 Markdown 写每日笔记：一天一个文件加一个脚本", "item": "https://miaoyan.app/zh/blog/daily-notes-markdown/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/daily-notes-markdown/#article", "headline": "用 Markdown 写每日笔记：一天一个文件加一个脚本", "description": "用 YYYY-MM-DD.md 一天一个文件做日记，配简短模板、创建今天文件的脚本、日期间的 wikilink 和搜索。", "url": "https://miaoyan.app/zh/blog/daily-notes-markdown/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/daily-notes-markdown/", "datePublished": "2026-11-01", "dateModified": "2026-12-25", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/daily-notes-markdown.webp", "timeRequired": "PT8M", "articleSection": "笔记管理", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "Thing", "name": "Markdown", "sameAs": "https://daringfireball.net/projects/markdown/"}, "mentions": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "妙言有每日笔记功能吗？", "acceptedAnswer": {"@type": "Answer", "text": "没有，既没有打开今天笔记的命令，也没有模板设置，上面的命名约定加脚本多一步就能达到同样的效果。"}}, {"@type": "Question", "name": "按新建时能自动套上模板吗？", "acceptedAnswer": {"@type": "Answer", "text": "不能直接做到。手动的办法是留一篇叫“Template”的笔记，按 Command D 制作副本得到“Template Copy”，再用 Command R 重命名，不过脚本更快。"}}, {"@type": "Question", "name": "周记或月记怎么做？", "acceptedAnswer": {"@type": "Answer", "text": "用同样的写法，比如 2026-W46.md 或 2026-11.md，在汇总里链接到具体的日子，date +%G-W%V 会输出 ISO 周数。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1531,11 +1531,11 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
     <p class="blog-meta"><span><a href="/zh/blog/#topic-notes">笔记管理</a></span><span><time datetime="2026-11-01">2026年11月1日</time></span><span>约 8 分钟</span></p>
     <figure class="blog-cover" aria-hidden="true"><img src="/img/blog/cards/daily-notes-markdown.webp" width="1600" height="900" alt="" fetchpriority="high"></figure>
     <div class="blog-body">
-<p>用 Markdown 写每日笔记，做法是一天一个纯文本文件，文件名用 ISO 日期，比如 <code>2026-11-14.md</code>，再按年份放进文件夹。这个名字在任何文件浏览器里都按时间排序，在妙言里直接成为笔记标题，也能当 wikilink 的目标，一个命名同时管了三件事。再加一个在 front matter 里写 <code>date</code> 的简短模板，用几行 shell 创建当天的文件，更早的内容靠搜索找回。妙言在 V4.11.0 里没有每日笔记命令，也没有模板设置，下面讲的是一套命名约定加一个脚本，不是内置功能。</p>
+<p>用 Markdown 写每日笔记，做法是一天一个纯文本文件，文件名用 ISO 日期，比如 <code>2026-11-14.md</code>，再按年份放进文件夹。这个名字在任何文件浏览器里都按时间排序，在妙言里直接成为笔记标题，也能当 wikilink 的目标，一个命名同时管了三件事。再加一个在 front matter 里写 <code>date</code> 的简短模板，用几行 shell 创建当天的文件，更早的内容靠搜索找回。妙言没有每日笔记命令，也没有模板设置，下面讲的是一套命名约定加一个脚本，不是内置功能。</p>
 <h2 id="用日期给文件命名">用日期给文件命名</h2>
 <p>文件名写成 <code>YYYY-MM-DD.md</code>。年在前，月、日补零到固定宽度，按字母排序和按时间排序就是同一个顺序，写成 <code>14-11-2026</code> 或 <code>Nov 14</code> 的话，会按日或者按月份英文名排，条目就散开了。</p>
 <p>日期可以让 shell 生成，<code>date +%F</code> 会输出 <code>2026-11-14</code> 这样的当天日期，macOS 自带的 <code>date</code> 就能用。要昨天的日期，macOS 上写 <code>date -v-1d +%F</code>，Linux 的 GNU <code>date</code> 写 <code>date -d yesterday +%F</code>。</p>
-<p>在妙言里，笔记标题就是去掉扩展名的文件名，所以 <code>2026-11-14.md</code> 在列表里显示为「2026-11-14」，文件内部不用再重复写一遍。</p>
+<p>在妙言里，笔记标题就是去掉扩展名的文件名，所以 <code>2026-11-14.md</code> 在列表里显示为“2026-11-14”，文件内部不用再重复写一遍。</p>
 <h2 id="按年份放进文件夹">按年份放进文件夹</h2>
 <p>一年一个文件夹，每个列表都不会太长：</p>
 <pre><code class="language-text">MiaoYan/
@@ -1546,7 +1546,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
       2026-11-13.md
       2026-11-14.md
 </code></pre>
-<p>也可以再按月分文件夹，但搜索一步就能到的时候，多这一层很少用得上，<a href="/zh/blog/local-first-markdown-notes/">本地优先的 Markdown 笔记</a>里也是主张笔记库保持浅层。Obsidian 的每日笔记插件直接支持这个做法，它的帮助页说日期格式写成 <code>YYYY/MMMM/YYYY-MMM-DD</code>，插件就会自动建好子文件夹。</p>
+<p>也可以再按月分文件夹，但搜索一步就能到的时候，多这一层很少用得上，<a href="/zh/blog/local-first-markdown-notes/">本地优先的 Markdown 笔记</a>里也是主张笔记库保持浅层。Obsidian 的每日笔记插件直接支持这个做法，<a href="https://obsidian.md/zh/help/plugins/daily-notes" target="_blank" rel="noopener">它的帮助页</a>说日期格式写成 <code>YYYY/MMMM/YYYY-MMM-DD</code>，插件就会自动建好子文件夹。</p>
 <h2 id="一个简短的模板">一个简短的模板</h2>
 <p>模板短到你不会想跳过它：</p>
 <pre><code class="language-markdown">---
@@ -1559,7 +1559,7 @@ date: 2026-11-14
 
 ## 链接
 </code></pre>
-<p><code>date</code> 和文件名重复，这是有意的，读元数据的脚本不用去解析文件名，笔记被改名或移动之后也还能看出是哪一天。妙言会在预览和导出里隐藏开头的 front matter，编辑器里仍然显示，规则见 <a href="/zh/blog/markdown-front-matter/">Markdown front matter</a>。「计划」里用 <code>- [ ]</code> 写待办（见<a href="/zh/blog/markdown-task-lists/">任务列表</a>），「记录」随便写，「链接」放当天用到的 wikilink，某个部分连续一周都空着，就从模板里删掉。</p>
+<p><code>date</code> 和文件名重复，这是有意的，读元数据的脚本不用去解析文件名，笔记被改名或移动之后也还能看出是哪一天。妙言会在预览和导出里隐藏开头的 front matter，编辑器里仍然显示，规则见 <a href="/zh/blog/markdown-front-matter/">Markdown front matter</a>。“计划”里用 <code>- [ ]</code> 写待办（见<a href="/zh/blog/markdown-task-lists/">任务列表</a>），“记录”随便写，“链接”放当天用到的 wikilink，某个部分连续一周都空着，就从模板里删掉。</p>
 <h2 id="在终端里创建今天的文件">在终端里创建今天的文件</h2>
 <p>这个脚本只在文件不存在时才创建今天的文件，然后打印路径：</p>
 <pre><code class="language-bash">#!/bin/bash
@@ -1578,11 +1578,11 @@ echo &quot;$file&quot;
 <p>有两点要知道。<code>miao new</code> 是通过 <code>miaoyan://new/</code> 地址把标题和正文交给应用，文件会建在应用侧栏当前选中的文件夹里，命令本身没有指定文件夹的参数，只有侧栏里正好选中 <code>Journal/2026</code> 时才会建在那里。另外同名文件已经存在时，妙言不会打开它，而是新建 <code>2026-11-14 1.md</code>，再下一次是 <code>2026-11-14 2.md</code>，一天里运行两次就有两个文件。第二个参数整个成为正文，不会自动加标题。</p>
 <p>所以创建当天的文件用上面的脚本更合适，<code>miao</code> 适合做其余的事，<code>miao open 2026-11-14</code> 按标题打开某天，<code>miao cat 2026-11-14</code> 打印内容，<code>miao list Journal/2026</code> 列出一年的文件，命令的细节见<a href="/zh/blog/markdown-notes-from-terminal/">在终端里使用 Markdown 笔记</a>。</p>
 <h2 id="把每天串起来">把每天串起来</h2>
-<p>在「链接」里写 <code>[[2026-11-13]]</code> 指向昨天，或者写 <code>[[项目计划]]</code> 指向当天碰到的事，输入 <code>[[</code> 时会实时弹出标题补全。wikilink 在整个笔记库范围内按标题匹配，所以年份文件夹不会出现在链接里。反向链接是反过来的视角，用 Command Option I 打开信息浮层，「反向链接」下列出所有链接到当前笔记的日期并可点击跳转；在搜索框输入 <code>todo:</code> 还能筛出所有还留着未勾选项的每日笔记。写法和限制见 <a href="/zh/blog/wikilinks-and-backlinks/">Wikilink 与反向链接</a>，反复出现的想法值得单独成一篇笔记的话，下一步可以看<a href="/zh/blog/zettelkasten-markdown-notes/">用 Markdown 笔记做卡片盒</a>。</p>
+<p>在“链接”里写 <code>[[2026-11-13]]</code> 指向昨天，或者写 <code>[[项目计划]]</code> 指向当天碰到的事，输入 <code>[[</code> 时会实时弹出标题补全。wikilink 在整个笔记库范围内按标题匹配，所以年份文件夹不会出现在链接里。反向链接是反过来的视角，用 Command Option I 打开信息浮层，“反向链接”下列出所有链接到当前笔记的日期并可点击跳转；在搜索框输入 <code>todo:</code> 还能筛出所有还留着未勾选项的每日笔记。写法和限制见 <a href="/zh/blog/wikilinks-and-backlinks/">Wikilink 与反向链接</a>，反复出现的想法值得单独成一篇笔记的话，下一步可以看<a href="/zh/blog/zettelkasten-markdown-notes/">用 Markdown 笔记做卡片盒</a>。</p>
 <h2 id="之后怎么找">之后怎么找</h2>
-<p>日期名只能回答「14 号我做了什么」，其余的靠搜索。</p>
-<p><strong>在妙言里。</strong> Command / 跳到搜索框，输入的每个词都要出现在标题或正文里，可以分在两处。输入 <code>2026-11</code> 能通过标题找出十一月的每一天，输入 <code>roadmap</code> 能找出提到它的日子，最多列出 100 条结果。</p>
-<p><strong>列表按标题排序。</strong> 在「视图」菜单的「排序方式」里有修改日期、创建日期和标题，另外有升序和降序。日记选「标题」加「降序」，最新的日期在最上面。改动旧的一天会让修改日期的排序整个重排，创建日期来自文件元数据，复制或同步之后可能变掉。置顶的笔记不管哪种排序都留在列表上方。</p>
+<p>日期名只能回答“14 号我做了什么”，其余的靠搜索。</p>
+<p><strong>在妙言里。</strong> Command / 跳到搜索框，输入的每个词都要出现在标题或正文里，可以分在两处。输入 <code>2026-11</code> 能通过标题找出十一月的每一天，输入 <code>roadmap</code> 能找出提到它的每一天。已经知道是哪天的话，按 <code>⇧⌘O</code> 输入日期的一部分就能直接打开。</p>
+<p><strong>列表按标题排序。</strong> 在“视图”菜单的“排序方式”里有修改日期、创建日期和标题，另外有升序和降序。日记选“标题”加“降序”，最新的日期在最上面。改动旧的一天会让修改日期的排序整个重排，创建日期来自文件元数据，复制或同步之后可能变掉。置顶的笔记不管哪种排序都留在列表上方。</p>
 <p><strong>在终端里。</strong> ripgrep 读完整本日记很快：</p>
 <pre><code class="language-bash">rg -n -F -- '- [ ]' Journal           # 所有未完成的待办，带文件和行号
 rg -l -i roadmap Journal/2026         # 提到某个词的日子
@@ -1593,7 +1593,7 @@ rg -l -F 'date: 2026-11' Journal      # 按 front matter 找出十一月的每�
 <p>日记多半是死在模板上，不是死在工具上。状态差的那天写一行就够，空文件什么也证明不了，一行字至少说明你来过。旧的日子除了改错字就别动，值得有后续的内容挪到单独起标题的笔记里，再从当天链过去。</p>
 <p>妙言给每篇笔记保留最多 20 个版本，用 Command Shift H 恢复，误删当天的文字时能救回来，它覆盖不到什么见<a href="/zh/blog/markdown-note-version-history/">笔记版本历史</a>。日记所在的文件夹也值得交给 Time Machine 或 git。</p>
 <h2 id="obsidian-更合适的时候">Obsidian 更合适的时候</h2>
-<p>Obsidian 帮助站介绍了核心插件「每日笔记」，它会打开以当天日期命名的笔记，默认格式是 <code>YYYY-MM-DD</code>，不存在就创建，可以用命令面板里的命令或快捷键触发，还可以套用带 <code>{{date:YYYY-MM-DD}}</code> 的模板文件，并放进你指定的文件夹。想要按一个键就打开已经套好模板的今天，这一点妙言做不到。两个应用读的都是 <code>YYYY-MM-DD</code> 命名的纯 Markdown 文件，同一个文件夹在两边都能打开，对比见 <a href="/zh/blog/obsidian-alternative-mac/">Mac 上的 Obsidian 替代品</a>。</p>
+<p>Obsidian 帮助站介绍了核心插件“每日笔记”，它会打开以当天日期命名的笔记，默认格式是 <code>YYYY-MM-DD</code>，不存在就创建，可以用命令面板里的命令或快捷键触发，还可以套用带 <code>{{date:YYYY-MM-DD}}</code> 的模板文件，并放进你指定的文件夹。想要按一个键就打开已经套好模板的今天，这一点妙言做不到。两个应用读的都是 <code>YYYY-MM-DD</code> 命名的纯 Markdown 文件，同一个文件夹在两边都能打开，对比见 <a href="/zh/blog/obsidian-alternative-mac/">Mac 上的 Obsidian 替代品</a>。</p>
 <p>妙言的 Mac 版在 <a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a> 开源，<a href="https://apps.apple.com/app/id6759252269" target="_blank" rel="noopener">App Store</a> 版本一次购买覆盖 Mac、iPhone 和 iPad。</p>
 <h2 id="出问题时怎么查">出问题时怎么查</h2>
 <ul>
@@ -1604,9 +1604,9 @@ rg -l -F 'date: 2026-11' Journal      # 按 front matter 找出十一月的每�
 </ul>
 <h2 id="常见问题">常见问题</h2>
 <h3 id="妙言有每日笔记功能吗">妙言有每日笔记功能吗？</h3>
-<p>没有，V4.11.0 里既没有打开今天笔记的命令，也没有模板设置，上面的命名约定加脚本多一步就能达到同样的效果。</p>
+<p>没有，既没有打开今天笔记的命令，也没有模板设置，上面的命名约定加脚本多一步就能达到同样的效果。</p>
 <h3 id="按新建时能自动套上模板吗">按新建时能自动套上模板吗？</h3>
-<p>不能直接做到。手动的办法是留一篇叫「Template」的笔记，按 Command D 制作副本得到「Template Copy」，再用 Command R 重命名，不过脚本更快。</p>
+<p>不能直接做到。手动的办法是留一篇叫“Template”的笔记，按 Command D 制作副本得到“Template Copy”，再用 Command R 重命名，不过脚本更快。</p>
 <h3 id="周记或月记怎么做">周记或月记怎么做？</h3>
 <p>用同样的写法，比如 <code>2026-W46.md</code> 或 <code>2026-11.md</code>，在汇总里链接到具体的日子，<code>date +%G-W%V</code> 会输出 ISO 周数。</p>
     </div>
@@ -1623,7 +1623,7 @@ rg -l -F 'date: 2026-11' Journal      # 按 front matter 找出十一月的每�
   </aside>
   <nav class="blog-related" aria-labelledby="blog-related-title">
     <h2 class="blog-related-title" id="blog-related-title">继续阅读</h2>
-    <ul class="blog-related-list"><li><a href="/zh/blog/local-first-markdown-notes/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">本地优先的 Markdown 笔记怎么管</span><span class="blog-related-meta">约 8 分钟</span></a></li><li><a href="/zh/blog/migrate-notes-to-markdown/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">把 Notion 和 Evernote 笔记导出为 Markdown</span><span class="blog-related-meta">约 8 分钟</span></a></li><li><a href="/zh/blog/markdown-keyboard-shortcuts-mac/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">Mac 上的 Markdown 键盘快捷键：macOS 与妙言</span><span class="blog-related-meta">约 6 分钟</span></a></li></ul>
+    <ul class="blog-related-list"><li><a href="/zh/blog/local-first-markdown-notes/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">本地优先的 Markdown 笔记怎么管</span><span class="blog-related-meta">约 8 分钟</span></a></li><li><a href="/zh/blog/migrate-notes-to-markdown/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">把 Notion 和 Evernote 笔记导出为 Markdown</span><span class="blog-related-meta">约 8 分钟</span></a></li><li><a href="/zh/blog/markdown-keyboard-shortcuts-mac/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">Mac 上的 Markdown 键盘快捷键：macOS 与妙言</span><span class="blog-related-meta">约 7 分钟</span></a></li></ul>
   </nav>
 </main>
 </div>

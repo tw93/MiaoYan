@@ -21,7 +21,7 @@
 <meta property="og:description" content="妙言如何保存和恢复笔记版本、存在哪里、有什么限制，以及 Time Machine 和 git 怎么补上它覆盖不到的部分。">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/markdown-note-version-history.webp">
 <meta property="article:published_time" content="2026-10-19">
-<meta property="article:modified_time" content="2026-12-19">
+<meta property="article:modified_time" content="2026-12-25">
 <meta property="article:section" content="笔记管理">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -1507,7 +1507,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown 笔记的版本历史怎么用", "item": "https://miaoyan.app/zh/blog/markdown-note-version-history/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/markdown-note-version-history/#article", "headline": "Markdown 笔记的版本历史怎么用", "description": "妙言如何保存和恢复笔记版本、存在哪里、有什么限制，以及 Time Machine 和 git 怎么补上它覆盖不到的部分。", "url": "https://miaoyan.app/zh/blog/markdown-note-version-history/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/markdown-note-version-history/", "datePublished": "2026-10-19", "dateModified": "2026-12-19", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/markdown-note-version-history.webp", "timeRequired": "PT8M", "articleSection": "笔记管理", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "妙言每次输入都会存一个版本吗？", "acceptedAnswer": {"@type": "Answer", "text": "不会，编辑时每篇笔记最多每五分钟保存一个，另外离开笔记时还会强制保存一个。"}}, {"@type": "Question", "name": "能关掉版本历史吗？", "acceptedAnswer": {"@type": "Answer", "text": "应用设置里没有提供这个开关，所以它一直开着。"}}, {"@type": "Question", "name": "版本存在我的笔记文件夹里吗？", "acceptedAnswer": {"@type": "Answer", "text": "不在，存在应用的支持目录里，所以不会出现在访达里你的笔记旁边，也不会跟着同步。"}}, {"@type": "Question", "name": "能找回我删掉的笔记吗？", "acceptedAnswer": {"@type": "Answer", "text": "放进废纸篓的笔记可以从废纸篓里恢复。历史窗口按路径查找版本，放进废纸篓时版本会跟着笔记走，撤销删除后再回来。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown 笔记的版本历史怎么用", "item": "https://miaoyan.app/zh/blog/markdown-note-version-history/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/markdown-note-version-history/#article", "headline": "Markdown 笔记的版本历史怎么用", "description": "妙言如何保存和恢复笔记版本、存在哪里、有什么限制，以及 Time Machine 和 git 怎么补上它覆盖不到的部分。", "url": "https://miaoyan.app/zh/blog/markdown-note-version-history/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/markdown-note-version-history/", "datePublished": "2026-10-19", "dateModified": "2026-12-25", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/markdown-note-version-history.webp", "timeRequired": "PT8M", "articleSection": "笔记管理", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "Thing", "name": "Markdown", "sameAs": "https://daringfireball.net/projects/markdown/"}, "mentions": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "妙言每次输入都会存一个版本吗？", "acceptedAnswer": {"@type": "Answer", "text": "不会，编辑时每篇笔记最多每五分钟保存一个，另外离开笔记时还会强制保存一个。"}}, {"@type": "Question", "name": "能关掉版本历史吗？", "acceptedAnswer": {"@type": "Answer", "text": "应用设置里没有提供这个开关，所以它一直开着。"}}, {"@type": "Question", "name": "版本存在我的笔记文件夹里吗？", "acceptedAnswer": {"@type": "Answer", "text": "不在，存在应用的支持目录里，所以不会出现在访达里你的笔记旁边，也不会跟着同步。"}}, {"@type": "Question", "name": "能找回我删掉的笔记吗？", "acceptedAnswer": {"@type": "Answer", "text": "放进废纸篓的笔记可以从废纸篓里恢复。历史窗口按路径查找版本，放进废纸篓时版本会跟着笔记走，撤销删除后再回来。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1534,11 +1534,11 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <p>妙言会为每篇笔记保留最多 20 个历史版本，编辑时自动保存，用 Command Shift H 可以浏览和恢复。这些快照保存在应用自己的支持目录里，不在笔记文件夹中，只是单台 Mac 上的安全网，不会跟着文件一起走。想要真正的保护，就配合 Time Machine 做整盘备份，需要的话再加上 git，得到一份由你掌控的历史。</p>
 <h2 id="打开并恢复一个版本">打开并恢复一个版本</h2>
 <ol>
-<li>选中一篇笔记，按 Command Shift H，或者使用笔记菜单里的「版本历史」。</li>
-<li>窗口顶部是「当前版本」，下面是保存下来的版本，显示时间和「2 小时前」这样的相对描述。从 V4.12.0 起每一行还会显示 <code>+N -M</code>，也就是这一版比上一版多了几行、少了几行，想找改坏之前的那一版一眼就能看出来。点一个就能预览它的文字，这一版新加的行标成绿色，改写过的行标成黄色，预览直接停在第一处改动。</li>
-<li>点「恢复到此版本」，妙言会用那个版本替换笔记内容，并提示「已恢复到」加上那个版本的时间。</li>
+<li>选中一篇笔记，按 Command Shift H，或者使用笔记菜单里的“版本历史”。</li>
+<li>窗口顶部是“当前版本”，下面是保存下来的版本，显示时间和“2 小时前”这样的相对描述。从 V4.12.0 起每一行还会显示 <code>+N -M</code>，也就是这一版比上一版多了几行、少了几行，想找改坏之前的那一版一眼就能看出来。点一个就能预览它的文字，这一版新加的行标成绿色，改写过的行标成黄色，预览直接停在第一处改动。</li>
+<li>点“恢复到此版本”，妙言会用那个版本替换笔记内容，并提示“已恢复到”加上那个版本的时间。</li>
 </ol>
-<p>如果这篇笔记还没有快照，窗口会显示「暂无历史版本」。</p>
+<p>如果这篇笔记还没有快照，窗口会显示“暂无历史版本”。</p>
 <p>恢复本身也是可以撤回的。替换文字之前，妙言会先把你当前的文字保存成一个新快照，所以替换前的文字会作为一个新快照出现在同一个列表里，你随时可以回去。</p>
 <h2 id="它实际是怎么工作的">它实际是怎么工作的</h2>
 <p>下面是看源码梳理出来的实现逻辑，不是产品承诺。</p>
@@ -1597,8 +1597,8 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </tr>
 </tbody>
 </table>
-<p>苹果的文档说，Time Machine 会备份不属于 macOS 安装的文件，开启后会做每小时、每天和每周的备份。在 APFS 磁盘上它还会保留每小时一次的本地快照，最长 24 小时，或者直到磁盘需要空间为止。苹果建议把备份放在内置磁盘以外的位置，比如外置硬盘或网络磁盘。</p>
-<p>Git 的文档把每次提交描述成项目的一个快照，可以回退或者以后拿来比较。笔记历史需要的正是这个特性，只是在你提交之前什么都不会记录。</p>
+<p><a href="https://support.apple.com/zh-cn/guide/mac-help/mh35860/mac" target="_blank" rel="noopener">苹果的文档</a>说，Time Machine 会备份不属于 macOS 安装的文件，开启后会做每小时、每天和每周的备份。在 APFS 磁盘上它还会保留每小时一次的本地快照，最长 24 小时，或者直到磁盘需要空间为止。苹果建议把备份放在内置磁盘以外的位置，比如外置硬盘或网络磁盘。</p>
+<p><a href="https://git-scm.com/book/zh/v2/Git-%E5%9F%BA%E7%A1%80-%E8%AE%B0%E5%BD%95%E6%AF%8F%E6%AC%A1%E6%9B%B4%E6%96%B0%E5%88%B0%E4%BB%93%E5%BA%93" target="_blank" rel="noopener">Git 的文档</a>把每次提交描述成项目的一个快照，可以回退或者以后拿来比较。笔记历史需要的正是这个特性，只是在你提交之前什么都不会记录。</p>
 <p>妙言的历史不覆盖这些：</p>
 <ul>
 <li><strong>超过 20 个版本的更早内容。</strong> 快照间隔五分钟，20 个版本大约能回溯 100 分钟的连续编辑，如果是断断续续地编辑会更长，更早的文字就会从列表里消失。</li>
@@ -1616,7 +1616,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </ol>
 <h2 id="出问题时怎么查">出问题时怎么查</h2>
 <ul>
-<li><strong>窗口显示「暂无历史版本」。</strong> 这篇笔记是新的、空的，或者没有用不同的文字保存过两次。编辑一下，等一会儿，切到别的笔记再回来。</li>
+<li><strong>窗口显示“暂无历史版本”。</strong> 这篇笔记是新的、空的，或者没有用不同的文字保存过两次。编辑一下，等一会儿，切到别的笔记再回来。</li>
 <li><strong>预期的版本不见了。</strong> 历史只保留最新的 20 个，从 V4.12.0 起所有笔记的版本超过 200 MB 时会先删最旧的，而且内容基本一致的保存会被跳过，看看文字是不是只差了空白。</li>
 <li><strong>恢复后文件好像没变。</strong> 文字先在编辑器里替换，经过平常的短暂延迟才写进磁盘，重新打开笔记确认一下。</li>
 <li><strong>你移动过笔记库文件夹。</strong> 快照按笔记的完整路径归档，如果在访达里把整个笔记库搬走，路径会发生变化，原路径下的历史版本就找不到了。</li>

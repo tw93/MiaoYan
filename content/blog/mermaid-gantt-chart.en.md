@@ -38,7 +38,7 @@ Tasks are sequential by default. A task with no start begins when the previous o
 
 A duration is a number and a unit: `ms`, `s`, `m`, `h`, `d`, `w`, `M` or `y`, and decimals such as `1.5d` parse, though Mermaid 11.14.0 rounds day and week durations to whole days, so `1.5d` draws as two days and half a day is better written `12h`. Note that `m` is minutes and capital `M` is months. An invalid duration is ignored and the task gets zero length, which is why a bar can vanish without any error.
 
-`after <id>` starts a task when another one ends, and you can list several ids, as in `after edit prev`. The task then starts at the latest of their end dates, which is what you want for "testing begins when both are done". `until <id>` ends a task when another task or milestone starts; the documentation marks it as available since Mermaid 10.9.0.
+`after <id>` starts a task when another one ends, and you can list several ids, as in `after edit prev`. The task then starts at the latest of their end dates, which is what you want for "testing begins when both are done". `until <id>` ends a task when another task or milestone starts; the documentation marks it as available [since Mermaid 10.9.0](https://mermaid.js.org/syntax/gantt.html#syntax).
 
 ## dateFormat and axisFormat
 
@@ -67,11 +67,11 @@ weekday      monday
 
 ## Excluding weekends and days off
 
-`excludes weekends` makes the bars skip Saturday and Sunday. You can also exclude a day name such as `sunday`, or specific dates in `YYYY-MM-DD`. Several values go on one line, separated by commas or spaces, as in `excludes weekends, 2026-12-25`, because in Mermaid 11.14.0 a second `excludes` line replaces the first. `weekdays` is not a valid value.
+`excludes weekends` makes the bars skip Saturday and Sunday. You can also exclude a day name such as `sunday`, or specific dates in `YYYY-MM-DD`. Several values go on one line, separated by commas or spaces, as in `excludes weekends, 2026-12-25`, because in Mermaid 11.14.0 a second `excludes` line replaces the first. `weekdays` is [not a valid value](https://mermaid.js.org/syntax/gantt.html#excludes).
 
 The effect on tasks has two sides. A day that falls inside a task stretches the bar to the right, so a 5d task that crosses a weekend ends two days later than it would otherwise. A day that falls between two sequential tasks is skipped, so the second one starts on the next working day.
 
-If your week is not Saturday and Sunday, `weekend friday` or `weekend saturday` changes which two days count as the weekend. The documentation lists that for Mermaid 11.0.0 and later.
+If your week is not Saturday and Sunday, `weekend friday` or `weekend saturday` changes which two days count as the weekend. The documentation lists that for [Mermaid 11.0.0 and later](https://mermaid.js.org/syntax/gantt.html#weekend-v11-0-0).
 
 ## Marking today
 
@@ -111,7 +111,7 @@ gantt
 
 A fenced block with the language `mermaid` is plain text to the Markdown parser. Your preview finds it after the page loads and hands the text to the Mermaid library, which parses the Gantt grammar, resolves every `after` reference into dates, applies the exclusions and draws an SVG. 
 
-MiaoYan V4.11.0 bundles Mermaid 11.14.0 and runs it from files inside the app, so Gantt charts render without a network connection. The Gantt grammar in that bundled file includes `tickInterval`, `weekend`, `until`, `todayMarker` and the `vert` tag. Syntax added in a later Mermaid release is not, so test a new option with a small chart first.
+MiaoYan bundles Mermaid 11.14.0 and runs it from files inside the app, so Gantt charts render without a network connection. The Gantt grammar in that bundled file includes `tickInterval`, `weekend`, `until`, `todayMarker` and the `vert` tag. Syntax added in a later Mermaid release is not, so test a new option with a small chart first.
 
 ## Common errors
 

@@ -1,4 +1,4 @@
-Markdown has no syntax for superscript or subscript, so the dependable way is HTML: `x<sup>2</sup>` and `H<sub>2</sub>O`. It works anywhere raw HTML is allowed, GitHub included, and in MiaoYan's preview. The shorter forms, `^2^` and `~2~`, belong to Pandoc and some extensions, and in MiaoYan the tilde form turns into strikethrough instead. For real formulas, use LaTeX math (`$x^2$`) rather than either.
+Markdown has no syntax for superscript or subscript, so the dependable way is HTML: `x<sup>2</sup>` and `H<sub>2</sub>O`. It works anywhere raw HTML is allowed, GitHub included, and in MiaoYan's preview. The shorter forms, `^2^` and `~2~`, belong to Pandoc and some extensions, and in MiaoYan both stay on the page as typed. For real formulas, use LaTeX math (`$x^2$`) rather than either.
 
 ## The four ways to write it
 
@@ -23,30 +23,30 @@ Water is H<sub>2</sub>O.
 The 26<sup>th</sup> of March.
 ```
 
-GitHub's formatting guide lists exactly these two tags for superscript and subscript, so they work in READMEs, issues and comments. Other places differ. A site generator or a note-sharing service that strips HTML will show the tags as text or drop them. When the file will be read somewhere you do not control, this is still the best choice, because a reader who sees the tags unrendered can at least still read `x<sup>2</sup>` as "x squared".
+[GitHub's formatting guide](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#styling-text) lists exactly these two tags for superscript and subscript, so they work in READMEs, issues and comments. Other places differ. A site generator or a note-sharing service that strips HTML will show the tags as text or drop them. When the file will be read somewhere you do not control, this is still the best choice, because a reader who sees the tags unrendered can at least still read `x<sup>2</sup>` as "x squared".
 
 The tags can sit inside a table cell, a list item or a heading. They cannot contain block-level Markdown, which you would not want in an exponent anyway.
 
 ## The ^ and ~ extension syntax
 
-Pandoc's Markdown writes superscript between carets and subscript between tildes: `H~2~O is a liquid. 2^10^ is 1024.` The manual adds a rule: the text between the markers may not contain spaces or newlines, and a space has to be escaped with a backslash, so a subscripted "a cat" is written `P~a\ cat~`. The manual gives the reason as preventing accidental superscripting through ordinary use of `~` and `^`.
+Pandoc's Markdown writes superscript between carets and subscript between tildes: `H~2~O is a liquid. 2^10^ is 1024.` [The manual](https://pandoc.org/MANUAL.html#extension-superscript-subscript) adds a rule: the text between the markers may not contain spaces or newlines, and a space has to be escaped with a backslash, so a subscripted "a cat" is written `P~a\ cat~`. The manual gives the reason as preventing accidental superscripting through ordinary use of `~` and `^`.
 
 The markdown-it project has plugins for the same notation: `29^th^` becomes `29<sup>th</sup>` with `markdown-it-sup`, and `H~2~O` becomes `H<sub>2</sub>O` with `markdown-it-sub`. Both say the markup follows Pandoc's definition. They need to be installed and registered, so a tool built on markdown-it does not have them unless its authors added them.
 
-This is where the single tilde becomes a trap. The GFM spec defines strikethrough as text wrapped in a matching pair of one or two tildes, so `~there~` is struck through in a parser that implements GFM strikethrough. A renderer that follows GFM and a renderer that follows Pandoc therefore read `H~2~O` in opposite ways: one produces a subscript, the other produces `H`, a struck-through 2 and `O`. GitHub's documentation also lists `~ ~` next to `~~ ~~` for strikethrough. The [bold, italic and strikethrough](/blog/markdown-bold-italic-strikethrough/) post covers the tilde rules and the `3~5` range problem.
+This is where the single tilde becomes a trap. [The GFM spec](https://github.github.com/gfm/#strikethrough-extension-) defines strikethrough as text wrapped in a matching pair of one or two tildes, so `~there~` is struck through in a parser that implements GFM strikethrough. A renderer that follows GFM and a renderer that follows Pandoc therefore read `H~2~O` in opposite ways: one produces a subscript, the other produces `H`, a struck-through 2 and `O`. GitHub's documentation also lists `~ ~` next to `~~ ~~` for strikethrough. The [bold, italic and strikethrough](/blog/markdown-bold-italic-strikethrough/) post covers the tilde rules and the `3~5` range problem.
 
 ## What MiaoYan's preview renders
 
-MiaoYan's preview in V4.11.0 turns Markdown into HTML with cmark-gfm. In `Business/Markdown.swift` the parser is created with only the footnotes option, and five extensions are attached by name: `table`, `footnotes`, `strikethrough`, `tasklist` and `autolink`. The HTML is rendered with `CMARK_OPT_UNSAFE`, which tells cmark to keep raw HTML instead of replacing it. From that, here is what each form does:
+MiaoYan's preview turns Markdown into HTML with cmark-gfm. In `Business/Markdown.swift` the parser is created with the footnotes option and the one that makes strikethrough need two tildes, and five extensions are attached by name: `table`, `footnotes`, `strikethrough`, `tasklist` and `autolink`. The HTML is rendered with `CMARK_OPT_UNSAFE`, which tells cmark to keep raw HTML instead of replacing it. From that, here is what each form does:
 
 | You write | MiaoYan preview |
 | --- | --- |
 | `x<sup>2</sup>`, `H<sub>2</sub>O` | Superscript and subscript, drawn by the web view |
 | `2^10^` | Literal text, the carets stay |
-| `H~2~O` | `H`, a struck-through 2 and `O` |
+| `H~2~O` | Literal text, the tildes stay |
 | `$x^2$`, `$H_2O$` | Typeset by KaTeX |
 
-The single-tilde result follows from the settings, not from a quirk. cmark-gfm's strikethrough extension accepts one tilde on each side unless a separate double-tilde option is set, and the parser here sets only the footnotes option, so `~2~` is struck through. The bundled syntax guide in MiaoYan's Examples folder writes `H<sub>2</sub>O` and `26<sup>th</sup>` for the same reason, and the Chinese guide writes `16<sup>世纪</sup>`. The [cheat sheet](/blog/markdown-cheat-sheet/) and the [underline and color](/blog/markdown-underline-and-color/) post make the same recommendation.
+The single-tilde result follows from a setting. cmark-gfm's strikethrough extension accepts one tilde on each side by default, and since V4.17.0 MiaoYan turns on the option that requires two, so `~2~` is no longer struck through. It does not become a subscript either. The bundled syntax guide in MiaoYan's Examples folder writes `H<sub>2</sub>O` and `26<sup>th</sup>` for the same reason, and the Chinese guide writes `16<sup>世纪</sup>`. The [cheat sheet](/blog/markdown-cheat-sheet/) and the [underline and color](/blog/markdown-underline-and-color/) post make the same recommendation.
 
 Because the preview does not sanitize HTML, a tag that works there may be removed elsewhere. That matters less for `<sup>` and `<sub>`, which GitHub allows, than for styles and colors.
 
@@ -92,7 +92,7 @@ Yes, through `<sup>` and `<sub>`, which its formatting guide documents. That gui
 
 ### Can I use ^ and ~ in MiaoYan?
 
-No. `^text^` stays literal and `~text~` is struck through. Use `<sup>`, `<sub>` or math.
+No. `^text^` and `~text~` both show as typed. Use `<sup>`, `<sub>` or math.
 
 ### How do I write 10 to the power of minus 6?
 

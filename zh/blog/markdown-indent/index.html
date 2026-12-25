@@ -21,7 +21,7 @@
 <meta property="og:description" content="讲清 Markdown 开头空格消失和变成代码块的原因，以及首行缩进、整块缩进、列表项缩进和制表符各自怎么写。">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/markdown-indent.webp">
 <meta property="article:published_time" content="2026-10-23">
-<meta property="article:modified_time" content="2026-11-21">
+<meta property="article:modified_time" content="2026-12-25">
 <meta property="article:section" content="Markdown 写作">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -1507,7 +1507,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown 缩进：空格为什么会消失，以及能用的写法", "item": "https://miaoyan.app/zh/blog/markdown-indent/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/markdown-indent/#article", "headline": "Markdown 缩进：空格为什么会消失，以及能用的写法", "description": "讲清 Markdown 开头空格消失和变成代码块的原因，以及首行缩进、整块缩进、列表项缩进和制表符各自怎么写。", "url": "https://miaoyan.app/zh/blog/markdown-indent/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/markdown-indent/", "datePublished": "2026-10-23", "dateModified": "2026-11-21", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/markdown-indent.webp", "timeRequired": "PT7M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Markdown 有首行缩进的语法吗？", "acceptedAnswer": {"@type": "Answer", "text": "没有。CommonMark 规范没有定义这样的语法，只能靠字符、原始 HTML 或者样式表。"}}, {"@type": "Question", "name": "中文缩进两个字要写几个 &nbsp;？", "acceptedAnswer": {"@type": "Answer", "text": "用两个 U+3000，在中日韩字体里它和汉字一样宽；&nbsp; 只有当前字体里一个空格那么宽，要接近的话用 &emsp;&emsp;。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown 缩进：空格为什么会消失，以及能用的写法", "item": "https://miaoyan.app/zh/blog/markdown-indent/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/markdown-indent/#article", "headline": "Markdown 缩进：空格为什么会消失，以及能用的写法", "description": "讲清 Markdown 开头空格消失和变成代码块的原因，以及首行缩进、整块缩进、列表项缩进和制表符各自怎么写。", "url": "https://miaoyan.app/zh/blog/markdown-indent/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/markdown-indent/", "datePublished": "2026-10-23", "dateModified": "2026-12-25", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/markdown-indent.webp", "timeRequired": "PT7M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "Thing", "name": "Markdown", "sameAs": "https://daringfireball.net/projects/markdown/"}, "mentions": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Markdown 有首行缩进的语法吗？", "acceptedAnswer": {"@type": "Answer", "text": "没有。CommonMark 规范没有定义这样的语法，只能靠字符、原始 HTML 或者样式表。"}}, {"@type": "Question", "name": "中文缩进两个字要写几个 &nbsp;？", "acceptedAnswer": {"@type": "Answer", "text": "用两个 U+3000，在中日韩字体里它和汉字一样宽；&nbsp; 只有当前字体里一个空格那么宽，要接近的话用 &emsp;&emsp;。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1534,8 +1534,8 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <p>Markdown 段落开头的空格会被丢掉，空行后面再有四个空格还会变成代码块，所以普通的缩进怎么敲都留不住。想给段落首行缩进，就让这一行以不是空格的字符开头，比如 <code>&amp;nbsp;</code>、<code>&amp;emsp;</code> 或者全角空格（U+3000）；想让整块内容缩进，用引用块或者 HTML 的 <code>&lt;div&gt;</code>；列表项里面则按内容列缩进，不是随手敲几个空格。Markdown 本身没有缩进语法，下面每一种办法都是变通，各有代价。</p>
 <h2 id="为什么开头的空格会消失">为什么开头的空格会消失</h2>
 <p>挡住缩进的有两层，先弄清是哪一层。</p>
-<p>第一层是 Markdown 解析器。CommonMark 规范说段落行开头的空格和制表符会被跳过，所以 <code>aaa</code> 后面接一行 <code>bbb</code>，得到的是同一个段落里的 <code>aaa</code> 和 <code>bbb</code>，两行都没有缩进。</p>
-<p>第二层是浏览器。HTML 和 CSS 会把连续的空格、制表符和换行合并成一个空格，CSS 的 <code>white-space: normal</code> 就是这样描述的，CSS Text 规范把这条规则限定在空格（U+0020）、制表符（U+0009）和换行上，不间断空格和全角空格不在其中，不会被合并，后面首行缩进的几种写法靠的就是这一点。</p>
+<p>第一层是 Markdown 解析器。<a href="https://spec.commonmark.org/0.31.2/#paragraphs" target="_blank" rel="noopener">CommonMark 规范</a>说段落行开头的空格和制表符会被跳过，所以 <code>aaa</code> 后面接一行 <code>bbb</code>，得到的是同一个段落里的 <code>aaa</code> 和 <code>bbb</code>，两行都没有缩进。</p>
+<p>第二层是浏览器。HTML 和 CSS 会把连续的空格、制表符和换行合并成一个空格，CSS 的 <code>white-space: normal</code> 就是这样描述的，<a href="https://www.w3.org/TR/css-text-3/#white-space-rules" target="_blank" rel="noopener">CSS Text 规范</a>把这条规则限定在空格（U+0020）、制表符（U+0009）和换行上，不间断空格和全角空格不在其中，不会被合并，后面首行缩进的几种写法靠的就是这一点。</p>
 <p>开头空格真正起作用的只有四空格规则。连续的几行都以四个或更多空格开头，就是缩进代码块，所以空行之后的 <code>text</code> 是代码，用等宽字体显示，前面四个空格会被去掉。围栏写法见 <a href="/zh/blog/markdown-code-blocks/">Markdown 里的代码块</a>。</p>
 <h2 id="用空白字符做首行缩进">用空白字符做首行缩进</h2>
 <p>让这一行以实体或者解析器不当作空格的字符开头：</p>
@@ -1575,11 +1575,11 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <p>中文的习惯是缩进两个字，两个 U+3000 刚好，因为在中日韩字体里全角空格和一个汉字一样宽。代价是缩进写在了文字里，每个段落都要自己写一遍，复制到别的应用里会带着这些字符，搜索段首的词时也要绕开它们，长文每段都敲一次 U+3000 会很烦。</p>
 <p>这样只有段落首行会缩进。段落里的换行是软换行，下一行开头的空格同样会被忽略，想强制换行见 <a href="/zh/blog/markdown-line-breaks/">Markdown 换行</a>。</p>
 <h2 id="用-css-的-text-indent">用 CSS 的 text-indent</h2>
-<p>HTML 里专门干这件事的是 <code>text-indent</code>，它设置块容器第一行前面的空白。渲染器放行原始 HTML 时，可以直接写在段落上：</p>
+<p>HTML 里<a href="https://developer.mozilla.org/zh-CN/docs/Web/CSS/Reference/Properties/text-indent" target="_blank" rel="noopener">专门干这件事</a>的是 <code>text-indent</code>，它设置块容器第一行前面的空白。渲染器放行原始 HTML 时，可以直接写在段落上：</p>
 <pre><code class="language-markdown">&lt;p style=&quot;text-indent: 2em&quot;&gt;这一段缩进两个字宽。&lt;/p&gt;
 </code></pre>
 <p>有两处限制。原始 HTML 块里面不会再按 Markdown 解析，<code>&lt;p&gt;</code> 里的 <code>**加粗**</code> 会保留星号，这个块也在第一个空行处结束，所以每个段落都要自己的标签。</p>
-<p>妙言 4.11.0 用 cmark-gfm 的 unsafe 模式渲染，原始 HTML 和 <code>style</code> 属性会原样进入预览。妙言没有自定义预览样式表的设置，预览页面也不会加载用户样式表，所以没法用一行 CSS 让所有段落缩进。它自带的排版不给段落缩进，所以在妙言里能用的就是上面的字符，或者每段加一个 <code>style</code>。真要用样式表，就导出成 HTML 再手改文件，见 <a href="/zh/blog/markdown-to-html/">Markdown 转 HTML</a>。</p>
+<p>妙言的预览会保留原始 HTML 和 <code>style</code> 属性，只是不运行脚本。妙言没有自定义预览样式表的设置，预览页面也不会加载用户样式表，所以没法用一行 CSS 让所有段落缩进。它自带的排版不给段落缩进，所以在妙言里能用的就是上面的字符，或者每段加一个 <code>style</code>。真要用样式表，就导出成 HTML 再手改文件，见 <a href="/zh/blog/markdown-to-html/">Markdown 转 HTML</a>。</p>
 <h2 id="让整块内容缩进">让整块内容缩进</h2>
 <p>引用块能让文字往里缩，但它同时改了含义：</p>
 <pre><code class="language-markdown">&gt; 这一块从左边往里缩。

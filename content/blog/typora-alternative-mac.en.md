@@ -44,7 +44,7 @@ Do the move on a copy first. Open three notes that use tables, images and math, 
 
 ## How it actually works
 
-Typora keeps a rendered view as the editing surface and writes Markdown to disk when you save. MiaoYan keeps the Markdown as the editing surface and renders a second view from it. Its renderer is cmark-gfm with table, footnote, strikethrough and task-list extensions. After parsing, the HTML goes into a web view, where bundled KaTeX and the diagram libraries run. The file on disk is the text in the editor, so what you see in the editor is exactly what is saved.
+Typora keeps a rendered view as the editing surface and writes Markdown to disk when you save. MiaoYan keeps the Markdown as the editing surface and renders a second view from it. Its renderer is cmark-gfm with table, footnote, strikethrough, task-list and autolink extensions. After parsing, the HTML goes into a web view, where bundled KaTeX and the diagram libraries run. The file on disk is the text in the editor, so what you see in the editor is exactly what is saved.
 
 Different renderers can disagree on edge cases, so test your own notes. The core rules are in the [Markdown cheat sheet](/blog/markdown-cheat-sheet/). One MiaoYan default to know: its Line Breaks setting defaults to Every Newline, so each newline starts a new line in the preview. Switch it to GitHub Style if your notes depend on a blank line to break.
 
@@ -58,7 +58,7 @@ Different renderers can disagree on edge cases, so test your own notes. The core
 
 ## Where to get it
 
-MiaoYan is free and MIT open source on Mac via [github.com/tw93/MiaoYan](https://github.com/tw93/MiaoYan) or `brew install --cask miaoyan`, and the [App Store](https://apps.apple.com/app/id6759252269) edition lets you download to try up to 5 notes before unlocking Mac, iPhone and iPad once for $12.99 USD / ¥88 CNY with no subscription. Broader comparison across editors is in [choosing a Markdown editor for Mac](/blog/markdown-editor-for-mac/).
+MiaoYan is free and MIT open source on Mac via [github.com/tw93/MiaoYan](https://github.com/tw93/MiaoYan) or `brew install --cask miaoyan`, and the [App Store](https://apps.apple.com/app/id6759252269) edition lets you download to try up to 5 notes before unlocking Mac, iPhone and iPad once for $12.99 USD / ¥88 CNY with no subscription. Broader comparison across editors is in [choosing a Markdown editor for Mac](/blog/markdown-editor-for-mac/), the ones with public source are in [open-source Markdown editors for Mac](/blog/open-source-markdown-editor-mac/), and [launch time and memory of six editors](/blog/mac-markdown-editor-benchmark/), Typora and MiaoYan included, were measured on one machine.
 
 ## FAQ
 

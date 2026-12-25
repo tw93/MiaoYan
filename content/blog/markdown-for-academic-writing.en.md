@@ -26,9 +26,9 @@ csl: ieee.csl
 Prior consensus protocols bound tail latency under steady load [@lamport1998; @ongaro2014, pp. 4-6]. @knuth1984 [ch. 3] analyzes table growth, while recent measurements show lower variance [-@chen2025].
 ```
 
-Pandoc's citation syntax covers parenthetical groups (`[@lamport1998; @ongaro2014, pp. 4-6]`), narrative citations (`@knuth1984 [ch. 3]`), suppressed authors (`[-@chen2025]`), and custom bibliography placement via `::: {#refs}` (defaulting to the end of the document).
+[Pandoc's citation syntax](https://pandoc.org/MANUAL.html#citation-syntax) covers parenthetical groups (`[@lamport1998; @ongaro2014, pp. 4-6]`), narrative citations (`@knuth1984 [ch. 3]`), suppressed authors (`[-@chen2025]`), and custom bibliography placement via `::: {#refs}` (defaulting to the end of the document).
 
-With Zotero and the Better BibTeX plugin, `refs.bib` stays auto-exported in your manuscript folder whenever references change. Switching from `apa.csl` to `ieee.csl` or `nature.csl` takes a one-line front matter edit. MiaoYan hides leading YAML front matter in preview and exports while leaving `[@lamport1998]` visible as plain text during drafting, making citekey typos easy to spot.
+With Zotero and the [Better BibTeX plugin](https://retorque.re/zotero-better-bibtex/exporting/auto/), `refs.bib` stays auto-exported in your manuscript folder whenever references change. Switching from `apa.csl` to `ieee.csl` or `nature.csl` takes a one-line front matter edit. MiaoYan hides leading YAML front matter in preview and exports while leaving `[@lamport1998]` visible as plain text during drafting, making citekey typos easy to spot.
 
 ## Equations, chemistry, footnotes, and word counts in MiaoYan
 
@@ -80,7 +80,7 @@ sed 's#](/i/#](i/#g' paper.md | \
   pandoc --citeproc --pdf-engine=xelatex -V papersize=a4 -V geometry:margin=25mm -o paper.pdf
 ```
 
-For seminar handouts without BibTeX, `File > Export > PDF` in MiaoYan prints directly to A4; see [Markdown to PDF on Mac](/blog/markdown-to-pdf-mac/).
+For seminar handouts without BibTeX, `File > Export > PDF` in MiaoYan prints straight to A4, or US Letter in North America; see [Markdown to PDF on Mac](/blog/markdown-to-pdf-mac/).
 
 ## When raw LaTeX or Typst fits better
 
@@ -94,7 +94,7 @@ MiaoYan for Mac is open source on [GitHub](https://github.com/tw93/MiaoYan), and
 
 ## What goes wrong and how to fix it
 
-1. Raw `[@knuth1984]` in output means `--citeproc` was omitted; bold `(**knuth1984?)` means the key is missing or misspelled in `refs.bib`.
+1. Raw `[@knuth1984]` in output means `--citeproc` [was omitted](https://pandoc.org/MANUAL.html#option--citeproc); bold `(**knuth1984?)` means the key is missing or misspelled in `refs.bib`.
 2. Wide `$$...$$` formulas scroll horizontally in MiaoYan's preview, whereas PDF pages clip at the margin. Break long equations across lines with `\begin{aligned} ... \end{aligned}`.
 3. Bare `\begin{align}` stays plain text in MiaoYan; wrap `aligned` inside `$$...$$` so both KaTeX and Pandoc render it.
 4. Pandoc treats ```` ```mermaid ```` fences as code unless a filter renders them; export SVG or PNG figures for Pandoc, or use MiaoYan's PDF export and [Markdown to Word](/tools/markdown-to-word/) tool.

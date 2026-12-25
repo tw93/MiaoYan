@@ -27,13 +27,13 @@ John Gruber 在 2004 年发布 Markdown，当时是一份语法说明加一个 P
 妙言用 cmark-gfm 渲染 Markdown。源码里，解析器带着脚注选项创建，并按名字挂了五个扩展，`table`、`footnotes`、`strikethrough`、`tasklist` 和 V4.10.0 起加上的 `autolink`，输出 HTML 时用的是允许原始 HTML 通过的选项，由此带来两点。
 
 - 挂上了扩展自动链接，裸写的 `https://example.com` 或 `www.example.com` 在预览和导出里都会变成链接，和 GitHub 一样，V4.10.0 之前它们只是普通文字，所以要在旧版本或别的应用里读的笔记，写成 `<https://example.com>` 还是更稳。
-- tagfilter 没有挂，GFM 的禁用原始 HTML 规则在预览里不生效，`<details>` 这样的原始 HTML 会正常渲染，折叠段落能用就靠这个，同时也意味着只打开你信得过的笔记。
+- tagfilter 没有挂，GFM 的禁用原始 HTML 规则在预览里不生效，`<details>` 这样的原始 HTML 会正常渲染，折叠段落能用就靠这个。脚本是例外，从 V4.17.0 起，笔记里的 `<script>` 和 `on…` 属性在预览、幻灯片和导出里都不会运行。
 
 解析之前，妙言会先保护公式，`$$ ... $$`、`$ ... $`、`\( ... \)` 和 `\[ ... \]` 里的下划线和星号不会被当成强调，预览里再由 KaTeX 排版。解析之后有后处理，把代码、公式和链接之外的 `==文字==` 转成 `<mark>文字</mark>`，并把 `> [!NOTE]`、`[!TIP]`、`[!IMPORTANT]`、`[!WARNING]`、`[!CAUTION]` 这五种引用块变成提示框，和 GitHub 的写法一致。预览页的脚本再把围栏里的 `mermaid`、`plantuml`、`markmap` 画出来，用 highlight.js 给代码上色，文件开头的 `---` front matter 在预览里会被去掉（前提是中间看起来像 YAML）。
 
-[[figure:commonmark-vs-gfm|Markdown 笔记依次经过公式保护、带四个扩展的 cmark-gfm 解析器、提示框改写，再由运行 KaTeX、图表脚本和 highlight.js 的网页视图生成预览。|解析器负责 CommonMark 加表格、脚注、删除线和任务列表，公式、提示框和图表是在它前后额外加的。]]
+[[figure:commonmark-vs-gfm|Markdown 笔记依次经过公式保护、带五个扩展的 cmark-gfm 解析器、提示框改写，再由运行 KaTeX、图表脚本和 highlight.js 的网页视图生成预览。|解析器负责 CommonMark 加表格、脚注、删除线、任务列表和自动链接，公式、提示框和图表是在它前后额外加的。]]
 
-妙言设置里还有一项「换行方式」，两个选项是「每次换行」和「GitHub 风格」，底层是在「每个换行都当成换行」和「换行当成空格」之间切换，后者就是 CommonMark 的规则，实际效果在[语法速查](/zh/blog/markdown-cheat-sheet/)里有讲。
+妙言设置里还有一项“换行方式”，两个选项是“每次换行”和“GitHub 风格”，底层是在“每个换行都当成换行”和“换行当成空格”之间切换，后者就是 CommonMark 的规则，实际效果在[语法速查](/zh/blog/markdown-cheat-sheet/)里有讲。
 
 妙言会索引双链（`[[项目计划]]`）来生成反向链接，见[双链与反向链接](/zh/blog/wikilinks-and-backlinks/)，双链不在 CommonMark 或 GFM 里，没实现的渲染器会把方括号原样显示。
 

@@ -8,7 +8,7 @@ A Markdown numbered list is lines that start with a number, a period and a space
 - Buy eggs
 ```
 
-The CommonMark spec defines a bullet list marker as `-`, `+` or `*`, and all three render the same list. At least one space or tab has to follow the marker, so `-one` is plain text, not an item. A marker can be indented by up to three spaces and still start an item; at four spaces the line is indented code, or a continuation line when it follows a paragraph or item.
+[The CommonMark spec](https://spec.commonmark.org/0.31.2/#bullet-list-marker) defines a bullet list marker as `-`, `+` or `*`, and all three render the same list. At least one space or tab has to follow the marker, so `-one` is plain text, not an item. A marker can be indented by up to three spaces and still start an item; at four spaces the line is indented code, or a continuation line when it follows a paragraph or item.
 
 The marker is part of the list's identity. The spec says two markers are the same type only if they use the same character, so this is two lists, not one:
 
@@ -32,7 +32,7 @@ An ordered list marker is one to nine digits followed by `.` or `)`. Both delimi
 
 ### Only the first number counts
 
-The spec says the start number of an ordered list is set by its first item and the numbers of later items are disregarded. These three lists produce the same HTML:
+The spec says the [start number](https://spec.commonmark.org/0.31.2/#start-number) of an ordered list is set by its first item and the numbers of later items are disregarded. These three lists produce the same HTML:
 
 ```markdown
 1. one
@@ -58,7 +58,7 @@ This is why many people write `1.` on every line. Moving or inserting an item ne
 
 ### A list that interrupts a paragraph must start at 1
 
-CommonMark lets a list start without a blank line before it, so `Foo` followed directly by `- bar` is a paragraph and then a list. For ordered lists the spec adds a guard: only a list that starts with 1 can interrupt a paragraph. The reason is hard-wrapped text. In
+CommonMark lets a list start without a blank line before it, so `Foo` followed directly by `- bar` is a paragraph and then a list. For ordered lists [the spec adds a guard](https://spec.commonmark.org/0.31.2/#lists): only a list that starts with 1 can interrupt a paragraph. The reason is hard-wrapped text. In
 
 ```markdown
 The number of windows in my house is

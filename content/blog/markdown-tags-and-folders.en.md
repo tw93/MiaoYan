@@ -26,7 +26,7 @@ Checked replication lag with the storage team. #database/postgres #followup
 - [ ] Benchmark read replicas before Friday
 ```
 
-**Inline `#tags` and `#parent/child` paths** sit right inside prose or under a heading. Letters (including CJK and accented characters), digits, underscores, hyphens, and slashes for sub-tags all work, such as `#work`, `#q4-review`, or `#database/postgres`. Bear's `#two words#` closing-hash syntax is Bear-specific; join multi-word tags with hyphens (`#two-words`) or slashes so `ripgrep` and other Markdown tools read the full token.
+**Inline `#tags` and `#parent/child` paths** sit right inside prose or under a heading. Letters (including CJK and accented characters), digits, underscores, hyphens, and slashes for sub-tags all work, such as `#work`, `#q4-review`, or `#database/postgres`. Bear's `#two words#` [closing-hash syntax](https://bear.app/faq/how-to-use-tags-in-bear/) is Bear-specific; join multi-word tags with hyphens (`#two-words`) or slashes so `ripgrep` and other Markdown tools read the full token.
 
 **YAML frontmatter `tags:`** sits at line `1` between `---` fences as either `tags: [work, reading]` or `- work` list items. Frontmatter fits drafts destined for Hugo, Astro, or Jekyll, or clean PDF exports without visible `#hashtags` in paragraphs. As detailed in [Markdown front matter](/blog/markdown-front-matter/), MiaoYan hides valid YAML frontmatter in preview and export while indexing both `tags:` and `tag:`.
 
@@ -45,7 +45,7 @@ Notes on #facade or #work/q4 -> Indexed as #facade and #work/q4
 
 Four rules handle the tricky cases:
 
-1. **Headings vs tags.** CommonMark ATX headings require a space or tab after `#` (`# Heading`). Inline `#tags` start immediately after `#` following start-of-line, whitespace, or standard ASCII and full-width CJK punctuation (`，。；：！？「」【】`). Always keep the space in `# Heading`.
+1. **Headings vs tags.** [CommonMark ATX headings](https://spec.commonmark.org/0.31.2/#atx-headings) require a space or tab after `#` (`# Heading`). Inline `#tags` start immediately after `#` following start-of-line, whitespace, or standard ASCII and full-width CJK punctuation (`，。；：！？「」【】`). Always keep the space in `# Heading`.
 2. **Code and links are masked.** Fenced code blocks (` ``` ` and `~~~`), inline code spans, Markdown link targets (`[text](page.md#anchor)`), and bare `https://` URLs are masked out first, so `# shell comments` inside code blocks never become tags.
 3. **Pure numbers and CSS hex colors are skipped.** Tokens of digits alone (`#123`) are ignored as issue numbers. Three-, six-, and eight-character ASCII hex strings (`#fff`, `#1C5D33`, `#aabbccdd`) are rejected as CSS colors, while real English words made of letters `a` through `f` (`#dad`, `#ace`, `#decade`, `#facade`) stay allowlisted as valid tags.
 4. **Hierarchical prefix matching.** Searching `#database` matches both `#database` and child tags like `#database/postgres`, case-insensitively.
@@ -54,7 +54,7 @@ Four rules handle the tricky cases:
 
 Shallow folders work best when cross-folder filtering is instant. Press `⌘/` on Mac (or tap the search bar on iPhone and iPad):
 
-- **Quick filter chips.** Focusing search scans notes off the main thread and shows clickable chips for `Todo` (when open `- [ ]` tasks exist) plus your top frequent `#tags` (up to eight on Mac, ten on iPhone and iPad).
+- **Tags one click away.** Click into search and MiaoYan lists the tags your notes use, most frequent first, so you can filter without typing. On the Mac they fill up to two rows under the search field. On iPhone and iPad there is also a chip for open tasks when a note has an unfinished `- [ ]`, followed by your eight most used tags.
 - **Combined queries.** Type `#reading` to match inline or YAML tags, `todo:` to require an unchecked `- [ ]` task outside code fences, or `#work todo: invoice` to require both and jump straight to the matching task line on open.
 - **Terminal search.** Because tags and tasks remain plain UTF-8 text, `rg '(^|\s)#work(/|\b)' ~/MiaoYan` and `rg '^\s*[-*+] \[ \]' ~/MiaoYan` work anytime without an app export.
 

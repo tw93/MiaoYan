@@ -48,7 +48,7 @@ a &= b + c \\
 $$
 ```
 
-Use `&` to separate columns and `\\` to end a row. KaTeX lists `matrix`, `pmatrix`, `bmatrix`, `cases`, `align`, `aligned` and others as supported environments. In MiaoYan, wrap `aligned` inside `$$`. KaTeX's auto-render extension can pick up bare `\begin{align}` blocks by default, but MiaoYan's delimiter list has only the four pairs above, so a bare `\begin{align}` is not recognized as a math block. The wrapped form works across more tools anyway.
+Use `&` to separate columns and `\\` to end a row. [KaTeX lists](https://katex.org/docs/supported.html) `matrix`, `pmatrix`, `bmatrix`, `cases`, `align`, `aligned` and others as supported environments. In MiaoYan, wrap `aligned` inside `$$`. KaTeX's auto-render extension can pick up bare `\begin{align}` blocks by default, but MiaoYan's delimiter list has only the four pairs above, so a bare `\begin{align}` is not recognized as a math block. The wrapped form works across more tools anyway.
 
 ### Chemistry formulas
 
@@ -64,9 +64,9 @@ $\ce{CO2 + C -> 2CO}$, at $\pu{1000 K}$
 
 A Markdown parser has no idea what a formula is. If it sees `a_b_c`, it may read the underscores as emphasis. If it sees `\\`, it may read one backslash as an escape. So an app has to protect the math before the Markdown pass, then hand the original text to the TeX engine afterwards.
 
-MiaoYan does this in two steps. First, a pre-pass finds math ranges outside code spans and fences, ignores escaped delimiters, and shields their contents from the parser. Second, the rendered HTML loads into a web view, where KaTeX's auto-render script scans the page for the four delimiter pairs and replaces them with typeset output. KaTeX's default ignored tags include `code` and `pre`, so math inside a code fence is never rendered.
+MiaoYan does this in two steps. First, a pre-pass finds math ranges outside code spans and fences, ignores escaped delimiters, and shields their contents from the parser. Second, the rendered HTML loads into a web view, where KaTeX's auto-render script scans the page for the four delimiter pairs and replaces them with typeset output. KaTeX's [default ignored tags](https://katex.org/docs/autorender.html) include `code` and `pre`, so math inside a code fence is never rendered.
 
-Engines also differ in speed and LaTeX coverage. KaTeX is fast and renders synchronously, but supports a subset of LaTeX. MathJax is the other common engine, and Typora's site says it supports most MathJax extensions, including mhchem and AMSmath. If your formulas come from a paper using exotic packages, test them in the editor before relying on them. MiaoYan's bundled KaTeX 0.16.47, mhchem included, runs entirely from files inside the app.
+Engines also differ in speed and LaTeX coverage. KaTeX is fast and renders synchronously, but supports a subset of LaTeX. MathJax is the other common engine, and [Typora's site](https://typora.io/) says it supports most MathJax extensions, including mhchem and AMSmath. If your formulas come from a paper using exotic packages, test them in the editor before relying on them. MiaoYan's bundled KaTeX 0.16.47, mhchem included, runs entirely from files inside the app.
 
 ## Dollar signs and prices
 

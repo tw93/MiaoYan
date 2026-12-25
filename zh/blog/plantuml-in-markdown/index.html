@@ -21,7 +21,7 @@
 <meta property="og:description" content="用 plantuml 围栏画时序图、类图和活动图，妙言如何经 plantuml.com 渲染、隐私代价，以及本地渲染和 Mermaid 的替代做法。">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/plantuml-in-markdown.webp">
 <meta property="article:published_time" content="2026-10-19">
-<meta property="article:modified_time" content="2026-11-06">
+<meta property="article:modified_time" content="2026-12-25">
 <meta property="article:section" content="Markdown 写作">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -1507,7 +1507,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown 里写 PlantUML：围栏、服务器渲染与隐私", "item": "https://miaoyan.app/zh/blog/plantuml-in-markdown/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/plantuml-in-markdown/#article", "headline": "Markdown 里写 PlantUML：围栏、服务器渲染与隐私", "description": "用 plantuml 围栏画时序图、类图和活动图，妙言如何经 plantuml.com 渲染、隐私代价，以及本地渲染和 Mermaid 的替代做法。", "url": "https://miaoyan.app/zh/blog/plantuml-in-markdown/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/plantuml-in-markdown/", "datePublished": "2026-10-19", "dateModified": "2026-11-06", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/plantuml-in-markdown.webp", "timeRequired": "PT6M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "妙言里的 PlantUML 能离线用吗？", "acceptedAnswer": {"@type": "Answer", "text": "不能，图片来自 www.plantuml.com，没有网络时看到的是源文本。"}}, {"@type": "Question", "name": "妙言里能用自己的 PlantUML 服务器吗？", "acceptedAnswer": {"@type": "Answer", "text": "不能，地址写死在预览脚本里。"}}, {"@type": "Question", "name": "哪些图不该发到公共服务器？", "acceptedAnswer": {"@type": "Answer", "text": "带内部服务名、客户数据或未发布架构的图，这些用 Mermaid 或本地渲染的 SVG。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown 里写 PlantUML：围栏、服务器渲染与隐私", "item": "https://miaoyan.app/zh/blog/plantuml-in-markdown/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/plantuml-in-markdown/#article", "headline": "Markdown 里写 PlantUML：围栏、服务器渲染与隐私", "description": "用 plantuml 围栏画时序图、类图和活动图，妙言如何经 plantuml.com 渲染、隐私代价，以及本地渲染和 Mermaid 的替代做法。", "url": "https://miaoyan.app/zh/blog/plantuml-in-markdown/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/plantuml-in-markdown/", "datePublished": "2026-10-19", "dateModified": "2026-12-25", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/plantuml-in-markdown.webp", "timeRequired": "PT6M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "Thing", "name": "PlantUML", "sameAs": "https://plantuml.com/"}, "mentions": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "妙言里的 PlantUML 能离线用吗？", "acceptedAnswer": {"@type": "Answer", "text": "不能，图片来自 www.plantuml.com，没有网络时看到的是源文本。"}}, {"@type": "Question", "name": "妙言里能用自己的 PlantUML 服务器吗？", "acceptedAnswer": {"@type": "Answer", "text": "不能，地址写死在预览脚本里。"}}, {"@type": "Question", "name": "哪些图不该发到公共服务器？", "acceptedAnswer": {"@type": "Answer", "text": "带内部服务名、客户数据或未发布架构的图，这些用 Mermaid 或本地渲染的 SVG。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1567,7 +1567,7 @@ stop
 ```
 </code></pre>
 <p>新版活动图语法里，<code>:文字;</code> 是一个动作，<code>if (...) then (yes) ... else (no) ... endif</code> 是分支，两头用 <code>start</code> 和 <code>stop</code>，写法和 PlantUML 活动图文档页一致。<code>@startuml</code> 和 <code>@enduml</code> 是 PlantUML 自己的输入格式，围栏里要保留。</p>
-<p>妙言里可以输入 <code>/plantuml</code> 再按 <code>Tab</code>，也可以在「格式」菜单的「Tab 快捷输入」子菜单里选 <code>/plantuml</code> 那一项，会插入一个有两个参与者的时序图，消息文字处于选中状态，占位文字是中文。</p>
+<p>妙言里可以输入 <code>/plantuml</code> 再按 <code>Tab</code>，也可以在格式菜单的快捷输入子菜单里选 <code>/plantuml</code> 那一项，会插入一个有两个参与者的时序图，消息文字处于选中状态，占位文字跟随界面语言。</p>
 <h2 id="妙言是怎么渲染的">妙言是怎么渲染的</h2>
 <p><code>plantuml</code> 围栏到达预览时是一个类名为 <code>language-plantuml</code> 的 code 元素，预览脚本（<code>diagram-handler.js</code>）对每一个按下面几步处理：</p>
 <ol>
@@ -1580,10 +1580,10 @@ stop
 
 <p>这个网址写死在预览脚本里，没有设置可以改，所以没法把预览指向你自己的服务器。第 2 步带来两个实际后果，一是你自己写的 <code>skinparam</code> 会被丢掉，没法在笔记里给图改样式；二是删除是逐行进行的，带花括号的多行 <code>skinparam</code> 块会丢掉第一行而留下其余部分，服务器随之返回一张语法错误图，所以在妙言里避免这种写法。</p>
 <h2 id="隐私">隐私</h2>
-<p>编码后的文字放在一个普通 HTTPS 请求的路径里，PlantUML 的编码只是 Deflate 压缩加一套类似 base64 的字符表，不是加密。所以每次预览渲染时，服务器都能读到你的图内容，类名、服务名、主机名和箭头上的标签都在里面，外加你的 IP 地址这类常规请求信息。PlantUML 的服务器页面没有说公共服务器会把收到的内容保留多久，所以应当把内容视为已经共享给了第三方。</p>
-<p>PlantUML 的服务器页面也讲了怎么自己部署服务器，各家应用的区别在于是否允许你选择地址，妙言不允许。</p>
+<p>编码后的文字放在一个普通 HTTPS 请求的路径里，<a href="https://plantuml.com/text-encoding" target="_blank" rel="noopener">PlantUML 的编码</a>只是 Deflate 压缩加一套类似 base64 的字符表，不是加密。所以每次预览渲染时，服务器都能读到你的图内容，类名、服务名、主机名和箭头上的标签都在里面，外加你的 IP 地址这类常规请求信息。PlantUML 的服务器页面没有说公共服务器会把收到的内容保留多久，所以应当把内容视为已经共享给了第三方。</p>
+<p>PlantUML 的<a href="https://plantuml.com/server" target="_blank" rel="noopener">服务器页面</a>也讲了怎么自己部署服务器，各家应用的区别在于是否允许你选择地址，妙言不允许。</p>
 <h2 id="在本地运行-plantuml">在本地运行 PlantUML</h2>
-<p>图不应该离开你的电脑时，就自己渲染再嵌入图片。PlantUML 命令行文档里写的是：</p>
+<p>图不应该离开你的电脑时，就自己渲染再嵌入图片。PlantUML <a href="https://plantuml.com/command-line" target="_blank" rel="noopener">命令行文档</a>里写的是：</p>
 <pre><code class="language-bash">java -jar plantuml.jar --svg diagram.puml
 cat diagram.puml | java -jar plantuml.jar --svg -pipe &gt; diagram.svg
 </code></pre>
@@ -1592,7 +1592,7 @@ cat diagram.puml | java -jar plantuml.jar --svg -pipe &gt; diagram.svg
 <p>Mermaid 跑的是应用里打包的 JavaScript，离线可用，它覆盖流程图、时序图、类图和甘特图，和 PlantUML 一样放在笔记的围栏里。PlantUML 的长处是长年积累的 UML 覆盖，以及手上已有大量 <code>.puml</code> 源文件。如果你有这些源文件，或者需要 Mermaid 画不好的图类型，用 PlantUML 是有道理的，只是要接受上面的隐私代价。没有这类需求的新图，先用 Mermaid，见 <a href="/zh/blog/mermaid-diagrams-in-markdown/">Markdown 里画 Mermaid 图</a>；各种图表语言的围栏名在 <a href="/zh/blog/markdown-cheat-sheet/">Markdown 语法速查与 GFM 差异</a> 里列了出来。</p>
 <h2 id="出问题和导出">出问题和导出</h2>
 <ul>
-<li><strong>显示「Failed to load diagram」然后变回源码。</strong> 服务器连不上，或者你处于离线状态，这行提示显示两秒左右，预览随后重新显示代码块。</li>
+<li><strong>显示“Failed to load diagram”然后变回源码。</strong> 服务器连不上，或者你处于离线状态，这行提示显示两秒左右，预览随后重新显示代码块。</li>
 <li><strong>一张黑底的 PlantUML 报错图。</strong> 语法错误时服务器返回的是报错图而不是正常的图，图里引用的文字上面带着妙言加的 <code>skinparam</code>，报出来的行号也把这些行算了进去，所以看引用的文字，别按行号找。先检查 <code>@startuml</code> 和 <code>@enduml</code> 两行、引号是否成对以及箭头写法。</li>
 <li><strong>颜色和你写的不一样。</strong> 你写的 <code>skinparam</code> 行已被删除，原因见上面。</li>
 <li><strong>图出现得晚。</strong> 图片是页面渲染后从网络加载的，网速慢的时候会先显示一会儿加载状态。</li>

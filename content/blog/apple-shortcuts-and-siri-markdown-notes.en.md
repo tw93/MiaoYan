@@ -39,7 +39,7 @@ Keep two encoding rules in mind when building URLs:
 
 ### 1. Silent capture from the Action button
 
-Bind a three-step Shortcut to the iPhone Action button or Back Tap:
+Bind a three-step Shortcut to the [iPhone Action button](https://support.apple.com/en-us/guide/iphone/use-and-customize-the-action-button-iphe89d61d66/ios) or [Back Tap](https://support.apple.com/en-us/guide/iphone/back-tap-iphaa57e7885/ios):
 
 1. `Ask for Input` (`Text`, prompt `Capture`).
 2. `Format Date` (`Current Date`, Custom `yyyy-MM-dd HH-mm`).

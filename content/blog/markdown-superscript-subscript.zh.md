@@ -1,4 +1,4 @@
-Markdown 本身没有上标和下标的语法，最稳的写法是 HTML，`x<sup>2</sup>` 和 `H<sub>2</sub>O`，只要渲染器放行原始 HTML 就能用，GitHub 和妙言的预览都可以。更短的 `^2^` 和 `~2~` 属于 Pandoc 和一些扩展，在妙言里波浪线那种写法会变成删除线。要写真正的公式，用 LaTeX 数学（`$x^2$`）比这两种都合适。
+Markdown 本身没有上标和下标的语法，最稳的写法是 HTML，`x<sup>2</sup>` 和 `H<sub>2</sub>O`，只要渲染器放行原始 HTML 就能用，GitHub 和妙言的预览都可以。更短的 `^2^` 和 `~2~` 属于 Pandoc 和一些扩展，在妙言里两种都会原样显示。要写真正的公式，用 LaTeX 数学（`$x^2$`）比这两种都合适。
 
 ## 四种写法
 
@@ -23,30 +23,30 @@ E = mc<sup>2</sup>
 3 月 26<sup>th</sup>。
 ```
 
-GitHub 的格式说明里写上标下标用的正是这两个标签，所以 README、issue 和评论里都能用。别的地方就不一定了，会过滤 HTML 的静态站点生成器或笔记分享服务，会把标签显示成文字或者直接丢掉。文件要拿到自己控制不了的地方去读时，它仍然是最好的选择，因为标签没渲染出来时，读者至少还能把 `x<sup>2</sup>` 读成「x 的平方」。
+[GitHub 的格式说明](https://docs.github.com/zh/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#styling-text)里写上标下标用的正是这两个标签，所以 README、issue 和评论里都能用。别的地方就不一定了，会过滤 HTML 的静态站点生成器或笔记分享服务，会把标签显示成文字或者直接丢掉。文件要拿到自己控制不了的地方去读时，它仍然是最好的选择，因为标签没渲染出来时，读者至少还能把 `x<sup>2</sup>` 读成“x 的平方”。
 
 标签可以放在表格单元格、列表项和标题里，里面不能放块级 Markdown，指数里本来也用不着。
 
 ## ^ 和 ~ 的扩展语法
 
-Pandoc 的 Markdown 用插入符号包住上标，用波浪线包住下标，`H~2~O is a liquid. 2^10^ is 1024.`。手册还加了一条规则，标记之间的文字不能有空格和换行，一定要有空格就用反斜杠转义，比如下标是「a cat」要写成 `P~a\ cat~`，原因是避免平时用到 `~` 和 `^` 时被误判成上下标。
+Pandoc 的 Markdown 用插入符号包住上标，用波浪线包住下标，`H~2~O is a liquid. 2^10^ is 1024.`。[手册](https://pandoc.org/MANUAL.html#extension-superscript-subscript)还加了一条规则，标记之间的文字不能有空格和换行，一定要有空格就用反斜杠转义，比如下标是“a cat”要写成 `P~a\ cat~`，原因是避免平时用到 `~` 和 `^` 时被误判成上下标。
 
 markdown-it 有对应的插件，装了 `markdown-it-sup` 之后 `29^th^` 变成 `29<sup>th</sup>`，装了 `markdown-it-sub` 之后 `H~2~O` 变成 `H<sub>2</sub>O`，两个插件都说自己的写法依照 Pandoc 的定义。它们需要自己安装和注册，所以基于 markdown-it 的工具，作者没加的话就没有。
 
-单波浪线正是在这里变成陷阱。GFM 规范把删除线定义为一对匹配的一个或两个波浪线包住的文字，所以实现了 GFM 删除线的解析器里，`~there~` 会被划掉。遵循 GFM 和遵循 Pandoc 的两种渲染器，对 `H~2~O` 的读法正好相反，一个得到下标，另一个得到 `H`、被划掉的 2 和 `O`。GitHub 的文档在删除线一栏同样把 `~ ~` 和 `~~ ~~` 并列写出。波浪线的规则和 `3~5` 这种范围写法的问题，见[粗体、斜体和删除线](/zh/blog/markdown-bold-italic-strikethrough/)。
+单波浪线正是在这里变成陷阱。[GFM 规范](https://github.github.com/gfm/#strikethrough-extension-)把删除线定义为一对匹配的一个或两个波浪线包住的文字，所以实现了 GFM 删除线的解析器里，`~there~` 会被划掉。遵循 GFM 和遵循 Pandoc 的两种渲染器，对 `H~2~O` 的读法正好相反，一个得到下标，另一个得到 `H`、被划掉的 2 和 `O`。GitHub 的文档在删除线一栏同样把 `~ ~` 和 `~~ ~~` 并列写出。波浪线的规则和 `3~5` 这种范围写法的问题，见[粗体、斜体和删除线](/zh/blog/markdown-bold-italic-strikethrough/)。
 
 ## 妙言的预览会怎么渲染
 
-V4.11.0 的预览用 cmark-gfm 把 Markdown 转成 HTML，`Business/Markdown.swift` 里创建解析器时只传了脚注选项，再按名字挂上 `table`、`footnotes`、`strikethrough`、`tasklist` 和 `autolink` 五个扩展，输出 HTML 时带 `CMARK_OPT_UNSAFE`，让 cmark 保留原始 HTML 而不是替换掉。由此可以得到各种写法的结果：
+妙言的预览用 cmark-gfm 把 Markdown 转成 HTML，`Business/Markdown.swift` 里创建解析器时传了脚注选项和删除线必须用两个波浪线的选项，再按名字挂上 `table`、`footnotes`、`strikethrough`、`tasklist` 和 `autolink` 五个扩展，输出 HTML 时带 `CMARK_OPT_UNSAFE`，让 cmark 保留原始 HTML 而不是替换掉。由此可以得到各种写法的结果：
 
 | 你写的 | 妙言预览 |
 | --- | --- |
 | `x<sup>2</sup>`、`H<sub>2</sub>O` | 上标和下标，由网页视图绘制 |
 | `2^10^` | 原样文字，插入符号保留 |
-| `H~2~O` | `H`、被划掉的 2 和 `O` |
+| `H~2~O` | 原样文字，波浪线保留 |
 | `$x^2$`、`$H_2O$` | 由 KaTeX 排版 |
 
-单波浪线的结果是设置决定的，不是偶然。cmark-gfm 的删除线扩展在没有额外设置双波浪线选项时，两边各一个波浪线也认，而这里的解析器只设了脚注选项，所以 `~2~` 会被划掉。应用自带的语法指南放在示例文件夹里，英文版写的也是 `H<sub>2</sub>O` 和 `26<sup>th</sup>`，中文版写的是 `H<sub>2</sub>O` 和 `16<sup>世纪</sup>`。[速查表](/zh/blog/markdown-cheat-sheet/)和[下划线与颜色](/zh/blog/markdown-underline-and-color/)两篇给的是同样的建议。
+单波浪线的结果是设置决定的。cmark-gfm 的删除线扩展默认两边各一个波浪线也认，妙言从 V4.17.0 起打开了必须写两个的选项，所以 `~2~` 不再被划掉，也不会变成下标。应用自带的语法指南放在示例文件夹里，英文版写的是 `H<sub>2</sub>O` 和 `26<sup>th</sup>`，中文版写的是 `H<sub>2</sub>O` 和 `16<sup>世纪</sup>`。[速查表](/zh/blog/markdown-cheat-sheet/)和[下划线与颜色](/zh/blog/markdown-underline-and-color/)两篇给的是同样的建议。
 
 预览不会过滤 HTML，所以在这里能用的标签，换个地方可能被删。`<sup>` 和 `<sub>` 因为 GitHub 放行，这点问题不大，样式和颜色就要小心。
 
@@ -92,7 +92,7 @@ $x^2$、$x_i$、$x^{10}$、$x_{ij}$
 
 ### 妙言里能用 ^ 和 ~ 吗？
 
-不能，`^text^` 原样显示，`~text~` 被划掉，用 `<sup>`、`<sub>` 或数学公式。
+不能，`^text^` 和 `~text~` 都原样显示，用 `<sup>`、`<sub>` 或数学公式。
 
 ### 10 的负 6 次方怎么写？
 

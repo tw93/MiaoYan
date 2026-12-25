@@ -48,7 +48,7 @@ a &= b + c \\
 $$
 ```
 
-用 `&` 分列，用 `\\` 换行。KaTeX 把 `matrix`、`pmatrix`、`bmatrix`、`cases`、`align`、`aligned` 等列为支持的环境。在妙言里要把 `aligned` 套在 `$$` 里面。KaTeX 的 auto-render 扩展默认能识别裸写的 `\begin{align}`，但妙言的定界符只有上面这四对，裸写的 `\begin{align}` 在这里不会被识别成公式，套一层 `$$` 的写法在更多应用里也都能用。
+用 `&` 分列，用 `\\` 换行。[KaTeX](https://katex.org/docs/supported.html) 把 `matrix`、`pmatrix`、`bmatrix`、`cases`、`align`、`aligned` 等列为支持的环境。在妙言里要把 `aligned` 套在 `$$` 里面。KaTeX 的 auto-render 扩展默认能识别裸写的 `\begin{align}`，但妙言的定界符只有上面这四对，裸写的 `\begin{align}` 在这里不会被识别成公式，套一层 `$$` 的写法在更多应用里也都能用。
 
 ### 化学式
 
@@ -64,9 +64,9 @@ $\ce{CO2 + C -> 2CO}$，温度 $\pu{1000 K}$
 
 Markdown 解析器并不知道什么是公式，看到 `a_b_c` 可能把下划线当成强调，看到 `\\` 可能把一个反斜杠当成转义，所以应用必须在 Markdown 解析之前先把公式保护起来，之后再把原文交给 TeX 引擎。
 
-妙言分两步做这件事。先用一个预处理找出代码段和代码块之外的公式范围，跳过被转义的定界符，把里面的内容挡在解析器之外。解析后的 HTML 再装进网页视图，由 KaTeX 的 auto-render 脚本扫描四对定界符，替换成排好版的结果。KaTeX 默认忽略 `code` 和 `pre` 标签，所以代码块里的公式不会被渲染。
+妙言分两步做这件事。先用一个预处理找出代码段和代码块之外的公式范围，跳过被转义的定界符，把里面的内容挡在解析器之外。解析后的 HTML 再装进网页视图，由 KaTeX 的 auto-render 脚本扫描四对定界符，替换成排好版的结果。KaTeX [默认忽略](https://katex.org/docs/autorender.html) `code` 和 `pre` 标签，所以代码块里的公式不会被渲染。
 
-引擎之间的差别也在这里。KaTeX 快，同步渲染，支持 LaTeX 的一个子集。MathJax 是另一个常见引擎，Typora 官网说它支持大部分 MathJax 扩展，包括 mhchem 和 AMSmath。公式如果来自用了冷门宏包的论文，先在编辑器里实测，再决定能不能依赖。妙言内置的 KaTeX 0.16.47 连同 mhchem 完全从应用内文件运行。
+引擎之间的差别也在这里。KaTeX 快，同步渲染，支持 LaTeX 的一个子集。MathJax 是另一个常见引擎，[Typora 官网](https://typora.io/)说它支持大部分 MathJax 扩展，包括 mhchem 和 AMSmath。公式如果来自用了冷门宏包的论文，先在编辑器里实测，再决定能不能依赖。妙言内置的 KaTeX 0.16.47 连同 mhchem 完全从应用内文件运行。
 
 ## 美元符号和价格
 

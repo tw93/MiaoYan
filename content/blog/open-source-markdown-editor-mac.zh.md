@@ -50,7 +50,7 @@ ls /Applications/MiaoYan.app/Contents/Frameworks
 
 ### 妙言
 
-[妙言](https://github.com/tw93/MiaoYan) 管的是一个放着 `.md`、`.markdown` 和 `.txt` 的文件夹，三栏分别是文件夹、笔记列表和编辑区，按 `⌘\` 打开同步滚动的分栏预览。KaTeX、Mermaid 和 Markmap 都打包在应用里，离线能用，`[[双链]]` 输入时有补全，笔记改名后链接跟着改，搜索认 `#标签` 和 `todo:`，带 `---` 分隔符的笔记按 `⌘4` 就能当幻灯片放，终端里还有 `miao` 命令，macOS 12 就能装。
+[妙言](https://github.com/tw93/MiaoYan) 管的是一个放着 `.md`、`.markdown` 和 `.txt` 的文件夹，三栏分别是文件夹、笔记列表和编辑区，按 `⌘\` 打开同步滚动的分栏预览。KaTeX、Mermaid 和 Markmap 都打包在应用里，离线能用，`[[双链]]` 输入时有补全，笔记改名后链接跟着改，搜索认 `#标签` 和 `todo:`，带 `---` 分隔符的笔记按 `⌥⌘P` 就能当幻灯片放，终端里还有 `miao` 命令，macOS 12 就能装。
 
 [[figure:miaoyan-split-zh|妙言 Mac 版，左边是文件夹，旁边是笔记列表，中间是 Markdown 源码，右边是渲染后的笔记和 Mermaid 流程图。|妙言里的一个笔记文件夹，中间写源码，右边看渲染后的页面。]]
 

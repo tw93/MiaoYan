@@ -12,7 +12,7 @@ If your main work is writing English essays or book chapters and pushing them st
 
 ## Why technical and note-heavy writers switch to MiaoYan
 
-Writers usually look for an alternative when twenty essays turn into hundreds of interconnected engineering specs, meeting logs, and study notes. Broader editor trade-offs are covered in [Choosing a Markdown editor for Mac](/blog/markdown-editor-for-mac/), [Typora alternatives on Mac](/blog/typora-alternative-mac/), and [A Bear alternative for Mac](/blog/bear-alternative-mac/). Against iA Writer specifically, six differences matter day to day:
+Writers usually look for an alternative when twenty essays turn into hundreds of interconnected engineering specs, meeting logs, and study notes. Broader editor trade-offs are covered in [Choosing a Markdown editor for Mac](/blog/markdown-editor-for-mac/), [Typora alternatives on Mac](/blog/typora-alternative-mac/), [A Bear alternative for Mac](/blog/bear-alternative-mac/), and [A Ulysses alternative](/blog/ulysses-alternative-mac/). Against iA Writer specifically, six differences matter day to day:
 
 | Capability | iA Writer | MiaoYan |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ Writers usually look for an alternative when twenty essays turn into hundreds of
 | Live preview | Separate Preview toggle or window | Side-by-side 60fps scroll-synced split preview (`⌘\`) on Mac and iPad |
 | Math and diagrams | KaTeX math; no built-in Mermaid or mind maps | Bundled offline KaTeX and Mermaid, plus Markmap and PlantUML on Mac |
 | Linking and search | [Wikilinks with autocomplete](https://ia.net/writer/support/library/wikilinks) on Mac, iPhone and iPad, hashtags, `/file.md` Content Blocks | `[[Title]]` completion, a backlinks list, links rewritten on rename, `#tag` and `todo:` filters |
-| Presentations | None | `---` separators launch Reveal.js slides (`⌘4`) |
+| Presentations | None | `---` separators launch Reveal.js slides (`⌥⌘P`) |
 | Licensing | Proprietary; separate desktop and mobile purchases | MIT open-source Mac app; one lower-priced universal App Store purchase for Mac, iPhone, iPad |
 
 MiaoYan also adds details tailored to technical notebooks: Note Info counts words, characters, paragraphs, and reading time above clickable backlinks; pasted screenshots save to `i/` or upload straight to S3 or Cloudflare R2 (with secrets stored in your Mac Keychain); and terminal users get the `miao` CLI (`list`, `search`, `cat`, `open`, `new`).

@@ -14,7 +14,7 @@ ___
 Below the line.
 ```
 
-The CommonMark spec says a thematic break is a line of three or more matching `-`, `_` or `*` characters, with up to three spaces of indentation in front, and nothing else on the line except spaces or tabs. Its own examples show that spaces between the characters are fine, so `- - -` and `* * *` are rules too, and so is a line of 37 underscores. Mixed characters are not: the spec requires all the characters other than spaces or tabs to be the same.
+[The CommonMark spec](https://spec.commonmark.org/0.31.2/#thematic-breaks) says a thematic break is a line of three or more matching `-`, `_` or `*` characters, with up to three spaces of indentation in front, and nothing else on the line except spaces or tabs. Its own examples show that spaces between the characters are fine, so `- - -` and `* * *` are rules too, and so is a line of 37 underscores. Mixed characters are not: the spec requires all the characters other than spaces or tabs to be the same.
 
 What does not work is just as specific. `--` and `**` are too short and stay plain text. `+++` is not a rule. A line with extra characters, such as `---a---` or `a------`, is an ordinary paragraph. Four or more spaces of indentation turn the line into code or a continuation of the paragraph above.
 
@@ -29,7 +29,7 @@ Section one
 Next paragraph.
 ```
 
-This is not a paragraph followed by a line. In CommonMark, a line of text with `---` directly below it is a setext heading, so "Section one" becomes an `<h2>`. The spec's example is a line `Foo`, then `---`, then `bar`, and it renders `<h2>Foo</h2>` followed by `<p>bar</p>`. The heading reading wins over the rule reading. The same happens with `===` under a line of text, which makes an `<h1>`; on a line of its own, `===` is plain text, not a rule.
+This is not a paragraph followed by a line. In CommonMark, a line of text with `---` directly below it is a [setext heading](https://spec.commonmark.org/0.31.2/#setext-headings), so "Section one" becomes an `<h2>`. The spec's example is a line `Foo`, then `---`, then `bar`, and it renders `<h2>Foo</h2>` followed by `<p>bar</p>`. The heading reading wins over the rule reading. The same happens with `===` under a line of text, which makes an `<h1>`; on a line of its own, `===` is plain text, not a rule.
 
 The fix is a blank line above the dashes. Make the blank line a habit; the spec does not require it, but it removes the ambiguity. If you do not want to think about it at all, use `***`: under a line of text it is a rule, and the spec's example of `Foo`, `***`, `bar` gives a paragraph, an `<hr />` and another paragraph.
 
@@ -81,7 +81,7 @@ A note whose first line is `---` is treated as front matter up to the next line 
 - **The top of the note vanished.** The note starts with `---` and a later line is exactly `---`, and everything between looks like `key: value` YAML, so it was read as front matter.
 - **A slide split in the wrong place.** In PPT mode every `---` line is a boundary. Replace dividers with `***` or `<hr>`.
 - **No line in an app other than MiaoYan.** The renderer may filter raw `<hr>`. Use `---` with a blank line above it.
-- **Pandoc drops the line, makes a one-cell table or stops.** Pandoc's own Markdown, the reader behind a [Word conversion](/blog/markdown-to-word/), takes a `---` with text directly below it as the start of a YAML metadata block, which its manual allows anywhere after a blank line. With Pandoc 3.12.1, `---`, `key: value`, `---` vanished from the output, the same fence around lines that are not YAML stopped the run with `Error parsing YAML metadata`, and one line of text between two rules came out as a one-cell table. A blank line below the rule as well as above it fixes all three, which is what the manual recommends.
+- **Pandoc drops the line, makes a one-cell table or stops.** Pandoc's own Markdown, the reader behind a [Word conversion](/blog/markdown-to-word/), takes a `---` with text directly below it as the start of a YAML metadata block, which [its manual allows](https://pandoc.org/MANUAL.html#extension-yaml_metadata_block) anywhere after a blank line. With Pandoc 3.12.1, `---`, `key: value`, `---` vanished from the output, the same fence around lines that are not YAML stopped the run with `Error parsing YAML metadata`, and one line of text between two rules came out as a one-cell table. A blank line below the rule as well as above it fixes all three, which is what the manual recommends.
 
 For the broader picture of what CommonMark and GFM each define, see [CommonMark vs GFM](/blog/commonmark-vs-gfm/), and for the rest of the syntax, the [Markdown cheat sheet](/blog/markdown-cheat-sheet/).
 

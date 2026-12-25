@@ -1,4 +1,4 @@
-Yes, you can use HTML in Markdown. CommonMark defines raw HTML as part of the language, in two forms: a tag inside a paragraph is passed through, and a tag at the start of a line can begin an HTML block that is copied through untouched. What differs is the viewer. GFM filters nine tags, GitHub sanitizes much more, and MiaoYan's preview passes everything through, so a note can look right in one place and lose its HTML in another.
+Yes, you can use HTML in Markdown. CommonMark defines raw HTML as part of the language, in two forms: a tag inside a paragraph is passed through, and a tag at the start of a line can begin an HTML block that is copied through untouched. What differs is the viewer. GFM filters nine tags, GitHub sanitizes much more, and MiaoYan's preview shows every tag but never runs a note's scripts, so a note can look right in one place and lose its HTML in another.
 
 ## Two kinds of raw HTML
 
@@ -88,11 +88,11 @@ Prefer semantic tags over `style` attributes. `<mark>` survives on GitHub; `<spa
 
 ## What MiaoYan does with HTML
 
-In V4.11.0 the preview parses with cmark-gfm and attaches five extensions by name, `table`, `footnotes`, `strikethrough`, `tasklist` and `autolink` (`Business/Markdown.swift`, line 22). Tagfilter is not among them. The render call passes `CMARK_OPT_UNSAFE`, and cmark's default would instead replace raw HTML with a placeholder. So every tag and every attribute reaches the preview, `style` and `iframe` included.
+The preview parses with cmark-gfm and attaches five extensions by name, `table`, `footnotes`, `strikethrough`, `tasklist` and `autolink` (`Business/Markdown.swift`, line 22). Tagfilter is not among them. The render call passes `CMARK_OPT_UNSAFE`, and cmark's default would instead replace raw HTML with a placeholder. So every tag and every attribute reaches the preview, `style` and `iframe` included.
 
-Apart from rewriting image addresses, nothing between the parser and the screen changes it. The rendered HTML is substituted into the `DOWN_HTML` slot of the preview template, written to a temporary `index-<uuid>.html` and opened with `loadFileURL`, with read access limited to that file's own folder since V4.10.0 (local images come in through the app's own `miaoyan-file` scheme), in a web view whose configuration sets `allowsContentJavaScript` to true. The template declares no Content-Security-Policy, and no step on that path removes `script` tags.
+Apart from rewriting image addresses, nothing between the parser and the screen changes it. The rendered HTML is substituted into the `DOWN_HTML` slot of the preview template, written to a temporary `index-<uuid>.html` and opened with `loadFileURL`, with read access limited to that file's own folder since V4.10.0 (local images come in through the app's own `miaoyan-file` scheme). What stops a script is the page itself. Since V4.17.0 its Content-Security-Policy lets only MiaoYan's own scripts run, so a `<script>` in a note, an `onclick` or any other `on…` attribute, and a `javascript:` link all do nothing. The tags are still in the HTML, they just have no effect.
 
-The same renderer feeds PDF and HTML export, as [Markdown to HTML](/blog/markdown-to-html/) explains.
+The same renderer and the same script policy apply to slides and to PDF and HTML export, as [Markdown to HTML](/blog/markdown-to-html/) explains.
 
 ## When the HTML does not show up
 
@@ -100,7 +100,7 @@ The same renderer feeds PDF and HTML export, as [Markdown to HTML](/blog/markdow
 - **The tag appears as text.** A tagfilter renderer replaced the `<`. Use a tag outside the list of nine.
 - **The tag disappears but the text stays.** A sanitizer, as on GitHub, removed it. Switch to a tag the target keeps.
 - **The style is gone.** Inline styles are removed on GitHub. Use `<mark>`, `<ins>` or `align` instead.
-- **It works in MiaoYan and nowhere else.** The preview allows everything. Check the file where readers will see it.
+- **It works in MiaoYan and nowhere else.** The preview keeps tags and attributes that GitHub removes. Check the file where readers will see it.
 
 ## FAQ
 
@@ -118,4 +118,4 @@ GFM's tagfilter replaces the `<` of nine tags with `&lt;`, and GitHub sanitizes 
 
 ### Does MiaoYan strip HTML from notes?
 
-No. The preview keeps raw HTML and attributes. It is a good place to try a tag and a poor place to learn what other readers will see.
+No. The preview keeps raw HTML and attributes, and only scripts are stopped from running. It is a good place to try a tag and a poor place to learn what other readers will see.

@@ -12,7 +12,7 @@ iA Writer 从骨子里是一台面向长篇线性写作的纯文字打字机，�
 
 ## 为什么做技术记录和重度笔记的人会转向妙言
 
-大家动念头找替代品，往往发生在文档从十几篇独立文章变成几百篇技术方案、读书摘录与日常待办之后。想看 Mac 端所有主流工具的全景对比可以翻看 [Mac 上怎么选 Markdown 编辑器](/zh/blog/markdown-editor-for-mac/)，想对照所见即所得和私有数据库的差异则可以看 [Mac 上的 Typora 替代品](/zh/blog/typora-alternative-mac/) 与 [Mac 上的 Bear 替代品：纯 Markdown 文件](/zh/blog/bear-alternative-mac/)。单拿妙言跟 iA Writer 摆在一起，最核心的取舍集中在下面五件事上：
+大家动念头找替代品，往往发生在文档从十几篇独立文章变成几百篇技术方案、读书摘录与日常待办之后。想看 Mac 端所有主流工具的全景对比可以翻看 [Mac 上怎么选 Markdown 编辑器](/zh/blog/markdown-editor-for-mac/)，想对照所见即所得和私有数据库的差异则可以看 [Mac 上的 Typora 替代品](/zh/blog/typora-alternative-mac/) 与 [Mac 上的 Bear 替代品：纯 Markdown 文件](/zh/blog/bear-alternative-mac/)，写长文的还可以看 [Ulysses 替代品](/zh/blog/ulysses-alternative-mac/)。单拿妙言跟 iA Writer 摆在一起，最核心的取舍集中在下面五件事上：
 
 | 对比维度 | iA Writer | 妙言 |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ iA Writer 从骨子里是一台面向长篇线性写作的纯文字打字机，�
 | 实时预览体验 | 编辑与预览来回切换或另开窗口 | Mac 与 iPad 均支持 `⌘\` 左右分栏边写边看、60fps 同步滚动 |
 | 公式与图表 | 支持 KaTeX 公式，不内置流程图与导图渲染 | 离线内置 KaTeX 与 Mermaid，Mac 版还支持 Markmap 与 PlantUML |
 | 双链与结构搜索 | Mac、iPhone 和 iPad 上有[带补全的双链](https://ia.net/writer/support/library/wikilinks)，另有井号标签和 `/文件名` 内容嵌入 | 敲 `[[` 实时补全标题，有反向链接列表，改名自动改写全库链接，支持 `#标签` 与 `todo:` 筛选 |
-| 幻灯片演示 | 无 | 正文用 `---` 分页，按 `⌘4` 直接进入 Reveal.js 放映 |
+| 幻灯片演示 | 无 | 正文用 `---` 分页，按 `⌥⌘P` 直接进入 Reveal.js 放映 |
 | 开源与购买方式 | 闭源商业软件，桌面端与移动端分开买断 | Mac 版 MIT 协议完全开源，App Store 更低价格一次买断通用 Mac、iPhone 与 iPad |
 
 除了表格里列出的骨架，妙言还顺手补齐了日常记技术笔记最常用的几处细节：点开文档信息面板能直接看到字数、字符、段落和阅读时间四项统计，底下顺序列出所有链向当前笔记的反向链接，点一下就能跳过去；往编辑区贴截图既可以存进当前目录的 `i/` 文件夹，也能直接配置上传到 S3 或 Cloudflare R2 存储桶（密钥存在系统钥匙串里）；习惯终端和 AI 编码工具的人还可以直接用 `miao` 命令行新建、搜索和读取笔记。
@@ -55,7 +55,7 @@ rg -n --glob '*.md' '^/[^\s]+\.(md|txt|csv|png|jpg|jpeg|gif|webp|pdf)' .
 
 如果你平时写英文稿件离不开词性语法染色和冗余词扫描，习惯用 Content Blocks 把十几章书稿拼成一份总文档，手头还有一台主力 Windows 电脑，或者每次写完都要直接从菜单发往 Ghost 和 WordPress，那留在 iA Writer 完全没毛病。
 
-反过来，当你的主力设备都在苹果生态里，需要一个打开就有三栏目录、左边敲源码右边实时画 Mermaid 流程图和数学公式、笔记之间靠 `[[双链]]` 串起来、开会按一下 `⌘4` 就能投屏讲幻灯片的轻快笔记本，妙言会趁手得多。你可以先从 [GitHub](https://github.com/tw93/MiaoYan) 了解或安装免费的 MIT 开源 Mac 版，需要手机与平板端协同时再从 [App Store](https://apps.apple.com/app/id6759252269) 一次买断解锁 Mac、iPhone 和 iPad 全平台版本。
+反过来，当你的主力设备都在苹果生态里，需要一个打开就有三栏目录、左边敲源码右边实时画 Mermaid 流程图和数学公式、笔记之间靠 `[[双链]]` 串起来、开会按一下 `⌥⌘P` 就能投屏讲幻灯片的轻快笔记本，妙言会趁手得多。你可以先从 [GitHub](https://github.com/tw93/MiaoYan) 了解或安装免费的 MIT 开源 Mac 版，需要手机与平板端协同时再从 [App Store](https://apps.apple.com/app/id6759252269) 一次买断解锁 Mac、iPhone 和 iPad 全平台版本。
 
 ## 常见问题
 

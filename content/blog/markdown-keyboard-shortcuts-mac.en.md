@@ -1,4 +1,4 @@
-Writing Markdown on a Mac by keyboard uses two layers: the macOS text system gives every native text view the same movement and deletion keys, and the app adds its own shortcuts on top. Below are both, from Apple's "Mac keyboard shortcuts" page and from MiaoYan V4.11.0's menus and code. ⌘ is Command, ⇧ is Shift, ⌥ is Option and ⌃ is Control.
+Writing Markdown on a Mac by keyboard uses two layers: the macOS text system gives every native text view the same movement and deletion keys, and the app adds its own shortcuts on top. Below are both, from Apple's "Mac keyboard shortcuts" page and from MiaoYan's menus and code, checked against V4.18.0. ⌘ is Command, ⇧ is Shift, ⌥ is Option and ⌃ is Control.
 
 ## macOS keys that work in any text field
 
@@ -21,7 +21,7 @@ MiaoYan's editor is a native text view, so these work there with no setting, as 
 | ⇧ plus a movement key | Extend the selection by the same amount |
 | ⌘ Z / ⇧⌘ Z | Undo and redo |
 
-One trap is ⌃ K: Apple says it copies to a clipboard available only to the app it came from, so ⌘ V will not paste it and ⌃ Y will.
+One trap is ⌃ K: [Apple says](https://support.apple.com/en-us/102650) it copies to a clipboard available only to the app it came from, so ⌘ V will not paste it and ⌃ Y will.
 
 MiaoYan's editor passes on every combination with Option or Control, so it overrides none of these.
 
@@ -32,10 +32,10 @@ All of these are in the View menu except the last, which is in the Window menu.
 | Keys | Menu item | Chinese menu |
 | --- | --- | --- |
 | ⌘ 1 | Hide/Show Sidebar | 隐藏/显示侧边栏 |
-| ⌘ 2 | Hide/Show NoteList | 隐藏/显示笔记列表 |
+| ⌘ 2 | Hide/Show Note List | 隐藏/显示笔记列表 |
 | ⌘ 3 | Toggle Preview | 切换预览 |
 | ⌘ 4 | Toggle Presentation | 切换演示 |
-| ⌘ 5 | Toggle TOC | 切换目录 |
+| ⌘ 5 | Table of Contents | 切换目录 |
 | ⌘ \ | Toggle Split View | 切换分栏 |
 | ⌘ + | Zoom In | 放大字体 |
 | ⌘ - | Zoom Out | 缩小字体 |
@@ -55,15 +55,16 @@ The Format menu wraps the selection, or inserts an empty pair with the cursor be
 | ⌘ B | Bold | 粗体 | `**text**` |
 | ⌘ I | Italic | 斜体 | `*text*` |
 | ⌘ U | Underline | 下划线 | `<u>text</u>` |
-| ⇧⌘ X | Deleteline | 删除线 | `~~text~~` |
+| ⇧⌘ X | Strikethrough | 删除线 | `~~text~~` |
 | ⌘ K | Link | 链接 | a link |
 | ⌘ T | Todo | 待办 | `- [ ] `, or toggles `[ ]` and `[x]` |
+| ⌃⌘ 1 / 2 / 3 | Heading 1 / 2 / 3 | 标题 1 / 2 / 3 | `#`, `##` or `###` |
 | ⌘ E | Inline Code | 行内代码 | backticks |
 | ⇧⌘ E | Code Block | 代码块 | a fenced block |
 | ⌘ ] / ⌘ [ | Shift Right / Shift Left | 右移 / 左移 | indent or outdent |
 | ⇧⌘ L | Format (Edit menu) | 文档排版 | tidies the whole note |
 
-Bold, italic, underline and strikethrough always wrap and never toggle, so a second ⌘ B adds another layer; see [the bold and italic post](/blog/markdown-bold-italic-strikethrough/). Clean Typography has no shortcut, and neither do headings, quotes or lists, so you type `#`, `>` and `- ` yourself.
+A second press takes bold, italic, underline or strikethrough off again; see [the bold and italic post](/blog/markdown-bold-italic-strikethrough/). Bulleted List, Numbered List, Quote and Divider are in the Format menu without a shortcut, and Clean Typography in the Edit menu has none either.
 
 ### Keys handled in the editor
 
@@ -78,9 +79,9 @@ These keys are in no menu; the app handles them in code.
 | ⌘ S | Flush the pending save and show a "Saved" toast |
 | Esc | Close the search bar |
 
-### Tab Quick Input
+### Quick Input
 
-Type a slash and a name, then press Tab, to insert a template. Format > Tab Quick Input lists them.
+Type a slash and a name, then press Tab, to insert a template. Format > Quick Input lists them.
 
 | Type, then Tab | Inserts |
 | --- | --- |
@@ -98,7 +99,9 @@ The placeholder text inside these templates follows MiaoYan's interface language
 | Keys | Menu item | Chinese menu |
 | --- | --- | --- |
 | ⌘ N | New | 新建 |
-| ⌘ O | Single Mode | 独立编辑模式 |
+| ⌘ O | Open Folder or File… | 打开文件或文件夹… |
+| ⇧⌘ O | Quick Open… | 快速打开… |
+| ⇧⌘ W | Return to Library | 返回默认笔记库 |
 | ⌘ D | Duplicate | 制作副本 |
 | ⌘ R | Rename | 重命名 |
 | ⇧⌘ P | Pin Note | 置顶笔记 |
@@ -132,17 +135,18 @@ The placeholder text inside these templates follows MiaoYan's interface language
 | ⌃⇧ H | Export HTML |
 | ⌃⇧ I | Export Image |
 | ⌃⇧ P | Export PDF |
+| ⌃⇧ W | Export Word |
 | ⌥⌃⇧ P | Export MiaoYan PPT PDF |
 | ⇧⌘ H | Version History |
 | ⌥⌘ I | Show Info |
 | ⌥⌘ U | Copy URL |
 | ⌥⌘ C | Copy Path |
 
-A note's right-click menu shows ⌃⇧ H, ⌃⇧ I and ⌃⇧ P under Export, and File > Export opens that submenu. ⌃⇧ H works anywhere in the main window; the other export keys need the note list focused and slide mode off. ⌥⌘ P, ⇧⌘ H, ⌥⌘ I, ⌥⌘ U and ⌥⌘ C are handled in code, not by File menu items. Slides are in [Markdown to slides](/blog/markdown-to-slides/), export formats in [Markdown to PDF on Mac](/blog/markdown-to-pdf-mac/).
+A note's right-click menu shows ⌃⇧ H, ⌃⇧ I, ⌃⇧ P and ⌃⇧ W under Export, and File > Export opens that submenu. ⌃⇧ H and ⌃⇧ W work anywhere in the main window; the other export keys need the note list focused and slide mode off. ⌥⌘ P, ⇧⌘ H, ⌥⌘ I, ⌥⌘ U and ⌥⌘ C are handled in code, not by File menu items. Slides are in [Markdown to slides](/blog/markdown-to-slides/), export formats in [Markdown to PDF on Mac](/blog/markdown-to-pdf-mac/).
 
 ## Change a shortcut
 
-In System Settings, click Keyboard, then Keyboard Shortcuts, then App Shortcuts. Click Add, choose the app, type the menu title exactly as the app shows it (nested menus as `Format->Bold`), press the keys and click Done. Apple notes that a shortcut already used by another command will not work, and only existing menu commands can be remapped, so code-only keys such as Tab, Return or ⇧⌘ H cannot.
+In System Settings, click Keyboard, then Keyboard Shortcuts, then App Shortcuts. Click Add, choose the app, type the menu title exactly as the app shows it (nested menus as `Format->Bold`), press the keys and click Done. [Apple notes](https://support.apple.com/guide/mac-help/create-keyboard-shortcuts-for-apps-mchlp2271/mac) that a shortcut already used by another command will not work, and only existing menu commands can be remapped, so code-only keys such as Tab, Return or ⇧⌘ H cannot.
 
 ## FAQ
 

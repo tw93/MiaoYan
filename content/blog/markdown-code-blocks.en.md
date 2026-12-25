@@ -11,7 +11,7 @@ def greet(name):
 ```
 ````
 
-The text after the opening fence is the info string. Its first word is conventionally the language, and the CommonMark spec renders it as a `language-python` class on the `<code>` element, which is what highlighters key on. With backtick fences the info string may not itself contain a backtick. With tildes it can, which is one of the few reasons to prefer `~~~`.
+The text after the opening fence is the info string. Its first word is conventionally the language, and [the CommonMark spec](https://spec.commonmark.org/0.31.2/#info-string) renders it as a `language-python` class on the `<code>` element, which is what highlighters key on. With backtick fences the info string may not itself contain a backtick. With tildes it can, which is one of the few reasons to prefer `~~~`.
 
 An indented block is any run of lines indented by four spaces after a blank line:
 
@@ -46,7 +46,7 @@ A code span is a run of backticks around the text. If the text contains a backti
 Use `` `git log` `` to show history.
 ```
 
-Per the CommonMark spec, when the content both begins and ends with a space and is not all spaces, one space is removed from each end. That is why the padding does not show up in the rendered output. Backslash escapes do not work inside a code span, so a backslash followed by an asterisk shows both exactly as typed.
+Per [the CommonMark spec](https://spec.commonmark.org/0.31.2/#code-spans), when the content both begins and ends with a space and is not all spaces, one space is removed from each end. That is why the padding does not show up in the rendered output. Backslash escapes do not work inside a code span, so a backslash followed by an asterisk shows both exactly as typed.
 
 ## Diff blocks
 
@@ -83,7 +83,7 @@ Math is different: it is not a fence. Dollar-delimited math is handled outside c
 
 The preview has no copy button on code blocks, so you select the text and copy it as usual. In the other direction, when you paste structured HTML copied from a web page, MiaoYan converts it to Markdown, and a code block becomes a fence carrying the language class it found, with a longer fence if the code itself contains three backticks.
 
-The Export submenu offers HTML, Image and PDF. PDF export is covered in [Markdown to PDF on Mac](/blog/markdown-to-pdf-mac/). An exported HTML file points at MiaoYan's CDN for the highlighter and diagram scripts, so colors and diagrams in that file need a network connection when it is opened.
+The Export submenu offers HTML, Image, PDF and Word, plus a PDF of the slides. PDF export is covered in [Markdown to PDF on Mac](/blog/markdown-to-pdf-mac/). An exported HTML file points at MiaoYan's CDN for the highlighter and diagram scripts, so colors and diagrams in that file need a network connection when it is opened.
 
 ## What goes wrong
 

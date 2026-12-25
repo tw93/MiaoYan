@@ -25,7 +25,7 @@ flowchart TD
 ```
 ````
 
-Mermaid 文档提醒，节点文字如果是小写的 `end` 会让整张图出错，要写成 `End` 或 `END`。节点形状、连线样式和子图方向见 [Mermaid 流程图写法](/zh/blog/mermaid-flowchart/)。
+[Mermaid 文档](https://mermaid.js.org/syntax/flowchart.html#a-node-with-text)提醒，节点文字如果是小写的 `end` 会让整张图出错，要写成 `End` 或 `END`。节点形状、连线样式和子图方向见 [Mermaid 流程图写法](/zh/blog/mermaid-flowchart/)。
 
 ## 时序图
 
@@ -71,7 +71,7 @@ timeline
 ```
 ````
 
-每行是一个时间段、一个冒号和一个事件，同一时间段有多个事件就继续加冒号，或者换行后以冒号开头接着写，时间段只是普通文字，不一定是日期，写 `Q1`、`第三周`、`草稿` 和写年份一样可以。`section` 把几个时间段归成一组，同组共用一种颜色，`title` 是图上方的标题。时间段按书写顺序从左往右排，写成 `timeline TD` 就改成从上往下排，在手机上或条目很多时更好读，这个写法是 Mermaid 11.14.0 才加的，妙言 V4.11.0 自带的就是这个版本，更旧的 Mermaid 不认。只在乎事情的先后时用时间线，要日期和时长就用上面的甘特图。完整写法和更多示例见 [Markdown 里的 Mermaid 时间线](/zh/blog/mermaid-timeline/)。
+每行是一个时间段、一个冒号和一个事件，同一时间段有多个事件就继续加冒号，或者换行后以冒号开头接着写，时间段只是普通文字，不一定是日期，写 `Q1`、`第三周`、`草稿` 和写年份一样可以。`section` 把几个时间段归成一组，同组共用一种颜色，`title` 是图上方的标题。时间段按书写顺序从左往右排，写成 `timeline TD` 就改成从上往下排，在手机上或条目很多时更好读，这个写法是 Mermaid 11.14.0 才加的，妙言自带的就是这个版本，更旧的 Mermaid 不认。只在乎事情的先后时用时间线，要日期和时长就用上面的甘特图。完整写法和更多示例见 [Markdown 里的 Mermaid 时间线](/zh/blog/mermaid-timeline/)。
 
 ## 在 Markdown 里画一条时间线
 
@@ -119,7 +119,7 @@ Markmap 不太一样，它把普通的 Markdown 大纲变成可交互的思维�
 
 想梳理一棵树的时候用 Markmap，要折叠分支或者把导图存成 PNG、SVG，就把大纲贴进 [Markmap 思维导图](/zh/tools/markmap-editor/) 工具，关心方框之间谁调用谁、谁接着谁的时候用 Mermaid。
 
-妙言里不用背这些围栏，输入 `/mermaid`、`/plantuml` 或 `/markmap` 再按 `Tab` 就会插入模板，也可以在菜单栏格式里选 Tab 快捷输入。
+妙言里不用背这些围栏，输入 `/mermaid`、`/plantuml` 或 `/markmap` 再按 `Tab` 就会插入模板，也可以在菜单栏格式里选快捷输入。
 
 在 iPhone 或 iPad 上，输入 `/mermaid` 后点键盘上方的提示，接了实体键盘也可以按 Tab。回到阅读界面就能看图。
 
@@ -143,7 +143,7 @@ Markmap 不太一样，它把普通的 Markdown 大纲变成可交互的思维�
 
 ## 限制
 
-Mermaid 的效果取决于应用打包的版本，妙言 V4.11.0 带的是 Mermaid 11.14.0，比它新的图类型会缺失，要用新类型之前先拿一个小例子试。PlantUML 需要网络。HTML、PDF 和图片导出都来自预览，图表重要的话导出后要核对一次，PDF 怎么分页见[在 Mac 上把 Markdown 转成 PDF](/zh/blog/markdown-to-pdf-mac/)。做演示文稿时三种图表在演示模式里都会初始化，见 [Markdown 转幻灯片](/zh/blog/markdown-to-slides/)。
+Mermaid 的效果取决于应用打包的版本，妙言 V4.18.0 带的是 Mermaid 11.14.0，比它新的图类型会缺失，要用新类型之前先拿一个小例子试。PlantUML 需要网络。HTML、PDF 和图片导出都来自预览，图表重要的话导出后要核对一次，PDF 怎么分页见[在 Mac 上把 Markdown 转成 PDF](/zh/blog/markdown-to-pdf-mac/)。做演示文稿时三种图表在演示模式里都会初始化，见 [Markdown 转幻灯片](/zh/blog/markdown-to-slides/)。
 
 相关阅读有讲围栏语法的 [Markdown 语法速查](/zh/blog/markdown-cheat-sheet/) 和讲公式的 [Markdown 里写 LaTeX 公式](/zh/blog/latex-math-in-markdown/)。妙言在 [App Store](https://apps.apple.com/app/id6759252269) 上，源码在 [github.com/tw93/MiaoYan](https://github.com/tw93/MiaoYan)。
 
@@ -159,4 +159,4 @@ Mermaid 的效果取决于应用打包的版本，妙言 V4.11.0 带的是 Merma
 
 ### 别的编辑器能渲染同样的围栏吗
 
-大多都可以，Typora 官网列了 Mermaid、flowchart.js 和时序图，VS Code 内置预览能渲染 `mermaid` 块，PlantUML 和 Markmap 的支持各家不一，搬笔记之前先确认。
+大多都可以，[Typora 官网](https://support.typora.io/Draw-Diagrams-With-Markdown/)列了 Mermaid、flowchart.js 和时序图，[VS Code 内置预览](https://code.visualstudio.com/docs/languages/markdown#_mermaid-diagram-rendering)能渲染 `mermaid` 块，PlantUML 和 Markmap 的支持各家不一，搬笔记之前先确认。

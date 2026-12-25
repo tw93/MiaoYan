@@ -44,7 +44,7 @@ Typora 一列来自 typora.io，妙言一列来自应用源码和 README，核�
 
 ## 它实际是怎么工作的
 
-Typora 把渲染后的视图当作编辑界面，保存时把 Markdown 写到磁盘。妙言把 Markdown 当作编辑界面，再从它渲染出第二个视图。渲染器是 cmark-gfm，带表格、脚注、删除线和任务列表扩展，解析后的 HTML 放进网页视图，由随应用打包的 KaTeX 和图表库去处理。磁盘上的文件就是编辑区里的文字，所以你在编辑区看到的就是保存下来的内容。
+Typora 把渲染后的视图当作编辑界面，保存时把 Markdown 写到磁盘。妙言把 Markdown 当作编辑界面，再从它渲染出第二个视图。渲染器是 cmark-gfm，带表格、脚注、删除线、任务列表和自动链接扩展，解析后的 HTML 放进网页视图，由随应用打包的 KaTeX 和图表库去处理。磁盘上的文件就是编辑区里的文字，所以你在编辑区看到的就是保存下来的内容。
 
 不同的渲染器在边角情况上可能不一致，所以要拿自己的笔记去测，核心规则见 [Markdown 语法速查](/zh/blog/markdown-cheat-sheet/)。妙言有一个默认值需要知道，换行方式默认是每次换行，预览中每个换行都会另起一行，如果你的笔记靠空一行才断行，就改成 GitHub 风格。
 
@@ -58,7 +58,7 @@ Typora 把渲染后的视图当作编辑界面，保存时把 Markdown 写到磁
 
 ## 在哪里获取
 
-妙言的 Mac 版在 [github.com/tw93/MiaoYan](https://github.com/tw93/MiaoYan) 以 MIT 开源免费提供（也支持 `brew install --cask miaoyan`），[App Store](https://apps.apple.com/app/id6759252269) 通用版支持先下载试写 5 篇，¥88（美区 $12.99）一次买断解锁 Mac、iPhone 和 iPad，无订阅。更全面的编辑器对比见 [Mac 上怎么选 Markdown 编辑器](/zh/blog/markdown-editor-for-mac/)。
+妙言的 Mac 版在 [github.com/tw93/MiaoYan](https://github.com/tw93/MiaoYan) 以 MIT 开源免费提供（也支持 `brew install --cask miaoyan`），[App Store](https://apps.apple.com/app/id6759252269) 通用版支持先下载试写 5 篇，¥88（美区 $12.99）一次买断解锁 Mac、iPhone 和 iPad，无订阅。更全面的编辑器对比见 [Mac 上怎么选 Markdown 编辑器](/zh/blog/markdown-editor-for-mac/)，只看开源的可以读[开源 Markdown 编辑器怎么选](/zh/blog/open-source-markdown-editor-mac/)，Typora 和妙言的启动速度、内存占用在[六款编辑器的实测](/zh/blog/mac-markdown-editor-benchmark/)里有数字。
 
 ## 常见问题
 

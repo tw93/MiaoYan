@@ -26,9 +26,9 @@ csl: ieee.csl
 早期的共识协议给出了稳态负载下的延迟上界 [@lamport1998; @ongaro2014, pp. 4-6]。@knuth1984 [ch. 3] 分析了底层哈希表扩容代价，近期实测进一步压低了抖动方差 [-@chen2025]。
 ```
 
-Pandoc 的引用标记基本覆盖了学术写作里的四种高频句式：括号内单条或多条合并加页码定位写 `[@lamport1998; @ongaro2014, pp. 4-6]`，作者名字直接做句子主语的叙述式引用写 `@knuth1984 [ch. 3]`，前文刚提过作者名字只想补年份编号时加减号写 `[-@chen2025]`；参考文献默认生成在全文末尾，想放到附录之前只需在正文里留一个 `::: {#refs}` 块。
+[Pandoc 的引用标记](https://pandoc.org/MANUAL.html#citation-syntax)基本覆盖了学术写作里的四种高频句式：括号内单条或多条合并加页码定位写 `[@lamport1998; @ongaro2014, pp. 4-6]`，作者名字直接做句子主语的叙述式引用写 `@knuth1984 [ch. 3]`，前文刚提过作者名字只想补年份编号时加减号写 `[-@chen2025]`；参考文献默认生成在全文末尾，想放到附录之前只需在正文里留一个 `::: {#refs}` 块。
 
-平时用 Zotero 管文献的话，装上 Better BibTeX 插件就能把某个分类自动同步导出成项目目录里的 `refs.bib`。投稿被拒需要从作者年份制的 `apa.csl` 改成数字顺序制的 `ieee.csl` 或 `nature.csl`（直接去 Zotero Style Repository 下载），只要改掉 front matter 里 `csl:` 那一行再重跑一次构建就行，不用去正文里改几十处引用宏。妙言在预览和导出时会自动隐藏开头的 YAML front matter，同时把 `[@lamport1998]` 原样留在预览正文里，边写边核对引用键有没有拼错反而一目了然。
+平时用 Zotero 管文献的话，装上 [Better BibTeX 插件](https://retorque.re/zotero-better-bibtex/exporting/auto/)就能把某个分类自动同步导出成项目目录里的 `refs.bib`。投稿被拒需要从作者年份制的 `apa.csl` 改成数字顺序制的 `ieee.csl` 或 `nature.csl`（直接去 Zotero Style Repository 下载），只要改掉 front matter 里 `csl:` 那一行再重跑一次构建就行，不用去正文里改几十处引用宏。妙言在预览和导出时会自动隐藏开头的 YAML front matter，同时把 `[@lamport1998]` 原样留在预览正文里，边写边核对引用键有没有拼错反而一目了然。
 
 ## 在妙言里起草时直接能用的公式、脚注与字数统计
 
@@ -58,11 +58,11 @@ $$
 
 ### 自动剥离 front matter 的字数与字符统计
 
-投期刊摘要或写基金申请书经常卡死字数上限，Mac 上按 `⌥⌘I` 打开「显示简介」（iPhone 和 iPad 上点开「笔记信息」），妙言会先剥掉开头的 YAML front matter 并跳过 Markdown 语法标记，再统计字数（每个中日韩汉字计 1，连续拉丁字母或数字单词计 1）、非换行字符数、段落数以及按每分钟 300 字折算的阅读时长，`refs.bib` 路径和元数据键值不会掺进正文统计里添乱。遇到实验流程或方法分类图，直接敲 `/mermaid` 或 `/markmap` 加 `Tab` 就能离线画出图表，节点里面同样支持内嵌 KaTeX 公式。
+投期刊摘要或写基金申请书经常卡死字数上限，Mac 上按 `⌥⌘I` 打开“显示简介”（iPhone 和 iPad 上点开“笔记信息”），妙言会先剥掉开头的 YAML front matter 并跳过 Markdown 语法标记，再统计字数（每个中日韩汉字计 1，连续拉丁字母或数字单词计 1）、非换行字符数、段落数以及按每分钟 300 字折算的阅读时长，`refs.bib` 路径和元数据键值不会掺进正文统计里添乱。遇到实验流程或方法分类图，直接敲 `/mermaid` 或 `/markmap` 加 `Tab` 就能离线画出图表，节点里面同样支持内嵌 KaTeX 公式。
 
 ## 编译成合作者要的 Word 或投稿要的 PDF
 
-导师或合作者习惯在 Word 里开「修订」写批注时，在笔记所在目录跑一条 Pandoc 命令就能出稿：
+导师或合作者习惯在 Word 里开“修订”写批注时，在笔记所在目录跑一条 Pandoc 命令就能出稿：
 
 ```bash
 sed 's#](/i/#](i/#g' paper.md | \
@@ -81,7 +81,7 @@ sed 's#](/i/#](i/#g' paper.md | \
   -V CJKmainfont="Songti SC" -V papersize=a4 -V geometry:margin=25mm -o paper.pdf
 ```
 
-平时组会讲义或读书笔记不涉及 `.bib` 自动文献表的话，直接点妙言菜单「文件」>「导出」>「PDF」就能印出干净的 A4 文档，对比和分页技巧见[在 Mac 上把 Markdown 转成 PDF](/zh/blog/markdown-to-pdf-mac/)。
+平时组会讲义或读书笔记不涉及 `.bib` 自动文献表的话，直接点妙言菜单文件 > 导出 > PDF就能印出干净的文档，国内是 A4，对比和分页技巧见[在 Mac 上把 Markdown 转成 PDF](/zh/blog/markdown-to-pdf-mac/)。
 
 ## 什么时候该老老实实换回原生 LaTeX 或 Typst
 
@@ -95,7 +95,7 @@ sed 's#](/i/#](i/#g' paper.md | \
 
 ## 常见报错与排查办法
 
-1. 导出的文档里引用原样留下 `[@knuth1984]`，说明命令行漏写了 `--citeproc` 参数；变成加粗问号 `(**knuth1984?)` 说明 Citeproc 已经跑了，但 `refs.bib` 里找不到这个键，检查大小写拼写或确认 Zotero 已经重新导出了最新 `.bib` 文件。
+1. 导出的文档里引用原样留下 `[@knuth1984]`，说明命令行[漏写了](https://pandoc.org/MANUAL.html#option--citeproc) `--citeproc` 参数；变成加粗问号 `(**knuth1984?)` 说明 Citeproc 已经跑了，但 `refs.bib` 里找不到这个键，检查大小写拼写或确认 Zotero 已经重新导出了最新 `.bib` 文件。
 2. 妙言预览区允许超宽的 `$$...$$` 公式在各自容器里横向滚动，但纸面和 PDF 没有滚动条，导出前记得用 `\begin{aligned} ... \end{aligned}` 在等号处手动折行，避免右边被截断。
 3. 裸写的 `\begin{align}` 在妙言预览里会变成普通文字，因为数学预处理器只识别 `$...$`、`$$...$$`、`\(...\)` 和 `\[...\]` 四对定界符，把多行对齐统一写成包在 `$$...$$` 里面的 `aligned` 环境，妙言预览和 Pandoc 编译两边都能稳稳兼容。
 4. Pandoc 默认把 ```` ```mermaid ```` 当成代码围栏处理，不装 Lua 过滤器不会自己画图；需要走 Pandoc 出终稿时先把图导出成 PNG 或 SVG 引用，或者直接用妙言内置的 PDF 导出与网页端 [Markdown 转 Word](/zh/tools/markdown-to-word/) 工具，这两处都会自动把 Mermaid 渲染成清晰图片。

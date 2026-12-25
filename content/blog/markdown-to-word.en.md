@@ -6,7 +6,7 @@ The reliable way to turn Markdown into a Word file on the command line is Pandoc
 pandoc note.md -o note.docx
 ```
 
-Run it in the folder that holds the note, so the images it refers to can be found. Pandoc's manual says `--resource-path` defaults to the working directory, and that it matters only when Pandoc itself has to find an image, as it does when it writes a docx. If the images live elsewhere, list the folders with `--resource-path`, and include `.` yourself, because once the option is set the working directory is no longer searched unless you list it.
+Run it in the folder that holds the note, so the images it refers to can be found. [Pandoc's manual](https://pandoc.org/MANUAL.html#option--resource-path) says `--resource-path` defaults to the working directory, and that it matters only when Pandoc itself has to find an image, as it does when it writes a docx. If the images live elsewhere, list the folders with `--resource-path`, and include `.` yourself, because once the option is set the working directory is no longer searched unless you list it.
 
 Images pasted into MiaoYan are written as `/i/name.png`, with a leading slash, and Pandoc reads that as a path from the root of the disk, so it warns `Could not fetch resource` and puts the image's description in its place. Drop the slash on the way in, from the note's folder:
 
@@ -28,7 +28,7 @@ Pandoc does not draw a Word document from scratch. It fills a reference document
 
 [[figure:markdown-to-word|Two routes from a Markdown note to Word: Pandoc with a reference document writes a .docx directly, while MiaoYan's HTML export can be opened in a browser and pasted into Word, and its PDF export stays a fixed page.|Pandoc writes the .docx directly and takes its styles from the reference document; MiaoYan's HTML export can only be pasted into Word, and its PDF stays a fixed page.]]
 
-So the formatting is not in the Markdown. A `##` becomes a Heading 2 paragraph, a fenced code block becomes Source Code, and what those look like is whatever the reference document says. Math is not skipped either: the manual says TeX math in docx output is rendered as OMML, Word's own equation markup, so a formula arrives as an equation you can edit in Word.
+So the formatting is not in the Markdown. A `##` becomes a Heading 2 paragraph, a fenced code block becomes Source Code, and what those look like is whatever the reference document says. Math is not skipped either: the manual says TeX math in docx output is [rendered as OMML](https://pandoc.org/MANUAL.html#extension-tex_math_dollars), Word's own equation markup, so a formula arrives as an equation you can edit in Word.
 
 ## Set the fonts, especially for Chinese
 
@@ -48,7 +48,7 @@ The default `reference.docx` also carries page size and margins. If the converte
 MiaoYan's File > Export submenu has Word, HTML, Image, PDF and MiaoYan PPT PDF. Word is the one to use when the other person will edit; the rest suit a reader who needs the document as rendered.
 
 - **Word.** File > Export > Word builds the `.docx` from the rendered note, always in the light palette and with front matter left out. Headings, tables and code stay editable, KaTeX formulas become Word equations, and Mermaid and Markmap diagrams go in as pictures. There is no reference document to set, so when a house style is required, use Pandoc.
-- **PDF.** File > Export > PDF prints the preview onto a fixed A4 page and saves it in Downloads. Use it when the recipient only reads, or when diagrams must stay exactly as drawn. [Markdown to PDF on Mac](/blog/markdown-to-pdf-mac/) covers what it contains.
+- **PDF.** File > Export > PDF prints the preview onto your region's paper, US Letter in the US, Canada and Mexico and A4 elsewhere, and saves it in Downloads. Use it when the recipient only reads, or when diagrams must stay exactly as drawn. [Markdown to PDF on Mac](/blog/markdown-to-pdf-mac/) covers what it contains.
 - **HTML.** File > Export > HTML writes `Title.html`. Its styles and scripts load from MiaoYan's CDN and local images are embedded in the file, as described in [Markdown to HTML](/blog/markdown-to-html/). You can open it in a browser, select the content and paste it into Word, but what Word keeps from pasted HTML varies, so try it with your own note and check the result.
 - **Image.** Writes a PNG of the whole preview, which suits a single figure more than a document.
 - **Browser Markdown to Word.** When MiaoYan is not installed, paste the note into MiaoYan's [Markdown to Word tool](/tools/markdown-to-word/). Everything runs locally in your browser: headings, tables, blockquotes and code become native Word styles, `$...$` and `$$...$$` formulas convert into editable Word OMML equations, and Mermaid fenced blocks render into high-resolution images inside the document.
@@ -67,7 +67,7 @@ MiaoYan's File > Export submenu has Word, HTML, Image, PDF and MiaoYan PPT PDF. 
 
 For diagrams, MiaoYan renders Mermaid and Markmap in its preview and in PDF export, so one workable path is to save it as a picture and insert that, with the Mermaid source kept in the note. The [Mermaid live editor](/tools/mermaid-editor/) downloads one diagram as PNG or SVG, and [Markdown to Image](/tools/markdown-to-image/) turns a whole passage, table or callout included, into a single picture. PlantUML needs a network because the preview asks a PlantUML server for the SVG.
 
-Callouts lose their box. MiaoYan turns `> [!NOTE]` blockquotes into styled callouts in its preview. Pandoc's manual says its `alerts` extension supports GitHub-style Markdown alerts, and `--list-extensions` shows it on for `gfm` and off for Pandoc's own Markdown. With Pandoc 3.12.1, `-f gfm` turns the callout into a paragraph reading Note followed by the text, both in the First Paragraph style with no box or color, while Pandoc's own Markdown keeps a quote that starts with `[!NOTE]`.
+Callouts lose their box. MiaoYan turns `> [!NOTE]` blockquotes into styled callouts in its preview. Pandoc's manual says its `alerts` extension supports [GitHub-style Markdown alerts](https://pandoc.org/MANUAL.html#extension-alerts), and `--list-extensions` shows it on for `gfm` and off for Pandoc's own Markdown. With Pandoc 3.12.1, `-f gfm` turns the callout into a paragraph reading Note followed by the text, both in the First Paragraph style with no box or color, while Pandoc's own Markdown keeps a quote that starts with `[!NOTE]`.
 
 ## A short check after converting
 

@@ -21,7 +21,7 @@
 <meta property="og:description" content="把每场会议存成按日期排序的 .md 文件，配合精简四段式模板、[[项目]] 自动反向链接、妙言 todo: 过滤与 PDF 或 Word 导出。">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/meeting-notes-in-markdown.webp">
 <meta property="article:published_time" content="2026-11-29">
-<meta property="article:modified_time" content="2026-11-29">
+<meta property="article:modified_time" content="2026-12-25">
 <meta property="article:section" content="笔记管理">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -1507,7 +1507,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "用 Markdown 记会议纪要：命名、双链与待办跟进", "item": "https://miaoyan.app/zh/blog/meeting-notes-in-markdown/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/meeting-notes-in-markdown/#article", "headline": "用 Markdown 记会议纪要：命名、双链与待办跟进", "description": "把每场会议存成按日期排序的 .md 文件，配合精简四段式模板、[[项目]] 自动反向链接、妙言 todo: 过滤与 PDF 或 Word 导出。", "url": "https://miaoyan.app/zh/blog/meeting-notes-in-markdown/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/meeting-notes-in-markdown/", "datePublished": "2026-11-29", "dateModified": "2026-11-29", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/meeting-notes-in-markdown.webp", "timeRequired": "PT10M", "articleSection": "笔记管理", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "每场会单独建一个文件好，还是固定周会共用一个长文件好？", "acceptedAnswer": {"@type": "Answer", "text": "方案评审、跨部门对齐和故障复盘信息密度高，一场一个带日期的文件最好查；每周固定的一对一沟通如果每次只记三四行，单独建一篇 1-on-1 林工.md，每次在最上面加一个 ## 2026-11-29 二级标题倒序往下攒，翻上下文反而更连贯。"}}, {"@type": "Question", "name": "能在妙言的 Tab 快捷输入里自己加一个 /meeting 模板吗？", "acceptedAnswer": {"@type": "Answer", "text": "目前加不了，Tab 快捷输入 只内置了 /time、/table、/task、/fold、/mermaid 等九个固定片段；整篇自定义会议模板建议留一篇样板笔记按 ⌘D 复制，或者用系统键盘设置里的文本替换展开。"}}, {"@type": "Question", "name": "项目结项后把文件夹挪进归档目录，以前的会议双向链接会断吗？", "acceptedAnswer": {"@type": "Answer", "text": "不会，妙言的 [[双向链接]] 是按去掉后缀的笔记标题在全库范围匹配的，不绑定相对路径，只要文件还在同一个笔记库根目录底下且没改重名，挪进 Archive/ 照样能正常跳转和统计反向链接。"}}, {"@type": "Question", "name": "在 iPhone 上随手勾掉一条会议待办，回到 Mac 会自动同步吗？", "acceptedAnswer": {"@type": "Answer", "text": "只要你的笔记库放在 iCloud 云盘或其他同步目录里就会，iPhone 阅读页点一下复选框会直接把 .md 文件那一行改成 [x] 落盘，Mac 端监听到文件变化就会自动刷新。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "用 Markdown 记会议纪要：命名、双链与待办跟进", "item": "https://miaoyan.app/zh/blog/meeting-notes-in-markdown/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/meeting-notes-in-markdown/#article", "headline": "用 Markdown 记会议纪要：命名、双链与待办跟进", "description": "把每场会议存成按日期排序的 .md 文件，配合精简四段式模板、[[项目]] 自动反向链接、妙言 todo: 过滤与 PDF 或 Word 导出。", "url": "https://miaoyan.app/zh/blog/meeting-notes-in-markdown/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/meeting-notes-in-markdown/", "datePublished": "2026-11-29", "dateModified": "2026-12-25", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/meeting-notes-in-markdown.webp", "timeRequired": "PT10M", "articleSection": "笔记管理", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "Thing", "name": "Markdown", "sameAs": "https://daringfireball.net/projects/markdown/"}, "mentions": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "每场会单独建一个文件好，还是固定周会共用一个长文件好？", "acceptedAnswer": {"@type": "Answer", "text": "方案评审、跨部门对齐和故障复盘信息密度高，一场一个带日期的文件最好查；每周固定的一对一沟通如果每次只记三四行，单独建一篇 1-on-1 林工.md，每次在最上面加一个 ## 2026-11-29 二级标题倒序往下攒，翻上下文反而更连贯。"}}, {"@type": "Question", "name": "能在妙言的快捷输入里自己加一个 /meeting 模板吗？", "acceptedAnswer": {"@type": "Answer", "text": "目前加不了，快捷输入只内置了 /time、/table、/task、/fold、/mermaid 等九个固定片段；整篇自定义会议模板建议留一篇样板笔记按 ⌘D 复制，或者用系统键盘设置里的文本替换展开。"}}, {"@type": "Question", "name": "项目结项后把文件夹挪进归档目录，以前的会议双向链接会断吗？", "acceptedAnswer": {"@type": "Answer", "text": "不会，妙言的 [[双向链接]] 是按去掉后缀的笔记标题在全库范围匹配的，不绑定相对路径，只要文件还在同一个笔记库根目录底下且没改重名，挪进 Archive/ 照样能正常跳转和统计反向链接。"}}, {"@type": "Question", "name": "在 iPhone 上随手勾掉一条会议待办，回到 Mac 会自动同步吗？", "acceptedAnswer": {"@type": "Answer", "text": "只要你的笔记库放在 iCloud 云盘或其他同步目录里就会，iPhone 阅读页点一下复选框会直接把 .md 文件那一行改成 [x] 落盘，Mac 端监听到文件变化就会自动刷新。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1543,7 +1543,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
     设计规范.md
     API v2.md
 </code></pre>
-<p>平时跨项目协作多的话，所有会议统一放进一个 <code>Meetings/</code> 文件夹最省事，反正正文里的 <code>[[设计规范]]</code> 和 <code>#design</code> 已经把项目关系串起来了；如果某个客户或产品线以后要整包移交，把会议文件直接放在对应项目的子文件夹里更清爽。在 Mac 版妙言里点开菜单栏「视图」&gt;「排序方式」，选「标题」加「降序」，最新的会议就永远固定在最上面，不会因为回头补勾了一个旧待办就把三个月前的老纪要顶到列表第一行；这套日期命名和<a href="/zh/blog/daily-notes-markdown/">用 Markdown 写每日笔记</a>是同一个路子。</p>
+<p>平时跨项目协作多的话，所有会议统一放进一个 <code>Meetings/</code> 文件夹最省事，反正正文里的 <code>[[设计规范]]</code> 和 <code>#design</code> 已经把项目关系串起来了；如果某个客户或产品线以后要整包移交，把会议文件直接放在对应项目的子文件夹里更清爽。在 Mac 版妙言里点开菜单栏视图 &gt; 排序方式，选“标题”加“降序”，最新的会议就永远固定在最上面，不会因为回头补勾了一个旧待办就把三个月前的老纪要顶到列表第一行；这套日期命名和<a href="/zh/blog/daily-notes-markdown/">用 Markdown 写每日笔记</a>是同一个路子。</p>
 <h2 id="模板只留四块别让空标题把习惯拖垮">模板只留四块，别让空标题把习惯拖垮</h2>
 <p>塞满十来个空栏目的会议模板通常坚持不过两周，真正过一周还会翻回来看的只有四块内容：</p>
 <pre><code class="language-markdown">---
@@ -1565,19 +1565,19 @@ tags: [design, checkout]
 - [ ] @阿森：在 iOS 模拟器重跑对比度检查（2026-12-03）
 </code></pre>
 <p>文件开头的 YAML front matter 在妙言预览和导出 PDF、图片时会自动隐藏，但里面的 <code>tags: [design, checkout]</code> 依然会被 <code>#design</code> 和 <code>#checkout</code> 搜索索引收进去；把 <code>@负责人</code> 和截止日期直接写进 <code>- [ ]</code> 同一行，之后不管是应用内搜待办还是终端里跑 <code>rg</code>，单看这一行就能知道谁在什么时候要交什么活。</p>
-<h2 id="开会时用-tab-快捷输入搭积木整篇模板靠副本复用">开会时用 Tab 快捷输入搭积木，整篇模板靠副本复用</h2>
-<p>在 Mac 版妙言编辑器里，菜单栏「格式」&gt;「Tab 快捷输入」列出了九个内置片段，输入斜杠加指令名（行首直接敲指令名不带斜杠也行）再按 <code>Tab</code> 就能原地展开，开会速记时最常用的是这四个：</p>
+<h2 id="开会时用快捷输入搭积木整篇模板靠副本复用">开会时用快捷输入搭积木，整篇模板靠副本复用</h2>
+<p>在 Mac 版妙言编辑器里，格式菜单的快捷输入里列出了九个内置片段，输入斜杠加指令名（行首直接敲指令名不带斜杠也行）再按 <code>Tab</code> 就能原地展开，开会速记时最常用的是这四个：</p>
 <ul>
 <li>输入 <code>/time</code> 再按 <code>Tab</code>，直接插入 <code>yyyy-MM-dd HH:mm:ss</code> 格式的当前时间，记临时讨论节点很顺手。</li>
 <li>输入 <code>/task</code> 再按 <code>Tab</code>，插入三行任务列表模板并自动选中第一项占位文字，直接打字就能覆盖；在待办行末尾按一次回车会自动续上下一行 <code>- [ ]</code>，在空的复选框上再按一次回车就退回普通段落。</li>
 <li>输入 <code>/table</code> 再按 <code>Tab</code>，生成三列 Markdown 表格并选中第一列标题，比对方案优劣或排期时按 <code>Tab</code> 和 <code>⇧Tab</code> 就能在单元格之间跳，编辑器还会自动把各列竖线对齐显示，不用自己数空格。</li>
 <li>输入 <code>/fold</code> 再按 <code>Tab</code>，插入 <code>&lt;details&gt;</code> 折叠块，适合把冗长的报错日志或聊天记录原文收在底下，不抢上面结论的视线。</li>
 </ul>
-<p>需要说明白的是，<code>Tab 快捷输入</code> 目前提供的是这九个固定内置指令（外加 <code>/img</code>、<code>/video</code>、<code>/markmap</code>、<code>/mermaid</code> 和 <code>/plantuml</code>），不支持在设置里自定义 <code>/meeting</code> 这样的私人模板。想要整篇会议骨架一键出来，可以在库里留一篇叫 <code>会议模板</code> 的笔记，开会前按 <code>⌘D</code>（「文件」&gt;「制作副本」）复制一份，再按 <code>⌘R</code> 重命名成当天日期加主题；或者在 macOS「系统设置」&gt;「键盘」&gt;「文本替换」里配一条短语展开。</p>
+<p>需要说明白的是，快捷输入目前提供的是这九个固定内置指令（外加 <code>/img</code>、<code>/video</code>、<code>/markmap</code>、<code>/mermaid</code> 和 <code>/plantuml</code>），不支持在设置里自定义 <code>/meeting</code> 这样的私人模板。想要整篇会议骨架一键出来，可以在库里留一篇叫 <code>会议模板</code> 的笔记，开会前按 <code>⌘D</code>（文件 &gt; 制作副本）复制一份，再按 <code>⌘R</code> 重命名成当天日期加主题；或者在 macOS系统设置 &gt; 键盘 &gt; 文本替换里配一条短语展开。</p>
 <h2 id="用双向链接把项目主笔记变成自动汇总台">用双向链接把项目主笔记变成自动汇总台</h2>
 <p>按文件夹分类总得逼你二选一，但一场线上故障复盘往往同时牵扯两个业务模块和一份架构方案，在会议纪要开头写上 <code>[[设计规范]]</code> 和 <code>[[结账改版]]</code>，不用复制文件就能把几条线同时挂上。</p>
 <p>在妙言编辑器里敲下 <code>[[</code> 时，光标旁会实时弹出笔记库里的标题补全列表，按上下方向键挑中后敲回车或 <code>Tab</code> 就能补全；想直接跳到项目文档的某一节可以写 <code>[[设计规范#色值表]]</code>，想换个简短显示名可以写 <code>[[设计规范|规范文档]]</code>。</p>
-<p>妙言启动时会扫描整个笔记库建立内存级的双向链接索引，每次保存笔记都会实时更新出入链关系。打开 <code>设计规范.md</code> 按 <code>⌥⌘I</code>（Mac 上的「显示简介」，iPhone 和 iPad 上点开「笔记信息」），在字数、字符数、段落数和预计阅读时间下方，「反向链接」一栏会完整列出所有提过 <code>[[设计规范]]</code> 的会议纪要，点任意一行直接跳过去看当时的上下文；要是哪天在妙言里给 <code>设计规范</code> 改了名，所有旧会议纪要里的 <code>[[设计规范]]</code> 也会自动跟着改写，具体规则可以看 <a href="/zh/blog/wikilinks-and-backlinks/">Markdown 笔记里的 Wikilink 与反向链接</a>。</p>
+<p>妙言启动时会扫描整个笔记库建立内存级的双向链接索引，每次保存笔记都会实时更新出入链关系。打开 <code>设计规范.md</code> 按 <code>⌥⌘I</code>（Mac 上的“显示简介”，iPhone 和 iPad 上点开“笔记信息”），在字数、字符数、段落数和预计阅读时间下方，“反向链接”一栏会完整列出所有提过 <code>[[设计规范]]</code> 的会议纪要，点任意一行直接跳过去看当时的上下文；要是哪天在妙言里给 <code>设计规范</code> 改了名，所有旧会议纪要里的 <code>[[设计规范]]</code> 也会自动跟着改写，具体规则可以看 <a href="/zh/blog/wikilinks-and-backlinks/">Markdown 笔记里的 Wikilink 与反向链接</a>。</p>
 <h2 id="跨几十场会议追回还没做完的待办">跨几十场会议追回还没做完的待办</h2>
 <p>行动项散在几十个按日期命名的文件里，下次例会前怎么一秒钟收拢是成败关键。Mac 上按 <code>⌘/</code> 跳进搜索框（iPhone 和 iPad 上切到搜索页），直接用结构化条件过滤：</p>
 <ul>
@@ -1589,9 +1589,9 @@ tags: [design, checkout]
 <h2 id="把纪要转成-pdfword-或长图发给同事">把纪要转成 PDF、Word 或长图发给同事</h2>
 <p>参会同事不一定装了 Markdown 编辑器，会后发纯文本源码过去阅读体验不好，按接收场景挑下面三种方式就行：</p>
 <ol>
-<li>在 Mac 上选中笔记点「文件」&gt;「导出」&gt;「PDF」（列表焦点下按 <code>⌃⇧P</code>），妙言会自动剥掉开头的 front matter，把排好版的表格和离线 Mermaid 图印成标准 A4 文档存进「下载」目录。</li>
-<li>打开妙言网页端的 <a href="/zh/tools/markdown-to-word/">Markdown 转 Word</a> 在线工具，把 <code>.md</code> 文件拖进去点下载，全程在浏览器本地生成 <code>.docx</code>，各级标题会映射成 Word 原生标题样式，<code>- [ ]</code> 变成能在 Word 里继续打勾的复选框，Mermaid 流程图也会渲染成两倍清晰度的内嵌图片。</li>
-<li>想往微信、飞书或 Slack 群里贴一张一眼看完的决议卡，Mac 上可以用「文件」&gt;「导出」&gt;「图片」（<code>⌃⇧I</code>），或者贴进网页端的 <a href="/zh/tools/markdown-to-image/">Markdown 转图片</a> 工具，默认按 <code>375px</code> 手机阅读宽度以三倍清晰度输出 <code>1125px</code> 宽的长 PNG，手机点开不用来回缩放。</li>
+<li>在 Mac 上选中笔记点文件 &gt; 导出 &gt; PDF（列表焦点下按 <code>⌃⇧P</code>），妙言会自动剥掉开头的 front matter，把排好版的表格和离线 Mermaid 图印成 PDF 存进“下载”目录。</li>
+<li>对方要改的话，点文件菜单的导出，选 Word（快捷键 <code>⌃⇧W</code>），直接得到带标题、表格、代码块和图片的 <code>.docx</code>。手边没有 Mac 版时，打开妙言网页端的 <a href="/zh/tools/markdown-to-word/">Markdown 转 Word</a> 在线工具，把 <code>.md</code> 文件拖进去点下载，全程在浏览器本地生成 <code>.docx</code>，各级标题会映射成 Word 原生标题样式，<code>- [ ]</code> 变成能在 Word 里继续打勾的复选框，Mermaid 流程图也会渲染成两倍清晰度的内嵌图片。</li>
+<li>想往微信、飞书或 Slack 群里贴一张一眼看完的决议卡，Mac 上可以用文件 &gt; 导出 &gt; 图片（<code>⌃⇧I</code>），或者贴进网页端的 <a href="/zh/tools/markdown-to-image/">Markdown 转图片</a> 工具，默认按 <code>375px</code> 手机阅读宽度以三倍清晰度输出 <code>1125px</code> 宽的长 PNG，手机点开不用来回缩放。</li>
 </ol>
 <h2 id="容易踩的坑与工具边界">容易踩的坑与工具边界</h2>
 <ul>
@@ -1603,8 +1603,8 @@ tags: [design, checkout]
 <h2 id="常见问题">常见问题</h2>
 <h3 id="每场会单独建一个文件好还是固定周会共用一个长文件好">每场会单独建一个文件好，还是固定周会共用一个长文件好？</h3>
 <p>方案评审、跨部门对齐和故障复盘信息密度高，一场一个带日期的文件最好查；每周固定的一对一沟通如果每次只记三四行，单独建一篇 <code>1-on-1 林工.md</code>，每次在最上面加一个 <code>## 2026-11-29</code> 二级标题倒序往下攒，翻上下文反而更连贯。</p>
-<h3 id="能在妙言的-tab-快捷输入里自己加一个-meeting-模板吗">能在妙言的 Tab 快捷输入里自己加一个 <code>/meeting</code> 模板吗？</h3>
-<p>目前加不了，<code>Tab 快捷输入</code> 只内置了 <code>/time</code>、<code>/table</code>、<code>/task</code>、<code>/fold</code>、<code>/mermaid</code> 等九个固定片段；整篇自定义会议模板建议留一篇样板笔记按 <code>⌘D</code> 复制，或者用系统键盘设置里的文本替换展开。</p>
+<h3 id="能在妙言的快捷输入里自己加一个-meeting-模板吗">能在妙言的快捷输入里自己加一个 <code>/meeting</code> 模板吗？</h3>
+<p>目前加不了，快捷输入只内置了 <code>/time</code>、<code>/table</code>、<code>/task</code>、<code>/fold</code>、<code>/mermaid</code> 等九个固定片段；整篇自定义会议模板建议留一篇样板笔记按 <code>⌘D</code> 复制，或者用系统键盘设置里的<a href="https://support.apple.com/zh-cn/guide/mac-help/mh35735/mac" target="_blank" rel="noopener">文本替换</a>展开。</p>
 <h3 id="项目结项后把文件夹挪进归档目录以前的会议双向链接会断吗">项目结项后把文件夹挪进归档目录，以前的会议双向链接会断吗？</h3>
 <p>不会，妙言的 <code>[[双向链接]]</code> 是按去掉后缀的笔记标题在全库范围匹配的，不绑定相对路径，只要文件还在同一个笔记库根目录底下且没改重名，挪进 <code>Archive/</code> 照样能正常跳转和统计反向链接。</p>
 <h3 id="在-iphone-上随手勾掉一条会议待办回到-mac-会自动同步吗">在 iPhone 上随手勾掉一条会议待办，回到 Mac 会自动同步吗？</h3>

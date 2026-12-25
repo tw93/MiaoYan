@@ -23,8 +23,8 @@ Canonical pricing and licensing facts for MiaoYan, a native Swift Markdown noteb
 - Bundled KaTeX 0.16.47 math and `\ce` chemistry (`mhchem`), `==highlights==`, inline footnote popovers, `[!NOTE]` GitHub alerts
 - Mermaid, PlantUML, and Markmap diagrams
 - `[[wikilinks]]` with live completion, clickable backlinks (`⌘⌥I`), and automatic incoming link updates on rename
-- Full-text search plus `#tag` and `todo:` structured filters, per-note version history, and Clean Typography (`⌘⇧L`)
-- Word (`.docx`), HTML, PDF, and PNG export, Markdown PPT slides (`---` separator), Finder Quick Look preview, native Notion/Roam `.zip` import, local `i/` images or native S3 / Cloudflare R2 image upload, and the `miao` CLI + Agent Skill
+- Full-text search plus `#tag` and `todo:` structured filters, Quick Open by title (`⇧⌘O` on the Mac), a table of contents that can stay docked beside the text, per-note version history, and one-key formatting (`⌘⇧L`)
+- Word (`.docx`), HTML, PDF, and PNG export, Markdown PPT slides (`---` separator), Finder Quick Look preview, native Notion, Roam Research and Logseq `.zip` import on the Mac, local `i/` images or native S3 / Cloudflare R2 image upload, and the `miao` CLI + Agent Skill
 
 ## Links & Comparisons
 

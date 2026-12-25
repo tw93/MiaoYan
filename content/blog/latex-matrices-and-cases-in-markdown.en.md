@@ -2,7 +2,7 @@ Write multi-row LaTeX structures inside a `$$...$$` display block, separate colu
 
 ## Matrix environments and bracket styles
 
-KaTeX supports the six standard `amsmath` matrix environments out of the box. Every one of them centers its columns by default and sizes its outer delimiters to the height of the grid, so you do not need `\left` and `\right` around a basic matrix.
+[KaTeX supports](https://katex.org/docs/supported.html) the six standard `amsmath` matrix environments out of the box. Every one of them centers its columns by default and sizes its outer delimiters to the height of the grid, so you do not need `\left` and `\right` around a basic matrix.
 
 ```markdown
 $$
@@ -27,7 +27,7 @@ $$
 | `vmatrix` | Single vertical bars | Determinants |
 | `Vmatrix` | Double vertical bars | Matrix norms |
 
-When a matrix mixes positive and negative entries, centered columns look ragged because minus signs push digits right. KaTeX supports the `mathtools` starred variants (`pmatrix*`, `bmatrix*`, and the rest), which take `[l]`, `[c]`, or `[r]` to align columns:
+When a matrix mixes positive and negative entries, centered columns look ragged because minus signs push digits right. KaTeX supports the `mathtools` [starred variants](https://katex.org/docs/supported.html) (`pmatrix*`, `bmatrix*`, and the rest), which take `[l]`, `[c]`, or `[r]` to align columns:
 
 ```markdown
 $$
@@ -128,7 +128,7 @@ Two differences explain why `aligned` inside `$$...$$` beats `\begin{align}...\e
 
 ## Why double backslashes break in plain CommonMark
 
-When a three-row matrix collapses onto one horizontal line, the cause sits between the Markdown parser and TeX. In CommonMark, a backslash before ASCII punctuation is an escape, turning `\\` into a single `\` in HTML. To KaTeX or MathJax, `\` before a space or newline is a control space rather than a row break. On pipelines that parse Markdown before finding math, writers had to type `\\\\` at the end of every row or put `$$` on separate lines to hit a block-math rule.
+When a three-row matrix collapses onto one horizontal line, the cause sits between the Markdown parser and TeX. In CommonMark, [a backslash before ASCII punctuation is an escape](https://spec.commonmark.org/0.31.2/#backslash-escapes), turning `\\` into a single `\` in HTML. To KaTeX or MathJax, `\` before a space or newline is a control space rather than a row break. On pipelines that parse Markdown before finding math, writers had to type `\\\\` at the end of every row or put `$$` on separate lines to hit a block-math rule.
 
 MiaoYan avoids `\\\\` with its `protectMarkdownMath` pre-pass before `cmark-gfm` runs. After masking code blocks and inline code, it locates balanced math delimiters and encodes formula characters so `\\`, `\{`, `\}`, `_`, and `|` survive Markdown untouched. It also marks internal newlines so matrices and `cases` render identically under both Line Breaks modes (`⌘,`, Editor tab: Every Newline or GitHub Style).
 

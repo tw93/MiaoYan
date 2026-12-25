@@ -1536,7 +1536,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <p>Logseq 作为开源、本地优先的 Roam 替代品口碑一直不错，但真正拿来长期写文档时，有三个问题很常见：</p>
 <ul>
 <li><strong>大纲语法混进纯文本文件。</strong> 每段话都带缩进圆点，还经常夹着 <code>id::</code>、<code>collapsed::</code> 这类内部属性行，放到别的编辑器、GitHub 或静态博客里时，往往得先洗一遍格式。</li>
-<li><strong>对数据库化转型的顾虑。</strong> Logseq 为了性能和同步在推进数据库图谱架构；不少当初专门为了“打开访达就是干净 <code>.md</code> 文件”而来的人，更希望工具一直只读写纯文本 Markdown。</li>
+<li><strong>对数据库化转型的顾虑。</strong> Logseq 为了性能和同步在推进<a href="https://github.com/logseq/logseq" target="_blank" rel="noopener">数据库图谱架构</a>；不少当初专门为了“打开访达就是干净 <code>.md</code> 文件”而来的人，更希望工具一直只读写纯文本 Markdown。</li>
 <li><strong>Electron 和原生应用的差别。</strong> 如果你主力设备本来就是 Mac、iPhone 和 iPad，原生 Swift 应用不用自带一套浏览器内核，也能直接接上 iCloud 云盘、访达空格快速预览和跨设备接力。</li>
 </ul>
 <h2 id="从-logseq-搬进妙言哪些能直接保留">从 Logseq 搬进妙言，哪些能直接保留</h2>
@@ -1544,7 +1544,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <li><strong>本地 <code>.md</code> 文件夹。</strong> 把 <code>pages/</code> 和 <code>journals/</code> 放进本地目录或 iCloud 云盘，妙言直接读取。见 <a href="/zh/blog/local-first-markdown-notes/">本地优先的 Markdown 笔记</a>。</li>
 <li><strong>双链与反向链接。</strong> 支持 <code>[[标题]]</code>、<code>[[标题|别名]]</code>、<code>[[标题#小节]]</code>、输入 <code>[[</code> 实时补全、妙言内改名自动同步入链，按 <code>⌘⌥I</code> 打开文档信息就能点开反向链接跳转。见 <a href="/zh/blog/wikilinks-and-backlinks/">Markdown 笔记里的 Wikilink 与反向链接</a>。</li>
 <li><strong>搜索与任务管理。</strong> 支持全文搜索、<code>#标签</code> 筛选同时索引正文与 YAML <code>tags:</code>，以及 <code>todo:</code> 过滤未完成复选框。</li>
-<li><strong>内置渲染与导出。</strong> 按 <code>⌘\</code> 左右分栏实时预览，支持 KaTeX 数学与化学公式、Mermaid / PlantUML / Markmap 导图、按 <code>⌘4</code> 进入 PPT 模式，以及直接导出 <code>.docx</code> 格式 Word、PDF、HTML 和长图。</li>
+<li><strong>内置渲染与导出。</strong> 按 <code>⌘\</code> 左右分栏实时预览，支持 KaTeX 数学与化学公式、Mermaid / PlantUML / Markmap 导图、按 <code>⌥⌘P</code> 进入 PPT 模式，以及直接导出 <code>.docx</code> 格式 Word、PDF、HTML 和长图。</li>
 <li><strong>Mac、iPhone 与 iPad 三端原生。</strong> Mac 版在 GitHub 上 MIT 开源免费，App Store 一次买断覆盖三端，直接走 iCloud 同步，不收额外同步订阅费。</li>
 </ul>
 <h2 id="哪些功能会留在-logseq">哪些功能会留在 Logseq</h2>
@@ -1559,8 +1559,8 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <h2 id="如何把-logseq-目录迁进妙言">如何把 Logseq 目录迁进妙言</h2>
 <ol>
 <li><strong>先在访达里复制一份副本。</strong> 在副本上操作，原图谱完全不动。</li>
-<li><strong>清理 Logseq 专有语法。</strong> 这一步不是必须，但洗一遍会干净很多。把单篇 <code>.md</code> 或打包后的 <code>pages/</code>、<code>journals/</code> 压缩包拖进浏览器本地运行的 <a href="/zh/tools/notes-to-markdown/">Roam / Notion 转标准 Markdown 工具</a>，自动删掉 <code>id::</code>、<code>collapsed::</code> 属性行，把 <code>TODO</code>、<code>DOING</code>、<code>DONE</code> 转成标准 <code>- [ ]</code> / <code>- [x]</code>，也能按需把顶层大纲圆点展平成普通段落。</li>
-<li><strong>检查日记文件名。</strong> Logseq 默认用下划线命名日记，比如 <code>2026_12_13.md</code>，妙言可以直接打开；如果想和标准 ISO 日期统一，改成 <code>2026-12-13.md</code> 更清爽，见 <a href="/zh/blog/daily-notes-markdown/">用普通 Markdown 文件写每日笔记</a>。</li>
+<li><strong>清理 Logseq 专有语法。</strong> 这一步不是必须，但洗一遍会干净很多。在 Mac 上把图谱副本里的 <code>pages/</code>、<code>journals/</code> 和 <code>assets/</code> 打包成 <code>.zip</code>，点妙言文件菜单里的导入选它，笔记里有 <code>id::</code>、<code>collapsed::</code> 这类 Logseq 属性时，导入就会一并清理好，第 4 步也不用做了。不想装应用的话，把单篇 <code>.md</code> 或打包后的 <code>pages/</code>、<code>journals/</code> 压缩包拖进浏览器本地运行的 <a href="/zh/tools/notes-to-markdown/">Roam / Notion 转标准 Markdown 工具</a>，自动删掉 <code>id::</code>、<code>collapsed::</code> 属性行，把 <code>TODO</code>、<code>DOING</code>、<code>DONE</code> 转成标准 <code>- [ ]</code> / <code>- [x]</code>，也能按需把顶层大纲圆点展平成普通段落。</li>
+<li><strong>检查日记文件名。</strong> Logseq 默认<a href="https://github.com/logseq/logseq/blob/0.10.15/src/main/frontend/date.cljs" target="_blank" rel="noopener">用下划线命名日记</a>，比如 <code>2026_12_13.md</code>，妙言可以直接打开；如果想和标准 ISO 日期统一，改成 <code>2026-12-13.md</code> 更清爽，见 <a href="/zh/blog/daily-notes-markdown/">用普通 Markdown 文件写每日笔记</a>。</li>
 <li><strong>把妙言指向新文件夹。</strong> 按 <code>⌘,</code> 打开设置，点笔记位置旁的更改选中副本文件夹，重启即可。</li>
 </ol>
 <h2 id="并排对照">并排对照</h2>
@@ -1625,7 +1625,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
   </aside>
   <nav class="blog-related" aria-labelledby="blog-related-title">
     <h2 class="blog-related-title" id="blog-related-title">继续阅读</h2>
-    <ul class="blog-related-list"><li><a href="/zh/blog/local-first-markdown-notes/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">本地优先的 Markdown 笔记怎么管</span><span class="blog-related-meta">约 8 分钟</span></a></li><li><a href="/zh/blog/roam-research-alternative-mac/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">Mac 上的 Roam Research 轻量替代品：回归本地 Markdown 双链笔记</span><span class="blog-related-meta">约 7 分钟</span></a></li><li><a href="/zh/blog/notion-alternative-mac/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">Mac 上的 Notion 本地 Markdown 替代品：离线快写的妙言</span><span class="blog-related-meta">约 7 分钟</span></a></li></ul>
+    <ul class="blog-related-list"><li><a href="/zh/blog/local-first-markdown-notes/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">本地优先的 Markdown 笔记怎么管</span><span class="blog-related-meta">约 8 分钟</span></a></li><li><a href="/zh/blog/roam-research-alternative-mac/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">Mac 上的 Roam Research 轻量替代品：回归本地 Markdown 双链笔记</span><span class="blog-related-meta">约 7 分钟</span></a></li><li><a href="/zh/blog/notion-alternative-mac/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">Mac 上的 Notion 本地 Markdown 替代品：离线快写的妙言</span><span class="blog-related-meta">约 8 分钟</span></a></li></ul>
   </nav>
 </main>
 </div>

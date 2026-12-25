@@ -16,7 +16,7 @@ Roam Research 带火了每日笔记、`[[页面双链]]`、块级引用和侧边
 - **纯本地 `.md` 文件夹。** 每篇笔记就是普通 `.md`、`.markdown` 或 `.txt` 文件。把文件夹放在 iCloud 云盘里，iPhone 和 iPad 版妙言打开的是同一份文件，也支持三端接力 Handoff。见 [本地优先的 Markdown 笔记](/zh/blog/local-first-markdown-notes/)。
 - **双链与反向链接。** 输入 `[[` 弹出全库实时标题补全，支持 `[[标题]]`、`[[标题|别名]]` 与 `[[标题#小节]]`；在妙言里重命名笔记会自动更新所有入链；按 `⌘⌥I` 打开文档信息就能直接点开反向链接。见 [Markdown 笔记里的 Wikilink 与反向链接](/zh/blog/wikilinks-and-backlinks/)。
 - **快速搜索与待办筛选。** 除了全文检索，还支持 `#标签` 同时匹配正文里的 `#标签` 和 YAML front matter 里的 `tags:`，也支持用 `todo:` 筛出未完成任务。
-- **内置预览与多格式导出。** 按 `⌘\` 打开左右分栏实时预览，支持 KaTeX 数学与 `\ce` 化学公式、Mermaid / PlantUML / Markmap 图表、`==高亮==`、GitHub 风格提示块、按 `⌘4` 进入 PPT 演示模式、访达空格快速预览，也能直接导出 `.docx` 格式 Word、PDF、HTML 和长图。
+- **内置预览与多格式导出。** 按 `⌘\` 打开左右分栏实时预览，支持 KaTeX 数学与 `\ce` 化学公式、Mermaid / PlantUML / Markmap 图表、`==高亮==`、GitHub 风格提示块、按 `⌥⌘P` 进入 PPT 演示模式、访达空格快速预览，也能直接导出 `.docx` 格式 Word、PDF、HTML 和长图。
 - **终端和 AI Agent 直接读写。** 所有笔记都是本地纯文本，自带的 `miao` 命令行工具和各类本地 AI 编程助手都能直接读取和检索。
 
 ## 妙言刻意不做的东西
@@ -33,9 +33,9 @@ Roam Research 带火了每日笔记、`[[页面双链]]`、块级引用和侧边
 ## 如何从 Roam Research 导出并迁入妙言
 
 1. **在 Roam 里导出 Markdown。** 点图谱右上角的 `•••` 菜单，选择 **Export All**，格式选 **Markdown** 下载 `.zip` 压缩包，顺手再导一份 JSON 留作原始备份更稳妥。
-2. **清理 Roam 专有语法。** Roam 导出的 Markdown 里混着 `{{[[TODO]]}}`、`{{[[DONE]]}}`、`#[[多词标签]]`、`^^高亮^^`、像 `January 2nd, 2026.md` 这样的英文日期文件名，以及全篇顶层圆点缩进。把导出的 `.zip` 或单篇 `.md` 直接拖进妙言官网的 [Roam / Notion 转标准 Markdown 工具](/zh/tools/notes-to-markdown/)，全程在浏览器本地跑，不上传服务器，一次把日期文件名改成 `YYYY-MM-DD.md`、转好任务框和高亮，并统计残留的 `((块引用))` 和 Firebase 云端图片链接。
+2. **清理 Roam 专有语法。** Roam 导出的 Markdown 里混着 `{{[[TODO]]}}`、`{{[[DONE]]}}`、`#[[多词标签]]`、`^^高亮^^`、像 `January 2nd, 2026.md` 这样的英文日期文件名，以及全篇顶层圆点缩进。在 Mac 上最省事的是点妙言文件菜单里的导入，直接选这个 `.zip`，这些都会转好，笔记放进单独的一个文件夹，第 4 步就不用做了。想先清理再决定放哪，或者想看看还剩哪些要手动处理，就把导出的 `.zip` 或单篇 `.md` 直接拖进妙言官网的 [Roam / Notion 转标准 Markdown 工具](/zh/tools/notes-to-markdown/)，全程在浏览器本地跑，不上传服务器，一次把日期文件名改成 `YYYY-MM-DD.md`、转好任务框和高亮，并统计残留的 `((块引用))` 和 Firebase 云端图片链接。
 3. **停订前先保存云端图片。** Roam 里直接上传的图片存在 `firebasestorage.googleapis.com`，退订后外链可能失效。工具提示检测到 Firebase 链接时，记得把需要的图片下载到笔记旁边的 `i/` 目录里。
-4. **用妙言打开清理后的文件夹。** 把下载的干净 `.zip` 解压到笔记目录，比如 iCloud 云盘里，在妙言里按 `⌘,` 打开设置，点「笔记位置」旁的「更改」选中该文件夹，重启即可。
+4. **用妙言打开清理后的文件夹。** 把下载的干净 `.zip` 解压到笔记目录，比如 iCloud 云盘里，在妙言里按 `⌘,` 打开设置，点“笔记位置”旁的“更改”选中该文件夹，重启即可。
 
 迁入后如果想延续每天一篇日志的习惯，可以参考 [用普通 Markdown 文件写每日笔记](/zh/blog/daily-notes-markdown/)。
 
@@ -58,7 +58,7 @@ Mac 版在 [GitHub](https://github.com/tw93/MiaoYan) 以 MIT 协议开源免费�
 
 ### 妙言能直接打开 Roam Research 导出的 Markdown 吗？
 
-可以，妙言直接读取任何 `.md` 文件夹。不过先过一遍浏览器本地运行的 [Roam / Notion 转标准 Markdown 工具](/zh/tools/notes-to-markdown/) 会省心很多，能把 `{{[[TODO]]}}`、`^^高亮^^`、`#[[标签]]` 和英文日期文件名一次整理干净。
+可以，在 Mac 上点文件菜单里的导入，选 Roam 导出的 `.zip` 就行，任务框、高亮、标签和日期文件名会一起转好，已经解压的 `.md` 文件夹也能直接打开。不想装应用、只要干净的文件，就用浏览器本地运行的 [Roam / Notion 转标准 Markdown 工具](/zh/tools/notes-to-markdown/)，它能把 `{{[[TODO]]}}`、`^^高亮^^`、`#[[标签]]` 和英文日期文件名一次整理干净。
 
 ### 取消 Roam 订阅后，以前上传的图片还会显示吗？
 

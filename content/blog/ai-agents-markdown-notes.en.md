@@ -81,7 +81,7 @@ The skill is a set of instructions, not a plugin that connects to the app. It te
 
 Next to `SKILL.md`, `skills/miaoyan/agents/openai.yaml` holds a display name, a short description and a default prompt for the skill.
 
-Claude Code's own documentation describes skills as a `SKILL.md` with YAML front matter inside a skill folder, kept in `~/.claude/skills/<skill-name>/` for all projects or `.claude/skills/<skill-name>/` inside one repository. Claude uses the `description` to decide when a skill is relevant, and loads the full body only when it is used.
+[Claude Code's own documentation](https://code.claude.com/docs/en/skills) describes skills as a `SKILL.md` with YAML front matter inside a skill folder, kept in `~/.claude/skills/<skill-name>/` for all projects or `.claude/skills/<skill-name>/` inside one repository. Claude uses the `description` to decide when a skill is relevant, and loads the full body only when it is used.
 
 ## What happens when the app is open
 

@@ -4,7 +4,7 @@ This post is about the differences between those dialects. The basics of quotes 
 
 ## GitHub alerts
 
-GitHub calls them alerts and documents them on its basic writing and formatting syntax page as a Markdown extension built on blockquote syntax. There are five types, each written as a quote with the type on the first line:
+GitHub calls them alerts and documents them on its [basic writing and formatting syntax page](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#alerts) as a Markdown extension built on blockquote syntax. There are five types, each written as a quote with the type on the first line:
 
 ```markdown
 > [!NOTE]
@@ -29,7 +29,7 @@ The docs page does not list the surfaces where alerts render, only that they are
 
 ## Obsidian callouts
 
-Obsidian reads the same `> [!type]` opening but goes further, according to its Callouts help page. The type is case-insensitive and drawn from a longer list: `note`, `abstract`, `info`, `todo`, `tip`, `success`, `question`, `warning`, `failure`, `danger`, `bug`, `example` and `quote`, plus aliases. Among the aliases, `summary` and `tldr` map to `abstract`, `hint` and `important` map to `tip`, and `caution` and `attention` map to `warning`. A type Obsidian does not know falls back to `note`.
+Obsidian reads the same `> [!type]` opening but goes further, according to its [Callouts help page](https://obsidian.md/help/callouts). The type is case-insensitive and drawn from a longer list: `note`, `abstract`, `info`, `todo`, `tip`, `success`, `question`, `warning`, `failure`, `danger`, `bug`, `example` and `quote`, plus aliases. Among the aliases, `summary` and `tldr` map to `abstract`, `hint` and `important` map to `tip`, and `caution` and `attention` map to `warning`. A type Obsidian does not know falls back to `note`.
 
 Text after the marker becomes the title, and a `+` or `-` directly after the marker makes the callout foldable, open or closed by default:
 
@@ -78,7 +78,7 @@ Markdown works inside.
 :::
 ```
 
-The Docusaurus docs ask for blank lines around the opening and closing lines because Prettier can break the syntax, and a nested admonition needs more colons on the parent than on the child.
+[The Docusaurus docs](https://docusaurus.io/docs/markdown-features/admonitions#usage-with-prettier) ask for blank lines around the opening and closing lines because Prettier can break the syntax, and a nested admonition needs more colons on the parent than on the child.
 
 These are build-time features of a site generator. They are the right choice when you publish documentation through that tool, and a poor one for a note you open in an editor, because nothing outside the tool understands them.
 
@@ -97,7 +97,7 @@ The GitHub form degrades best, because the quote itself survives and the marker 
 
 ## What MiaoYan does with them
 
-MiaoYan 4.11.0 supports the GitHub form and nothing else from this list. The source shows how. After cmark-gfm renders the note, a post-processing function looks for a `<blockquote>` whose first paragraph starts with `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` or `[!CAUTION]`, matched in any letter case, and rewrites it as a `div` with a title row and an icon. Because it runs on the rendered HTML, a marker inside a fenced code block never matches, and the test suite checks that. A quote nested inside an alert stays a quote. The five colours are blue, green, purple, amber and red.
+MiaoYan supports the GitHub form and nothing else from this list. The source shows how. After cmark-gfm renders the note, a post-processing function looks for a `<blockquote>` whose first paragraph starts with `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` or `[!CAUTION]`, matched in any letter case, and rewrites it as a `div` with a title row and an icon. Because it runs on the rendered HTML, a marker inside a fenced code block never matches, and the test suite checks that. A quote nested inside an alert stays a quote. The five colours are blue, green, purple, amber and red.
 
 Things the code does not do. An unknown word such as `[!DANGER]` stays an ordinary quote, as do Obsidian's `+` and `-` fold markers, because a marker followed directly by another character is not converted. There is no custom title and no folding, and the `!!!` and `:::` forms are not recognized, so they show as text. One edge worth knowing from the code: a space after the marker is accepted, so a line like `> [!tip] My title` becomes a Tip box whose body begins with "My title", not a box titled "My title". Write the body on the next line, which is the form GitHub documents.
 

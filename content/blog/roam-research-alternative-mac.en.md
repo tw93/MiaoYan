@@ -16,7 +16,7 @@ If your day-to-day Roam usage is mostly writing notes, linking ideas by title, k
 - **Plain local `.md` files.** Every note is an ordinary `.md`, `.markdown` or `.txt` file in a folder you choose. Put that folder in iCloud Drive and the iPhone and iPad apps open the same files directly, with Handoff across devices. See [Local-first Markdown notes](/blog/local-first-markdown-notes/).
 - **Wikilinks and backlinks.** Typing `[[` opens live title completion across your library. `[[Title]]`, `[[Title|alias]]` and `[[Title#Heading]]` work directly, renaming a note inside MiaoYan rewrites incoming links automatically, and Note Info at `⌘⌥I` lists every clickable backlink. See [Wikilinks and backlinks](/blog/wikilinks-and-backlinks/).
 - **Fast search and task filtering.** Full-text search plus `#tag` filtering across both inline `#tag` and YAML front matter `tags:`, and `todo:` for notes with open `- [ ]` tasks.
-- **Built-in rendering and publishing.** Split source editor and live preview with `⌘\`, KaTeX math and `\ce` chemistry, Mermaid, PlantUML and Markmap diagrams, `==highlights==`, GitHub callouts, Reveal.js slides with `⌘4`, Finder Quick Look, and export to `.docx` Word, PDF, HTML and image.
+- **Built-in rendering and publishing.** Split source editor and live preview with `⌘\`, KaTeX math and `\ce` chemistry, Mermaid, PlantUML and Markmap diagrams, `==highlights==`, GitHub callouts, Reveal.js slides with `⌥⌘P`, Finder Quick Look, and export to `.docx` Word, PDF, HTML and image.
 - **CLI and AI-agent friendly.** Because your library is just a folder, the `miao` CLI (`list`, `search`, `cat`, `open`, `new`) and any terminal AI assistant can read and search your notes directly.
 
 ## What MiaoYan intentionally leaves out
@@ -33,7 +33,7 @@ If your workflow depends on block transclusion, Discourse Graphs or live team ou
 ## How to export and migrate from Roam Research
 
 1. **Export Markdown from Roam.** Click the `•••` menu in the top right of your Roam graph, choose **Export All**, pick **Markdown**, and download the `.zip` archive. Keep a JSON export alongside it as a raw backup.
-2. **Clean Roam's proprietary syntax.** Roam exports contain `{{[[TODO]]}}` and `{{[[DONE]]}}`, `#[[multi-word tags]]`, `^^highlights^^`, natural-language date filenames such as `January 2nd, 2026.md` and deeply nested top-level bullets. Drop the `.zip` or individual `.md` files into MiaoYan's browser-local [Roam & Notion to Markdown cleaner](/tools/notes-to-markdown/): everything runs locally in your browser with zero uploads, renames date files to `YYYY-MM-DD.md`, converts tasks and highlights, and counts any remaining `((block-id))` references or remote Firebase image links.
+2. **Clean Roam's proprietary syntax.** Roam exports contain `{{[[TODO]]}}` and `{{[[DONE]]}}`, `#[[multi-word tags]]`, `^^highlights^^`, natural-language date filenames such as `January 2nd, 2026.md` and deeply nested top-level bullets. On the Mac, choose **File > Import** in MiaoYan and pick the `.zip`: it converts all of these and puts the notes in a folder of their own, so you can skip step 4. To clean the files before they reach any app, or to see what still needs work, drop the `.zip` or individual `.md` files into MiaoYan's browser-local [Roam & Notion to Markdown cleaner](/tools/notes-to-markdown/): everything runs locally in your browser with zero uploads, renames date files to `YYYY-MM-DD.md`, converts tasks and highlights, and counts any remaining `((block-id))` references or remote Firebase image links.
 3. **Save any Roam cloud images before cancelling.** Images uploaded directly into Roam stay on `firebasestorage.googleapis.com`. If the cleaner reports Firebase URLs, download the ones you need into an `i/` folder beside the notes before your Roam subscription ends.
 4. **Open the folder in MiaoYan.** Unzip the cleaned folder into your notes location, such as inside iCloud Drive, press `⌘,` in MiaoYan, click **Change** next to **Note Location**, select the folder, and click **Restart**.
 
@@ -58,7 +58,7 @@ The Mac app is free and MIT open source on [GitHub](https://github.com/tw93/Miao
 
 ### Can MiaoYan import a Roam Research Markdown export directly?
 
-MiaoYan opens any folder of `.md` files directly, so the text arrives right away. Running your Roam `.zip` through the browser-local [Roam & Notion to Markdown cleaner](/tools/notes-to-markdown/) first turns `{{[[TODO]]}}` into `- [ ]`, `^^highlight^^` into `==highlight==`, `#[[tags]]` into `[[tags]]` and natural-language daily note filenames into `YYYY-MM-DD.md`.
+Yes. On the Mac, choose File > Import and pick the Roam `.zip`; MiaoYan converts the tasks, highlights, tags and dated filenames as it brings the notes in. It also opens any folder of `.md` files directly. If you want cleaned files without the app, running your Roam `.zip` through the browser-local [Roam & Notion to Markdown cleaner](/tools/notes-to-markdown/) first turns `{{[[TODO]]}}` into `- [ ]`, `^^highlight^^` into `==highlight==`, `#[[tags]]` into `[[tags]]` and natural-language daily note filenames into `YYYY-MM-DD.md`.
 
 ### Will my Roam images keep working after I cancel Roam?
 

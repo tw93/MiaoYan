@@ -13,7 +13,7 @@ The first and last are the ones that bite later. A note stuck in an app's privat
 
 ## MiaoYan on iPad
 
-MiaoYan's site says the same App Store purchase runs on iPhone and iPad and opens the same iCloud Drive folder as your Mac. It is a one-time payment with no subscription or in-app purchases, and the iPhone and iPad apps require iOS or iPadOS 18 or later.
+MiaoYan is a free download on the App Store and opens the same iCloud Drive folder as your Mac. You can read every note and write up to five, then one in-app purchase unlocks iPhone, iPad and Mac together, with no subscription. The iPhone and iPad apps require iOS or iPadOS 18 or later.
 
 What the iPad app includes:
 
@@ -53,9 +53,9 @@ When the same note is edited on two devices, the iPad opens a conflict diff shee
 
 MiaoYan is one choice. These are worth knowing about, from their own pages.
 
-- **iA Writer** writes in plain text with Markdown and lets you switch to a styled Preview. The iPad and iPhone version is a one-time payment, and Mac and Windows have free trials.
-- **1Writer** has inline Markdown preview and a full preview, a customizable extra keyboard row, multiple windows and drag and drop, and syncs Dropbox and WebDAV folders and iCloud Drive.
-- **Obsidian** on mobile adds an editing toolbar at the bottom and a Quick Action gesture, and its help page says it works similarly to the desktop app.
+- **iA Writer** writes in plain text with Markdown and lets you switch to a styled Preview. The iPad and iPhone version is a [one-time payment](https://ia.net/writer/pricing), and Mac and Windows have free trials.
+- **1Writer** has inline Markdown preview and a full preview, a customizable extra keyboard row, multiple windows and drag and drop, and syncs [Dropbox and WebDAV folders](https://1writerapp.com/) and iCloud Drive.
+- **Obsidian** on mobile adds an editing toolbar at the bottom and a pull-down command, and [its help page](https://obsidian.md/help/mobile) says it works similarly to the desktop app.
 
 1Writer is the one of these three that lists Dropbox and WebDAV folders, and Obsidian is the choice if your notes already live in an Obsidian vault. MiaoYan fits when your notes are a folder you share with a Mac and you mostly read and make short edits on the iPad. If you want an overview of the Mac side, see [Choosing a Markdown editor for Mac](/blog/markdown-editor-for-mac/).
 
@@ -71,7 +71,7 @@ Yes, with a hardware keyboard: `⌘B` wraps the selection in `**`, `⌘I` in `*`
 
 ### Does the iPad app need a subscription?
 
-The site says it is a one-time purchase with no subscriptions or in-app purchases, and the same purchase covers Mac, iPhone and iPad.
+No. The app is free to download, with five notes to write before a single in-app purchase unlocks unlimited notes on Mac, iPhone and iPad.
 
 ### Are my notes stored in the app?
 

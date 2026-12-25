@@ -4,7 +4,7 @@ If you use Notion mostly for personal notes, drafts and a private knowledge base
 
 Notion works well for team wikis, shared roadmaps and relational databases. For personal note-taking on a Mac, five complaints come up again and again:
 
-- **Offline reliability and startup speed.** Notion is built around a cloud workspace. Its pricing page puts automatic offline downloads on paid plans, and a page you never downloaded is out of reach without a connection, while a local `.md` file is always on disk.
+- **Offline reliability and startup speed.** Notion is built around a cloud workspace. [Its pricing page](https://www.notion.com/pricing) puts automatic offline downloads on paid plans, and a page you never downloaded is out of reach without a connection, while a local `.md` file is always on disk.
 - **Data ownership and AI workflows.** Notes live in Notion's proprietary block format on Notion's servers. You cannot point Git, Time Machine, `ripgrep` or local coding agents such as Claude Code and Codex directly at a folder of your own notes.
 - **Messy exports.** Notion's Markdown & CSV export appends 32-character hexadecimal IDs to every file and folder, writes callouts as raw `<aside>` HTML and puts images inside UUID-suffixed subfolders.
 - **Block overhead when writing.** Editing long prose across hundreds of independent blocks makes selecting across paragraphs, formatting code or moving text feel heavier than plain Markdown.
@@ -15,7 +15,7 @@ Notion works well for team wikis, shared roadmaps and relational databases. For 
 - **Plain local files on Mac, iPhone and iPad.** Notes live as `.md`, `.markdown` or `.txt` files in any folder you choose. Place the folder in iCloud Drive and the iPhone and iPad apps open the exact same notes with Handoff across devices. See [Local-first Markdown notes](/blog/local-first-markdown-notes/).
 - **Native Swift speed.** No Electron wrapper and no waiting for a server round trip before typing. Press Space on any `.md` file in Finder to read it with MiaoYan's native Quick Look extension.
 - **Wikilinks, backlinks and search.** Type `[[` for live title completion, rename a note and let MiaoYan rewrite incoming links automatically, view clickable backlinks in Note Info at `⌘⌥I`, and filter by `#tag` or `todo:`. See [Wikilinks and backlinks](/blog/wikilinks-and-backlinks/).
-- **Built-in math, diagrams and publishing.** Split source editor and synced preview with `⌘\`, KaTeX math and `\ce` chemistry, Mermaid, PlantUML and Markmap diagrams, GitHub `> [!NOTE]` callouts, Reveal.js slides with `⌘4`, and native export to `.docx` Word, PDF, HTML and image.
+- **Built-in math, diagrams and publishing.** Split source editor and synced preview with `⌘\`, KaTeX math and `\ce` chemistry, Mermaid, PlantUML and Markmap diagrams, GitHub `> [!NOTE]` callouts, Reveal.js slides with `⌥⌘P`, and native export to `.docx` Word, PDF, HTML and image.
 - **No subscription.** The Mac app is free and MIT open source on GitHub, and on the App Store you can download to read freely and try writing up to 5 notes before unlocking Mac, iPhone and iPad permanently for $12.99 USD or ¥88 CNY once.
 
 ## What Notion still does better
@@ -33,7 +33,7 @@ For a broader look at cloud workspaces versus local vaults, see [Obsidian vs Not
 Exporting raw Markdown from Notion leaves behind 32-character UUIDs, broken relative links and `<aside>` HTML blocks. You can clean the entire export locally in three steps:
 
 1. **Export Markdown & CSV from Notion.** Open a top-level page, or go to **Settings > General > Export all workspace content**, click **Export**, pick **Markdown & CSV**, enable **Include subpages**, and download the `.zip`.
-2. **Clean the ZIP locally in your browser.** Drop the downloaded `.zip` into MiaoYan's [Roam & Notion to Markdown cleaner](/tools/notes-to-markdown/); it unpacks nested `ExportPart-1.zip` files automatically and runs locally in your browser with zero uploads:
+2. **Import the ZIP, or clean it first.** On the Mac, choose **File > Import** in MiaoYan and pick the `.zip`: the notes land in a folder of their own with their images, and step 3 is not needed. To get cleaned files without the app, drop the `.zip` into MiaoYan's [Roam & Notion to Markdown cleaner](/tools/notes-to-markdown/); it unpacks nested `ExportPart-1.zip` files automatically and runs locally in your browser with zero uploads:
    - Strips 32-character hexadecimal UUIDs from every folder and file name.
    - Rewrites URL-encoded Notion internal links into clean `[[Wikilinks]]`, or standard relative `.md` links if you toggle Wikilinks off.
    - Converts `<aside>` callouts into standard `> [!NOTE]`, `> [!TIP]` or `> [!WARNING]` blocks.
@@ -70,7 +70,7 @@ Yes, when you export Markdown & CSV with subpages included and run the `.zip` th
 
 ### What happens to Notion databases during export?
 
-Notion exports database rows as individual `.md` files and the table properties as a `.csv` file. MiaoYan does not render interactive Notion databases, so use plain Markdown tables or front matter for lightweight lists and keep complex trackers in Notion or a spreadsheet.
+[Notion exports database rows](https://www.notion.com/help/export-your-content) as individual `.md` files and the table properties as a `.csv` file. MiaoYan does not render interactive Notion databases, so use plain Markdown tables or front matter for lightweight lists and keep complex trackers in Notion or a spreadsheet.
 
 ### Can I keep Notion for work and use MiaoYan for personal notes?
 

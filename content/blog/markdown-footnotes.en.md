@@ -11,9 +11,9 @@ Markdown has no official size syntax.[^size] Most apps accept HTML instead.[^htm
 [^html]: See the images post for `<img width>`.
 ```
 
-The marker `[^size]` goes right after the word or punctuation it explains. The definition `[^size]: ...` can sit anywhere on its own line, and the usual habit is to put it directly under the paragraph or at the end of the note. GitHub's documentation states that the position of a definition does not change where the footnote is rendered, so you can write it right after the reference and it still appears at the bottom.
+The marker `[^size]` goes right after the word or punctuation it explains. The definition `[^size]: ...` can sit anywhere on its own line, and the usual habit is to put it directly under the paragraph or at the end of the note. [GitHub's documentation](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#footnotes) states that the position of a definition does not change where the footnote is rendered, so you can write it right after the reference and it still appears at the bottom.
 
-The label is only a key that connects the two parts. A number works, and so does a word such as `[^size]`. Pandoc's manual says the identifier may not contain spaces, tabs, newlines, or the characters `^`, `[` and `]`, and that in the output the footnotes are numbered sequentially whatever the label was. A named label is easier to keep straight once a note has more than five footnotes, because inserting a new one in the middle does not force you to renumber anything.
+The label is only a key that connects the two parts. A number works, and so does a word such as `[^size]`. [Pandoc's manual](https://pandoc.org/MANUAL.html#extension-footnotes) says the identifier may not contain spaces, tabs, newlines, or the characters `^`, `[` and `]`, and that in the output the footnotes are numbered sequentially whatever the label was. A named label is easier to keep straight once a note has more than five footnotes, because inserting a new one in the middle does not force you to renumber anything.
 
 ## Longer footnotes
 

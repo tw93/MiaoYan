@@ -11,9 +11,9 @@ Markdown 没有官方的图片尺寸语法。[^size] 多数软件会接受 HTML�
 [^html]: `<img width>` 的写法见图片那篇。
 ```
 
-标记 `[^size]` 紧跟在要解释的词或标点后面，定义可以放在任何独占一行的位置，常见的做法是放在段落下面或整篇笔记末尾。GitHub 的文档明确说过，定义写在哪里不会影响脚注渲染的位置，所以紧挨着标记写也会出现在页面底部。
+标记 `[^size]` 紧跟在要解释的词或标点后面，定义可以放在任何独占一行的位置，常见的做法是放在段落下面或整篇笔记末尾。[GitHub 的文档](https://docs.github.com/zh/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#footnotes)明确说过，定义写在哪里不会影响脚注渲染的位置，所以紧挨着标记写也会出现在页面底部。
 
-标签只是用来把两边连起来的键，数字可以，`[^size]` 这样的单词也可以。Pandoc 手册规定标识符里不能有空格、制表符、换行以及 `^`、`[`、`]`，输出时脚注一律按顺序编号，和你写的标签无关。脚注超过五六条以后，用有含义的标签会省事很多，中间插一条也不用重新排号。
+标签只是用来把两边连起来的键，数字可以，`[^size]` 这样的单词也可以。[Pandoc 手册](https://pandoc.org/MANUAL.html#extension-footnotes)规定标识符里不能有空格、制表符、换行以及 `^`、`[`、`]`，输出时脚注一律按顺序编号，和你写的标签无关。脚注超过五六条以后，用有含义的标签会省事很多，中间插一条也不用重新排号。
 
 ## 比较长的脚注
 
@@ -43,7 +43,7 @@ Markdown 没有官方的图片尺寸语法。[^size] 多数软件会接受 HTML�
 
 妙言用 cmark-gfm 的 Swift 包渲染 Markdown。`Business/Markdown.swift` 里，解析器创建时打开了脚注选项，然后按名字挂上五个语法扩展，`table`、`footnotes`、`strikethrough`、`tasklist` 和 `autolink`，所以脚注是默认开启的，没有设置项。解析结果以允许原始 HTML 的方式转成 HTML，再交给网页视图显示，HTML 导出和 PDF 导出也建立在同一套渲染上，预览里能用的脚注在导出里同样能用。cmark-gfm 会把每个标记变成指向脚注的上标数字，把定义收进文末 `footnotes` 区块里的编号列表，每条后面带一个返回正文的链接。在 Mac、iPhone 和 iPad 的预览里点一下上标标记，会就地弹出一条行内脚注卡片，不用离开当前阅读位置；按住 Option 点击则会跳到文末的脚注列表。
 
-应用自带的语法指南里也有「Footnotes」一节，带五条定义，可以照着复制；想先在网页里核对脚注效果，也可以贴进 [Markdown 在线预览](/zh/tools/markdown-viewer/) 再一键存进妙言。
+应用自带的语法指南里也有“Footnotes”一节，带五条定义，可以照着复制；想先在网页里核对脚注效果，也可以贴进 [Markdown 在线预览](/zh/tools/markdown-viewer/) 再一键存进妙言。
 
 幻灯片模式是例外。这时妙言把笔记交给 reveal.js 的 Markdown 插件，插件用的是 `marked` 而不是 cmark-gfm，插件源码里没有脚注处理，所以不要指望脚注在幻灯片里渲染。要在幻灯片里放出处，可以把来源写成观点下面的小字，做法见 [Markdown 转幻灯片](/zh/blog/markdown-to-slides/)。
 

@@ -41,7 +41,7 @@ git commit -m "notes before agent session"
 
 ### 3. 先让它只读
 
-开头先给不需要写任何东西的任务，比如「总结带 `project-x` 标签的笔记」「列出提到合同但 front matter 里没写日期的笔记」「找出链接到不存在标题的笔记」，答案有用了再让它改。真要改的时候点名是哪几个文件，并说清楚哪些东西不能动，比如 front matter、代码块和链接。
+开头先给不需要写任何东西的任务，比如“总结带 `project-x` 标签的笔记”“列出提到合同但 front matter 里没写日期的笔记”“找出链接到不存在标题的笔记”，答案有用了再让它改。真要改的时候点名是哪几个文件，并说清楚哪些东西不能动，比如 front matter、代码块和链接。
 
 ### 4. 知道它可能弄坏什么
 
@@ -49,7 +49,7 @@ git commit -m "notes before agent session"
 - **链接。** 改文件名或改标题会让指向它的 `[[wikilink]]` 和锚点失效，Agent 不主动去搜的话，看不到有哪些反向链接。
 - **代码块和表格。** 没闭合的围栏会把预览里后面的内容全吞掉，表头和分隔行对不上的表格就不再是表格。
 - **附件。** 只挪笔记不挪图片，图片路径就断了。
-- **一次改太多。** 「把我的笔记都整理一下」是一次很难审的批量修改，一次给一个文件夹更好。
+- **一次改太多。** “把我的笔记都整理一下”是一次很难审的批量修改，一次给一个文件夹更好。
 
 ## 妙言能给 Agent 什么
 
@@ -81,11 +81,11 @@ npx skills add tw93/MiaoYan/skills/miaoyan -g
 
 `SKILL.md` 旁边的 `skills/miaoyan/agents/openai.yaml` 里是这个 Skill 的显示名、一句简介和一条默认提示词。
 
-Claude Code 自己的文档说，Skill 是放在一个文件夹里、带 YAML front matter 的 `SKILL.md`，对所有项目生效的放在 `~/.claude/skills/<skill-name>/`，只对一个仓库生效的放在仓库里的 `.claude/skills/<skill-name>/`。Claude 根据 `description` 判断什么时候用得上这个 Skill，真正用到时才加载正文。
+[Claude Code 自己的文档](https://code.claude.com/docs/zh-CN/skills)说，Skill 是放在一个文件夹里、带 YAML front matter 的 `SKILL.md`，对所有项目生效的放在 `~/.claude/skills/<skill-name>/`，只对一个仓库生效的放在仓库里的 `.claude/skills/<skill-name>/`。Claude 根据 `description` 判断什么时候用得上这个 Skill，真正用到时才加载正文。
 
 ## 应用开着的时候会怎样
 
-Agent 改的正好是妙言正在显示的笔记时，应用监视着文件夹，会从磁盘重新加载这个文件。如果这时编辑器里的文字和文件不一样，妙言会先把你的版本写进笔记库根目录下隐藏的 `.miaoyan-conflicts` 文件夹，弹出一条「Changed on disk. Your version was backed up」的提示，再载入磁盘上的版本。
+Agent 改的正好是妙言正在显示的笔记时，应用监视着文件夹，会从磁盘重新加载这个文件。如果这时编辑器里的文字和文件不一样，妙言会先把你的版本写进笔记库根目录下隐藏的 `.miaoyan-conflicts` 文件夹，弹出一条“Changed on disk. Your version was backed up”的提示，再载入磁盘上的版本。
 
 所以习惯很简单，Agent 在改某篇笔记时你别在里面打字，先切到别的笔记。妙言也会保留笔记的历史版本兜底，见 [Markdown 笔记的版本历史](/zh/blog/markdown-note-version-history/)，不过这些快照存在应用的支持目录里，不在你的笔记文件夹里，你自己能掌控的历史还是 git。
 

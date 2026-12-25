@@ -21,7 +21,7 @@
 <meta property="og:description" content="YAML 与 TOML front matter 的写法、各生成器常用键、GitHub 的显示，以及妙言的处理。">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/markdown-front-matter.webp">
 <meta property="article:published_time" content="2026-10-19">
-<meta property="article:modified_time" content="2026-11-06">
+<meta property="article:modified_time" content="2026-12-25">
 <meta property="article:section" content="Markdown 写作">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -1507,7 +1507,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown front matter 写法与渲染", "item": "https://miaoyan.app/zh/blog/markdown-front-matter/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/markdown-front-matter/#article", "headline": "Markdown front matter 写法与渲染", "description": "YAML 与 TOML front matter 的写法、各生成器常用键、GitHub 的显示，以及妙言的处理。", "url": "https://miaoyan.app/zh/blog/markdown-front-matter/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/markdown-front-matter/", "datePublished": "2026-10-19", "dateModified": "2026-11-06", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/markdown-front-matter.webp", "timeRequired": "PT5M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Front matter 算 Markdown 的一部分吗？", "acceptedAnswer": {"@type": "Answer", "text": "不算。CommonMark 没有定义它，这是静态站点生成器和部分编辑器的约定，它们会在渲染正文之前把它剥掉。"}}, {"@type": "Question", "name": "能在笔记开头用 --- 当分隔线吗？", "acceptedAnswer": {"@type": "Answer", "text": "用 ***，或者先写一个标题。在妙言里，以 --- 开头、后面直到另一行 --- 都是 key: value 行的笔记会被当成 front matter。"}}, {"@type": "Question", "name": "GitHub 的 README 会显示 front matter 吗？", "acceptedAnswer": {"@type": "Answer", "text": "GitHub 2013 年的公告说，文档顶部的 YAML 元数据会显示成表格，它的写作与格式文档里没有提到 front matter。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown front matter 写法与渲染", "item": "https://miaoyan.app/zh/blog/markdown-front-matter/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/markdown-front-matter/#article", "headline": "Markdown front matter 写法与渲染", "description": "YAML 与 TOML front matter 的写法、各生成器常用键、GitHub 的显示，以及妙言的处理。", "url": "https://miaoyan.app/zh/blog/markdown-front-matter/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/markdown-front-matter/", "datePublished": "2026-10-19", "dateModified": "2026-12-25", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/markdown-front-matter.webp", "timeRequired": "PT5M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "Thing", "name": "Markdown", "sameAs": "https://daringfireball.net/projects/markdown/"}, "mentions": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Front matter 算 Markdown 的一部分吗？", "acceptedAnswer": {"@type": "Answer", "text": "不算。CommonMark 没有定义它，这是静态站点生成器和部分编辑器的约定，它们会在渲染正文之前把它剥掉。"}}, {"@type": "Question", "name": "能在笔记开头用 --- 当分隔线吗？", "acceptedAnswer": {"@type": "Answer", "text": "用 ***，或者先写一个标题。在妙言里，以 --- 开头、后面直到另一行 --- 都是 key: value 行的笔记会被当成 front matter。"}}, {"@type": "Question", "name": "GitHub 的 README 会显示 front matter 吗？", "acceptedAnswer": {"@type": "Answer", "text": "GitHub 2013 年的公告说，文档顶部的 YAML 元数据会显示成表格，它的写作与格式文档里没有提到 front matter。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1542,8 +1542,8 @@ draft: false
 
 正文从这里开始。
 </code></pre>
-<p>开头的 <code>---</code> 必须是第一行。键值就是普通 YAML，列表可以像上面这样写在一行里，也可以逐行写 <code>- item</code>，值里有冒号时，比如 <code>title: "Note: a test"</code>，要加引号。Jekyll 的文档描述的也是同一种结构，也就是夹在三条短横线之间的合法 YAML，还说明只写一对空的短横线 Jekyll 同样会处理这个文件。它也提醒文件开头的 UTF-8 字节顺序标记会让它出问题，这也是看起来没错的文件有时会失效的原因。</p>
-<p>Pandoc 稍微宽松一些。它的手册说 YAML 元数据块以顶部的 <code>---</code> 开始，以底部的 <code>---</code> 或 <code>...</code> 结束，开头那行后面不能紧跟空行，块也可以出现在文档后面，只要前面有一个空行。</p>
+<p>开头的 <code>---</code> 必须是第一行。键值就是普通 YAML，列表可以像上面这样写在一行里，也可以逐行写 <code>- item</code>，值里有冒号时，比如 <code>title: "Note: a test"</code>，要加引号。<a href="https://jekyllrb.com/docs/front-matter/" target="_blank" rel="noopener">Jekyll 的文档</a>描述的也是同一种结构，也就是夹在三条短横线之间的合法 YAML，还说明只写一对空的短横线 Jekyll 同样会处理这个文件。它也提醒文件开头的 UTF-8 字节顺序标记会让它出问题，这也是看起来没错的文件有时会失效的原因。</p>
+<p>Pandoc 稍微宽松一些。<a href="https://pandoc.org/MANUAL.html#extension-yaml_metadata_block" target="_blank" rel="noopener">它的手册</a>说 YAML 元数据块以顶部的 <code>---</code> 开始，以底部的 <code>---</code> 或 <code>...</code> 结束，开头那行后面不能紧跟空行，块也可以出现在文档后面，只要前面有一个空行。</p>
 <h2 id="各个生成器用哪些键">各个生成器用哪些键</h2>
 <p>没有通用的键列表，每个生成器各定各的。</p>
 <table>
@@ -1572,7 +1572,7 @@ draft: false
 </tr>
 </tbody>
 </table>
-<p>Hugo 的文档说它通过分隔符判断格式，<code>+++</code> 就是 TOML，并把 <code>date</code>、<code>draft</code>、<code>title</code>、<code>weight</code> 列为最常见的字段。Jekyll 的基础示例里是 <code>layout</code> 和 <code>title</code>，<code>date</code> 是文章变量，用 <code>published: false</code> 让文章不出现在生成的站点里。Astro 的 Markdown 指南说 frontmatter 用来定义标题、描述、标签这类自定义属性，再由你自己的组件读取。</p>
+<p><a href="https://gohugo.io/content-management/front-matter/" target="_blank" rel="noopener">Hugo 的文档</a>说它通过分隔符判断格式，<code>+++</code> 就是 TOML，并把 <code>date</code>、<code>draft</code>、<code>title</code>、<code>weight</code> 列为最常见的字段。Jekyll 的基础示例里是 <code>layout</code> 和 <code>title</code>，<code>date</code> 是文章变量，用 <code>published: false</code> 让文章不出现在生成的站点里。Astro 的 Markdown 指南说 frontmatter 用来定义标题、描述、标签这类自定义属性，再由你自己的组件读取。</p>
 <p>TOML 的写法是这样：</p>
 <pre><code class="language-markdown">+++
 title = &quot;Markdown front matter&quot;

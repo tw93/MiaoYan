@@ -1,4 +1,4 @@
-Markdown 本身没有下划线、文字颜色、居中、字号、上标、下标和高亮的语法，要用就借 HTML，下划线写 `<u>` 或 `<ins>`，上下标写 `<sup>` 和 `<sub>`，高亮写 `<mark>`，颜色写 `<span style="color:red">`，居中写 `<p align="center">`。麻烦在于笔记最后显示的地方未必认所有标签，比如 GitHub 会保留 `<sup>`、`<sub>` 和 `<ins>`，却会丢掉 `style` 属性；妙言的预览会放行原始 HTML，但不认 `==高亮==` 和 `^上标^`。所以写之前先想清楚这篇笔记最终在哪里读，再挑能活下来的那种写法。
+Markdown 本身没有下划线、文字颜色、居中、字号、上标、下标和高亮的语法，要用就借 HTML，下划线写 `<u>` 或 `<ins>`，上下标写 `<sup>` 和 `<sub>`，高亮写 `<mark>`，颜色写 `<span style="color:red">`，居中写 `<p align="center">`。麻烦在于笔记最后显示的地方未必认所有标签，比如 GitHub 会保留 `<sup>`、`<sub>` 和 `<ins>`，却会丢掉 `style` 属性；妙言的预览会放行原始 HTML，也认 `==高亮==`，但 `^上标^` 会原样显示。所以写之前先想清楚这篇笔记最终在哪里读，再挑能活下来的那种写法。
 
 ## 为什么 Markdown 不提供这些
 
@@ -38,9 +38,9 @@ John Gruber 最初的 Markdown 文档里说得很明白，它的语法只覆盖�
 
 ## 妙言能渲染什么
 
-妙言的预览用 cmark-gfm 把 Markdown 转成 HTML，并让它保留原始 HTML（`CMARK_OPT_UNSAFE` 这个选项），所以 `<u>`、`<mark>`、`<sup>`、`<sub>` 和 `<span style="...">` 都会原样交给预览的 web view，由浏览器引擎绘制。解析器打开了四个扩展，分别是表格、脚注、删除线和任务列表，没有一个提供下划线、高亮、上标或下标。
+妙言的预览用 cmark-gfm 把 Markdown 转成 HTML，并让它保留原始 HTML（`CMARK_OPT_UNSAFE` 这个选项），所以 `<u>`、`<mark>`、`<sup>`、`<sub>` 和 `<span style="...">` 都会原样交给预览的 web view，由浏览器引擎绘制。解析器打开了五个扩展，分别是表格、脚注、删除线、任务列表和自动链接，没有一个提供下划线、高亮、上标或下标。
 
-这带来两个结果。`==高亮==` 和 `^上标^` 会按字面显示；其他编辑器里常见的单波浪线下标 `H~2~O` 也不会变成下标，删除线扩展除了两个波浪线，也接受前后各一个波浪线，于是 `~2~` 会被读成删除线。应用 `Examples` 文件夹里的语法指南写的是 `H<sub>2</sub>O` 和 `26<sup>th</sup>`（中文版写的是 `16<sup>世纪</sup>`），[语法速查](/zh/blog/markdown-cheat-sheet/)里也建议改用 `<sub>` 和 `<sup>`。
+所以 `^上标^` 会按字面显示，其他编辑器里常见的单波浪线下标 `H~2~O` 也一样，从 V4.17.0 起删除线必须前后各写两个波浪线。`==高亮==` 能用，是妙言在解析之后自己加的一步。应用 `Examples` 文件夹里的语法指南写的是 `H<sub>2</sub>O` 和 `26<sup>th</sup>`（中文版写的是 `16<sup>世纪</sup>`），[语法速查](/zh/blog/markdown-cheat-sheet/)里也建议改用 `<sub>` 和 `<sup>`。
 
 预览还给其中两个标签定了自己的样子，`<mark>` 在浅色主题里是黄色底，在深色主题里是暗橄榄色底，导出 PDF 时一律印成浅色主题的黄底深色字，`<u>` 和 `<ins>` 画的是一条 1 像素的下边框，不是字体自带的下划线，所以这条线落在 g、y 这类字母的下伸部分下面。
 
@@ -48,7 +48,7 @@ John Gruber 最初的 Markdown 文档里说得很明白，它的语法只覆盖�
 
 ## GitHub 保留什么、去掉什么
 
-GitHub 在基础格式文档里列了三个，`<sub>`、`<sup>` 和 `<ins>`，最后一个用来做下划线。它的 markup 项目还说明，渲染出的 HTML 会经过过滤，行内样式会被去掉。拿一段示例交给 GitHub 的 Markdown API 渲染，结果是这样：
+GitHub 在[基础格式文档](https://docs.github.com/zh/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#styling-text)里列了三个，`<sub>`、`<sup>` 和 `<ins>`，最后一个用来做下划线。它的 [markup 项目](https://github.com/github/markup)还说明，渲染出的 HTML 会经过过滤，行内样式会被去掉。拿一段示例交给 GitHub 的 Markdown API 渲染，结果是这样：
 
 - `<ins>`、`<sup>`、`<sub>` 和 `<mark>` 会保留。
 - `<u>` 和 `<small>` 的标签被去掉，文字还在，下划线和小字号没了。
@@ -56,7 +56,7 @@ GitHub 在基础格式文档里列了三个，`<sub>`、`<sup>` 和 `<ins>`，�
 - `align="center"` 会保留，所以 README 里居中的 logo 才能正常显示。
 - `H~2~O` 在那里同样变成删除线，GitHub 也把单个波浪线当作删除线。
 
-GitHub 自己提供的颜色功能只有一个，在 issue、PR 和讨论里，把 HEX、RGB 或 HSL 写进反引号，比如 `#0969DA`，旁边会出现一个小色块。它是在标示一个颜色，并不会给文字上色。作为对比，Typora 的参考页直接说可以用 `<span style="color:red">` 上色、用 `<u>` 加下划线。
+GitHub 自己提供的颜色功能只有一个，在 issue、PR 和讨论里，把 HEX、RGB 或 HSL 写进反引号，比如 `#0969DA`，旁边会出现一个小色块。它是在标示一个颜色，并不会给文字上色。作为对比，[Typora 的参考页](https://support.typora.io/Markdown-Reference/#html)直接说可以用 `<span style="color:red">` 上色、用 `<u>` 加下划线。
 
 ## 其他编辑器里的简写
 
@@ -95,4 +95,4 @@ GitHub 的过滤器会移除 `style` 属性，span 还在，颜色没了。改�
 
 ### 在妙言里能写真正的 H₂O 下标吗？
 
-可以，写 `H<sub>2</sub>O`，也可以写 `$\ce{H2O}$`（内置 `mhchem` 化学扩展）或 `$\mathrm{H_2O}$`。`H~2~O` 在妙言里会被读成删除线。
+可以，写 `H<sub>2</sub>O`，也可以写 `$\ce{H2O}$`（内置 `mhchem` 化学扩展）或 `$\mathrm{H_2O}$`。`H~2~O` 在妙言里会原样显示。

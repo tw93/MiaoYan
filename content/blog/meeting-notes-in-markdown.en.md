@@ -48,14 +48,14 @@ MiaoYan hides leading YAML front matter in its preview and PDF or image exports 
 
 ## Quick blocks with Tab and starter templates in MiaoYan
 
-In MiaoYan's Mac editor, `Format > Tab Quick Input` lists nine built-in slash commands expanded with `Tab`. Four are handy during live calls:
+In MiaoYan's Mac editor, `Format > Quick Input` lists nine built-in slash commands expanded with `Tab`. Four are handy during live calls:
 
 - `/time` (or bare `time` at line start) plus `Tab` inserts the current timestamp as `yyyy-MM-dd HH:mm:ss`.
 - `/task` plus `Tab` inserts starter checkboxes with the first placeholder selected. Pressing `Return` continues the next `- [ ] ` item, and a second `Return` on an empty box returns to a plain paragraph.
 - `/table` plus `Tab` creates a three-column table where `Tab` and `⇧Tab` step across cells while MiaoYan visually aligns column pipes.
 - `/fold` plus `Tab` inserts a `<details>` block to tuck raw logs or chat transcripts below decisions.
 
-`Tab Quick Input` ships those nine fixed built-in snippets rather than custom user-defined templates. For a reusable full meeting layout, keep a `Meeting template` note, press `⌘D` (`File > Duplicate`) before a call, and press `⌘R` to rename it, or add a `;meet` snippet in macOS `System Settings > Keyboard > Text Replacements`.
+`Quick Input` ships those nine fixed built-in snippets rather than custom user-defined templates. For a reusable full meeting layout, keep a `Meeting template` note, press `⌘D` (`File > Duplicate`) before a call, and press `⌘R` to rename it, or add a `;meet` snippet in macOS `System Settings > Keyboard > Text Replacements`.
 
 ## How wikilinks turn a project note into an automatic meeting log
 
@@ -77,8 +77,8 @@ Clicking a checkbox in MiaoYan's Mac preview or tapping it in the iPhone and iPa
 
 When teammates want formatted minutes instead of raw `.md` files, three exports cover the handoff:
 
-1. Choose `File > Export > PDF` (`⌃⇧P` from the note list) on Mac to print a clean A4 PDF in `Downloads` with front matter stripped and Mermaid diagrams rendered.
-2. Drop the `.md` file into MiaoYan's browser-based [Markdown to Word](/tools/markdown-to-word/) converter to build a local `.docx` with Word heading styles, clickable checkboxes, and crisp Mermaid images.
+1. Choose `File > Export > PDF` (`⌃⇧P` from the note list) on Mac to print a clean PDF in `Downloads` with front matter stripped and Mermaid diagrams rendered.
+2. For an editable file, choose `File > Export > Word` (`⌃⇧W`) to save a `.docx` with headings, tables, code blocks and images. Without the Mac app, MiaoYan's browser-based [Markdown to Word](/tools/markdown-to-word/) converter builds one locally, with Word heading styles, clickable checkboxes, and crisp Mermaid images.
 3. Use `File > Export > Image` (`⌃⇧I`) on Mac or paste into [Markdown to image](/tools/markdown-to-image/) to save one long PNG (`375px` phone width at `3x`, or `760px` desktop width) for Slack or WeChat.
 
 ## What goes wrong and when another tool fits better
@@ -95,9 +95,9 @@ When five people need to type into one agenda simultaneously or record live call
 
 Use one dated file per meeting for multi-topic reviews and postmortems. For short weekly 1-on-1s with three bullets, one `1-on-1 Lin.md` file with `## 2026-11-29` headings newest-first keeps context on one screen.
 
-### Can I register a custom `/meeting` template inside Tab Quick Input?
+### Can I register a custom `/meeting` template inside Quick Input?
 
-No. `Tab Quick Input` holds the nine built-in commands (`/time`, `/table`, `/img`, `/video`, `/markmap`, `/mermaid`, `/plantuml`, `/fold`, `/task`). Duplicate a `Meeting template` note with `⌘D` or use macOS Text Replacements instead.
+No. `Quick Input` holds the nine built-in commands (`/time`, `/table`, `/img`, `/video`, `/markmap`, `/mermaid`, `/plantuml`, `/fold`, `/task`). Duplicate a `Meeting template` note with `⌘D` or use [macOS Text Replacements](https://support.apple.com/en-us/guide/mac-help/mh35735/mac) instead.
 
 ### Do backlinks break if I move finished projects into `Archive/`?
 

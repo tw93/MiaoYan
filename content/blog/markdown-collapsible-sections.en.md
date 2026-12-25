@@ -16,13 +16,13 @@ make test
 </details>
 ````
 
-`<details>` is the container, `<summary>` is the label that stays visible, and everything after the label is hidden until the reader clicks. Add the `open` attribute, as in `<details open>`, to start expanded. MDN notes that `open` is a Boolean attribute, so `open="false"` still counts as open: remove the attribute entirely to close it.
+`<details>` is the container, `<summary>` is the label that stays visible, and everything after the label is hidden until the reader clicks. Add the `open` attribute, as in `<details open>`, to start expanded. [MDN notes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/details) that `open` is a Boolean attribute, so `open="false"` still counts as open: remove the attribute entirely to close it.
 
-GitHub documents the same shape for collapsed sections, with a blank line after `</summary>` and a code block inside. If you also write for GitHub, copy that form and it will behave the same in both places.
+GitHub documents the same shape for [collapsed sections](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/organizing-information-with-collapsed-sections#creating-a-collapsed-section), with a blank line after `</summary>` and a code block inside. If you also write for GitHub, copy that form and it will behave the same in both places.
 
 ## Why the blank lines matter
 
-The blank lines are not style. They come from how CommonMark treats HTML. A line that starts with `<details` or `<summary` begins an HTML block, and the spec lists both names among the tags that start one. That kind of block ends at the first blank line, and everything inside it is passed through as raw HTML, not parsed as Markdown.
+The blank lines are not style. They come from how CommonMark treats HTML. A line that starts with `<details` or `<summary` begins an HTML block, and [the spec lists](https://spec.commonmark.org/0.31.2/#html-blocks) both names among the tags that start one. That kind of block ends at the first blank line, and everything inside it is passed through as raw HTML, not parsed as Markdown.
 
 So this does not work:
 
@@ -63,7 +63,7 @@ Lists, tables, images and fenced code all work inside once the blank lines are r
 
 MiaoYan parses Markdown with cmark-gfm and renders HTML with the option that allows raw HTML (`CMARK_OPT_UNSAFE`), so a `<details>` block reaches the preview unchanged and the WebKit view draws it as a native disclosure widget. The preview's stylesheet gives `summary` a pointer cursor and a small left padding, and nothing more elaborate than that.
 
-In the editor, type `/fold` and press `Tab` to insert the block. The template it inserts is the one above: `<details>`, a `<summary>` line with selected placeholder text, a blank line, a body line and the closing tag. The placeholder text is Chinese in the shipped template, so replace it before sharing. The [cheat sheet](/blog/markdown-cheat-sheet/) lists this shortcut next to the other slash commands.
+In the editor, type `/fold` and press `Tab` to insert the block. The template it inserts is the one above: `<details>`, a `<summary>` line with selected placeholder text, a blank line, a body line and the closing tag. The placeholder text follows MiaoYan's interface language, so replace it before sharing. The [cheat sheet](/blog/markdown-cheat-sheet/) lists this shortcut next to the other slash commands.
 
 Two things are easy to trip over. A heading inside a closed block is hidden, and the preview's table of contents is built with an option that skips hidden headings, so such a heading may be missing from the outline until you open the block. And when you paste a collapsible section copied from a web page, MiaoYan's HTML-to-Markdown conversion treats `details` and `summary` as plain containers, so you get the label and the contents as ordinary paragraphs, without the folding. Type the HTML yourself if you want to keep it.
 

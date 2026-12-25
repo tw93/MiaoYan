@@ -25,7 +25,7 @@ flowchart TD
 ```
 ````
 
-The Mermaid documentation warns that a node whose text is the lowercase word `end` breaks the chart. Write `End` or `END` instead. Node shapes, edge styles and subgraph direction are in [Mermaid flowchart syntax](/blog/mermaid-flowchart/).
+[The Mermaid documentation](https://mermaid.js.org/syntax/flowchart.html#a-node-with-text) warns that a node whose text is the lowercase word `end` breaks the chart. Write `End` or `END` instead. Node shapes, edge styles and subgraph direction are in [Mermaid flowchart syntax](/blog/mermaid-flowchart/).
 
 ## Sequence diagrams
 
@@ -71,7 +71,7 @@ timeline
 ```
 ````
 
-Each line is a time period, a colon and an event. More events for the same period take more colons, or go on the next lines starting with a colon. Periods are plain text rather than dates, so `Q1`, `Week 3` or `Draft` work as well as years. `section` groups periods so they share one colour, and `title` sits above the chart. Periods run left to right in the order you write them; `timeline TD` stacks them top to bottom instead, which reads better on a phone or with a long list. `TD` arrived in Mermaid 11.14.0, the version MiaoYan V4.11.0 bundles, and older Mermaid versions do not accept it. Reach for a timeline when only the order of events matters, and for the Gantt chart above when dates and durations do. The full syntax and more examples are in [Mermaid timeline in Markdown](/blog/mermaid-timeline/).
+Each line is a time period, a colon and an event. More events for the same period take more colons, or go on the next lines starting with a colon. Periods are plain text rather than dates, so `Q1`, `Week 3` or `Draft` work as well as years. `section` groups periods so they share one colour, and `title` sits above the chart. Periods run left to right in the order you write them; `timeline TD` stacks them top to bottom instead, which reads better on a phone or with a long list. `TD` arrived in Mermaid 11.14.0, the version MiaoYan bundles, and older Mermaid versions do not accept it. Reach for a timeline when only the order of events matters, and for the Gantt chart above when dates and durations do. The full syntax and more examples are in [Mermaid timeline in Markdown](/blog/mermaid-timeline/).
 
 ## A Mermaid timeline example
 
@@ -119,7 +119,7 @@ Markmap is different. It turns an ordinary Markdown outline into an interactive 
 
 Use Markmap to brainstorm a tree structure, and paste the outline into the [Markmap editor](/tools/markmap-editor/) when you want to fold branches or save the map as PNG or SVG. Use Mermaid when relationships between boxes matter, such as who calls whom or what follows what.
 
-In MiaoYan you do not have to remember the fences. Type `/mermaid`, `/plantuml` or `/markmap` and press `Tab` to insert a template, or open the Format menu and choose Tab Quick Input.
+In MiaoYan you do not have to remember the fences. Type `/mermaid`, `/plantuml` or `/markmap` and press `Tab` to insert a template, or open the Format menu and choose Quick Input.
 
 On iPhone or iPad, type `/mermaid` and tap the suggestion above the keyboard, or press Tab on a hardware keyboard. Open the note in the reader to see the diagram.
 
@@ -143,7 +143,7 @@ A quick test is to insert `/mermaid` plus `Tab`, switch to preview with `⌘3` o
 
 ## Limits
 
-Mermaid's rendering depends on the version bundled in the app, Mermaid 11.14.0 as of MiaoYan V4.11.0, so a diagram type added after it is missing. Check a new type with a small example before building on it. PlantUML needs a network connection. Exports to HTML, PDF and image come from the preview, so verify an exported file once if diagrams matter; [Markdown to PDF on Mac](/blog/markdown-to-pdf-mac/) covers page breaks in a PDF. For deck use, all three diagram types are initialized in presentation mode, covered in [Markdown to slides](/blog/markdown-to-slides/).
+Mermaid's rendering depends on the version bundled in the app, Mermaid 11.14.0 in MiaoYan V4.18.0, so a diagram type added after it is missing. Check a new type with a small example before building on it. PlantUML needs a network connection. Exports to HTML, PDF and image come from the preview, so verify an exported file once if diagrams matter; [Markdown to PDF on Mac](/blog/markdown-to-pdf-mac/) covers page breaks in a PDF. For deck use, all three diagram types are initialized in presentation mode, covered in [Markdown to slides](/blog/markdown-to-slides/).
 
 Related reading: the [Markdown cheat sheet](/blog/markdown-cheat-sheet/) for the fence syntax and [LaTeX math in Markdown](/blog/latex-math-in-markdown/) for formulas. MiaoYan is on the [App Store](https://apps.apple.com/app/id6759252269), and its source is at [github.com/tw93/MiaoYan](https://github.com/tw93/MiaoYan).
 
@@ -159,4 +159,4 @@ Mermaid. It has the broadest coverage with the shortest syntax, and many Markdow
 
 ### Do other editors render the same fences?
 
-Often. Typora lists Mermaid, flowchart.js and sequence diagrams, and VS Code's built-in preview renders `mermaid` blocks. PlantUML and Markmap support varies, so check before moving a note.
+Often. [Typora lists](https://support.typora.io/Draw-Diagrams-With-Markdown/) Mermaid, flowchart.js and sequence diagrams, and [VS Code's built-in preview](https://code.visualstudio.com/docs/languages/markdown#_mermaid-diagram-rendering) renders `mermaid` blocks. PlantUML and Markmap support varies, so check before moving a note.

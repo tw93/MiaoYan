@@ -1,6 +1,6 @@
-To draw a state machine in Markdown, put `stateDiagram-v2` on the first line of a `mermaid` fenced code block, connect states with `-->`, and mark the start and end points with `[*]`. Always write `stateDiagram-v2` rather than `stateDiagram`, because the unversioned keyword still routes to Mermaid's legacy renderer with cramped spacing and weaker support for nested states. State diagrams fit lifecycles where one object moves between named modes on specific events, whereas step-by-step procedures belong in a [Mermaid flowchart](/blog/mermaid-flowchart/). Every diagram below opens in the [Mermaid live editor](/tools/mermaid-editor/), and the other diagram types are summarized in [Mermaid in Markdown](/blog/mermaid-diagrams-in-markdown/).
+To draw a state machine in Markdown, put `stateDiagram-v2` on the first line of a `mermaid` fenced code block, connect states with `-->`, and mark the start and end points with `[*]`. The shorter `stateDiagram` draws the same picture in current Mermaid, and `stateDiagram-v2` is the safer spelling for older renderers. State diagrams fit lifecycles where one object moves between named modes on specific events, whereas step-by-step procedures belong in a [Mermaid flowchart](/blog/mermaid-flowchart/). Every diagram below opens in the [Mermaid live editor](/tools/mermaid-editor/), and the other diagram types are summarized in [Mermaid in Markdown](/blog/mermaid-diagrams-in-markdown/).
 
-## The smallest state diagram and why `v2` matters
+## The smallest state diagram and what `v2` means
 
 ````markdown
 ```mermaid
@@ -15,7 +15,7 @@ stateDiagram-v2
 
 Each line declares a transition between two state identifiers. A single-word state comes into existence on first use without prior declaration. The `[*]` token draws both the solid initial circle and the ringed final circle; Mermaid picks the symbol from whether `[*]` sits on the left or right of `-->`.
 
-Dropping `-v2` is the most common mistake when copying older snippets. Mermaid kept `stateDiagram` for backward compatibility, while `stateDiagram-v2` uses the modern layout engine, cleaner font metrics, `direction` overrides, and proper routing around composite states. Start every new block with `stateDiagram-v2`.
+You will meet both spellings when copying snippets. [The Mermaid documentation](https://mermaid.js.org/syntax/stateDiagram.html) now calls `stateDiagram-v2` a backwards-compatible alias for `stateDiagram`. In Mermaid 11.14.0, a test diagram with `direction`, a composite state and concurrent regions comes out at the same size from the same renderer under either keyword. Tools that bundle a much older Mermaid may still treat the short form as a separate, simpler diagram, so the examples here keep `-v2`.
 
 ## Naming states, aliases, and transition guards
 
@@ -67,7 +67,7 @@ Stereotypes in double angle brackets turn a state identifier into a UML pseudo-s
 | `<<fork>>` | Thick bar | One incoming transition splits into parallel states that run simultaneously |
 | `<<join>>` | Thick bar | Parallel states finish before a single outgoing transition continues |
 
-Mermaid 11.14.0 also accepts `[[choice]]`, `[[fork]]`, and `[[join]]`, though `<<...>>` matches standard UML notation. Here is how `<<fork>>` and `<<join>>` pair up when two background tasks must both finish:
+Mermaid 11.14.0 also accepts `[[choice]]`, `[[fork]]`, and `[[join]]`, though `<<...>>` matches standard UML notation. Here is how `<<fork>>` and `<<join>>` [pair up](https://mermaid.js.org/syntax/stateDiagram.html#forks) when two background tasks must both finish:
 
 ````markdown
 ```mermaid
@@ -107,7 +107,7 @@ stateDiagram-v2
 ```
 ````
 
-Write exactly two hyphens (`--`), never three (`---`). Three hyphens act as Markdown's horizontal rule and slide separator, and Mermaid's state lexer rejects them.
+Write exactly [two hyphens](https://mermaid.js.org/syntax/stateDiagram.html#concurrency) (`--`), never three (`---`). Three hyphens act as Markdown's horizontal rule and slide separator, and Mermaid's state lexer rejects them.
 
 ## Direction, notes, and styling
 
@@ -143,7 +143,7 @@ On Mac, type `/mermaid` and press `Tab` to insert a starter fence, then press `â
 
 ### Should I ever use `stateDiagram` instead of `stateDiagram-v2`?
 
-No for new notes. `stateDiagram` invokes Mermaid's legacy renderer, which lacks `direction` control and struggles with nested composite states and concurrent regions.
+Either works in current Mermaid, where the two keywords share one renderer. Keep `stateDiagram-v2` if the note may also be opened in a tool that bundles an older Mermaid.
 
 ### Why does `[*]` mark both the start and the end?
 

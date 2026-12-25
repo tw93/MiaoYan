@@ -17,7 +17,7 @@ Markdown 本身没有目录语法，想要目录有三种办法，手写一个�
 
 ## 标题锚点是怎么生成的
 
-GitHub 在基础写作和格式语法的文档里写明了规则，字母转成小写，空格换成连字符，其他空白和标点去掉，重复的标题在后面加连字符和一个递增的整数。所以 `## Install on Mac` 对应 `#install-on-mac`，`## What's new?` 对应 `#whats-new`，同一个文件里后面再出现一个 `## Install on Mac`，就是 `#install-on-mac-1`。想看 GitHub 实际生成了什么，把鼠标放到标题上点出现的链接图标，再看地址栏。
+GitHub 在[基础写作和格式语法的文档](https://docs.github.com/zh/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#section-links)里写明了规则，字母转成小写，空格换成连字符，其他空白和标点去掉，重复的标题在后面加连字符和一个递增的整数。所以 `## Install on Mac` 对应 `#install-on-mac`，`## What's new?` 对应 `#whats-new`，同一个文件里后面再出现一个 `## Install on Mac`，就是 `#install-on-mac-1`。想看 GitHub 实际生成了什么，把鼠标放到标题上点出现的链接图标，再看地址栏。
 
 别的工具不一样，Python-Markdown 的 `toc` 扩展给重复标题加的是下划线（`header`、`header_1`、`header_2`），slug 函数也可以自己换。所以从 GitHub 的 README 把目录抄到别的站点，遇到重复标题或标点，链接可能悄悄失效。锚点、自定义 `<a id>` 和中文标题的更多细节见 [Markdown 链接与锚点](/zh/blog/markdown-links-and-anchors/)。
 
@@ -45,7 +45,7 @@ doctoc README.md
 doctoc .
 ```
 
-默认把列表插在文件开头（有 front matter 就在它后面），前后包着标记注释（`<!-- START doctoc ... -->` 和 `<!-- END doctoc ... -->`），之后再运行会按注释找到旧列表原地更新，这一块也可以挪到你想放的位置。README 里常用的选项有，`--maxlevel 3` 限制深度，`--notitle` 去掉自动生成的标题，`--github` 或 `--gitlab` 选锚点风格（默认 GitHub），`--dryrun` 不写文件，有文件过期就以退出码 1 结束，适合放进 CI。文件开头写 `<!-- DOCTOC SKIP -->` 会被跳过，标题上一行写 `<!-- DOCTOC EXCLUDE -->` 则不进目录。
+默认把列表插在文件开头（有 front matter 就在它后面），前后包着标记注释（`<!-- START doctoc ... -->` 和 `<!-- END doctoc ... -->`），之后再运行会按注释找到旧列表原地更新，这一块也可以挪到你想放的位置。[README](https://github.com/thlorenz/doctoc) 里常用的选项有，`--maxlevel 3` 限制深度，`--notitle` 去掉自动生成的标题，`--github` 或 `--gitlab` 选锚点风格（默认 GitHub），`--dryrun` 不写文件，有文件过期就以退出码 1 结束，适合放进 CI。文件开头写 `<!-- DOCTOC SKIP -->` 会被跳过，标题上一行写 `<!-- DOCTOC EXCLUDE -->` 则不进目录。
 
 ### VS Code 的 Markdown All in One
 
@@ -59,7 +59,7 @@ Pandoc 把目录放在转换后的输出里，不改 Markdown 源文件：
 pandoc notes.md -s --toc --toc-depth=2 -o notes.html
 ```
 
-手册说明 `--toc` 不加 `-s`（独立文档）就没有效果，对 `man`、`docbook4`、`docbook5` 和 `jats` 输出也没有效果，默认深度是 3。对 `docx`、`odt`、`rst`、`latex` 等格式，它插入的是让该格式自己生成目录的指令，不是 HTML 列表。这条路适合要转换的文档，不适合想直接当 Markdown 读的 README。
+[手册](https://pandoc.org/MANUAL.html#general-options)说明 `--toc` 不加 `-s`（独立文档）就没有效果，对 `man`、`docbook4`、`docbook5` 和 `jats` 输出也没有效果，默认深度是 3。对 `docx`、`odt`、`rst`、`latex` 等格式，它插入的是让该格式自己生成目录的指令，不是 HTML 列表。这条路适合要转换的文档，不适合想直接当 Markdown 读的 README。
 
 ## GitHub 自带的大纲
 
@@ -67,18 +67,21 @@ GitHub 渲染的文件其实不需要目录。官方文档写明，文件有两�
 
 ## 妙言里的目录
 
-妙言的目录在预览里，不在 Markdown 文件里，也不用写任何标记。菜单是「视图」下的 Toggle TOC（中文界面叫「切换目录」），快捷键 `Cmd+5`。
+妙言的目录按笔记里的标题生成，不写进 Markdown 文件，也不用加任何标记。菜单是视图里的切换目录，快捷键 `Cmd+5`。从 V4.18.0 起它有两种样子，`Cmd+5` 打开的是上次用的那种：
 
-按 V4.11.0 的源码，这个面板是这样的：
+- **固定在正文旁边。** 右边单独一栏，编辑、分栏和预览时都在，六级标题全部列出，点一下就跳过去，窗口要够宽才放得下。
+- **浮在预览上方。** 一个面板，列 1 到 3 级标题，点了之后滚动预览。
 
-- 它在预览右边缘的浮动面板里列出 1 到 3 级标题，鼠标放到边缘的细条上会显示，`Cmd+5` 打开时是固定住的，面板里有图钉按钮可以保持展开。
+浮动面板是这样的：
+
+- 它在预览右边缘的浮动面板里列出 1 到 3 级标题，鼠标放到边缘的细条上会显示，`Cmd+5` 打开时是固定住的，面板里有图钉按钮可以保持展开，旁边的按钮可以把它固定到正文旁边。
 - 笔记里至少有两个 1 到 3 级标题才会出现，预览窄于 600 像素时边缘细条会隐藏，没固定的面板也会收起。
-- 菜单项在预览和分栏模式下可用，妙言 PPT 模式下是禁用的。
+- 演示模式下只有浮动面板，妙言 PPT 模式下菜单项是禁用的。
 - 第一次遇到有目录可显示的预览时，边缘细条旁会出现一个绿色的小 TOC 角标，只出现一次，点它就打开目录，导出的文件里不会带上它。
 - 点一项，预览滚动到那个标题，滚动时当前所在的标题会高亮。
 - 导出 PDF 时面板会被隐藏，但 h1 到 h3 会写成 PDF 书签，在 PDF 阅读器的侧栏里能看到。
 
-有两点要知道。妙言不会把 `[TOC]` 或 `[[toc]]` 变成列表，这两行会按普通文字显示。它的标题 id 是标题的可见文字，不是 GitHub 那种小写加连字符，所以手写的 `[安装](#install-on-mac)` 在预览里不会跳转，面板不受影响，因为它自己建链接，手写目录则要写成 `#Install%20on%20Mac` 的形式，或者用自定义的 `<a id>`，细节在 [Markdown 链接与锚点](/zh/blog/markdown-links-and-anchors/)。PDF 导出和书签落在哪一页见[在 Mac 上把 Markdown 转成 PDF](/zh/blog/markdown-to-pdf-mac/)，标题和列表的语法见 [Markdown 语法速查](/zh/blog/markdown-cheat-sheet/)。
+有两点要知道。妙言不会把 `[TOC]` 或 `[[toc]]` 变成列表，这两行会按普通文字显示。手写的目录则可以用，从 V4.12.0 起，`[安装](#install-on-mac)` 这种 GitHub 的小写加连字符写法在预览里也会跳转，同一份目录两边都能点，标题重复或带标点时的规则在 [Markdown 链接与锚点](/zh/blog/markdown-links-and-anchors/)。PDF 导出和书签落在哪一页见[在 Mac 上把 Markdown 转成 PDF](/zh/blog/markdown-to-pdf-mac/)，标题和列表的语法见 [Markdown 语法速查](/zh/blog/markdown-cheat-sheet/)。
 
 ## 出了问题怎么查
 

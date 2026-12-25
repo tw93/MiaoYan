@@ -4,7 +4,7 @@ Keeping notes as plain Markdown files in a folder you own means any editor can o
 
 A local-first notes app treats the files on your disk as the real copy. There is no account and no database you cannot open. In MiaoYan the library is a folder you pick, and every note is a file in it with the extension `.md`, `.markdown` or `.txt`. The note title is the file name without the extension, so `Project plan.md` shows up as "Project plan".
 
-That is the whole format. Obsidian takes the same view: its documentation says notes are plain text Markdown files in a vault, which is "a folder on your local file system, including any subfolders". Because the format is shared, a folder written in one app opens in another, and `grep`, `git` and Spotlight work on it without any export step.
+That is the whole format. Obsidian takes the same view: [its documentation](https://obsidian.md/help/data-storage) says notes are plain text Markdown files in a vault, which is "a folder on your local file system, including any subfolders". Because the format is shared, a folder written in one app opens in another, and `grep`, `git` and Spotlight work on it without any export step.
 
 ## What you gain
 

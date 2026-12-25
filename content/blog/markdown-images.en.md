@@ -2,7 +2,7 @@ Markdown has no syntax for image size. Write the image as `![alt text](path "opt
 
 ## Image syntax, alt text and titles
 
-An image is the link syntax with a leading `!`. The CommonMark spec calls the bracketed part the image description and says it is standardly used as the `alt` attribute when the image is rendered to HTML. A title in quotes after the path becomes the `title` attribute, which browsers show as a tooltip.
+An image is the link syntax with a leading `!`. [The CommonMark spec](https://spec.commonmark.org/0.31.2/#images) calls the bracketed part the image description and says it is standardly used as the `alt` attribute when the image is rendered to HTML. A title in quotes after the path becomes the `title` attribute, which browsers show as a tooltip.
 
 ```markdown
 ![Sunset over the harbor](/i/harbor.jpg "Taken from the pier")
@@ -14,7 +14,7 @@ Write the description for someone who cannot see the picture: what it shows, not
 
 When you paste an image into a note, or insert an image file through the file picker, MiaoYan copies it into an `i/` folder inside the folder the note is in, creating it if needed, and writes `![](/i/<filename>)` into the text. The folder name `i` is fixed, and files that are not images go to a `files/` folder in the same way. Image files keep their name, with each run of characters other than letters, digits, `-` and `_` turned into one `-`. A pasted screenshot has no file name, so it is saved as JPEG under a lowercase UUID, and a name that is already taken also falls back to a UUID. The mobile editor writes into the same `i/` folder, so after sync a note opened in the other app finds its pictures. Images and files dragged from Finder into the editor are copied in and linked the same way. Since V4.10.0 that also covers photos dragged from Photos, Mail or a browser, which hand over a promised file or bare picture data rather than a file: MiaoYan saves each one into `i/` and links it where you drop it.
 
-In the preview, MiaoYan resolves `/i/harbor.jpg` against the folder the note is in, not against the root of your disk. A leading slash therefore does not mean what it means on a web server. GitHub's syntax page lists `/assets/images/electrocat.png` as the relative link for a file on the same branch and tells you to prefer relative links over absolute ones for images in a repository.
+In the preview, MiaoYan resolves `/i/harbor.jpg` against the folder the note is in, not against the root of your disk. A leading slash therefore does not mean what it means on a web server. [GitHub's syntax page](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#images) lists `/assets/images/electrocat.png` as the relative link for a file on the same branch and tells you to prefer relative links over absolute ones for images in a repository.
 
 ## How the preview resolves a path
 
@@ -42,7 +42,7 @@ CommonMark and GFM have no size syntax. The options are all outside the core:
 | HTML attribute | `<img src="/i/photo.png" width="320">` | Anywhere that allows raw HTML |
 | Pandoc attributes | `![](photo.png){width=50%}` | Pandoc only |
 
-In MiaoYan the preview adds `max-width: 100%` and `height: auto` to every image, so `width="320"` gives a 320-pixel image, a `width="2000"` is shrunk to the column, and a `height` attribute is overridden so the proportions stay. The Pandoc `{width=50%}` form is not parsed by MiaoYan, because the parser only has the table, footnotes, strikethrough and task list extensions, and the braces show up as text after the image. Pandoc's manual documents the attribute form, with units of `px`, `cm`, `mm`, `in`, `inch` and `%`. Write the `src` of an `<img>` tag in double quotes: MiaoYan only resolves local paths in that form.
+In MiaoYan the preview adds `max-width: 100%` and `height: auto` to every image, so `width="320"` gives a 320-pixel image, a `width="2000"` is shrunk to the column, and a `height` attribute is overridden so the proportions stay. The Pandoc `{width=50%}` form is not parsed by MiaoYan, because the parser only has the table, footnotes, strikethrough, task list and autolink extensions, and the braces show up as text after the image. [Pandoc's manual](https://pandoc.org/MANUAL.html#extension-link_attributes) documents the attribute form, with units of `px`, `cm`, `mm`, `in`, `inch` and `%`. Write the `src` of an `<img>` tag in double quotes: MiaoYan only resolves local paths in that form.
 
 On GitHub, the syntax page documents the `![]()` form and the `<picture>` element, and says nothing about size, so check in a preview before relying on `width` in a README.
 

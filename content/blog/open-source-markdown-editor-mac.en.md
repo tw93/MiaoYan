@@ -50,7 +50,7 @@ When `README.md` and the specs sit in a git repository, the editor you already h
 
 ### MiaoYan
 
-[MiaoYan](https://github.com/tw93/MiaoYan) keeps a folder of `.md`, `.markdown` and `.txt` files in three columns: folders, notes, and a source editor with a synced preview (`⌘\`). KaTeX, Mermaid and Markmap are bundled and work offline, `[[wikilinks]]` complete as you type and follow a rename, search understands `#tag` and `todo:`, a note with `---` separators plays as slides (`⌘4`), and there is a `miao` command for the terminal. It requires macOS 12 or later.
+[MiaoYan](https://github.com/tw93/MiaoYan) keeps a folder of `.md`, `.markdown` and `.txt` files in three columns: folders, notes, and a source editor with a synced preview (`⌘\`). KaTeX, Mermaid and Markmap are bundled and work offline, `[[wikilinks]]` complete as you type and follow a rename, search understands `#tag` and `todo:`, a note with `---` separators plays as slides (`⌥⌘P`), and there is a `miao` command for the terminal. It requires macOS 12 or later.
 
 [[figure:miaoyan-split-en|MiaoYan with folders on the left, the note list beside it, Markdown source in the middle and the rendered note with a Mermaid diagram on the right.|MiaoYan with a folder of notes, the source, and the rendered page.]]
 

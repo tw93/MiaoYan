@@ -4,9 +4,9 @@ Spaces at the start of a Markdown paragraph are thrown away, and four of them af
 
 Two layers drop the indent, and it helps to know which one you are dealing with.
 
-The first is the Markdown parser. The CommonMark spec says leading spaces or tabs on a paragraph line are skipped, so `  aaa` followed by ` bbb` is one paragraph, `aaa` and `bbb`, with no indent on either line.
+The first is the Markdown parser. [The CommonMark spec](https://spec.commonmark.org/0.31.2/#paragraphs) says leading spaces or tabs on a paragraph line are skipped, so `  aaa` followed by ` bbb` is one paragraph, `aaa` and `bbb`, with no indent on either line.
 
-The second is the browser. HTML and CSS treat sequences of spaces, tabs and line breaks as one space, which the CSS `white-space: normal` value describes as collapsing. The CSS Text specification limits this to spaces (U+0020), tabs (U+0009) and line breaks, so the non-breaking space and the full-width space are not collapsed, which is the basis of the first-line tricks below.
+The second is the browser. HTML and CSS treat sequences of spaces, tabs and line breaks as one space, which the CSS `white-space: normal` value describes as collapsing. [The CSS Text specification](https://www.w3.org/TR/css-text-3/#white-space-rules) limits this to spaces (U+0020), tabs (U+0009) and line breaks, so the non-breaking space and the full-width space are not collapsed, which is the basis of the first-line tricks below.
 
 The one case where leading spaces matter is the four-space rule. A chunk of lines each preceded by four or more spaces is an indented code block, so `    text` after a blank line is code, shown in monospace with the four spaces removed. See [Markdown code blocks](/blog/markdown-code-blocks/) for the fenced alternative.
 
@@ -38,7 +38,7 @@ Only the first line of a paragraph indents this way. A newline inside a paragrap
 
 ## CSS text-indent
 
-In HTML, the property that does this properly is `text-indent`, which sets the empty space before the first line of a block container. Where raw HTML passes through, you can put it on a paragraph:
+In HTML, [the property that does this properly](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/text-indent) is `text-indent`, which sets the empty space before the first line of a block container. Where raw HTML passes through, you can put it on a paragraph:
 
 ```markdown
 <p style="text-indent: 2em">This paragraph is indented by two em.</p>
@@ -46,7 +46,7 @@ In HTML, the property that does this properly is `text-indent`, which sets the e
 
 Two things limit it. A raw HTML block is not parsed as Markdown, so `**bold**` inside that `<p>` stays as asterisks. The block also ends at the first blank line, so each paragraph needs its own tag.
 
-MiaoYan 4.11.0 renders with cmark-gfm in unsafe mode, so raw HTML and its `style` attribute reach the preview untouched. MiaoYan has no setting for a custom preview stylesheet, and the preview page does not load a user stylesheet, so you cannot indent every paragraph with one line of CSS. Its own typography does not indent paragraphs, so in MiaoYan the choices are the characters above or a per-paragraph `style`. For a real stylesheet, export to HTML and edit the file; see [Markdown to HTML](/blog/markdown-to-html/).
+MiaoYan keeps raw HTML and its `style` attribute in the preview, and only scripts are stopped from running. MiaoYan has no setting for a custom preview stylesheet, and the preview page does not load a user stylesheet, so you cannot indent every paragraph with one line of CSS. Its own typography does not indent paragraphs, so in MiaoYan the choices are the characters above or a per-paragraph `style`. For a real stylesheet, export to HTML and edit the file; see [Markdown to HTML](/blog/markdown-to-html/).
 
 ## Indenting a whole block
 

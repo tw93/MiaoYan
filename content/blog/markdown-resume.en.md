@@ -1,4 +1,4 @@
-Write the resume as one `.md` file, keep it in git, and turn it into a PDF with Pandoc and a small CSS file, or with MiaoYan's File > Export > PDF if you want no setup. Use only headings, bullet lists, bold and italic, links and, at most, one small table. The trade-off is control: MiaoYan prints a fixed A4 page in its own style with no custom CSS, while Pandoc lets you set paper, margins and fonts but needs a command-line install.
+Write the resume as one `.md` file, keep it in git, and turn it into a PDF with Pandoc and a small CSS file, or with MiaoYan's File > Export > PDF if you want no setup. Use only headings, bullet lists, bold and italic, links and, at most, one small table. The trade-off is control: MiaoYan prints on your region's paper, A4 or US Letter, in its own style with no custom CSS, while Pandoc lets you set paper, margins and fonts but needs a command-line install.
 
 ## A complete sample resume
 
@@ -95,12 +95,12 @@ pandoc resume.md -o resume.pdf --pdf-engine=xelatex -V papersize=a4 -V geometry:
 
 ## Getting to PDF with MiaoYan
 
-Select the note and choose File > Export > PDF. MiaoYan prints the rendered preview onto an A4 page (595.2 by 841.8 points) with margins of 40 points at the top, 48 at the bottom and 45 at the sides, and saves a file named after the note title in Downloads. The steps and shortcuts are in [Markdown to PDF on Mac](/blog/markdown-to-pdf-mac/).
+Select the note and choose File > Export > PDF. MiaoYan prints the rendered preview onto A4 (595.2 by 841.8 points), or onto US Letter (612 by 792) when the Mac's region is the US, Canada or Mexico, with margins of 40 points at the top, 48 at the bottom and 45 at the sides, and saves a file named after the note title in Downloads. The steps and shortcuts are in [Markdown to PDF on Mac](/blog/markdown-to-pdf-mac/).
 
-What you can and cannot change in version 4.11.0:
+What you can and cannot change:
 
 - The text and headings use the Preview Font from settings.
-- Paper size, margins and headers are fixed.
+- The paper follows the Mac's region, and margins and headers are fixed.
 - There is no custom CSS for the PDF.
 - A note that starts with a `#` heading keeps it as the title, so your name is not printed twice. The PDF also gets a gray `1 / N` footer.
 - Links lose their underline and color, tables get borders and a shaded header, and the page background is white even in a dark preview.

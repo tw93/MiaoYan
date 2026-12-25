@@ -2,7 +2,7 @@ Both apps can get your notes out, but neither hands you a finished folder of Mar
 
 ## Export from Notion
 
-Open the page, click the `•••` icon at the top right, and choose `Export`. In the export window pick `Markdown & CSV`. Notion's help page says pages that are not databases become Markdown files, and full-page databases become CSV files, with a Markdown file for each subpage. Callout blocks are written as HTML, because Markdown has no equivalent, though MiaoYan's preview still shows raw HTML. Tick the `Include subpages` option to take the whole tree.
+Open the page, click the `•••` icon at the top right, and choose `Export`. In the export window pick `Markdown & CSV`. [Notion's help page](https://www.notion.com/help/export-your-content) says pages that are not databases become Markdown files, and full-page databases become CSV files, with a Markdown file for each subpage. Callout blocks are written as HTML, because Markdown has no equivalent, though MiaoYan's preview still shows raw HTML. Tick the `Include subpages` option to take the whole tree.
 
 The help page describes folders and assets for HTML and PDF exports: with subpages included, pages go in their own folders when unzipped, and images and other assets are saved separately inside them. It does not say the same for Markdown & CSV, so unzip your export and look at the layout before planning the cleanup. On Windows, a path-length error on extraction can be avoided by unchecking `Create folders for subpages` or extracting with a tool such as 7-Zip.
 
@@ -17,13 +17,13 @@ To export everything, open `Settings`, choose `General` under `Workspace`, then 
 
 ## Export from Evernote
 
-Evernote's help page says export works only in the Evernote desktop app for Mac or Windows, not on Evernote Web, and free accounts can export. Select a notebook or specific notes, right-click, and choose `Export...`. Pick a format, either ENEX, single-page HTML or multi-page HTML, check or uncheck the attributes to include (tags, created date, author), and click `Export`. The file is saved to your desktop. Evernote exports up to 100 notes at a time or entire notebooks, and ENEX files can be capped between 300 MB and 2 GB each. Attributes are stored as metadata inside the ENEX or HTML file.
+[Evernote's help page](https://help.evernote.com/hc/en-us/articles/209005557-Export-Notes-and-Notebooks-as-ENEX-or-HTML) says export works only in the Evernote desktop app for Mac or Windows, not on Evernote Web, and free accounts can export. Select a notebook or specific notes, right-click, and choose `Export...`. Pick a format, either ENEX, single-page HTML or multi-page HTML, check or uncheck the attributes to include (tags, created date, author), and click `Export`. The file is saved to your desktop. Evernote exports up to 100 notes at a time or entire notebooks, and ENEX files can be capped between 300 MB and 2 GB each. Attributes are stored as metadata inside the ENEX or HTML file.
 
 Choose ENEX, the format both converters below read. Of the two, evernote2md is one command, and Yarle adds a desktop app and more options.
 
 ### Convert with evernote2md
 
-The evernote2md README installs it with `brew install evernote2md` or from its Releases page. The command form is:
+The [evernote2md README](https://github.com/wormi4ok/evernote2md) installs it with `brew install evernote2md` or from its Releases page. The command form is:
 
 ```bash
 evernote2md [flags] [input] [outputDir]
@@ -81,7 +81,7 @@ MiaoYan hides a block like this in the preview and in exports when the file star
 
 To make the migrated folder your library, choose MiaoYan > Settings… (Command-comma), click `Change` next to Note Location, and pick the folder. MiaoYan checks it is a writable directory; if not, it shows "Could not use this folder" and keeps the old one. After a valid pick a `Restart` button appears, because the new folder is used from the next launch.
 
-To add the notes to a library you already have, use File > Import. The open panel shows the message "Select Markdown files or folders to import" and accepts several files or folders. The scan goes through folders recursively, keeps `.md`, `.markdown` and `.txt` files, and skips hidden entries and folders named `i`, `files` and `.Trash`. Import copies the note files only, into the main notes folder by file name. It does not copy image folders or recreate the source folder structure. If a name is taken, the copy becomes `Name Copy.md`, then `Name Copy 2.md`. When the notes link to images, copy the image folders by hand, or use Note Location instead so the links stay valid. If nothing matches, a toast says "No Markdown files to import".
+To add the notes to a library you already have, use File > Import, which accepts several files, folders or `.zip` exports at once. A Notion, Roam or Logseq `.zip` is unpacked into its own folder in your library, with attachments kept and links rewritten. For loose files and folders, the scan goes through folders recursively, keeps `.md`, `.markdown` and `.txt` files, and skips hidden entries and folders named `i`, `files` and `.Trash`. That kind of import copies the note files only, into the main notes folder by file name. It does not copy image folders or recreate the source folder structure. If a name is taken, the copy becomes `Name Copy.md`, then `Name Copy 2.md`. When the notes link to images, copy the image folders by hand, or use Note Location instead so the links stay valid. If nothing matches, a toast says "No Markdown files to import".
 
 The sidebar hides a folder that holds only attachment files, with no notes and no subfolders, and an `assets` folder with no notes directly inside, so an `assets` or `image` folder of pictures will not appear in the list. The files are still on disk. [Local-first Markdown notes](/blog/local-first-markdown-notes/) covers why keeping plain files is worth the cleanup.
 

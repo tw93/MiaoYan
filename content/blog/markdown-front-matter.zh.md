@@ -13,9 +13,9 @@ draft: false
 正文从这里开始。
 ```
 
-开头的 `---` 必须是第一行。键值就是普通 YAML，列表可以像上面这样写在一行里，也可以逐行写 `- item`，值里有冒号时，比如 `title: "Note: a test"`，要加引号。Jekyll 的文档描述的也是同一种结构，也就是夹在三条短横线之间的合法 YAML，还说明只写一对空的短横线 Jekyll 同样会处理这个文件。它也提醒文件开头的 UTF-8 字节顺序标记会让它出问题，这也是看起来没错的文件有时会失效的原因。
+开头的 `---` 必须是第一行。键值就是普通 YAML，列表可以像上面这样写在一行里，也可以逐行写 `- item`，值里有冒号时，比如 `title: "Note: a test"`，要加引号。[Jekyll 的文档](https://jekyllrb.com/docs/front-matter/)描述的也是同一种结构，也就是夹在三条短横线之间的合法 YAML，还说明只写一对空的短横线 Jekyll 同样会处理这个文件。它也提醒文件开头的 UTF-8 字节顺序标记会让它出问题，这也是看起来没错的文件有时会失效的原因。
 
-Pandoc 稍微宽松一些。它的手册说 YAML 元数据块以顶部的 `---` 开始，以底部的 `---` 或 `...` 结束，开头那行后面不能紧跟空行，块也可以出现在文档后面，只要前面有一个空行。
+Pandoc 稍微宽松一些。[它的手册](https://pandoc.org/MANUAL.html#extension-yaml_metadata_block)说 YAML 元数据块以顶部的 `---` 开始，以底部的 `---` 或 `...` 结束，开头那行后面不能紧跟空行，块也可以出现在文档后面，只要前面有一个空行。
 
 ## 各个生成器用哪些键
 
@@ -27,7 +27,7 @@ Pandoc 稍微宽松一些。它的手册说 YAML 元数据块以顶部的 `---` 
 | Jekyll | 三条短横线之间的 YAML | `layout`、`title`、`date`、`published` |
 | Astro | YAML 或 TOML | 标题、描述、标签这类自定义属性 |
 
-Hugo 的文档说它通过分隔符判断格式，`+++` 就是 TOML，并把 `date`、`draft`、`title`、`weight` 列为最常见的字段。Jekyll 的基础示例里是 `layout` 和 `title`，`date` 是文章变量，用 `published: false` 让文章不出现在生成的站点里。Astro 的 Markdown 指南说 frontmatter 用来定义标题、描述、标签这类自定义属性，再由你自己的组件读取。
+[Hugo 的文档](https://gohugo.io/content-management/front-matter/)说它通过分隔符判断格式，`+++` 就是 TOML，并把 `date`、`draft`、`title`、`weight` 列为最常见的字段。Jekyll 的基础示例里是 `layout` 和 `title`，`date` 是文章变量，用 `published: false` 让文章不出现在生成的站点里。Astro 的 Markdown 指南说 frontmatter 用来定义标题、描述、标签这类自定义属性，再由你自己的组件读取。
 
 TOML 的写法是这样：
 

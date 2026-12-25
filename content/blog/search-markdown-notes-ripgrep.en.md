@@ -4,9 +4,9 @@ Keep your notes as plain `.md` files in one folder, use MiaoYan's built-in searc
 
 Notes apps built around SQLite or proprietary bundles force every search through their own index. When that index lags behind sync or strips punctuation during tokenization, code snippets, command flags, and bracketed links become hard to find, and command-line tools cannot read the store safely.
 
-In a [local-first Markdown folder](/blog/local-first-markdown-notes/), the files on disk are the only source of truth. When MiaoYan searches your library on Mac, iPhone, or iPad, a background matcher checks note titles (file names without `.md`) first without reading from disk, ranks every title match at the top, and scans unloaded UTF-8 note bodies off the main thread up to 100 results. It also normalizes combining accents with canonical Unicode composition so searching `café` matches both precomposed and decomposed characters without copying every body in memory.
+In a [local-first Markdown folder](/blog/local-first-markdown-notes/), the files on disk are the only source of truth. When MiaoYan searches your library on Mac, iPhone, or iPad, a background matcher checks note titles (file names without `.md`) first without reading from disk, ranks every title match at the top, and scans unloaded UTF-8 note bodies off the main thread. On the Mac the list holds every match, since V4.18.0. It also normalizes combining accents with canonical Unicode composition so searching `café` matches both precomposed and decomposed characters without copying every body in memory.
 
-`ripgrep` walks that same directory tree using multiple threads and a finite-automaton regex engine. On an Apple silicon Mac, scanning three thousand Markdown notes takes a few milliseconds, with no background daemon and no index file left behind.
+`ripgrep` walks that same directory tree using multiple threads and a [finite-automaton regex engine](https://github.com/BurntSushi/ripgrep). On an Apple silicon Mac, scanning three thousand Markdown notes takes a few milliseconds, with no background daemon and no index file left behind.
 
 ## Everyday ripgrep flags for a Markdown library
 
@@ -16,9 +16,9 @@ Point `rg` at your MiaoYan folder (`~/Documents/MiaoYan`, or `$MIAOYAN_PATH` if 
 rg -n -S -t md -g '!Trash/**' 'connection pool' ~/Documents/MiaoYan
 ```
 
-`-n` prints 1-based line numbers alongside each path. `-S` enables smart case: lowercase patterns (`connection pool`) match case-insensitively, while any uppercase letter (`NSWindow`) switches to exact case. `-t md` restricts the scan to Markdown extensions recognized by `ripgrep`.
+`-n` prints 1-based line numbers alongside each path. `-S` enables [smart case](https://github.com/BurntSushi/ripgrep/blob/master/GUIDE.md#common-options): lowercase patterns (`connection pool`) match case-insensitively, while any uppercase letter (`NSWindow`) switches to exact case. `-t md` restricts the scan to Markdown extensions recognized by `ripgrep`.
 
-`-g '!Trash/**'` skips MiaoYan's library-level `Trash` folder, where deleted notes sit before permanent removal. You need no extra globs for `.git` or MiaoYan's `.miaoyan-conflicts` backup folder, since `rg` skips hidden dot-directories unless you pass `--hidden`. When searching literal code or punctuation such as `$PATH` or `[1]`, add `-F` (`--fixed-strings`) so brackets and dollar signs are not read as regex operators.
+`-g '!Trash/**'` skips MiaoYan's library-level `Trash` folder, where deleted notes sit before permanent removal. You need no extra globs for `.git` or MiaoYan's `.miaoyan-conflicts` backup folder, since `rg` [skips hidden dot-directories](https://github.com/BurntSushi/ripgrep/blob/master/GUIDE.md#automatic-filtering) unless you pass `--hidden`. When searching literal code or punctuation such as `$PATH` or `[1]`, add `-F` (`--fixed-strings`) so brackets and dollar signs are not read as regex operators.
 
 ## Querying tasks, tags, wikilinks, and frontmatter
 
@@ -90,7 +90,7 @@ Inside MiaoYan on Mac, press `⌘/` (`File > Search`) to focus library search, `
 
 All three devices share the same query parser (`NoteSearchQuery` and `NoteMetadataIndex`) and support two structured prefixes:
 
-- `#tag` and `#parent/child` match tags in YAML frontmatter (`tags:`) and inline prose, automatically including child tags under `#tag/`. Fenced code, inline code, headings, URLs, pure numbers (`#123`), and CSS hex colors (`#fff`, `#1C5D33`) are ignored, while hex-letter English words like `#facade` and `#decade` stay valid tags.
+- `#tag` and `#parent/child` match tags in YAML frontmatter (`tags:`) and inline prose, automatically including child tags under `#tag/`. Fenced code, inline code, headings, URLs, pure numbers (`#123`), and CSS hex colors (`#fff`, `#1C5D33`) are ignored, while hex-letter English words like `#facade` and `#decade` stay valid tags. [Tags and folders in Markdown](/blog/markdown-tags-and-folders/) covers when to use which.
 - `todo:` filters to notes with at least one open task (`- [ ]`, `* [ ]`, `+ [ ]`, or `1. [ ]`) outside frontmatter and fenced code. Combining `todo: #client invoice` ranks notes higher when `invoice` appears inside the open task line itself and scrolls straight to that checkbox.
 
 MiaoYan for Mac is open source on [GitHub](https://github.com/tw93/MiaoYan), and the [App Store](https://apps.apple.com/app/id6759252269) version covers Mac, iPhone, and iPad.

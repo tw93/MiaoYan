@@ -1,4 +1,4 @@
-标准 Markdown 没有定义列表。CommonMark 和 GitHub Flavored Markdown 都没有定义这个语法，常见的「术语一行，下一行写 `: 定义`」只在额外支持它的处理器里有效，比如 Pandoc、kramdown、PHP Markdown Extra，以及开了 `def_list` 扩展的 Python-Markdown（MkDocs 可以加载它）和装了 `markdown-it-deflist` 插件的 markdown-it。靠不住的地方就直接写 HTML 的 `<dl>`、`<dt>` 和 `<dd>`，或者改成加粗术语加一段文字，或者做成两列表格。妙言的预览能渲染 HTML 写法，冒号写法会原样显示成普通文字。
+标准 Markdown 没有定义列表。CommonMark 和 GitHub Flavored Markdown 都没有定义这个语法，常见的“术语一行，下一行写 `: 定义`”只在额外支持它的处理器里有效，比如 Pandoc、kramdown、PHP Markdown Extra，以及开了 `def_list` 扩展的 Python-Markdown（MkDocs 可以加载它）和装了 `markdown-it-deflist` 插件的 markdown-it。靠不住的地方就直接写 HTML 的 `<dl>`、`<dt>` 和 `<dd>`，或者改成加粗术语加一段文字，或者做成两列表格。妙言的预览能渲染 HTML 写法，冒号写法会原样显示成普通文字。
 
 ## 定义列表是什么
 
@@ -21,7 +21,7 @@ CommonMark 或 GFM 的解析器只会读出一个段落，冒号那行是它的�
 
 ## 冒号写法
 
-大家说的冒号写法出自 PHP Markdown Extra，Pandoc 和 kramdown 沿用它，各自在细节上有些不同。术语单独占一行，每条解释从下一行开始，以冒号起头：
+大家说的冒号写法出自 [PHP Markdown Extra](https://michelf.ca/projects/php-markdown/extra/#def-list)，Pandoc 和 kramdown 沿用它，各自在细节上有些不同。术语单独占一行，每条解释从下一行开始，以冒号起头：
 
 ```markdown
 Apple
@@ -45,9 +45,9 @@ Pear
 处理器开着这个功能才行。
 
 - **Pandoc** 自己的 Markdown 里叫 `definition_lists` 扩展，默认开启，用 `-f gfm` 或 `-f commonmark` 时是关的，上面的输出就是这样。
-- **kramdown** 在它的语法参考里有专门的定义列表一节。
+- **kramdown** 在它的[语法参考](https://kramdown.gettalong.org/syntax.html#definition-lists)里有专门的定义列表一节。
 - **Python-Markdown** 自带 `def_list` 扩展，用 `markdown.markdown(text, extensions=['def_list'])` 开启。MkDocs 基于 Python-Markdown，默认只启用 `meta`、`toc`、`tables` 和 `fenced_code`，所以 MkDocs 站点要在 `mkdocs.yml` 的 `markdown_extensions` 下自己加上 `def_list`。
-- **markdown-it** 需要单独的 `markdown-it-deflist` 插件，用 `.use(require('markdown-it-deflist'))` 加载，它的 README 说语法和 Pandoc 在 `commonmark_x` 下的定义列表基本兼容。
+- **markdown-it** 需要单独的 `markdown-it-deflist` 插件，用 `.use(require('markdown-it-deflist'))` 加载，[它的 README](https://github.com/markdown-it/markdown-it-deflist) 说语法和 Pandoc 在 `commonmark_x` 下的定义列表基本兼容。
 
 GitHub 的基本写作和格式语法那一页没有提定义列表，所以不要指望 README 里冒号写法能用，依赖它之前先拿一篇临时笔记试一下。
 
@@ -94,7 +94,7 @@ HTML 是最通用的路。只要允许原始 HTML，Markdown 处理器就会把 
 
 ## 妙言里是什么情况
 
-妙言的预览用 cmark-gfm 解析 Markdown，创建解析器时带了脚注选项，再按名字挂上四个扩展，`table`、`footnotes`、`strikethrough` 和 `tasklist`，里面没有定义列表扩展，cmark-gfm 核心也不带，所以术语行加一行 `: A fruit.` 仍是同一个段落。换行设置用默认的「每次换行」时，每个换行都会变成 `<br>`，冒号那行看起来还是单独一行，换成「GitHub 风格」两行就会用空格连在一起。渲染时传了允许原始 HTML 的选项，`<dl>` 会照写的样子渲染，上面的空行写法在 `<dd>` 里也能得到强调、行内代码和列表，而同一行写的 `<dd>**not parsed**</dd>` 仍是字面文字。
+妙言的预览用 cmark-gfm 解析 Markdown，创建解析器时带了脚注选项，再按名字挂上五个扩展，`table`、`footnotes`、`strikethrough`、`tasklist` 和 `autolink`，里面没有定义列表扩展，cmark-gfm 核心也不带，所以术语行加一行 `: A fruit.` 仍是同一个段落。换行设置用默认的“每次换行”时，每个换行都会变成 `<br>`，冒号那行看起来还是单独一行，换成“GitHub 风格”两行就会用空格连在一起。渲染时传了允许原始 HTML 的选项，`<dl>` 会照写的样子渲染，上面的空行写法在 `<dd>` 里也能得到强调、行内代码和列表，而同一行写的 `<dd>**not parsed**</dd>` 仍是字面文字。
 
 所以在妙言里想要真正的术语表就写 HTML，从 Pandoc 笔记带过来的冒号写法会显示成文字。用妙言导出 HTML 时 `<dl>` 会跟着带出去，导出的细节见 [Markdown 转 HTML](/zh/blog/markdown-to-html/)。
 

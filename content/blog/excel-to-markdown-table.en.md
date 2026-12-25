@@ -8,7 +8,7 @@ Some apps also put an HTML version of the range on the clipboard next to the pla
 
 ## Option 1: an online generator
 
-The Markdown table page on tablesgenerator.com says you can copy cells from Excel, Google Sheets or LibreOffice Calc, click the top-left cell of its grid and press Ctrl+V, and the grid grows to fit. It also imports a file through **File / Import CSV or Excel file**, which accepts `.csv` and `.xlsx` and lets you choose a sheet. The Markdown appears under the editor, and **Copy to clipboard** copies it.
+The [Markdown table page](https://tablesgenerator.com/markdown_tables) on tablesgenerator.com says you can copy cells from Excel, Google Sheets or LibreOffice Calc, click the top-left cell of its grid and press Ctrl+V, and the grid grows to fit. It also imports a file through **File / Import CSV or Excel file**, which accepts `.csv` and `.xlsx` and lets you choose a sheet. The Markdown appears under the editor, and **Copy to clipboard** copies it.
 
 The same page describes the options that change the result:
 
@@ -43,7 +43,7 @@ Three behaviours showed up.
 
 **Pipes are escaped.** A cell containing `a|b` came out as `a\|b`, so the table keeps its shape. Escaping in general is covered in [Markdown escape characters](/blog/markdown-escape-characters/).
 
-**A multi-line cell stops Pandoc writing a pipe table.** With one cell containing a line break, the `gfm` writer produced a full HTML `<table>` with `<br />` instead of pipes. That fits the manual's statement that pipe table cells cannot contain block elements or span multiple lines. Remove the line breaks from the cells first if you want pipes.
+**A multi-line cell stops Pandoc writing a pipe table.** With one cell containing a line break, the `gfm` writer produced a full HTML `<table>` with `<br />` instead of pipes. That fits [the manual's statement](https://pandoc.org/MANUAL.html#extension-pipe_tables) that pipe table cells cannot contain block elements or span multiple lines. Remove the line breaks from the cells first if you want pipes.
 
 **CJK text is padded by display width.** Pandoc counts a Chinese character as two columns, so a cell holding `中文` got two fewer padding spaces than a cell holding `ab`, and the columns line up in a monospaced font. This only affects the raw file.
 
@@ -75,13 +75,13 @@ On a two-line sample with `A|x` in a cell it printed `| A\|x | 3 |` for the data
 | Alignment | Usually lost, except in tablesgenerator.com |
 | Header row | The first row, always |
 
-The limits come from the GFM spec. The header row and divider row must have the same number of cells or the block is not a table. A body row with fewer cells gets empty cells added, extra cells are ignored, and block-level elements cannot go inside a cell.
+The limits come from [the GFM spec](https://github.github.com/gfm/#tables-extension-). The header row and divider row must have the same number of cells or the block is not a table. A body row with fewer cells gets empty cells added, extra cells are ignored, and block-level elements cannot go inside a cell.
 
 If the sheet depends on merged cells or lists inside cells, write an HTML `<table>` with `colspan` or `rowspan`, or split it into two simpler tables.
 
 ## Pasting a table in MiaoYan
 
-MiaoYan has no CSV or TSV import and does not turn tab-separated text into pipes on paste. It does convert HTML. When the clipboard holds an HTML version containing a `<table>`, a heading, a list, a quote or a code block, the editor inserts Markdown instead of the plain text. For tables the V4.11.0 source shows this:
+MiaoYan has no CSV or TSV import and does not turn tab-separated text into pipes on paste. It does convert HTML. When the clipboard holds an HTML version containing a `<table>`, a heading, a list, a quote or a code block, the editor inserts Markdown instead of the plain text. For tables it works like this:
 
 - The first row always becomes the header, with `th` cells or without.
 - A pipe in a cell is escaped as `\|`.

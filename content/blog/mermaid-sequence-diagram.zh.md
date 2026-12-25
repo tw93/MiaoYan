@@ -27,7 +27,7 @@ sequenceDiagram
 
 `participant` 画一个方框，`actor` 画一个火柴人，两者在消息里的用法完全一样。`as` 后面是图里显示的标签，前面那个词是消息里用的短 id。先声明参与者也就固定了从左到右的顺序，不声明的话顺序跟着第一次出现走。名字里要换行，就用带 `<br/>` 的别名，比如 `participant A as Auth<br/>API`。
 
-从 10.3.0 起，参与者还可以在流程中间创建和销毁。
+从 [10.3.0 起](https://mermaid.js.org/syntax/sequenceDiagram.html#actor-creation-and-destruction-v10-3-0)，参与者还可以在流程中间创建和销毁。
 
 ````markdown
 ```mermaid
@@ -125,7 +125,7 @@ sequenceDiagram
 
 ## 自动编号和背景高亮
 
-在消息之前单独一行写 `autonumber`，每根箭头就有了编号。后面可以再跟起始值和增量，但小数值是 Mermaid 11.15.0 才有的，妙言 V4.11.0 还没有，所以只写 `autonumber` 就好。
+在消息之前单独一行写 `autonumber`，每根箭头就有了编号。后面可以再跟起始值和增量，但小数值是 Mermaid 11.15.0 才有的，妙言还没有，所以只写 `autonumber` 就好。
 
 `rect` 给图的一部分铺上彩色背景，接受 `rgb()` 或 `rgba()`，用 `end` 结束。
 
@@ -171,17 +171,17 @@ sequenceDiagram
 
 ## 妙言怎么渲染它
 
-预览先把围栏块转成带 `language-mermaid` 类的 HTML，再由脚本把文字交给随应用打包的 `mermaid.min.js`，V4.11.0 源码里它报的版本是 11.14.0，生成的 SVG 会替换掉代码块，整个过程不联网，所以离线也能用，颜色跟着浅色或深色外观走。想插入起手模板，输入 `/mermaid` 再按 `Tab`，模板是一张流程图，把里面的内容换成 `sequenceDiagram` 就行。
+预览先把围栏块转成带 `language-mermaid` 类的 HTML，再由脚本把文字交给随应用打包的 `mermaid.min.js`，它的版本是 11.14.0，生成的 SVG 会替换掉代码块，整个过程不联网，所以离线也能用，颜色跟着浅色或深色外观走。想插入起手模板，输入 `/mermaid` 再按 `Tab`，模板是一张流程图，把里面的内容换成 `sequenceDiagram` 就行。
 
 ## 常见错误
 
 - **图一直显示成代码。** Mermaid 报错时，妙言会把原始源码留在预览里，不显示错误信息，可以检查箭头有没有拼错、`end` 有没有漏、用的是不是比 11.14.0 更新的语法。
-- **文字里出现 `end`。** Mermaid 文档提醒它可能弄坏整张图，写成 `(end)`、`[end]` 或 `{end}`。
-- **消息里的分号。** 它会被当成换行，写成 `#59;`，其他实体码用法一样，比如 `I #9829; you`。
+- **文字里出现 `end`。** [Mermaid 文档](https://mermaid.js.org/syntax/sequenceDiagram.html)提醒它可能弄坏整张图，写成 `(end)`、`[end]` 或 `{end}`。
+- **消息里的分号。** 它会被[当成换行](https://mermaid.js.org/syntax/sequenceDiagram.html#entity-codes-to-escape-characters)，写成 `#59;`，其他实体码用法一样，比如 `I #9829; you`。
 - **结束一个没有激活的参与者。** 参与者没有打开的激活条时写 `-` 或 `deactivate`，Mermaid 会报 `Trying to inactivate an inactive participant` 并停止渲染，图就一直显示成代码，数一下 `+` 和 `-` 是不是成对。
 - **创建发送方。** `create participant Carl` 后面必须紧跟一条发给 Carl 的消息，而不是 Carl 发出的。
 - **消息后面加注释。** `%%` 只能整行使用。
-- **更新的语法。** Mermaid 文档里标着 11.15.0 及以后的内容，比如 `autonumber` 的小数值，在 V4.11.0 里渲染不出来。
+- **更新的语法。** Mermaid 文档里标着 11.15.0 及以后的内容，比如 `autonumber` 的小数值，在妙言里渲染不出来。
 
 检查时按 `⌘3` 切到预览，或者按 `⌘\` 进分栏。导出 PDF 用的是同一份预览，见 [Mac 上 Markdown 转 PDF](/zh/blog/markdown-to-pdf-mac/)，演示模式里图也会渲染，见 [Markdown 转幻灯片](/zh/blog/markdown-to-slides/)。
 

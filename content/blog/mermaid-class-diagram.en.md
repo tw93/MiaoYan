@@ -1,4 +1,4 @@
-To draw a class diagram in Markdown, open a fenced code block tagged `mermaid`, start it with `classDiagram`, declare classes with `class Name`, and connect them with arrows such as `<|--` for inheritance and `*--` for composition. A Mermaid-aware preview turns the text into an SVG. MiaoYan bundles Mermaid 11.14.0 and runs it offline, so everything below works without a network connection (and can also be tested in the browser [Mermaid live editor](/tools/mermaid-editor/)). Two newer features, namespace labels and nested namespaces, arrived in Mermaid 11.15.0 and are left out here.
+To draw a class diagram in Markdown, open a fenced code block tagged `mermaid`, start it with `classDiagram`, declare classes with `class Name`, and connect them with arrows such as `<|--` for inheritance and `*--` for composition. A Mermaid-aware preview turns the text into an SVG. MiaoYan bundles Mermaid 11.14.0 and runs it offline, so everything below works without a network connection (and can also be tested in the browser [Mermaid live editor](/tools/mermaid-editor/)). Two newer features, namespace labels and nested namespaces, arrived in [Mermaid 11.15.0](https://mermaid.js.org/syntax/classDiagram.html#namespace-labels-v11-15-0) and are left out here.
 
 ## Declare a class
 
@@ -10,7 +10,7 @@ classDiagram
 ```
 ````
 
-A class exists as soon as you name it, either with `class Note` or by appearing in a relationship such as `Folder <|-- Notebook`. The Mermaid documentation says a class name should use only letters, digits, underscores and dashes. For a name with spaces or punctuation, either give the class a label with `class Note["Note with a label"]` or wrap the name in backticks.
+A class exists as soon as you name it, either with `class Note` or by appearing in a relationship such as `Folder <|-- Notebook`. [The Mermaid documentation](https://mermaid.js.org/syntax/classDiagram.html#define-a-class) says a class name should use only letters, digits, underscores and dashes. For a name with spaces or punctuation, either give the class a label with `class Note["Note with a label"]` or wrap the name in backticks.
 
 ## Members and methods
 
@@ -61,7 +61,7 @@ classDiagram
 ```
 ````
 
-Nested generics such as `List~List~int~~` work. The documentation says a generic that contains a comma, such as `Map~K, V~`, is not supported, so avoid it even though 11.14.0 draws a simple case. The type parameter is not part of the class name, so `Repository` and `Repository~T~` name the same class, and two classes with the same name and different parameters cannot coexist in one diagram.
+Nested generics such as `List~List~int~~` work. The documentation says a generic that contains a comma, such as `Map~K, V~`, [is not supported](https://mermaid.js.org/syntax/classDiagram.html#generic-types), so avoid it even though 11.14.0 draws a simple case. The type parameter is not part of the class name, so `Repository` and `Repository~T~` name the same class, and two classes with the same name and different parameters cannot coexist in one diagram.
 
 ## Relationships
 
@@ -214,7 +214,7 @@ To try it, type `/mermaid` and press `Tab`. MiaoYan inserts a `graph LR` templat
 
 - **The block stays as code.** MiaoYan keeps the fenced source when Mermaid fails to parse it and shows no error message. Bisect by deleting lines until it renders.
 - **A method shows up as an attribute.** Without parentheses it is an attribute, so add `()`.
-- **A feature from the live documentation fails.** The site documents the newest Mermaid. Namespace labels and nested namespaces need 11.15.0, newer than the 11.14.0 in MiaoYan V4.11.0, so `namespace Core["Core layer"]` or a namespace inside a namespace is a parse error and the block stays as code. A newer diagram type may be missing too.
+- **A feature from the live documentation fails.** The site documents the newest Mermaid. Namespace labels and nested namespaces need 11.15.0, newer than the 11.14.0 in MiaoYan, so `namespace Core["Core layer"]` or a namespace inside a namespace is a parse error and the block stays as code. A newer diagram type may be missing too.
 - **A very large model is unreadable.** Split it by namespace into several diagrams. If you prefer PlantUML's class syntax, [PlantUML in Markdown](/blog/plantuml-in-markdown/) covers it, with the caveat that it needs a network connection.
 
 ## FAQ

@@ -21,7 +21,7 @@
 <meta property="og:description" content="三种分割线写法、紧贴文字变标题的坑、HTML 写法，以及妙言里 --- 兼作分页符和 front matter 围栏。">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/markdown-horizontal-line.webp">
 <meta property="article:published_time" content="2026-10-19">
-<meta property="article:modified_time" content="2026-11-14">
+<meta property="article:modified_time" content="2026-12-25">
 <meta property="article:section" content="Markdown 写作">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -1507,7 +1507,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown 分割线怎么写，以及 --- 的坑", "item": "https://miaoyan.app/zh/blog/markdown-horizontal-line/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/markdown-horizontal-line/#article", "headline": "Markdown 分割线怎么写，以及 --- 的坑", "description": "三种分割线写法、紧贴文字变标题的坑、HTML 写法，以及妙言里 --- 兼作分页符和 front matter 围栏。", "url": "https://miaoyan.app/zh/blog/markdown-horizontal-line/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/markdown-horizontal-line/", "datePublished": "2026-10-19", "dateModified": "2026-11-14", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/markdown-horizontal-line.webp", "timeRequired": "PT6M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "三种写法该用哪个？", "acceptedAnswer": {"@type": "Answer", "text": "--- 最常见，纯文本里最好读。线可能紧贴在段落下面时用 ***，它不会变成标题。"}}, {"@type": "Question", "name": "能让分割线变粗或者变色吗？", "acceptedAnswer": {"@type": "Answer", "text": "Markdown 里不行，没有这种语法。在显示 HTML 的页面里给 hr 写 CSS。"}}, {"@type": "Question", "name": "为什么我的 --- 变成了大标题？", "acceptedAnswer": {"@type": "Answer", "text": "它直接贴在一行文字下面，CommonMark 把它当成 setext 标题的下划线，在两者之间加一个空行。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown 分割线怎么写，以及 --- 的坑", "item": "https://miaoyan.app/zh/blog/markdown-horizontal-line/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/markdown-horizontal-line/#article", "headline": "Markdown 分割线怎么写，以及 --- 的坑", "description": "三种分割线写法、紧贴文字变标题的坑、HTML 写法，以及妙言里 --- 兼作分页符和 front matter 围栏。", "url": "https://miaoyan.app/zh/blog/markdown-horizontal-line/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/markdown-horizontal-line/", "datePublished": "2026-10-19", "dateModified": "2026-12-25", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/markdown-horizontal-line.webp", "timeRequired": "PT6M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "Thing", "name": "Markdown", "sameAs": "https://daringfireball.net/projects/markdown/"}, "mentions": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "三种写法该用哪个？", "acceptedAnswer": {"@type": "Answer", "text": "--- 最常见，纯文本里最好读。线可能紧贴在段落下面时用 ***，它不会变成标题。"}}, {"@type": "Question", "name": "能让分割线变粗或者变色吗？", "acceptedAnswer": {"@type": "Answer", "text": "Markdown 里不行，没有这种语法。在显示 HTML 的页面里给 hr 写 CSS。"}}, {"@type": "Question", "name": "为什么我的 --- 变成了大标题？", "acceptedAnswer": {"@type": "Answer", "text": "它直接贴在一行文字下面，CommonMark 把它当成 setext 标题的下划线，在两者之间加一个空行。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1543,16 +1543,16 @@ ___
 
 线下面的段落。
 </code></pre>
-<p>CommonMark 规范对分割线的定义是，一行里有三个或更多相同的 <code>-</code>、<code>_</code> 或 <code>*</code>，前面最多三个空格，除了空格和制表符之外不能有别的字符。规范自己的例子里字符之间带空格也算，所以 <code>- - -</code> 和 <code>* * *</code> 同样是分割线，一行 37 个下划线也是；混着写不行，规范要求除空格和制表符以外的字符必须全部相同。</p>
+<p><a href="https://spec.commonmark.org/0.31.2/#thematic-breaks" target="_blank" rel="noopener">CommonMark 规范</a>对分割线的定义是，一行里有三个或更多相同的 <code>-</code>、<code>_</code> 或 <code>*</code>，前面最多三个空格，除了空格和制表符之外不能有别的字符。规范自己的例子里字符之间带空格也算，所以 <code>- - -</code> 和 <code>* * *</code> 同样是分割线，一行 37 个下划线也是；混着写不行，规范要求除空格和制表符以外的字符必须全部相同。</p>
 <p>不成立的写法也很具体，<code>--</code> 和 <code>**</code> 太短，只是普通文字，<code>+++</code> 不是分割线，<code>---a---</code> 或 <code>a------</code> 这种一行里还有别的字符的，是普通段落，缩进到四个空格以上会变成代码块或上一段的延续。</p>
-<p>GitHub 渲染按 GitHub Flavored Markdown 规范走，规范里关于分割线的例子同样列了这三种。GitHub 文档里「基本写作和格式语法」那一页完全没提分割线，要查就看规范。</p>
+<p>GitHub 渲染按 GitHub Flavored Markdown 规范走，规范里关于分割线的例子同样列了这三种。GitHub 文档里“基本写作和格式语法”那一页完全没提分割线，要查就看规范。</p>
 <h2 id="setext-标题的坑">setext 标题的坑</h2>
 <pre><code class="language-markdown">第一节
 ---
 
 下一段。
 </code></pre>
-<p>这不是「一段文字加一条线」。CommonMark 里一行文字下面紧贴 <code>---</code>，就是 setext 标题，「第一节」会变成 <code>&lt;h2&gt;</code>，规范的例子是 <code>Foo</code>、<code>---</code>、<code>bar</code>，输出 <code>&lt;h2&gt;Foo&lt;/h2&gt;</code> 加 <code>&lt;p&gt;bar&lt;/p&gt;</code>，两种读法冲突时标题赢。<code>===</code> 贴在文字下面也一样，变成 <code>&lt;h1&gt;</code>，单独一行的 <code>===</code> 只是普通文字，不是分割线。</p>
+<p>这不是“一段文字加一条线”。CommonMark 里一行文字下面紧贴 <code>---</code>，就是 <a href="https://spec.commonmark.org/0.31.2/#setext-headings" target="_blank" rel="noopener">setext 标题</a>，“第一节”会变成 <code>&lt;h2&gt;</code>，规范的例子是 <code>Foo</code>、<code>---</code>、<code>bar</code>，输出 <code>&lt;h2&gt;Foo&lt;/h2&gt;</code> 加 <code>&lt;p&gt;bar&lt;/p&gt;</code>，两种读法冲突时标题赢。<code>===</code> 贴在文字下面也一样，变成 <code>&lt;h1&gt;</code>，单独一行的 <code>===</code> 只是普通文字，不是分割线。</p>
 <p>办法是在横线上面留一个空行，规范并不强制，但留了就没有歧义。更省事的是直接用 <code>***</code>，规范的例子 <code>Foo</code>、<code>***</code>、<code>bar</code> 输出段落、<code>&lt;hr /&gt;</code>、段落，不会变成标题。</p>
 <p>列表有自己的规则，一行既能当列表符号又能当分割线时，按分割线算，<code>* * *</code> 是分割线，不是空的列表项。要在列表项里放分割线，规范建议换一个和列表不同的符号，比如 <code>- * * *</code>。<code>- 条目</code> 下面紧贴 <code>---</code> 时，列表在这里结束并画出分割线，不会把条目变成标题，这也是规范里的例子。</p>
 <h2 id="写成-html">写成 HTML</h2>
@@ -1584,7 +1584,7 @@ ___
 <li><strong>笔记开头不见了。</strong> 笔记以 <code>---</code> 开头，后面某行正好是 <code>---</code>，中间全是 <code>key: value</code> 这样的 YAML 写法，被当成了 front matter。</li>
 <li><strong>幻灯片在不该分的地方分了。</strong> PPT 模式下每一行 <code>---</code> 都是边界，分隔线换成 <code>***</code> 或 <code>&lt;hr&gt;</code>。</li>
 <li><strong>在妙言以外的应用里没有线。</strong> 渲染器可能过滤了 <code>&lt;hr&gt;</code>，改用 <code>---</code> 并在上面留空行。</li>
-<li><strong>Pandoc 把线吞掉、变成单格表格，或者直接报错。</strong> Pandoc 自己的 Markdown，也就是<a href="/zh/blog/markdown-to-word/">转 Word</a> 时读文件的那一套，看到 <code>---</code> 下面紧贴着文字，会当成 YAML 元数据块的开头，手册写明这种块只要前面有空行，放在文档哪里都行。用 Pandoc 3.12.1 试过，<code>---</code>、<code>key: value</code>、<code>---</code> 这三行在输出里整个消失，同样的围栏里放不是 YAML 的文字，转换直接停在 <code>Error parsing YAML metadata</code>，两条线中间夹一行普通文字，出来的是一个只有一格的表格。分割线下面也留一个空行，三种情况都能避开，手册本身就是这么建议的。</li>
+<li><strong>Pandoc 把线吞掉、变成单格表格，或者直接报错。</strong> Pandoc 自己的 Markdown，也就是<a href="/zh/blog/markdown-to-word/">转 Word</a> 时读文件的那一套，看到 <code>---</code> 下面紧贴着文字，会当成 YAML 元数据块的开头，<a href="https://pandoc.org/MANUAL.html#extension-yaml_metadata_block" target="_blank" rel="noopener">手册</a>写明这种块只要前面有空行，放在文档哪里都行。用 Pandoc 3.12.1 试过，<code>---</code>、<code>key: value</code>、<code>---</code> 这三行在输出里整个消失，同样的围栏里放不是 YAML 的文字，转换直接停在 <code>Error parsing YAML metadata</code>，两条线中间夹一行普通文字，出来的是一个只有一格的表格。分割线下面也留一个空行，三种情况都能避开，手册本身就是这么建议的。</li>
 </ul>
 <p>CommonMark 和 GFM 各自规定了什么，见 <a href="/zh/blog/commonmark-vs-gfm/">CommonMark 与 GFM 的区别</a>，其余语法见 <a href="/zh/blog/markdown-cheat-sheet/">Markdown 语法速查</a>。</p>
 <h2 id="常见问题">常见问题</h2>

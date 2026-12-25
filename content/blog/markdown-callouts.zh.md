@@ -4,7 +4,7 @@ Markdown 的提示框（callout）是一段首行带标记的引用，比如 `> 
 
 ## GitHub 的 alerts
 
-GitHub 管它叫 alerts，在基本写作和格式语法那一页里写成基于引用语法的 Markdown 扩展，一共五种，类型写在引用的第一行：
+GitHub 管它叫 alerts，在[基本写作和格式语法那一页](https://docs.github.com/zh/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#alerts)里写成基于引用语法的 Markdown 扩展，一共五种，类型写在引用的第一行：
 
 ```markdown
 > [!NOTE]
@@ -29,7 +29,7 @@ GitHub 管它叫 alerts，在基本写作和格式语法那一页里写成基于
 
 ## Obsidian 的 callouts
 
-Obsidian 的帮助页显示它用同样的 `> [!type]` 开头，但功能更多。类型不分大小写，取自更长的一份清单，`note`、`abstract`、`info`、`todo`、`tip`、`success`、`question`、`warning`、`failure`、`danger`、`bug`、`example` 和 `quote`，另有一批别名，比如 `summary` 和 `tldr` 对应 `abstract`，`hint` 和 `important` 对应 `tip`，`caution` 和 `attention` 对应 `warning`，不认识的类型会退回 `note`。
+[Obsidian 的帮助页](https://obsidian.md/help/callouts)显示它用同样的 `> [!type]` 开头，但功能更多。类型不分大小写，取自更长的一份清单，`note`、`abstract`、`info`、`todo`、`tip`、`success`、`question`、`warning`、`failure`、`danger`、`bug`、`example` 和 `quote`，另有一批别名，比如 `summary` 和 `tldr` 对应 `abstract`，`hint` 和 `important` 对应 `tip`，`caution` 和 `attention` 对应 `warning`，不认识的类型会退回 `note`。
 
 标记后面的文字成为标题，标记后紧跟 `+` 或 `-` 就变成可折叠，分别是默认展开和默认折叠：
 
@@ -78,7 +78,7 @@ Markdown works inside.
 :::
 ```
 
-Docusaurus 的文档要求开头和结尾那两行前后留空行，因为 Prettier 会把这种写法弄坏，嵌套时外层要比内层多写冒号。
+[Docusaurus 的文档](https://docusaurus.io/docs/markdown-features/admonitions#usage-with-prettier)要求开头和结尾那两行前后留空行，因为 Prettier 会把这种写法弄坏，嵌套时外层要比内层多写冒号。
 
 这两种都是站点生成器在构建时才有的功能，用这个工具发布文档时是对的选择，拿来写在编辑器里打开的笔记就不合适，因为工具之外没有谁认识它们。
 
@@ -97,7 +97,7 @@ GitHub 这种写法退化得最好，引用本身保留，标记词也还能当�
 
 ## 妙言怎么处理
 
-妙言 4.11.0 在这份清单里只支持 GitHub 这一种，从源码能看出做法。cmark-gfm 渲染完之后，一个后处理函数会找首段以 `[!NOTE]`、`[!TIP]`、`[!IMPORTANT]`、`[!WARNING]` 或 `[!CAUTION]` 开头的 `<blockquote>`，大小写都认，把它改写成带标题行和图标的 `div`。因为处理的是渲染后的 HTML，围栏代码块里的标记永远匹配不到，测试里也有这一条。嵌在 alert 里的引用仍然是引用，五种颜色分别是蓝、绿、紫、琥珀和红。
+妙言在这份清单里只支持 GitHub 这一种，从源码能看出做法。cmark-gfm 渲染完之后，一个后处理函数会找首段以 `[!NOTE]`、`[!TIP]`、`[!IMPORTANT]`、`[!WARNING]` 或 `[!CAUTION]` 开头的 `<blockquote>`，大小写都认，把它改写成带标题行和图标的 `div`。因为处理的是渲染后的 HTML，围栏代码块里的标记永远匹配不到，测试里也有这一条。嵌在 alert 里的引用仍然是引用，五种颜色分别是蓝、绿、紫、琥珀和红。
 
 代码没有做的事也要说清楚。`[!DANGER]` 这样不认识的词保持普通引用，Obsidian 的 `+` 和 `-` 折叠标记也一样，因为标记后面直接跟着别的字符就不会转换。没有自定义标题，没有折叠，`!!!` 和 `:::` 也不认识，会按文字显示。还有一个从代码里看到的边界，标记后面的空格是被接受的，所以 `> [!tip] My title` 会变成一个 Tip 框，正文以 My title 开头，而不是标题叫 My title 的框，正文还是写到下一行，这是 GitHub 文档给的写法。
 

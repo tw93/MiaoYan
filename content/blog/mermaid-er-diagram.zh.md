@@ -26,7 +26,7 @@ erDiagram
 
 符号记不住的话，Mermaid 也接受用单词代替。`one or more`、`one or many`、`many(1)`、`1+` 都是一个或多个，`zero or more`、`zero or many`、`many(0)`、`0+` 是零个或多个，`zero or one` 和 `one or zero` 是零个或一个，`only one` 和 `1` 是恰好一个。它们放在符号本来的位置，`USER 1 to zero or more POST : writes` 和 `USER ||--o{ POST : writes` 等价。
 
-标签是从第一个实体的角度写的，Mermaid 不支持从两个角度各写一个标签，所以挑读起来顺的那个方向，比如写 `USER writes POST`，不写 `POST is written by USER`。标签里有空格时要加引号，比如 `: "tagged with"`，不加引号的话 Mermaid 11.14.0 只把第一个词当标签，剩下的词会被画成一个多出来的实体。
+标签是从第一个实体的角度写的，Mermaid [不支持从两个角度各写一个标签](https://mermaid.js.org/syntax/entityRelationshipDiagram.html#relationship-syntax)，所以挑读起来顺的那个方向，比如写 `USER writes POST`，不写 `POST is written by USER`。标签里有空格时要加引号，比如 `: "tagged with"`，不加引号的话 Mermaid 11.14.0 只把第一个词当标签，剩下的词会被画成一个多出来的实体。
 
 ## 实线和虚线
 
@@ -54,7 +54,7 @@ erDiagram
 ```
 ````
 
-类型必须以字母开头，可以包含数字、连字符、下划线、圆括号和方括号，所以 `string(99)` 和 `string[]` 都行。Mermaid 没有固定的类型清单，也不会校验类型。名称后面可以再加一个或多个键，从 `PK`（主键）、`FK`（外键）、`UK`（唯一键）里选，用逗号隔开，既是主键又是外键就写 `PK, FK`。加引号的注释放在最后，注释里自己不能再有双引号。外键是可选的，Mermaid 文档的说法是画逻辑模型时可以不写，因为关系线已经表达了关联，画物理表时写不写也由你自己决定。
+类型必须以字母开头，可以包含数字、连字符、下划线、圆括号和方括号，所以 `string(99)` 和 `string[]` 都行。Mermaid 没有固定的类型清单，也不会校验类型。名称后面可以再加一个或多个键，从 `PK`（主键）、`FK`（外键）、`UK`（唯一键）里选，用逗号隔开，既是主键又是外键就写 `PK, FK`。加引号的注释放在最后，注释里自己不能再有双引号。外键是可选的，[Mermaid 文档](https://mermaid.js.org/syntax/entityRelationshipDiagram.html#attribute-keys-and-comments)的说法是画逻辑模型时可以不写，因为关系线已经表达了关联，画物理表时写不写也由你自己决定。
 
 ## 一个博客数据库的完整例子
 
@@ -132,7 +132,7 @@ Mermaid 不会去读你的数据库，它的解析器读这段文字，建出一
 - **一行关系报错。** 第一个实体后面只要写了东西，标记、第二个实体和标签就必须齐全，`USER ||--o{ POST` 少了 `: writes` 就是不完整的。
 - **属性报错。** 每行必须同时有类型和名称，单写 `id PK` 是错的，要写成 `int id PK`；键只有 `PK`、`FK`、`UK` 三种，注释里不能有双引号。
 - **带空格的名字报错。** 加引号，写成 `"order item"`，带空格的标签也要加引号。
-- **新语法不认。** Mermaid 文档里还写了 `string? name` 这种可选类型（11.16.0 起）和子图（11.17.0 起），而且文档页描述的是 12 版的默认外观。妙言 V4.11.0 打包的是 11.14.0，这些都先别用，`?` 类型会让整张图报错，子图倒是不报错，但会把 `subgraph`、分组名和 `end` 画成几个多出来的实体框，预览的样子也会和 Mermaid 官网的图略有不同。
+- **新语法不认。** Mermaid 文档里还写了 `string? name` 这种可选类型（[11.16.0 起](https://mermaid.js.org/syntax/entityRelationshipDiagram.html#optional-attribute-types-v11-16-0)）和子图（11.17.0 起），而且文档页描述的是 12 版的默认外观。妙言打包的是 11.14.0，这些都先别用，`?` 类型会让整张图报错，子图倒是不报错，但会把 `subgraph`、分组名和 `end` 画成几个多出来的实体框，预览的样子也会和 Mermaid 官网的图略有不同。
 - **图太大看不清。** 按领域拆开，账号一张、内容一张，不要把四十个实体塞进一张图。
 
 测试的办法是输入 `/mermaid` 再按 `Tab` 插入模板，把里面的内容换成 ER 文字，用 `⌘3` 打开预览，或者用 `⌘\` 切到分栏。每列的详细说明 Mermaid 放不下，可以在图旁边配一张 [Markdown 表格](/zh/blog/markdown-tables/)，导出成文件可以看 [Mac 上把 Markdown 转成 PDF](/zh/blog/markdown-to-pdf-mac/)。

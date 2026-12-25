@@ -4,7 +4,7 @@ Converting Markdown to HTML takes two steps: a parser reads the Markdown and bui
 
 Parsers give you a fragment by default, a pile of `<h1>`, `<p>` and `<ul>` elements with no `<html>` or `<body>`. That is what you want when the HTML goes into a template, a CMS or an email. A full page needs a head with a charset, a title and a stylesheet link around the fragment.
 
-Pandoc is explicit about it. Its manual says "By default, pandoc produces a document fragment", and `-s` or `--standalone` produces a complete document with a `<head>` and `<body>`. `--css` should be used together with `-s`, because the link to the stylesheet goes in the document header.
+Pandoc is explicit about it. [Its manual](https://pandoc.org/MANUAL.html#using-pandoc) says "By default, pandoc produces a document fragment", and `-s` or `--standalone` produces a complete document with a `<head>` and `<body>`. `--css` should be used together with `-s`, because the link to the stylesheet goes in the document header.
 
 A full page also needs a `<title>`. With Pandoc 3.12.1, a note with no title metadata got its file name, so `note.md` became a tab titled note. `--metadata title="My Note"` sets it but also adds a title block with its own `<h1>` above the note's `# My Note`, so the heading appears twice. `-V pagetitle="My Note"` sets only the tab title, and `--shift-heading-level-by=-1` turns the opening `#` heading into the document title, which the manual describes, at the cost of moving every `##` up to level 1.
 
@@ -26,7 +26,7 @@ Pandoc's `--embed-resources` produces a standalone HTML file with no external de
 
 The markdown-it CLI reads a file, or standard input when none is given, and writes to standard output unless you pass `-o`. Its flags include `--no-html` to disable embedded HTML, `-l` for autolinking and `-t` for typographic replacements. The project's README lists "Safe by default" among its features, and the library's default options do set `html: false`, but the CLI turns raw HTML on unless you pass `--no-html`, so add that flag before converting text you did not write.
 
-cmark-gfm is the C parser MiaoYan uses. Its README says the library scrubs raw HTML and potentially dangerous links by default, and that `--unsafe` on the command line allows them. It renders the Markdown to HTML; the page head, stylesheet and scripts are yours to add.
+cmark-gfm is the C parser MiaoYan uses. [Its README](https://github.com/github/cmark-gfm#security) says the library scrubs raw HTML and potentially dangerous links by default, and that `--unsafe` on the command line allows them. It renders the Markdown to HTML; the page head, stylesheet and scripts are yours to add.
 
 ## How it actually works
 
@@ -49,7 +49,7 @@ Images are the part that does work offline. HTML export turns every local image 
 
 ## Putting the result online
 
-A file that needs no server can go to any static host. GitHub Pages, for example, takes HTML, CSS and JavaScript files from a repository and publishes them, and it looks for an `index.html` as the entry file, at the top level of the folder you publish from. Name the converted page `index.html`, put images next to it, and use relative paths in the Markdown so they still resolve after the move.
+A file that needs no server can go to any static host. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site#creating-your-site), for example, takes HTML, CSS and JavaScript files from a repository and publishes them, and it looks for an `index.html` as the entry file, at the top level of the folder you publish from. Name the converted page `index.html`, put images next to it, and use relative paths in the Markdown so they still resolve after the move.
 
 With Pandoc, `--embed-resources` gives you one file you can email or upload with nothing to forget. With MiaoYan's export, remember the CDN dependency: if you host the page, the styles come from `cdn.miaoyan.app`, not from your own site.
 
@@ -57,7 +57,7 @@ With Pandoc, `--embed-resources` gives you one file you can email or upload with
 
 Markdown allows raw HTML, and a converter that passes it through will pass through a `<script>` tag too. Pandoc's manual states the consequence for its Markdown reader: with `raw_html` enabled, users can inject arbitrary HTML, and it advises running all HTML generated from untrusted input through an HTML sanitizer. You can turn the extension off with `-f markdown-raw_html`, but the same section warns that URLs and attributes can still carry dangerous content, so a sanitizer is the answer for user-submitted text.
 
-DOMPurify describes itself as a DOM-only XSS sanitizer for HTML, MathML and SVG, used as `DOMPurify.sanitize(dirty)`, and on a server it needs a DOM such as jsdom. For your own notes none of this matters. It matters when the Markdown comes from somebody else, because MiaoYan's preview and export both leave raw HTML on.
+DOMPurify describes itself as a DOM-only XSS sanitizer for HTML, MathML and SVG, used as `DOMPurify.sanitize(dirty)`, and on a server it needs a DOM such as jsdom. For your own notes none of this matters. It matters when the Markdown comes from somebody else, because MiaoYan's preview and export both keep raw HTML. Since V4.17.0 a script inside a note runs in neither, but frames and remote images still load, so sanitize the file before you publish it.
 
 ## What goes wrong
 

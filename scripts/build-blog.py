@@ -465,6 +465,26 @@ def card_html(p, lang):
     )
 
 
+MIAOYAN = {"@type": "SoftwareApplication", "name": "MiaoYan", "url": SITE + "/"}
+# A syntax guide is about the syntax and only mentions the app.
+TOPICS = (
+    (("mermaid-",), "Mermaid", "https://mermaid.js.org/"),
+    (("latex-", "chemical-formulas-"), "LaTeX", "https://www.latex-project.org/"),
+    (("plantuml-",), "PlantUML", "https://plantuml.com/"),
+    (("markmap-",), "Markmap", "https://markmap.js.org/"),
+    (("",), "Markdown", "https://daringfireball.net/projects/markdown/"),
+)
+PRODUCT_RE = re.compile(r"-alternative-mac$|^markdown-app-for-iphone$|markdown-editor")
+
+
+def subject(slug):
+    """Schema.org `about` and `mentions` for one post."""
+    if PRODUCT_RE.search(slug):
+        return {"about": MIAOYAN}
+    name, url = next((name, url) for prefixes, name, url in TOPICS if slug.startswith(prefixes))
+    return {"about": {"@type": "Thing", "name": name, "sameAs": url}, "mentions": MIAOYAN}
+
+
 def post_page(p, lang, posts):
     ui = UI[lang]
     slug = p["slug"]
@@ -489,7 +509,7 @@ def post_page(p, lang, posts):
         "articleSection": label,
         "author": AUTHOR,
         "isPartOf": {"@id": SITE + route(lang) + "#blog"},
-        "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": SITE + "/"},
+        **subject(slug),
     }
     graph = [
         breadcrumb([(ui["home_name"], SITE + home_path(lang)), (ui["blog"], SITE + route(lang)), (meta["title"], canonical)]),
@@ -618,6 +638,7 @@ FEATURED_LLMS_SLUGS = {
     "ia-writer-alternative-mac",
     "ulysses-alternative-mac",
     "open-source-markdown-editor-mac",
+    "mac-markdown-editor-benchmark",
     "markdown-app-for-iphone",
     "markdown-on-ipad",
     "mermaid-diagrams-in-markdown",

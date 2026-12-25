@@ -1,4 +1,4 @@
-A daily note in Markdown is one plain file per day, named with the ISO date, such as `2026-11-14.md`, kept in a folder per year. That name sorts correctly in any file browser, becomes the note title in MiaoYan, and works as a wikilink target, so one choice does three jobs. Add a short template with a `date` in front matter, create today's file with a few lines of shell, and rely on search for everything older. MiaoYan has no daily-note command or template setting at V4.11.0, so what follows is a convention plus a script, not a built-in feature.
+A daily note in Markdown is one plain file per day, named with the ISO date, such as `2026-11-14.md`, kept in a folder per year. That name sorts correctly in any file browser, becomes the note title in MiaoYan, and works as a wikilink target, so one choice does three jobs. Add a short template with a `date` in front matter, create today's file with a few lines of shell, and rely on search for everything older. MiaoYan has no daily-note command or template setting, so what follows is a convention plus a script, not a built-in feature.
 
 ## Name the file for the day
 
@@ -22,7 +22,7 @@ MiaoYan/
       2026-11-14.md
 ```
 
-Month folders are possible, but they add a level you rarely need when search is one keystroke away. The [local-first notes post](/blog/local-first-markdown-notes/) makes the same case for a shallow library. Obsidian's Daily notes plugin supports the idea directly: its help page says a date format such as `YYYY/MMMM/YYYY-MMM-DD` makes the plugin create the subfolders for you.
+Month folders are possible, but they add a level you rarely need when search is one keystroke away. The [local-first notes post](/blog/local-first-markdown-notes/) makes the same case for a shallow library. Obsidian's Daily notes plugin supports the idea directly: [its help page](https://obsidian.md/help/plugins/daily-notes) says a date format such as `YYYY/MMMM/YYYY-MMM-DD` makes the plugin create the subfolders for you.
 
 ## A small template
 
@@ -78,7 +78,7 @@ In the `Links` section, write `[[2026-11-13]]` for yesterday or `[[Project plan]
 
 Date names answer "what did I do on the 14th" and nothing else, so search carries the rest.
 
-**In MiaoYan.** Command / jumps to the search field. Every word you type must appear in the title or the body, in any combination. Typing `2026-11` finds November's days through their titles, and `roadmap` finds the days that mention it, up to 100 results.
+**In MiaoYan.** Command / jumps to the search field. Every word you type must appear in the title or the body, in any combination. Typing `2026-11` finds November's days through their titles, and `roadmap` finds every day that mentions it. To open one day you already know, press `⇧⌘O` and type part of the date.
 
 **Sort the list by title.** In the View menu, "Sort by" offers Modification date, Creation date and Title, with Ascending and Descending. For a journal, pick Title and Descending, so the newest date is on top. Modification date reshuffles the list whenever you touch an old day, and creation date comes from file metadata that a copy or a sync can change. Pinned notes stay above the sorted list either way.
 
@@ -115,7 +115,7 @@ MiaoYan for Mac is open source on [GitHub](https://github.com/tw93/MiaoYan), and
 
 ### Does MiaoYan have a daily note feature?
 
-No. There is no command that opens today's note and no template setting at V4.11.0. The naming convention and the script above give the same result with one extra step.
+No. There is no command that opens today's note and no template setting. The naming convention and the script above give the same result with one extra step.
 
 ### Can I make the template appear when I press New?
 

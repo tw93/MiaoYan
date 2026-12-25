@@ -65,7 +65,7 @@ let b = 2
 ```
 ````
 
-The `.slide:` comment sets slide attributes such as a background color, gradient or image. The `.element:` comment on a line adds attributes to that element, and `class="fragment"` reveals it on the next click. A language fence followed by `[1|2-3]` highlights lines step by step. These are reveal.js features, documented at revealjs.com/markdown.
+The `.slide:` comment sets slide attributes such as a background color, gradient or image. The `.element:` comment on a line adds attributes to that element, and `class="fragment"` reveals it on the next click. A language fence followed by `[1|2-3]` highlights lines step by step. These are reveal.js features, documented at [revealjs.com/markdown](https://revealjs.com/markdown/).
 
 Math works inside slides with `$...$` and `$$...$$`, and Mermaid, PlantUML and Markmap blocks render in presentation mode too. For two columns, raw HTML with `display: flex` works; leave a blank line inside each `div` so the Markdown still parses.
 
@@ -75,7 +75,7 @@ Local images written as `/i/photo.png` are rewritten to a path the slides can lo
 
 MiaoYan's PPT mode is a reveal.js page. The note text is placed inside a markdown section, and reveal's Markdown plugin splits it at the separator, whose default pattern is a `---` line surrounded by newlines. Vertical slides, which use a second separator, are off by default in reveal.js and the PPT page does not enable them, so you get a flat horizontal sequence. Before the text reaches the plugin, MiaoYan protects math, escapes backslashes and dollar signs, and rewrites image paths. The theme switches between reveal's white and night styles to match MiaoYan's light or dark appearance.
 
-Because it is reveal.js, speaker notes also follow reveal's convention: a line starting with `Note:` begins notes for that slide. Try the speaker view once before you present with it.
+Because it is reveal.js, speaker notes also follow [reveal's convention](https://revealjs.com/markdown/): a line starting with `Note:` begins notes for that slide. Try the speaker view once before you present with it.
 
 ## Structure tips that work in any tool
 
@@ -93,7 +93,7 @@ Because it is reveal.js, speaker notes also follow reveal's convention: a line s
 | MiaoYan PPT mode | A note with `---` separators | Slideshow, PDF | MiaoYan on Mac |
 | [MiaoYan Markdown slides](/tools/markdown-slides/) | Markdown with `---` in the browser | Live preview, full-screen presentation, print PDF | Any browser, runs locally |
 | reveal.js | Markdown or HTML | Browser slides, PDF through print | A browser; you set up the page |
-| Marp | Markdown with `---`, based on CommonMark | HTML, PDF, PowerPoint | Marp for VS Code or Marp CLI; PDF and PowerPoint export use Chrome or Chromium |
+| Marp | Markdown with `---`, based on CommonMark | HTML, PDF, PowerPoint | Marp for VS Code or Marp CLI; PDF and PowerPoint export use Chrome, Edge or Firefox |
 | Slidev | Markdown with `---` and per-slide YAML frontmatter | See sli.dev for formats | Install steps are in its Getting Started guide |
 
 Facts in the table are from marp.app, revealjs.com and sli.dev, checked on 2026-10-18. Pick Marp when you need a `.pptx` file for someone else. Pick Slidev when you want layouts and backgrounds set per slide in YAML and are comfortable setting up its toolchain. Pick reveal.js directly when you want full control over the page. Pick MiaoYan's mode when the deck is a by-product of notes you already keep and you want to present with one shortcut.
@@ -112,7 +112,7 @@ Related: [Markdown cheat sheet](/blog/markdown-cheat-sheet/), [Mermaid diagrams 
 
 ### Can I export the deck as PowerPoint?
 
-Not from MiaoYan, which exports PDF from PPT mode. Marp lists PowerPoint output.
+Not from MiaoYan, which exports PDF from PPT mode. Marp lists [PowerPoint output](https://github.com/marp-team/marp-cli#user-content-convert-to-powerpoint-document---pptx-).
 
 ### Do I need to know reveal.js?
 

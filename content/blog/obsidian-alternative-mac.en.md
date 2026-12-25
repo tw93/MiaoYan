@@ -4,7 +4,7 @@ If Obsidian feels like more tool than your notes need, MiaoYan is a lighter Mac 
 
 Obsidian is a deep tool. Its documentation describes a vault with a hidden `.obsidian` folder that holds hotkeys, themes and community plugins, and a core Graph view plugin that visualizes the relationships between notes. That power is the reason many people use it. It is also why others stop. Every setting, plugin and theme is one more thing to maintain, and a vault can end up depending on plugins that only one app understands.
 
-MiaoYan takes the opposite position. It has no plugin system, and its site comparison notes that it favors a smaller set of built-in writing features and local Markdown files, without an Electron runtime. If you mostly write, link and find notes, fewer parts can mean less friction.
+MiaoYan takes the opposite position. It has no plugin system, and its site comparison notes that it favors a smaller set of built-in writing features and local Markdown files, without an Electron runtime. In [a test of six editors](/blog/mac-markdown-editor-benchmark/) it used less memory than Obsidian with an ordinary note, while Obsidian opened a 2 MB file faster. If you mostly write, link and find notes, fewer parts can mean less friction.
 
 ## What MiaoYan has
 
@@ -96,7 +96,7 @@ Reading a note and switching to another note does not write to disk or change mo
 
 ### Does MiaoYan have tags or a graph?
 
-There is no tag sidebar or graph view, but the search bar filters notes by `#tag` (matching both inline `#tag` tokens and YAML front matter `tags`) and `todo:` for open tasks. Connections between notes appear as clickable backlinks in Note Info (`⌘⌥I`).
+There is no tag sidebar or graph view, but the search bar lists the tags you use and filters notes by `#tag` (matching both inline `#tag` tokens and YAML front matter `tags`) and `todo:` for open tasks. Connections between notes appear as clickable backlinks in Note Info (`⌘⌥I`). [Tags and folders in Markdown](/blog/markdown-tags-and-folders/) covers how the two work together.
 
 ### Can I switch back?
 

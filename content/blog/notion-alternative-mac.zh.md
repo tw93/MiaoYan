@@ -4,7 +4,7 @@
 
 Notion 在团队 Wiki、项目协作和关系型数据库上很强，但只用来在 Mac 上记个人笔记时，五个问题很常见：
 
-- **启动速度与离线体验。** Notion 围绕云端工作区设计，定价页把自动离线下载放在付费套餐里，没提前下载过的页面断网就打不开，本地的 `.md` 文件则一直在硬盘上。
+- **启动速度与离线体验。** Notion 围绕云端工作区设计，[定价页](https://www.notion.com/zh-cn/pricing)把自动离线下载放在付费套餐里，没提前下载过的页面断网就打不开，本地的 `.md` 文件则一直在硬盘上。
 - **数据所有权与本地 AI 工具。** 内容锁在 Notion 服务器上的专有块结构里，没法直接用 Git、时间机器、`ripgrep`，也没法让 Claude Code、Codex 等本地 AI 工具直接扫描和读写你的笔记库。
 - **导出清理麻烦。** Notion 导出的 Markdown & CSV 会给每个文件和文件夹加上 32 位十六进制 UUID，提示块变成原始 `<aside>` HTML，图片藏在带 UUID 的子目录里，直接丢进本地编辑器非常凌乱。
 - **块级编辑写长文偏重。** 几十上百个独立 Block 在跨段选字、整理代码和导出成干净文档时，不如纯文本 Markdown 利落。
@@ -15,7 +15,7 @@ Notion 在团队 Wiki、项目协作和关系型数据库上很强，但只用�
 - **Mac、iPhone 和 iPad 全端本地纯文件。** 笔记就是你选定目录里的 `.md`、`.markdown` 或 `.txt`。把文件夹放在 iCloud 云盘里，iPhone 和 iPad 版打开同一份文件，也支持三端接力 Handoff。见 [本地优先的 Markdown 笔记](/zh/blog/local-first-markdown-notes/)。
 - **原生 Swift，打开就能写。** 没有 Electron 运行时，不依赖网络。在访达里选中任何 `.md` 文件按空格键，就能通过妙言的原生 Quick Look 扩展直接排版预览。
 - **双链、反向链接与快速筛选。** 输入 `[[` 实时补全标题，在妙言内改名自动更新全库入链，按 `⌘⌥I` 打开文档信息能直接点击反向链接，搜索框支持 `#标签` 和 `todo:` 筛选。见 [Markdown 笔记里的 Wikilink 与反向链接](/zh/blog/wikilinks-and-backlinks/)。
-- **内置公式、图表与多格式导出。** 按 `⌘\` 左右分栏同步预览，支持 KaTeX 数学与 `\ce` 化学公式、Mermaid / PlantUML / Markmap 导图、GitHub `> [!NOTE]` 提示块、按 `⌘4` 进入 PPT 模式，以及直接导出 `.docx` 格式 Word、PDF、HTML 和长图。
+- **内置公式、图表与多格式导出。** 按 `⌘\` 左右分栏同步预览，支持 KaTeX 数学与 `\ce` 化学公式、Mermaid / PlantUML / Markmap 导图、GitHub `> [!NOTE]` 提示块、按 `⌥⌘P` 进入 PPT 模式，以及直接导出 `.docx` 格式 Word、PDF、HTML 和长图。
 - **一次买断无订阅。** Mac 版在 GitHub 上 MIT 开源免费，App Store 版可先下载阅读并试写 5 篇，¥88、美区 $12.99 一次买断永久解锁 Mac、iPhone 和 iPad。
 
 ## 哪些场景依然更适合留在 Notion
@@ -33,7 +33,7 @@ Notion 在团队 Wiki、项目协作和关系型数据库上很强，但只用�
 直接解压 Notion 的 Markdown 导出包，往往会遇到 32 位 UUID 后缀、百分号编码断链和 `<aside>` 原始标签。按下面三步可以在浏览器本地一次性整理干净：
 
 1. **在 Notion 里导出 Markdown & CSV。** 打开顶层页面，或者在 **Settings > General > Export all workspace content** 导出整个工作区，选择 **Markdown & CSV**，勾选 **Include subpages**，下载 `.zip` 压缩包。
-2. **用浏览器本地工具批量清理 `.zip`。** 把下载好的 `.zip` 直接拖进 [Roam / Notion 转标准 Markdown 工具](/zh/tools/notes-to-markdown/)，它会自动解开 Notion 常见的嵌套 `ExportPart-1.zip`，全程本地运行不上传：
+2. **直接导入，或者先清理。** 在 Mac 上点妙言文件菜单里的导入，选这个 `.zip`，笔记连同图片会放进单独的一个文件夹，第 3 步就不用做了。不想装应用、只要干净的文件，就把 `.zip` 拖进 [Roam / Notion 转标准 Markdown 工具](/zh/tools/notes-to-markdown/)，它会自动解开 Notion 常见的嵌套 `ExportPart-1.zip`，全程本地运行不上传：
    - 自动去掉每一级文件夹和 `.md` 文件名末尾的 32 位十六进制 UUID。
    - 把带百分号编码和 UUID 的内部链接自动改写为干净的 `[[双链]]`，也可以切回标准相对 `.md` 链接。
    - 把 Notion 的 `<aside>` 提示块转换成妙言和 GitHub 通用的 `> [!NOTE]`、`> [!TIP]` 或 `> [!WARNING]`。
@@ -70,7 +70,7 @@ Mac 版在 [GitHub](https://github.com/tw93/MiaoYan) 以 MIT 开源免费提供�
 
 ### Notion 里的数据库导出后会变成什么？
 
-Notion 会把数据库里的每一行页面导出为单独的 `.md` 文件，同时把整张表的属性导出为一个 `.csv` 文件。妙言不提供交互式数据库视图，简单的清单可以改用 Markdown 表格或 YAML front matter，复杂项目管理继续留在 Notion 更合适。
+[Notion 会把数据库里的每一行页面导出](https://www.notion.com/zh-cn/help/export-your-content)为单独的 `.md` 文件，同时把整张表的属性导出为一个 `.csv` 文件。妙言不提供交互式数据库视图，简单的清单可以改用 Markdown 表格或 YAML front matter，复杂项目管理继续留在 Notion 更合适。
 
 ### 可以工作用 Notion、个人笔记用妙言吗？
 

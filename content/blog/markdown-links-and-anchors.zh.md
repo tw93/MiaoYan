@@ -39,7 +39,7 @@ GitHub 会把单独的 `https://example.com` 变成链接，因为 GFM 在 Commo
 
 ## 链接到标题
 
-CommonMark 规范里标题没有锚点，各家自己决定。GitHub 公开了规则，字母转小写，空格换成连字符，其他标点和空白去掉，格式标记去掉只留内容，首尾空白去掉，重复的标题依次加 `-1`、`-2`。它自己的例子里，标题 "This'll be a _Helpful_ Section About the Greek Letter Θ!" 对应的链接是 `#thisll-be-a-helpful-section-about-the-greek-letter-Θ`。这个例子把希腊字母 Θ 留在了锚点里，说明非 ASCII 字母不会被去掉，中文标题「快速开始」应该链接成 `#快速开始`。
+CommonMark 规范里标题没有锚点，各家自己决定。GitHub 公开了规则，字母转小写，空格换成连字符，其他标点和空白去掉，格式标记去掉只留内容，首尾空白去掉，重复的标题依次加 `-1`、`-2`。它自己的例子里，标题 "This'll be a _Helpful_ Section About the Greek Letter Θ!" 对应的链接是 `#thisll-be-a-helpful-section-about-the-greek-letter-Θ`。这个例子把希腊字母 Θ 留在了锚点里，说明非 ASCII 字母不会被去掉，中文标题“快速开始”应该链接成 `#快速开始`。
 
 ```markdown
 ## 在 Mac 上安装
@@ -61,9 +61,9 @@ CommonMark 规范里标题没有锚点，各家自己决定。GitHub 公开了�
 
 在 GitHub 上，`[指南](docs/guide.md)` 这样的相对链接按当前文件解析，并随你查看的分支改写，以 `/` 开头的路径相对仓库根目录，所以仓库里的文件互相引用时，用相对链接最合适，链接文字必须在同一行。
 
-妙言的预览是一个网页视图，加载的是应用缓存文件夹里那份预览文件的副本，不是笔记所在的文件夹，点击的链接会交给 macOS 去打开。网址会用默认浏览器打开，指向另一个 `.md` 文件的相对路径在预览里不会按笔记所在文件夹解析，用它在笔记之间跳转并不可靠。本地图片则不同，预览会按笔记所在的项目文件夹改写路径，见[在 Mac 上把 Markdown 转成 PDF](/zh/blog/markdown-to-pdf-mac/)。
+在妙言的预览里，网址会用默认浏览器打开。从 V4.18.0 起相对链接也能直接点开，路径按笔记所在的文件夹解析，指向另一个 `.md` 文件就打开那篇笔记，写成 `guide.md#setup` 会接着跳到那个标题，指向 PDF 这类文件就打开文件，路径上没有东西或者跑到了笔记库外面，妙言会提示。本地图片也按同样的办法查找，见[在 Mac 上把 Markdown 转成 PDF](/zh/blog/markdown-to-pdf-mac/)。
 
-笔记之间的跳转，妙言用的是 wikilink，写成 `[[笔记标题]]`。在编辑区里点击它会打开标题完全一致的那篇笔记，预览在渲染前也会把它改写成 `miaoyan://goto/` 链接，所以在预览里同样能点。它不是标准 Markdown，不认识它的查看器会显示方括号。取舍见[Wikilink 与反向链接](/zh/blog/wikilinks-and-backlinks/)。如果这些笔记还要在 GitHub 上当文件用，那里就用相对路径的 Markdown 链接，接受它们只给 GitHub 用，不用来在妙言里点。
+不想写路径、只按标题跳转，可以用 wikilink，写成 `[[笔记标题]]`。在编辑区里点击它会打开标题完全一致的那篇笔记，预览在渲染前也会把它改写成 `miaoyan://goto/` 链接，所以在预览里同样能点。它不是标准 Markdown，不认识它的查看器会显示方括号。取舍见[Wikilink 与反向链接](/zh/blog/wikilinks-and-backlinks/)。如果这些笔记还要在 GitHub 上当文件用，就用相对路径的 Markdown 链接，两边都能点开。
 
 ## 怎么检查链接
 

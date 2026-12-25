@@ -21,7 +21,7 @@
 <meta property="og:description" content="写对 Markdown 有序列表和无序列表，弄清起始数字、标记切换、松散列表，以及条目里放段落和代码块的缩进。">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/markdown-lists.webp">
 <meta property="article:published_time" content="2026-10-21">
-<meta property="article:modified_time" content="2026-11-21">
+<meta property="article:modified_time" content="2026-12-25">
 <meta property="article:section" content="Markdown 写作">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -1507,7 +1507,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown 有序列表和无序列表的写法与规则", "item": "https://miaoyan.app/zh/blog/markdown-lists/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/markdown-lists/#article", "headline": "Markdown 有序列表和无序列表的写法与规则", "description": "写对 Markdown 有序列表和无序列表，弄清起始数字、标记切换、松散列表，以及条目里放段落和代码块的缩进。", "url": "https://miaoyan.app/zh/blog/markdown-lists/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/markdown-lists/", "datePublished": "2026-10-21", "dateModified": "2026-11-21", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/markdown-lists.webp", "timeRequired": "PT7M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Markdown 列表的数字必须写对吗？", "acceptedAnswer": {"@type": "Answer", "text": "不用。只有第一个数字起作用，后面的由渲染器数。每行都写 1. 是合法的，也很常见。"}}, {"@type": "Question", "name": "有序列表能从 1 以外的数字开始吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以，第一项写成 5.，列表就从 5 开始往下数。如果它紧跟在段落后面没有空行，不会渲染成列表，所以前面留一个空行。"}}, {"@type": "Question", "name": "为什么我的列表断成了两个？", "acceptedAnswer": {"@type": "Answer", "text": "标记变了。- 和 + 是不同的列表类型，1. 和 1) 也是。一个列表只用一种标记。"}}, {"@type": "Question", "name": "为什么列表项之间多出了空白？", "acceptedAnswer": {"@type": "Answer", "text": "条目之间某处有空行，列表变松散了。删掉空行，或者在所有条目之间都加。"}}, {"@type": "Question", "name": "怎么在列表项里放代码块？", "acceptedAnswer": {"@type": "Answer", "text": "把围栏缩进到条目的内容列，- 下面两个空格，1. 下面三个空格。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown 有序列表和无序列表的写法与规则", "item": "https://miaoyan.app/zh/blog/markdown-lists/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/markdown-lists/#article", "headline": "Markdown 有序列表和无序列表的写法与规则", "description": "写对 Markdown 有序列表和无序列表，弄清起始数字、标记切换、松散列表，以及条目里放段落和代码块的缩进。", "url": "https://miaoyan.app/zh/blog/markdown-lists/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/markdown-lists/", "datePublished": "2026-10-21", "dateModified": "2026-12-25", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/markdown-lists.webp", "timeRequired": "PT7M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "Thing", "name": "Markdown", "sameAs": "https://daringfireball.net/projects/markdown/"}, "mentions": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Markdown 列表的数字必须写对吗？", "acceptedAnswer": {"@type": "Answer", "text": "不用。只有第一个数字起作用，后面的由渲染器数。每行都写 1. 是合法的，也很常见。"}}, {"@type": "Question", "name": "有序列表能从 1 以外的数字开始吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以，第一项写成 5.，列表就从 5 开始往下数。如果它紧跟在段落后面没有空行，不会渲染成列表，所以前面留一个空行。"}}, {"@type": "Question", "name": "为什么我的列表断成了两个？", "acceptedAnswer": {"@type": "Answer", "text": "标记变了。- 和 + 是不同的列表类型，1. 和 1) 也是。一个列表只用一种标记。"}}, {"@type": "Question", "name": "为什么列表项之间多出了空白？", "acceptedAnswer": {"@type": "Answer", "text": "条目之间某处有空行，列表变松散了。删掉空行，或者在所有条目之间都加。"}}, {"@type": "Question", "name": "怎么在列表项里放代码块？", "acceptedAnswer": {"@type": "Answer", "text": "把围栏缩进到条目的内容列，- 下面两个空格，1. 下面三个空格。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1537,7 +1537,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 - 买面包
 - 买鸡蛋
 </code></pre>
-<p>CommonMark 规范规定无序列表标记是 <code>-</code>、<code>+</code> 或 <code>*</code>，三种渲染出来是同一种列表。标记后面至少要跟一个空格或制表符，所以 <code>-一项</code> 只是普通文字。标记前面最多可以缩进三个空格，缩进到四个空格就成了缩进代码，或者在紧跟段落、列表项时变成续行。</p>
+<p><a href="https://spec.commonmark.org/0.31.2/#bullet-list-marker" target="_blank" rel="noopener">CommonMark 规范</a>规定无序列表标记是 <code>-</code>、<code>+</code> 或 <code>*</code>，三种渲染出来是同一种列表。标记后面至少要跟一个空格或制表符，所以 <code>-一项</code> 只是普通文字。标记前面最多可以缩进三个空格，缩进到四个空格就成了缩进代码，或者在紧跟段落、列表项时变成续行。</p>
 <p>标记字符本身决定了它是不是同一个列表。规范说只有字符相同才算同一类标记，所以下面是两个列表，不是一个：</p>
 <pre><code class="language-markdown">- foo
 - bar
@@ -1551,7 +1551,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </code></pre>
 <p>有序列表标记是一到九位数字后面跟 <code>.</code> 或 <code>)</code>，两种分隔符在 CommonMark 里都合法，不过 GitHub 文档里的例子用的是句点。限制九位数字是因为更长的数字在某些浏览器里会整数溢出，所以 <code>1234567890. 文字</code> 只是一个普通段落。</p>
 <h3 id="只有第一个数字算数">只有第一个数字算数</h3>
-<p>规范说有序列表的起始数字由第一项决定，后面各项的数字会被忽略。下面三个列表生成的 HTML 一样：</p>
+<p>规范说有序列表的<a href="https://spec.commonmark.org/0.31.2/#start-number" target="_blank" rel="noopener">起始数字</a>由第一项决定，后面各项的数字会被忽略。下面三个列表生成的 HTML 一样：</p>
 <pre><code class="language-markdown">1. one
 2. two
 3. three
@@ -1567,7 +1567,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <p>三个都显示成 1、2、3。如果第一项写成 <code>5.</code>，HTML 里会带上 <code>&lt;ol start="5"&gt;</code>，列表从 5 数到 7。0 也可以当起始数字，<code>0.</code> 从零开始，前导零也行，<code>003.</code> 从 3 开始，负数则不是标记。</p>
 <p>所以很多人干脆每行都写 <code>1.</code>，挪动或插入条目都不用重新编号，diff 里也只有改动的那一行。代价是源码读起来差一些，不渲染 Markdown 的地方，比如纯文本邮件，会看到一列 1。顺序编号读源文件更舒服，全写 1 更好维护。</p>
 <h3 id="打断段落的列表必须从-1-开始">打断段落的列表必须从 1 开始</h3>
-<p>CommonMark 允许列表前面不留空行，<code>Foo</code> 后面直接跟 <code>- bar</code>，就是一个段落加一个列表。有序列表多了一道保险，只有从 1 开始的列表才能打断段落，为的是不把手动折行的文字误认成列表，比如下面这段</p>
+<p>CommonMark 允许列表前面不留空行，<code>Foo</code> 后面直接跟 <code>- bar</code>，就是一个段落加一个列表。有序列表多了一道保险，<a href="https://spec.commonmark.org/0.31.2/#lists" target="_blank" rel="noopener">只有从 1 开始的列表才能打断段落</a>，为的是不把手动折行的文字误认成列表，比如下面这段</p>
 <pre><code class="language-markdown">The number of windows in my house is
 14.  The number of doors is 6.
 </code></pre>
@@ -1644,7 +1644,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
   </aside>
   <nav class="blog-related" aria-labelledby="blog-related-title">
     <h2 class="blog-related-title" id="blog-related-title">继续阅读</h2>
-    <ul class="blog-related-list"><li><a href="/zh/blog/markdown-editor-for-mac/"><span class="blog-related-cat">Markdown 写作</span><span class="blog-related-name">Mac 上怎么选 Markdown 编辑器</span><span class="blog-related-meta">约 9 分钟</span></a></li><li><a href="/zh/blog/mermaid-flowchart/"><span class="blog-related-cat">Markdown 写作</span><span class="blog-related-name">Mermaid 流程图写法：TD、LR、节点形状、连线和子图</span><span class="blog-related-meta">约 8 分钟</span></a></li><li><a href="/zh/blog/markdown-indent/"><span class="blog-related-cat">Markdown 写作</span><span class="blog-related-name">Markdown 缩进：空格为什么会消失，以及能用的写法</span><span class="blog-related-meta">约 7 分钟</span></a></li></ul>
+    <ul class="blog-related-list"><li><a href="/zh/blog/markdown-editor-for-mac/"><span class="blog-related-cat">Markdown 写作</span><span class="blog-related-name">Mac 上怎么选 Markdown 编辑器</span><span class="blog-related-meta">约 9 分钟</span></a></li><li><a href="/zh/blog/mermaid-flowchart/"><span class="blog-related-cat">Markdown 写作</span><span class="blog-related-name">Mermaid 流程图写法：TD、LR、节点形状、连线和子图</span><span class="blog-related-meta">约 7 分钟</span></a></li><li><a href="/zh/blog/markdown-indent/"><span class="blog-related-cat">Markdown 写作</span><span class="blog-related-name">Markdown 缩进：空格为什么会消失，以及能用的写法</span><span class="blog-related-meta">约 7 分钟</span></a></li></ul>
   </nav>
 </main>
 </div>

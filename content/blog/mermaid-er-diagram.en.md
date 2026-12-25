@@ -26,7 +26,7 @@ So `USER ||--o{ POST` reads as: one user (exactly one) has zero or more posts. I
 
 If the symbols are hard to remember, Mermaid also accepts words in their place. `one or more`, `one or many`, `many(1)` and `1+` all mean one or more; `zero or more`, `zero or many`, `many(0)` and `0+` mean zero or more; `zero or one` and `one or zero` mean zero or one; `only one` and `1` mean exactly one. They sit where the symbols would, so `USER 1 to zero or more POST : writes` is the same as `USER ||--o{ POST : writes`.
 
-The label is written from the first entity's point of view. Mermaid does not support labels from both perspectives, so pick the direction that reads best, such as `USER writes POST` rather than `POST is written by USER`. Quote a label that contains spaces, for example `: "tagged with"`. Unquoted, Mermaid 11.14.0 keeps only the first word as the label and draws the rest as an extra entity.
+The label is written from the first entity's point of view. Mermaid [does not support labels from both perspectives](https://mermaid.js.org/syntax/entityRelationshipDiagram.html#relationship-syntax), so pick the direction that reads best, such as `USER writes POST` rather than `POST is written by USER`. Quote a label that contains spaces, for example `: "tagged with"`. Unquoted, Mermaid 11.14.0 keeps only the first word as the label and draws the rest as an extra entity.
 
 ## Identifying and non-identifying lines
 
@@ -54,7 +54,7 @@ erDiagram
 ```
 ````
 
-Types must begin with a letter and may contain digits, hyphens, underscores, parentheses and square brackets, so `string(99)` and `string[]` are fine. Mermaid has no fixed list of valid types and does not validate them. After the name you may add one or more keys from `PK` (primary key), `FK` (foreign key) and `UK` (unique key), separated by commas, such as `PK, FK` for a column that is both. A quoted comment goes last and cannot itself contain a double quote. Foreign keys are optional: the Mermaid page says to leave them out of a logical model because the relationships already show the links, and even for physical tables it leaves the choice to you.
+Types must begin with a letter and may contain digits, hyphens, underscores, parentheses and square brackets, so `string(99)` and `string[]` are fine. Mermaid has no fixed list of valid types and does not validate them. After the name you may add one or more keys from `PK` (primary key), `FK` (foreign key) and `UK` (unique key), separated by commas, such as `PK, FK` for a column that is both. A quoted comment goes last and cannot itself contain a double quote. Foreign keys are optional: [the Mermaid page](https://mermaid.js.org/syntax/entityRelationshipDiagram.html#attribute-keys-and-comments) says to leave them out of a logical model because the relationships already show the links, and even for physical tables it leaves the choice to you.
 
 ## A worked example: a blog schema
 
@@ -132,7 +132,7 @@ Mermaid does not read your database. Its parser reads the text, builds a list of
 - **A relationship line fails.** If you give anything after the first entity, you need the marker, second entity and label. `USER ||--o{ POST` without `: writes` is incomplete.
 - **An attribute fails.** Each line needs both a type and a name, so `id PK` alone is wrong; write `int id PK`. Keys are `PK`, `FK` and `UK` only, and a comment cannot contain a double quote.
 - **A name with spaces fails.** Quote it: `"order item"`. Quote labels with spaces too.
-- **Newer syntax breaks.** The Mermaid documentation also describes optional types written as `string? name` (from 11.16.0) and subgraphs (from 11.17.0), and its page documents version 12 defaults. MiaoYan V4.11.0 bundles 11.14.0, so skip those: a `?` type fails the diagram, and a subgraph does not raise an error but draws `subgraph`, the group name and `end` as extra entity boxes. Expect the preview to look a bit different from the pictures on the Mermaid site.
+- **Newer syntax breaks.** The Mermaid documentation also describes optional types written as `string? name` ([from 11.16.0](https://mermaid.js.org/syntax/entityRelationshipDiagram.html#optional-attribute-types-v11-16-0)) and subgraphs (from 11.17.0), and its page documents version 12 defaults. MiaoYan bundles 11.14.0, so skip those: a `?` type fails the diagram, and a subgraph does not raise an error but draws `subgraph`, the group name and `end` as extra entity boxes. Expect the preview to look a bit different from the pictures on the Mermaid site.
 - **A huge schema is unreadable.** Split it by area, one diagram for accounts and one for content, rather than forty entities in one.
 
 To test a diagram, type `/mermaid` and press `Tab` to insert a template, replace its contents with the ER text, and open the preview with `⌘3` or split mode with `⌘\`. An ER diagram is also easy to keep next to a [Markdown table](/blog/markdown-tables/) of column notes for the details Mermaid cannot hold, and [Markdown to PDF on Mac](/blog/markdown-to-pdf-mac/) covers exporting the result.

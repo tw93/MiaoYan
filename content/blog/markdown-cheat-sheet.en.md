@@ -10,7 +10,7 @@ Most of what you write in Markdown fits on one screen: headings with `#`, emphas
 ### Heading 3
 ```
 
-Put a space after the `#` characters. There are six levels, from `#` to `######`. Keep one `#` heading per note and use the lower levels for sections, because outline and table-of-contents views are built from them. In MiaoYan, a note with at least two headings gets an automatic table of contents, shown with `⌘5`.
+Put a space after the `#` characters. There are six levels, from `#` to `######`. Keep one `#` heading per note and use the lower levels for sections, because outline and table-of-contents views are built from them. In MiaoYan, a note with at least two headings gets an automatic table of contents, shown with `⌘5`, which can float over the preview or stay docked beside the text.
 
 ### Emphasis and inline code
 
@@ -101,7 +101,7 @@ Put a backslash before a character Markdown would otherwise read as syntax, for 
 | Jam  | 0.50  | no       |
 ```
 
-The colons in the divider row set alignment: left, right, center. Column widths in the source do not need to line up, though aligning them keeps the file readable. In MiaoYan, `/table` followed by `Tab` inserts a template, and Edit > Format (`⌘⇧L`) tidies pasted plain text.
+The colons in the divider row set alignment: left, right, center. Column widths in the source do not need to line up, though aligning them keeps the file readable. To build one without counting pipes, use the browser [Markdown table generator](/tools/markdown-table-generator/). In MiaoYan, `/table` followed by `Tab` inserts a template, and Edit > Format (`⌘⇧L`) tidies pasted plain text.
 
 A table needs a header row and a divider row with the same number of cells. If the divider row has more or fewer cells than the header, the whole block stays plain text. Body rows are more forgiving: a short row gets empty cells and extra cells are dropped. The pipes at the start and end of each row are optional.
 
@@ -178,7 +178,7 @@ MiaoYan renders raw HTML in the preview, and `/fold` followed by `Tab` inserts t
 
 ### Subscript and superscript
 
-MiaoYan's bundled syntax guide writes `H<sub>2</sub>O` and `26<sup>th</sup>`, because MiaoYan reads `~2~` as strikethrough and leaves `^th^` as plain text. Use `<sub>` and `<sup>` HTML if you need either.
+MiaoYan's bundled syntax guide writes `H<sub>2</sub>O` and `26<sup>th</sup>`, because MiaoYan leaves both `~2~` and `^th^` as plain text. Use `<sub>` and `<sup>` HTML if you need either.
 
 ## How the pieces fit
 

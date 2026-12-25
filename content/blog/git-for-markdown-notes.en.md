@@ -1,11 +1,11 @@
-Put a local Markdown notes folder under Git when you want permanent commit history, word-level diffs, branches for structural rewrites, and an off-machine backup on a private remote. Because every note is plain UTF-8 text, `git log -S`, `git diff --word-diff`, and branches work immediately without plugins or proprietary databases. One rule prevents almost every disaster: never initialize `.git` inside an iCloud Drive, Dropbox, or Nutstore folder, because asynchronous file sync corrupts `.git/objects` and `.git/index` mid-write.
+Put a local Markdown notes folder under Git when you want permanent commit history, word-level diffs, branches for structural rewrites, and an off-machine backup on a private remote. Because every note is plain UTF-8 text, `git log -S`, `git diff --word-diff`, and branches work immediately without plugins or proprietary databases. One rule prevents almost every disaster: never initialize `.git` inside an iCloud Drive, Dropbox, or Nutstore folder, because [asynchronous file sync corrupts](https://git-scm.com/docs/gitfaq#sync-working-tree) `.git/objects` and `.git/index` mid-write.
 
 ## What Git gives a Markdown library
 
 Cloud drives mirror the latest state of a folder, including accidental deletions, whereas Git records deliberate checkpoints across the entire tree:
 
 - **Search deleted passages years later.** Running `git log -S "phrase" -p` walks every commit and prints the exact patch that added or removed a sentence, even if the note was later renamed (`git log --follow path/to/note.md`).
-- **Word-level prose diffs.** Git's default line diff marks an entire 100-word Markdown paragraph as deleted and re-added whenever you fix one typo. Passing `--word-diff` (or `--color-words`) diffs token by token inline so prose edits are actually readable:
+- **Word-level prose diffs.** Git's default line diff marks an entire 100-word Markdown paragraph as deleted and re-added whenever you fix one typo. Passing `--word-diff` (or `--color-words`) [diffs token by token](https://git-scm.com/docs/git-diff#Documentation/git-diff.txt---word-diffmode) inline so prose edits are actually readable:
 
 ```bash
 git diff --word-diff HEAD~1 -- "Project Plan.md"
@@ -49,7 +49,7 @@ git config pull.rebase true
 git config rebase.autoStash true
 ```
 
-- **`core.quotepath false`** stops Git from octal-escaping bytes above `0x80`. With Git's default (`true`), a file named `读书笔记.md` prints in `git status` as `"\350\257\273\344\271\246\347\254\224\350\256\260.md"`. Setting it to `false` prints UTF-8 Chinese, Japanese, Korean, and accented filenames directly.
+- **`core.quotepath false`** stops Git from [octal-escaping bytes](https://git-scm.com/docs/git-config#Documentation/git-config.txt-corequotePath) above `0x80`. With Git's default (`true`), a file named `读书笔记.md` prints in `git status` as `"\350\257\273\344\271\246\347\254\224\350\256\260.md"`. Setting it to `false` prints UTF-8 Chinese, Japanese, Korean, and accented filenames directly.
 - **`pull.rebase true` and `rebase.autoStash true`** keep history linear across two Macs. If a note in your working tree has uncommitted edits when you pull, Git stashes those edits automatically, rebases local commits onto the remote tip without noisy merge commits, and reapplies your working tree changes.
 
 Next, add a `.gitignore` at the root of the notes folder:

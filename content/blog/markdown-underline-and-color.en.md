@@ -1,4 +1,4 @@
-Markdown has no syntax for underline, text color, centering, font size, superscript, subscript or highlight, so you borrow HTML for all of them: `<u>` or `<ins>` for underline, `<sup>` and `<sub>` for the raised and lowered text, `<mark>` for highlight, `<span style="color:red">` for color, and `<p align="center">` for centering. The catch is that not every place your note is shown accepts every tag. GitHub, for example, keeps `<sup>`, `<sub>` and `<ins>` but drops `style` attributes, and MiaoYan's preview passes raw HTML through but does not understand `==highlight==` or `^sup^`. Pick the form that survives where the note will actually be read.
+Markdown has no syntax for underline, text color, centering, font size, superscript, subscript or highlight, so you borrow HTML for all of them: `<u>` or `<ins>` for underline, `<sup>` and `<sub>` for the raised and lowered text, `<mark>` for highlight, `<span style="color:red">` for color, and `<p align="center">` for centering. The catch is that not every place your note is shown accepts every tag. GitHub, for example, keeps `<sup>`, `<sub>` and `<ins>` but drops `style` attributes, and MiaoYan's preview passes raw HTML through and draws `==highlight==`, but leaves `^sup^` as typed. Pick the form that survives where the note will actually be read.
 
 ## Why Markdown leaves these out
 
@@ -38,9 +38,9 @@ In MiaoYan's preview, `<p align="center">` and the paragraphs inside `<div align
 
 ## What MiaoYan renders
 
-MiaoYan's preview turns Markdown into HTML with cmark-gfm and asks it to keep raw HTML (the `CMARK_OPT_UNSAFE` flag), so tags such as `<u>`, `<mark>`, `<sup>`, `<sub>` and `<span style="...">` reach the preview's web view and the browser engine draws them. The parser has four extensions turned on, which are table, footnotes, strikethrough and tasklist. None of them adds underline, highlight, superscript or subscript.
+MiaoYan's preview turns Markdown into HTML with cmark-gfm and asks it to keep raw HTML (the `CMARK_OPT_UNSAFE` flag), so tags such as `<u>`, `<mark>`, `<sup>`, `<sub>` and `<span style="...">` reach the preview's web view and the browser engine draws them. The parser has five extensions turned on, which are table, footnotes, strikethrough, tasklist and autolink. None of them adds underline, highlight, superscript or subscript.
 
-That has two consequences. `==highlight==` and `^sup^` stay as literal text. And the single-tilde subscript form from other editors, `H~2~O`, does not become a subscript either: the strikethrough extension accepts one tilde on each side as well as two, so it reads `~2~` as struck-through text. The syntax guide in the app's Examples folder writes `H<sub>2</sub>O` and `26<sup>th</sup>` (the Chinese guide writes `16<sup>世纪</sup>`), and the [cheat sheet](/blog/markdown-cheat-sheet/) also tells you to use `<sub>` and `<sup>`.
+So `^sup^` stays as literal text, and so does the single-tilde subscript from other editors, `H~2~O`, because strikethrough has needed two tildes on each side since V4.17.0. `==highlight==` does work, since MiaoYan adds it in a step of its own after the parser. The syntax guide in the app's Examples folder writes `H<sub>2</sub>O` and `26<sup>th</sup>` (the Chinese guide writes `16<sup>世纪</sup>`), and the [cheat sheet](/blog/markdown-cheat-sheet/) also tells you to use `<sub>` and `<sup>`.
 
 The preview also gives two of these tags its own look. `<mark>` gets a yellow background in the light theme and a dark olive one in the dark theme, and PDF export always prints the light yellow with dark text. `<u>` and `<ins>` are drawn as a 1-pixel bottom border rather than a font underline, so the line sits below the descenders of letters such as g and y.
 
@@ -48,7 +48,7 @@ Because the preview does not sanitize HTML, it is a good place to try an idea an
 
 ## What GitHub keeps and strips
 
-GitHub documents three of these in its basic formatting guide: `<sub>`, `<sup>` and `<ins>`, the last one for underline. Its markup project adds that rendered HTML is sanitized and that inline styles are removed. Rendering a sample through GitHub's Markdown API shows the rest:
+GitHub documents three of these in [its basic formatting guide](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#styling-text): `<sub>`, `<sup>` and `<ins>`, the last one for underline. Its [markup project](https://github.com/github/markup) adds that rendered HTML is sanitized and that inline styles are removed. Rendering a sample through GitHub's Markdown API shows the rest:
 
 - `<ins>`, `<sup>`, `<sub>` and `<mark>` are kept.
 - `<u>` and `<small>` lose their tags, so the text stays but the underline or smaller size does not.
@@ -58,7 +58,7 @@ GitHub documents three of these in its basic formatting guide: `<sub>`, `<sup>` 
 
 GitHub does give you one color feature of its own: in issues, pull requests and discussions, a HEX, RGB or HSL value in backticks, such as `#0969DA`, shows a small color swatch next to it. That marks a color; it does not tint text.
 
-Typora's reference, by comparison, says plainly that you can use `<span style="color:red">` for color and `<u>` for underline.
+[Typora's reference](https://support.typora.io/Markdown-Reference/#html), by comparison, says plainly that you can use `<span style="color:red">` for color and `<u>` for underline.
 
 ## Extensions that exist elsewhere
 
@@ -97,4 +97,4 @@ GitHub's sanitizer removes `style` attributes, so the span stays but its color i
 
 ### Can I write H2O with a real subscript in MiaoYan?
 
-Yes, with `H<sub>2</sub>O`, with `$\ce{H2O}$` (through bundled `mhchem`), or with `$\mathrm{H_2O}$` in math mode. The `H~2~O` form is read as strikethrough in MiaoYan.
+Yes, with `H<sub>2</sub>O`, with `$\ce{H2O}$` (through bundled `mhchem`), or with `$\mathrm{H_2O}$` in math mode. The `H~2~O` form shows as typed in MiaoYan.

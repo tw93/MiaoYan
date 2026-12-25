@@ -46,7 +46,7 @@ Pick Bear if an Apple Watch app and sidebar tag trees outweigh loose files. Pick
 
 ### Does MiaoYan for iPhone require a subscription?
 
-No. MiaoYan on the App Store is a one-time universal purchase covering iPhone, iPad, and Mac, with no recurring subscription or extra in-app tiers, requiring iOS 18 or later on mobile.
+No. MiaoYan is a free download on the App Store. Reading, browsing and searching have no limit, and you can write up to five notes before a single in-app purchase unlocks unlimited notes on iPhone, iPad and Mac under the same Apple Account. There is no subscription. The iPhone and iPad apps need iOS or iPadOS 18 or later.
 
 ### Can I open a Dropbox, Nutstore, or Obsidian folder in MiaoYan on iPhone?
 

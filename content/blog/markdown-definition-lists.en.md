@@ -21,7 +21,7 @@ a CommonMark or GFM parser reads one paragraph, with the colon line as its secon
 
 ## The colon syntax
 
-The syntax most people mean comes from PHP Markdown Extra, and Pandoc and kramdown follow it with their own details. A term goes on a line by itself, and each definition starts on the next line with a colon:
+The syntax most people mean comes from [PHP Markdown Extra](https://michelf.ca/projects/php-markdown/extra/#def-list), and Pandoc and kramdown follow it with their own details. A term goes on a line by itself, and each definition starts on the next line with a colon:
 
 ```markdown
 Apple
@@ -45,9 +45,9 @@ The rules, from the processors' own documentation:
 It renders where the processor has the feature turned on:
 
 - **Pandoc** has it in its own Markdown as the `definition_lists` extension, on by default. With `-f gfm` or `-f commonmark` it is off, as the output above shows.
-- **kramdown** documents definition lists in its syntax reference.
+- **kramdown** documents definition lists in [its syntax reference](https://kramdown.gettalong.org/syntax.html#definition-lists).
 - **Python-Markdown** ships a `def_list` extension, enabled with `markdown.markdown(text, extensions=['def_list'])`. MkDocs uses Python-Markdown and lists only `meta`, `toc`, `tables` and `fenced_code` as defaults, so a MkDocs site adds `def_list` under `markdown_extensions` in `mkdocs.yml`.
-- **markdown-it** needs the separate `markdown-it-deflist` plugin, loaded with `.use(require('markdown-it-deflist'))`. Its README describes the syntax as largely compatible with Pandoc definition lists in `commonmark_x`.
+- **markdown-it** needs the separate `markdown-it-deflist` plugin, loaded with `.use(require('markdown-it-deflist'))`. [Its README](https://github.com/markdown-it/markdown-it-deflist) describes the syntax as largely compatible with Pandoc definition lists in `commonmark_x`.
 
 GitHub's basic writing and formatting syntax page does not mention definition lists, so do not expect the colon syntax to work in a README. Test with a throwaway note before you build on it.
 
@@ -94,7 +94,7 @@ It is more typing than the colon syntax, so use it when the structure matters, s
 
 ## What MiaoYan does
 
-MiaoYan's preview parses Markdown with cmark-gfm, created with the footnotes option and four extensions attached by name: `table`, `footnotes`, `strikethrough` and `tasklist`. No definition list extension is among them, and cmark-gfm's own core does not include one, so a term line followed by a `: A fruit.` line stays a single paragraph. With the default `Every Newline` line-break setting the colon line still sits on its own line, because each newline becomes a `<br>`; with `GitHub Style` the two lines join with a space. The renderer is called with the option that lets raw HTML through, so `<dl>` blocks render as written, and the blank-line trick above gives emphasis, code and lists inside a `<dd>`, while `<dd>**not parsed**</dd>` on one line stays literal.
+MiaoYan's preview parses Markdown with cmark-gfm, created with the footnotes option and five extensions attached by name: `table`, `footnotes`, `strikethrough`, `tasklist` and `autolink`. No definition list extension is among them, and cmark-gfm's own core does not include one, so a term line followed by a `: A fruit.` line stays a single paragraph. With the default `Every Newline` line-break setting the colon line still sits on its own line, because each newline becomes a `<br>`; with `GitHub Style` the two lines join with a space. The renderer is called with the option that lets raw HTML through, so `<dl>` blocks render as written, and the blank-line trick above gives emphasis, code and lists inside a `<dd>`, while `<dd>**not parsed**</dd>` on one line stays literal.
 
 In practice, in MiaoYan write the HTML form if you want a real glossary, and expect colon syntax from a note written for Pandoc to show as text. If you export to HTML with MiaoYan, the `<dl>` travels with it, as covered in [Markdown to HTML](/blog/markdown-to-html/).
 

@@ -21,7 +21,7 @@
 <meta property="og:description" content="在 Markdown 里写 Mermaid classDiagram，成员可见性、泛型、八种关系箭头、数量关系、注解和命名空间，附一个笔记应用例子。">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/mermaid-class-diagram.webp">
 <meta property="article:published_time" content="2026-11-13">
-<meta property="article:modified_time" content="2026-12-01">
+<meta property="article:modified_time" content="2026-12-25">
 <meta property="article:section" content="Markdown 写作">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -1507,7 +1507,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Mermaid 类图语法：类、成员、关系和泛型怎么写", "item": "https://miaoyan.app/zh/blog/mermaid-class-diagram/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/mermaid-class-diagram/#article", "headline": "Mermaid 类图语法：类、成员、关系和泛型怎么写", "description": "在 Markdown 里写 Mermaid classDiagram，成员可见性、泛型、八种关系箭头、数量关系、注解和命名空间，附一个笔记应用例子。", "url": "https://miaoyan.app/zh/blog/mermaid-class-diagram/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/mermaid-class-diagram/", "datePublished": "2026-11-13", "dateModified": "2026-12-01", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/mermaid-class-diagram.webp", "timeRequired": "PT7M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "组合和聚合有什么区别？", "acceptedAnswer": {"@type": "Answer", "text": "两个都是「拥有」，组合（*--）里部分离开整体就不存在，比如笔记的版本，聚合（o--）里部分可以独立存在，比如标签，Mermaid 只是一个画实心菱形、一个画空心菱形。"}}, {"@type": "Question", "name": "接口怎么画？", "acceptedAnswer": {"@type": "Answer", "text": "用 <<interface>> 注解，再用 ..|> 连接实现它的类，也有 bar ()-- foo 这种棒棒糖写法，用来画一个简短的接口标记。"}}, {"@type": "Question", "name": "枚举能画吗？", "acceptedAnswer": {"@type": "Answer", "text": "能，用 <<enumeration>> 注解，在类块里一行写一个取值，见上面的 ExportFormat。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Mermaid 类图语法：类、成员、关系和泛型怎么写", "item": "https://miaoyan.app/zh/blog/mermaid-class-diagram/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/mermaid-class-diagram/#article", "headline": "Mermaid 类图语法：类、成员、关系和泛型怎么写", "description": "在 Markdown 里写 Mermaid classDiagram，成员可见性、泛型、八种关系箭头、数量关系、注解和命名空间，附一个笔记应用例子。", "url": "https://miaoyan.app/zh/blog/mermaid-class-diagram/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/mermaid-class-diagram/", "datePublished": "2026-11-13", "dateModified": "2026-12-25", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/mermaid-class-diagram.webp", "timeRequired": "PT7M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "Thing", "name": "Mermaid", "sameAs": "https://mermaid.js.org/"}, "mentions": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "组合和聚合有什么区别？", "acceptedAnswer": {"@type": "Answer", "text": "两个都是“拥有”，组合（*--）里部分离开整体就不存在，比如笔记的版本，聚合（o--）里部分可以独立存在，比如标签，Mermaid 只是一个画实心菱形、一个画空心菱形。"}}, {"@type": "Question", "name": "接口怎么画？", "acceptedAnswer": {"@type": "Answer", "text": "用 <<interface>> 注解，再用 ..|> 连接实现它的类，也有 bar ()-- foo 这种棒棒糖写法，用来画一个简短的接口标记。"}}, {"@type": "Question", "name": "枚举能画吗？", "acceptedAnswer": {"@type": "Answer", "text": "能，用 <<enumeration>> 注解，在类块里一行写一个取值，见上面的 ExportFormat。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1531,7 +1531,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
     <p class="blog-meta"><span><a href="/zh/blog/#topic-writing">Markdown 写作</a></span><span><time datetime="2026-11-13">2026年11月13日</time></span><span>约 7 分钟</span></p>
     <figure class="blog-cover" aria-hidden="true"><img src="/img/blog/cards/mermaid-class-diagram.webp" width="1600" height="900" alt="" fetchpriority="high"></figure>
     <div class="blog-body">
-<p>在 Markdown 里画类图，做法是开一个语言名为 <code>mermaid</code> 的围栏代码块，第一行写 <code>classDiagram</code>，用 <code>class 类名</code> 声明类，再用 <code>&lt;|--</code> 表示继承、<code>*--</code> 表示组合这类箭头把它们连起来，支持 Mermaid 的预览会把文字渲染成 SVG。妙言自带 Mermaid 11.14.0 并且离线运行，所以下面的写法都不需要联网，也可以直接贴进网页端的 <a href="/zh/tools/mermaid-editor/">Mermaid 在线编辑器</a> 预览。命名空间的显示标签和嵌套命名空间是 Mermaid 11.15.0 才有的，这篇不涉及。</p>
+<p>在 Markdown 里画类图，做法是开一个语言名为 <code>mermaid</code> 的围栏代码块，第一行写 <code>classDiagram</code>，用 <code>class 类名</code> 声明类，再用 <code>&lt;|--</code> 表示继承、<code>*--</code> 表示组合这类箭头把它们连起来，支持 Mermaid 的预览会把文字渲染成 SVG。妙言自带 Mermaid 11.14.0 并且离线运行，所以下面的写法都不需要联网，也可以直接贴进网页端的 <a href="/zh/tools/mermaid-editor/">Mermaid 在线编辑器</a> 预览。命名空间的显示标签和嵌套命名空间是 <a href="https://mermaid.js.org/syntax/classDiagram.html#namespace-labels-v11-15-0" target="_blank" rel="noopener">Mermaid 11.15.0</a> 才有的，这篇不涉及。</p>
 <h2 id="声明一个类">声明一个类</h2>
 <pre><code class="language-markdown">```mermaid
 classDiagram
@@ -1540,7 +1540,7 @@ classDiagram
 ```
 </code></pre>
 <figure class="mermaid-figure"><img src="/img/mermaid/68ce544cf9b3.svg" width="241" height="250" alt="这段代码画出的类图" loading="lazy" decoding="async"><figcaption><a href="/zh/tools/mermaid-editor/#m=S85JLC52yUxML0rM5VIAgmSQgIJffkkqmOuWn5OSWqRgU6OrCxZMys_PBgA">在 Mermaid 编辑器里打开</a></figcaption></figure>
-<p>一个类只要写了名字就存在了，可以用 <code>class Note</code> 声明，也可以直接出现在 <code>Folder &lt;|-- Notebook</code> 这样的关系里。Mermaid 文档说类名只应包含字母、数字、下划线和短横线，名字里要带空格或标点时，可以用 <code>class Note["Note with a label"]</code> 给类加一个显示标签，或者用反引号把名字括起来。</p>
+<p>一个类只要写了名字就存在了，可以用 <code>class Note</code> 声明，也可以直接出现在 <code>Folder &lt;|-- Notebook</code> 这样的关系里。<a href="https://mermaid.js.org/syntax/classDiagram.html#define-a-class" target="_blank" rel="noopener">Mermaid 文档</a>说类名只应包含字母、数字、下划线和短横线，名字里要带空格或标点时，可以用 <code>class Note["Note with a label"]</code> 给类加一个显示标签，或者用反引号把名字括起来。</p>
 <h2 id="属性和方法">属性和方法</h2>
 <p>加成员有两种写法，结果一样，一种是在类名后面加冒号，一行一个成员，另一种是用花括号写成一个块。</p>
 <pre><code class="language-markdown">```mermaid
@@ -1601,7 +1601,7 @@ classDiagram
 ```
 </code></pre>
 <figure class="mermaid-figure"><img src="/img/mermaid/319146596236.svg" width="224" height="338" alt="这段代码画出的类图" loading="lazy" decoding="async"><figcaption><a href="/zh/tools/mermaid-editor/#m=S85JLC52yUxML0rM5VIAgmSQgEJQakF-cWZJflFlXUidQjVYBgS0fTKLS0BCmSWpucUI4cSUFA2QkEKIJkIwLTMPKJqiEFxSlJmXrqkQgqQ-J0dDUwFqGFi4Fsl2v_ySVIQLwBKoDrKp0dVFUwUA">在 Mermaid 编辑器里打开</a></figcaption></figure>
-<p>嵌套泛型比如 <code>List~List~int~~</code> 可以用，带逗号的泛型比如 <code>Map~K, V~</code> 文档写明目前不支持，11.14.0 虽然能画出简单的情况，也别依赖它。类型参数不算类名的一部分，所以关系里写 <code>Repository</code> 和 <code>Repository~T~</code> 指的是同一个类，同一张图里也不能有两个名字相同、类型参数不同的类。</p>
+<p>嵌套泛型比如 <code>List~List~int~~</code> 可以用，带逗号的泛型比如 <code>Map~K, V~</code> 文档写明<a href="https://mermaid.js.org/syntax/classDiagram.html#generic-types" target="_blank" rel="noopener">目前不支持</a>，11.14.0 虽然能画出简单的情况，也别依赖它。类型参数不算类名的一部分，所以关系里写 <code>Repository</code> 和 <code>Repository~T~</code> 指的是同一个类，同一张图里也不能有两个名字相同、类型参数不同的类。</p>
 <h2 id="关系">关系</h2>
 <p>写法是 <code>ClassA &lt;箭头&gt; ClassB</code>，箭头方向可以反过来，<code>A &lt;|-- B</code> 和 <code>B --|&gt; A</code> 是一回事。</p>
 <table>
@@ -1770,12 +1770,12 @@ classDiagram
 <ul>
 <li><strong>代码块一直是代码。</strong> Mermaid 解析失败时妙言会保留围栏里的原文，也不会弹出错误信息，可以逐行删掉内容二分查找出错的那一行。</li>
 <li><strong>方法显示成了属性。</strong> 没有括号就当属性，补上 <code>()</code>。</li>
-<li><strong>在线文档里的写法报错。</strong> 官网文档对应最新的 Mermaid，命名空间标签和嵌套命名空间需要 11.15.0，比妙言 V4.11.0 自带的 11.14.0 新，所以 <code>namespace Core["Core layer"]</code> 或者命名空间里再套命名空间都会解析失败，代码块保持原样，更新的图表类型也可能没有。</li>
+<li><strong>在线文档里的写法报错。</strong> 官网文档对应最新的 Mermaid，命名空间标签和嵌套命名空间需要 11.15.0，比妙言自带的 11.14.0 新，所以 <code>namespace Core["Core layer"]</code> 或者命名空间里再套命名空间都会解析失败，代码块保持原样，更新的图表类型也可能没有。</li>
 <li><strong>模型太大看不清。</strong> 按命名空间拆成几张图。如果更习惯 PlantUML 的类图写法，见 <a href="/zh/blog/plantuml-in-markdown/">Markdown 里的 PlantUML</a>，它需要联网。</li>
 </ul>
 <h2 id="常见问题">常见问题</h2>
 <h3 id="组合和聚合有什么区别">组合和聚合有什么区别？</h3>
-<p>两个都是「拥有」，组合（<code>*--</code>）里部分离开整体就不存在，比如笔记的版本，聚合（<code>o--</code>）里部分可以独立存在，比如标签，Mermaid 只是一个画实心菱形、一个画空心菱形。</p>
+<p>两个都是“拥有”，组合（<code>*--</code>）里部分离开整体就不存在，比如笔记的版本，聚合（<code>o--</code>）里部分可以独立存在，比如标签，Mermaid 只是一个画实心菱形、一个画空心菱形。</p>
 <h3 id="接口怎么画">接口怎么画？</h3>
 <p>用 <code>&lt;&lt;interface&gt;&gt;</code> 注解，再用 <code>..|&gt;</code> 连接实现它的类，也有 <code>bar ()-- foo</code> 这种棒棒糖写法，用来画一个简短的接口标记。</p>
 <h3 id="枚举能画吗">枚举能画吗？</h3>

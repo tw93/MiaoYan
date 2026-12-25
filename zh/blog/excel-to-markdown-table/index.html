@@ -21,7 +21,7 @@
 <meta property="og:description" content="把 Excel、Numbers 或 Google Sheets 复制的单元格转成 Markdown 表格，并检查合并单元格、竖线和换行。">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/excel-to-markdown-table.webp">
 <meta property="article:published_time" content="2026-10-30">
-<meta property="article:modified_time" content="2026-11-21">
+<meta property="article:modified_time" content="2026-12-25">
 <meta property="article:section" content="Markdown 写作">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -1507,7 +1507,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Excel 转 Markdown 表格，粘贴转换和检查", "item": "https://miaoyan.app/zh/blog/excel-to-markdown-table/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/excel-to-markdown-table/#article", "headline": "Excel 转 Markdown 表格，粘贴转换和检查", "description": "把 Excel、Numbers 或 Google Sheets 复制的单元格转成 Markdown 表格，并检查合并单元格、竖线和换行。", "url": "https://miaoyan.app/zh/blog/excel-to-markdown-table/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/excel-to-markdown-table/", "datePublished": "2026-10-30", "dateModified": "2026-11-21", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/excel-to-markdown-table.webp", "timeRequired": "PT7M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "为什么从 Excel 粘贴出来是制表符？", "acceptedAnswer": {"@type": "Answer", "text": "电子表格应用把复制的区域当成用制表符分隔的纯文本，Markdown 表格用的是竖线，所以要先转换。"}}, {"@type": "Question", "name": "Markdown 表格能合并单元格吗？", "acceptedAnswer": {"@type": "Answer", "text": "不能，竖线表格就是一张普通网格，要合并就用带 colspan 或 rowspan 的 HTML 表格，或者把数据拆开。"}}, {"@type": "Question", "name": "CSV 文件怎么转成 Markdown 表格？", "acceptedAnswer": {"@type": "Answer", "text": "运行 pandoc -f csv -t gfm file.csv，或者把文件导入 tablesgenerator.com 这类生成器，想让 Pandoc 写竖线表格，先去掉单元格里的换行。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Excel 转 Markdown 表格，粘贴转换和检查", "item": "https://miaoyan.app/zh/blog/excel-to-markdown-table/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/excel-to-markdown-table/#article", "headline": "Excel 转 Markdown 表格，粘贴转换和检查", "description": "把 Excel、Numbers 或 Google Sheets 复制的单元格转成 Markdown 表格，并检查合并单元格、竖线和换行。", "url": "https://miaoyan.app/zh/blog/excel-to-markdown-table/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/excel-to-markdown-table/", "datePublished": "2026-10-30", "dateModified": "2026-12-25", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/excel-to-markdown-table.webp", "timeRequired": "PT7M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "Thing", "name": "Markdown", "sameAs": "https://daringfireball.net/projects/markdown/"}, "mentions": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "为什么从 Excel 粘贴出来是制表符？", "acceptedAnswer": {"@type": "Answer", "text": "电子表格应用把复制的区域当成用制表符分隔的纯文本，Markdown 表格用的是竖线，所以要先转换。"}}, {"@type": "Question", "name": "Markdown 表格能合并单元格吗？", "acceptedAnswer": {"@type": "Answer", "text": "不能，竖线表格就是一张普通网格，要合并就用带 colspan 或 rowspan 的 HTML 表格，或者把数据拆开。"}}, {"@type": "Question", "name": "CSV 文件怎么转成 Markdown 表格？", "acceptedAnswer": {"@type": "Answer", "text": "运行 pandoc -f csv -t gfm file.csv，或者把文件导入 tablesgenerator.com 这类生成器，想让 Pandoc 写竖线表格，先去掉单元格里的换行。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1536,7 +1536,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <p>电子表格是一张网格，纯文本剪贴板里没有网格，复制一个区域只会得到单元格之间一个制表符、行与行之间一个换行的文本，和 <code>.tsv</code> 文件的格式一样。<a href="/zh/blog/markdown-tables/">Markdown 表格</a>需要单元格之间有竖线，表头下面还要有一行连字符的分隔行，所以制表符只会作为看不见的空白留在文件里，预览里数字就挤成一段话。</p>
 <p>有些应用在纯文本之外还会往剪贴板里放一份 HTML 版本，部分编辑器会去读它，妙言就是其中之一，后面会讲。最直接的判断办法是粘一次看看，出现竖线说明 HTML 那条路走通了，出现制表符就需要转换工具。</p>
 <h2 id="方法一在线生成器">方法一，在线生成器</h2>
-<p>tablesgenerator.com 的 Markdown 表格页面写明，可以从 Excel、Google Sheets 或 LibreOffice Calc 复制单元格，点中它网格左上角的单元格按 Ctrl+V，网格会自动长到合适大小。它也能通过 <strong>File / Import CSV or Excel file</strong> 导入文件，支持 <code>.csv</code> 和 <code>.xlsx</code>，Excel 工作簿可以选工作表。Markdown 代码显示在编辑器下方，点 <strong>Copy to clipboard</strong> 复制。</p>
+<p>tablesgenerator.com 的 <a href="https://tablesgenerator.com/markdown_tables" target="_blank" rel="noopener">Markdown 表格页面</a>写明，可以从 Excel、Google Sheets 或 LibreOffice Calc 复制单元格，点中它网格左上角的单元格按 Ctrl+V，网格会自动长到合适大小。它也能通过 <strong>File / Import CSV or Excel file</strong> 导入文件，支持 <code>.csv</code> 和 <code>.xlsx</code>，Excel 工作簿可以选工作表。Markdown 代码显示在编辑器下方，点 <strong>Copy to clipboard</strong> 复制。</p>
 <p>同一页面上几项会改变结果的选项如下。</p>
 <ul>
 <li>对齐按列设置，在 <strong>Column</strong> 菜单的 <strong>Text align</strong> 子菜单里选，输出时每一列取第一行单元格的对齐方式，变成分隔行里的冒号。</li>
@@ -1559,7 +1559,7 @@ pandoc -f tsv -t gfm data.tsv
 <p>表格从电子表格导出 CSV 时选 UTF-8，中文和带音标的字母才不会乱码。想转换剪贴板里的内容而不是文件，Mac 上可以用 <code>pbpaste | pandoc -f tsv -t gfm | pbcopy</code>，<code>pbpaste</code> 和 <code>pbcopy</code> 分别负责读写剪贴板。</p>
 <p>转换时有三个现象要注意。</p>
 <p><strong>竖线会被转义。</strong> 内容是 <code>a|b</code> 的单元格输出成 <code>a\|b</code>，表格结构不会散。转义规则本身见 <a href="/zh/blog/markdown-escape-characters/">Markdown 转义字符</a>。</p>
-<p><strong>单元格里有换行时，Pandoc 不再写竖线表格。</strong> 只要有一个单元格带换行，<code>gfm</code> 输出的就是完整的 HTML <code>&lt;table&gt;</code>，换行写成 <code>&lt;br /&gt;</code>。这和 Pandoc 手册里说的竖线表格单元格不能包含块级元素、不能跨多行是吻合的。想要竖线表格，转换前先把单元格里的换行去掉。</p>
+<p><strong>单元格里有换行时，Pandoc 不再写竖线表格。</strong> 只要有一个单元格带换行，<code>gfm</code> 输出的就是完整的 HTML <code>&lt;table&gt;</code>，换行写成 <code>&lt;br /&gt;</code>。这和 <a href="https://pandoc.org/MANUAL.html#extension-pipe_tables" target="_blank" rel="noopener">Pandoc 手册</a>里说的竖线表格单元格不能包含块级元素、不能跨多行是吻合的。想要竖线表格，转换前先把单元格里的换行去掉。</p>
 <p><strong>中日韩文字按显示宽度补空格。</strong> Pandoc 把一个汉字算作两列宽，所以内容是 <code>中文</code> 的单元格比内容是 <code>ab</code> 的少补两个空格，等宽字体下各列是对齐的，这只影响原始文件。</p>
 <p>Pandoc 把第一行当表头，写出的分隔行没有对齐用的冒号，需要居中或右对齐的数字列，自己补上 <code>:---:</code> 或 <code>---:</code>。</p>
 <h2 id="方法三命令行小过滤器">方法三，命令行小过滤器</h2>
@@ -1604,10 +1604,10 @@ pandoc -f tsv -t gfm data.tsv
 </tr>
 </tbody>
 </table>
-<p>这些限制来自 GFM 规范，表头行和分隔行的单元格数量必须一样，否则整块不会被识别成表格，数据行单元格比表头少会补空单元格，多出来的被忽略，单元格里也不能放块级元素。</p>
+<p>这些限制来自 <a href="https://github.github.com/gfm/#tables-extension-" target="_blank" rel="noopener">GFM 规范</a>，表头行和分隔行的单元格数量必须一样，否则整块不会被识别成表格，数据行单元格比表头少会补空单元格，多出来的被忽略，单元格里也不能放块级元素。</p>
 <p>表格依赖合并单元格或单元格内的列表时，写成带 <code>colspan</code> 或 <code>rowspan</code> 的 HTML <code>&lt;table&gt;</code>，或者拆成两张更简单的表。</p>
 <h2 id="在妙言里粘贴表格">在妙言里粘贴表格</h2>
-<p>妙言没有 CSV 或 TSV 导入，粘贴制表符分隔的文本时也不会自动变成竖线，它转换的是 HTML。剪贴板里带有包含 <code>&lt;table&gt;</code>、标题、列表、引用或代码块的 HTML 版本时，编辑器会插入 Markdown 而不是纯文本。表格这部分，V4.11.0 的源码是这样处理的。</p>
+<p>妙言没有 CSV 或 TSV 导入，粘贴制表符分隔的文本时也不会自动变成竖线，它转换的是 HTML。剪贴板里带有包含 <code>&lt;table&gt;</code>、标题、列表、引用或代码块的 HTML 版本时，编辑器会插入 Markdown 而不是纯文本。表格是这样处理的。</p>
 <ul>
 <li>第一行一律成为表头，不管有没有 <code>th</code>。</li>
 <li>单元格里的竖线转义成 <code>\|</code>。</li>
@@ -1639,7 +1639,7 @@ pandoc -f tsv -t gfm data.tsv
   </aside>
   <nav class="blog-related" aria-labelledby="blog-related-title">
     <h2 class="blog-related-title" id="blog-related-title">继续阅读</h2>
-    <ul class="blog-related-list"><li><a href="/zh/blog/markdown-editor-for-mac/"><span class="blog-related-cat">Markdown 写作</span><span class="blog-related-name">Mac 上怎么选 Markdown 编辑器</span><span class="blog-related-meta">约 9 分钟</span></a></li><li><a href="/zh/blog/markdown-table-of-contents/"><span class="blog-related-cat">Markdown 写作</span><span class="blog-related-name">Markdown 目录怎么生成：手写、[TOC] 与工具</span><span class="blog-related-meta">约 7 分钟</span></a></li><li><a href="/zh/blog/mermaid-timeline/"><span class="blog-related-cat">Markdown 写作</span><span class="blog-related-name">Markdown 里的 Mermaid 时间线：语法、分组和示例</span><span class="blog-related-meta">约 7 分钟</span></a></li></ul>
+    <ul class="blog-related-list"><li><a href="/zh/blog/markdown-editor-for-mac/"><span class="blog-related-cat">Markdown 写作</span><span class="blog-related-name">Mac 上怎么选 Markdown 编辑器</span><span class="blog-related-meta">约 9 分钟</span></a></li><li><a href="/zh/blog/markdown-table-of-contents/"><span class="blog-related-cat">Markdown 写作</span><span class="blog-related-name">Markdown 目录怎么生成：手写、[TOC] 与工具</span><span class="blog-related-meta">约 8 分钟</span></a></li><li><a href="/zh/blog/mermaid-timeline/"><span class="blog-related-cat">Markdown 写作</span><span class="blog-related-name">Markdown 里的 Mermaid 时间线：语法、分组和示例</span><span class="blog-related-meta">约 7 分钟</span></a></li></ul>
   </nav>
 </main>
 </div>

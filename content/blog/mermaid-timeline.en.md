@@ -18,7 +18,7 @@ The pieces are:
 - `title` is optional and sets the heading above the chart.
 - Each other line is `time period : event`.
 
-The Mermaid documentation says time periods and events are plain text, not limited to numbers, so `2021`, `Q3`, `Week 2` and `Before launch` are all valid. The first period appears at the left and the last at the right. Inside one period, the first event is at the top and the last at the bottom.
+The Mermaid documentation says time periods and events are [plain text, not limited to numbers](https://mermaid.js.org/syntax/timeline.html#syntax), so `2021`, `Q3`, `Week 2` and `Before launch` are all valid. The first period appears at the left and the last at the right. Inside one period, the first event is at the top and the last at the bottom.
 
 ## One period, several events
 
@@ -54,7 +54,7 @@ timeline
 ```
 ````
 
-Without sections, each period and its events get their own colour; with sections, colour marks the phase. The documentation says up to 12 sections get distinct colours and after that the colours repeat.
+Without sections, each period and its events get their own colour; with sections, colour marks the phase. The documentation says up to [12 sections](https://mermaid.js.org/syntax/timeline.html#customizing-color-scheme) get distinct colours and after that the colours repeat.
 
 ## Text wrapping and line breaks
 
@@ -85,7 +85,7 @@ timeline TD
 ```
 ````
 
-The documentation marks direction as available from Mermaid v11.14.0. The Mermaid bundled in MiaoYan V4.11.0 is 11.14.0, and its timeline parser has rules for both `timeline LR` and `timeline TD`, so the keyword works there. An older Mermaid, for example the one in an older preview tool, will fail on it.
+The documentation marks direction as available [from Mermaid v11.14.0](https://mermaid.js.org/syntax/timeline.html#direction-v11-14-0). The Mermaid bundled in MiaoYan is 11.14.0, and its timeline parser has rules for both `timeline LR` and `timeline TD`, so the keyword works there. An older Mermaid, for example the one in an older preview tool, will fail on it.
 
 ## Colour and theme options
 

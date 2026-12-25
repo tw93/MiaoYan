@@ -27,7 +27,7 @@ sequenceDiagram
 
 `participant` draws a box and `actor` draws a stick figure; both take part in messages the same way. The word after `as` is the label shown in the diagram, and the first word is the short id you type in messages. Declaring participants up front also fixes their left-to-right order, which otherwise follows first appearance. To put a line break in a name, use an alias containing `<br/>`, as in `participant A as Auth<br/>API`.
 
-Mermaid also lets a participant be created and removed in the middle of the flow, from version 10.3.0:
+Mermaid also lets a participant be created and removed in the middle of the flow, from [version 10.3.0](https://mermaid.js.org/syntax/sequenceDiagram.html#actor-creation-and-destruction-v10-3-0):
 
 ````markdown
 ```mermaid
@@ -125,7 +125,7 @@ sequenceDiagram
 
 ## Autonumber and background highlighting
 
-Put `autonumber` on its own line, before the messages, and every arrow gets a number. A start value and increment can follow it, but decimal values there arrived in Mermaid 11.15.0, which MiaoYan V4.11.0 does not have, so stay with the plain keyword.
+Put `autonumber` on its own line, before the messages, and every arrow gets a number. A start value and increment can follow it, but decimal values there arrived in Mermaid 11.15.0, which MiaoYan does not have, so stay with the plain keyword.
 
 `rect` paints a coloured background behind part of the diagram. It takes `rgb()` or `rgba()` and closes with `end`:
 
@@ -171,17 +171,17 @@ The database bar opens and closes inside the API bar. The API bar is closed with
 
 ## How MiaoYan renders it
 
-The preview turns the fenced block into HTML with a `language-mermaid` class. A script then passes the text to the bundled `mermaid.min.js`, which reports version 11.14.0 in the V4.11.0 source, and puts the SVG in place of the code. Nothing is fetched, so it works offline. Colours follow the light or dark appearance. To insert a starter, type `/mermaid` and press `Tab`; the template is a flowchart, so replace its body with `sequenceDiagram`.
+The preview turns the fenced block into HTML with a `language-mermaid` class. A script then passes the text to the bundled `mermaid.min.js`, which is version 11.14.0, and puts the SVG in place of the code. Nothing is fetched, so it works offline. Colours follow the light or dark appearance. To insert a starter, type `/mermaid` and press `Tab`; the template is a flowchart, so replace its body with `sequenceDiagram`.
 
 ## Common errors
 
 - **The diagram stays as code.** When Mermaid throws, MiaoYan keeps the original source in the preview and shows no error message. Look for a typo in an arrow, a missing `end`, or syntax newer than 11.14.0.
-- **The word `end` in text.** The Mermaid documentation warns that it can break the diagram. Write it as `(end)`, `[end]` or `{end}`.
-- **A semicolon in a message.** It is treated as a line break. Write `#59;`. Other entity codes work the same way, as in `I #9829; you`.
+- **The word `end` in text.** [The Mermaid documentation](https://mermaid.js.org/syntax/sequenceDiagram.html) warns that it can break the diagram. Write it as `(end)`, `[end]` or `{end}`.
+- **A semicolon in a message.** It is [treated as a line break](https://mermaid.js.org/syntax/sequenceDiagram.html#entity-codes-to-escape-characters). Write `#59;`. Other entity codes work the same way, as in `I #9829; you`.
 - **Deactivating an inactive participant.** A `-` or `deactivate` on a participant with no open bar makes Mermaid stop with `Trying to inactivate an inactive participant`, so the diagram stays as code. Count your `+` and `-`.
 - **Creating the sender.** `create participant Carl` must be followed by a message that sends to Carl, not from him.
 - **A comment after a message.** `%%` only works as a whole line.
-- **Newer syntax.** Anything marked 11.15.0 or later in the Mermaid documentation, such as decimal `autonumber` values, will not render in V4.11.0.
+- **Newer syntax.** Anything marked 11.15.0 or later in the Mermaid documentation, such as decimal `autonumber` values, will not render in MiaoYan.
 
 To check a diagram, switch to preview with `⌘3` or split mode with `⌘\`. Exports to PDF come from the same preview, covered in [Markdown to PDF on Mac](/blog/markdown-to-pdf-mac/), and diagrams also render in presentation mode, covered in [Markdown to slides](/blog/markdown-to-slides/).
 

@@ -16,9 +16,9 @@ GitHub 的格式说明里列了标题、粗体、斜体、删除线、引用、�
 | GitHub | 不支持 | GitHub Docs 的基本写作和格式语法页 |
 | 妙言 | 内置，`==高亮文字==` 与 `<mark>` | 见下文 |
 
-Obsidian 的帮助页把高亮和粗体、删除线放在同一张格式表里，还提到高亮支持六种颜色，在开头的 `==` 后面紧跟一个彩色 emoji 就行，比如 `==🔴Important==`，不加 emoji 就用主题默认的高亮色。这个选色办法是 Obsidian 自己的，换到别的 App 里没有任何意义。
+[Obsidian 的帮助页](https://obsidian.md/help/syntax)把高亮和粗体、删除线放在同一张格式表里，还提到高亮支持六种颜色，在开头的 `==` 后面紧跟一个彩色 emoji 就行，比如 `==🔴Important==`，不加 emoji 就用主题默认的高亮色。这个选色办法是 Obsidian 自己的，换到别的 App 里没有任何意义。
 
-Pandoc 手册对 `mark` 扩展只用了一句话，想高亮一段文字，就用 `==` 开头和结尾。手册把它放在非默认扩展里，所以要自己写出来，比如 `pandoc -f markdown+mark`。`markdown-it-mark` 的 README 写的是 `==marked==` 会变成 `<mark>inserted</mark>`，规则和 CommonMark 的强调一样，实际意思是定界符要贴着文字，`== 带空格 ==` 不会高亮，原因和 `** 带空格 **` 不能加粗一样，这套规则在[粗体、斜体和删除线](/zh/blog/markdown-bold-italic-strikethrough/)里讲过。
+[Pandoc 手册](https://pandoc.org/MANUAL.html#extension-mark)对 `mark` 扩展只用了一句话，想高亮一段文字，就用 `==` 开头和结尾。手册把它放在非默认扩展里，所以要自己写出来，比如 `pandoc -f markdown+mark`。`markdown-it-mark` 的 [README](https://github.com/markdown-it/markdown-it-mark) 写的是 `==marked==` 会变成 `<mark>inserted</mark>`，规则和 CommonMark 的强调一样，实际意思是定界符要贴着文字，`== 带空格 ==` 不会高亮，原因和 `** 带空格 **` 不能加粗一样，这套规则在[粗体、斜体和删除线](/zh/blog/markdown-bold-italic-strikethrough/)里讲过。
 
 这三个扩展最后产出的都是 HTML 的 `<mark>` 元素，短写法只是标签的快捷方式，所以先学标签更划算。
 
