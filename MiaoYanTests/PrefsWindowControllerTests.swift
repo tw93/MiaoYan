@@ -452,4 +452,28 @@ final class PrefsWindowControllerTests: XCTestCase {
         XCTAssertEqual(AppEnvironment.current.userData.isDark, systemIsDark)
         XCTAssertEqual(preview.determineBackgroundColor(), expected)
     }
+
+    @MainActor
+    func testPrefsControlsWireAccessibilityMetadata() {
+        let toggle = PrefsSwitch(target: nil, action: nil)
+        let dropdown = PrefsDropdown()
+        dropdown.addOption("System", value: "system")
+        let button = PrefsPillButton(title: "Change", target: nil, action: nil)
+
+        let switchRow = PrefsRowView(title: "Auto Save", detail: "Save edits automatically", controls: [toggle])
+        XCTAssertEqual(toggle.accessibilitySubrole(), .switch)
+        XCTAssertTrue((toggle.accessibilityTitleUIElement() as? NSTextField) === switchRow.titleLabel)
+        XCTAssertEqual(toggle.accessibilityLabel(), "Auto Save")
+
+        let mixedRow = PrefsRowView(title: "Language", detail: "Interface language", controls: [button, dropdown])
+        XCTAssertTrue((dropdown.accessibilityTitleUIElement() as? NSTextField) === mixedRow.titleLabel)
+        XCTAssertEqual(dropdown.accessibilityLabel(), "Language")
+        XCTAssertTrue((button.accessibilityTitleUIElement() as? NSTextField) === mixedRow.titleLabel)
+        XCTAssertEqual(button.title, "Change")
+
+        let tabBar = PrefsTabBar(titles: ["General", "Editor", "Typography"])
+        XCTAssertEqual(tabBar.accessibilityRole(), .tabGroup)
+        XCTAssertEqual(tabBar.accessibilityChildren()?.count, 3)
+        XCTAssertEqual(tabBar.accessibilityTabs()?.count, 3)
+    }
 }

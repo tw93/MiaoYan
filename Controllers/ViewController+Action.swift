@@ -432,6 +432,7 @@ extension ViewController {
             message: I18n.str("Reload Note"),
             informativeText: I18n.str("You have unsaved changes. Reload will discard them."),
             confirmTitle: I18n.str("Reload"),
+            returnConfirms: false,
             for: view.window
         ) { [weak self] confirmed in
             if confirmed {
@@ -612,6 +613,7 @@ extension ViewController {
             MiaoYanAlert.confirm(
                 message: I18n.count("Move %d unused attachment(s) to Trash?", orphanAttachments.count),
                 confirmTitle: I18n.str("Move to Trash"),
+                returnConfirms: false,
                 for: vc.view.window
             ) { confirmed in
                 guard confirmed else { return }
@@ -1100,6 +1102,7 @@ extension ViewController {
         MiaoYanAlert.confirm(
             message: I18n.count("Move %d note(s) to the system Trash?", notes.count),
             confirmTitle: I18n.str("Move to Trash"),
+            returnConfirms: false,
             for: window
         ) { confirmed in
             if confirmed {

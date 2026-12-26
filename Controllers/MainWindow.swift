@@ -16,6 +16,14 @@ class MainWindow: NSWindow {
         }
     }
 
+    override func performClose(_ sender: Any?) {
+        let isCloseButton = (sender as? NSView) != nil && (sender as? NSView) === standardWindowButton(.closeButton)
+        if !isCloseButton, let vc = contentViewController as? ViewController, vc.dismissTopmostOverlayForClose() {
+            return
+        }
+        super.performClose(sender)
+    }
+
     override func mouseUp(with event: NSEvent) {
         if event.clickCount >= 2, isPointInTitleBar(point: event.locationInWindow) {
             performZoom(nil)

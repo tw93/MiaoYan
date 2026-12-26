@@ -81,6 +81,17 @@ final class QuickOpenPanel: NSPanel, NSTextFieldDelegate, NSTableViewDataSource,
 
     override func cancelOperation(_ sender: Any?) { dismiss() }
 
+    override func validateUserInterfaceItem(_ item: NSValidatedUserInterfaceItem) -> Bool {
+        if item.action == #selector(NSWindow.performClose(_:)) {
+            return true
+        }
+        return super.validateUserInterfaceItem(item)
+    }
+
+    override func performClose(_ sender: Any?) {
+        dismiss()
+    }
+
     // MARK: - Finding
 
     /// Lists what matches the words in the field.
@@ -211,7 +222,7 @@ final class QuickOpenPanel: NSPanel, NSTextFieldDelegate, NSTableViewDataSource,
         scrollView.drawsBackground = false
         scrollView.hasVerticalScroller = true
         scrollView.autohidesScrollers = true
-        scrollView.scrollerStyle = .overlay
+        OverlayScrollers.apply(to: scrollView)
         scrollView.automaticallyAdjustsContentInsets = false
         scrollView.contentInsets = NSEdgeInsets(top: Metrics.padding, left: 0, bottom: Metrics.padding, right: 0)
 

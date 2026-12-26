@@ -364,14 +364,19 @@ class PreviewSearchBar: NSView {
         if event.keyCode == kVK_Delete,
             flags.contains(.command),
             !flags.contains(.option),
-            !flags.contains(.control)
+            !flags.contains(.control),
+            let firstResponder = window?.firstResponder as? NSTextView
         {
-            if let editor = replaceField.currentEditor() {
+            if let editor = replaceField.currentEditor() as? NSTextView, firstResponder === editor {
+                guard !editor.hasMarkedText() else { return false }
                 editor.string = ""
-            } else {
-                clearSearchField()
+                return true
             }
-            return true
+            if let editor = searchField.currentEditor() as? NSTextView, firstResponder === editor {
+                guard !editor.hasMarkedText() else { return false }
+                clearSearchField()
+                return true
+            }
         }
         return false
     }

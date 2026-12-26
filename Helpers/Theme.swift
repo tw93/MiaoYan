@@ -9,6 +9,7 @@ enum Theme {
     /// The two animation lengths, both eased out: feedback on the control
     /// under the pointer, and a change to what the window shows (panels,
     /// disclosure, collapse, a window appearing).
+    @MainActor
     enum Motion {
         static let feedback: TimeInterval = 0.12
         static let change: TimeInterval = 0.25
@@ -16,6 +17,12 @@ enum Theme {
         /// fade-out before loading, so it is a load gate more than an effect.
         static let previewFade: TimeInterval = 0.08
         static var curve: CAMediaTimingFunction { CAMediaTimingFunction(name: .easeOut) }
+        /// Reduce Motion in System Settings. Replaced in tests.
+        static var reducesMotion: () -> Bool = { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
+
+        static func duration(_ base: TimeInterval) -> TimeInterval {
+            reducesMotion() ? 0 : base
+        }
     }
 
     /// The sidebar wordmark in LXGW WenKai Medium, 妙言 and MiaoYan alike: the
@@ -534,9 +541,17 @@ enum OverlayScrollers {
         }
     }
 
-    static func apply(in view: NSView) {
-        if let scrollView = view as? NSScrollView, scrollView.scrollerStyle != .overlay {
+    static func apply(to scrollView: NSScrollView) {
+        guard !alwaysShown else { return }
+        if scrollView.scrollerStyle != .overlay {
             scrollView.scrollerStyle = .overlay
+        }
+    }
+
+    static func apply(in view: NSView) {
+        guard !alwaysShown else { return }
+        if let scrollView = view as? NSScrollView {
+            apply(to: scrollView)
         }
         for child in view.subviews { apply(in: child) }
     }
@@ -554,7 +569,8 @@ enum MiaoYanAlert {
         message: String,
         informativeText: String? = nil,
         style: NSAlert.Style = .informational,
-        buttons: [String]
+        buttons: [String],
+        returnConfirms: Bool = true
     ) -> NSAlert {
         let alert = NSAlert()
         alert.messageText = message
@@ -570,7 +586,7 @@ enum MiaoYanAlert {
         }
 
         if let primaryButton = alert.buttons.first {
-            primaryButton.keyEquivalent = "\r"
+            primaryButton.keyEquivalent = returnConfirms ? "\r" : ""
         }
         if alert.buttons.count > 1, let cancelButton = alert.buttons.last {
             cancelButton.keyEquivalent = "\u{1b}"
@@ -676,6 +692,7 @@ enum MiaoYanAlert {
         confirmTitle: String,
         cancelTitle: String = I18n.str("Cancel"),
         style: NSAlert.Style = .warning,
+        returnConfirms: Bool = true,
         for window: NSWindow?,
         completion: @escaping (Bool) -> Void
     ) {
@@ -683,7 +700,8 @@ enum MiaoYanAlert {
             message: message,
             informativeText: informativeText,
             style: style,
-            buttons: [confirmTitle, cancelTitle]
+            buttons: [confirmTitle, cancelTitle],
+            returnConfirms: returnConfirms
         )
         present(alert, for: window) { response in
             completion(response == .alertFirstButtonReturn)

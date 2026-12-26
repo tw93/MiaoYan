@@ -224,8 +224,9 @@ final class ToastManager {
         toast.layer?.borderWidth = Theme.usesModernSystemChrome ? 0 : 0.5
         toast.layer?.borderColor = NSColor.white.withAlphaComponent(0.12).cgColor
 
-        animateOpacity(layer, to: configuration.opacity, duration: Theme.Motion.feedback)
-        scheduleFadeOut(toast, after: max(0, duration - Theme.Motion.change))
+        let fadeOutDuration = Theme.Motion.duration(Theme.Motion.change)
+        animateOpacity(layer, to: configuration.opacity, duration: Theme.Motion.duration(Theme.Motion.feedback))
+        scheduleFadeOut(toast, after: max(0, duration - fadeOutDuration))
 
         (toast as? ToastContainerView)?.onHoverChange = { [weak self, weak toast] inside in
             guard let self, let toast, self.currentToast === toast else { return }
@@ -244,22 +245,36 @@ final class ToastManager {
         pendingFade?.cancel()
         let work = DispatchWorkItem { [weak self, weak toast] in
             guard let self, let toast, self.currentToast === toast, let layer = toast.layer else { return }
-            self.animateOpacity(layer, to: 0, duration: Theme.Motion.change)
-            let removal = DispatchWorkItem { [weak self, weak toast] in
+            let fadeDuration = Theme.Motion.duration(Theme.Motion.change)
+            self.animateOpacity(layer, to: 0, duration: fadeDuration)
+            let finish = { [weak self, weak toast] in
                 guard let self, let toast, self.currentToast === toast else { return }
                 toast.removeFromSuperview()
                 self.currentToast = nil
                 self.currentAnimationLayer = nil
                 self.pendingFade = nil
             }
+            if fadeDuration == 0 {
+                finish()
+                return
+            }
+            let removal = DispatchWorkItem(block: finish)
             self.pendingFade = removal
-            DispatchQueue.main.asyncAfter(deadline: .now() + Theme.Motion.change, execute: removal)
+            DispatchQueue.main.asyncAfter(deadline: .now() + fadeDuration, execute: removal)
         }
         pendingFade = work
         DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
     }
 
     private func animateOpacity(_ layer: CALayer, to value: Float, duration: TimeInterval) {
+        if duration <= 0 {
+            layer.removeAnimation(forKey: "toast.opacity")
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            layer.opacity = value
+            CATransaction.commit()
+            return
+        }
         let anim = CABasicAnimation(keyPath: "opacity")
         anim.fromValue = layer.presentation()?.opacity ?? layer.opacity
         anim.toValue = value

@@ -368,6 +368,13 @@ private final class BacklinkRowView: NSView {
         chevronView.translatesAutoresizingMaskIntoConstraints = false
         chevronView.setContentHuggingPriority(.required, for: .horizontal)
 
+        titleField.setAccessibilityElement(false)
+        snippetField.setAccessibilityElement(false)
+        chevronView.setAccessibilityElement(false)
+        setAccessibilityElement(true)
+        setAccessibilityRole(.button)
+        setAccessibilityLabel(snippet.map { "\(title), \($0)" } ?? title)
+
         addSubview(titleField)
         addSubview(chevronView)
         if snippet != nil {
@@ -433,6 +440,28 @@ private final class BacklinkRowView: NSView {
 
     override func mouseExited(with event: NSEvent) {
         isHovered = false
+    }
+
+    override var acceptsFirstResponder: Bool { true }
+
+    override var focusRingMaskBounds: NSRect { bounds }
+
+    override func drawFocusRingMask() {
+        NSBezierPath(roundedRect: bounds, xRadius: Theme.Metrics.selectionCornerRadius, yRadius: Theme.Metrics.selectionCornerRadius).fill()
+    }
+
+    override func keyDown(with event: NSEvent) {
+        let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        if flags.isEmpty, event.keyCode == 36 || event.keyCode == 76 || event.charactersIgnoringModifiers == " " {
+            onSelect(title)
+            return
+        }
+        super.keyDown(with: event)
+    }
+
+    override func accessibilityPerformPress() -> Bool {
+        onSelect(title)
+        return true
     }
 
     override func mouseUp(with event: NSEvent) {

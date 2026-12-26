@@ -352,4 +352,59 @@ final class VisualRulesGateTests: XCTestCase {
             XCTAssertNotNil(Bundle.main.url(forResource: name, withExtension: "icns"), "\(icon).icns is declared but not bundled")
         }
     }
+
+    @MainActor
+    func testDestructiveAlertClearsReturnKeyEquivalent() {
+        let safe = MiaoYanAlert.make(message: "Save changes?", buttons: ["Save", "Cancel"])
+        XCTAssertEqual(safe.buttons.first?.keyEquivalent, "\r")
+        XCTAssertEqual(safe.buttons.last?.keyEquivalent, "\u{1b}")
+
+        let destructive = MiaoYanAlert.make(
+            message: "Move to Trash?",
+            style: .warning,
+            buttons: ["Move to Trash", "Cancel"],
+            returnConfirms: false
+        )
+        XCTAssertEqual(destructive.buttons.first?.keyEquivalent, "")
+        XCTAssertEqual(destructive.buttons.last?.keyEquivalent, "\u{1b}")
+    }
+
+    @MainActor
+    func testOverlayScrollersApplyRespectsAlwaysShown() {
+        let defaults = UserDefaults.standard
+        let original = defaults.object(forKey: "AppleShowScrollBars")
+        defer {
+            if let original {
+                defaults.set(original, forKey: "AppleShowScrollBars")
+            } else {
+                defaults.removeObject(forKey: "AppleShowScrollBars")
+            }
+        }
+
+        let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 200, height: 120))
+        scroll.hasVerticalScroller = true
+
+        defaults.set("Always", forKey: "AppleShowScrollBars")
+        scroll.scrollerStyle = .legacy
+        OverlayScrollers.apply(to: scroll)
+        XCTAssertEqual(scroll.scrollerStyle, .legacy)
+
+        defaults.set("Automatic", forKey: "AppleShowScrollBars")
+        OverlayScrollers.apply(to: scroll)
+        XCTAssertEqual(scroll.scrollerStyle, .overlay)
+    }
+
+    @MainActor
+    func testMotionDurationRespectsReduceMotion() {
+        let previous = Theme.Motion.reducesMotion
+        defer { Theme.Motion.reducesMotion = previous }
+
+        Theme.Motion.reducesMotion = { false }
+        XCTAssertEqual(Theme.Motion.duration(Theme.Motion.feedback), Theme.Motion.feedback)
+        XCTAssertEqual(Theme.Motion.duration(Theme.Motion.change), Theme.Motion.change)
+
+        Theme.Motion.reducesMotion = { true }
+        XCTAssertEqual(Theme.Motion.duration(Theme.Motion.feedback), 0)
+        XCTAssertEqual(Theme.Motion.duration(Theme.Motion.change), 0)
+    }
 }

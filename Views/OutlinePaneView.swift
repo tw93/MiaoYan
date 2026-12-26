@@ -168,7 +168,7 @@ final class OutlinePaneView: NSView, NSTableViewDataSource, NSTableViewDelegate 
         scrollView.hasHorizontalScroller = false
         scrollView.horizontalScrollElasticity = .none
         scrollView.autohidesScrollers = true
-        scrollView.scrollerStyle = .overlay
+        OverlayScrollers.apply(to: scrollView)
         scrollView.automaticallyAdjustsContentInsets = false
         scrollView.contentInsets = NSEdgeInsets(top: 0, left: 0, bottom: 12, right: 0)
 

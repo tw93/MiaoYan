@@ -37,6 +37,16 @@ class SidebarTableRowView: ThemedTableRowView {
         selectionBackgroundColor().resolvedColor(for: effectiveAppearance).setFill()
         path.fill()
 
+        if Self.increasesContrast() {
+            let edge = NSBezierPath(
+                roundedRect: selectionRect.insetBy(dx: 0.5, dy: 0.5),
+                xRadius: max(0, radius - 0.5),
+                yRadius: max(0, radius - 0.5))
+            Theme.editorTextColor.resolvedColor(for: effectiveAppearance).setStroke()
+            edge.stroke()
+            return
+        }
+
         guard Theme.usesModernSystemChrome else { return }
 
         let backingScale = window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 2

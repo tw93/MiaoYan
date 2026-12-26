@@ -1068,6 +1068,7 @@ class SidebarProjectView: NSOutlineView,
         MiaoYanAlert.confirm(
             message: project.deleteQuestion,
             confirmTitle: I18n.str("Move to Trash"),
+            returnConfirms: false,
             for: w
         ) { [weak vc, weak v] confirmed in
             guard let vc = vc, let v = v else { return }

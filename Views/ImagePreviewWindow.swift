@@ -180,13 +180,19 @@ class ImagePreviewWindow: NSWindow {
         repositionWindow(at: point)
 
         if !isVisible {
-            alphaValue = 0
-            makeKeyAndOrderFront(nil)
-            NSAnimationContext.runAnimationGroup({ context in
-                context.duration = Theme.Motion.change
-                context.timingFunction = Theme.Motion.curve
-                animator().alphaValue = 1
-            })
+            let duration = Theme.Motion.duration(Theme.Motion.change)
+            if duration == 0 {
+                alphaValue = 1
+                makeKeyAndOrderFront(nil)
+            } else {
+                alphaValue = 0
+                makeKeyAndOrderFront(nil)
+                NSAnimationContext.runAnimationGroup({ context in
+                    context.duration = duration
+                    context.timingFunction = Theme.Motion.curve
+                    animator().alphaValue = 1
+                })
+            }
         }
     }
 
@@ -300,13 +306,19 @@ class ImagePreviewWindow: NSWindow {
         repositionWindow(at: point)
 
         if !isVisible {
-            alphaValue = 0
-            makeKeyAndOrderFront(nil)
-            NSAnimationContext.runAnimationGroup({ context in
-                context.duration = Theme.Motion.feedback
-                context.timingFunction = Theme.Motion.curve
-                animator().alphaValue = 1
-            })
+            let duration = Theme.Motion.duration(Theme.Motion.feedback)
+            if duration == 0 {
+                alphaValue = 1
+                makeKeyAndOrderFront(nil)
+            } else {
+                alphaValue = 0
+                makeKeyAndOrderFront(nil)
+                NSAnimationContext.runAnimationGroup({ context in
+                    context.duration = duration
+                    context.timingFunction = Theme.Motion.curve
+                    animator().alphaValue = 1
+                })
+            }
         }
     }
 
@@ -332,18 +344,24 @@ class ImagePreviewWindow: NSWindow {
         hideImage()
 
         if isVisible {
-            NSAnimationContext.runAnimationGroup(
-                { context in
-                    context.duration = Theme.Motion.feedback
-                    context.timingFunction = Theme.Motion.curve
-                    animator().alphaValue = 0
-                },
-                completionHandler: { [weak self] in
-                    Task { @MainActor [weak self] in
-                        self?.orderOut(nil)
-                        self?.alphaValue = 1
-                    }
-                })
+            let duration = Theme.Motion.duration(Theme.Motion.feedback)
+            if duration == 0 {
+                orderOut(nil)
+                alphaValue = 1
+            } else {
+                NSAnimationContext.runAnimationGroup(
+                    { context in
+                        context.duration = duration
+                        context.timingFunction = Theme.Motion.curve
+                        animator().alphaValue = 0
+                    },
+                    completionHandler: { [weak self] in
+                        Task { @MainActor [weak self] in
+                            self?.orderOut(nil)
+                            self?.alphaValue = 1
+                        }
+                    })
+            }
         }
     }
 

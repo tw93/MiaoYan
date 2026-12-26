@@ -13,7 +13,7 @@ class BasePrefsViewController: NSViewController {
         scrollView.borderType = .noBorder
         scrollView.hasVerticalScroller = true
         scrollView.autohidesScrollers = true
-        scrollView.scrollerStyle = .overlay
+        OverlayScrollers.apply(to: scrollView)
         scrollView.horizontalScrollElasticity = .none
         // The page already starts below the title bar band; the automatic
         // inset would push it down a second time.

@@ -165,7 +165,7 @@ class MPreviewView: WKWebView, WKUIDelegate {
             hostingScrollView.hasVerticalRuler = false
             hostingScrollView.hasHorizontalRuler = false
             hostingScrollView.rulersVisible = false
-            hostingScrollView.scrollerStyle = .overlay
+            OverlayScrollers.apply(to: hostingScrollView)
             hostingScrollView.horizontalScrollElasticity = .none
             hostingScrollView.verticalScrollElasticity = .none
             hostingScrollView.contentView.drawsBackground = false

@@ -271,7 +271,7 @@ class ViewController:
                 DispatchQueue.main.async {
                     NSAnimationContext.runAnimationGroup(
                         { context in
-                            context.duration = Theme.Motion.feedback
+                            context.duration = Theme.Motion.duration(Theme.Motion.feedback)
                             context.timingFunction = Theme.Motion.curve
                             self?.titleBarAdditionalView.alphaValue = 0
                         }, completionHandler: nil)
@@ -284,7 +284,7 @@ class ViewController:
                 DispatchQueue.main.async {
                     NSAnimationContext.runAnimationGroup(
                         { context in
-                            context.duration = Theme.Motion.feedback
+                            context.duration = Theme.Motion.duration(Theme.Motion.feedback)
                             context.timingFunction = Theme.Motion.curve
                             self?.titleBarAdditionalView.alphaValue = 1
                         }, completionHandler: nil)
@@ -302,7 +302,7 @@ class ViewController:
                 DispatchQueue.main.async {
                     NSAnimationContext.runAnimationGroup(
                         { context in
-                            context.duration = Theme.Motion.feedback
+                            context.duration = Theme.Motion.duration(Theme.Motion.feedback)
                             context.timingFunction = Theme.Motion.curve
                             self?.addProjectButton.alphaValue = 0
                         }, completionHandler: nil)
@@ -315,7 +315,7 @@ class ViewController:
                 DispatchQueue.main.async {
                     NSAnimationContext.runAnimationGroup(
                         { context in
-                            context.duration = Theme.Motion.feedback
+                            context.duration = Theme.Motion.duration(Theme.Motion.feedback)
                             context.timingFunction = Theme.Motion.curve
                             self?.addProjectButton.alphaValue = 1
                         }, completionHandler: nil)
@@ -1121,10 +1121,10 @@ class ViewController:
         // Assign an autosave name so the sidebar outline view keeps its expansion state
         storageOutlineView.autosaveExpandedItems = true
         storageOutlineView.autosaveName = "SidebarOutlineView"
-        notesScrollView.scrollerStyle = .overlay
+        OverlayScrollers.apply(to: notesScrollView)
         notesScrollView.hasHorizontalScroller = false
         notesScrollView.horizontalScrollElasticity = .none
-        sidebarScrollView.scrollerStyle = .overlay
+        OverlayScrollers.apply(to: sidebarScrollView)
         sidebarScrollView.horizontalScroller = .none
         sidebarScrollView.hasHorizontalScroller = false
         sidebarScrollView.autohidesScrollers = true
@@ -1210,7 +1210,7 @@ class ViewController:
         previewScroll.hasHorizontalScroller = false
         previewScroll.autohidesScrollers = true
         previewScroll.drawsBackground = false
-        previewScroll.scrollerStyle = .overlay
+        OverlayScrollers.apply(to: previewScroll)
 
         // Remove storyboard min-width constraint so split panes can evenly share space
         let minWidthConstraints = editAreaScroll.constraints.filter {
@@ -1462,9 +1462,6 @@ class ViewController:
         KeyboardShortcuts.onKeyUp(for: .activateWindow) { [self] in
             activeShortcut()
         }
-        NSEvent.addLocalMonitorForEvents(matching: NSEvent.EventTypeMask.flagsChanged) {
-            $0
-        }
         NSEvent.addLocalMonitorForEvents(matching: NSEvent.EventTypeMask.keyDown) { event in
             guard event.window === self.view.window else { return event }
             let responder = NSApp.mainWindow?.firstResponder
@@ -1680,5 +1677,31 @@ class ViewController:
         if titleLabel.alphaValue < 1 {
             titleLabel.alphaValue = 1
         }
+    }
+
+    /// Dismisses the topmost in-window overlay for `⌘W` / File > Close.
+    /// Returns `true` when an overlay handled the close so the window stays open.
+    func dismissTopmostOverlayForClose() -> Bool {
+        if let panel = quickOpenPanel, panel.isVisible {
+            panel.dismiss()
+            return true
+        }
+        if popover.isShown {
+            popover.performClose(nil)
+            return true
+        }
+        if let webView = editArea.markdownView, webView.isSearchBarVisible {
+            webView.hideSearchBar()
+            return true
+        }
+        if editArea.isSearchBarVisible {
+            editArea.hideSearchBar()
+            return true
+        }
+        if outline.isShown {
+            outline.close()
+            return true
+        }
+        return false
     }
 }

@@ -369,4 +369,63 @@ final class MainWindowKeysTests: XCTestCase {
             XCTAssertTrue(empty.items.isEmpty)
         }
     }
+
+    @MainActor
+    func testPreviewSearchBarCommandDeleteOnlyActsOnFocusedFieldAndSkipsIME() throws {
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 420, height: 140), styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        defer { window.orderOut(nil) }
+
+        let otherField = NSTextField(frame: NSRect(x: 0, y: 0, width: 120, height: 24))
+        let searchBar = PreviewSearchBar(frame: NSRect(x: 0, y: 40, width: 380, height: 40))
+        window.contentView?.addSubview(otherField)
+        window.contentView?.addSubview(searchBar)
+        searchBar.setSearchText("needle", selectAll: false)
+
+        let cmdDelete = try key(kVK_Delete, "\u{08}", .command)
+
+        window.makeFirstResponder(otherField)
+        XCTAssertFalse(searchBar.performKeyEquivalent(with: cmdDelete))
+        XCTAssertEqual(searchBar.searchText, "needle")
+
+        searchBar.focusSearchField(selectAll: false)
+        let editor = try XCTUnwrap(window.firstResponder as? NSTextView)
+        editor.setMarkedText("ni", selectedRange: NSRange(location: 2, length: 0), replacementRange: NSRange(location: NSNotFound, length: 0))
+        XCTAssertFalse(searchBar.performKeyEquivalent(with: cmdDelete))
+        editor.unmarkText()
+
+        XCTAssertTrue(searchBar.performKeyEquivalent(with: cmdDelete))
+        XCTAssertEqual(searchBar.searchText, "")
+    }
+
+    @MainActor
+    func testSidebarRowDrawsIncreaseContrastBorderWhenEnabled() throws {
+        let previous = ThemedTableRowView.increasesContrast
+        defer { ThemedTableRowView.increasesContrast = previous }
+        let row = SidebarTableRowView(frame: NSRect(x: 0, y: 0, width: 200, height: 34))
+        row.appearance = NSAppearance(named: .aqua)
+        row.isSelected = true
+        func brightness(at x: Int) throws -> CGFloat {
+            let rep = try XCTUnwrap(row.bitmapImageRepForCachingDisplay(in: row.bounds))
+            row.cacheDisplay(in: row.bounds, to: rep)
+            let scale = rep.pixelsWide / 200
+            return try XCTUnwrap(rep.colorAt(x: x * scale, y: 17 * scale)?.usingColorSpace(.sRGB)).brightnessComponent
+        }
+        ThemedTableRowView.increasesContrast = { false }
+        XCTAssertGreaterThan(try brightness(at: 6), 0.8)
+        ThemedTableRowView.increasesContrast = { true }
+        XCTAssertLessThan(try brightness(at: 6), 0.5)
+    }
+
+    @MainActor
+    func testMainWindowPerformCloseDismissesSearchBarBeforeClosingWindow() throws {
+        try withListedNotes { vc, window in
+            let mainWindow = try XCTUnwrap(window as? MainWindow)
+            vc.editArea.showSearchBar()
+            XCTAssertTrue(vc.editArea.isSearchBarVisible)
+            let closeItem = NSMenuItem(title: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+            mainWindow.performClose(closeItem)
+            XCTAssertFalse(vc.editArea.isSearchBarVisible)
+        }
+    }
 }

@@ -103,6 +103,13 @@ final class PrefsRowView: NSView {
         ])
         updateDetailLayout()
 
+        for control in controls {
+            control.setAccessibilityTitleUIElement(titleLabel)
+            if !(control is PrefsPillButton) {
+                control.setAccessibilityLabel(title)
+            }
+        }
+
         setAccessibilityElement(false)
     }
 
@@ -430,6 +437,7 @@ final class PrefsSwitch: NSControl {
         knob.shadowOffset = CGSize(width: 0, height: -0.5)
         setAccessibilityElement(true)
         setAccessibilityRole(.checkBox)
+        setAccessibilitySubrole(.switch)
         setAccessibilityValue(false)
         NSLayoutConstraint.activate([
             widthAnchor.constraint(equalToConstant: Self.size.width),
@@ -483,8 +491,9 @@ final class PrefsSwitch: NSControl {
     }
 
     private func updateLayers(animated: Bool) {
+        let shouldAnimate = animated && !Theme.Motion.reducesMotion()
         CATransaction.begin()
-        CATransaction.setDisableActions(!animated)
+        CATransaction.setDisableActions(!shouldAnimate)
         CATransaction.setAnimationDuration(0.16)
         let appearance = window?.effectiveAppearance ?? effectiveAppearance
         let fill = isOn ? Theme.Settings.accent : Theme.Settings.switchOffFill
@@ -526,6 +535,7 @@ final class PrefsTabBar: NSView {
             buttons.append(button)
             stack.addArrangedSubview(button)
         }
+        stack.setAccessibilityElement(false)
         setAccessibilityElement(true)
         setAccessibilityRole(.tabGroup)
     }
@@ -533,6 +543,14 @@ final class PrefsTabBar: NSView {
     @available(*, unavailable)
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    override func accessibilityChildren() -> [Any]? {
+        buttons
+    }
+
+    override func accessibilityTabs() -> [Any]? {
+        buttons
     }
 
     override func draw(_ dirtyRect: NSRect) {
@@ -580,6 +598,7 @@ private final class PrefsTabButton: NSButton {
         focusRingType = .exterior
         setButtonType(.momentaryChange)
         setAccessibilityRole(.radioButton)
+        setAccessibilityValue(false)
         heightAnchor.constraint(equalToConstant: PrefsMetrics.tabHeight).isActive = true
     }
 
@@ -694,6 +713,16 @@ final class PrefsShortcutRecorder: NSView {
     override func viewDidChangeEffectiveAppearance() {
         super.viewDidChangeEffectiveAppearance()
         updateAppearance()
+    }
+
+    override func setAccessibilityTitleUIElement(_ accessibilityTitleUIElement: Any?) {
+        super.setAccessibilityTitleUIElement(accessibilityTitleUIElement)
+        recorder.setAccessibilityTitleUIElement(accessibilityTitleUIElement)
+    }
+
+    override func setAccessibilityLabel(_ accessibilityLabel: String?) {
+        super.setAccessibilityLabel(accessibilityLabel)
+        recorder.setAccessibilityLabel(accessibilityLabel)
     }
 
     override func layout() {

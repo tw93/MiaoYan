@@ -206,11 +206,16 @@ final class VersionHistoryViewController: NSViewController {
     }
 
     override func keyDown(with event: NSEvent) {
-        if event.keyCode == 53 { dismiss(self) } else { super.keyDown(with: event) }
+        let modifiers = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        if event.keyCode == 53, modifiers.isEmpty {
+            cancelAction()
+        } else {
+            super.keyDown(with: event)
+        }
     }
 
     /// Escape in the version's text, which offers to complete a word instead.
-    override func cancelOperation(_ sender: Any?) { dismiss(self) }
+    override func cancelOperation(_ sender: Any?) { cancelAction() }
 
     // MARK: - Layout
 
@@ -321,10 +326,13 @@ final class VersionHistoryViewController: NSViewController {
         textStack.alignment = .leading
         textStack.spacing = 3
 
+        let closeTitle = I18n.str("Close")
         let closeBtn = NSButton(title: "", target: self, action: #selector(cancelAction))
         closeBtn.translatesAutoresizingMaskIntoConstraints = false
         closeBtn.isBordered = false
-        if let img = NSImage(systemSymbolName: "xmark", accessibilityDescription: nil) {
+        closeBtn.toolTip = closeTitle
+        closeBtn.setAccessibilityLabel(closeTitle)
+        if let img = NSImage(systemSymbolName: "xmark", accessibilityDescription: closeTitle) {
             let cfg = NSImage.SymbolConfiguration(pointSize: 9, weight: .bold)
             closeBtn.image = img.withSymbolConfiguration(cfg)
             closeBtn.imageScaling = .scaleProportionallyDown
@@ -624,6 +632,13 @@ private final class VersionHistoryRowView: NSTableRowView {
         let path = NSBezierPath(roundedRect: rect, xRadius: 7, yRadius: 7)
         Theme.sidebarSelectionBackgroundColor.resolvedColor(for: effectiveAppearance).setFill()
         path.fill()
+
+        if ThemedTableRowView.increasesContrast() {
+            let edge = NSBezierPath(roundedRect: rect.insetBy(dx: 0.5, dy: 0.5), xRadius: 6.5, yRadius: 6.5)
+            Theme.editorTextColor.resolvedColor(for: effectiveAppearance).setStroke()
+            edge.stroke()
+            return
+        }
 
         guard Theme.usesModernSystemChrome else { return }
 

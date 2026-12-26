@@ -183,7 +183,7 @@ class SidebarCellView: NSTableCellView, NSTextFieldDelegate {
     }
 
     func control(_ control: NSControl, textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
-        guard control === label, commandSelector == #selector(NSResponder.cancelOperation(_:)) else { return false }
+        guard control === label, commandSelector == #selector(NSResponder.cancelOperation(_:)), !textView.hasMarkedText() else { return false }
         // Cancelling does not send the rename action, so end editing here.
         _ = label.abortEditing()
         endRenaming()

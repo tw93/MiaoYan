@@ -220,7 +220,7 @@ final class WikilinkCompletionPopup {
         scrollView.hasVerticalScroller = true
         scrollView.hasHorizontalScroller = false
         scrollView.autohidesScrollers = true
-        scrollView.scrollerStyle = .overlay
+        OverlayScrollers.apply(to: scrollView)
         scrollView.documentView = documentView
         containerView.addSubview(scrollView)
 
