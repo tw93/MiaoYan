@@ -11,10 +11,10 @@ on:
     # docs/incidents.md and Resources/Initial/*.md stay in scope: the smoke job
     # renders the first, the ledger check reads the second, the app ships the
     # third. Tag pushes ignore paths, so release runs are unaffected.
-    paths-ignore: ['README*.md', AGENTS.md, ARCHITECTURE.md, CONTRIBUTING.md, DEPENDENCIES.md, CODE_OF_CONDUCT.md, 'skills/**', '.claude/**', '.github/ISSUE_TEMPLATE/**']
+    paths-ignore: ['README*.md', ARCHITECTURE.md, CONTRIBUTING.md, DEPENDENCIES.md, CODE_OF_CONDUCT.md, 'skills/**', '.github/ISSUE_TEMPLATE/**']
   pull_request:
     branches: [main]
-    paths-ignore: ['README*.md', AGENTS.md, ARCHITECTURE.md, CONTRIBUTING.md, DEPENDENCIES.md, CODE_OF_CONDUCT.md, 'skills/**', '.claude/**', '.github/ISSUE_TEMPLATE/**']
+    paths-ignore: ['README*.md', ARCHITECTURE.md, CONTRIBUTING.md, DEPENDENCIES.md, CODE_OF_CONDUCT.md, 'skills/**', '.github/ISSUE_TEMPLATE/**']
   workflow_dispatch:
 
 concurrency:
@@ -64,7 +64,7 @@ jobs:
           while IFS= read -r file; do
             [[ -n "$file" ]] || continue
             case "$file" in
-              docs/incidents.md|.github/RELEASE_NOTES.md|scripts/release-ci/*) ;;
+              docs/incidents.md|.github/RELEASE_NOTES.md|scripts/release-ci/*|AGENTS.md|.claude/*) ;;
               *) code=true; break ;;
             esac
           done < <(git diff --name-only "$BASE" "$HEAD")
