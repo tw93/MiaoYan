@@ -21,6 +21,8 @@ class GuidanceBudgetTests(unittest.TestCase):
             self.assertEqual(gate.self_test(), 0, out.getvalue())
 
     def test_tree_is_within_budget(self):
+        self.assertEqual(gate.CUMULATIVE_CAP, 140_000)
+        self.assertIn("AGENTS.md", gate.CEILINGS)
         self.assertEqual(gate.check(gate.ROOT, gate.tracked_files(), gate.CEILINGS), [])
 
 
