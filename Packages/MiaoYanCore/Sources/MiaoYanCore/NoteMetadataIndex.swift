@@ -573,6 +573,13 @@ public enum NoteMetadataIndex {
         var tags: [String] = []
         var inTagsList = false
 
+        func appendYAMLTag(_ raw: String) {
+            let cleaned = raw.trimmingCharacters(in: CharacterSet.whitespaces.union(CharacterSet(charactersIn: "\"'")))
+            guard !cleaned.isEmpty else { return }
+            let joined = cleaned.split(whereSeparator: { $0.isWhitespace }).joined(separator: "-")
+            tags.append(joined)
+        }
+
         SourceLines.forEach(in: ns) { lineIndex, lineRange in
             if lineIndex == 0 { return true }
             if lineIndex >= fmLines - 1 { return false }
@@ -580,7 +587,7 @@ public enum NoteMetadataIndex {
             let trimmed = line.trimmingCharacters(in: .whitespaces)
             if inTagsList {
                 if trimmed.hasPrefix("- ") || trimmed.hasPrefix("* ") {
-                    tags.append(String(trimmed.dropFirst(2)))
+                    appendYAMLTag(String(trimmed.dropFirst(2)))
                     return true
                 } else if !trimmed.isEmpty, !line.hasPrefix(" "), !line.hasPrefix("\t") {
                     inTagsList = false
@@ -596,11 +603,18 @@ public enum NoteMetadataIndex {
                 return true
             }
             var inner = afterColon
-            if inner.hasPrefix("["), inner.hasSuffix("]") {
+            let isBracketed = inner.hasPrefix("[") && inner.hasSuffix("]")
+            if isBracketed {
                 inner = String(inner.dropFirst().dropLast())
             }
-            for piece in inner.split(whereSeparator: { $0 == "," || $0.isWhitespace }) {
-                tags.append(String(piece))
+            if isBracketed || inner.contains(",") {
+                for piece in inner.split(separator: ",") {
+                    appendYAMLTag(String(piece))
+                }
+            } else {
+                for piece in inner.split(whereSeparator: { $0.isWhitespace }) {
+                    appendYAMLTag(String(piece))
+                }
             }
             return true
         }

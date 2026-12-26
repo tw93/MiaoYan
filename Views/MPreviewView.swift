@@ -56,6 +56,7 @@ class MPreviewView: WKWebView, WKUIDelegate {
     private(set) var isOutlineDocked = false
     private(set) var canDockOutline = true
     private var lastRendererInitializationTime: TimeInterval = 0
+    private var speakerNotesWindow: NSWindow?
     /// The page on screen is the slide template, which cannot take another
     /// note in place.
     private(set) var pageIsSlides = false
@@ -140,6 +141,7 @@ class MPreviewView: WKWebView, WKUIDelegate {
         LocalMediaSchemeHandler.install(on: configuration)
         super.init(frame: frame, configuration: configuration)
         navigationDelegate = navigationProxy
+        uiDelegate = self
 
         // Note: Frame is manually managed by EditTextView to avoid resize flicker
         // autoresizingMask is intentionally not set
@@ -216,7 +218,54 @@ class MPreviewView: WKWebView, WKUIDelegate {
         super.viewWillMove(toWindow: newWindow)
         if newWindow == nil {
             removeAppDidBecomeActiveObserver()
+            closeSpeakerNotesWindow()
         }
+    }
+
+    func closeSpeakerNotesWindow() {
+        speakerNotesWindow?.orderOut(nil)
+        speakerNotesWindow?.close()
+        speakerNotesWindow = nil
+    }
+
+    /// Reveal.js opens its speaker notes view with `window.open` when the
+    /// presenter presses `S`. Allow that popup strictly while slides are on
+    /// screen and only for local preview bundle URLs (or `about:blank`).
+    func webView(
+        _ webView: WKWebView,
+        createWebViewWith configuration: WKWebViewConfiguration,
+        for navigationAction: WKNavigationAction,
+        windowFeatures: WKWindowFeatures
+    ) -> WKWebView? {
+        guard pageIsSlides || UserDefaultsManagement.magicPPT else { return nil }
+        if let url = navigationAction.request.url {
+            let scheme = url.scheme?.lowercased() ?? ""
+            let isBlank = url.absoluteString == "about:blank"
+            let previewRoot = HtmlManager.previewBundleURL().standardizedFileURL.path
+            let isLocalBundle = scheme == "file" && url.standardizedFileURL.path.hasPrefix(previewRoot)
+            guard isBlank || isLocalBundle else { return nil }
+        }
+
+        closeSpeakerNotesWindow()
+        let width = max(560, windowFeatures.width?.doubleValue ?? 920)
+        let height = max(420, windowFeatures.height?.doubleValue ?? 660)
+        let frame = NSRect(x: 0, y: 0, width: width, height: height)
+        let notesWebView = WKWebView(frame: frame, configuration: configuration)
+        notesWebView.autoresizingMask = [.width, .height]
+
+        let win = NSWindow(
+            contentRect: frame,
+            styleMask: [.titled, .closable, .resizable, .miniaturizable],
+            backing: .buffered,
+            defer: false
+        )
+        win.title = I18n.str("Speaker Notes")
+        win.isReleasedWhenClosed = false
+        win.contentView = notesWebView
+        win.center()
+        win.makeKeyAndOrderFront(nil)
+        speakerNotesWindow = win
+        return notesWebView
     }
 
     deinit {
@@ -269,19 +318,41 @@ class MPreviewView: WKWebView, WKUIDelegate {
 
                 function rebuildAnchors() {
                     var els = document.querySelectorAll('[data-sourcepos]');
-                    var result = [];
+                    var raw = [];
                     for (var i = 0; i < els.length; i++) {
                         var el = els[i];
                         if (el.offsetHeight === 0) { continue; }
                         if (el.offsetParent === null && el !== document.body) { continue; }
+                        if (el.closest && el.closest('.footnotes')) { continue; }
                         var attr = el.getAttribute('data-sourcepos');
                         if (!attr) { continue; }
-                        var line = parseInt(attr, 10);
+                        var parts = attr.split('-');
+                        var line = parseInt(parts[0], 10);
                         if (isNaN(line) || line < 1) { continue; }
-                        var top = el.getBoundingClientRect().top + window.scrollY;
-                        result.push({ line: line, top: top });
+                        var endLine = parts.length > 1 ? parseInt(parts[1], 10) : line;
+                        if (isNaN(endLine) || endLine < line) { endLine = line; }
+                        var rect = el.getBoundingClientRect();
+                        var top = rect.top + window.scrollY;
+                        raw.push({ line: line, endLine: endLine, top: top, bottom: rect.bottom + window.scrollY, tag: el.tagName });
                     }
-                    result.sort(function(a, b) { return a.line - b.line; });
+                    raw.sort(function(a, b) { return a.line - b.line || a.top - b.top; });
+                    var result = [];
+                    var maxTop = -Infinity;
+                    for (var k = 0; k < raw.length; k++) {
+                        var item = raw[k];
+                        if (item.top < maxTop - 1) { continue; }
+                        var topVal = Math.max(item.top, maxTop === -Infinity ? item.top : maxTop);
+                        maxTop = topVal;
+                        result.push({ line: item.line, top: topVal });
+                        var nextLine = k + 1 < raw.length ? raw[k + 1].line : Infinity;
+                        if (item.endLine > item.line && (item.tag === 'PRE' || item.tag === 'TABLE' || k === raw.length - 1)) {
+                            var sentinelLine = Math.min(item.endLine, nextLine - 1);
+                            if (sentinelLine > item.line && item.bottom > maxTop + 1) {
+                                maxTop = item.bottom;
+                                result.push({ line: sentinelLine, top: item.bottom });
+                            }
+                        }
+                    }
                     // The first block stands for the top of the page, so an
                     // editor at its first line shows the page from its edge.
                     for (var j = 0; j < result.length && result[j].line === result[0].line; j++) {
@@ -807,6 +878,7 @@ class MPreviewView: WKWebView, WKUIDelegate {
 
     func resetPreviewStateForReuse() {
         pauseAllMedia()
+        closeSpeakerNotesWindow()
         // lastAutoFocusedSearch stays: coming back to preview on the same
         // note and search keeps the reading place instead of jumping to the
         // first match again on every switch.
@@ -1120,10 +1192,17 @@ class MPreviewView: WKWebView, WKUIDelegate {
             self.pageIsSlides = isMagicPPT
 
             // Move markdown rendering and image processing to background thread
-            let rendered: (processedHtml: String, processedMarkdown: String?)? = await Task.detached {
+            let rendered: (processedHtml: String, deck: MarkdownSlides.DeckHTML?)? = await Task.detached {
                 if isMagicPPT {
+                    let deck = MarkdownSlides.renderDeckHTML(
+                        markdown: markdownString,
+                        useGithubLineBreak: useGithubLineBreak,
+                        documentLanguage: LanguageType.current.documentLanguage
+                    ) { slideHTML in
+                        PreviewMedia.relayedYouTubeFrames(HtmlManager.processImages(in: slideHTML, imagesStorage: imagesStorage))
+                    }
                     let processedMarkdown = HtmlManager.processImagesInMarkdown(markdownString, imagesStorage: imagesStorage)
-                    return (processedMarkdown, processedMarkdown)
+                    return (processedMarkdown, deck)
                 }
                 guard let html = Self.previewHTML(markdown: markdownString, useGithubLineBreak: useGithubLineBreak, imagesStorage: imagesStorage) else {
                     return nil
@@ -1156,7 +1235,7 @@ class MPreviewView: WKWebView, WKUIDelegate {
                 // The title label shows the note's own title.
                 let currentName = AppContext.shared.viewController?.titleLabel.stringValue ?? note.getTitleWithoutLabel()
                 var pageHTMLString = try HtmlManager.htmlFromTemplate(
-                    rendered.processedHtml, css: css, currentName: currentName)
+                    rendered.processedHtml, css: css, currentName: currentName, preRenderedSlides: rendered.deck)
                 // From the first paint, or centred text would jump to the
                 // left once the page had loaded beside the editor.
                 let classes = [(self.splitChromeEnabled, "miaoyan-split-mode"), (self.isOutlineDocked, "miaoyan-outline-docked")]

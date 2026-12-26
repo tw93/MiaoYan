@@ -33,6 +33,11 @@ extension ViewController {
             return
         }
 
+        if type == "Image" {
+            MPreviewView.exportImageOffscreen()
+            return
+        }
+
         // From the editor the PDF is made from a page of its own, so the
         // window no longer turns to the preview and back.
         if type == "PDF", !shouldShowPreview {

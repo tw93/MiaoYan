@@ -151,9 +151,20 @@ class HtmlManager {
                     padding: 0 0 12px 0 !important;
                     border-bottom: 1px solid var(--pdf-hairline) !important;
                 }
-                pre, table, figure, blockquote,
+                pre, figure, blockquote,
+                .markdown-alert, .katex-display,
                 .miaoyan-mermaid, .md-diagram-panel {
                     page-break-inside: avoid;
+                }
+                thead {
+                    display: table-header-group;
+                }
+                tr {
+                    page-break-inside: avoid;
+                }
+                .katex-display {
+                    overflow: visible !important;
+                    max-width: 100% !important;
                 }
                 /* Paper cannot scroll, so the on-screen table wrapper gives way
                    here and the table goes back to fitting the page, which is
@@ -544,7 +555,7 @@ class HtmlManager {
             let url = isAbsolutePath(clean) ? URL(fileURLWithPath: clean) : imagesStorage.appendingPathComponent(relativeClean)
             let resolved = url.resolvingSymlinksInPath()
             let ext = resolved.pathExtension.lowercased()
-            let mime: String
+            var mime: String
             switch ext {
             case "png": mime = "image/png"
             case "jpg", "jpeg": mime = "image/jpeg"
@@ -559,16 +570,59 @@ class HtmlManager {
             default:
                 continue
             }
-            guard let data = try? Data(contentsOf: resolved) else { continue }
+            guard var data = try? Data(contentsOf: resolved) else { continue }
             if ext == "svg" {
                 guard let text = String(data: data, encoding: .utf8), text.localizedCaseInsensitiveContains("<svg") else {
                     continue
                 }
+            } else if ext == "heic" || ext == "tif" || ext == "tiff",
+                let transcoded = transcodeToWebImageData(data)
+            {
+                data = transcoded.data
+                mime = transcoded.mime
             }
             guard let resultRange = Range(match.range(at: 1), in: result) else { continue }
             result.replaceSubrange(resultRange, with: "data:\(mime);base64,\(data.base64EncodedString())")
         }
         return result
+    }
+
+    /// Transcodes macOS-only HEIC/TIFF local images to universal PNG or JPEG
+    /// for exported HTML so Chrome, Firefox, and Windows browsers display them.
+    private static func transcodeToWebImageData(_ data: Data) -> (data: Data, mime: String)? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+            let cgImage = CGImageSourceCreateImageAtIndex(source, 0, nil)
+        else { return nil }
+        let hasAlpha: Bool
+        switch cgImage.alphaInfo {
+        case .none, .noneSkipFirst, .noneSkipLast: hasAlpha = false
+        default: hasAlpha = true
+        }
+        let targetType: CFString = hasAlpha ? "public.png" as CFString : "public.jpeg" as CFString
+        let mime = hasAlpha ? "image/png" : "image/jpeg"
+        let out = NSMutableData()
+        guard let dest = CGImageDestinationCreateWithData(out, targetType, 1, nil) else { return nil }
+        let options: [CFString: Any] = hasAlpha ? [:] : [kCGImageDestinationLossyCompressionQuality: 0.88]
+        CGImageDestinationAddImage(dest, cgImage, options as CFDictionary)
+        guard CGImageDestinationFinalize(dest), out.length > 0 else { return nil }
+        return (out as Data, mime)
+    }
+
+    /// Inlines the core reading stylesheets from DownView.bundle into exported
+    /// HTML so the file keeps full Sumi typography and dark/light colors even
+    /// when opened completely offline.
+    static func offlineExportStylesheet(isDark: Bool) -> String {
+        guard let bundleURL = getDownViewBundle()?.resourceURL else { return "" }
+        let themeFile = isDark ? "css/theme-dark.css" : "css/theme-light.css"
+        let files = ["css/base.css", "css/typography.css", "css/diagrams.css", themeFile]
+        var combined = ""
+        for rel in files {
+            if let text = try? String(contentsOf: bundleURL.appendingPathComponent(rel), encoding: .utf8) {
+                combined += "\n/* \(rel) */\n" + text
+            }
+        }
+        combined += "\n.toc-dock-btn, .heading-anchor { display: none !important; }\n"
+        return combined.replacingOccurrences(of: "(prefers-color-scheme: dark)", with: "not all")
     }
 
     /// The tag with a placeholder in `src` and the real URL in `data-src`,
@@ -1007,13 +1061,34 @@ class HtmlManager {
     }
 
     private static func escapeForPPT(_ content: String) -> String {
-        // Don't escape backticks as they're needed for code blocks in Markdown
-        // Reveal.js markdown plugin handles them correctly
+        // Leave backslashes and dollar signs untouched inside fenced and inline
+        // code blocks so `\n` and `$PATH` never render as `\\n` or `\$PATH`.
+        let ns = content as NSString
+        let codeRanges = codeBlockRanges(in: content).sorted { $0.location < $1.location }
+
+        func escapeProse(_ piece: String) -> String {
+            piece
+                .replacingOccurrences(of: "\\", with: "\\\\")
+                .replacingOccurrences(of: "$", with: "\\$")
+                .replacingOccurrences(of: "](/i/", with: "](./i/")
+        }
+
+        var rebuilt = ""
+        rebuilt.reserveCapacity(content.count + 64)
+        var cursor = 0
+        for r in codeRanges {
+            if r.location > cursor {
+                rebuilt += escapeProse(ns.substring(with: NSRange(location: cursor, length: r.location - cursor)))
+            }
+            rebuilt += ns.substring(with: r)
+            cursor = NSMaxRange(r)
+        }
+        if cursor < ns.length {
+            rebuilt += escapeProse(ns.substring(from: cursor))
+        }
+
         return
-            content
-            .replacingOccurrences(of: "\\", with: "\\\\")
-            .replacingOccurrences(of: "$", with: "\\$")
-            .replacingOccurrences(of: "](/i/", with: "](./i/")
+            rebuilt
             // The slides' text sits in a <script> of its own, which this tag
             // would close; Reveal's markdown plugin turns the mark back.
             .replacingOccurrences(of: "</script\\s*>", with: "__SCRIPT_END__", options: [.regularExpression, .caseInsensitive])
@@ -1102,9 +1177,17 @@ class HtmlManager {
 
     /// `notePage` asks for the note's own page while its slides are showing,
     /// here and in `previewStyle`: Word and HTML export write the note.
+    /// When `preRenderedSlides` is provided in PPT mode, the deck uses AST-rendered
+    /// `<section>` HTML straight from `cmark-gfm` instead of Reveal's secondary
+    /// `marked` parser.
     @MainActor
     static func htmlFromTemplate(
-        _ htmlString: String, css: String, currentName: String, forceLightMode: Bool = false, notePage: Bool = false
+        _ htmlString: String,
+        css: String,
+        currentName: String,
+        forceLightMode: Bool = false,
+        notePage: Bool = false,
+        preRenderedSlides: MarkdownSlides.DeckHTML? = nil
     ) throws -> String {
         let slides = UserDefaultsManagement.magicPPT && !notePage
         guard let bundle = getDownViewBundle(),
@@ -1118,10 +1201,15 @@ class HtmlManager {
             exporting: UserDefaultsManagement.isOnExportHtml, slides: slides)
 
         let downMeta = UserDefaultsManagement.isOnExportHtml ? "<base href=\"\(cdnBaseURL)/DownView.bundle/\">" : ""
-        let customCSS = (!forceLightMode && UserDataService.instance.isDark) ? "darkmode" : "lightmode"
+        let isDarkExport = !forceLightMode && UserDataService.instance.isDark
+        let customCSS = isDarkExport ? "darkmode" : "lightmode"
+        let effectiveCSS =
+            UserDefaultsManagement.isOnExportHtml && !slides
+            ? offlineExportStylesheet(isDark: isDarkExport) + "\n" + css
+            : css
 
         var replacements: [String: String] = [
-            "DOWN_CSS": css,
+            "DOWN_CSS": effectiveCSS,
             "DOWN_META": downMeta,
             "CUSTOM_CSS": customCSS,
         ]
@@ -1142,6 +1230,24 @@ class HtmlManager {
 
         if slides {
             replacements["DOWN_THEME"] = getPPTTheme()
+            if let deck = preRenderedSlides {
+                let optionsBlock =
+                    deck.inlineOptionsComment.map {
+                        "<script type=\"text/template\" id=\"miaoyan-ppt-options\">\($0)</script>\n"
+                    } ?? ""
+                let markdownSlideBlock = """
+                          <section data-markdown>
+                            <script type="text/template">
+                                DOWN_RAW
+                              </script>
+                          </section>
+                    """
+                let templateWithSlides = template.replacingOccurrences(
+                    of: markdownSlideBlock,
+                    with: optionsBlock + deck.slidesHTML
+                )
+                return applyTemplateReplacements(templateWithSlides, replacements: replacements)
+            }
             replacements["DOWN_RAW"] = prepareMarkdownForPPT(htmlString)
             return applyTemplateReplacements(template, replacements: replacements)
         }

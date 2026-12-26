@@ -254,4 +254,26 @@ final class QuickLookMarkdownRendererTests: XCTestCase {
             XCTAssertLessThan(Date().timeIntervalSince(started), 5, piece)
         }
     }
+
+    func testProtectsMathSpansPreservesDetailsAndUsesVideoPillIcon() throws {
+        let html = try article(
+            """
+            Formula $a_1 * b_2 + c_3$ and block:
+
+            $$x_i * y_j$$
+
+            <details open onclick="alert(1)"><summary>Expandable</summary>
+            Hidden text
+            </details>
+
+            <video src="demo.mp4"></video>
+            """)
+        XCTAssertTrue(html.contains("<span class=\"ql-math\">$a_1 * b_2 + c_3$</span>"), html)
+        XCTAssertTrue(html.contains("<span class=\"ql-math\">$$x_i * y_j$$</span>"), html)
+        XCTAssertFalse(html.contains("<em>"), "Math underscores/asterisks must not produce <em>: \(html)")
+        XCTAssertTrue(html.contains("<details open>"), html)
+        XCTAssertTrue(html.contains("<summary>Expandable</summary>"), html)
+        XCTAssertFalse(html.contains("onclick"), html)
+        XCTAssertTrue(html.contains("demo.mp4</span>"), html)
+    }
 }

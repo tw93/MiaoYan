@@ -56,6 +56,43 @@
       height: 100%;
       overflow-y: auto;
     }
+
+    .reveal mark {
+      background-color: rgba(232, 185, 49, 0.30);
+      color: inherit;
+      padding: 0 0.16em;
+      border-radius: 3px;
+    }
+
+    .reveal .markdown-alert {
+      margin: 0.7em auto;
+      padding: 0.6em 0.9em;
+      border-radius: 8px;
+      text-align: left;
+      background: rgba(128, 128, 128, 0.08);
+    }
+
+    .reveal .markdown-alert-title {
+      display: flex;
+      align-items: center;
+      gap: 0.4em;
+      font-weight: 600;
+      margin: 0 0 0.3em 0;
+      font-size: 0.85em;
+    }
+
+    .reveal .markdown-alert-note .markdown-alert-title { color: #2f6f9f; }
+    .reveal .markdown-alert-tip .markdown-alert-title { color: #2f7d4b; }
+    .reveal .markdown-alert-important .markdown-alert-title { color: #7b4fa3; }
+    .reveal .markdown-alert-warning .markdown-alert-title { color: #9a6700; }
+    .reveal .markdown-alert-caution .markdown-alert-title { color: #b9382c; }
+
+    .reveal .footnotes {
+      font-size: 0.6em;
+      text-align: left;
+      opacity: 0.82;
+      margin-top: 1em;
+    }
   </style>
 </head>
 
@@ -119,9 +156,9 @@
     }
 
     function loadInlineRevealOptions () {
-      const templateNode = document.querySelector(
-        'section[data-markdown] script[type="text/template"]',
-      );
+      const templateNode =
+        document.getElementById('miaoyan-ppt-options') ||
+        document.querySelector('section[data-markdown] script[type="text/template"]');
 
       if (!templateNode) {
         return {};

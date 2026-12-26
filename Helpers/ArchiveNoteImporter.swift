@@ -46,9 +46,14 @@ enum ArchiveImportError: LocalizedError {
 enum ArchiveNoteImporter {
     private static let maxNestedZipDepth = 2
 
+    private static let archiveExtensions: Set<String> = ["zip", "bear2bk", "textpack"]
     private static let markdownExtensions: Set<String> = ["md", "markdown", "mdown", "mkd"]
     private static let imageExtensions: Set<String> = [
         "png", "jpg", "jpeg", "gif", "webp", "svg", "avif", "bmp", "ico", "heic", "tif", "tiff",
+    ]
+    private static let attachmentExtensions: Set<String> = [
+        "pdf", "mp4", "mov", "webm", "m4v", "mp3", "m4a", "wav", "ogg", "flac",
+        "zip", "tar", "gz", "docx", "doc", "xlsx", "xls", "pptx", "ppt", "csv", "key", "pages", "numbers",
     ]
     private static let months: [String: String] = [
         "january": "01", "jan": "01",
@@ -75,6 +80,7 @@ enum ArchiveNoteImporter {
     struct RawZipEntry {
         let path: String
         let data: Data
+        var modifiedAt: Date?
     }
 
     struct CleanedMarkdown {
@@ -85,41 +91,128 @@ enum ArchiveNoteImporter {
 
     // MARK: - Public Entry Point
 
-    /// Extracts and cleans a Notion, Roam Research, Logseq, or Markdown `.zip`
-    /// archive into a fresh unique subfolder under `parentDirectory`.
+    /// Extracts and cleans a Notion, Roam Research, Logseq, Bear, TextPack, or
+    /// Markdown archive into a fresh unique subfolder under `parentDirectory`.
     static func importArchive(
         at zipURL: URL,
         into parentDirectory: URL
     ) throws -> ArchiveImportResult {
         let rawData = try Data(contentsOf: zipURL)
         var budget = UnpackBudget()
-        let entries = try extractEntriesRecursively(from: rawData, depth: 0, budget: &budget)
-        guard !entries.isEmpty else {
+        let rawEntries = try extractEntriesRecursively(from: rawData, depth: 0, budget: &budget)
+        let entries = normalizeTextBundleEntries(rawEntries)
+        return try importEntries(entries, sourceURL: zipURL, into: parentDirectory)
+    }
+
+    /// Imports an unzipped folder (Obsidian vault, Notion export folder, Logseq
+    /// graph, `.textbundle` package, or generic Markdown directory) preserving
+    /// subfolders, attachments, links, and original modification dates.
+    static func importDirectory(
+        at directoryURL: URL,
+        into parentDirectory: URL
+    ) throws -> ArchiveImportResult {
+        let fm = FileManager.default
+        let rootPath = directoryURL.resolvingSymlinksInPath().path
+        let prefix = rootPath.hasSuffix("/") ? rootPath : rootPath + "/"
+        let isTextBundle = directoryURL.pathExtension.lowercased() == "textbundle"
+        let bundlePrefix = isTextBundle ? directoryURL.lastPathComponent + "/" : ""
+        let skippedNames: Set<String> = [".Trash", ".git", ".obsidian", ".DS_Store", "__MACOSX"]
+        var budget = UnpackBudget()
+        var rawEntries: [RawZipEntry] = []
+
+        guard
+            let enumerator = fm.enumerator(
+                at: directoryURL,
+                includingPropertiesForKeys: [.isRegularFileKey, .isDirectoryKey, .isSymbolicLinkKey, .contentModificationDateKey, .fileSizeKey],
+                options: [.skipsHiddenFiles]
+            )
+        else {
             throw ArchiveImportError.noMarkdownFiles
         }
 
-        let mdEntries = entries.filter { isMarkdownFile($0.path) }
-        guard !mdEntries.isEmpty else {
-            throw ArchiveImportError.noMarkdownFiles
+        for case let fileURL as URL in enumerator {
+            let name = fileURL.lastPathComponent
+            if skippedNames.contains(name) || name.hasPrefix("._") {
+                enumerator.skipDescendants()
+                continue
+            }
+            let values = try? fileURL.resourceValues(forKeys: [.isRegularFileKey, .isDirectoryKey, .isSymbolicLinkKey, .contentModificationDateKey, .fileSizeKey])
+            if values?.isSymbolicLink == true {
+                enumerator.skipDescendants()
+                continue
+            }
+            if values?.isDirectory == true { continue }
+            guard values?.isRegularFile == true else { continue }
+
+            let resolvedPath = fileURL.resolvingSymlinksInPath().path
+            guard resolvedPath.hasPrefix(prefix) else { continue }
+            let relPath = bundlePrefix + String(resolvedPath.dropFirst(prefix.count))
+            guard let safePath = sanitizedZipEntryPath(relPath) else { continue }
+
+            guard budget.entries > 0 else { throw ArchiveImportError.archiveTooLarge }
+            budget.entries -= 1
+            let data = try Data(contentsOf: fileURL)
+            guard data.count <= budget.bytes else { throw ArchiveImportError.archiveTooLarge }
+            budget.bytes -= data.count
+            rawEntries.append(RawZipEntry(path: safePath, data: data, modifiedAt: values?.contentModificationDate))
         }
 
-        let source = detectSource(entries: entries, markdownEntries: mdEntries)
-        let rootName = preferredRootFolderName(zipURL: zipURL, entries: entries, source: source)
-        let destinationRoot = uniqueDirectoryURL(named: rootName, in: parentDirectory)
-        let commonSingleRoot = singleTopLevelDirectory(in: entries)
+        let entries = normalizeTextBundleEntries(rawEntries)
+        return try importEntries(entries, sourceURL: directoryURL, into: parentDirectory)
+    }
 
-        // Pass 1: Build clean paths and the global UUID -> title map.
-        var usedPaths = Set<String>()
+    /// Unwraps `.textbundle` packages (`Note.textbundle/text.markdown` + `assets/*`)
+    /// into clean sibling Markdown files while keeping their assets adjacent.
+    private static func normalizeTextBundleEntries(_ entries: [RawZipEntry]) -> [RawZipEntry] {
+        var result: [RawZipEntry] = []
+        result.reserveCapacity(entries.count)
+        for entry in entries {
+            let parts = entry.path.split(separator: "/").map(String.init)
+            guard let bundleIdx = parts.firstIndex(where: { $0.lowercased().hasSuffix(".textbundle") }),
+                bundleIdx + 1 < parts.count
+            else {
+                result.append(entry)
+                continue
+            }
+            let bundleStem = (parts[bundleIdx] as NSString).deletingPathExtension
+            let tail = Array(parts[(bundleIdx + 1)...])
+            let fileName = tail.last?.lowercased() ?? ""
+            if tail.count == 1 && fileName == "info.json" {
+                continue
+            }
+            let prefix = Array(parts[..<bundleIdx])
+            if tail.count == 1 && isMarkdownFile(fileName) {
+                let newPath = (prefix + ["\(bundleStem).md"]).joined(separator: "/")
+                result.append(RawZipEntry(path: newPath, data: entry.data, modifiedAt: entry.modifiedAt))
+            } else {
+                let newPath = (prefix + tail).joined(separator: "/")
+                result.append(RawZipEntry(path: newPath, data: entry.data, modifiedAt: entry.modifiedAt))
+            }
+        }
+        return result
+    }
+
+    private struct PlannedFile {
+        enum Kind { case markdown, image, attachment, csv, other }
+        let kind: Kind
+        let rawPath: String
+        let relativePath: String
+        let data: Data
+        let modifiedAt: Date?
+    }
+
+    private struct GeneratedTableNote {
+        let relativePath: String
+        let markdown: String
+        let modifiedAt: Date?
+    }
+
+    private static func planFiles(
+        from entries: [RawZipEntry],
+        commonSingleRoot: String?,
+        usedPaths: inout Set<String>
+    ) -> (planned: [PlannedFile], uuidToTitle: [String: String]) {
         var uuidToTitle: [String: String] = [:]
-
-        struct PlannedFile {
-            enum Kind { case markdown, image, attachment, csv, other }
-            let kind: Kind
-            let rawPath: String
-            let relativePath: String
-            let data: Data
-        }
-
         var planned: [PlannedFile] = []
 
         // Plan Markdown files first so their unique titles are finalized before link rewriting.
@@ -137,7 +230,7 @@ enum ArchiveNoteImporter {
                 uuidToTitle[uuid] = finalTitle
             }
 
-            planned.append(PlannedFile(kind: .markdown, rawPath: entry.path, relativePath: relPath, data: entry.data))
+            planned.append(PlannedFile(kind: .markdown, rawPath: entry.path, relativePath: relPath, data: entry.data, modifiedAt: entry.modifiedAt))
         }
 
         // Plan non-Markdown files (images, PDFs/attachments, CSVs).
@@ -157,20 +250,65 @@ enum ArchiveNoteImporter {
                 let parentCleanDirs = rawDirs.dropLast().map { sanitizeSegment(stripNotionUUID($0)) }.filter { !$0.isEmpty }
                 let safeFile = AttachmentFile.normalizedName(fileName, fallbackExtension: "")
                 let relPath = uniqueRelativePath(dirSegments: parentCleanDirs + ["i"], fileName: safeFile, used: &usedPaths)
-                planned.append(PlannedFile(kind: .image, rawPath: entry.path, relativePath: relPath, data: entry.data))
+                planned.append(PlannedFile(kind: .image, rawPath: entry.path, relativePath: relPath, data: entry.data, modifiedAt: entry.modifiedAt))
             } else if !isCSV, inNotionAssetDir {
                 let parentCleanDirs = rawDirs.dropLast().map { sanitizeSegment(stripNotionUUID($0)) }.filter { !$0.isEmpty }
                 let safeFile = AttachmentFile.normalizedName(fileName, fallbackExtension: "")
                 let relPath = uniqueRelativePath(dirSegments: parentCleanDirs + ["files"], fileName: safeFile, used: &usedPaths)
-                planned.append(PlannedFile(kind: .attachment, rawPath: entry.path, relativePath: relPath, data: entry.data))
+                planned.append(PlannedFile(kind: .attachment, rawPath: entry.path, relativePath: relPath, data: entry.data, modifiedAt: entry.modifiedAt))
             } else {
                 let cleanDirs = rawDirs.map { sanitizeSegment(stripNotionUUID($0)) }.filter { !$0.isEmpty }
                 let cleanedName = cleanFileName(fileName, isMarkdown: false)
                 let relPath = uniqueRelativePath(dirSegments: cleanDirs, fileName: cleanedName, used: &usedPaths)
                 let kind: PlannedFile.Kind = isCSV ? .csv : (isImage ? .image : .other)
-                planned.append(PlannedFile(kind: kind, rawPath: entry.path, relativePath: relPath, data: entry.data))
+                planned.append(PlannedFile(kind: kind, rawPath: entry.path, relativePath: relPath, data: entry.data, modifiedAt: entry.modifiedAt))
             }
         }
+        return (planned, uuidToTitle)
+    }
+
+    private static func buildNotionTableNotes(
+        from planned: [PlannedFile],
+        source: ArchiveImportSource,
+        usedPaths: inout Set<String>
+    ) -> [GeneratedTableNote] {
+        guard source == .notion else { return [] }
+        var notes: [GeneratedTableNote] = []
+        for item in planned where item.kind == .csv {
+            let fileName = (item.relativePath as NSString).lastPathComponent
+            let stem = (fileName as NSString).deletingPathExtension
+            if stem.hasSuffix("_all") { continue }
+            guard let table = markdownTable(fromCSV: decodeUTF8(item.data)) else { continue }
+            let dir = (item.relativePath as NSString).deletingLastPathComponent
+            let dirSegments = dir.isEmpty ? [] : dir.split(separator: "/").map(String.init)
+            let mdRelPath = uniqueRelativePath(dirSegments: dirSegments, fileName: "\(stem).md", used: &usedPaths)
+            notes.append(GeneratedTableNote(relativePath: mdRelPath, markdown: "# \(stem)\n\n\(table)\n", modifiedAt: item.modifiedAt))
+        }
+        return notes
+    }
+
+    private static func importEntries(
+        _ entries: [RawZipEntry],
+        sourceURL: URL,
+        into parentDirectory: URL
+    ) throws -> ArchiveImportResult {
+        guard !entries.isEmpty else {
+            throw ArchiveImportError.noMarkdownFiles
+        }
+
+        let mdEntries = entries.filter { isMarkdownFile($0.path) }
+        guard !mdEntries.isEmpty else {
+            throw ArchiveImportError.noMarkdownFiles
+        }
+
+        let source = detectSource(entries: entries, markdownEntries: mdEntries)
+        let rootName = preferredRootFolderName(zipURL: sourceURL, entries: entries, source: source)
+        let destinationRoot = uniqueDirectoryURL(named: rootName, in: parentDirectory)
+        let commonSingleRoot = singleTopLevelDirectory(in: entries)
+
+        var usedPaths = Set<String>()
+        let (planned, uuidToTitle) = planFiles(from: entries, commonSingleRoot: commonSingleRoot, usedPaths: &usedPaths)
+        let generatedTables = buildNotionTableNotes(from: planned, source: source, usedPaths: &usedPaths)
 
         // Where each file went. A path without the common root wins over the
         // same path written with it.
@@ -234,11 +372,17 @@ enum ArchiveNoteImporter {
                             assetNames: assetNames,
                             databaseColumns: databaseColumns[notionDatabaseKey(rawBaseDir)] ?? []))
                     try cleaned.text.write(to: targetURL, atomically: true, encoding: .utf8)
+                    if let modifiedAt = item.modifiedAt {
+                        try? fm.setAttributes([.modificationDate: modifiedAt], ofItemAtPath: targetURL.path)
+                    }
                     importedNotes.append(targetURL)
                     blockRefWarnings += cleaned.blockRefWarnings
                     remoteImageWarnings += cleaned.remoteImageWarnings
                 } else {
                     try item.data.write(to: targetURL, options: .atomic)
+                    if let modifiedAt = item.modifiedAt {
+                        try? fm.setAttributes([.modificationDate: modifiedAt], ofItemAtPath: targetURL.path)
+                    }
                     switch item.kind {
                     case .image: imageCount += 1
                     case .attachment: attachmentCount += 1
@@ -246,6 +390,20 @@ enum ArchiveNoteImporter {
                     case .markdown, .other: break
                     }
                 }
+            }
+
+            for generated in generatedTables {
+                guard staysInside(generated.relativePath, of: destinationRoot) else { continue }
+                let targetURL = destinationRoot.appendingPathComponent(generated.relativePath)
+                let parentDir = targetURL.deletingLastPathComponent()
+                if !fm.fileExists(atPath: parentDir.path) {
+                    try fm.createDirectory(at: parentDir, withIntermediateDirectories: true)
+                }
+                try generated.markdown.write(to: targetURL, atomically: true, encoding: .utf8)
+                if let modifiedAt = generated.modifiedAt {
+                    try? fm.setAttributes([.modificationDate: modifiedAt], ofItemAtPath: targetURL.path)
+                }
+                importedNotes.append(targetURL)
             }
 
             let sortedFolders = createdDirs.sorted { $0.path.count < $1.path.count }
@@ -264,6 +422,88 @@ enum ArchiveNoteImporter {
             try? fm.removeItem(at: destinationRoot)
             throw error
         }
+    }
+
+    /// Converts an RFC-4180 CSV document (at least a header + 1 data row) into a
+    /// GFM Markdown table.
+    static func markdownTable(fromCSV csv: String) -> String? {
+        var text = csv
+        if text.hasPrefix("\u{FEFF}") { text.removeFirst() }
+        let rows = parseCSVRows(text).filter { row in row.contains { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } }
+        guard rows.count >= 2 else { return nil }
+        let colCount = rows.map(\.count).max() ?? 0
+        guard colCount >= 1 else { return nil }
+
+        func formatCell(_ value: String) -> String {
+            value
+                .replacingOccurrences(of: "\r\n", with: "<br>")
+                .replacingOccurrences(of: "\n", with: "<br>")
+                .replacingOccurrences(of: "\r", with: "<br>")
+                .replacingOccurrences(of: "|", with: "\\|")
+                .trimmingCharacters(in: .whitespaces)
+        }
+
+        func formatRow(_ row: [String]) -> String {
+            let padded = (0..<colCount).map { idx in idx < row.count ? formatCell(row[idx]) : "" }
+            return "| " + padded.joined(separator: " | ") + " |"
+        }
+
+        var lines: [String] = []
+        lines.append(formatRow(rows[0]))
+        lines.append("| " + Array(repeating: "---", count: colCount).joined(separator: " | ") + " |")
+        for row in rows.dropFirst() {
+            lines.append(formatRow(row))
+        }
+        return lines.joined(separator: "\n")
+    }
+
+    private static func parseCSVRows(_ text: String) -> [[String]] {
+        var rows: [[String]] = []
+        var row: [String] = []
+        var field = ""
+        var inQuotes = false
+        var idx = text.startIndex
+        while idx < text.endIndex {
+            let ch = text[idx]
+            if inQuotes {
+                if ch == "\"" {
+                    let next = text.index(after: idx)
+                    if next < text.endIndex, text[next] == "\"" {
+                        field.append("\"")
+                        idx = text.index(after: next)
+                        continue
+                    }
+                    inQuotes = false
+                } else {
+                    field.append(ch)
+                }
+            } else {
+                if ch == "\"" {
+                    inQuotes = true
+                } else if ch == "," {
+                    row.append(field)
+                    field = ""
+                } else if ch == "\r" || ch == "\n" {
+                    row.append(field)
+                    field = ""
+                    rows.append(row)
+                    row = []
+                    let next = text.index(after: idx)
+                    if ch == "\r", next < text.endIndex, text[next] == "\n" {
+                        idx = text.index(after: next)
+                        continue
+                    }
+                } else {
+                    field.append(ch)
+                }
+            }
+            idx = text.index(after: idx)
+        }
+        if !field.isEmpty || !row.isEmpty {
+            row.append(field)
+            rows.append(row)
+        }
+        return rows
     }
 
     /// Looks up what an archive path became: the exact name first, then
@@ -818,6 +1058,16 @@ enum ArchiveNoteImporter {
                 }
                 return "![\(alt)](\(link))"
             }
+            if !ext.isEmpty, attachmentExtensions.contains(ext) {
+                let base = (target as NSString).lastPathComponent
+                let resolved = resolveRelativeRawPath(target, baseDirectory: context.rawBaseDirectory)
+                let link =
+                    (context.assets[resolved] ?? context.assets[target] ?? context.assetNames[base])
+                    .map { linkPath(to: $0, from: context.noteDirectory) }
+                    ?? "/files/\(AttachmentFile.normalizedName(base, fallbackExtension: ""))"
+                let label = (alias?.isEmpty == false ? alias : nil) ?? base
+                return "[\(label)](\(link))"
+            }
             if let alias, !alias.isEmpty {
                 return "[[\(target)|\(alias)]]"
             }
@@ -891,10 +1141,13 @@ enum ArchiveNoteImporter {
                 !href.hasPrefix("#")
             else { return String(source[Range(match.range, in: source)!]) }
 
-            let decoded = href.removingPercentEncoding ?? href
+            let rawDecoded = href.removingPercentEncoding ?? href
+            let hashIdx = rawDecoded.firstIndex(of: "#")
+            let decoded = hashIdx.map { String(rawDecoded[..<$0]) } ?? rawDecoded
+            let fragment = hashIdx.map { String(rawDecoded[$0...]) } ?? ""
             let resolved = resolveRelativeRawPath(decoded, baseDirectory: context.rawBaseDirectory)
 
-            // Notion .md page link -> [[Exact Deduplicated Title]]
+            // Notion .md page link -> [[Exact Deduplicated Title]] (preserving #heading)
             guard decoded.lowercased().hasSuffix(".md") else {
                 return String(source[Range(match.range, in: source)!])
             }
@@ -914,11 +1167,12 @@ enum ArchiveNoteImporter {
                 ?? context.titles[decoded]
                 ?? stripNotionUUID(rawStem)
 
+            let targetWithHeading = "\(resolvedTitle)\(fragment)"
             let trimmedLabel = label.trimmingCharacters(in: .whitespaces)
             if trimmedLabel.isEmpty || trimmedLabel.lowercased() == resolvedTitle.lowercased() {
-                return "\(lead)[[\(resolvedTitle)]]"
+                return "\(lead)[[\(targetWithHeading)]]"
             }
-            return "\(lead)[[\(resolvedTitle)|\(trimmedLabel)]]"
+            return "\(lead)[[\(targetWithHeading)|\(trimmedLabel)]]"
         }
 
         // Count unresolved Roam block references ((9-char-id))
@@ -1337,6 +1591,8 @@ enum ArchiveNoteImporter {
             }
             let namesAreUTF8 = readUInt16LE(data, at: pos + 8) & 0x0800 != 0
             let method = readUInt16LE(data, at: pos + 10)
+            let dosTime = readUInt16LE(data, at: pos + 12)
+            let dosDate = readUInt16LE(data, at: pos + 14)
             var compSize = UInt64(readUInt32LE(data, at: pos + 20))
             var uncompSize = UInt64(readUInt32LE(data, at: pos + 24))
             let nameLen = Int(readUInt16LE(data, at: pos + 28))
@@ -1349,11 +1605,14 @@ enum ArchiveNoteImporter {
             let nextPos = extraStart + extraLen + commentLen
             guard nextPos <= count else { throw ArchiveImportError.invalidArchive }
 
+            let extraRange = extraStart..<(extraStart + extraLen)
+            let modifiedAt = parseExtendedTimestamp(in: data, range: extraRange) ?? decodeDOSTimestamp(date: dosDate, time: dosTime)
+
             // Parse ZIP64 extra field (header ID 0x0001) when sizes or offsets overflow.
             if compSize == UInt64(UInt32.max) || uncompSize == UInt64(UInt32.max) || localOffset == UInt64(UInt32.max) {
                 parseZip64Extra(
                     in: data,
-                    range: extraStart..<(extraStart + extraLen),
+                    range: extraRange,
                     uncompSize: &uncompSize,
                     compSize: &compSize,
                     localOffset: &localOffset)
@@ -1392,7 +1651,7 @@ enum ArchiveNoteImporter {
                 throw ArchiveImportError.archiveTooLarge
             }
             budget.bytes -= entryData.count
-            results.append(RawZipEntry(path: safePath, data: entryData))
+            results.append(RawZipEntry(path: safePath, data: entryData, modifiedAt: modifiedAt))
         }
 
         return results
@@ -1409,6 +1668,48 @@ enum ArchiveNoteImporter {
         let gb18030 = CFStringConvertEncodingToNSStringEncoding(CFStringEncoding(CFStringEncodings.GB_18030_2000.rawValue))
         if !flaggedUTF8, let name = String(data: bytes, encoding: String.Encoding(rawValue: gb18030)) { return name }
         return String(data: bytes, encoding: .isoLatin1) ?? ""
+    }
+
+    private static func parseExtendedTimestamp(in data: Data, range: Range<Int>) -> Date? {
+        var cursor = range.lowerBound
+        while cursor + 4 <= range.upperBound {
+            let headerID = readUInt16LE(data, at: cursor)
+            let size = Int(readUInt16LE(data, at: cursor + 2))
+            cursor += 4
+            guard cursor + size <= range.upperBound else { break }
+            if headerID == 0x5455, size >= 5 {
+                let flags = data[cursor]
+                if flags & 0x01 != 0 {
+                    let unixSeconds = Int32(bitPattern: readUInt32LE(data, at: cursor + 1))
+                    if unixSeconds > 0 {
+                        return Date(timeIntervalSince1970: TimeInterval(unixSeconds))
+                    }
+                }
+            }
+            cursor += size
+        }
+        return nil
+    }
+
+    private static func decodeDOSTimestamp(date: UInt16, time: UInt16) -> Date? {
+        guard date != 0 else { return nil }
+        let year = Int((date >> 9) & 0x7F) + 1980
+        let month = Int((date >> 5) & 0x0F)
+        let day = Int(date & 0x1F)
+        let hour = Int((time >> 11) & 0x1F)
+        let minute = Int((time >> 5) & 0x3F)
+        let second = Int(time & 0x1F) * 2
+        guard (1...12).contains(month), (1...31).contains(day), hour < 24, minute < 60, second < 60 else {
+            return nil
+        }
+        var components = DateComponents()
+        components.year = year
+        components.month = month
+        components.day = day
+        components.hour = hour
+        components.minute = minute
+        components.second = second
+        return Calendar(identifier: .gregorian).date(from: components)
     }
 
     private static func parseZip64Extra(
@@ -1522,22 +1823,32 @@ enum ArchiveNoteImporter {
         return low | (high << 32)
     }
 
-    /// Splits a mixed open-panel pick into `.zip` export archives and regular
-    /// files/folders.
-    static func partitionImportSelection(_ urls: [URL]) -> (archives: [URL], others: [URL]) {
+    struct ImportSelection {
+        let archives: [URL]
+        let directories: [URL]
+        let others: [URL]
+    }
+
+    /// Splits a mixed open-panel pick into export archives (`.zip`, `.bear2bk`,
+    /// `.textpack`), directories (including `.textbundle` packages), and
+    /// individual files.
+    static func partitionImportSelection(_ urls: [URL]) -> ImportSelection {
         var archives: [URL] = []
+        var directories: [URL] = []
         var others: [URL] = []
         let fm = FileManager.default
         for url in urls {
             var isDir: ObjCBool = false
             guard fm.fileExists(atPath: url.path, isDirectory: &isDir) else { continue }
-            if !isDir.boolValue, url.pathExtension.lowercased() == "zip" {
+            if isDir.boolValue {
+                directories.append(url)
+            } else if archiveExtensions.contains(url.pathExtension.lowercased()) {
                 archives.append(url)
             } else {
                 others.append(url)
             }
         }
-        return (archives, others)
+        return ImportSelection(archives: archives, directories: directories, others: others)
     }
 
     @MainActor

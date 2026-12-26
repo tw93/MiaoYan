@@ -220,4 +220,10 @@ final class NoteMetadataIndexTests: XCTestCase {
         XCTAssertFalse(NoteText.isOnlineOnly(candidates[1].url), "a file on this Mac is read")
         XCTAssertNil(NoteText.readDownloaded(candidates[1].url, isOnlineOnly: { _ in true }))
     }
+
+    func testYAMLBracketedMultiWordTagsSplitOnCommasNotWhitespace() {
+        let md = "---\ntags: [Project Plan, \"API Design\", 'Mac App']\n---\nBody"
+        let tags = NoteMetadataIndex.extractTags(from: md)
+        XCTAssertEqual(tags, ["Project-Plan", "API-Design", "Mac-App"])
+    }
 }

@@ -16,13 +16,16 @@ enum QuickLookMarkdownRenderer {
         let stats = NoteStatistics.measure(markdown)
 
         // `[[Note|label]]` shows its label, before a table reads the bar as a cell's edge.
-        let rawHTML = renderKeepingEscapedEquals(WikilinkEditing.flattenForExport(in: bodyMarkdown))
+        let flattened = WikilinkEditing.flattenForExport(in: bodyMarkdown)
+        let (mathSafe, mathTokens) = protectMathSpans(in: flattened)
+        let rawHTML = renderKeepingEscapedEquals(mathSafe)
         let highlightedHTML = QuickLookSyntaxHighlighter.highlightCodeBlocks(in: rawHTML)
         let alertsHTML = RenderedBlocks.gitHubAlerts(in: RenderedBlocks.looseTaskItems(in: highlightedHTML))
         let tasksHTML = RenderedBlocks.emptyTaskItems(in: alertsHTML)
         let marksHTML = HighlightMarks.render(in: tasksHTML)
         let cjkHTML = Emphasis.markCJK(in: marksHTML, hanLanguage: "zh")
-        let tablesHTML = wrapTablesForScroll(in: cjkHTML)
+        let mathRestoredHTML = restoreMathSpans(in: cjkHTML, tokens: mathTokens)
+        let tablesHTML = wrapTablesForScroll(in: mathRestoredHTML)
         let bodyHTML = replaceLocalImagesWithPlaceholders(in: tablesHTML).replacingOccurrences(of: escapedEquals, with: "=")
 
         let pageTitle = escapeHTML((title?.isEmpty == false ? title : nil) ?? "MiaoYan")
@@ -53,6 +56,47 @@ enum QuickLookMarkdownRenderer {
             </body>
             </html>
             """
+    }
+
+    /// Protects `$...$`, `$$...$$`, `\(...\)`, and `\[...\]` math spans outside
+    /// fenced/inline code so cmark never parses underscores or asterisks inside
+    /// formulas (e.g. `$a_1 * b_2$`) into `<em>` tags.
+    private static func protectMathSpans(in markdown: String) -> (String, [String: String]) {
+        guard markdown.contains("$") || markdown.contains("\\(") || markdown.contains("\\[") else {
+            return (markdown, [:])
+        }
+        let pattern = #"(?m)^([ \t]*)(`{3,}|~{3,})[^\n]*\n[\s\S]*?^[ \t]*\2[ \t]*$|(`+)[\s\S]*?\3|(\$\$[\s\S]+?\$\$)|(\\\[[\s\S]+?\\\])|(\\\([^\n]+?\\\))|((?<!\\)\$(?!\s)(?:\\.|[^$\\\n])+(?<!\s)\$)"#
+        guard let regex = try? NSRegularExpression(pattern: pattern) else { return (markdown, [:]) }
+        let ns = markdown as NSString
+        let matches = regex.matches(in: markdown, range: NSRange(location: 0, length: ns.length))
+        guard !matches.isEmpty else { return (markdown, [:]) }
+
+        var tokens: [String: String] = [:]
+        var output = ""
+        var cursor = 0
+        for match in matches {
+            let isMath = (4...7).contains { match.range(at: $0).location != NSNotFound }
+            guard isMath else { continue }
+            output += ns.substring(with: NSRange(location: cursor, length: match.range.location - cursor))
+            let rawMath = ns.substring(with: match.range)
+            let token = "MIAOYANQLMATH\(tokens.count)END"
+            tokens[token] = "<span class=\"ql-math\">\(escapeHTML(rawMath))</span>"
+            output += token
+            cursor = NSMaxRange(match.range)
+        }
+        if cursor < ns.length {
+            output += ns.substring(from: cursor)
+        }
+        return tokens.isEmpty ? (markdown, [:]) : (output, tokens)
+    }
+
+    private static func restoreMathSpans(in html: String, tokens: [String: String]) -> String {
+        guard !tokens.isEmpty else { return html }
+        var output = html
+        for (token, replacement) in tokens {
+            output = output.replacingOccurrences(of: token, with: replacement)
+        }
+        return output
     }
 
     private static func convertMarkdownToHTML(_ markdown: String) -> String {
@@ -168,8 +212,20 @@ enum QuickLookMarkdownRenderer {
         return output
     }
 
-    static func mediaPill(escapedLabel: String) -> String {
-        "<span class=\"ql-img-pill\">\(imageIconSVG)\(escapedLabel)</span>"
+    enum MediaPillKind {
+        case image
+        case video
+        case file
+    }
+
+    static func mediaPill(escapedLabel: String, kind: MediaPillKind = .image) -> String {
+        let icon: String
+        switch kind {
+        case .image: icon = imageIconSVG
+        case .video: icon = videoIconSVG
+        case .file: icon = fileIconSVG
+        }
+        return "<span class=\"ql-img-pill\">\(icon)\(escapedLabel)</span>"
     }
 
     private static func isRelativeLocalImageSource(_ rawSrc: String) -> Bool {
@@ -199,6 +255,20 @@ enum QuickLookMarkdownRenderer {
         + "a.25.25 0 0 0-.25-.25ZM0 2.75C0 1.784.784 1 1.75 1h12.5c.966 0 1.75.784 1.75 1.75"
         + "v10.5A1.75 1.75 0 0 1 14.25 15H1.75A1.75 1.75 0 0 1 0 13.25ZM11.5 6.5a1.5 1.5 0 1 1 0-3"
         + " 1.5 1.5 0 0 1 0 3Z\"/></svg>"
+
+    private static let videoIconSVG =
+        "<svg class=\"ql-img-pill-icon\" viewBox=\"0 0 16 16\" aria-hidden=\"true\">"
+        + "<path d=\"M1.75 2.5A1.75 1.75 0 0 0 0 4.25v7.5C0 12.716.784 13.5 1.75 13.5h8.5"
+        + "A1.75 1.75 0 0 0 12 11.75V9.9l3.08 1.98a.6.6 0 0 0 .92-.5V4.62a.6.6 0 0 0-.92-.5"
+        + "L12 6.1V4.25A1.75 1.75 0 0 0 10.25 2.5h-8.5Zm0 1.5h8.5a.25.25 0 0 1 .25.25v7.5"
+        + "a.25.25 0 0 1-.25.25h-8.5a.25.25 0 0 1-.25-.25v-7.5a.25.25 0 0 1 .25-.25Z\"/></svg>"
+
+    private static let fileIconSVG =
+        "<svg class=\"ql-img-pill-icon\" viewBox=\"0 0 16 16\" aria-hidden=\"true\">"
+        + "<path d=\"M3.75 1.5a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25V6"
+        + "H9.75A1.75 1.75 0 0 1 8 4.25V1.5H3.75ZM9.5 1.94v2.31c0 .138.112.25.25.25h2.31L9.5 1.94Z"
+        + "M2 1.75C2 .784 2.784 0 3.75 0h5.086c.464 0 .909.184 1.237.513l3.414 3.414c.329.328.513.773.513 1.237"
+        + "v9.086A1.75 1.75 0 0 1 12.25 16h-8.5A1.75 1.75 0 0 1 2 14.25V1.75Z\"/></svg>"
 
     private static func formatStatsFooter(stats: NoteStatistics) -> String {
         let formattedWords = NumberFormatter.localizedString(from: NSNumber(value: stats.words), number: .decimal)
@@ -532,6 +602,32 @@ enum QuickLookMarkdownRenderer {
         .heti .markdown-alert-important { --alert-color: var(--alert-important); --alert-bg: var(--alert-important-bg); }
         .heti .markdown-alert-warning { --alert-color: var(--alert-warning); --alert-bg: var(--alert-warning-bg); }
         .heti .markdown-alert-caution { --alert-color: var(--alert-caution); --alert-bg: var(--alert-caution-bg); }
+        .heti details {
+          margin: 1em 0;
+          padding: 8px 14px;
+          border: 1px solid var(--border);
+          border-radius: 6px;
+          background: var(--surface);
+        }
+        .heti details > summary {
+          cursor: pointer;
+          font-weight: 500;
+          color: var(--text);
+        }
+        .heti .ql-math {
+          font-family: var(--code-font);
+          font-size: 0.92em;
+          color: var(--text);
+        }
+        .heti .footnotes {
+          margin-top: 2em;
+          padding-top: 1em;
+          border-top: 1px solid var(--border);
+          font-size: 0.9em;
+          color: var(--secondary);
+        }
+        .heti .footnotes ol { padding-left: 1.4em; margin: 0.4em 0; }
+        .heti .footnote-ref a { font-size: 0.85em; }
         .ql-footer {
           display: flex;
           justify-content: space-between;
@@ -633,6 +729,23 @@ enum QuickLookRawHTML {
         var hiding: String?
         /// A `<video>` with no `src` of its own takes its first `<source>`.
         private var videoNeedsSource = false
+        private var lines: [String] = []
+        private var line = ""
+        private var preformatted = false
+
+        private mutating func endLine(keepEmpty: Bool = false) {
+            let text = line.trimmingCharacters(in: .whitespaces)
+            if keepEmpty || !text.isEmpty { lines.append(text) }
+            line = ""
+        }
+
+        private mutating func addText(_ text: String) {
+            for (index, part) in (preformatted ? text.components(separatedBy: .newlines) : [text]).enumerated() {
+                if index > 0 { endLine() }
+                let words = part.replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
+                line += QuickLookRawHTML.escape(line.hasSuffix(" ") ? String(words.drop { $0 == " " }) : words)
+            }
+        }
 
         mutating func read(_ html: String, isBlock: Bool) -> String {
             guard let tokenRegex = QuickLookRawHTML.tokenRegex else { return "" }
@@ -643,61 +756,77 @@ enum QuickLookRawHTML {
                 hiding = nil
                 cursor = end
             }
-            var lines: [String] = []
-            var line = ""
-            var preformatted = false
-
-            func endLine(keepEmpty: Bool = false) {
-                let text = line.trimmingCharacters(in: .whitespaces)
-                if keepEmpty || !text.isEmpty { lines.append(text) }
-                line = ""
-            }
-            func add(_ text: String) {
-                for (index, part) in (preformatted ? text.components(separatedBy: .newlines) : [text]).enumerated() {
-                    if index > 0 { endLine() }
-                    let words = part.replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
-                    line += QuickLookRawHTML.escape(line.hasSuffix(" ") ? String(words.drop { $0 == " " }) : words)
-                }
-            }
+            lines = []
+            line = ""
+            preformatted = false
 
             for match in tokenRegex.matches(in: html, range: NSRange(location: 0, length: source.length)) {
                 guard match.range.location >= cursor else { continue }
-                add(source.substring(with: NSRange(location: cursor, length: match.range.location - cursor)))
+                addText(source.substring(with: NSRange(location: cursor, length: match.range.location - cursor)))
                 cursor = NSMaxRange(match.range)
                 guard match.range(at: 2).location != NSNotFound else { continue }
-                let name = source.substring(with: match.range(at: 2)).lowercased()
-                let isEnd = match.range(at: 1).length > 0
-                switch name {
-                case "script" where !isEnd, "style" where !isEnd:
-                    if let end = Self.end(of: name, in: source, from: cursor) {
-                        cursor = end
-                    } else {
-                        hiding = name
-                        cursor = source.length
-                    }
-                case "br":
-                    endLine(keepEmpty: true)
-                    if !isBlock { return "<br />" }
-                case "img" where !isEnd, "video" where !isEnd, "source" where videoNeedsSource && !isEnd:
-                    let values = QuickLookRawHTML.attributes(source.substring(with: match.range(at: 3)))
-                    let address = values["src"] ?? ""
-                    videoNeedsSource = name == "video" && address.isEmpty
-                    if !videoNeedsSource { line += QuickLookRawHTML.pill(alt: values["alt"] ?? "", source: address) }
-                case "video":
-                    videoNeedsSource = false
-                case "td", "th":
-                    if !line.hasSuffix(" ") { line += " " }
-                default:
-                    if QuickLookRawHTML.blockTags.contains(name) { endLine() }
-                    if name == "pre" { preformatted = !isEnd }
+                if let earlyReturn = handleTag(match: match, in: source, isBlock: isBlock, cursor: &cursor) {
+                    return earlyReturn
                 }
             }
-            if cursor < source.length { add(source.substring(from: cursor)) }
+            if cursor < source.length { addText(source.substring(from: cursor)) }
             guard isBlock else { return line }
             endLine()
             while lines.last?.isEmpty == true { lines.removeLast() }
             let shown = lines.drop(while: \.isEmpty)
-            return shown.isEmpty ? "" : "<p>\(shown.joined(separator: "<br />\n"))</p>"
+            if shown.isEmpty { return "" }
+            if shown.contains(where: { $0.hasPrefix("<details") || $0 == "</details>" || $0.contains("<summary>") }) {
+                return shown.joined(separator: "\n")
+            }
+            return "<p>\(shown.joined(separator: "<br />\n"))</p>"
+        }
+
+        private mutating func handleTag(
+            match: NSTextCheckingResult,
+            in source: NSString,
+            isBlock: Bool,
+            cursor: inout Int
+        ) -> String? {
+            let name = source.substring(with: match.range(at: 2)).lowercased()
+            let isEnd = match.range(at: 1).length > 0
+            let attrsText = source.substring(with: match.range(at: 3))
+            switch name {
+            case "script" where !isEnd, "style" where !isEnd:
+                if let end = Self.end(of: name, in: source, from: cursor) {
+                    cursor = end
+                } else {
+                    hiding = name
+                    cursor = source.length
+                }
+            case "br":
+                endLine(keepEmpty: true)
+                if !isBlock { return "<br />" }
+            case "details" where isBlock:
+                let attrs = QuickLookRawHTML.attributes(attrsText)
+                let openAttr = (!isEnd && attrs["open"] != nil) ? " open" : ""
+                let tag = isEnd ? "</details>" : "<details\(openAttr)>"
+                if line.trimmingCharacters(in: .whitespaces).isEmpty && cursor == source.length && lines.isEmpty {
+                    return tag
+                }
+                endLine()
+                lines.append(tag)
+            case "summary" where isBlock:
+                line += isEnd ? "</summary>" : "<summary>"
+            case "img" where !isEnd, "video" where !isEnd, "source" where videoNeedsSource && !isEnd:
+                let values = QuickLookRawHTML.attributes(attrsText)
+                let address = values["src"] ?? ""
+                videoNeedsSource = name == "video" && address.isEmpty
+                let kind: QuickLookMarkdownRenderer.MediaPillKind = (name == "video" || name == "source") ? .video : .image
+                if !videoNeedsSource { line += QuickLookRawHTML.pill(alt: values["alt"] ?? "", source: address, kind: kind) }
+            case "video":
+                videoNeedsSource = false
+            case "td", "th":
+                if !line.hasSuffix(" ") { line += " " }
+            default:
+                if QuickLookRawHTML.blockTags.contains(name) { endLine() }
+                if name == "pre" { preformatted = !isEnd }
+            }
+            return nil
         }
 
         /// The offset after `</name …>`, or nil when it is not in `source`.
@@ -711,12 +840,12 @@ enum QuickLookRawHTML {
         }
     }
 
-    private static func pill(alt: String, source: String) -> String {
+    private static func pill(alt: String, source: String, kind: QuickLookMarkdownRenderer.MediaPillKind = .image) -> String {
         // The bytes of an embedded picture are no name for it.
         let name = source.lowercased().hasPrefix("data:") ? "" : source
         let label = [alt, name].map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
         guard !label.isEmpty || !source.isEmpty else { return "" }
-        return QuickLookMarkdownRenderer.mediaPill(escapedLabel: escape(label.joined(separator: " · ")))
+        return QuickLookMarkdownRenderer.mediaPill(escapedLabel: escape(label.joined(separator: " · ")), kind: kind)
     }
 
     /// The first value of each attribute in a tag, still escaped as written.

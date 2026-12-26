@@ -432,6 +432,36 @@
         return [el, title ? win.getComputedStyle(title).color : ''];
       });
 
+      // Measure rendered table column widths before mutating styles so docxHtml
+      // emits explicit <w:tblGrid> column widths instead of squashing columns equally.
+      each(box, 'table', function (table) {
+        var firstRow = table.querySelector('tr');
+        if (!firstRow) return;
+        var cells = Array.prototype.slice.call(firstRow.children).filter(function (c) {
+          return c.tagName === 'TH' || c.tagName === 'TD';
+        });
+        if (!cells.length) return;
+        var hasColspan = cells.some(function (c) {
+          return (parseInt(c.getAttribute('colspan') || '1', 10) || 1) > 1;
+        });
+        if (hasColspan) return;
+        var rawWidths = cells.map(function (c) {
+          return Math.max(24, c.getBoundingClientRect().width || 0);
+        });
+        var sum = rawWidths.reduce(function (a, b) { return a + b; }, 0);
+        if (!(sum > 0)) return;
+        var targetWidth = Math.min(sum, page.text);
+        var scale = targetWidth / sum;
+        each(table, ':scope > colgroup', function (cg) { cg.remove(); });
+        var colgroup = doc.createElement('colgroup');
+        rawWidths.forEach(function (w) {
+          var col = doc.createElement('col');
+          col.setAttribute('width', String(Math.max(16, Math.round(w * scale))));
+          colgroup.appendChild(col);
+        });
+        table.insertBefore(colgroup, table.firstChild);
+      });
+
       // Snapshot computed styles before mutating elements.
       var all = [box].concat(Array.prototype.slice.call(box.querySelectorAll('*'))).filter(function (el) {
         return el.namespaceURI !== SVG_NS && el.namespaceURI !== MATH_NS;
@@ -474,13 +504,27 @@
       each(box, 'table, .table-scroll', function (el) {
         el.setAttribute('data-ignore-width', '');
       });
-      // A document sent to someone else reaches neither the note's headings nor its files.
+      // Strip external local/app file links that cannot open outside MiaoYan,
+      // while keeping `#...` internal anchors so docxHtml emits native Word
+      // footnotes (`FootnoteReferenceRun`) and heading bookmarks (`InternalHyperlink`).
       each(box, 'a[href]', function (a) {
-        var href = a.getAttribute('href');
-        if (!/^[a-z][a-z0-9+.-]*:/i.test(href) || /^(file:|miaoyan-file:|miaoyan:\/\/attachment\/)/i.test(href)) a.removeAttribute('href');
+        var href = (a.getAttribute('href') || '').trim();
+        if (href.charAt(0) === '#') return;
+        if (!/^[a-z][a-z0-9+.-]*:/i.test(href) || /^(file:|miaoyan-file:|miaoyan:\/\/(attachment|goto)\/)/i.test(href)) {
+          a.removeAttribute('href');
+        }
       });
-      [box].concat(Array.prototype.slice.call(box.querySelectorAll('[class], [id], [data-line], [data-sourcepos], [data-mermaid], [target], [rel]'))).forEach(function (el) {
-        ['class', 'id', 'data-line', 'data-sourcepos', 'data-mermaid', 'target', 'rel'].forEach(function (k) {
+      var SEMANTIC_CLASSES = { footnotes: 1, 'footnote-ref': 1, 'footnote-backref': 1, 'footnote-item': 1 };
+      [box].concat(Array.prototype.slice.call(box.querySelectorAll('[class], [data-line], [data-sourcepos], [data-mermaid], [target], [rel]'))).forEach(function (el) {
+        if (el.hasAttribute('class')) {
+          var kept = (el.getAttribute('class') || '').split(/\s+/).filter(function (c) { return SEMANTIC_CLASSES[c]; });
+          if (kept.length) {
+            el.setAttribute('class', kept.join(' '));
+          } else {
+            el.removeAttribute('class');
+          }
+        }
+        ['data-line', 'data-sourcepos', 'data-mermaid', 'target', 'rel'].forEach(function (k) {
           el.removeAttribute(k);
         });
       });

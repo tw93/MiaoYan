@@ -251,7 +251,7 @@ extension PdfFinisher {
             let whole = wanted.count == fullLength(mark.text)
             var strict: [Candidate] = []
             var loose: [Candidate] = []
-            if wanted.count >= 2 {
+            if wanted.count >= 1 {
                 for pageIndex in lower...upper {
                     guard let page = pages[pageIndex] else { continue }
                     let units = texts[pageIndex]
@@ -259,6 +259,9 @@ extension PdfFinisher {
                     while let range = match(wanted, in: units, from: from) {
                         from = range.location + 1
                         let ownLine = headings && startsLine(range, in: units) && (!whole || endsLine(range, in: units))
+                        // Single-character headings (e.g. "# 序", "# 一") must stand on their own line
+                        // so they do not match the first matching character inside body prose.
+                        if wanted.count == 1, !ownLine { continue }
                         // Text is cheap to scan, a selection is not: measure at most 64 of each kind.
                         if ownLine ? strict.count >= 64 : loose.count >= 64 {
                             if ownLine || !headings { break }

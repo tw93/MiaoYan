@@ -111,8 +111,9 @@ final class WordExportController: NSObject {
     /// flattened, so dark-mode sessions still export clean black-on-white Word
     /// documents with light Mermaid/Markmap/code palettes.
     static func buildLightModeHTML(for note: Note, title: String) -> String {
-        let rawMarkdown = note.getPrettifiedContent()
-        let plainWikilinks = WikilinkEditing.flattenForExport(in: rawMarkdown)
+        note.ensureContentLoaded()
+        let rawBody = note.cleanMetaData(content: note.content.string)
+        let plainWikilinks = WikilinkEditing.flattenForExport(in: rawBody)
         let useGithubLineBreak = UserDefaultsManagement.editorLineBreak == "Github"
         let rendered =
             renderMarkdownHTML(

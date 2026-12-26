@@ -636,3 +636,286 @@ func renderEmptyTaskItems(in html: String) -> String {
 func transformGitHubAlerts(in html: String) -> String {
     RenderedBlocks.gitHubAlerts(in: html)
 }
+
+/// AST-based slide detection and rendering for MiaoYan PPT, built on the same
+/// `cmark-gfm` parser as the live preview so YAML frontmatter, GFM table rules
+/// (`|---|`), Setext underlines, and `---` inside code blocks are never
+/// mistaken for slide breaks, and every slide gets full MiaoYan syntax
+/// (GitHub alerts, `==highlight==`, footnotes, CJK emphasis, math, and
+/// uncorrupted code blocks).
+enum MarkdownSlides {
+    /// 1-based line numbers (relative to `body`, after frontmatter) of top-level
+    /// `---` thematic breaks in the cmark-gfm AST.
+    static func slideBreakLines(in body: String) -> [Int] {
+        guard body.contains("---") else { return [] }
+        cmark_gfm_core_extensions_ensure_registered()
+        let options = CMARK_OPT_SOURCEPOS | CMARK_OPT_FOOTNOTES | CMARK_OPT_STRIKETHROUGH_DOUBLE_TILDE
+        guard let parser = cmark_parser_new(options) else { return [] }
+        defer { cmark_parser_free(parser) }
+
+        for name in markdownExtensionNames {
+            if let ext = cmark_find_syntax_extension(name) {
+                cmark_parser_attach_syntax_extension(parser, ext)
+            }
+        }
+        cmark_parser_feed(parser, body, body.utf8.count)
+        guard let doc = cmark_parser_finish(parser) else { return [] }
+        defer { cmark_node_free(doc) }
+
+        let ns = body as NSString
+        var breaks: [Int] = []
+        var child = cmark_node_first_child(doc)
+        while let node = child {
+            if cmark_node_get_type(node) == CMARK_NODE_THEMATIC_BREAK {
+                let startLine = Int(cmark_node_get_start_line(node))
+                if startLine >= 1,
+                    let range = SourceLines.range(ofLine: startLine - 1, in: ns)
+                {
+                    let trimmed = ns.substring(with: range).trimmingCharacters(in: .whitespaces)
+                    if trimmed.hasPrefix("---"), trimmed.allSatisfy({ $0 == "-" || $0 == " " || $0 == "\t" }) {
+                        breaks.append(startLine)
+                    }
+                }
+            }
+            child = cmark_node_next(node)
+        }
+        return breaks
+    }
+
+    /// True only when the note body (after YAML frontmatter) contains at least
+    /// one top-level AST `---` slide separator.
+    static func hasSlideSeparators(in markdown: String) -> Bool {
+        !slideBreakLines(in: String(Frontmatter.body(of: markdown))).isEmpty
+    }
+
+    /// 0-based horizontal slide index holding UTF-16 `offset` in `markdown`.
+    static func slideIndex(forUTF16Offset offset: Int, in markdown: String) -> Int {
+        let ns = markdown as NSString
+        let clamped = min(max(offset, 0), ns.length)
+        let bufferLine = SourceLines.line(atOffset: clamped, in: ns)  // 0-based
+        let frontmatterLines = Frontmatter.lineCount(of: markdown)
+        let bodyLine = bufferLine - frontmatterLines + 1  // 1-based
+        guard bodyLine >= 1 else { return 0 }
+        let breaks = slideBreakLines(in: String(Frontmatter.body(of: markdown)))
+        return breaks.filter { $0 < bodyLine }.count
+    }
+
+    struct DeckHTML {
+        let slidesHTML: String
+        let inlineOptionsComment: String?
+    }
+
+    private static let slideCommentRegex = try? NSRegularExpression(
+        pattern: #"<!--\s*\.slide:\s*([\s\S]*?)\s*-->"#, options: [.caseInsensitive]
+    )
+    private static let safeDataAttrRegex = try? NSRegularExpression(
+        pattern: #"\b(data-[a-z0-9-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')"#, options: [.caseInsensitive]
+    )
+
+    /// Splits `markdown` at AST `---` breaks (and `--` vertical sub-breaks) and
+    /// renders each slide through `renderMarkdownHTML` for 100% syntax parity.
+    static func renderDeckHTML(
+        markdown: String,
+        useGithubLineBreak: Bool,
+        documentLanguage: String?,
+        postProcessSlideHTML: (String) -> String = { $0 }
+    ) -> DeckHTML {
+        let (bodyWithoutOptions, optionsComment) = extractLeadingOptionsComment(from: markdown)
+        let horizontalChunks = splitHorizontalSlides(bodyWithoutOptions)
+        var sections: [String] = []
+
+        for chunk in horizontalChunks {
+            let verticalChunks = splitVerticalSlides(chunk)
+            if verticalChunks.count == 1 {
+                sections.append(
+                    renderSingleSection(
+                        verticalChunks[0],
+                        useGithubLineBreak: useGithubLineBreak,
+                        documentLanguage: documentLanguage,
+                        postProcessSlideHTML: postProcessSlideHTML
+                    )
+                )
+            } else {
+                let inner = verticalChunks.map {
+                    renderSingleSection(
+                        $0,
+                        useGithubLineBreak: useGithubLineBreak,
+                        documentLanguage: documentLanguage,
+                        postProcessSlideHTML: postProcessSlideHTML
+                    )
+                }.joined(separator: "\n")
+                sections.append("<section>\n\(inner)\n</section>")
+            }
+        }
+
+        return DeckHTML(slidesHTML: sections.joined(separator: "\n"), inlineOptionsComment: optionsComment)
+    }
+
+    private static func extractLeadingOptionsComment(from markdown: String) -> (body: String, comment: String?) {
+        let trimmed = markdown.drop(while: \.isWhitespace)
+        guard trimmed.hasPrefix("<!--"),
+            let end = trimmed.range(of: "-->")
+        else { return (markdown, nil) }
+        let inner = trimmed[trimmed.index(trimmed.startIndex, offsetBy: 4)..<end.lowerBound]
+        // Only treat as Reveal options comment if it holds `key: value` lines and is not `.slide:`.
+        let innerTrimmed = inner.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !innerTrimmed.lowercased().hasPrefix(".slide:"), innerTrimmed.contains(":") else {
+            return (markdown, nil)
+        }
+        let comment = String(trimmed[..<end.upperBound])
+        let rest = String(trimmed[end.upperBound...]).trimmingCharacters(in: .newlines)
+        return (rest, comment)
+    }
+
+    private static func splitHorizontalSlides(_ body: String) -> [String] {
+        let breaks = Set(slideBreakLines(in: body))
+        guard !breaks.isEmpty else { return [body] }
+        let lines = body.components(separatedBy: "\n")
+        var chunks: [String] = []
+        var current: [String] = []
+        for (idx, line) in lines.enumerated() {
+            if breaks.contains(idx + 1) {
+                chunks.append(current.joined(separator: "\n"))
+                current.removeAll(keepingCapacity: true)
+            } else {
+                current.append(line)
+            }
+        }
+        chunks.append(current.joined(separator: "\n"))
+        return chunks
+    }
+
+    /// Splits a horizontal slide on standalone `--` vertical slide separators outside code blocks.
+    private static func splitVerticalSlides(_ slide: String) -> [String] {
+        let lines = slide.components(separatedBy: "\n")
+        var chunks: [String] = []
+        var current: [String] = []
+        var inFence = false
+        var fenceChar: Character = "`"
+        var fenceCount = 0
+
+        for line in lines {
+            let trimmed = line.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !inFence {
+                if trimmed.hasPrefix("```") || trimmed.hasPrefix("~~~") {
+                    let ch = trimmed.first ?? "`"
+                    let count = trimmed.prefix(while: { $0 == ch }).count
+                    if count >= 3 {
+                        inFence = true
+                        fenceChar = ch
+                        fenceCount = count
+                    }
+                } else if trimmed == "--" {
+                    chunks.append(current.joined(separator: "\n"))
+                    current.removeAll(keepingCapacity: true)
+                    continue
+                }
+            } else if trimmed.first == fenceChar {
+                let count = trimmed.prefix(while: { $0 == fenceChar }).count
+                if count >= fenceCount, trimmed.dropFirst(count).trimmingCharacters(in: .whitespaces).isEmpty {
+                    inFence = false
+                }
+            }
+            current.append(line)
+        }
+        chunks.append(current.joined(separator: "\n"))
+        return chunks
+    }
+
+    private static func renderSingleSection(
+        _ rawSlide: String,
+        useGithubLineBreak: Bool,
+        documentLanguage: String?,
+        postProcessSlideHTML: (String) -> String
+    ) -> String {
+        let (withoutAttrs, sectionAttrs) = extractSafeSlideAttributes(from: rawSlide)
+        let (slideBody, notesText) = splitSpeakerNotes(from: withoutAttrs)
+
+        let rendered =
+            renderMarkdownHTML(
+                markdown: slideBody,
+                useGithubLineBreak: useGithubLineBreak,
+                documentLanguage: documentLanguage
+            ) ?? ""
+        let processed = postProcessSlideHTML(rendered)
+        let notesHTML: String
+        if let notesText, !notesText.isEmpty {
+            let renderedNotes =
+                renderMarkdownHTML(
+                    markdown: notesText,
+                    useGithubLineBreak: useGithubLineBreak,
+                    documentLanguage: documentLanguage
+                ) ?? notesText
+            notesHTML = "\n<aside class=\"notes\">\(renderedNotes)</aside>"
+        } else {
+            notesHTML = ""
+        }
+        return "<section\(sectionAttrs)>\(processed)\(notesHTML)</section>"
+    }
+
+    private static func extractSafeSlideAttributes(from slide: String) -> (body: String, attributes: String) {
+        guard let commentRegex = slideCommentRegex, let attrRegex = safeDataAttrRegex else {
+            return (slide, "")
+        }
+        let ns = slide as NSString
+        let matches = commentRegex.matches(in: slide, range: NSRange(location: 0, length: ns.length))
+        guard !matches.isEmpty else { return (slide, "") }
+
+        var attrs: [String] = []
+        let mutable = NSMutableString(string: slide)
+        for match in matches.reversed() {
+            let attrBody = ns.substring(with: match.range(at: 1))
+            let attrNS = attrBody as NSString
+            for attrMatch in attrRegex.matches(in: attrBody, range: NSRange(location: 0, length: attrNS.length)) {
+                let name = attrNS.substring(with: attrMatch.range(at: 1)).lowercased()
+                let valueRange = attrMatch.range(at: 2).location != NSNotFound ? attrMatch.range(at: 2) : attrMatch.range(at: 3)
+                guard valueRange.location != NSNotFound else { continue }
+                let rawValue = attrNS.substring(with: valueRange)
+                let lowerVal = rawValue.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+                if lowerVal.hasPrefix("javascript:") || lowerVal.hasPrefix("data:text/html") { continue }
+                let escaped = rawValue.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "\"", with: "&quot;")
+                attrs.append(" \(name)=\"\(escaped)\"")
+            }
+            mutable.replaceCharacters(in: match.range, with: "")
+        }
+        return (mutable as String, attrs.reversed().joined())
+    }
+
+    private static func splitSpeakerNotes(from slide: String) -> (body: String, notes: String?) {
+        let lines = slide.components(separatedBy: "\n")
+        var inFence = false
+        var fenceChar: Character = "`"
+        var fenceCount = 0
+        for (index, line) in lines.enumerated() {
+            let trimmed = line.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !inFence {
+                if trimmed.hasPrefix("```") || trimmed.hasPrefix("~~~") {
+                    let ch = trimmed.first ?? "`"
+                    let count = trimmed.prefix(while: { $0 == ch }).count
+                    if count >= 3 {
+                        inFence = true
+                        fenceChar = ch
+                        fenceCount = count
+                    }
+                    continue
+                }
+                if trimmed == "Note:" || trimmed.hasPrefix("Note: ") || trimmed.hasPrefix("Note:\t") {
+                    let body = lines[..<index].joined(separator: "\n")
+                    let firstNoteLine = String(trimmed.dropFirst("Note:".count)).trimmingCharacters(in: .whitespaces)
+                    var noteLines: [String] = []
+                    if !firstNoteLine.isEmpty { noteLines.append(firstNoteLine) }
+                    if index + 1 < lines.count {
+                        noteLines.append(contentsOf: lines[(index + 1)...])
+                    }
+                    return (body, noteLines.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines))
+                }
+            } else if trimmed.first == fenceChar {
+                let count = trimmed.prefix(while: { $0 == fenceChar }).count
+                if count >= fenceCount, trimmed.dropFirst(count).trimmingCharacters(in: .whitespaces).isEmpty {
+                    inFence = false
+                }
+            }
+        }
+        return (slide, nil)
+    }
+}

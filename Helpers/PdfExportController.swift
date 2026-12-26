@@ -217,6 +217,24 @@ final class PdfExportController: NSObject {
         });
         """
 
+    /// Scales wide display equations down to fit the printable column width
+    /// so long KaTeX formulas never clip past the right paper margin.
+    static let fitWideMathScript = """
+        document.querySelectorAll('.katex-display').forEach(function(block) {
+            var inner = block.querySelector('.katex');
+            if (!inner) return;
+            var available = block.clientWidth || (document.getElementById('write') || document.body).clientWidth;
+            var needed = inner.scrollWidth;
+            if (available > 0 && needed > available + 1) {
+                var scale = Math.max(0.45, (available - 2) / needed);
+                inner.style.transformOrigin = 'left center';
+                inner.style.transform = 'scale(' + scale.toFixed(4) + ')';
+                inner.style.display = 'inline-block';
+                block.style.overflow = 'visible';
+            }
+        });
+        """
+
     /// Adds the print sheet and the title, and swaps lazy images back to their
     /// real files: the offscreen print view never scrolls, so a placeholder
     /// would print as a blank box. The sheet and the title go in as JSON
@@ -325,7 +343,7 @@ final class PdfExportController: NSObject {
             guard let self else { return }
             let ready = (result as? Bool) ?? false
             if ready || self.mediaWaitAttempts >= Self.mediaWaitMaxAttempts {
-                web.evaluateJavaScript(Self.hideUndrawnVideosScript + Self.markmapPaperScript) { [weak self] _, _ in
+                web.evaluateJavaScript(Self.hideUndrawnVideosScript + Self.markmapPaperScript + Self.fitWideMathScript) { [weak self] _, _ in
                     self?.extractHeadings()
                 }
             } else {

@@ -162,10 +162,10 @@ extension ViewController {
             // Scanning folders and extracting ZIP archives can be heavy;
             // keep both off the main thread.
             DispatchQueue.global(qos: .userInitiated).async {
-                let (archives, others) = ArchiveNoteImporter.partitionImportSelection(pickedUrls)
+                let selection = ArchiveNoteImporter.partitionImportSelection(pickedUrls)
                 var archiveResults: [ArchiveImportResult] = []
                 var archiveErrors: [Error] = []
-                for zipURL in archives {
+                for zipURL in selection.archives {
                     do {
                         let imported = try ArchiveNoteImporter.importArchive(at: zipURL, into: mainFolderURL)
                         archiveResults.append(imported)
@@ -173,7 +173,15 @@ extension ViewController {
                         archiveErrors.append(error)
                     }
                 }
-                let files = ViewController.collectImportableFiles(from: others, allowedExtensions: extensions)
+                for dirURL in selection.directories {
+                    do {
+                        let imported = try ArchiveNoteImporter.importDirectory(at: dirURL, into: mainFolderURL)
+                        archiveResults.append(imported)
+                    } catch {
+                        archiveErrors.append(error)
+                    }
+                }
+                let files = ViewController.collectImportableFiles(from: selection.others, allowedExtensions: extensions)
                 DispatchQueue.main.async {
                     for error in archiveErrors {
                         AppDelegate.trackError(error, context: "ArchiveNoteImporter.importArchive")

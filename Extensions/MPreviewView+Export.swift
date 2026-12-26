@@ -1,5 +1,6 @@
 import AppKit
 import Carbon.HIToolbox
+import MiaoYanCore
 import ObjectiveC.runtime
 import PDFKit
 import UniformTypeIdentifiers
@@ -381,16 +382,18 @@ extension MPreviewView {
     }
     // MARK: - Export Methods
     public func exportPdf() {
-        guard let (vc, note) = ExportHosts.target(), Self.claimExport(vc) else { return }
+        guard let (vc, note) = ExportHosts.target() else { return }
 
-        // Reveal.js-backed PPT export stays on createPDF: slide pagination is provided by reveal,
-        // and the snapshot API is exactly what captures each slide page.
+        // Reveal.js-backed PPT export must reload with `?print-pdf` so every
+        // slide prints onto its own page instead of collapsing into one slide.
         if UserDefaultsManagement.magicPPT || UserDefaultsManagement.isOnExportPPT {
-            vc.toastPersistent(message: "\(I18n.str("Exporting...")) 0%")
-            exportPdfViaSnapshot(note: note, viewController: vc)
+            UserDefaultsManagement.isOnExportPPT = true
+            load(note: note)
+            exportPPTOptimized(awaitingPrintPage: true)
             return
         }
 
+        guard Self.claimExport(vc) else { return }
         vc.toastPersistent(message: "\(I18n.str("Exporting...")) 0%")
         exportPdfViaPrintOperation(note: note, viewController: vc)
     }
@@ -591,73 +594,34 @@ extension MPreviewView {
         }
     }
 
-    public func exportImage() {
-        guard let (vc, note) = ExportHosts.target() else { return }
+    private static var activeImageExportController: ImageExportController?
 
-        performExport(viewController: vc) { [weak self] cleanup in
-            guard let self else {
-                cleanup()
+    /// Offscreen tiled PNG export: works directly from Edit, Split, or Preview
+    /// without flashing or resizing the main window, and stitches vertical tiles
+    /// so long notes never hit the 16,384px Metal texture limit.
+    public static func exportImageOffscreen() {
+        guard let (vc, note) = ExportHosts.target() else { return }
+        guard claimExport(vc) else { return }
+
+        vc.toastPersistent(message: "\(I18n.str("Exporting...")) 10%")
+        let title = note.getExportTitle()
+        let controller = ImageExportController(note: note, title: title, baseURL: HtmlManager.previewBundleURL(), host: vc)
+        activeImageExportController = controller
+        controller.run { data in
+            activeImageExportController = nil
+            vc.toastDismiss()
+            isExporting = false
+            exportStartTime = nil
+            guard let data else {
                 vc.toastExport(status: false)
                 return
             }
-
-            // Title at the top of the content, unless the note has its own.
-            let titleScript = Self.exportTitleScript(title: note.getExportTitle())
-
-            self.evaluateJavaScript(titleScript) { _, _ in
-                // Recalculate dimensions after title injection
-                self.getContentDimensions { height, width in
-                    let config = WKSnapshotConfiguration()
-                    config.rect = CGRect(x: 0, y: 0, width: width, height: height)
-                    config.afterScreenUpdates = true
-                    config.snapshotWidth = NSNumber(value: Double(width) * 2.0)
-                    let originalFrame = self.frame
-                    self.frame.size.height = height
-
-                    // Scroll to top and force layout recalculation before snapshot.
-                    // The list search's selected match would be drawn into the
-                    // image; it is put back after (`selectionRestoreScript`).
-                    let scrollScript = """
-                            (function() {
-                                window.__miaoyanExportSavedScrollY = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
-                                \(Self.selectionClearScript)
-                                window.scrollTo(0, 0);
-                                document.documentElement.scrollTop = 0;
-                                document.body.scrollTop = 0;
-                                document.body.offsetHeight; // Force layout
-                                return true;
-                            })();
-                        """
-                    self.evaluateJavaScript(scrollScript) { _, _ in
-                        // Wait for layout to stabilize after frame change
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                            self.takeSnapshot(with: config) { image, _ in
-                                self.frame = originalFrame
-
-                                // Cleanup: remove injected title and restore scroll position
-                                self.evaluateJavaScript(
-                                    """
-                                    var t = document.getElementById('export-generated-title'); if(t) t.remove();
-                                    if (typeof window.__miaoyanExportSavedScrollY === 'number') {
-                                        window.scrollTo(0, window.__miaoyanExportSavedScrollY);
-                                        delete window.__miaoyanExportSavedScrollY;
-                                    }
-                                    """ + Self.selectionRestoreScript,
-                                    completionHandler: nil)
-                                cleanup()
-                                vc.toastDismiss()
-
-                                if let image = image {
-                                    self.handleImageExportSuccess(image: image, note: note, viewController: vc)
-                                } else {
-                                    vc.toastExport(status: false)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+            saveToDownloadsWithFilename(data: data, extension: "png", filename: title, viewController: vc)
         }
+    }
+
+    public func exportImage() {
+        Self.exportImageOffscreen()
     }
 
     static let attachmentLinksOffScript = """
@@ -782,7 +746,9 @@ extension MPreviewView {
         // export layout (fixed width, padding, export CSS) is never chosen.
         UserDefaultsManagement.isOnExportHtml = true
         defer { UserDefaultsManagement.isOnExportHtml = false }
-        let markdown = note.getPrettifiedContent()
+        note.ensureContentLoaded()
+        let rawBody = note.cleanMetaData(content: note.content.string)
+        let markdown = WikilinkEditing.flattenForExport(in: rawBody)
         let css = HtmlManager.previewStyle(notePage: true)
         let useGithubLineBreak = UserDefaultsManagement.editorLineBreak == "Github"
         // A saved .html is opened from a file too, where YouTube shows Error
@@ -1161,7 +1127,7 @@ extension MPreviewView {
                 document.documentElement ? document.documentElement.scrollHeight : 0
             );
             var list = [];
-            root.querySelectorAll('h1, h2, h3').forEach(function(h) {
+            root.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach(function(h) {
                 var rect = h.getBoundingClientRect();
                 var text = (h.innerText || h.textContent || '').trim();
                 if (!text) return;
@@ -1233,5 +1199,349 @@ extension MPreviewView {
     private enum AssociatedKeys {
         static var preparedPPTExport: UInt8 = 0
         static var pdfExportController: UInt8 = 0
+    }
+}
+
+/// Captures a note as a 2x Retina PNG offscreen using vertical tiles so long
+/// notes never exceed WebKit's 16,384px Metal texture limit and the main
+/// window never flashes or resizes.
+@MainActor
+final class ImageExportController: NSObject {
+    private let note: Note
+    private let title: String
+    private let baseURL: URL
+    private weak var host: ExportHost?
+
+    private var window: NSWindow?
+    private var webView: WKWebView?
+    private var navigationDelegate: Delegate?
+    private var completion: ((Data?) -> Void)?
+    private var indexURL: URL?
+    private var timeoutWorkItem: DispatchWorkItem?
+    private var finished = false
+    private var hasLoaded = false
+    private var mediaWaitAttempts = 0
+
+    static let exportWidth: CGFloat = 860
+    static let maxTileHeight: CGFloat = 4096
+    static let maxDocumentHeight: CGFloat = 60_000
+    private static let exportScale: CGFloat = 2.0
+    private static let mediaWaitMaxAttempts = 80
+    private static let exportTimeout: TimeInterval = 30.0
+    static var loadLimit: TimeInterval = 12.0
+
+    init(note: Note, title: String, baseURL: URL, host: ExportHost?) {
+        self.note = note
+        self.title = title
+        self.baseURL = baseURL
+        self.host = host
+        super.init()
+    }
+
+    func run(completion: @escaping (Data?) -> Void) {
+        self.completion = completion
+        scheduleTimeout()
+        buildOffscreenWebView()
+        loadHTML()
+    }
+
+    private func scheduleTimeout() {
+        let item = DispatchWorkItem { [weak self] in
+            self?.finish(with: nil)
+        }
+        timeoutWorkItem = item
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.exportTimeout, execute: item)
+    }
+
+    private func buildOffscreenWebView() {
+        let userContent = WKUserContentController()
+        let config = WKWebViewConfiguration()
+        config.userContentController = userContent
+        config.websiteDataStore = WKWebsiteDataStore.default()
+        config.suppressesIncrementalRendering = false
+        let prefs = WKWebpagePreferences()
+        prefs.allowsContentJavaScript = true
+        config.defaultWebpagePreferences = prefs
+        LocalMediaSchemeHandler.install(on: config)
+
+        let frame = NSRect(origin: .zero, size: NSSize(width: Self.exportWidth, height: 1200))
+        let web = WKWebView(frame: frame, configuration: config)
+        web.setValue(false, forKey: "drawsBackground")
+        let isDark = UserDataService.instance.isDark
+        web.appearance = NSAppearance(named: isDark ? .darkAqua : .aqua)
+        let delegate = Delegate(owner: self)
+        web.navigationDelegate = delegate
+        self.navigationDelegate = delegate
+        self.webView = web
+
+        let win = NSWindow(
+            contentRect: frame,
+            styleMask: [.borderless],
+            backing: .buffered,
+            defer: false
+        )
+        win.appearance = NSAppearance(named: isDark ? .darkAqua : .aqua)
+        win.isReleasedWhenClosed = false
+        win.alphaValue = 0
+        win.isOpaque = false
+        win.backgroundColor = .clear
+        win.contentView = web
+        win.orderFrontRegardless()
+        self.window = win
+    }
+
+    private func loadHTML() {
+        _ = HtmlManager.ensurePreviewResourcesAvailable()
+        let rendered =
+            MPreviewView.previewHTML(
+                markdown: note.getPrettifiedContent(),
+                useGithubLineBreak: UserDefaultsManagement.editorLineBreak == "Github",
+                imagesStorage: note.project.url) ?? ""
+        let css = HtmlManager.previewStyle(notePage: true)
+        let html = (try? HtmlManager.htmlFromTemplate(rendered, css: css, currentName: title, forceLightMode: false, notePage: true)) ?? ""
+        guard html.count > 50 else {
+            finish(with: nil)
+            return
+        }
+        let url = baseURL.appendingPathComponent("image-export-\(UUID().uuidString).html")
+        do {
+            try html.write(to: url, atomically: true, encoding: .utf8)
+        } catch {
+            finish(with: nil)
+            return
+        }
+        indexURL = url
+        webView?.loadFileURL(url, allowingReadAccessTo: baseURL)
+        if let webView {
+            StalledExportLoad.watch(webView, after: Self.loadLimit, keepsImages: true) { [weak self] in
+                self?.didFinishNavigation()
+            }
+        }
+    }
+
+    fileprivate func didFinishNavigation() {
+        guard !finished, !hasLoaded else { return }
+        hasLoaded = true
+        host?.toastUpdate(message: "\(I18n.str("Exporting...")) 30%")
+        Task { @MainActor [weak self] in
+            guard let self, !self.finished, let web = self.webView else { return }
+            _ = await VideoPoster.swap(in: web) { LocalMediaSchemeHandler.file(for: $0) }
+            guard !self.finished else { return }
+            self.injectStylesAndWait()
+        }
+    }
+
+    fileprivate func didFailNavigation() {
+        finish(with: nil)
+    }
+
+    private func injectStylesAndWait() {
+        guard !finished, let web = webView else {
+            finish(with: nil)
+            return
+        }
+        let isDark = UserDataService.instance.isDark
+        let baseCSS = isDark ? HtmlManager.darkModeExportCSS() : HtmlManager.lightModeExportCSS()
+        let trimmedBase = baseCSS.trimmingCharacters(in: .whitespacesAndNewlines).dropLast()
+        let extraCSS = """
+            #write {
+                max-width: 760px !important;
+                width: 100% !important;
+                margin: 0 auto !important;
+                padding: 32px 44px 40px !important;
+                box-sizing: border-box !important;
+            }
+            html, body {
+                overflow-x: hidden !important;
+            }
+            .toc-hover-trigger, .toc-pin-btn, #toc-red-dot-hint, .footnote-popover, .toc-nav, .heading-anchor {
+                display: none !important;
+                pointer-events: none !important;
+            }
+            .table-scroll { overflow: visible !important; }
+            .heti table { min-width: 0 !important; width: 100% !important; table-layout: fixed !important; }
+            """
+        let sheet = "\(trimmedBase)\n\(extraCSS)\n}\n"
+        let setupScript = """
+            (function() {
+                var style = document.createElement('style');
+                style.id = 'miaoyan-image-export-style';
+                style.textContent = \(HtmlManager.jsStringLiteral(sheet));
+                document.head.appendChild(style);
+                \(HtmlManager.unlazyImagesScript)
+                \(MPreviewView.exportTitleScript(title: title))
+                void document.body.offsetHeight;
+                return true;
+            })();
+            """
+        web.evaluateJavaScript(setupScript) { [weak self] _, _ in
+            self?.waitForMedia()
+        }
+    }
+
+    private func waitForMedia() {
+        guard !finished, let web = webView else {
+            finish(with: nil)
+            return
+        }
+        web.evaluateJavaScript(PdfExportController.mediaReadyScript) { [weak self] result, _ in
+            guard let self, !self.finished else { return }
+            let ready = (result as? Bool) == true
+            if ready || self.mediaWaitAttempts >= Self.mediaWaitMaxAttempts {
+                self.host?.toastUpdate(message: "\(I18n.str("Exporting...")) 75%")
+                web.evaluateJavaScript("(function() { \(HtmlManager.clearLoadingLookScript) \(PdfExportController.hideUndrawnVideosScript) return true; })()") { [weak self] _, _ in
+                    self?.captureTiledPNG()
+                }
+            } else {
+                self.mediaWaitAttempts += 1
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { [weak self] in
+                    self?.waitForMedia()
+                }
+            }
+        }
+    }
+
+    private func captureTiledPNG() {
+        guard !finished, let web = webView, let win = window else {
+            finish(with: nil)
+            return
+        }
+        Task { @MainActor [weak self] in
+            guard let self, !self.finished else { return }
+            let heightJS = "(function(){var b=document.body,e=document.documentElement;return Math.ceil(Math.max(b.scrollHeight,b.offsetHeight,e.scrollHeight,e.offsetHeight));})()"
+            let rawHeight = (try? await web.evaluateJavaScript(heightJS)) as? NSNumber
+            let totalHeight = min(Self.maxDocumentHeight, max(1, CGFloat(rawHeight?.doubleValue ?? 0)))
+            let width = Self.exportWidth
+            let viewportHeight = min(totalHeight, Self.maxTileHeight)
+
+            let viewportSize = NSSize(width: width, height: viewportHeight)
+            win.setContentSize(viewportSize)
+            web.frame = NSRect(origin: .zero, size: viewportSize)
+            try? await Task.sleep(nanoseconds: 120_000_000)
+            guard !self.finished else { return }
+
+            let pixelWidth = Int((width * Self.exportScale).rounded())
+            let pixelHeight = Int((totalHeight * Self.exportScale).rounded())
+            guard pixelWidth > 0, pixelHeight > 0 else {
+                self.finish(with: nil)
+                return
+            }
+
+            var tiles: [CaptureTile] = []
+            var offsetY: CGFloat = 0
+            while offsetY < totalHeight {
+                guard !self.finished else { return }
+                let tileHeight = min(Self.maxTileHeight, totalHeight - offsetY)
+                let scrollJS = "(function(){ window.scrollTo(0, \(Double(offsetY))); void document.body.offsetHeight; return window.scrollY || document.documentElement.scrollTop || 0; })()"
+                let actualYNum = (try? await web.evaluateJavaScript(scrollJS)) as? NSNumber
+                let actualY = CGFloat(actualYNum?.doubleValue ?? Double(offsetY))
+                try? await Task.sleep(nanoseconds: 80_000_000)
+
+                let config = WKSnapshotConfiguration()
+                config.rect = CGRect(x: 0, y: max(0, offsetY - actualY), width: width, height: tileHeight)
+                config.afterScreenUpdates = true
+                config.snapshotWidth = NSNumber(value: Double(width * Self.exportScale))
+
+                let snapshot: NSImage? = await withCheckedContinuation { continuation in
+                    web.takeSnapshot(with: config) { image, _ in
+                        continuation.resume(returning: image)
+                    }
+                }
+                guard let nsImage = snapshot,
+                    let cgImage = nsImage.cgImage(forProposedRect: nil, context: nil, hints: nil)
+                else {
+                    self.finish(with: nil)
+                    return
+                }
+                tiles.append(CaptureTile(offsetY: offsetY, tileHeight: tileHeight, image: cgImage))
+                offsetY += tileHeight
+            }
+
+            self.host?.toastUpdate(message: "\(I18n.str("Exporting...")) 95%")
+            let scale = Self.exportScale
+            let pngData = await Task.detached(priority: .userInitiated) {
+                Self.stitchPNG(tiles: tiles, pixelWidth: pixelWidth, pixelHeight: pixelHeight, totalHeight: totalHeight, scale: scale)
+            }.value
+            self.finish(with: pngData)
+        }
+    }
+
+    struct CaptureTile: @unchecked Sendable {
+        let offsetY: CGFloat
+        let tileHeight: CGFloat
+        let image: CGImage
+    }
+
+    nonisolated static func stitchPNG(
+        tiles: [CaptureTile],
+        pixelWidth: Int,
+        pixelHeight: Int,
+        totalHeight: CGFloat,
+        scale: CGFloat
+    ) -> Data? {
+        guard let colorSpace = CGColorSpace(name: CGColorSpace.sRGB),
+            let context = CGContext(
+                data: nil,
+                width: pixelWidth,
+                height: pixelHeight,
+                bitsPerComponent: 8,
+                bytesPerRow: 0,
+                space: colorSpace,
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            )
+        else { return nil }
+
+        for tile in tiles {
+            let drawY = (totalHeight - tile.offsetY - tile.tileHeight) * scale
+            let drawHeight = tile.tileHeight * scale
+            let rect = CGRect(x: 0, y: drawY, width: CGFloat(pixelWidth), height: drawHeight)
+            context.draw(tile.image, in: rect)
+        }
+        guard let stitched = context.makeImage() else { return nil }
+        let rep = NSBitmapImageRep(cgImage: stitched)
+        return rep.representation(using: .png, properties: [:])
+    }
+
+    private func finish(with data: Data?) {
+        guard !finished else { return }
+        finished = true
+        timeoutWorkItem?.cancel()
+        timeoutWorkItem = nil
+        teardown()
+        let callback = completion
+        completion = nil
+        callback?(data)
+    }
+
+    private func teardown() {
+        webView?.stopLoading()
+        webView?.navigationDelegate = nil
+        window?.orderOut(nil)
+        window?.contentView = nil
+        window = nil
+        webView = nil
+        navigationDelegate = nil
+        if let url = indexURL {
+            try? FileManager.default.removeItem(at: url)
+            indexURL = nil
+        }
+    }
+
+    private final class Delegate: NSObject, WKNavigationDelegate {
+        weak var owner: ImageExportController?
+        init(owner: ImageExportController) { self.owner = owner }
+
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            Task { @MainActor [weak owner] in owner?.didFinishNavigation() }
+        }
+        func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+            Task { @MainActor [weak owner] in owner?.didFailNavigation() }
+        }
+        func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+            Task { @MainActor [weak owner] in owner?.didFailNavigation() }
+        }
+        func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+            Task { @MainActor [weak owner] in owner?.didFailNavigation() }
+        }
     }
 }

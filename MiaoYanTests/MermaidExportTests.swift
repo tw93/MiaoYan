@@ -1592,6 +1592,85 @@ final class MermaidExportTests: XCTestCase {
         let answered = try await webView.evaluateJavaScript("document.body.innerText.trim()") as? String
         XCTAssertEqual(answered, "x")
     }
+
+    @MainActor
+    func testWordExportPreservesFootnotesTableGridAndFlattensWikilinks() async throws {
+        let md = """
+            # Report
+
+            See [[Architecture|the design]] and note[^1].
+
+            | Feature | Implementation Notes |
+            | --- | --- |
+            | Fast | Native CMarkGFM + SQLite |
+
+            [^1]: Footnote body text.
+            """
+        let exported = await runWordExport(try wordNote(md))
+        let folder = tempDirectory.appendingPathComponent("docx-fn-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let file = folder.appendingPathComponent("note.docx")
+        try XCTUnwrap(exported).write(to: file)
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/unzip")
+        process.arguments = ["-qq", file.path, "-d", folder.path]
+        try process.run()
+        process.waitUntilExit()
+
+        let docXML = try String(contentsOf: folder.appendingPathComponent("word/document.xml"), encoding: .utf8)
+        XCTAssertTrue(docXML.contains("the design"), docXML)
+        XCTAssertFalse(docXML.contains("miaoyan://goto/"), docXML)
+        XCTAssertTrue(docXML.contains("<w:tblGrid>"), docXML)
+        XCTAssertTrue(docXML.contains("<w:gridCol"), docXML)
+        XCTAssertTrue(docXML.contains("footnoteReference"), docXML)
+        let footnotesURL = folder.appendingPathComponent("word/footnotes.xml")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: footnotesURL.path))
+        let footnotesXML = try String(contentsOf: footnotesURL, encoding: .utf8)
+        XCTAssertTrue(footnotesXML.contains("Footnote body text."), footnotesXML)
+    }
+
+    func testMarkdownSlidesASTDetectionRenderingAndTiledPNGStitching() throws {
+        XCTAssertFalse(MarkdownSlides.hasSlideSeparators(in: "---\ntitle: Note\n---\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n\n```\n---\n```"))
+        let deckMarkdown = """
+            ---
+            title: Launch
+            ---
+            # Slide 1
+
+            ==Highlight== and > [!TIP]
+
+            Note: Say hello.
+
+            ---
+            <!-- .slide: data-background-color="#1E1D1B" onclick="alert(1)" -->
+            # Slide 2
+
+            --
+
+            ## Vertical 2.1
+            """
+        XCTAssertTrue(MarkdownSlides.hasSlideSeparators(in: deckMarkdown))
+        let deck = MarkdownSlides.renderDeckHTML(markdown: deckMarkdown, useGithubLineBreak: false, documentLanguage: "zh")
+        XCTAssertTrue(deck.slidesHTML.contains("<mark>Highlight</mark>"), deck.slidesHTML)
+        XCTAssertTrue(deck.slidesHTML.contains("<aside class=\"notes\">"), deck.slidesHTML)
+        XCTAssertTrue(deck.slidesHTML.contains("data-background-color=\"#1E1D1B\""), deck.slidesHTML)
+        XCTAssertFalse(deck.slidesHTML.contains("onclick"), deck.slidesHTML)
+        XCTAssertGreaterThanOrEqual(deck.slidesHTML.components(separatedBy: "<section").count - 1, 4)
+
+        let tileRep = try XCTUnwrap(
+            NSBitmapImageRep(
+                bitmapDataPlanes: nil, pixelsWide: 20, pixelsHigh: 10, bitsPerSample: 8, samplesPerPixel: 4,
+                hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+        let tileImg = try XCTUnwrap(tileRep.cgImage)
+        let tiles = [
+            ImageExportController.CaptureTile(offsetY: 0, tileHeight: 5, image: tileImg),
+            ImageExportController.CaptureTile(offsetY: 5, tileHeight: 5, image: tileImg),
+        ]
+        let png = try XCTUnwrap(ImageExportController.stitchPNG(tiles: tiles, pixelWidth: 20, pixelHeight: 20, totalHeight: 10, scale: 2.0))
+        let stitchedRep = try XCTUnwrap(NSBitmapImageRep(data: png))
+        XCTAssertEqual(stitchedRep.pixelsWide, 20)
+        XCTAssertEqual(stitchedRep.pixelsHigh, 20)
+    }
 }
 
 @available(macOS 12.0, *)

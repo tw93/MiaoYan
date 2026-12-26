@@ -209,10 +209,14 @@ final class ArchiveNoteImporterTests: XCTestCase {
         let result = try ArchiveNoteImporter.importArchive(at: zipURL, into: destLibrary)
         XCTAssertEqual(result.source, .notion)
         XCTAssertEqual(result.destinationFolder.lastPathComponent, "Work")
-        XCTAssertEqual(result.noteCount, 3)
+        XCTAssertEqual(result.noteCount, 4)
         XCTAssertEqual(result.imageCount, 1)
         XCTAssertEqual(result.attachmentCount, 1)
         XCTAssertEqual(result.csvCount, 1)
+
+        let generatedTable = result.destinationFolder.appendingPathComponent("Tasks.md")
+        let tableText = try String(contentsOf: generatedTable, encoding: .utf8)
+        XCTAssertTrue(tableText.contains("| Name | Status |\n| --- | --- |\n| Ship | Done |"), tableText)
 
         let importedPlan = result.destinationFolder.appendingPathComponent("Weekly Plan.md")
         let planText = try String(contentsOf: importedPlan, encoding: .utf8)
@@ -613,5 +617,54 @@ final class ArchiveNoteImporterTests: XCTestCase {
         wikilinks.rebuildFromAllNotes(in: storage)
         await wikilinks.waitForRebuild()
         XCTAssertTrue(wikilinks.getBacklinks(for: "Roadmap").contains("Overview"))
+    }
+
+    func testImportDirectoryTextBundleEmbedsFragmentsAndPreservesTimestamps() throws {
+        let workDir = try makeTempDir()
+        let srcDir = workDir.appendingPathComponent("Vault", isDirectory: true)
+        let subDir = srcDir.appendingPathComponent("Guides", isDirectory: true)
+        let bundleDir = srcDir.appendingPathComponent("Bear Note.textbundle", isDirectory: true)
+        let assetsDir = bundleDir.appendingPathComponent("assets", isDirectory: true)
+        let destLibrary = workDir.appendingPathComponent("Library", isDirectory: true)
+        for dir in [subDir, assetsDir, destLibrary] {
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        }
+
+        let pastDate = Date(timeIntervalSince1970: 1_700_000_000)
+        let guideURL = subDir.appendingPathComponent("Intro.md")
+        let uuid = "1234567890abcdef1234567890abcdef"
+        try "See ![[spec.pdf]] and [Details](Target%20\(uuid).md#section-2)".write(to: guideURL, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.modificationDate: pastDate], ofItemAtPath: guideURL.path)
+        try Data("%PDF-1.4".utf8).write(to: subDir.appendingPathComponent("spec.pdf"))
+        try "# Target".write(to: subDir.appendingPathComponent("Target \(uuid).md"), atomically: true, encoding: .utf8)
+
+        try "{\"type\":\"net.daringfireball.markdown\"}".write(to: bundleDir.appendingPathComponent("info.json"), atomically: true, encoding: .utf8)
+        try "# Bear Body\n\n![Pic](assets/pic.png)".write(to: bundleDir.appendingPathComponent("text.markdown"), atomically: true, encoding: .utf8)
+        try Data([0x89, 0x50, 0x4E, 0x47]).write(to: assetsDir.appendingPathComponent("pic.png"))
+
+        let result = try ArchiveNoteImporter.importDirectory(at: srcDir, into: destLibrary)
+        XCTAssertEqual(result.noteCount, 3)
+
+        let importedGuide = result.destinationFolder.appendingPathComponent("Guides/Intro.md")
+        let guideText = try String(contentsOf: importedGuide, encoding: .utf8)
+        XCTAssertTrue(guideText.contains("[spec.pdf](spec.pdf)"), guideText)
+        XCTAssertTrue(guideText.contains("[[Target#section-2|Details]]"), guideText)
+
+        let attrs = try FileManager.default.attributesOfItem(atPath: importedGuide.path)
+        let mtime = try XCTUnwrap(attrs[.modificationDate] as? Date)
+        XCTAssertEqual(mtime.timeIntervalSince1970, pastDate.timeIntervalSince1970, accuracy: 2.0)
+
+        let bearNote = result.destinationFolder.appendingPathComponent("Bear Note.md")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: bearNote.path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: result.destinationFolder.appendingPathComponent("info.json").path))
+
+        let bear2bk = workDir.appendingPathComponent("backup.bear2bk")
+        let textpack = workDir.appendingPathComponent("note.textpack")
+        try Data().write(to: bear2bk)
+        try Data().write(to: textpack)
+        let selection = ArchiveNoteImporter.partitionImportSelection([bear2bk, textpack, srcDir, guideURL])
+        XCTAssertEqual(selection.archives.count, 2)
+        XCTAssertEqual(selection.directories.count, 1)
+        XCTAssertEqual(selection.others.count, 1)
     }
 }

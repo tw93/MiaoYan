@@ -354,4 +354,20 @@ final class PdfFinisherTests: XCTestCase {
         let overflowRange = "1 beginbfrange\n<00000000><ffffffff><2f00>\nendbfrange"
         XCTAssertNil(PdfTextRepair.rewrite(overflowRange, using: lookup), "out-of-BMP bfrange bounds must not overflow or expand")
     }
+
+    func testSingleCharacterHeadingMatchesItsOwnLineNotBodyProse() throws {
+        let data = try pdf([
+            [
+                Line(text: "这一段讲的是序言的背景介绍。", size: 11, y: 760),
+                Line(text: "序", size: 22, y: 600),
+                Line(text: "正文第一段。", size: 11, y: 560),
+                Line(text: "一", size: 20, y: 400),
+            ]
+        ])
+        let found = try places(data, [("序", 240), ("一", 440)], total: 1000)
+        XCTAssertEqual(found.map(\.page), [0, 0])
+        XCTAssertTrue((600...640).contains(found[0].y), "Expected heading 序 around y=600, got \(found[0].y)")
+        XCTAssertTrue((400...440).contains(found[1].y), "Expected heading 一 around y=400, got \(found[1].y)")
+        XCTAssertTrue(MPreviewView.pdfHeadingExtractionScript.contains("h1, h2, h3, h4, h5, h6"))
+    }
 }

@@ -724,7 +724,7 @@ extension ViewController {
             return false
         }
         let content = note.content.string
-        if content.contains("---") {
+        if MarkdownSlides.hasSlideSeparators(in: content) {
             return true
         }
         if needToast {
@@ -806,13 +806,8 @@ extension ViewController {
     }
 
     func handlePPTAutoTransition() {
-        // Get cursor position and auto-navigate
-        let range = editArea.selectedRange
-        // If selectedIndex > editArea.string.count(), use string.count() value
-        // If final calculation is negative, use 0
-        let selectedIndex = max(min(range.location, editArea.string.count) - 1, 0)
-        let beforeString = editArea.string[..<selectedIndex]
-        let hrCount = beforeString.components(separatedBy: "---").count
+        let range = editArea.selectedRange()
+        let slideIdx = MarkdownSlides.slideIndex(forUTF16Offset: range.location, in: editArea.string)
 
         // Both auto-slide and focus need the bundle navigation to be live
         // first. Previously these were two parallel asyncAfter timers
@@ -820,14 +815,15 @@ extension ViewController {
         // webview focused but on the wrong slide for ~700ms.
         editArea.markdownView?.runWhenPreviewReady { [weak self] in
             guard let self else { return }
-            if UserDefaultsManagement.previewLocation == "Editing", hrCount > 1 {
-                self.editArea.markdownView?.slideTo(index: hrCount - 1)
+            if UserDefaultsManagement.previewLocation == "Editing", slideIdx > 0 {
+                self.editArea.markdownView?.slideTo(index: slideIdx)
             }
             NSApp.mainWindow?.makeFirstResponder(self.editArea.markdownView)
         }
     }
 
     func disableMiaoYanPPT() {
+        editArea.markdownView?.closeSpeakerNotesWindow()
         // Clear magicPPT flag FIRST to allow disablePreview to work properly
         sessionMagicPPTMode = false
 
