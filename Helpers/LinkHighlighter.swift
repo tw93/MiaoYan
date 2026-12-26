@@ -37,7 +37,6 @@ enum LinkHighlighter {
         var tokens: [String] = []
         tokens.append(contentsOf: parsed.textTerms)
         tokens.append(contentsOf: parsed.tags.map { "#\($0)" })
-        tokens.append(contentsOf: parsed.tags)
 
         let pattern: String
         let unique = Array(Set(tokens.filter { !$0.isEmpty })).sorted { $0.count > $1.count }

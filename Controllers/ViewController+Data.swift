@@ -254,7 +254,7 @@ extension ViewController {
         let scoped = storage.noteList.filter {
             isInScope(note: $0, projects: searchParams.projects, type: searchParams.type)
         }
-        let terms = searchParams.filter.split(separator: " ").map(String.init)
+        let terms = NoteSearchQuery.tokenize(searchParams.originalFilter)
 
         guard !terms.isEmpty else {
             let results = scoped.map { NoteSearchResult(note: $0, priority: 0, modifiedAt: $0.modifiedLocalAt) }
@@ -265,23 +265,38 @@ extension ViewController {
         // Only a note whose title leaves the query open needs its body, and
         // only a loaded one hands over its in-memory text; the rest are read
         // from disk by the background matcher.
-        let hasStructured = NoteSearchQuery.parse(terms: terms).hasStructuredFilters
-        let lowerTerms = terms.map { $0.lowercased() }
+        let parsedQuery = NoteSearchQuery.parse(terms: terms)
+        let hasStructured = parsedQuery.hasStructuredFilters
+        let lowerTerms = parsedQuery.textTerms
+        let rootPath = storage.getMainProject().url.resolvingSymlinksInPath().path
         let candidates = scoped.enumerated().map { index, note in
             let title = note.searchTitle
             let needsBody = hasStructured || !lowerTerms.allSatisfy { title.contains($0) }
+            let resolvedFolder = note.project.url.resolvingSymlinksInPath().path
+            let relFolder: String
+            if resolvedFolder.hasPrefix(rootPath + "/") {
+                relFolder = String(resolvedFolder.dropFirst(rootPath.count + 1))
+            } else {
+                relFolder = note.project.label
+            }
             return NoteSearchCandidate(
                 index: index,
                 title: title,
                 url: note.url,
-                loadedText: needsBody && note.isContentLoaded ? note.content.string : nil
+                loadedText: needsBody && note.isContentLoaded ? note.content.string : nil,
+                folderPath: relFolder
             )
         }
         let cancellation = SearchCancellation(operation)
+        let rawQuery = searchParams.originalFilter
+        let usePersistentIndex = scoped.count >= 120 && ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil
 
         Task { @MainActor [weak self] in
             let matches = await Task.detached(priority: .userInitiated) {
-                NoteContentMatcher.match(candidates, terms: terms, limit: .max, isCancelled: { cancellation.isCancelled })
+                if usePersistentIndex, let indexed = Self.searchWithSQLiteIndex(candidates: candidates, query: rawQuery, isCancelled: { cancellation.isCancelled }) {
+                    return indexed
+                }
+                return NoteContentMatcher.match(candidates, terms: terms, limit: .max, isCancelled: { cancellation.isCancelled })
             }.value
 
             guard let self, !operation.isCancelled else {
@@ -292,6 +307,73 @@ extension ViewController {
                 NoteSearchResult(note: scoped[$0.index], priority: $0.priority, modifiedAt: scoped[$0.index].modifiedLocalAt)
             }
             self.finishSearch(results: results, searchParams: searchParams, isSearch: isSearch, operation: operation, completion: completion)
+        }
+    }
+
+    nonisolated private static let sharedSearchIndex: NoteSearchIndex = {
+        let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first
+        let dbURL = caches?.appendingPathComponent("com.tw93.miaoyan/search-index.sqlite")
+        return NoteSearchIndex(databaseURL: dbURL)
+    }()
+
+    nonisolated private static func searchWithSQLiteIndex(
+        candidates: [NoteSearchCandidate],
+        query: String,
+        isCancelled: () -> Bool
+    ) -> [(index: Int, priority: Int)]? {
+        let index = sharedSearchIndex
+        guard index.isAvailable else { return nil }
+        var pathToCandidate: [String: NoteSearchCandidate] = [:]
+        pathToCandidate.reserveCapacity(candidates.count)
+        var stamps: [NoteSearchIndex.FileStamp] = []
+        stamps.reserveCapacity(candidates.count)
+
+        for c in candidates {
+            if isCancelled() { return [] }
+            let path = c.url.resolvingSymlinksInPath().path
+            pathToCandidate[path] = c
+            if let loaded = c.loadedText {
+                // Keep loaded (possibly edited in memory) notes fresh immediately.
+                index.upsert(
+                    NoteSearchIndex.Document(
+                        path: path,
+                        folder: c.folderPath,
+                        title: c.title,
+                        body: loaded,
+                        mtime: Date().timeIntervalSince1970,
+                        size: Int64(loaded.utf8.count)))
+                continue
+            }
+            if NoteText.isOnlineOnly(c.url) {
+                stamps.append(NoteSearchIndex.FileStamp(path: path, mtime: 0, size: 0))
+            } else if let vals = try? c.url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey]) {
+                stamps.append(
+                    NoteSearchIndex.FileStamp(
+                        path: path,
+                        mtime: vals.contentModificationDate?.timeIntervalSince1970 ?? 0,
+                        size: Int64(vals.fileSize ?? 0)))
+            }
+        }
+        if isCancelled() { return [] }
+
+        index.sync(stamps: stamps) { path in
+            guard let c = pathToCandidate[path] else { return nil }
+            let body = NoteText.readDownloaded(c.url) ?? ""
+            let vals = try? c.url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey])
+            return NoteSearchIndex.Document(
+                path: path,
+                folder: c.folderPath,
+                title: c.title,
+                body: body,
+                mtime: vals?.contentModificationDate?.timeIntervalSince1970 ?? 0,
+                size: Int64(vals?.fileSize ?? body.utf8.count))
+        }
+        if isCancelled() { return [] }
+
+        let allowed = Set(pathToCandidate.keys)
+        let hits = index.search(query: query, allowedPaths: allowed, limit: .max)
+        return hits.compactMap { hit in
+            pathToCandidate[hit.path].map { (index: $0.index, priority: hit.priority) }
         }
     }
 

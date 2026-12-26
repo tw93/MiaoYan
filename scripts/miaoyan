@@ -26,8 +26,11 @@ cmd_help() {
     printf "  miao <command> [options]\n"
     echo
     printf "${BLUE}COMMANDS${NC}\n"
-    printf "  ${GREEN}%-24s${NC} %s\n" "list [folder]" "List top-level folders, or markdown in folder"
-    printf "  ${GREEN}%-24s${NC} %s\n" "search <query>" "Search notes in terminal"
+    printf "  ${GREEN}%-24s${NC} %s\n" "list [folder] [--json]" "List top-level folders, or markdown in folder"
+    printf "  ${GREEN}%-24s${NC} %s\n" "search <query> [--json]" "Search notes (supports multi-word, #tag, todo:)"
+    printf "  ${GREEN}%-24s${NC} %s\n" "tags [--json]" "List tags across the library"
+    printf "  ${GREEN}%-24s${NC} %s\n" "todos [--json]" "List open tasks (- [ ]) across the library"
+    printf "  ${GREEN}%-24s${NC} %s\n" "backlinks <title>" "Find notes linking to [[title]]"
     printf "  ${GREEN}%-24s${NC} %s\n" "open <title|path>" "Open note or folder"
     printf "  ${GREEN}%-24s${NC} %s\n" "cat <title|path>" "Print note content"
     printf "  ${GREEN}%-24s${NC} %s\n" "new <title> [text]" "Create new note"
@@ -133,13 +136,40 @@ find_notes() {
     find -L "$NOTES_PATH" -mindepth 1 \( -name ".*" -o -name "Trash" \) -prune -o -type f -name "*.md" "$@" 2>/dev/null || true
 }
 
-# Find note file by title (searches recursively, excludes Trash)
+# JSON-escape a single line without needing python3 or jq
+json_escape() {
+    local s="$1"
+    s="${s//\\/\\\\}"
+    s="${s//\"/\\\"}"
+    s="${s//$'\t'/\\t}"
+    s="${s//$'\r'/}"
+    printf '"%s"' "$s"
+}
+
+emit_json_array() {
+    local first=1 line
+    printf '['
+    while IFS= read -r line; do
+        [[ -z "$line" ]] && continue
+        if [[ "$first" -eq 0 ]]; then printf ','; fi
+        first=0
+        json_escape "$line"
+    done
+    printf ']\n'
+}
+
+# Find note file by title (searches recursively, excludes Trash; handles `/` <-> `:`)
 find_note() {
     local title="${1%.md}"
-    find_notes -print | while read -r f; do
+    local colon_title="${title//\//:}"
+    local f basename name
+    find_notes -print | while IFS= read -r f; do
         basename="${f##*/}"
         name="${basename%.md}"
-        [[ "$name" == "$title" ]] && echo "$f" && return
+        if [[ "$name" == "$title" || "$name" == "$colon_title" ]]; then
+            echo "$f"
+            return
+        fi
     done
 }
 
@@ -213,47 +243,87 @@ resolve_open_path() {
 
 # Commands
 cmd_list() {
-    local folder="$1"
+    local folder="" json=0 arg
+    for arg in "$@"; do
+        if [[ "$arg" == "--json" ]]; then
+            json=1
+        elif [[ -z "$folder" ]]; then
+            folder="$arg"
+        fi
+    done
     local search_path="$NOTES_PATH"
     local rel_path
     local has_root_notes=0
-    
+    local out
+    out=$(mktemp)
+
     if [[ -n "$folder" ]]; then
         search_path="$NOTES_PATH/${folder%/}"
         if [[ ! -d "$search_path" ]]; then
+            rm -f "$out"
             echo "Folder not found: $folder" >&2
             exit 1
         fi
 
-        find "$search_path" -type f -name "*.md" -not -path "*/Trash/*" | while read -r f; do
-            rel_path="${f#$search_path/}"
+        find -L "$search_path" -type f -name "*.md" -not -path "*/Trash/*" -not -path "*/.*" | while IFS= read -r f; do
+            rel_path="${f#"$search_path"/}"
             [[ "$rel_path" == */* ]] && continue
             # Keep output relative to notes root
-            echo "${f#$NOTES_PATH/}"
-        done | sort
+            echo "${f#"$NOTES_PATH"/}"
+        done | sort >"$out"
+        if [[ "$json" -eq 1 ]]; then
+            emit_json_array <"$out"
+        else
+            cat "$out"
+        fi
+        rm -f "$out"
         return
     fi
-    
-    find "$search_path" -mindepth 1 -maxdepth 1 -type d -not -name "Trash" -not -name ".*" | while read -r d; do
+
+    find "$search_path" -mindepth 1 -maxdepth 1 \( -type d -o -type l \) -not -name "Trash" -not -name ".*" | while IFS= read -r d; do
+        [[ -d "$d" ]] || continue
         # Only show top-level folders that actually contain markdown notes.
-        if find "$d" -type f -name "*.md" -not -path "*/Trash/*" -print -quit | grep -q .; then
-            echo "${d#$NOTES_PATH/}"
+        if find -L "$d" -type f -name "*.md" -not -path "*/Trash/*" -not -path "*/.*" -print -quit 2>/dev/null | grep -q .; then
+            echo "${d#"$NOTES_PATH"/}"
         fi
-    done | sort
+    done | sort >"$out"
 
-    if find "$search_path" -maxdepth 1 -type f -name "*.md" -print -quit | grep -q .; then
-        has_root_notes=1
+    if [[ "$json" -eq 1 ]]; then
+        emit_json_array <"$out"
+    else
+        cat "$out"
+        if find "$search_path" -maxdepth 1 -type f -name "*.md" -print -quit | grep -q .; then
+            has_root_notes=1
+        fi
+        if [[ "$has_root_notes" -eq 1 ]]; then
+            echo "Tip: root notes are hidden in default list. Run 'miao list .' to show them." >&2
+        fi
     fi
-
-    if [[ "$has_root_notes" -eq 1 ]]; then
-        echo "Tip: root notes are hidden in default list. Run 'miao list .' to show them." >&2
-    fi
+    rm -f "$out"
 }
 
 cmd_search() {
-    local query="$1"
+    local json=0 arg
+    local -a query_parts=()
+    for arg in "$@"; do
+        if [[ "$arg" == "--json" ]]; then
+            json=1
+        else
+            query_parts+=("$arg")
+        fi
+    done
+    local query="${query_parts[*]}"
     local tmp_file
-    [[ -z "$query" ]] && echo "Usage: miaoyan search <query>" >&2 && exit 1
+    [[ -z "$query" ]] && echo "Usage: miaoyan search <query> [--json]" >&2 && exit 1
+
+    if [[ "$query" == "todo:" ]]; then
+        if [[ "$json" -eq 1 ]]; then
+            cmd_todos --json
+        else
+            cmd_todos
+        fi
+        return
+    fi
 
     tmp_file=$(mktemp)
 
@@ -261,12 +331,14 @@ cmd_search() {
     shopt -s nocasematch
     find_notes -print | sort | while IFS= read -r f; do
         title="${f##*/}"
-        [[ "${title%.md}" == *"$query"* ]] && echo "$f"
+        title="${title%.md}"
+        title="${title//:/\/}"
+        [[ "$title" == *"$query"* ]] && echo "$f"
     done >"$tmp_file" || true
     shopt -u nocasematch
 
     if command -v rg >/dev/null 2>&1; then
-        rg -n --no-heading --color never -i -F --follow --no-ignore --glob "*.md" --glob "!**/Trash/**" -- "$query" "$NOTES_PATH" >>"$tmp_file" 2>/dev/null || true
+        rg -n --no-heading --color never -i -F --follow --no-ignore --glob "*.md" --glob "!**/Trash/**" --glob "!**/.*/**" -- "$query" "$NOTES_PATH" >>"$tmp_file" 2>/dev/null || true
     else
         find_notes -exec grep -nHiF -- "$query" {} + >>"$tmp_file" 2>/dev/null || true
     fi
@@ -277,10 +349,98 @@ cmd_search() {
         exit 1
     fi
 
-    while IFS= read -r line; do
-        echo "${line#$NOTES_PATH/}"
-    done <"$tmp_file"
+    if [[ "$json" -eq 1 ]]; then
+        while IFS= read -r line; do
+            echo "${line#"$NOTES_PATH"/}"
+        done <"$tmp_file" | emit_json_array
+    else
+        while IFS= read -r line; do
+            echo "${line#"$NOTES_PATH"/}"
+        done <"$tmp_file"
+    fi
 
+    rm -f "$tmp_file"
+}
+
+cmd_tags() {
+    local json=0 arg
+    for arg in "$@"; do
+        [[ "$arg" == "--json" ]] && json=1
+    done
+    local tmp_file
+    tmp_file=$(mktemp)
+    find_notes -exec grep -hoE '(^|[[:space:]])#[A-Za-z0-9_/-]+' {} + 2>/dev/null \
+        | sed 's/^[[:space:]]*//' \
+        | grep -vE '^#([0-9]+|[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$' \
+        | sort -u >"$tmp_file" || true
+    if [[ "$json" -eq 1 ]]; then
+        emit_json_array <"$tmp_file"
+    else
+        cat "$tmp_file"
+    fi
+    rm -f "$tmp_file"
+}
+
+cmd_todos() {
+    local json=0 arg
+    for arg in "$@"; do
+        [[ "$arg" == "--json" ]] && json=1
+    done
+    local tmp_file line
+    tmp_file=$(mktemp)
+    if command -v rg >/dev/null 2>&1; then
+        rg -n --no-heading --color never --follow --no-ignore --glob "*.md" --glob "!**/Trash/**" --glob "!**/.*/**" -e '^[[:space:]]*([-*+]|[0-9]+[.)])[[:space:]]+\[ \]' "$NOTES_PATH" >"$tmp_file" 2>/dev/null || true
+    else
+        find_notes -exec grep -nHE '^[[:space:]]*([-*+]|[0-9]+[.)])[[:space:]]+\[ \]' {} + >"$tmp_file" 2>/dev/null || true
+    fi
+    if [[ "$json" -eq 1 ]]; then
+        while IFS= read -r line; do
+            echo "${line#"$NOTES_PATH"/}"
+        done <"$tmp_file" | emit_json_array
+    else
+        while IFS= read -r line; do
+            echo "${line#"$NOTES_PATH"/}"
+        done <"$tmp_file"
+    fi
+    rm -f "$tmp_file"
+}
+
+cmd_backlinks() {
+    local json=0 title="" arg line
+    for arg in "$@"; do
+        if [[ "$arg" == "--json" ]]; then
+            json=1
+        elif [[ -z "$title" ]]; then
+            title="$arg"
+        else
+            title="$title $arg"
+        fi
+    done
+    title="${title%.md}"
+    [[ -z "$title" ]] && echo "Usage: miaoyan backlinks <title> [--json]" >&2 && exit 1
+
+    local tmp_file
+    tmp_file=$(mktemp)
+    local pattern="[[${title}"
+    if command -v rg >/dev/null 2>&1; then
+        rg -n --no-heading --color never -i -F --follow --no-ignore --glob "*.md" --glob "!**/Trash/**" --glob "!**/.*/**" -- "$pattern" "$NOTES_PATH" >"$tmp_file" 2>/dev/null || true
+    else
+        find_notes -exec grep -nHiF -- "$pattern" {} + >"$tmp_file" 2>/dev/null || true
+    fi
+    if [[ ! -s "$tmp_file" ]]; then
+        rm -f "$tmp_file"
+        if [[ "$json" -eq 1 ]]; then echo "[]"; else echo "No backlinks found: $title" >&2; fi
+        exit 1
+    fi
+    if [[ "$json" -eq 1 ]]; then
+        while IFS= read -r line; do
+            echo "${line#"$NOTES_PATH"/}"
+        done <"$tmp_file" | emit_json_array
+    else
+        while IFS= read -r line; do
+            echo "${line#"$NOTES_PATH"/}"
+        done <"$tmp_file"
+    fi
     rm -f "$tmp_file"
 }
 
@@ -374,15 +534,20 @@ cmd_update() {
 }
 
 # Main
-case "$1" in
-    list)    cmd_list "$2" ;;
-    search)  cmd_search "$2" ;;
-    open)    cmd_open "$2" ;;
-    new)     cmd_new "$2" "$3" ;;
-    cat)     cmd_cat "$2" ;;
-    update)  cmd_update ;;
+cmd="${1:-help}"
+shift || true
+case "$cmd" in
+    list)      cmd_list "$@" ;;
+    search)    cmd_search "$@" ;;
+    tags)      cmd_tags "$@" ;;
+    todos)     cmd_todos "$@" ;;
+    backlinks) cmd_backlinks "$@" ;;
+    open)      cmd_open "$1" ;;
+    new)       cmd_new "$1" "${2:-}" ;;
+    cat)       cmd_cat "$1" ;;
+    update)    cmd_update ;;
     *)
-        echo "Unknown command: $1" >&2
+        echo "Unknown command: $cmd" >&2
         echo "Run 'miaoyan help' for usage." >&2
         exit 1
         ;;

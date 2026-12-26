@@ -54,14 +54,38 @@ extension EditTextView {
         if let openOffset, cachedWikilinkOpenOffset == openOffset, let cachedWikilinkCandidates {
             candidates = cachedWikilinkCandidates
         } else {
-            let recent = storage.noteList
+            let activeNotes = storage.noteList
                 .filter { !$0.isTrash() && !$0.project.isExternal }
                 .sorted { $0.modifiedLocalAt > $1.modifiedLocalAt }
-                .map(\.title)
-            // Listed notes are in the index too, and sorting them only to drop them took longest.
-            let indexed = Set(AppEnvironment.current.wikilinkIndex.allIndexedTitles).subtracting(recent).sorted {
-                $0.localizedStandardCompare($1) == .orderedAscending
+            // Count titles across the library so duplicate note titles in
+            // different folders surface with `Folder/Title` disambiguation.
+            let rootPath = storage.getMainProject().url.resolvingSymlinksInPath().path
+            var countsByLowerTitle: [String: Int] = [:]
+            for note in activeNotes {
+                countsByLowerTitle[note.title.lowercased(), default: 0] += 1
             }
+            for entry in AppEnvironment.current.wikilinkIndex.indexedFiles {
+                let lower = entry.title.lowercased()
+                if !activeNotes.contains(where: { $0.url.resolvingSymlinksInPath().path == entry.url.resolvingSymlinksInPath().path }) {
+                    countsByLowerTitle[lower, default: 0] += 1
+                }
+            }
+            func displayTarget(title: String, url: URL) -> String {
+                guard (countsByLowerTitle[title.lowercased()] ?? 0) > 1 else { return title }
+                let dir = url.deletingLastPathComponent().resolvingSymlinksInPath().path
+                if dir.hasPrefix(rootPath + "/") {
+                    let rel = String(dir.dropFirst(rootPath.count + 1))
+                    if !rel.isEmpty { return "\(rel)/\(title)" }
+                }
+                return title
+            }
+            let recent = activeNotes.map { displayTarget(title: $0.title, url: $0.url) }
+            let recentSet = Set(recent)
+            let indexed = Set(
+                AppEnvironment.current.wikilinkIndex.indexedFiles.map { displayTarget(title: $0.title, url: $0.url) }
+            ).union(AppEnvironment.current.wikilinkIndex.allIndexedTitles.filter { (countsByLowerTitle[$0.lowercased()] ?? 0) <= 1 })
+                .subtracting(recentSet)
+                .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
             candidates = WikilinkEditing.Candidates(titles: recent + indexed)
             if let openOffset {
                 cachedWikilinkOpenOffset = openOffset

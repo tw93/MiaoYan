@@ -1,25 +1,74 @@
 import Foundation
 
-/// Parsed representation of a search bar query supporting the `#tag` and
-/// `todo:` structured filters alongside plain text terms.
+/// Parsed representation of a search bar query supporting `#tag`, `todo:`,
+/// `"exact phrases"`, `-exclude`, `title:`, and `path:` filters alongside plain terms.
 public struct NoteSearchQuery: Equatable, Sendable {
     public let tags: [String]
     public let requiresOpenTask: Bool
     public let textTerms: [String]
+    public let excludedTerms: [String]
+    public let titleTerms: [String]
+    public let pathTerms: [String]
 
     public var hasStructuredFilters: Bool {
-        !tags.isEmpty || requiresOpenTask
+        !tags.isEmpty || requiresOpenTask || !excludedTerms.isEmpty || !titleTerms.isEmpty || !pathTerms.isEmpty
     }
 
-    public init(tags: [String] = [], requiresOpenTask: Bool = false, textTerms: [String] = []) {
+    public var isEmpty: Bool {
+        tags.isEmpty && !requiresOpenTask && textTerms.isEmpty && excludedTerms.isEmpty && titleTerms.isEmpty && pathTerms.isEmpty
+    }
+
+    public init(
+        tags: [String] = [],
+        requiresOpenTask: Bool = false,
+        textTerms: [String] = [],
+        excludedTerms: [String] = [],
+        titleTerms: [String] = [],
+        pathTerms: [String] = []
+    ) {
         self.tags = tags
         self.requiresOpenTask = requiresOpenTask
         self.textTerms = textTerms
+        self.excludedTerms = excludedTerms
+        self.titleTerms = titleTerms
+        self.pathTerms = pathTerms
+    }
+
+    /// Splits a raw query string into tokens while preserving `"quoted phrases"`
+    /// and prefixed phrases like `-"old draft"`, `title:"Q1 Plan"`, `path:"Work"`.
+    public static func tokenize(_ query: String) -> [String] {
+        var tokens: [String] = []
+        var current = ""
+        var inQuotes = false
+        for ch in query {
+            if ch == "\"" {
+                inQuotes.toggle()
+                current.append(ch)
+            } else if ch.isWhitespace, !inQuotes {
+                if !current.isEmpty {
+                    tokens.append(current)
+                    current = ""
+                }
+            } else {
+                current.append(ch)
+            }
+        }
+        if !current.isEmpty {
+            tokens.append(current)
+        }
+        return tokens
     }
 
     public static func parse(_ query: String) -> NoteSearchQuery {
-        let rawTerms = query.split(whereSeparator: \.isWhitespace).map(String.init)
-        return parse(terms: rawTerms)
+        parse(terms: tokenize(query))
+    }
+
+    private static func unquote(_ value: String) -> String {
+        var s = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        if s.count >= 2, s.hasPrefix("\""), s.hasSuffix("\"") {
+            s = String(s.dropFirst().dropLast())
+        }
+        return s.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     public static func parse(terms: [String]) -> NoteSearchQuery {
@@ -27,6 +76,9 @@ public struct NoteSearchQuery: Equatable, Sendable {
         var seenTags = Set<String>()
         var requiresOpenTask = false
         var textTerms: [String] = []
+        var excludedTerms: [String] = []
+        var titleTerms: [String] = []
+        var pathTerms: [String] = []
 
         func appendTag(_ candidate: String) {
             guard let clean = NoteMetadataIndex.normalizeTagToken(candidate) else { return }
@@ -45,8 +97,18 @@ public struct NoteSearchQuery: Equatable, Sendable {
                 requiresOpenTask = true
             } else if lower.hasPrefix("todo:") {
                 requiresOpenTask = true
-                let remainder = String(lower.dropFirst(5)).trimmingCharacters(in: .whitespacesAndNewlines)
+                let remainder = unquote(String(lower.dropFirst(5)))
                 if !remainder.isEmpty { textTerms.append(remainder) }
+            } else if lower.hasPrefix("title:") {
+                let value = unquote(String(lower.dropFirst(6)))
+                if !value.isEmpty { titleTerms.append(value) }
+            } else if lower.hasPrefix("path:") || lower.hasPrefix("folder:") {
+                let dropCount = lower.hasPrefix("path:") ? 5 : 7
+                let value = unquote(String(lower.dropFirst(dropCount)))
+                if !value.isEmpty { pathTerms.append(value) }
+            } else if trimmed.hasPrefix("-"), trimmed.count > 1, !trimmed.hasPrefix("--") {
+                let value = unquote(String(lower.dropFirst()))
+                if !value.isEmpty { excludedTerms.append(value) }
             } else if trimmed.hasPrefix("#"), trimmed.count > 1 {
                 let value = String(trimmed.dropFirst())
                 if NoteMetadataIndex.normalizeTagToken(value) != nil {
@@ -55,11 +117,21 @@ public struct NoteSearchQuery: Equatable, Sendable {
                     textTerms.append(lower)
                 }
             } else {
-                textTerms.append(lower)
+                let unquoted = unquote(lower)
+                if !unquoted.isEmpty {
+                    textTerms.append(unquoted)
+                }
             }
         }
 
-        return NoteSearchQuery(tags: tags, requiresOpenTask: requiresOpenTask, textTerms: textTerms)
+        return NoteSearchQuery(
+            tags: tags,
+            requiresOpenTask: requiresOpenTask,
+            textTerms: textTerms,
+            excludedTerms: excludedTerms,
+            titleTerms: titleTerms,
+            pathTerms: pathTerms
+        )
     }
 }
 

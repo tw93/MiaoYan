@@ -118,6 +118,8 @@ final class VersionHistoryViewController: NSViewController {
     /// What each entry changed against the one below it, the version saved
     /// before it. The oldest has none.
     private var changes: [Int: VersionChanges] = [:]
+    /// Intra-line CJK/word changed UTF-16 ranges per version entry.
+    private var inlineChanges: [Int: [NSRange]] = [:]
     private let restoreButton = NSButton()
 
     // In the app's language with the system's 12 or 24-hour clock, as the note
@@ -182,15 +184,19 @@ final class VersionHistoryViewController: NSViewController {
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             let texts: [String?] = [current] + urls.map { try? String(contentsOf: $0, encoding: .utf8) }
             var counted: [Int: VersionChanges] = [:]
+            var inlineCounted: [Int: [NSRange]] = [:]
             for index in 0..<(texts.count - 1) {
                 guard let newer = texts[index], let older = texts[index + 1] else { continue }
                 counted[index] = VersionChanges.between(older: older, newer: newer)
+                inlineCounted[index] = VersionChanges.inlineChangedRanges(older: older, newer: newer)
             }
             let changes = counted
+            let inlineChanges = inlineCounted
             DispatchQueue.main.async { [weak self] in
                 guard let self else { return }
                 self.texts = texts
                 self.changes = changes
+                self.inlineChanges = inlineChanges
                 let selected = self.tableView.selectedRowIndexes
                 self.tableView.reloadData()
                 self.tableView.selectRowIndexes(selected, byExtendingSelection: false)
@@ -496,7 +502,7 @@ final class VersionHistoryViewController: NSViewController {
             return
         }
         if let texts, index < texts.count, let text = texts[index] {
-            previewTextView.show(text, marks: changes[index]?.marks ?? [])
+            previewTextView.show(text, marks: changes[index]?.marks ?? [], inlineRanges: inlineChanges[index] ?? [])
             return
         }
         switch entries[index] {
@@ -724,10 +730,22 @@ private final class VersionHistoryCellView: NSView {
 @MainActor
 final class VersionPreviewTextView: NSTextView {
     private(set) var marks: [(range: NSRange, kind: VersionChanges.Kind)] = []
+    private(set) var inlineRanges: [NSRange] = []
 
-    func show(_ text: String, marks newMarks: [VersionChanges.Mark]) {
+    func show(_ text: String, marks newMarks: [VersionChanges.Mark], inlineRanges newInlineRanges: [NSRange] = []) {
         string = text
         marks = VersionChanges.ranges(of: newMarks, in: text)
+        inlineRanges = newInlineRanges
+        if let manager = layoutManager {
+            let full = NSRange(location: 0, length: (text as NSString).length)
+            manager.removeTemporaryAttribute(.backgroundColor, forCharacterRange: full)
+            if !newInlineRanges.isEmpty {
+                let wordTint = Theme.accentColor.withAlphaComponent(0.22)
+                for range in newInlineRanges where NSMaxRange(range) <= full.length {
+                    manager.addTemporaryAttributes([.backgroundColor: wordTint], forCharacterRange: range)
+                }
+            }
+        }
         needsDisplay = true
         guard let first = marks.first, let manager = layoutManager, let container = textContainer else {
             scrollToBeginningOfDocument(nil)

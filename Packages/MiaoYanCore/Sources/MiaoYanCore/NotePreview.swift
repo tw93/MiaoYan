@@ -235,4 +235,39 @@ public enum NotePreview {
             .filter { !$0.isEmpty }
         return lines.prefix(2).joined(separator: " ")
     }
+
+    /// Extracts a clean single-line context window centered on the first matching
+    /// search term (or first open task for `todo:`), stripped of Markdown noise.
+    public static func searchSnippet(in markdown: String, query: String, maxLength: Int = 120) -> String? {
+        let parsed = NoteSearchQuery.parse(query)
+        guard !parsed.isEmpty else { return nil }
+        if parsed.requiresOpenTask, parsed.textTerms.isEmpty,
+            let task = NoteMetadataIndex.firstOpenTaskSnippet(in: markdown)
+        {
+            return String(task.prefix(maxLength))
+        }
+        let body = String(Frontmatter.body(of: markdown))
+        let terms = parsed.textTerms + parsed.tags.map { "#\($0)" }
+        guard !terms.isEmpty else { return nil }
+
+        let cleaned = stripEmphasisMarkers(stripNoise(stripMarkdownMarkers(body)))
+        let collapsed = cleaned.split(whereSeparator: { $0.isWhitespace || $0.isNewline }).joined(separator: " ")
+        guard !collapsed.isEmpty else { return nil }
+        let ns = collapsed as NSString
+        var bestRange: NSRange?
+        for term in terms {
+            let r = ns.range(of: term, options: [.caseInsensitive, .diacriticInsensitive])
+            if r.location != NSNotFound, bestRange == nil || r.location < bestRange!.location {
+                bestRange = r
+            }
+        }
+        guard let match = bestRange else { return nil }
+        let half = max(20, (maxLength - match.length) / 2)
+        let start = max(0, match.location - half)
+        let end = min(ns.length, start + maxLength)
+        let slice = ns.substring(with: NSRange(location: start, length: max(0, end - start))).trimmingCharacters(in: .whitespaces)
+        let prefix = start > 0 ? "…" : ""
+        let suffix = end < ns.length ? "…" : ""
+        return "\(prefix)\(slice)\(suffix)"
+    }
 }

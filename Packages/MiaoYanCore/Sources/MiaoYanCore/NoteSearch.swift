@@ -12,12 +12,15 @@ public struct NoteSearchCandidate: Sendable {
     /// The in-memory text of a loaded note, which can be newer than the file.
     /// Nil means read the file.
     public let loadedText: String?
+    /// Lowercased relative folder path for `path:` / `folder:` filtering.
+    public let folderPath: String
 
-    public init(index: Int, title: String, url: URL, loadedText: String?) {
+    public init(index: Int, title: String, url: URL, loadedText: String?, folderPath: String? = nil) {
         self.index = index
         self.title = title
         self.url = url
         self.loadedText = loadedText
+        self.folderPath = (folderPath ?? url.deletingLastPathComponent().lastPathComponent).lowercased()
     }
 }
 
@@ -45,7 +48,7 @@ public enum NoteContentMatcher {
                 let body = {
                     candidate.loadedText ?? NoteText.readDownloaded(candidate.url, isOnlineOnly: isOnlineOnly) ?? ""
                 }
-                guard let score = structuredPriority(title: candidate.title, body: body, parsed: parsed) else {
+                guard let score = evaluate(title: candidate.title, folder: candidate.folderPath, body: body, parsed: parsed) else {
                     continue
                 }
                 matches.append((candidate.index, score))
@@ -53,7 +56,7 @@ public enum NoteContentMatcher {
             return matches.sorted { $0.index < $1.index }
         }
 
-        let plainTerms = terms.map { $0.lowercased() }
+        let plainTerms = parsed.textTerms
         var matches: [(index: Int, priority: Int)] = []
         var titleMatched = Set<Int>()
         for candidate in candidates where plainTerms.allSatisfy({ candidate.title.contains($0) }) {
@@ -81,20 +84,45 @@ public enum NoteContentMatcher {
         guard !terms.isEmpty else { return 0 }
         let parsed = NoteSearchQuery.parse(terms: terms)
         if parsed.hasStructuredFilters {
-            return structuredPriority(title: title, body: body, parsed: parsed)
+            return evaluate(title: title, folder: "", body: body, parsed: parsed)
         }
-        return plainPriority(title: title, body: body, terms: terms.map { $0.lowercased() })
+        return plainPriority(title: title, body: body, terms: parsed.textTerms)
     }
 
-    private static func structuredPriority(title: String, body: () -> String, parsed: NoteSearchQuery) -> Int? {
+    /// Evaluates a parsed query against a single note's lowercased `title`,
+    /// lowercased `folder`, and lazy `body`. Used by both `NoteContentMatcher`
+    /// and `NoteSearchIndex` so both paths share identical semantics.
+    public static func evaluate(title: String, folder: String, body: () -> String, parsed: NoteSearchQuery) -> Int? {
+        for pathTerm in parsed.pathTerms where !folder.contains(pathTerm) {
+            return nil
+        }
+        for titleTerm in parsed.titleTerms where !title.contains(titleTerm) {
+            return nil
+        }
+        for excluded in parsed.excludedTerms where title.contains(excluded) {
+            return nil
+        }
+
+        let needsBody =
+            !parsed.tags.isEmpty || parsed.requiresOpenTask || !parsed.excludedTerms.isEmpty
+            || !parsed.textTerms.allSatisfy { title.contains($0) }
+        guard needsBody else {
+            return 4
+        }
+
         let rawBody = body()
+        let searchableBody = searchable(rawBody)
+
+        for excluded in parsed.excludedTerms where bodyContains(searchableBody, excluded) {
+            return nil
+        }
         for tag in parsed.tags where !NoteMetadataIndex.hasTag(tag, in: rawBody) {
             return nil
         }
         if parsed.requiresOpenTask, !NoteMetadataIndex.hasOpenTask(in: rawBody) {
             return nil
         }
-        guard !parsed.textTerms.isEmpty else { return 3 }
+        guard !parsed.textTerms.isEmpty else { return !parsed.titleTerms.isEmpty ? 4 : 3 }
         if parsed.requiresOpenTask,
             NoteMetadataIndex.extractOpenTasks(from: rawBody).contains(where: { task in
                 let lower = task.text.lowercased()
@@ -103,19 +131,25 @@ public enum NoteContentMatcher {
         {
             return 4
         }
-        return plainPriority(title: title, body: { rawBody }, terms: parsed.textTerms)
+        return plainPriority(title: title, searchableBody: searchableBody, terms: parsed.textTerms)
     }
 
     private static func plainPriority(title: String, body: () -> String, terms: [String]) -> Int? {
+        guard !terms.isEmpty else { return 0 }
+        let titleMatches = terms.filter { title.contains($0) }.count
+        if titleMatches == terms.count { return 4 }
+        return plainPriority(title: title, searchableBody: searchable(body()), terms: terms)
+    }
+
+    private static func plainPriority(title: String, searchableBody: NSString, terms: [String]) -> Int? {
         guard !terms.isEmpty else { return 0 }
 
         let titleMatches = terms.filter { title.contains($0) }.count
         if titleMatches == terms.count { return 4 }
 
-        let content = searchable(body())
         var contentMatches = 0
         for term in terms where !title.contains(term) {
-            guard bodyContains(content, term) else { return nil }
+            guard bodyContains(searchableBody, term) else { return nil }
             contentMatches += 1
         }
 

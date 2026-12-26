@@ -280,7 +280,7 @@ extension AppDelegate {
     }
 
     @MainActor
-    func openGotoTarget(_ rawTarget: String, fallbackURL: URL? = nil) {
+    func openGotoTarget(_ rawTarget: String, fallbackURL: URL? = nil, targetLine: Int = 0) {
         guard let vc = ViewController.shared() else {
             if let fallbackURL {
                 pendingGoto = fallbackURL
@@ -314,7 +314,7 @@ extension AppDelegate {
                 }
             }
         } else if notes.count == 1 {
-            openLibraryNote(notes[0], in: vc, headingFragment: headingFragment)
+            openLibraryNote(notes[0], in: vc, bodyLine: targetLine, headingFragment: headingFragment)
         } else {
             vc.toastNoTitle()
         }

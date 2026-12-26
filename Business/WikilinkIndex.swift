@@ -179,9 +179,95 @@ final class WikilinkIndex: ObservableObject {
         rebuildDerivedIndexes()
     }
 
+    struct BacklinkItem: Equatable, Sendable {
+        let sourceTitle: String
+        let sourceURL: URL?
+        let line: Int?
+        let snippet: String?
+    }
+
     func getBacklinks(for noteTitle: String) -> [String] {
         ensureDerivedIndexes()
         return Array(inlinks[noteTitle.lowercased()] ?? []).sorted()
+    }
+
+    /// Backlinks for `note` enriched with their first matching line number and
+    /// clean context snippet so Note Info can show where the link lives and jump
+    /// directly to that line.
+    func getBacklinkItems(for note: Note, in storage: Storage) -> [BacklinkItem] {
+        ensureDerivedIndexes()
+        let rootPath = storage.getMainProject().url.resolvingSymlinksInPath().path
+        let noteFolder = Self.relativeFolderPath(of: note.url, rootPath: rootPath)
+        let targetKey = note.title.lowercased()
+        let exists: (String) -> Bool = { [titleKeys] in titleKeys.contains($0.lowercased()) }
+
+        var byKey: [String: BacklinkItem] = [:]
+        for source in sources.values where !source.title.isEmpty {
+            let matchesTarget = source.resolvedLinks.contains { $0.lowercased() == targetKey }
+            guard matchesTarget else { continue }
+            if let sourceURL = source.url, sourceURL.resolvingSymlinksInPath().path == note.url.resolvingSymlinksInPath().path {
+                continue
+            }
+            let text: String? = {
+                if let url = source.url, let listed = storage.getBy(url: url), listed.isContentLoaded {
+                    return listed.content.string
+                }
+                if let url = source.url {
+                    return NoteText.readDownloaded(url)
+                }
+                return nil
+            }()
+            let firstCtx = text.flatMap {
+                WikilinkEditing.backlinkSnippets(in: $0, targeting: note.title, folderPath: noteFolder, titleExists: exists).first
+            }
+            let dedupeKey = source.url?.resolvingSymlinksInPath().path ?? source.title
+            byKey[dedupeKey] = BacklinkItem(
+                sourceTitle: source.title,
+                sourceURL: source.url,
+                line: firstCtx?.line,
+                snippet: firstCtx?.snippet
+            )
+        }
+        return byKey.values.sorted {
+            $0.sourceTitle.localizedStandardCompare($1.sourceTitle) == .orderedAscending
+        }
+    }
+
+    /// Finds notes mentioning `note.title` in prose without an explicit `[[...]]`
+    /// wikilink, capped for fast interactive popover rendering.
+    func getUnlinkedMentions(for note: Note, in storage: Storage, limit: Int = 8) -> [BacklinkItem] {
+        guard note.title.trimmingCharacters(in: .whitespacesAndNewlines).count >= 2 else { return [] }
+        let linkedTitles = Set(getBacklinks(for: note.title).map { $0.lowercased() })
+        let targetPath = note.url.resolvingSymlinksInPath().path
+        var results: [BacklinkItem] = []
+
+        for candidate in storage.noteList where !candidate.isTrash() && !candidate.project.isExternal {
+            if results.count >= limit { break }
+            let path = candidate.url.resolvingSymlinksInPath().path
+            guard path != targetPath, !linkedTitles.contains(candidate.title.lowercased()) else { continue }
+            let text: String? =
+                candidate.isContentLoaded ? candidate.content.string : NoteText.readDownloaded(candidate.url)
+            guard let text,
+                let mention = WikilinkEditing.unlinkedMentions(in: text, of: note.title, limit: 1).first
+            else { continue }
+            results.append(
+                BacklinkItem(
+                    sourceTitle: candidate.title,
+                    sourceURL: candidate.url,
+                    line: mention.line,
+                    snippet: mention.snippet
+                ))
+        }
+        return results
+    }
+
+    private static func relativeFolderPath(of fileURL: URL, rootPath: String) -> String {
+        let dir = fileURL.deletingLastPathComponent().resolvingSymlinksInPath().path
+        if dir == rootPath { return "" }
+        if dir.hasPrefix(rootPath + "/") {
+            return String(dir.dropFirst(rootPath.count + 1))
+        }
+        return fileURL.deletingLastPathComponent().lastPathComponent
     }
 
     func getOutlinks(for noteTitle: String) -> [String] {
@@ -226,22 +312,35 @@ final class WikilinkIndex: ObservableObject {
         return false
     }
 
-    /// The listed notes titled `target`, exact case first. When none is
-    /// listed, the indexed files with that title are registered first:
-    /// storage lists a deeper folder only once it is opened, while `[[`
-    /// completion and backlinks offer every note in the library, and a click
-    /// on one of those answered that no note had the title.
+    /// The listed notes matching `target` (supporting both `"Title"` and
+    /// path-qualified `"Folder/Title"` disambiguation), exact case first.
+    /// When none is listed, indexed files with that title are registered first.
     func notes(titled target: String, in storage: Storage) -> [Note] {
-        func listed() -> [Note] {
-            let candidates = storage.noteList.filter { !$0.isTrash() && !$0.project.isExternal }
-            let exact = candidates.filter { $0.title == target }
-            return exact.isEmpty ? candidates.filter { $0.title.caseInsensitiveCompare(target) == .orderedSame } : exact
-        }
-        let found = listed()
         ensureDerivedIndexes()
-        guard found.isEmpty, let urls = titleURLs[target.lowercased()] else { return found }
-        for url in urls { _ = storage.addLibraryNote(at: url) }
-        return listed()
+        let exists: (String) -> Bool = { [titleKeys] in titleKeys.contains($0.lowercased()) }
+        let split = WikilinkEditing.splitPathTarget(target, titleExists: exists)
+        let leafTitle = split.title
+        let wantedFolder = split.folderPath?.lowercased()
+        let rootPath = storage.getMainProject().url.resolvingSymlinksInPath().path
+
+        func matchesFolder(_ note: Note) -> Bool {
+            guard let wantedFolder, !wantedFolder.isEmpty else { return true }
+            let rel = Self.relativeFolderPath(of: note.url, rootPath: rootPath).lowercased()
+            return rel == wantedFolder || rel.hasSuffix("/" + wantedFolder)
+        }
+
+        func listed(matching title: String) -> [Note] {
+            let candidates = storage.noteList.filter { !$0.isTrash() && !$0.project.isExternal && matchesFolder($0) }
+            let exact = candidates.filter { $0.title == title }
+            return exact.isEmpty ? candidates.filter { $0.title.caseInsensitiveCompare(title) == .orderedSame } : exact
+        }
+
+        var found = listed(matching: leafTitle)
+        if found.isEmpty, let urls = titleURLs[leafTitle.lowercased()] {
+            for url in urls { _ = storage.addLibraryNote(at: url) }
+            found = listed(matching: leafTitle)
+        }
+        return found
     }
 
     /// The left part of each `[[...]]` outside fenced and inline code, whole:
@@ -251,10 +350,12 @@ final class WikilinkIndex: ObservableObject {
     }
 
     private func resolve(_ raw: Set<String>) -> Set<String> {
-        Set(
+        let exists: (String) -> Bool = { [titleKeys] in titleKeys.contains($0.lowercased()) }
+        return Set(
             raw.compactMap { target in
-                let title = WikilinkEditing.resolveTarget(target) { titleKeys.contains($0.lowercased()) }.title
-                return title.isEmpty ? nil : title
+                let resolved = WikilinkEditing.resolveTarget(target, titleExists: exists).title
+                let leaf = WikilinkEditing.splitPathTarget(resolved, titleExists: exists).title
+                return leaf.isEmpty ? nil : leaf
             })
     }
 

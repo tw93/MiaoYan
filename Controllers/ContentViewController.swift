@@ -182,27 +182,29 @@ class ContentViewController: NSViewController, NSPopoverDelegate {
         createdTitleLabel.stringValue = I18n.str("Created")
         createdValueLabel.stringValue = note.getCreateTime() ?? ""
 
-        let backlinks = AppEnvironment.current.wikilinkIndex.getBacklinks(for: note.title)
+        let env = AppEnvironment.current
+        let backlinkItems = env.wikilinkIndex.getBacklinkItems(for: note, in: env.storage)
         backlinksTitleLabel.stringValue = I18n.str("Backlinks")
-        rebuildBacklinkRows(backlinks)
-        if backlinks.isEmpty {
+        rebuildBacklinkRows(backlinkItems)
+        if backlinkItems.isEmpty {
             backlinksCountLabel.stringValue = I18n.str("None")
             scrollView.isHidden = true
         } else {
-            backlinksCountLabel.stringValue = formatted(backlinks.count)
-            scrollHeightConstraint.constant = min(CGFloat(backlinks.count) * 28, 126)
+            backlinksCountLabel.stringValue = formatted(backlinkItems.count)
+            let totalHeight = backlinkItems.reduce(CGFloat(0)) { $0 + ($1.snippet != nil ? 42 : 28) }
+            scrollHeightConstraint.constant = min(totalHeight, 152)
             scrollView.isHidden = false
         }
         view.layoutSubtreeIfNeeded()
         preferredContentSize = view.fittingSize
     }
 
-    func selectBacklink(_ title: String) {
+    func selectBacklink(_ title: String, line: Int? = nil) {
         if let onSelectBacklink {
             onSelectBacklink(title)
             return
         }
-        (NSApp.delegate as? AppDelegate)?.openGotoTarget(title)
+        (NSApp.delegate as? AppDelegate)?.openGotoTarget(title, targetLine: line ?? 0)
     }
 
     struct RenderedSummary: Equatable {
@@ -230,14 +232,14 @@ class ContentViewController: NSViewController, NSPopoverDelegate {
         let value: NSTextField
     }
 
-    private func rebuildBacklinkRows(_ titles: [String]) {
+    private func rebuildBacklinkRows(_ items: [WikilinkIndex.BacklinkItem]) {
         backlinksStack.arrangedSubviews.forEach { sub in
             backlinksStack.removeArrangedSubview(sub)
             sub.removeFromSuperview()
         }
-        backlinkRows = titles.map { title in
-            let row = BacklinkRowView(title: title) { [weak self] picked in
-                self?.selectBacklink(picked)
+        backlinkRows = items.map { item in
+            let row = BacklinkRowView(title: item.sourceTitle, snippet: item.snippet) { [weak self] picked in
+                self?.selectBacklink(picked, line: item.line)
             }
             row.widthAnchor.constraint(equalToConstant: Self.contentWidth).isActive = true
             row.applyTheme()
@@ -326,28 +328,37 @@ private final class FlippedContainerView: NSView {
 @MainActor
 private final class BacklinkRowView: NSView {
     let title: String
+    private let snippet: String?
     private let onSelect: (String) -> Void
     private let titleField = NSTextField(labelWithString: "")
+    private let snippetField = NSTextField(labelWithString: "")
     private let chevronView = NSImageView()
     private var isHovered = false {
         didSet { updateHighlight() }
     }
     private var tracking: NSTrackingArea?
 
-    init(title: String, onSelect: @escaping (String) -> Void) {
+    init(title: String, snippet: String? = nil, onSelect: @escaping (String) -> Void) {
         self.title = title
+        self.snippet = snippet
         self.onSelect = onSelect
         super.init(frame: .zero)
         wantsLayer = true
         layer?.cornerRadius = Theme.Metrics.selectionCornerRadius
         layer?.cornerCurve = .continuous
         translatesAutoresizingMaskIntoConstraints = false
-        heightAnchor.constraint(equalToConstant: 26).isActive = true
+        heightAnchor.constraint(equalToConstant: snippet != nil ? 40 : 26).isActive = true
 
         titleField.stringValue = title
         titleField.font = NSFont.systemFont(ofSize: 12, weight: .medium)
         titleField.lineBreakMode = .byTruncatingTail
         titleField.translatesAutoresizingMaskIntoConstraints = false
+
+        snippetField.stringValue = snippet ?? ""
+        snippetField.font = NSFont.systemFont(ofSize: 10.5)
+        snippetField.lineBreakMode = .byTruncatingTail
+        snippetField.translatesAutoresizingMaskIntoConstraints = false
+        snippetField.isHidden = snippet == nil
 
         if let symbol = NSImage(systemSymbolName: "chevron.right", accessibilityDescription: nil)?
             .withSymbolConfiguration(.init(pointSize: Theme.Metrics.rowChevron, weight: .semibold))
@@ -359,13 +370,27 @@ private final class BacklinkRowView: NSView {
 
         addSubview(titleField)
         addSubview(chevronView)
-        NSLayoutConstraint.activate([
-            titleField.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
-            titleField.centerYAnchor.constraint(equalTo: centerYAnchor),
-            titleField.trailingAnchor.constraint(lessThanOrEqualTo: chevronView.leadingAnchor, constant: -6),
-            chevronView.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
-            chevronView.centerYAnchor.constraint(equalTo: centerYAnchor),
-        ])
+        if snippet != nil {
+            addSubview(snippetField)
+            NSLayoutConstraint.activate([
+                titleField.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
+                titleField.topAnchor.constraint(equalTo: topAnchor, constant: 4),
+                titleField.trailingAnchor.constraint(lessThanOrEqualTo: chevronView.leadingAnchor, constant: -6),
+                snippetField.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
+                snippetField.topAnchor.constraint(equalTo: titleField.bottomAnchor, constant: 1),
+                snippetField.trailingAnchor.constraint(lessThanOrEqualTo: chevronView.leadingAnchor, constant: -6),
+                chevronView.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
+                chevronView.centerYAnchor.constraint(equalTo: centerYAnchor),
+            ])
+        } else {
+            NSLayoutConstraint.activate([
+                titleField.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
+                titleField.centerYAnchor.constraint(equalTo: centerYAnchor),
+                titleField.trailingAnchor.constraint(lessThanOrEqualTo: chevronView.leadingAnchor, constant: -6),
+                chevronView.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
+                chevronView.centerYAnchor.constraint(equalTo: centerYAnchor),
+            ])
+        }
     }
 
     @available(*, unavailable)
@@ -373,6 +398,7 @@ private final class BacklinkRowView: NSView {
 
     func applyTheme() {
         titleField.textColor = Theme.textColor
+        snippetField.textColor = Theme.secondaryTextColor
         chevronView.contentTintColor = Theme.secondaryTextColor
         updateHighlight()
     }

@@ -110,6 +110,10 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
     private var editorSearchBar: PreviewSearchBar?
     private var currentFillTask: Task<Void, Never>?
     private(set) var fillEpoch: UInt64 = 0
+    /// Tracks whether the note currently loaded in the editor was actually
+    /// modified during this session, so read-only browsing never pollutes
+    /// Version History with redundant untouched snapshots on note switch.
+    private var lastEditedNoteID: ObjectIdentifier?
     private var editorSearchBarConstraints: [NSLayoutConstraint] = []
     private var editorSearchBarHeightConstraint: NSLayoutConstraint?
     private var editorSearchRanges: [NSRange] = []
@@ -537,13 +541,14 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
             return
         }
 
-        // Snapshot the outgoing note so its last-known-good state is in version
-        // history regardless of when its next Note.write() lands. The 300s
-        // throttle in saveVersionIfNeeded would otherwise leave a gap if the
-        // user navigates away inside that window. force:true bypasses the
-        // throttle; content dedup still skips no-op snapshots.
+        // Snapshot the outgoing note only if it was actually edited in this
+        // session (or has an unsaved edit pending) so read-only browsing never
+        // fills Version History with untouched copies.
         if let previous = EditTextView.note, previous !== note {
-            NoteVersionManager.shared.saveVersionIfNeeded(for: previous, force: true)
+            if lastEditedNoteID == ObjectIdentifier(previous) {
+                NoteVersionManager.shared.saveVersionIfNeeded(for: previous, force: true)
+            }
+            lastEditedNoteID = nil
         }
 
         // Two distinct races have to be defended against here:
@@ -883,6 +888,9 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
 
     override func didChangeText() {
         super.didChangeText()
+        if let current = storageNote ?? EditTextView.note {
+            lastEditedNoteID = ObjectIdentifier(current)
+        }
         editorJustReplacedRanges = []
         refreshWikilinkCompletion()
         if editorSearchBar != nil, !editorLastSearchText.isEmpty {

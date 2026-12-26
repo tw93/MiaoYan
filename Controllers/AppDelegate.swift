@@ -248,6 +248,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
                 vc.editArea.saveTextStorageContent(to: activeNote)
             }
             vc.storage.flushPendingSaves()
+            if let activeNote = EditTextView.note, !activeNote.loadFailed, activeNote.isContentLoaded {
+                NoteVersionManager.shared.saveVersionIfNeeded(for: activeNote, force: true)
+                NoteVersionManager.shared.waitForPendingWork()
+            }
         }
         UserDefaultsManagement.clearSingleMode()
         try? FileManager.default.removeItem(at: HtmlManager.previewBundleURL())

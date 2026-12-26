@@ -312,9 +312,22 @@ public enum WikilinkEditing {
         return (String(left[..<hash]).trimmingCharacters(in: .whitespaces), String(left[hash...]))
     }
 
-    /// Replaces `[[Target]]`, `[[Target#Heading]]` and `[[Target|Alias]]`
-    /// outside fenced/inline code and `$$` math with their plain display text
-    /// for standalone HTML export, leaving code spans and blocks untouched.
+    /// Splits a path-qualified wikilink target like `"Work/Design"` into its
+    /// folder path `"Work"` and note title `"Design"`. Returns `(nil, raw)` when
+    /// there is no `/` or when `titleExists(raw)` confirms the whole string is a
+    /// note title containing a literal slash (such as `"S3 / R2"`).
+    public static func splitPathTarget(_ rawTarget: String, titleExists: (String) -> Bool = { _ in false }) -> (folderPath: String?, title: String) {
+        let trimmed = rawTarget.trimmingCharacters(in: .whitespaces)
+        guard trimmed.contains("/"), !titleExists(trimmed) else { return (nil, trimmed) }
+        let parts = trimmed.split(separator: "/").map { String($0).trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        guard parts.count >= 2, let title = parts.last else { return (nil, trimmed) }
+        let folder = parts.dropLast().joined(separator: "/")
+        return (folder, title)
+    }
+
+    /// Replaces `[[Target]]`, `[[Folder/Target]]`, `[[Target#Heading]]`, and
+    /// `[[Target|Alias]]` outside fenced/inline code and `$$` math with their
+    /// plain display text for standalone export.
     public static func flattenForExport(in markdown: String) -> String {
         guard markdown.contains("[[") else { return markdown }
         var replacements: [(range: NSRange, display: String)] = []
@@ -323,9 +336,10 @@ public enum WikilinkEditing {
             if let pipe = inner.firstIndex(of: "|") {
                 display = String(inner[inner.index(after: pipe)...]).trimmingCharacters(in: .whitespaces)
             } else if let hash = inner.firstIndex(of: "#"), hash != inner.startIndex {
-                display = String(inner[..<hash]).trimmingCharacters(in: .whitespaces)
+                let target = String(inner[..<hash]).trimmingCharacters(in: .whitespaces)
+                display = splitPathTarget(target).title
             } else {
-                display = inner.trimmingCharacters(in: .whitespaces)
+                display = splitPathTarget(inner.trimmingCharacters(in: .whitespaces)).title
             }
             guard !display.isEmpty else { return }
             let fullRange = NSRange(location: innerRange.location - 2, length: innerRange.length + 4)
@@ -337,6 +351,197 @@ public enum WikilinkEditing {
             mutable.replaceCharacters(in: item.range, with: item.display)
         }
         return mutable as String
+    }
+
+    /// Rewrites `[[targetTitle#oldHeading]]` / `[[targetTitle#oldHeading|alias]]`
+    /// outside code when a heading inside `targetTitle` is renamed.
+    public static func rewriteRenamedHeading(
+        in markdown: String,
+        targetTitle: String,
+        from oldHeading: String,
+        to newHeading: String,
+        titleExists: (String) -> Bool = { _ in false }
+    ) -> String? {
+        let oldH = oldHeading.trimmingCharacters(in: .whitespacesAndNewlines)
+        let newH = newHeading.trimmingCharacters(in: .whitespacesAndNewlines)
+        let targetKey = targetTitle.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !oldH.isEmpty, !newH.isEmpty, oldH != newH, !targetKey.isEmpty, markdown.contains("[[") else { return nil }
+
+        var edits: [RenameEdit] = []
+        forEachLink(in: markdown) { innerRange, inner in
+            let parts = inner.split(separator: "|", maxSplits: 1, omittingEmptySubsequences: false)
+            let resolved = resolveTarget(String(parts[0]), titleExists: titleExists)
+            let leafTitle = splitPathTarget(resolved.title, titleExists: titleExists).title.lowercased()
+            guard leafTitle == targetKey, resolved.heading.hasPrefix("#") else { return }
+            let currentHeading = String(resolved.heading.dropFirst()).trimmingCharacters(in: .whitespaces)
+            guard currentHeading.caseInsensitiveCompare(oldH) == .orderedSame else { return }
+            let newTarget = "\(resolved.title)#\(newH)"
+            let replacement = parts.count > 1 ? "\(newTarget)|\(parts[1])" : newTarget
+            if replacement != inner {
+                edits.append(RenameEdit(range: innerRange, replacement: replacement))
+            }
+        }
+        guard !edits.isEmpty else { return nil }
+        let mutable = NSMutableString(string: markdown)
+        for edit in edits.reversed() {
+            mutable.replaceCharacters(in: edit.range, with: edit.replacement)
+        }
+        return mutable as String
+    }
+
+    /// Rewrites relative Markdown links `[label](oldRelPath)` / `[label](oldRelPath#heading)`
+    /// outside fenced/inline code when a referenced note is renamed or moved.
+    public static func rewriteRelativeMarkdownLink(
+        in markdown: String,
+        from oldRelativePath: String,
+        to newRelativePath: String
+    ) -> String? {
+        guard !oldRelativePath.isEmpty, !newRelativePath.isEmpty, oldRelativePath != newRelativePath, markdown.contains("](") else {
+            return nil
+        }
+        let targetFolded = oldRelativePath.precomposedStringWithCanonicalMapping.lowercased()
+        guard let regex = try? NSRegularExpression(pattern: #"(?<!!)\[([^\]]+)\]\((<[^>\r\n]+>|[^)\r\n]+)\)"#) else { return nil }
+        let ns = markdown as NSString
+        let codeStarts = TableEditing.codeLineStarts(in: ns, covering: NSRange(location: 0, length: ns.length))
+        var edits: [RenameEdit] = []
+
+        SourceLines.forEach(in: ns) { _, lineRange in
+            guard !codeStarts.contains(lineRange.location) else { return true }
+            let line = ns.substring(with: lineRange)
+            guard line.contains("](") else { return true }
+            let localNS = line as NSString
+            regex.enumerateMatches(in: line, range: NSRange(location: 0, length: localNS.length)) { match, _, _ in
+                guard let match, match.range(at: 2).location != NSNotFound else { return }
+                let absStart = lineRange.location + match.range.location
+                if isInsideInlineCode(in: ns, lineRange: lineRange, offset: absStart) { return }
+                let destRange = match.range(at: 2)
+                let rawDest = localNS.substring(with: destRange)
+                let isAngle = rawDest.hasPrefix("<") && rawDest.hasSuffix(">")
+                let unwrapped = isAngle ? String(rawDest.dropFirst().dropLast()) : rawDest
+                let hashIdx = unwrapped.firstIndex(of: "#")
+                let pathPart = hashIdx.map { String(unwrapped[..<$0]) } ?? unwrapped
+                let fragment = hashIdx.map { String(unwrapped[$0...]) } ?? ""
+                let rawDecoded = pathPart.removingPercentEncoding ?? pathPart
+                let trimmedLeadingDot = rawDecoded.hasPrefix("./") ? String(rawDecoded.dropFirst(2)) : rawDecoded
+                let decoded = trimmedLeadingDot.precomposedStringWithCanonicalMapping.lowercased()
+                guard decoded == targetFolded else { return }
+                let encoded =
+                    newRelativePath.contains(" ") && !isAngle
+                    ? newRelativePath.replacingOccurrences(of: " ", with: "%20")
+                    : newRelativePath
+                let replacement = isAngle ? "<\(encoded)\(fragment)>" : "\(encoded)\(fragment)"
+                let absDest = NSRange(location: lineRange.location + destRange.location, length: destRange.length)
+                edits.append(RenameEdit(range: absDest, replacement: replacement))
+            }
+            return true
+        }
+        guard !edits.isEmpty else { return nil }
+        let mutable = NSMutableString(string: markdown)
+        for edit in edits.reversed() {
+            mutable.replaceCharacters(in: edit.range, with: edit.replacement)
+        }
+        return mutable as String
+    }
+
+    /// A line occurrence of a backlink or unlinked mention with clean display context.
+    public struct BacklinkContext: Equatable, Sendable {
+        /// 1-based line number in the source document.
+        public let line: Int
+        public let snippet: String
+
+        public init(line: Int, snippet: String) {
+            self.line = line
+            self.snippet = snippet
+        }
+    }
+
+    /// Finds every line in `markdown` linking to `title` (optionally scoped to `folderPath`),
+    /// returning 1-based line numbers and cleaned snippets.
+    public static func backlinkSnippets(
+        in markdown: String,
+        targeting title: String,
+        folderPath: String? = nil,
+        titleExists: (String) -> Bool = { _ in false }
+    ) -> [BacklinkContext] {
+        let wantedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let wantedFolder = folderPath?.trimmingCharacters(in: CharacterSet(charactersIn: "/")).lowercased()
+        guard !wantedTitle.isEmpty, markdown.contains("[[") else { return [] }
+        let ns = markdown as NSString
+        var contexts: [BacklinkContext] = []
+        var seenLines = Set<Int>()
+
+        forEachLink(in: markdown) { innerRange, inner in
+            let parts = inner.split(separator: "|", maxSplits: 1, omittingEmptySubsequences: false)
+            let resolved = resolveTarget(String(parts[0]), titleExists: titleExists)
+            let split = splitPathTarget(resolved.title, titleExists: titleExists)
+            guard split.title.lowercased() == wantedTitle else { return }
+            if let linkFolder = split.folderPath?.lowercased(), let wantedFolder, !wantedFolder.isEmpty {
+                guard wantedFolder == linkFolder || wantedFolder.hasSuffix("/" + linkFolder) else { return }
+            }
+            var lineNumber = 1
+            for offset in 0..<innerRange.location where ns.character(at: offset) == 0x0A {
+                lineNumber += 1
+            }
+            guard seenLines.insert(lineNumber).inserted else { return }
+            let lineRange = SourceLines.range(around: innerRange.location, in: ns)
+            let rawLine = ns.substring(with: lineRange)
+            let cleaned = NotePreview.stripEmphasisMarkers(NotePreview.stripNoise(NotePreview.stripMarkdownMarkers(rawLine)))
+                .split(whereSeparator: { $0.isWhitespace })
+                .joined(separator: " ")
+            if !cleaned.isEmpty {
+                contexts.append(BacklinkContext(line: lineNumber, snippet: String(cleaned.prefix(120))))
+            }
+        }
+        return contexts
+    }
+
+    /// Finds unlinked plain-text mentions of `title` in `markdown` (outside YAML
+    /// frontmatter, code fences, inline code, and existing links).
+    public static func unlinkedMentions(in markdown: String, of title: String, limit: Int = 5) -> [BacklinkContext] {
+        let needle = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard needle.count >= 2, !markdown.isEmpty else { return [] }
+        let ns = markdown as NSString
+        let fmLines = Frontmatter.lineCount(of: markdown)
+        let codeStarts = TableEditing.codeLineStarts(in: ns, covering: NSRange(location: 0, length: ns.length))
+        let isASCIIWord = needle.unicodeScalars.allSatisfy { $0.isASCII && (CharacterSet.alphanumerics.contains($0) || $0 == "_" || $0 == "-") }
+        let escaped = NSRegularExpression.escapedPattern(for: needle)
+        let pattern = isASCIIWord ? #"(?<![A-Za-z0-9_])"# + escaped + #"(?![A-Za-z0-9_])"# : escaped
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else { return [] }
+
+        var results: [BacklinkContext] = []
+        SourceLines.forEach(in: ns) { lineIndex, lineRange in
+            if results.count >= limit { return false }
+            if lineIndex < fmLines || codeStarts.contains(lineRange.location) || lineRange.length < needle.utf16.count {
+                return true
+            }
+            let rawLine = ns.substring(with: lineRange)
+            guard rawLine.range(of: needle, options: .caseInsensitive) != nil else { return true }
+            let masked = maskLinksAndCode(in: rawLine)
+            if regex.firstMatch(in: masked, range: NSRange(location: 0, length: (masked as NSString).length)) != nil {
+                let cleaned = NotePreview.stripEmphasisMarkers(NotePreview.stripNoise(NotePreview.stripMarkdownMarkers(rawLine)))
+                    .split(whereSeparator: { $0.isWhitespace })
+                    .joined(separator: " ")
+                if !cleaned.isEmpty {
+                    results.append(BacklinkContext(line: lineIndex + 1, snippet: String(cleaned.prefix(120))))
+                }
+            }
+            return true
+        }
+        return results
+    }
+
+    private static func maskLinksAndCode(in line: String) -> String {
+        var units = Array(line.utf16)
+        let full = NSRange(location: 0, length: units.count)
+        let patterns = [#"`+[^`\r\n]+`+"#, #"\[\[[^\[\]\r\n]+\]\]"#, #"\[[^\]]*\]\([^)\r\n]*\)"#, #"https?://\S+"#]
+        for pat in patterns {
+            guard let re = try? NSRegularExpression(pattern: pat, options: [.caseInsensitive]) else { continue }
+            re.enumerateMatches(in: line, range: full) { match, _, _ in
+                guard let r = match?.range else { return }
+                for idx in r.location..<NSMaxRange(r) where idx < units.count { units[idx] = 0x20 }
+            }
+        }
+        return String(utf16CodeUnits: units, count: units.count)
     }
 
     // MARK: - Helpers

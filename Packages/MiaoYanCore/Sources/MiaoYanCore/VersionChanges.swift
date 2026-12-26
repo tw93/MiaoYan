@@ -99,4 +99,141 @@ public struct VersionChanges: Equatable, Sendable {
             return (NSRange(location: start, length: max(0, end - start)), mark.kind)
         }
     }
+
+    /// UTF-16 ranges inside `newer` where individual CJK characters or Latin words
+    /// were inserted or changed on rewritten lines (ported from `markdown-diff.js`).
+    public static func inlineChangedRanges(older: String, newer: String) -> [NSRange] {
+        let old = lines(of: older)
+        let new = lines(of: newer)
+        guard old.count + new.count <= longestDiffed else { return [] }
+
+        var removedLines = Set<Int>()
+        var insertedLines = Set<Int>()
+        for change in new.difference(from: old) {
+            switch change {
+            case .remove(let offset, _, _): removedLines.insert(offset)
+            case .insert(let offset, _, _): insertedLines.insert(offset)
+            }
+        }
+
+        let nsNew = newer as NSString
+        var lineStarts: [Int] = [0]
+        for idx in 0..<nsNew.length where nsNew.character(at: idx) == 0x0A {
+            lineStarts.append(idx + 1)
+        }
+
+        var highlights: [NSRange] = []
+        var i = 0
+        var j = 0
+        while i < old.count || j < new.count {
+            guard removedLines.contains(i) || insertedLines.contains(j) else {
+                i += 1
+                j += 1
+                continue
+            }
+            var dropped: [Int] = []
+            while removedLines.contains(i) {
+                dropped.append(i)
+                i += 1
+            }
+            var gained: [Int] = []
+            while insertedLines.contains(j) {
+                gained.append(j)
+                j += 1
+            }
+            let pairCount = min(dropped.count, gained.count)
+            for k in 0..<pairCount {
+                let newLineIdx = gained[k]
+                guard newLineIdx < lineStarts.count else { continue }
+                let oldLine = String(old[dropped[k]])
+                let newLine = String(new[newLineIdx])
+                let localRanges = inlineInsertedTokenRanges(oldLine: oldLine, newLine: newLine)
+                let base = lineStarts[newLineIdx]
+                for local in localRanges {
+                    highlights.append(NSRange(location: base + local.location, length: local.length))
+                }
+            }
+        }
+        return highlights
+    }
+
+    private static let inlineTokenRegex = try? NSRegularExpression(
+        pattern: #"[\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF]|[A-Za-z0-9_]+|\s+|."#)
+
+    private struct Token {
+        let text: String
+        let range: NSRange
+    }
+
+    private static func tokenizeInline(_ line: String) -> [Token] {
+        guard let regex = inlineTokenRegex else { return [] }
+        let ns = line as NSString
+        return regex.matches(in: line, range: NSRange(location: 0, length: ns.length)).map {
+            Token(text: ns.substring(with: $0.range), range: $0.range)
+        }
+    }
+
+    private static func inlineInsertedTokenRanges(oldLine: String, newLine: String) -> [NSRange] {
+        let a = tokenizeInline(oldLine)
+        let b = tokenizeInline(newLine)
+        guard !b.isEmpty else { return [] }
+        if a.isEmpty { return [NSRange(location: 0, length: (newLine as NSString).length)] }
+        guard a.count * b.count <= 40_000 else { return [] }
+
+        var start = 0
+        var aEnd = a.count
+        var bEnd = b.count
+        while start < aEnd, start < bEnd, a[start].text == b[start].text { start += 1 }
+        while aEnd > start, bEnd > start, a[aEnd - 1].text == b[bEnd - 1].text {
+            aEnd -= 1
+            bEnd -= 1
+        }
+        let n = aEnd - start
+        let m = bEnd - start
+        guard m > 0 else { return [] }
+
+        let rowStride = m + 1
+        var dp = [Int](repeating: 0, count: (n + 1) * rowStride)
+        if n > 0 {
+            for i in stride(from: n - 1, through: 0, by: -1) {
+                for j in stride(from: m - 1, through: 0, by: -1) {
+                    if a[start + i].text == b[start + j].text {
+                        dp[i * rowStride + j] = dp[(i + 1) * rowStride + (j + 1)] + 1
+                    } else {
+                        dp[i * rowStride + j] = max(dp[(i + 1) * rowStride + j], dp[i * rowStride + (j + 1)])
+                    }
+                }
+            }
+        }
+
+        var inserted: [NSRange] = []
+        var x = 0
+        var y = 0
+        while x < n && y < m {
+            if a[start + x].text == b[start + y].text {
+                x += 1
+                y += 1
+            } else if dp[(x + 1) * rowStride + y] >= dp[x * rowStride + (y + 1)] {
+                x += 1
+            } else {
+                inserted.append(b[start + y].range)
+                y += 1
+            }
+        }
+        while y < m {
+            inserted.append(b[start + y].range)
+            y += 1
+        }
+
+        // Coalesce adjacent ranges for cleaner drawing.
+        var merged: [NSRange] = []
+        for r in inserted {
+            if let last = merged.last, NSMaxRange(last) == r.location {
+                merged[merged.count - 1] = NSRange(location: last.location, length: last.length + r.length)
+            } else {
+                merged.append(r)
+            }
+        }
+        return merged
+    }
 }
