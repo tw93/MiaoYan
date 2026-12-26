@@ -1442,11 +1442,7 @@ final class ImageExportController: NSObject {
                 config.afterScreenUpdates = true
                 config.snapshotWidth = NSNumber(value: Double(width * Self.exportScale))
 
-                let snapshot: NSImage? = await withCheckedContinuation { continuation in
-                    web.takeSnapshot(with: config) { image, _ in
-                        continuation.resume(returning: image)
-                    }
-                }
+                let snapshot = try? await web.takeSnapshot(configuration: config)
                 guard let nsImage = snapshot,
                     let cgImage = nsImage.cgImage(forProposedRect: nil, context: nil, hints: nil)
                 else {
