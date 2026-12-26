@@ -621,5 +621,19 @@ class RemovedWindowGateTests(unittest.TestCase):
                                 str(path.relative_to(ROOT)))
 
 
+class RestartAndMenuShortcutGateTests(unittest.TestCase):
+    def test_restarting_from_settings_keeps_the_window_size(self):
+        """I-227: restarting after a settings change set isFirstLaunch = true, resetting the window to its first size."""
+        body = function_body(source("Controllers/BasePrefsViewController.swift"), "func restartToApply")
+        self.assertNotRegex(body, r"\bisFirstLaunch\s*=\s*true\b")
+
+    def test_app_delegate_has_no_hidden_key_monitor(self):
+        """I-228: a local keyDown monitor in AppDelegate took Shift-Command-T for Pin Note outside the storyboard menus."""
+        code = strip_swift_comments(source("Controllers/AppDelegate.swift"))
+        self.assertNotRegex(code, r"\badd(?:Local|Global)MonitorForEvents\b")
+        storyboard = source("Resources/Localization/Base.lproj/Main.storyboard")
+        self.assertRegex(storyboard, r'selector="toggleMagicPPT:"')
+
+
 if __name__ == "__main__":
     unittest.main()

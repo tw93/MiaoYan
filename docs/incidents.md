@@ -258,3 +258,5 @@ note which rows it finds. `Introduced` is kept when known, for the time a defect
 | I-224 | 2026-12-25 | Mac: the marks of a list search were written into the note's text and stayed after the search was cleared (review) | unknown | 56754e93 | unit | `testSearchMarksAreDrawnAndNeverWritten` |
 | I-225 | 2026-12-25 | Mac: an exported HTML page had no title, and a light one took dark paper on a Mac set to dark (review) | unknown | 56754e93 | unit | `testAnExportedPageStandsOnItsOwn` |
 | I-226 | 2026-12-25 | Mac: half of every Mermaid label was cut off in a PDF (found exporting the guide) | unknown | 2273b47a | unit | `testAMermaidLabelPrintsInsideItsBox` |
+| I-227 | 2026-12-25 | Mac: restarting from Settings to apply a language change reset the window to its first size (review) | unknown | f505a5d9 | unit | `test_restarting_from_settings_keeps_the_window_size` |
+| I-228 | 2026-12-25 | Mac: a hidden key monitor in AppDelegate took Shift-Command-T to pin a note outside the storyboard menus (review) | unknown | f505a5d9 | unit | `test_app_delegate_has_no_hidden_key_monitor` |
