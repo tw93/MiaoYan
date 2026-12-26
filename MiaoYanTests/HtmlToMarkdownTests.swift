@@ -168,4 +168,85 @@ final class HtmlToMarkdownTests: XCTestCase {
     func testHeadingWithBrStaysOneLine() {
         XCTAssertEqual(HtmlToMarkdown.convert("<h1>part1<br>part2</h1>"), "# part1 part2")
     }
+
+    // MARK: - Rich clipboard parity (Google Docs, Word, KaTeX, Feishu/Monaco, checkboxes)
+
+    func testClipboardCommentsAndFigureCaptionsSurviveCleanly() {
+        let html = "<!--StartFragment--><figure><img src=\"https://example.com/my pic (1).png\" alt=\"shot\"><figcaption>Caption text</figcaption></figure><!--EndFragment-->"
+        XCTAssertEqual(
+            HtmlToMarkdown.convertIfStructured(html),
+            "![shot](https://example.com/my%20pic%20%281%29.png)\n\nCaption text"
+        )
+    }
+
+    func testGoogleDocsWrapperUnwrapsAndSpanStylesConvert() {
+        let html = """
+            <b id="docs-internal-guid-123" style="font-weight:normal;">
+              <h2>Heading</h2>
+              <p><span style="font-weight:700;">Bold</span> and <span style="font-style:italic;">Italic</span> and <span style="text-decoration:line-through;">Gone</span></p>
+            </b>
+            """
+        XCTAssertEqual(HtmlToMarkdown.convertIfStructured(html), "## Heading\n\n**Bold** and *Italic* and ~~Gone~~")
+    }
+
+    func testWordMsoListParagraphsBecomeNestedLists() {
+        let html = """
+            <p class="MsoListParagraph" style="mso-list:l0 level1 lfo1"><span style="mso-list:Ignore">· </span>Top item</p>
+            <p class="MsoListParagraph" style="mso-list:l0 level2 lfo1"><span style="mso-list:Ignore">1. </span>Nested step</p>
+            """
+        XCTAssertEqual(HtmlToMarkdown.convertIfStructured(html), "- Top item\n  1. Nested step")
+    }
+
+    func testKaTeXMathExtractsTexAnnotationWithoutDuplicatingHTML() {
+        let inlineMath =
+            "<span class=\"katex\"><span class=\"katex-mathml\"><math><semantics>"
+            + "<mrow><msup><mi>x</mi><mn>2</mn></msup></mrow>"
+            + "<annotation encoding=\"application/x-tex\">x^2 + y_1</annotation>"
+            + "</semantics></math></span><span class=\"katex-html\">x2+y1</span></span>"
+        let displayMath =
+            "<span class=\"katex-display\"><span class=\"katex\"><span class=\"katex-mathml\">"
+            + "<math><semantics><annotation encoding=\"application/x-tex\">E = mc^2</annotation>"
+            + "</semantics></math></span><span class=\"katex-html\">E=mc2</span></span></span>"
+        let html = "<h2>Formula</h2><p>Inline \(inlineMath) works.</p>\(displayMath)"
+        XCTAssertEqual(
+            HtmlToMarkdown.convertIfStructured(html),
+            "## Formula\n\nInline $x^2 + y_1$ works.\n\n$$\nE = mc^2\n$$"
+        )
+    }
+
+    func testPreWithDivAndBrLinesAndTaskCheckboxes() {
+        let html = """
+            <pre data-language="ts"><div>const a = 1;</div><div>const b = 2;</div></pre>
+            <ul>
+              <li><input type="checkbox" checked> Done task</li>
+              <li><input type="checkbox"> Open task</li>
+            </ul>
+            """
+        XCTAssertEqual(
+            HtmlToMarkdown.convertIfStructured(html),
+            "```ts\nconst a = 1;\nconst b = 2;\n```\n\n- [x] Done task\n- [ ] Open task"
+        )
+    }
+
+    func testInlineFormulaIsEnoughToConvertButOrdinaryCodePasteIsPlain() {
+        XCTAssertEqual(
+            HtmlToMarkdown.convertIfStructured(#"<p>Let <span class="katex"><math><annotation encoding="application/x-tex">x_1</annotation></math><span class="katex-html">x1</span></span> vary</p>"#),
+            "Let $x_1$ vary"
+        )
+        XCTAssertNil(HtmlToMarkdown.convertIfStructured("<span style='color: red'>let a = 1</span>"))
+    }
+
+    func testCodePasteKeepsLineBreaksAndEmbeddedFences() {
+        let html = "<pre><code class='language-md'>first<br>\u{60}\u{60}\u{60}<br><br><br>last</code></pre>"
+        let fence = String(repeating: "\u{60}", count: 4)
+        XCTAssertEqual(HtmlToMarkdown.convertIfStructured(html), "\(fence)md\nfirst\n\u{60}\u{60}\u{60}\n\n\nlast\n\(fence)")
+    }
+
+    func testPastingMultipleCodeNodesAndLineSpansKeepsEveryLine() {
+        for rows in [
+            "<code>a</code><br><code>b</code>", "<span class='line'>a</span><span class='line'>b</span>",
+        ] {
+            XCTAssertEqual(HtmlToMarkdown.convertIfStructured("<pre>\(rows)</pre>"), "```\na\nb\n```")
+        }
+    }
 }
