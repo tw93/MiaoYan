@@ -399,6 +399,18 @@ final class MarkdownTableTests: XCTestCase {
 
     // MARK: - Where the pipes stand
 
+    func testTheFormulaBarsInsideOneCellKeepTheTableAtThreeColumns() throws {
+        for formula in ["$|x| + |y|$", "\\(|x|\\)", "$$|x|$$", "$5，取$|x|$"] {
+            let header = "| Link | Math | Cost |\n| --- | --- | --- |\n"
+            let row = "| [[Note|Alias]] | \(formula) | $10 |"
+            let layout = try XCTUnwrap(TableEditing.layouts(in: (header + row) as NSString).first)
+            XCTAssertEqual(layout.rows.last?.count, 4, formula)
+            let advanced = try XCTUnwrap(run(.nextCell, header + row.replacingOccurrences(of: formula, with: formula + "^")))
+            XCTAssertTrue(advanced.contains(formula), advanced)
+            XCTAssertTrue(advanced.contains("^$10^"), advanced)
+        }
+    }
+
     func testTheLayoutNamesWhereEachCellStarts() {
         let source = "Intro\n\n| a | \u{4E2D} |\n| :-- | --: |\n| long cell | b |\nafter"
         let text = source as NSString

@@ -10,6 +10,8 @@ enum TypographyCleaner {
 
     static func clean(_ markdown: String) -> String {
         let lines = markdown.components(separatedBy: "\n")
+        let multilineTags = multilineTagOffsets(in: markdown)
+        var offset = 0
         var output: [String] = []
         output.reserveCapacity(lines.count)
 
@@ -26,6 +28,7 @@ enum TypographyCleaner {
         }
 
         for (index, line) in lines.enumerated() {
+            defer { offset += line.utf16.count + 1 }
             // .whitespacesAndNewlines so CRLF documents (trailing \r) close
             // frontmatter and fences correctly.
             let trimmed = line.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -44,6 +47,13 @@ enum TypographyCleaner {
                     inFence = false
                 }
                 blankRun = 0
+                continue
+            }
+
+            if multilineTags.contains(offset) {
+                output.append(line)
+                blankRun = 0
+                previousWasIndentedCode = false
                 continue
             }
 
@@ -332,6 +342,30 @@ enum TypographyCleaner {
                 continue
             }
 
+            // Raw HTML tag / HTML comment / <https://...> autolink: attribute
+            // paths such as <img src="/i/截屏2026.png"> must never gain pangu spaces.
+            if c == "<", let tagEnd = findHTMLTagOrAutolinkEnd(chars, at: i) {
+                flushPlain(upTo: i)
+                segments.append(Segment(text: String(chars[i..<tagEnd]), isProtected: true, isInlineCode: false))
+                plainStart = tagEnd
+                i = tagEnd
+                continue
+            }
+
+            // Reference-style link/image label: "][label]" must match "[label]: target"
+            // verbatim without pangu spacing splitting "[中文ref1]".
+            if c == "]", i + 1 < chars.count, chars[i + 1] == "[",
+                i + 2 >= chars.count || chars[i + 2] != "["
+            {
+                if let close = indexOf(chars, "]", from: i + 2) {
+                    flushPlain(upTo: i)
+                    segments.append(Segment(text: String(chars[i...close]), isProtected: true, isInlineCode: false))
+                    plainStart = close + 1
+                    i = close + 1
+                    continue
+                }
+            }
+
             // Link / image target: "](" up to the matching ")".
             if c == "]", i + 1 < chars.count, chars[i + 1] == "(" {
                 var depth = 1
@@ -402,16 +436,78 @@ enum TypographyCleaner {
         return nil
     }
 
+    /// A tag can span several lines. Leave those complete lines alone so
+    /// indentation, blank lines and quoted values survive the line pass.
+    private static func multilineTagOffsets(in source: String) -> IndexSet {
+        guard source.contains("<"), source.contains("\n"),
+            let tag = try? NSRegularExpression(pattern: #"<!--[\s\S]*?-->|<[a-zA-Z][\w:-]*(?:\s(?:[^<>"']|"[^"]*"|'[^']*')*)?/?>"#)
+        else { return [] }
+        let text = source as NSString
+        var offsets = IndexSet()
+        tag.enumerateMatches(in: source, range: NSRange(0..<text.length)) { result, _, _ in
+            guard let range = result?.range, text.range(of: "\n", options: .literal, range: range).location != NSNotFound else { return }
+            let lines = text.lineRange(for: range)
+            offsets.insert(integersIn: lines.location..<lines.upperBound)
+        }
+        return offsets
+    }
+
+    private static func findHTMLTagOrAutolinkEnd(_ chars: [Character], at start: Int) -> Int? {
+        guard start + 2 < chars.count else { return nil }
+        // HTML comment <!-- ... -->
+        if start + 6 < chars.count,
+            chars[start + 1] == "!", chars[start + 2] == "-", chars[start + 3] == "-"
+        {
+            var j = start + 4
+            while j + 2 < chars.count {
+                if chars[j] == "-", chars[j + 1] == "-", chars[j + 2] == ">" {
+                    return j + 3
+                }
+                j += 1
+            }
+            return nil
+        }
+        var j = start + 1
+        if chars[j] == "/" { j += 1 }
+        guard j < chars.count, chars[j].isASCII, chars[j].isLetter else { return nil }
+        while j < chars.count, chars[j].isASCII, chars[j].isLetter || chars[j].isNumber || chars[j] == "-" || chars[j] == ":" {
+            j += 1
+        }
+        guard j < chars.count, chars[j].isWhitespace || chars[j] == "/" || chars[j] == ">" || chars[j] == "@" else { return nil }
+        var inQuote: Character?
+        while j < chars.count {
+            let ch = chars[j]
+            if let q = inQuote {
+                if ch == q { inQuote = nil }
+            } else if ch == "\"" || ch == "'" {
+                inQuote = ch
+            } else if ch == "<" {
+                return nil
+            } else if ch == ">" {
+                return j + 1
+            }
+            j += 1
+        }
+        return nil
+    }
+
     private static func isValidMathSpan(_ chars: [Character], open: Int, close: Int) -> Bool {
         guard close > open + 1 else { return false }
         let inner = chars[(open + 1)..<close]
-        // Math spans containing backticks would steal an inline-code delimiter;
-        // spans containing CJK are almost always prose with dollar amounts.
+        // Math spans containing backticks would steal an inline-code delimiter.
         if inner.contains("`") { return false }
-        if inner.contains(where: isCJK) { return false }
         if chars[open + 1] == " " { return false }
         if chars[close - 1] == " " { return false }
         if close + 1 < chars.count, chars[close + 1].isNumber { return false }
+        if inner.contains(where: isCJK) {
+            // Allow CJK inside real TeX formulas (`$v_{\text{最大}} = 10$`) while
+            // rejecting currency prose between two dollar amounts (`$100,再付$x`).
+            let hasTeXStructure =
+                inner.contains("\\") || inner.contains("{")
+                || inner.contains("_") || inner.contains("^")
+            if !hasTeXStructure { return false }
+            if chars[open + 1].isNumber && !inner.contains("\\") { return false }
+        }
         return true
     }
 

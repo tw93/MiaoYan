@@ -266,4 +266,59 @@ final class TypographyCleanerTests: XCTestCase {
             XCTAssertEqual(HtmlManager.cursorInRestored(inside, formatted: protected, placeholders: placeholders), caret, word)
         }
     }
+
+    func testHTMLAttributesReferenceLabelsAndTeXChineseSurviveCleanup() {
+        let htmlImg = "见<img src=\"/i/截屏2026.png\" alt=\"图1\">和<span>使用Swift3</span>"
+        XCTAssertEqual(
+            TypographyCleaner.clean(htmlImg),
+            "见<img src=\"/i/截屏2026.png\" alt=\"图1\">和<span>使用 Swift3</span>"
+        )
+
+        let formula = #"数值$2\text{千米3} + x_{温度1}$之后"#
+        XCTAssertEqual(TypographyCleaner.clean(formula), formula)
+        let refUsage = "参考[说明1][中文ref1]继续abc"
+        XCTAssertEqual(TypographyCleaner.clean(refUsage), "参考[说明 1][中文ref1]继续 abc")
+
+        let texChinese = "公式$v_{\\text{最大}} = 10, x > 0$成立,而付了$100和$200也对"
+        XCTAssertEqual(
+            TypographyCleaner.clean(texChinese),
+            "公式$v_{\\text{最大}} = 10, x > 0$成立\u{FF0C}而付了$100 和$200 也对"
+        )
+    }
+
+    func testPrettierProtectsTableWikilinkAndMathPipesAndSkipsCodeSpans() async throws {
+        let input = """
+            | Link | Math | Code |
+            | --- | --- | --- |
+            | [[Roadmap|2026 Plan]] | $|a| + |b|$ | `<br>` |
+            """
+        let output = try await MarkdownFormatWorker().format(content: input + "\n", cursor: 0)
+        let restored = HtmlManager.restoreHTMLTags(in: output.formattedString, with: output.placeholders)
+        XCTAssertTrue(restored.contains("[[Roadmap|2026 Plan]]"), restored)
+        XCTAssertTrue(restored.contains("$|a| + |b|$"), restored)
+        XCTAssertTrue(restored.contains("`<br>`"), restored)
+        // Must remain a 3-column table (4 pipes per row outside escaped/inner spans)
+        let headerLine = try XCTUnwrap(restored.components(separatedBy: "\n").first)
+        XCTAssertEqual(headerLine.filter { $0 == "|" }.count, 4, restored)
+    }
+
+    func testFormatPreservesTheCellAfterCodeAndBetweenPrices() async throws {
+        let original = """
+            Kind | Cost | Value | Math
+            ---- | ---- | ----- | ----
+            `<br>` | $10 | $20 | [[Swift|语言]] $|x|$
+            """
+        let worker = MarkdownFormatWorker()
+        let first = try await worker.format(content: original, cursor: 0)
+        let text = HtmlManager.restoreHTMLTags(in: first.formattedString, with: first.placeholders)
+        XCTAssertTrue(text.contains("[[Swift|语言]] $|x|$"), text)
+        XCTAssertEqual(text.split(separator: "\n").last?.filter { $0 == "|" }.count, 8, text)
+        let second = try await worker.format(content: text, cursor: 0)
+        XCTAssertEqual(HtmlManager.restoreHTMLTags(in: second.formattedString, with: second.placeholders), text)
+    }
+
+    func testCleaningKeepsMultilineImageAttributes() {
+        let image = "<img\n  alt=\"x > y\"\n  src=\"/i/截屏2026.png\">"
+        XCTAssertEqual(TypographyCleaner.clean(image + "\n使用Mac"), image + "\n使用 Mac")
+    }
 }

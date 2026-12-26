@@ -296,11 +296,13 @@ class HtmlManager {
 
     private static let htmlTagPatterns: [NSRegularExpression] = {
         let patterns = [
-            try? NSRegularExpression(pattern: "<(?:img|br|hr|input|meta|link|area|base|col|embed|source|track|wbr)\\s*[^>]*/?\\s*>", options: [.caseInsensitive]),
-            try? NSRegularExpression(pattern: "<(\\w+)[^>]*>[^<]*</\\1>", options: [.caseInsensitive]),
+            try? NSRegularExpression(pattern: "<!--[\\s\\S]*?-->", options: []),
+            try? NSRegularExpression(pattern: "<(?:img|br|hr|input|meta|link|area|base|col|embed|source|track|wbr)\\b[^>]*/?\\s*>", options: [.caseInsensitive]),
+            try? NSRegularExpression(pattern: "<(\\w+)\\b[^>]*>[^<\\r\\n]*</\\1>", options: [.caseInsensitive]),
         ]
         return patterns.compactMap { $0 }
     }()
+    private static let aliasPattern = try? NSRegularExpression(pattern: #"(?<!\\)\[\[[^\[\]\r\n]*\|[^\[\]\r\n]*\]\]"#)
 
     // Paths
     private static let webkitPreviewURL: URL = {
@@ -1242,16 +1244,38 @@ class HtmlManager {
         })();
         """
 
-    // MARK: - HTML Tag Protection
+    // MARK: - HTML Tag & Table Pipe Protection for Prettier
     static func protectHTMLTags(in content: String) -> (protectedContent: String, placeholders: [String: String]) {
+        guard content.contains("<") || content.contains("|") else { return (content, [:]) }
+        let fullRange = NSRange(content.startIndex..., in: content)
+        let (excludedCode, math) = markdownFormattingOffsets(in: content)
         var protectedContent = content
         var placeholders: [String: String] = [:]
-        let fullRange = NSRange(content.startIndex..., in: content)
-        var matchRanges: [NSRange] = []
 
+        // One narrow UTF-16 unit preserves both the caret and column widths.
+        if content.contains("|"), !math.isEmpty || content.contains("[[") {
+            var protectedOffsets = math
+            aliasPattern?.enumerateMatches(in: content, range: fullRange) { match, _, _ in
+                guard let range = match?.range, !excludedCode.contains(range.location) else { return }
+                protectedOffsets.insert(integersIn: range.location..<range.upperBound)
+            }
+            let pipes = content.utf16.enumerated().compactMap { index, unit in
+                unit == 0x7C && protectedOffsets.contains(index) ? index : nil
+            }
+            if !pipes.isEmpty, let token = (0xE000...0xF8FF).lazy.compactMap(Unicode.Scalar.init).first(where: { !content.unicodeScalars.contains($0) }) {
+                var units = Array(content.utf16)
+                for pipe in pipes { units[pipe] = UInt16(token.value) }
+                protectedContent = String(decoding: units, as: UTF16.self)
+                placeholders[String(token)] = "|"
+            }
+        }
+
+        var matchRanges: [NSRange] = []
         for regex in htmlTagPatterns {
-            let matches = regex.matches(in: content, range: fullRange)
-            matchRanges.append(contentsOf: matches.map { $0.range })
+            let matches = regex.matches(in: protectedContent, range: fullRange)
+            for match in matches where !excludedCode.intersects(integersIn: match.range.location..<NSMaxRange(match.range)) {
+                matchRanges.append(match.range)
+            }
         }
 
         // The outermost of two that overlap: `<br></br>` matches both patterns,
@@ -1265,12 +1289,12 @@ class HtmlManager {
         }
 
         for range in matchRanges.reversed() {
-            guard range.location + range.length <= content.utf16.count,
-                let swiftRange = Range(range, in: content)
+            guard range.location + range.length <= protectedContent.utf16.count,
+                let swiftRange = Range(range, in: protectedContent)
             else { continue }
 
-            let htmlTag = String(content[swiftRange])
-            let placeholder = "HTML_PLACEHOLDER_\(UUID().uuidString.prefix(8))"
+            let htmlTag = String(protectedContent[swiftRange])
+            let placeholder = "HTMLPLACEHOLDER\(UUID().uuidString.prefix(8))END"
             placeholders[placeholder] = htmlTag
 
             protectedContent = (protectedContent as NSString).replacingCharacters(in: range, with: placeholder)
@@ -1280,21 +1304,16 @@ class HtmlManager {
     }
 
     static func restoreHTMLTags(in content: String, with placeholders: [String: String]) -> String {
+        guard !placeholders.isEmpty else { return content }
         var restoredContent = content
 
-        let sortedPlaceholders = placeholders.sorted { (first, second) -> Bool in
-            guard let firstRange = restoredContent.range(of: first.key),
-                let secondRange = restoredContent.range(of: second.key)
-            else {
-                return false
-            }
-            return firstRange.lowerBound < secondRange.lowerBound
+        // Restore multi-char HTML placeholders first, then single-char pipe tokens.
+        let ordered = placeholders.sorted { lhs, rhs in
+            if lhs.key.count != rhs.key.count { return lhs.key.count > rhs.key.count }
+            return lhs.key < rhs.key
         }
-
-        for (placeholder, htmlTag) in sortedPlaceholders {
-            if let range = restoredContent.range(of: placeholder) {
-                restoredContent.replaceSubrange(range, with: htmlTag)
-            }
+        for (placeholder, htmlTag) in ordered where restoredContent.contains(placeholder) {
+            restoredContent = restoredContent.replacingOccurrences(of: placeholder, with: htmlTag)
         }
 
         return restoredContent
@@ -1328,9 +1347,12 @@ class HtmlManager {
 
     private static func placeholderRanges(in text: String, placeholders: [String: String]) -> [(range: NSRange, tagLength: Int)] {
         let text = text as NSString
-        return placeholders.compactMap { placeholder, tag in
+        return placeholders.compactMap { placeholder, tag -> (range: NSRange, tagLength: Int)? in
+            let pLen = (placeholder as NSString).length
+            let tLen = (tag as NSString).length
+            guard pLen != tLen else { return nil }
             let range = text.range(of: placeholder)
-            return range.location == NSNotFound ? nil : (range, (tag as NSString).length)
+            return range.location == NSNotFound ? nil : (range, tLen)
         }
         .sorted { $0.range.location < $1.range.location }
     }

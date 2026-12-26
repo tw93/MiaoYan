@@ -124,19 +124,41 @@ func markdownCodeBlockAndMathOffsets(in markdown: String) -> IndexSet {
     maskMarkdownCodeBlocks(in: scalars, markdown: markdown, mask: &mask)
     if markdown.contains("$") || markdown.contains("\\(") || markdown.contains("\\[") {
         let codeMask = markdownCodeMask(in: scalars, markdown: markdown)
-        let delimiters = mathDelimiters(for: markdown, scalars: scalars, codeMask: codeMask)
-        var index = 0
-        while index < scalars.count {
-            guard let (delimiter, end) = mathOpening(at: index, in: scalars, delimiters: delimiters, codeMask: codeMask) else {
-                index += 1
-                continue
-            }
+        maskMath(in: markdown, scalars: scalars, codeMask: codeMask, mask: &mask)
+    }
+
+    return utf16Offsets(of: mask, in: scalars)
+}
+
+/// Prettier sees neither aliases nor TeX. Share the preview's code and
+/// currency rules so a price in one cell never eats the next separator.
+func markdownFormattingOffsets(in markdown: String) -> (code: IndexSet, math: IndexSet) {
+    let scalars = Array(markdown.unicodeScalars)
+    let mask = markdownCodeMask(in: scalars, markdown: markdown)
+    let code = utf16Offsets(of: mask, in: scalars)
+    guard markdown.contains("|"), markdown.contains("$") || markdown.contains("\\(") || markdown.contains("\\[") else {
+        return (code, [])
+    }
+    var math = Array(repeating: false, count: scalars.count)
+    maskMath(in: markdown, scalars: scalars, codeMask: mask, mask: &math)
+    return (code, utf16Offsets(of: math, in: scalars))
+}
+
+private func maskMath(in markdown: String, scalars: [Unicode.Scalar], codeMask: [Bool], mask: inout [Bool]) {
+    let delimiters = mathDelimiters(for: markdown, scalars: scalars, codeMask: codeMask)
+    var index = 0
+    while index < scalars.count {
+        if let (delimiter, end) = mathOpening(at: index, in: scalars, delimiters: delimiters, codeMask: codeMask) {
             let next = end + delimiter.right.count
             for inside in index..<next { mask[inside] = true }
             index = next
+        } else {
+            index += 1
         }
     }
+}
 
+private func utf16Offsets(of mask: [Bool], in scalars: [Unicode.Scalar]) -> IndexSet {
     var offsets = IndexSet()
     var offset = 0
     var start: Int?

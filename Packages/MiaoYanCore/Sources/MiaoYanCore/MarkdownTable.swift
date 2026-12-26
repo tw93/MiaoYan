@@ -533,10 +533,12 @@ public enum TableEditing {
 
     /// The separators of a row: every pipe not escaped by a backslash, as
     /// cmark-gfm splits a row (a pipe inside a code span splits too). The
-    /// pipe of a `[[note|label]]` link is left alone: the preview splits
-    /// there as well, but padding it would break the link for good.
+    /// bars of a `[[note|label]]` or a formula belong to the cell. Padding
+    /// them during a Tab would change the link target or the TeX source.
     private static func separators(in line: String) -> [Int] {
         let units = Array(line.utf16)
+        let math = units.contains(0x24) || units.contains(0x5C) ? HighlightMarks.mathRanges(in: units) : []
+        var nextFormula = 0
         var offsets: [Int] = []
         var index = 0
         while index < units.count {
@@ -551,7 +553,10 @@ public enum TableEditing {
                 index = close + 2
                 continue
             }
-            if unit == 0x7C { offsets.append(index) }
+            if unit == 0x7C {
+                while nextFormula < math.count, math[nextFormula].upperBound <= index { nextFormula += 1 }
+                if nextFormula == math.count || index < math[nextFormula].lowerBound { offsets.append(index) }
+            }
             index += 1
         }
         return offsets
