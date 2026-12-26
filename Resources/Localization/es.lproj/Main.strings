@@ -149,8 +149,8 @@
 /* Class = "NSMenuItem"; title = "Preferences…"; ObjectID = "BOF-NM-1cW"; */
 "BOF-NM-1cW.title" = "Ajustes…";
 
-/* Class = "NSMenuItem"; title = "Check for Updates"; ObjectID = "BWp-m7-ySj"; */
-"BWp-m7-ySj.title" = "Buscar actualizaciones";
+/* Class = "NSMenuItem"; title = "Check for Updates…"; ObjectID = "BWp-m7-ySj"; */
+"BWp-m7-ySj.title" = "Buscar actualizaciones…";
 
 /* Class = "NSMenu"; title = "Folder"; ObjectID = "BYI-2F-BJo"; */
 "BYI-2F-BJo.title" = "Carpeta";
@@ -311,8 +311,8 @@
 /* Class = "NSMenuItem"; title = "Return to Library"; ObjectID = "Cls-Sgl-Mnu"; */
 "Cls-Sgl-Mnu.title" = "Volver a la biblioteca";
 
-/* Class = "NSMenuItem"; title = "Import"; ObjectID = "imP-fl-mn1"; */
-"imP-fl-mn1.title" = "Importar";
+/* Class = "NSMenuItem"; title = "Import…"; ObjectID = "imP-fl-mn1"; */
+"imP-fl-mn1.title" = "Importar…";
 
 /* Class = "NSTextFieldCell"; placeholderString = "Ingresar título"; ObjectID = "O9K-a1-3eu"; */
 "O9K-a1-3eu.placeholderString" = "Ingresar título";

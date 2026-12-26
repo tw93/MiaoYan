@@ -381,10 +381,9 @@ extension ViewController {
     }
 
     @IBAction func finderMenu(_ sender: NSMenuItem) {
-        // File > Reveal in Finder and the folder menu's Show in Finder share
-        // Option-Command-R, and the File menu always wins the key; with the
-        // sidebar focused the shortcut means the folder, as the sidebar's own
-        // key handling intends.
+        // Option-Command-R lives on File > Reveal in Finder alone so mainMenu
+        // has no duplicate shortcut; with the sidebar focused it still reveals
+        // the selected folder, matching the sidebar's own key handling.
         if view.window?.firstResponder === storageOutlineView {
             storageOutlineView.revealInFinder(sender)
             return

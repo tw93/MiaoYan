@@ -79,8 +79,8 @@
 /* Class = "NSMenuItem"; title = "Settings…"; ObjectID = "BOF-NM-1cW"; */
 "BOF-NM-1cW.title" = "Réglages…";
 
-/* Class = "NSMenuItem"; title = "Check for Updates"; ObjectID = "BWp-m7-ySj"; */
-"BWp-m7-ySj.title" = "Rechercher les mises à jour";
+/* Class = "NSMenuItem"; title = "Check for Updates…"; ObjectID = "BWp-m7-ySj"; */
+"BWp-m7-ySj.title" = "Rechercher les mises à jour…";
 
 /* Class = "NSMenu"; title = "Folder"; ObjectID = "BYI-2F-BJo"; */
 "BYI-2F-BJo.title" = "Dossier";
@@ -430,8 +430,8 @@
 /* Class = "NSMenuItem"; title = "Format Document"; ObjectID = "ieJ-a6-SUU"; */
 "ieJ-a6-SUU.title" = "Mettre le document en forme";
 
-/* Class = "NSMenuItem"; title = "Import"; ObjectID = "imP-fl-mn1"; */
-"imP-fl-mn1.title" = "Importer";
+/* Class = "NSMenuItem"; title = "Import…"; ObjectID = "imP-fl-mn1"; */
+"imP-fl-mn1.title" = "Importer…";
 
 /* Class = "NSMenuItem"; title = "Pin/Unpin"; ObjectID = "jFN-Dp-LON"; */
 "jFN-Dp-LON.title" = "Épingler/détacher";

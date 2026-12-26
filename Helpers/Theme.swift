@@ -273,7 +273,7 @@ enum Theme {
     enum Ink {
         static let primary = dynamic(0x363433, 0xE9E6DF)
         static let secondary = dynamic(0x504E49, 0xB5B1A7)
-        static let tertiary = dynamic(0x6B6A64, 0x8E8B83)
+        static let tertiary = dynamic(0x6B6A64, 0x98958D)
     }
 
     /// The warm paper every column and window sits on.

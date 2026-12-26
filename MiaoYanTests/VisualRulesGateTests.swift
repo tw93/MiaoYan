@@ -407,4 +407,104 @@ final class VisualRulesGateTests: XCTestCase {
         XCTAssertEqual(Theme.Motion.duration(Theme.Motion.feedback), 0)
         XCTAssertEqual(Theme.Motion.duration(Theme.Motion.change), 0)
     }
+
+    private func srgbLuminance(_ color: NSColor) throws -> Double {
+        let srgb = try XCTUnwrap(color.usingColorSpace(.sRGB))
+        func linearize(_ channel: CGFloat) -> Double {
+            let value = Double(channel)
+            return value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * linearize(srgb.redComponent)
+            + 0.7152 * linearize(srgb.greenComponent)
+            + 0.0722 * linearize(srgb.blueComponent)
+    }
+
+    private func contrastRatio(_ first: NSColor, _ second: NSColor) throws -> Double {
+        let lum1 = try srgbLuminance(first)
+        let lum2 = try srgbLuminance(second)
+        return (max(lum1, lum2) + 0.05) / (min(lum1, lum2) + 0.05)
+    }
+
+    private func srgbColor(_ hex: UInt32) -> NSColor {
+        NSColor(
+            srgbRed: CGFloat((hex >> 16) & 0xFF) / 255,
+            green: CGFloat((hex >> 8) & 0xFF) / 255,
+            blue: CGFloat(hex & 0xFF) / 255,
+            alpha: 1
+        )
+    }
+
+    /// Dark `Theme.Ink.tertiary` sits over raised dark surfaces (Settings cards `#282724`
+    /// and selected rows `#2E2D2B`), so it must clear WCAG AA 4.5:1 on both while staying
+    /// clearly quieter than `Theme.Ink.secondary`.
+    @MainActor
+    func testDarkTertiaryInkClearsWCAGAAOnRaisedDarkSurfaces() throws {
+        let dark = try XCTUnwrap(NSAppearance(named: .darkAqua))
+        let tertiary = Theme.Ink.tertiary.resolvedColor(for: dark)
+        let secondary = Theme.Ink.secondary.resolvedColor(for: dark)
+        let cardSurface = Theme.Settings.cardSurface.resolvedColor(for: dark)
+        let selectionSurface = srgbColor(0x2E2D2B)
+        let darkPaper = Theme.paper.resolvedColor(for: dark)
+
+        XCTAssertGreaterThanOrEqual(try contrastRatio(tertiary, cardSurface), 4.5)
+        XCTAssertGreaterThanOrEqual(try contrastRatio(tertiary, srgbColor(0x282724)), 4.5)
+        XCTAssertGreaterThanOrEqual(try contrastRatio(tertiary, selectionSurface), 4.5)
+        XCTAssertLessThan(try contrastRatio(tertiary, darkPaper), try contrastRatio(secondary, darkPaper) - 1.5)
+    }
+
+    /// Main menu items carry unique shortcuts and dialog-opening actions carry a trailing ellipsis
+    /// across the base storyboard and every translated `Main.strings`.
+    func testMainMenuHasNoShortcutCollisionsAndConsistentEllipses() throws {
+        let storyboard = try source("Resources/Localization/Base.lproj/Main.storyboard")
+        let document = try XMLDocument(xmlString: storyboard)
+        let mainMenu = try XCTUnwrap(try document.nodes(forXPath: "//menu[@key='mainMenu']").first as? XMLElement)
+        let menuItems = try mainMenu.nodes(forXPath: ".//menuItem").compactMap { $0 as? XMLElement }
+
+        var seenShortcuts: [String: String] = [:]
+        for item in menuItems {
+            let title = item.attribute(forName: "title")?.stringValue ?? ""
+            let rawKey =
+                item.attribute(forName: "keyEquivalent")?.stringValue
+                ?? item.elements(forName: "string").first { $0.attribute(forName: "key")?.stringValue == "keyEquivalent" }?.stringValue?
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+                ?? ""
+            guard !rawKey.isEmpty else { continue }
+
+            var modifiers: Set<String> = []
+            if let mask = item.elements(forName: "modifierMask").first {
+                for mod in ["control", "option", "shift", "command"] where mask.attribute(forName: mod)?.stringValue == "YES" {
+                    modifiers.insert(mod)
+                }
+            } else {
+                modifiers.insert("command")
+            }
+            if rawKey.count == 1, rawKey == rawKey.uppercased(), rawKey != rawKey.lowercased() {
+                modifiers.insert("shift")
+            }
+            let signature = "\(rawKey.lowercased())|\(modifiers.sorted().joined(separator: "+"))"
+            if let previous = seenShortcuts[signature] {
+                XCTFail("Duplicate mainMenu shortcut \(signature): '\(previous)' and '\(title)'")
+            }
+            seenShortcuts[signature] = title
+        }
+
+        let ellipsisIDs = ["BWp-m7-ySj", "imP-fl-mn1"]
+        for itemID in ellipsisIDs {
+            let item = try XCTUnwrap(menuItems.first { $0.attribute(forName: "id")?.stringValue == itemID }, itemID)
+            let title = try XCTUnwrap(item.attribute(forName: "title")?.stringValue, itemID)
+            XCTAssertTrue(title.hasSuffix("\u{2026}"), "Base.lproj \(itemID) missing ellipsis: \(title)")
+        }
+
+        for locale in ["de", "es", "fr", "ja", "ko", "zh-Hans", "zh-Hant"] {
+            let table = try source("Resources/Localization/\(locale).lproj/Main.strings")
+            for itemID in ellipsisIDs {
+                let pattern = "\"\(NSRegularExpression.escapedPattern(for: itemID))\\.title\"\\s*=\\s*\"([^\"]*)\";"
+                let regex = try NSRegularExpression(pattern: pattern)
+                let match = try XCTUnwrap(regex.firstMatch(in: table, range: NSRange(table.startIndex..., in: table)), "\(locale) \(itemID)")
+                let valueRange = try XCTUnwrap(Range(match.range(at: 1), in: table))
+                let value = String(table[valueRange])
+                XCTAssertTrue(value.hasSuffix("\u{2026}"), "\(locale) \(itemID) missing ellipsis: \(value)")
+            }
+        }
+    }
 }
