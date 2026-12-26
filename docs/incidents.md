@@ -268,3 +268,8 @@ note which rows it finds. `Introduced` is kept when known, for the time a defect
 | I-234 | 2026-12-26 | Mac: Format split a table cell at a bar inside a wikilink alias or TeX formula (review) | unknown | eb7a9dbb | unit | `testPrettierProtectsTableWikilinkAndMathPipesAndSkipsCodeSpans` |
 | I-235 | 2026-12-26 | Mac: Clean Typography inserted spaces into image paths and reference labels containing Chinese text (review) | unknown | eb7a9dbb | unit | `testHTMLAttributesReferenceLabelsAndTeXChineseSurviveCleanup` |
 | I-236 | 2026-12-26 | Mac: Clean Typography rewrote a continued image attribute after a line break (review) | unknown | eb7a9dbb | unit | `testCleaningKeepsMultilineImageAttributes` |
+| I-237 | 2026-12-26 | Mac: Pasting a figure from a browser lost its image and caption (review) | unknown | 491a3b62 | unit | `testClipboardCommentsAndFigureCaptionsSurviveCleanly` |
+| I-238 | 2026-12-26 | Mac: A Google Docs selection turned bold throughout and lost its inline styles (review) | unknown | 491a3b62 | unit | `testGoogleDocsWrapperUnwrapsAndSpanStylesConvert` |
+| I-239 | 2026-12-26 | Mac: Pasting a nested Word list lost the list structure (review) | unknown | 491a3b62 | unit | `testWordMsoListParagraphsBecomeNestedLists` |
+| I-240 | 2026-12-26 | Mac: Pasting KaTeX copied both the equation source and its rendered text (review) | unknown | 491a3b62 | unit | `testKaTeXMathExtractsTexAnnotationWithoutDuplicatingHTML` |
+| I-241 | 2026-12-26 | Mac: Pasting a code block lost blank lines and could put code outside the fence (review) | unknown | 491a3b62 | unit | `testCodePasteKeepsLineBreaksAndEmbeddedFences` |
