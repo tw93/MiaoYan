@@ -143,6 +143,58 @@ final class VisualRulesGateTests: XCTestCase {
         XCTAssertTrue(text.contains("html.miaoyan-split-mode,\nbody.miaoyan-split-mode {\n  scrollbar-width: none !important;"))
     }
 
+    /// The preview pane wraps a WKWebView that scrolls internally and draws its
+    /// own scrollbar; enabling AppKit vertical scrollers on `previewScrollView`
+    /// (or attaching `markdownView` before syncing its frame) flashed a spurious
+    /// full-height NSScroller on preview switches.
+    @MainActor
+    func testThePreviewContainerNeverEnablesAppKitVerticalScrollers() throws {
+        let controllerSource = try source("Controllers/ViewController.swift")
+        XCTAssertFalse(controllerSource.contains("previewScroll.hasVerticalScroller = true"))
+
+        let editorSource = try source("Controllers/ViewController+Editor.swift")
+        XCTAssertFalse(editorSource.contains("previewScrollView?.hasVerticalScroller = true"))
+        XCTAssertTrue(editorSource.contains("markdownView.superview === previewScroll.contentView"))
+
+        let vc = try XCTUnwrap(ViewController.shared(), "the test host opened no storyboard window")
+        let previewScroll = try XCTUnwrap(vc.previewScrollView)
+        XCTAssertFalse(previewScroll.hasVerticalScroller)
+        XCTAssertFalse(previewScroll.hasHorizontalScroller)
+
+        let wasHidden = previewScroll.isHidden
+        let previousWebView = vc.editArea.markdownView
+        defer {
+            vc.editArea.markdownView = previousWebView
+            if let previousWebView {
+                previewScroll.documentView = previousWebView
+            }
+            previewScroll.isHidden = wasHidden
+        }
+
+        // Simulate a stale WKWebView taller than the current preview container:
+        // preparePreviewContainer must resize it to previewScroll.bounds before
+        // attaching and keep AppKit scrollers off.
+        let tempDir = FileManager.default.temporaryDirectory.appendingPathComponent("MiaoYanPreviewScroller-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tempDir) }
+        let noteURL = tempDir.appendingPathComponent("sample.md")
+        try "# Sample\n\nBody".write(to: noteURL, atomically: true, encoding: .utf8)
+        let project = Project(url: tempDir, label: "scroller", isRoot: true)
+        let note = Note(url: noteURL, with: project)
+        note.load()
+
+        let oversizedFrame = NSRect(x: 0, y: 0, width: max(previewScroll.bounds.width, 400), height: previewScroll.bounds.height + 240)
+        let webView = MPreviewView(frame: oversizedFrame, note: note, closure: nil)
+        vc.editArea.markdownView = webView
+        vc.preparePreviewContainer(hidden: true)
+
+        XCTAssertFalse(previewScroll.hasVerticalScroller)
+        XCTAssertFalse(previewScroll.hasHorizontalScroller)
+        XCTAssertTrue(previewScroll.documentView === webView)
+        XCTAssertTrue(webView.superview === previewScroll.contentView)
+        XCTAssertEqual(webView.frame, previewScroll.bounds)
+    }
+
     /// Floating layers share one radius, and none of them uses a translucent
     /// `.hudWindow` material any more.
     func testFloatingLayersShareOneRadiusAndNoFrost() throws {

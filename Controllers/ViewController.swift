@@ -1200,10 +1200,13 @@ class ViewController:
         contentSplitView.delegate = contentSplitView
         contentSplitView.autoresizingMask = [.width, .height]
 
-        // Create preview scroll view with same frame as editor
+        // Create preview container scroll view with same frame as editor.
+        // MPreviewView (WKWebView) is pinned to previewScroll.bounds and draws
+        // its own WebKit scrollbar; keeping AppKit scrollers off avoids a
+        // spurious full-height NSScroller flashing on preview switches or resizes.
         let previewScroll = EditorScrollView(frame: splitViewFrame)
         previewScroll.autoresizingMask = [.width, .height]
-        previewScroll.hasVerticalScroller = true
+        previewScroll.hasVerticalScroller = false
         previewScroll.hasHorizontalScroller = false
         previewScroll.autohidesScrollers = true
         previewScroll.drawsBackground = false

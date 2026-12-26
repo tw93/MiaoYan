@@ -660,8 +660,19 @@ class MPreviewView: WKWebView, WKUIDelegate {
         Self.hasCompletedInitialLoad = true
         isLoadingTemplate = false
         closure?()
-        loadCompletion?()
-        loadCompletion = nil
+
+        // If a newer load(note:) is already rendering (for example the blank
+        // preload finishing while the first real note is on its way), keep its
+        // loadCompletion intact so we never reveal the superseded page.
+        let isSupersededLoad = loadingNote != nil && loadingNote !== note
+        let completionToRun: (() -> Void)?
+        let completionEpoch = loadEpoch
+        if isSupersededLoad {
+            completionToRun = nil
+        } else {
+            completionToRun = loadCompletion
+            loadCompletion = nil
+        }
 
         evaluateJavaScript(Self.thinScrollersScript, completionHandler: nil)
         // Re-apply split-mode chrome on every fresh template. load(note:)
@@ -697,6 +708,16 @@ class MPreviewView: WKWebView, WKUIDelegate {
             cb()
         }
         drainNoteShownCallbacks()
+
+        if let completionToRun {
+            // Reveal after queued JS (thin-scrollers, split chrome, outline
+            // state, and scrollToLine) has executed in WebKit's FIFO queue,
+            // so the page never flashes at y=0 or with stale scrollbar chrome.
+            evaluateJavaScript("void 0") { [weak self] _, _ in
+                guard let self, self.loadEpoch == completionEpoch else { return }
+                completionToRun()
+            }
+        }
     }
 
     /// Runs the closure once the preview DOM is ready. If we are already

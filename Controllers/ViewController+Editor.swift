@@ -70,12 +70,6 @@ extension ViewController {
 
     // MARK: - WebView Helper
 
-    /// Show WebView - centralized method to avoid duplication
-    private func showWebView() {
-        editArea.markdownView?.alphaValue = 1.0
-        editArea.markdownView?.isHidden = false
-    }
-
     /// Hide WebView - centralized method to avoid duplication
     private func hideWebView() {
         editArea.markdownView?.pauseAllMedia()
@@ -124,6 +118,11 @@ extension ViewController {
         isFocusedTitle = titleLabel.hasFocus()
         cancelTextSearch()
 
+        // Hide editor scrollbars before collapsing the editor pane so AppKit
+        // never tiles a scroller at 0 width during the split transition.
+        editAreaScroll.hasVerticalScroller = false
+        editAreaScroll.hasHorizontalScroller = false
+
         // Critical: unhide the preview pane *before* setDisplayMode so
         // NSSplitView includes it in adjustSubviews. Coming from split via
         // disableSplitViewMode the previewScroll is isHidden=true, and an
@@ -134,9 +133,19 @@ extension ViewController {
         // Use animated: false to ensure immediate layout update
         editorContentSplitView?.setDisplayMode(.previewOnly, animated: false)
 
-        preparePreviewContainer(hidden: false)
+        // Avoid flashing a stale or preloaded empty page at alpha 1.0 during
+        // the tick before refillEditArea() starts loading the target note.
+        let targetNote = notesTableView.getSelectedNote() ?? EditTextView.note
+        let previewMatchesTarget =
+            targetNote != nil
+            && editArea.markdownView?.displayedNote === targetNote
+            && editArea.markdownView?.hasLoadedTemplate == true
+            && editArea.markdownView?.pageStyleIsCurrent != false
+        if targetNote != nil, !previewMatchesTarget {
+            editArea.markdownView?.alphaValue = 0
+        }
 
-        previewScrollView?.hasVerticalScroller = true
+        preparePreviewContainer(hidden: false)
 
         // Sync the toolbar tint immediately so the preview button highlights
         // in the same frame the mode change is committed. refillEditArea
@@ -161,9 +170,6 @@ extension ViewController {
         titleLabel.isEditable = false
         // Disable editor's find bar to prevent Cmd+F from being intercepted by NSTextView
         editArea.usesFindBar = false
-        // Hide editor scrollbar to prevent overlap with preview scrollbar
-        editAreaScroll.hasVerticalScroller = false
-        editAreaScroll.hasHorizontalScroller = false
 
         // Restore editor scroll alpha if it was hidden during startup
         revealEditorIfNeeded()
@@ -222,7 +228,7 @@ extension ViewController {
         editArea.usesFindBar = false
         editAreaScroll.hasVerticalScroller = true
         editAreaScroll.hasHorizontalScroller = true
-        previewScrollView?.hasVerticalScroller = true
+        previewScrollView?.hasVerticalScroller = false
         previewScrollView?.hasHorizontalScroller = false
 
         startSplitScrollSync()
@@ -260,14 +266,13 @@ extension ViewController {
         if sessionPreviewMode {
             if editorContentSplitView?.displayMode != .previewOnly {
                 editArea.markdownView?.setSplitChrome(false)
+                editAreaScroll.hasVerticalScroller = false
+                editAreaScroll.hasHorizontalScroller = false
                 previewScrollView?.isHidden = false
                 editorContentSplitView?.setDisplayMode(.previewOnly, animated: false)
                 preparePreviewContainer(hidden: false)
-                previewScrollView?.hasVerticalScroller = true
                 titleLabel.isEditable = false
                 editArea.usesFindBar = false
-                editAreaScroll.hasVerticalScroller = false
-                editAreaScroll.hasHorizontalScroller = false
                 updateToolbarButtonTints()
             }
         } else if sessionSplitMode, editorContentSplitView?.displayMode != .sideBySide {
@@ -633,19 +638,18 @@ extension ViewController {
         toggleListButton?.isHidden = true
         toggleSplitButton?.isHidden = true
 
+        // Hide editor scrollbars before collapsing the editor pane.
+        editAreaScroll.hasVerticalScroller = false
+        editAreaScroll.hasHorizontalScroller = false
+
         // Set up split view and preview container synchronously.
         // Unhide previewScroll *before* setDisplayMode so NSSplitView's
         // adjustSubviews includes it. Same trap that affected enablePreview;
         // matching the order across all enable* paths.
         previewScrollView?.isHidden = false
         editorContentSplitView?.setDisplayMode(.previewOnly, animated: false)
+        editArea.markdownView?.alphaValue = 0
         preparePreviewContainer(hidden: false)
-        previewScrollView?.hasVerticalScroller = true
-
-        // Force immediate content load
-        if editArea.markdownView != nil {
-            showWebView()
-        }
 
         // Load content in presentation mode
         refillEditArea(previewOnly: true, force: true)
@@ -656,9 +660,6 @@ extension ViewController {
         titleLabel.isEditable = false
         // Disable editor's find bar to prevent Cmd+F from being intercepted by NSTextView
         editArea.usesFindBar = false
-        // Hide editor scrollbar to prevent overlap with preview scrollbar
-        editAreaScroll.hasVerticalScroller = false
-        editAreaScroll.hasHorizontalScroller = false
         if !sessionFullScreenMode {
             view.window?.toggleFullScreen(nil)
         }
@@ -771,27 +772,23 @@ extension ViewController {
             view.window?.toggleFullScreen(nil)
         }
 
+        // Hide editor scrollbars before collapsing the editor pane.
+        editAreaScroll.hasVerticalScroller = false
+        editAreaScroll.hasHorizontalScroller = false
+
         // Set up split view and preview container synchronously.
         // Unhide previewScroll *before* setDisplayMode so NSSplitView's
         // adjustSubviews includes it. See enablePreview comment for the
         // hidden-subview adjustSubviews trap.
         previewScrollView?.isHidden = false
         editorContentSplitView?.setDisplayMode(.previewOnly, animated: false)
+        editArea.markdownView?.alphaValue = 0
         preparePreviewContainer(hidden: false)
-        previewScrollView?.hasVerticalScroller = true
-
-        // Force immediate content load
-        if editArea.markdownView != nil {
-            showWebView()
-        }
 
         // Load content in PPT mode
         refillEditArea()
         // Disable editor's find bar to prevent Cmd+F from being intercepted by NSTextView
         editArea.usesFindBar = false
-        // Hide editor scrollbar to prevent overlap with preview scrollbar
-        editAreaScroll.hasVerticalScroller = false
-        editAreaScroll.hasHorizontalScroller = false
         DispatchQueue.main.async { [self] in
             titiebarHeight.constant = 0.0
             titleLabel.isHidden = true
@@ -1101,16 +1098,27 @@ extension ViewController {
             return
         }
 
+        previewScroll.hasVerticalScroller = false
+        previewScroll.hasHorizontalScroller = false
+
+        // NSScrollView hosts documentView inside contentView (NSClipView).
+        // Checking previewScroll.contentView avoids detaching and reattaching
+        // on every call, and sizing before attachment avoids any transient
+        // height mismatch inside the scroll view.
+        let targetFrame = previewScroll.bounds
+        if markdownView.frame != targetFrame {
+            markdownView.frame = targetFrame
+        }
         let alreadyAttached =
-            markdownView.superview === previewScroll
+            markdownView.superview === previewScroll.contentView
             && previewScroll.documentView === markdownView
         if !alreadyAttached {
             markdownView.removeFromSuperview()
             previewScroll.documentView = markdownView
+            if markdownView.frame != targetFrame {
+                markdownView.frame = targetFrame
+            }
         }
-        // Always sync the cheap state. Even on the fast path the bounds may
-        // have changed (e.g. window resized while preview was inactive).
-        markdownView.frame = previewScroll.bounds
         markdownView.autoresizingMask = [.width, .height]
         markdownView.isHidden = hidden
         // A new note rebuilds the preview, and the new one needs the delegate too.

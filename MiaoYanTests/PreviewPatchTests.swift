@@ -832,14 +832,25 @@ final class PreviewPatchTests: XCTestCase {
         XCTAssertTrue(shownWith.isEmpty, "the page is ready but holds the first note")
 
         let secondShown = expectation(description: "second note shown")
-        preview.load(note: second)
+        let secondLoaded = expectation(description: "second load completion fired after scroll")
+        var events: [String] = []
+        preview.load(note: second) {
+            events.append("revealed")
+            secondLoaded.fulfill()
+        }
         preview.runWhenShowing(first) { XCTFail("the page did not show the first note again") }
-        preview.runWhenShowing(second) { secondShown.fulfill() }
+        preview.runWhenShowing(second) {
+            events.append("shown")
+            secondShown.fulfill()
+        }
         // The page that was up finishing while the second note still renders
         // (the blank preload, on a Command-3 right after launch) dropped the
         // closure for the second note, and it opened at the top (2026-11-22).
+        // It must also not fire the newer load's reveal completion prematurely.
         preview.webView(preview, didFinish: nil)
-        await fulfillment(of: [secondShown], timeout: 20)
+        XCTAssertTrue(events.isEmpty, "a superseded didFinish must not reveal or drain the newer note")
+        await fulfillment(of: [secondShown, secondLoaded], timeout: 20)
+        XCTAssertEqual(events, ["shown", "revealed"])
         XCTAssertEqual(shownWith.count, 1)
         XCTAssertTrue(shownWith.first.flatMap { $0 } === second)
 
