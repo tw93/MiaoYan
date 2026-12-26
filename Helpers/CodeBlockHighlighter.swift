@@ -26,7 +26,8 @@ enum CodeBlockHighlighter {
     static func highlightCode(
         attributedString: NSMutableAttributedString,
         range: NSRange,
-        language: String? = nil
+        language: String? = nil,
+        body: NSRange? = nil
     ) {
         guard range.upperBound <= attributedString.length else {
             return
@@ -37,53 +38,35 @@ enum CodeBlockHighlighter {
             return
         }
 
-        let maxCodeBlockSize = NotesTextProcessor.shouldUseSimplifiedHighlighting ? 500 : 3000
+        let maxCodeBlockSize = NotesTextProcessor.shouldUseSimplifiedHighlighting ? 500 : 6000
         if range.length > maxCodeBlockSize {
             applyBasicCodeStyle(attributedString: attributedString, range: range)
             return
         }
 
-        guard let highlighter = NotesTextProcessor.getHighlighter() else {
-            applyBasicCodeStyle(attributedString: attributedString, range: range)
-            return
+        let bodyRange = body ?? range
+        let resolvedLanguage = language ?? NotesTextProcessor.getLanguage(attributedString.mutableString.substring(with: range))
+        applyBasicCodeStyle(attributedString: attributedString, range: range, language: resolvedLanguage)
+        if let body {
+            for fence in [NSRange(range.location..<body.location), NSRange(body.upperBound..<range.upperBound)] {
+                attributedString.addAttribute(.foregroundColor, value: NotesTextProcessor.syntaxColor, range: fence)
+            }
         }
-
-        let codeString = attributedString.mutableString.substring(with: range)
-        let preDefinedLanguage = language ?? NotesTextProcessor.getLanguage(codeString)
-
-        guard let code = highlighter.highlight(codeString, as: preDefinedLanguage),
-            code.string == attributedString.mutableString.substring(with: range)
+        // With an unknown or plain language, keep the plain code face.
+        // Guessing against all grammars on every key stalls the editor.
+        guard bodyRange.length > 0, let resolvedLanguage, let highlighter = NotesTextProcessor.getHighlighter() else { return }
+        let bodyString = attributedString.mutableString.substring(with: bodyRange)
+        guard let code = highlighter.highlight(bodyString, as: resolvedLanguage),
+            code.length == bodyRange.length, code.string == bodyString
         else {
-            applyBasicCodeStyle(attributedString: attributedString, range: range)
             return
         }
 
-        code.enumerateAttributes(in: NSRange(location: 0, length: code.length)) { attrs, locRange, _ in
-            let fixedRange = NSRange(
-                location: range.location + locRange.location,
-                length: min(locRange.length, attributedString.length - (range.location + locRange.location))
-            )
-
-            guard fixedRange.length > 0, fixedRange.upperBound <= attributedString.length else {
-                return
-            }
-
-            attributedString.addAttributes(attrs, range: fixedRange)
-            if let font = NotesTextProcessor.codeFont {
-                attributedString.addAttribute(.font, value: font, range: fixedRange)
-            }
+        code.enumerateAttribute(.foregroundColor, in: NSRange(0..<code.length)) { color, local, _ in
+            guard let color else { return }
+            let target = NSRange(location: bodyRange.location + local.location, length: local.length)
+            attributedString.addAttribute(.foregroundColor, value: color, range: target)
         }
-
-        attributedString.removeAttribute(.markHighlight, range: range)
-        attributedString.removeAttribute(.backgroundColor, range: range)
-        attributedString.addAttribute(.codeBlock, value: true, range: range)
-        if let language = preDefinedLanguage {
-            attributedString.addAttribute(.codeLanguage, value: language, range: range)
-        } else {
-            attributedString.removeAttribute(.codeLanguage, range: range)
-        }
-
-        attributedString.fixAttributes(in: range)
     }
 
     /// Sets every HTML tag in the editor's own text face and size, in the
@@ -124,28 +107,34 @@ enum CodeBlockHighlighter {
         }
 
         regex.enumerateMatches(in: attributedString.string, range: range) { result, _, _ in
-            guard let codeRange = result?.range,
-                codeRange.upperBound <= attributedString.length
-            else {
-                return
-            }
-            highlightCode(attributedString: attributedString, range: codeRange)
+            guard let result, result.range.upperBound <= attributedString.length else { return }
+            highlightCode(attributedString: attributedString, range: result.range, body: result.range(at: 4))
         }
     }
 
-    private static func applyBasicCodeStyle(attributedString: NSMutableAttributedString, range: NSRange) {
-        guard range.upperBound <= attributedString.length,
-            let codeFont = NotesTextProcessor.codeFont
-        else {
+    private static func applyBasicCodeStyle(
+        attributedString: NSMutableAttributedString,
+        range: NSRange,
+        language: String? = nil
+    ) {
+        guard range.upperBound <= attributedString.length else {
             return
         }
 
-        attributedString.addAttribute(.font, value: codeFont, range: range)
+        if let codeFont = NotesTextProcessor.codeFont {
+            attributedString.addAttribute(.font, value: codeFont, range: range)
+        }
         attributedString.addAttribute(.foregroundColor, value: NotesTextProcessor.codeBlockPlainColor, range: range)
         attributedString.removeAttribute(.markHighlight, range: range)
         attributedString.removeAttribute(.backgroundColor, range: range)
+        attributedString.removeAttribute(.link, range: range)
+        attributedString.removeAttribute(NoteAttribute.autoLink, range: range)
         attributedString.addAttribute(.codeBlock, value: true, range: range)
-        attributedString.removeAttribute(.codeLanguage, range: range)
+        if let language {
+            attributedString.addAttribute(.codeLanguage, value: language, range: range)
+        } else {
+            attributedString.removeAttribute(.codeLanguage, range: range)
+        }
         attributedString.fixAttributes(in: range)
     }
 }

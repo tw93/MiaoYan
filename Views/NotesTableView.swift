@@ -507,6 +507,15 @@ class NotesTableView: NSTableView {
 
     private var suppressSelectionSideEffects = false
 
+    /// The caller fills the editor itself, with its own search or handoff options.
+    func selectForExplicitFill(_ index: Int) {
+        guard noteList.indices.contains(index) else { return }
+        let previous = suppressTableFill
+        suppressTableFill = true
+        defer { suppressTableFill = previous }
+        selectRowIndexes([index], byExtendingSelection: false)
+    }
+
     func selectRow(_ i: Int, ensureVisible: Bool = true, suppressSideEffects: Bool = false) {
         guard noteList.indices.contains(i) else { return }
         DispatchQueue.main.async {

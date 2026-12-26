@@ -108,7 +108,7 @@ public class NotesTextProcessor {
                     return
                 }
 
-                if r.range.intersection(paragraphRange) != nil {
+                if r.range.contains(paragraphRange.location) {
                     if r.range.upperBound < string.length {
                         foundRange = NSRange(location: r.range.location, length: r.range.length)
                     } else {
@@ -133,11 +133,9 @@ public class NotesTextProcessor {
     @MainActor public static func getSpanCodeBlockRange(content: NSMutableAttributedString, range: NSRange) -> NSRange? {
         var codeSpan: NSRange?
         let paragraphRange = content.mutableString.paragraphRange(for: range)
-        let paragraph = content.attributedSubstring(from: paragraphRange).string
-
-        if paragraph.contains("`") {
+        if content.mutableString.range(of: "`", options: .literal, range: paragraphRange).location != NSNotFound {
             NotesTextProcessor.codeSpanRegex.matches(content.string, range: paragraphRange) { result in
-                if let spanRange = result?.range, spanRange.intersection(range) != nil {
+                if let spanRange = result?.range, spanRange.contains(range.location) {
                     codeSpan = spanRange
                 }
             }
@@ -179,27 +177,74 @@ public class NotesTextProcessor {
         CodeBlockHighlighter.highlightCode(attributedString: attributedString, range: range, language: language)
     }
 
-    @MainActor public static var languages: [String]?
+    @MainActor private static var supportedLanguageSet: Set<String>?
+
+    private static let plainCodeAliases: Set<String> = [
+        "text", "txt", "plain", "plaintext", "none", "raw", "ascii",
+    ]
+
+    private static let languageAliases: [String: String] = [
+        "js": "javascript", "jsx": "javascript", "mjs": "javascript", "cjs": "javascript",
+        "ts": "typescript", "tsx": "typescript",
+        "py": "python", "python3": "python", "gyp": "python",
+        "rb": "ruby", "gemspec": "ruby", "podspec": "ruby",
+        "rs": "rust",
+        "kt": "kotlin", "kts": "kotlin",
+        "sh": "bash", "zsh": "bash", "shell": "bash", "console": "bash", "terminal": "bash", "bashrc": "bash",
+        "yml": "yaml",
+        "md": "markdown", "mkdown": "markdown", "mkd": "markdown",
+        "html": "xml", "htm": "xml", "xhtml": "xml", "svg": "xml", "rss": "xml", "atom": "xml", "plist": "xml",
+        "c++": "cpp", "cc": "cpp", "cxx": "cpp", "hpp": "cpp", "hh": "cpp", "hxx": "cpp",
+        "h": "c",
+        "c#": "csharp", "cs": "csharp",
+        "f#": "fsharp", "fs": "fsharp",
+        "objc": "objectivec", "obj-c": "objectivec", "objective-c": "objectivec", "mm": "objectivec",
+        "golang": "go",
+        "hs": "haskell",
+        "jl": "julia",
+        "pl": "perl", "pm": "perl",
+        "ps": "powershell", "ps1": "powershell", "pwsh": "powershell",
+        "tex": "latex",
+        "docker": "dockerfile",
+        "tf": "hcl", "terraform": "hcl",
+        "proto": "protobuf",
+        "gql": "graphql",
+        "bat": "dos", "cmd": "dos",
+        "make": "makefile", "mk": "makefile",
+        "postgres": "pgsql", "postgresql": "pgsql",
+    ]
 
     @MainActor public static func getLanguage(_ code: String) -> String? {
-        guard code.starts(with: "```") else { return nil }
-
-        let range = code.startIndex..<code.index(code.startIndex, offsetBy: 3)
-        let paragraphRange = code.paragraphRange(for: range)
-        let detectedLang = code[paragraphRange]
-            .replacingOccurrences(of: "```", with: "")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-
-        languages = getHighlighter()?.supportedLanguages()
-
-        guard let supportedLanguages = languages,
-            supportedLanguages.contains(detectedLang),
-            detectedLang != "go"
-        else {
+        let trimmedLead = code.drop(while: { $0 == " " || $0 == "\t" })
+        let fenceChar: Character
+        if trimmedLead.hasPrefix("```") {
+            fenceChar = "`"
+        } else if trimmedLead.hasPrefix("~~~") {
+            fenceChar = "~"
+        } else {
             return nil
         }
 
-        return detectedLang
+        let afterTicks = trimmedLead.drop(while: { $0 == fenceChar })
+        let firstLine = afterTicks.prefix(while: { !$0.isNewline })
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !firstLine.isEmpty else { return nil }
+
+        let token =
+            firstLine.split(whereSeparator: { $0.isWhitespace || $0 == "{" || $0 == "," })
+            .first
+            .map { String($0).lowercased() } ?? ""
+        guard !token.isEmpty, !plainCodeAliases.contains(token) else { return nil }
+
+        let canonical = languageAliases[token] ?? token
+
+        if supportedLanguageSet == nil, let list = getHighlighter()?.supportedLanguages() {
+            supportedLanguageSet = Set(list)
+        }
+        guard let supported = supportedLanguageSet, supported.contains(canonical) else {
+            return nil
+        }
+        return canonical
     }
 
     /// `[[1]](https://x)` is a link whose text is `[1]`, not a wikilink.
@@ -307,29 +352,24 @@ public class NotesTextProcessor {
     /// that historically froze the editor: `NSRegularExpression` over a single
     /// 100KB+ line on the main actor stalls perceptibly.
     private static let totalLengthCeiling = 1_000_000  // ~1MB UTF-16
-    private static let singleParagraphCeiling = 64_000  // ~64KB UTF-16
+    static let singleParagraphCeiling = 64_000  // ~64KB UTF-16
 
     @MainActor private static func calculatePerformanceState(attributedString: NSMutableAttributedString) -> HighlightPerformanceState {
+        if attributedString.length > totalLengthCeiling {
+            return HighlightPerformanceState(simplified: true, skipCode: true)
+        }
         var lineCount = 1
         var currentLineLength = 0
-        var maxLineLength = 0
         for char in attributedString.string.utf16 {
             if char == 0x0A {
                 lineCount += 1
-                if currentLineLength > maxLineLength { maxLineLength = currentLineLength }
                 currentLineLength = 0
             } else {
                 currentLineLength += 1
             }
-        }
-        if currentLineLength > maxLineLength { maxLineLength = currentLineLength }
-
-        if attributedString.length > totalLengthCeiling || maxLineLength > singleParagraphCeiling {
-            return HighlightPerformanceState(simplified: true, skipCode: true)
-        }
-
-        if lineCount > 5000 {
-            return HighlightPerformanceState(simplified: true, skipCode: true)
+            if currentLineLength > singleParagraphCeiling || lineCount > 5000 {
+                return HighlightPerformanceState(simplified: true, skipCode: true)
+            }
         }
 
         if lineCount > 2000 {
@@ -348,11 +388,11 @@ public class NotesTextProcessor {
         var matchCount = 0
         regex.enumerateMatches(in: attributedString.string, options: [], range: range) { _, _, stop in
             matchCount += 1
-            if matchCount > 20 {
+            if matchCount > 120 {
                 stop.pointee = true
             }
         }
-        return HighlightPerformanceState(simplified: false, skipCode: matchCount > 20)
+        return HighlightPerformanceState(simplified: false, skipCode: matchCount > 120)
     }
 
     @MainActor public static func applyPerformanceState(for note: Note? = nil) {
@@ -662,10 +702,10 @@ public class NotesTextProcessor {
 
      Code
      */
-    public static let _codeQuoteBlockPattern = [
-        "(?<=\\n|\\A)",
-        "(^```[\\S\\ \\(\\)]*\\r?\\n[\\s\\S]*?\\r?\\n```(?:\\r?\\n|\\Z))",
-    ].joined(separator: "\n")
+    // Captures 2 and 3 are the opening run and its character. The closing
+    // run can be longer but never shorter. Capture 4 omits both fence lines.
+    public static let _codeQuoteBlockPattern =
+        #"(^[\x20\t]{0,3}(([`~])\3{2,}+)[^\r\n]*\r?\n([\s\S]*?)^[\x20\t]{0,3}\2\3*[\x20\t]*(?:\r?\n|\z))"#
 
     fileprivate static let codeSpanPattern = [
         "(?<![\\\\`])   # Character before opening ` can't be a backslash or backtick",

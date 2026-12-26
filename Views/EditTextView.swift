@@ -73,7 +73,12 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
     /// `EditTextView.note` alone (#543).
     private(set) var storageNote: Note?
     public static var shouldForceRescan: Bool = false
+    private(set) var isFillingNote = false
+    private var styledRange: NSRange?
+    private var pendingVisibleStyle = false
     public static var lastRemoved: String?
+    private(set) var isComposingMarkedText = false
+    var isActivelyComposingIME: Bool { isComposingMarkedText || hasMarkedText() }
     public var viewDelegate: ViewController?
     nonisolated(unsafe) private var linkHighlightTimer: Timer?
     private weak var cachedViewController: ViewController?
@@ -559,17 +564,26 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
         fillEpoch &+= 1
         let epoch = fillEpoch
         currentFillTask?.cancel()
-
+        guard prepareForFill(of: note) else { return }
         note.checkDiskBeforeOpening()
         if note.isContentLoaded {
             applyNoteContent(note: note, options: options, viewController: viewController)
         } else {
             currentFillTask = Task { @MainActor in
                 await note.ensureContentLoadedAsync()
-                guard self.fillEpoch == epoch else { return }
+                guard self.fillEpoch == epoch, self.prepareForFill(of: note) else { return }
                 self.applyNoteContent(note: note, options: options, viewController: viewController)
             }
         }
+    }
+
+    private func prepareForFill(of note: Note) -> Bool {
+        guard isActivelyComposingIME else { return true }
+        // A same-note refresh supersedes any pending open, but must not
+        // replace the input method's pending candidate with the saved body.
+        guard storageNote !== note else { return false }
+        unmarkText()
+        return true
     }
 
     private func applyNoteContent(note: Note, options: FillOptions, viewController: ViewController?) {
@@ -718,24 +732,35 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
         }
         guard let storage = textStorage else { return }
 
+        installEditorBuffer(for: note, in: storage)
+        if options.highlight { LinkHighlighter.markMatches(of: getSearchText(), in: self) }
+        restoreCursorPosition(needScrollToCursor: options.needScrollToCursor)
+        if options.jumpsToSearchMatch {
+            scrollToFirstSearchMatchIfNeeded(search: getSearchText())
+        }
+        MacHandoffCoordinator.shared.advertise(
+            note: note, bodyLine: currentBodyLine(in: note), isEditing: !isPreviewModeActive)
+    }
+
+    private func installEditorBuffer(for note: Note, in storage: NSTextStorage) {
         // Atomic publish: assign EditTextView.note and update textStorage inside
         // one synchronous main-actor stretch so textDidChange cannot observe a
         // state where note points at the new note while textStorage still holds
         // the previous note's content.
         EditTextView.note = note
-        if note.isMarkdown(), let content = note.content.mutableCopy() as? NSMutableAttributedString {
-            NotesTextProcessor.checkPerformanceLevel(attributedString: content, note: note)
-            EditTextView.shouldForceRescan = true
-            publishStorage(content, owner: note)
-        } else {
-            publishStorage(note.content, owner: note)
-        }
-        // One edit for the passes below: each of a long note's links and list
-        // items was an edit of its own, which the text system went over again
-        // one by one, and the window stood empty meanwhile.
+        let markdown = note.isMarkdown()
+        NotesTextProcessor.checkPerformanceLevel(attributedString: note.content, note: note)
+        let lazyLayout = NotesTextProcessor.shouldUseSimplifiedHighlighting && NotesTextProcessor.shouldSkipCodeHighlighting
+        isFillingNote = true
+        if lazyLayout { layoutManager?.allowsNonContiguousLayout = true }
+        // A fill styles the storage once, after publishing. The delegate still
+        // invalidates its line cache, but must not style these same bytes too.
+        publishStorage(note.content, owner: note)
+        if !lazyLayout { layoutManager?.allowsNonContiguousLayout = false }
+        EditTextView.shouldForceRescan = false
+        EditTextView.lastRemoved = nil
         storage.beginEditing()
-        // Links in this same pass: deferred, an <img> URL flashed the code colour first.
-        NotesTextProcessor(storage: storage, range: NSRange(0..<storage.length)).highlightLinks(opening: note)
+        if markdown { storage.styleMarkdown(note: note, visibleOnly: lazyLayout) }
         storage.updateParagraphStyle()
         // publishStorage took the typing attributes from the text before it
         // had a line height, so text typed or expanded (`/video`) before the
@@ -744,15 +769,58 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
         typingAttributes[.paragraphStyle] = NSTextStorage.getParagraphStyle()
         // Apply letter spacing after all formatting is complete
         storage.applyEditorLetterSpacing()
-        ListHangingIndent.drawStructure(of: storage)
-        storage.endEditing()
-        if options.highlight { LinkHighlighter.markMatches(of: getSearchText(), in: self) }
-        restoreCursorPosition(needScrollToCursor: options.needScrollToCursor)
-        if options.jumpsToSearchMatch {
-            scrollToFirstSearchMatchIfNeeded(search: getSearchText())
+        if lazyLayout {
+            styleLargeNote(around: 0)
+            if UserDefaultsManagement.restoreCursorPosition, let cursor = note.getCursorPosition() {
+                styleLargeNote(around: cursor)
+            }
+        } else {
+            NotesTextProcessor(storage: storage, range: NSRange(0..<storage.length)).highlightLinks(opening: note)
+            ListHangingIndent.drawStructure(of: storage, editing: true)
         }
-        MacHandoffCoordinator.shared.advertise(
-            note: note, bodyLine: currentBodyLine(in: note), isEditing: !isPreviewModeActive)
+        storage.endEditing()
+        isFillingNote = false
+    }
+
+    /// Style complete paragraphs around the first visible line. Scrolling
+    /// never changes attributes inside AppKit's layout or an IME transaction.
+    func scheduleVisibleStyle() {
+        guard styledRange != nil, !isFillingNote, !pendingVisibleStyle else { return }
+        pendingVisibleStyle = true
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            pendingVisibleStyle = false
+            guard styledRange != nil, !isActivelyComposingIME, let layout = layoutManager, let container = textContainer else { return }
+            let origin = textContainerOrigin
+            let top = NSPoint(x: 0, y: max(0, visibleRect.minY - origin.y))
+            let index = layout.characterIndex(for: top, in: container, fractionOfDistanceBetweenInsertionPoints: nil)
+            styleLargeNote(around: index)
+        }
+    }
+
+    func styleLargeNote(around index: Int) {
+        guard let storage = textStorage, let note = storageNote, note === EditTextView.note,
+            index >= 0, index <= storage.length, !isActivelyComposingIME
+        else { return }
+        let padding = 8_000
+        if let styledRange, styledRange.location <= index,
+            styledRange.upperBound >= min(index + padding, storage.length)
+        {
+            return
+        }
+        let start = max(0, index - padding)
+        let end = min(storage.length, index + padding * 2)
+        let range = storage.mutableString.paragraphRange(for: NSRange(location: start, length: end - start))
+        styledRange = range
+        guard range.length <= NotesTextProcessor.singleParagraphCeiling else { return }
+        storage.beginEditing()
+        if note.isMarkdown() {
+            NotesTextProcessor.highlightBasicMarkdown(attributedString: storage, range: range, note: note)
+        } else {
+            LinkHighlighter.highlightLinks(in: storage, range: range, note: note)
+        }
+        ListHangingIndent.apply(in: range, of: storage)
+        storage.endEditing()
     }
 
     public func clear() {
@@ -852,8 +920,39 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
     }
 
     override func setMarkedText(_ string: Any, selectedRange: NSRange, replacementRange: NSRange) {
+        isComposingMarkedText = true
         super.setMarkedText(string, selectedRange: selectedRange, replacementRange: replacementRange)
-        if hasMarkedText() { wikilinkPopup?.hide() }
+        let active = hasMarkedText()
+        isComposingMarkedText = active
+        if active {
+            wikilinkPopup?.hide()
+        } else {
+            finishMarkedText()
+        }
+    }
+
+    override func unmarkText() {
+        let wasComposing = isComposingMarkedText || hasMarkedText()
+        isComposingMarkedText = false
+        super.unmarkText()
+        if wasComposing { finishMarkedText() }
+    }
+
+    private func finishMarkedText() {
+        guard !isActivelyComposingIME, let storage = textStorage, storageNote === EditTextView.note else { return }
+        if storage.length > 0 {
+            let clamped = min(max(selectedRange().location, 0), storage.length)
+            let par = storage.mutableString.paragraphRange(for: NSRange(location: clamped, length: 0))
+            storage.rescanAfterMarkedTextCommit(in: par)
+        }
+        (delegate as? ViewController)?.commitMarkedTextIfNeeded(from: self)
+    }
+
+    override func insertText(_ string: Any, replacementRange: NSRange) {
+        let wasComposing = isActivelyComposingIME
+        isComposingMarkedText = false
+        super.insertText(string, replacementRange: replacementRange)
+        if wasComposing { (delegate as? ViewController)?.commitMarkedTextIfNeeded(from: self) }
     }
 
     override func setSelectedRanges(
@@ -951,7 +1050,7 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
 
         linkHighlightTimer = Timer.scheduledTimer(withTimeInterval: delay, repeats: false) { [weak self] _ in
             Task { @MainActor [weak self] in
-                guard let self = self, let storage = self.textStorage else { return }
+                guard let self, !self.isActivelyComposingIME, let storage = self.textStorage else { return }
 
                 let safeRange: NSRange
                 if let targetRange {
@@ -991,12 +1090,14 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
     /// through here so `storageNote` can never drift from the actual bytes.
     func publishStorage(_ content: NSAttributedString, owner: Note?) {
         hideWikilinkCompletion(dismissedByUser: false)
+        linkHighlightTimer?.invalidate()
+        styledRange = nil
         textStorage?.setAttributedString(content)
         storageNote = owner
     }
 
     func saveTextStorageContent(to note: Note) {
-        guard let storage = textStorage else { return }
+        guard !isActivelyComposingIME, let storage = textStorage else { return }
         // Refuse cross-note writes: when the buffer belongs to a different
         // note than the requested target (preview-family modes after a list
         // switch, see `storageNote` doc), copying it over would replace the
@@ -1012,10 +1113,13 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
             AppDelegate.trackError(mismatch, context: "EditTextView.saveTextStorageContent.ownerGuard")
             return
         }
-        // Runs on every keystroke. Both unload passes copy and walk the whole
-        // buffer, and plain Markdown has no attachments for them to undo.
-        let copy = NSMutableAttributedString(attributedString: storage)
-        note.content = copy.hasAttachmentAttribute ? copy.unLoadImages() : copy
+        // Runs on every keystroke. Avoid cloning tens of thousands of syntax
+        // attribute runs. Attachments still have to become Markdown first.
+        if storage.containsAttachments(in: NSRange(0..<storage.length)) {
+            note.content = storage.unLoadImages()
+        } else {
+            note.content = NSMutableAttributedString(string: storage.string)
+        }
     }
 
     func getSearchText() -> String {

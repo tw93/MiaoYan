@@ -465,9 +465,9 @@ final class MiaoYanCorePropertyTests: XCTestCase {
     /// The two scans answer as the regexes they replaced.
     func testHighlightScansMatchTheirPatterns() throws {
         let math = try NSRegularExpression(
-            pattern: #"\$\$[\s\S]+?\$\$|(?<![\\$])\$[^$\r\n]+?(?<!\\)\$|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]"#)
+            pattern: #"\$\$[\s\S]+?\$\$|(?<![\\$])\$(?!\s)(?!(?>[0-9]+(?:[.,][0-9]+)?)(?![0-9A-Za-z(*+/<=>\\^_$-]))[^$\r\n]+?(?<![\\\s])\$(?![0-9])|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]"#)
         let span = try NSRegularExpression(pattern: #"(?<!=)==(?![=\s])([^\r\n]+?)(?<![=\s])==(?!=)"#)
-        let pieces = ["$", "$$", "\\", "\\(", "\\)", "\\[", "\\]", "=", "==", "a", " ", "\n", "\u{3000}", "\u{1F600}"]
+        let pieces = ["$", "$$", "\\", "\\(", "\\)", "\\[", "\\]", "=", "==", "a", " ", "5", "5.00", "+", "\n", "\u{3000}", "\u{1F600}"]
         var generator = SystemRandomNumberGenerator()
         for _ in 0..<40_000 {
             let text = (0..<Int.random(in: 1...16, using: &generator)).map { _ in pieces.randomElement(using: &generator)! }.joined()

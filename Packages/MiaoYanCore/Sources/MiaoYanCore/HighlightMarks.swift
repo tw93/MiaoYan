@@ -77,11 +77,44 @@ public enum HighlightMarks {
         return result as String
     }
 
+    /// The editor counts UTF-16 units, the preview counts Unicode scalars.
+    /// Only ASCII affects a dollar's meaning, so neither has to transcode.
+    public static func isCurrencyDollar(at index: Int, end: Int, value: (Int) -> UInt32) -> Bool {
+        var cursor = index + 1
+        let digitStart = cursor
+        while cursor < end, (48...57).contains(value(cursor)) {
+            cursor += 1
+        }
+        guard cursor > digitStart else { return false }
+
+        if cursor < end,
+            value(cursor) == 46 || value(cursor) == 44
+        {
+            let fractionalStart = cursor + 1
+            cursor = fractionalStart
+            while cursor < end, (48...57).contains(value(cursor)) {
+                cursor += 1
+            }
+            if cursor == fractionalStart {
+                cursor -= 1
+            }
+        }
+
+        guard cursor < end else { return true }
+        let next = value(cursor)
+        let isASCIIAlphaNumeric = (48...57).contains(next) || (65...90).contains(next) || (97...122).contains(next)
+        let isMathContinuation =
+            next == 40 || next == 42 || next == 43 || next == 45 || next == 47 || next == 60
+            || next == 61 || next == 62 || next == 92 || next == 94 || next == 95
+        let isInlineMathClose = next == 36
+        return !isASCIIAlphaNumeric && !isMathContinuation && !isInlineMathClose
+    }
+
     /// The spans the preview's KaTeX renders (`common.js`): dollar and
     /// backslash-paren or backslash-bracket math, inline and display. One pass:
     /// a closer missing once is missing for every later opener, where a regex
     /// read to the end again from each and a long file held Quick Look.
-    static func mathRanges(in text: [unichar]) -> [Range<Int>] {
+    public static func mathRanges(in text: [unichar]) -> [Range<Int>] {
         let dollar: unichar = 0x24, slash: unichar = 0x5C
         var ranges: [Range<Int>] = []
         var missing = Set<unichar>()
@@ -105,10 +138,20 @@ public enum HighlightMarks {
                 close = end(slash, 0x5D, from: at)
             } else if text[at] == dollar, text[at + 1] == dollar {
                 close = end(dollar, dollar, from: at)
-            } else if text[at] == dollar, at == 0 || (text[at - 1] != slash && text[at - 1] != dollar) {
+            } else if text[at] == dollar, at == 0 || (text[at - 1] != slash && text[at - 1] != dollar),
+                !isCurrencyDollar(at: at, end: text.count, value: { UInt32(text[$0]) })
+            {
                 var next = at + 1
                 while next < text.count, text[next] != dollar, text[next] != 0x0A, text[next] != 0x0D { next += 1 }
-                if next < text.count, text[next] == dollar, text[next - 1] != slash { close = next + 1 }
+                // The preview requires the dollars to touch their content.
+                // A second price like the $6 in "$5 to $6" cannot close math.
+                if next < text.count, text[next] == dollar, text[next - 1] != slash,
+                    Unicode.Scalar(text[at + 1])?.properties.isWhitespace != true,
+                    Unicode.Scalar(text[next - 1])?.properties.isWhitespace != true,
+                    next + 1 == text.count || !(48...57).contains(text[next + 1])
+                {
+                    close = next + 1
+                }
             }
             if let close { ranges.append(at..<close) }
             at = close ?? at + 1

@@ -427,7 +427,8 @@ public enum TableEditing {
         private var fence: Fence?
         private var inMath = false
 
-        var isCode: Bool { fence != nil || inMath }
+        var insideFence: Bool { fence != nil }
+        var isCode: Bool { insideFence || inMath }
 
         /// Whether a line whose first character past its indent is `unit`
         /// can open or close anything, so the others are not read.
@@ -746,12 +747,36 @@ public final class CodeLines {
     }
 
     /// Whether the line starting at `lineStart` begins inside code.
-    func isCode(lineStart: Int, in text: NSString) -> Bool {
+    public func isCode(lineStart: Int, in text: NSString) -> Bool {
+        state(before: lineStart, in: text).isCode
+    }
+
+    /// Intersections of fenced blocks with a window of complete source lines.
+    /// A window can start and end in the middle of the same block.
+    public func fencedRanges(in text: NSString, covering lines: NSRange) -> [NSRange] {
+        guard lines.length > 0, lines.upperBound <= text.length else { return [] }
+        var current = state(before: lines.location, in: text)
+        var start: Int? = current.insideFence ? lines.location : nil
+        var ranges: [NSRange] = []
+        text.enumerateSubstrings(in: lines, options: [.byLines, .substringNotRequired]) { _, line, enclosing, _ in
+            current.take(text.substring(with: line))
+            if current.insideFence {
+                if start == nil { start = line.location }
+            } else if let opening = start {
+                ranges.append(NSRange(opening..<enclosing.upperBound))
+                start = nil
+            }
+        }
+        if let start { ranges.append(NSRange(start..<lines.upperBound)) }
+        return ranges
+    }
+
+    private func state(before lineStart: Int, in text: NSString) -> TableEditing.CodeState {
         let limit = min(lineStart, text.length)
         let known = marks.last { $0.location <= limit }
         var state = known?.state ?? TableEditing.CodeState()
         let from = known?.location ?? 0
-        guard from < limit else { return state.isCode }
+        guard from < limit else { return state }
         // Copied out once: asking the text for each character is a call each.
         var units = [unichar](repeating: 0, count: limit - from)
         text.getCharacters(&units, range: NSRange(location: from, length: units.count))
@@ -772,6 +797,6 @@ public final class CodeLines {
                 }
             }
         }
-        return state.isCode
+        return state
     }
 }

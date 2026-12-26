@@ -28,12 +28,7 @@ extension NSTextStorage {
     // Batch apply paragraph style → modify attributed text properties, main thread
     @MainActor
     public func updateParagraphStyle() {
-        beginEditing()
-        let attachmentParagraph = NSTextStorage.getParagraphStyle()
-        mutableString.enumerateSubstrings(in: NSRange(location: 0, length: length), options: .byParagraphs) { _, range, _, _ in
-            let rangeNewline = range.upperBound == self.length ? range : NSRange(location: range.location, length: range.length + 1)
-            self.addAttribute(.paragraphStyle, value: attachmentParagraph, range: rangeNewline)
-        }
-        endEditing()
+        guard length > 0 else { return }
+        addAttribute(.paragraphStyle, value: NSTextStorage.getParagraphStyle(), range: NSRange(location: 0, length: length))
     }
 }

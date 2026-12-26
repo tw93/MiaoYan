@@ -2,6 +2,11 @@ import Cocoa
 
 @MainActor
 class EditorScrollView: NSScrollView {
+    override func reflectScrolledClipView(_ clipView: NSClipView) {
+        super.reflectScrolledClipView(clipView)
+        (documentView as? EditTextView)?.scheduleVisibleStyle()
+    }
+
     override var isFindBarVisible: Bool {
         get {
             super.isFindBarVisible

@@ -491,6 +491,235 @@ final class EditorHotPathTests: XCTestCase {
         table.reloadData()
         XCTAssertEqual(table.numberOfRows, 2)
     }
+
+    @MainActor
+    func testLargeNoteUsesLazyLayoutAndKeepsAnIndependentPlainSnapshot() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("MiaoYanBench-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        let largeBody = Self.chapters(3200)
+        XCTAssertGreaterThan(largeBody.utf8.count, 2_097_152)
+        let url = dir.appendingPathComponent("large.md")
+        try largeBody.write(to: url, atomically: true, encoding: .utf8)
+        let note = Note(url: url, with: Project(url: dir, label: "bench", isRoot: true))
+        note.content = NSMutableAttributedString(string: largeBody)
+        note.markContentAsLoaded()
+
+        let previousNote = EditTextView.note
+        defer { EditTextView.note = previousNote }
+        let host = EditorHost()
+        host.show(note)
+        XCTAssertEqual(host.textView.layoutManager?.allowsNonContiguousLayout, true)
+        XCTAssertTrue(host.textView.storageNote === note)
+        XCTAssertEqual(host.textView.string, largeBody)
+        let storage = try XCTUnwrap(host.textView.textStorage)
+        let lastLink = storage.mutableString.range(of: "https://miaoyan.app", options: .backwards)
+        XCTAssertNotEqual(lastLink.location, NSNotFound)
+        XCTAssertNil(storage.attribute(.link, at: lastLink.location, effectiveRange: nil))
+        host.textView.styleLargeNote(around: lastLink.location)
+        XCTAssertNotNil(storage.attribute(.link, at: lastLink.location, effectiveRange: nil))
+        let style = storage.attribute(.paragraphStyle, at: lastLink.location, effectiveRange: nil) as? NSParagraphStyle
+        XCTAssertGreaterThan(try XCTUnwrap(style).headIndent, 0)
+        host.textView.saveTextStorageContent(to: note)
+        XCTAssertNil(note.content.attribute(.paragraphStyle, at: 0, effectiveRange: nil))
+        host.textView.textStorage?.replaceCharacters(in: NSRange(location: 0, length: 1), with: "X")
+        XCTAssertEqual(note.content.string, largeBody)
+        note.content = NSMutableAttributedString(string: "A short note")
+        host.show(note)
+        XCTAssertEqual(host.textView.layoutManager?.allowsNonContiguousLayout, false)
+    }
+
+    @MainActor
+    func testLargeFenceCrossingTheViewportKeepsURLsInert() throws {
+        let dir = FileManager.default.temporaryDirectory
+        let note = Note(url: dir.appendingPathComponent("fence-\(UUID().uuidString).md"), with: Project(url: dir, label: "bench", isRoot: true))
+        let body = "```\n" + String(repeating: "https://code.example\n", count: 5_100) + "```\nhttps://prose.example\n```\nnext\n```\n"
+        note.content = NSMutableAttributedString(string: body)
+        note.markContentAsLoaded()
+        let previous = EditTextView.note
+        defer { EditTextView.note = previous }
+        let host = EditorHost()
+        host.show(note)
+        let storage = try XCTUnwrap(host.textView.textStorage)
+        XCTAssertNil(storage.attribute(.link, at: 5, effectiveRange: nil))
+        host.textView.styleLargeNote(around: storage.length)
+        let code = storage.mutableString.range(of: "https://code.example", options: .backwards)
+        let prose = storage.mutableString.range(of: "https://prose.example")
+        XCTAssertNil(storage.attribute(.link, at: code.location, effectiveRange: nil))
+        XCTAssertNotNil(storage.attribute(.link, at: prose.location, effectiveRange: nil))
+
+        // Many short lines can fit the entire document inside the first
+        // window once it has been extended to the end of the last paragraph.
+        let singleWindow = "https://prose.example\n" + String(repeating: "a\n", count: 5001) + String(repeating: "x", count: 6000)
+        note.content = NSMutableAttributedString(string: singleWindow)
+        host.show(note)
+        XCTAssertNotNil(storage.attribute(.link, at: 0, effectiveRange: nil))
+    }
+
+    @MainActor
+    func testDelayedLinkPassSeesBothEndsOfMultilineInlineCode() {
+        let text = NSTextStorage(string: "See `first\nhttps://continued.example \nlast` here.\nhttps://prose.example")
+        let line = text.mutableString.range(of: "https://continued.example ")
+        LinkHighlighter.highlightLinks(in: text, range: line, note: nil)
+        XCTAssertNil(text.attribute(.link, at: line.location, effectiveRange: nil))
+        let prose = text.mutableString.range(of: "https://prose.example")
+        LinkHighlighter.highlightLinks(in: text, range: prose, note: nil)
+        XCTAssertNotNil(text.attribute(.link, at: prose.location, effectiveRange: nil))
+    }
+
+    @MainActor
+    func testIMECompositionDefersSaveUntilCommitOrUnmark() async throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("MiaoYanIME-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        let initial = "Hello "
+        let url = dir.appendingPathComponent("ime.md")
+        try initial.write(to: url, atomically: true, encoding: .utf8)
+        let note = Note(url: url, with: Project(url: dir, label: "ime", isRoot: true))
+        note.content = NSMutableAttributedString(string: initial)
+        note.markContentAsLoaded()
+        defer { note.discardPendingSave() }
+
+        let previousNote = EditTextView.note
+        defer { EditTextView.note = previousNote }
+        let host = EditorHost()
+        let editor = host.textView
+        host.show(note)
+        let controller = host.windowController(selecting: note)
+        editor.delegate = controller
+        defer { withExtendedLifetime(controller) {} }
+
+        editor.setSelectedRange(NSRange(location: 6, length: 0))
+        let other = Note(url: dir.appendingPathComponent("other.md"), with: note.project)
+        try "Other note".write(to: other.url, atomically: true, encoding: .utf8)
+        host.show(other)
+        editor.setMarkedText("ni", selectedRange: NSRange(location: 2, length: 0), replacementRange: editor.selectedRange())
+        editor.setMarkedText("nihao", selectedRange: NSRange(location: 5, length: 0), replacementRange: editor.markedRange())
+        XCTAssertTrue(editor.hasMarkedText())
+        XCTAssertEqual(note.content.string, initial)
+        // A resign-key or window-close save also goes through this entry point.
+        editor.saveTextStorageContent(to: note)
+        XCTAssertEqual(note.content.string, initial)
+        XCTAssertFalse(note.needsSave)
+        host.show(note)
+        XCTAssertTrue(editor.hasMarkedText())
+        XCTAssertEqual(editor.string, "Hello nihao")
+
+        editor.insertText("你好", replacementRange: editor.markedRange())
+        XCTAssertFalse(editor.hasMarkedText())
+        XCTAssertEqual(note.content.string, "Hello 你好")
+        XCTAssertTrue(note.needsSave)
+        editor.setMarkedText("a", selectedRange: NSRange(location: 1, length: 0), replacementRange: editor.selectedRange())
+        XCTAssertEqual(note.content.string, "Hello 你好")
+        // The real debounce must write the committed words even while the
+        // next candidate remains open. A forced save would mask the race.
+        try await Task.sleep(nanoseconds: 1_900_000_000)
+        XCTAssertEqual(try String(contentsOf: url, encoding: .utf8), "Hello 你好")
+        XCTAssertTrue(editor.storageNote === note)
+        XCTAssertEqual(note.content.string, "Hello 你好")
+        XCTAssertEqual(editor.string, "Hello 你好a")
+        editor.unmarkText()
+        XCTAssertEqual(note.content.string, "Hello 你好a")
+        XCTAssertEqual(note.content.string, editor.string)
+    }
+
+    @MainActor
+    func testFencedLanguageNamesAndAliasesMatchTheInstalledGrammars() throws {
+        let aliases = [
+            "js": "javascript", "ts": "typescript", "go": "go", "rb": "ruby", "pl": "perl", "r": "r", "jl": "julia",
+            "py": "python", "sh": "bash", "zsh": "bash", "yml": "yaml", "rs": "rust", "html": "xml", "objc": "objectivec",
+            "c++": "cpp", "kt": "kotlin", "swift": "swift", "java": "java",
+        ]
+        let source = aliases.keys.sorted().map { "  ````\($0) title\r\nvalue\r\n  `````\r\n" }.joined()
+        let text = NSMutableAttributedString(string: source)
+        NotesTextProcessor.checkPerformanceLevel(attributedString: text)
+        NotesTextProcessor.highlightFencedAndIndentCodeBlocks(attributedString: text)
+        for (token, language) in aliases {
+            let position = (source as NSString).range(of: "````\(token) title").location
+            XCTAssertEqual(text.attribute(.codeLanguage, at: position, effectiveRange: nil) as? String, language, token)
+            XCTAssertEqual(NotesTextProcessor.getLanguage("~~~\(language.uppercased())\n"), language)
+        }
+        XCTAssertNil(NotesTextProcessor.getLanguage("```text\n"))
+        XCTAssertNil(NotesTextProcessor.getLanguage("```not-a-language\n"))
+        let empty = NSAttributedString(string: "```\n```\n~~~js\na\n~~~\n")
+        XCTAssertEqual(NotesTextProcessor.fencedCodeBlockRanges(in: empty).count, 2)
+    }
+
+    @MainActor
+    func testCodeFenceAliasesStripBacktickFencesAndFrontmatterMathCodeLinksStayAccurate() throws {
+        let dir = FileManager.default.temporaryDirectory
+        let note = Note(url: dir.appendingPathComponent("syntax.md"), with: Project(url: dir, label: "t", isRoot: true))
+        let body = """
+            ---
+            title: Demo
+            date: 2026-12-26
+            ---
+
+            Formula $a_1 + a_2$ and $x*y*z$ and $v_1_2$ and `[[NotALink]]` and `[no](https://no.example)` and `https://bare.example`.
+
+            `first
+            https://continued.example
+            last`
+
+            ```js
+            const answer = 42;
+            function greet() { return "hi"; }
+            ```
+
+            ```go
+            func main() { var count = 1 }
+            ```
+
+            ~~~py
+            def calc():
+                return 7
+            ~~~
+            """
+        let storage = NSMutableAttributedString(string: body)
+        NotesTextProcessor.checkPerformanceLevel(attributedString: storage, note: note)
+        MarkdownRuleHighlighter.highlightMarkdown(attributedString: storage, note: note)
+        NotesTextProcessor.highlightFencedAndIndentCodeBlocks(attributedString: storage)
+
+        let ns = body as NSString
+
+        // 1. JS, Go, and tilde-fenced Python aliases resolve and highlight keywords differently from plain identifiers/strings
+        XCTAssertEqual(NotesTextProcessor.getLanguage("```js\nconst a = 1\n```"), "javascript")
+        XCTAssertEqual(NotesTextProcessor.getLanguage("```go\nfunc main() {}\n```"), "go")
+        XCTAssertEqual(NotesTextProcessor.getLanguage("~~~py\ndef x(): pass\n~~~"), "python")
+
+        let jsConstColor = storage.attribute(.foregroundColor, at: ns.range(of: "const").location, effectiveRange: nil) as? NSColor
+        let jsAnswerColor = storage.attribute(.foregroundColor, at: ns.range(of: "answer").location, effectiveRange: nil) as? NSColor
+        XCTAssertNotEqual(jsConstColor, jsAnswerColor, "JS fence markers must not turn the whole block into one template string")
+
+        let goFuncColor = storage.attribute(.foregroundColor, at: ns.range(of: "func").location, effectiveRange: nil) as? NSColor
+        let goCountColor = storage.attribute(.foregroundColor, at: ns.range(of: "count").location, effectiveRange: nil) as? NSColor
+        XCTAssertNotEqual(goFuncColor, goCountColor, "Go code blocks highlight keywords properly")
+
+        let pyDefColor = storage.attribute(.foregroundColor, at: ns.range(of: "def").location, effectiveRange: nil) as? NSColor
+        let pyCalcColor = storage.attribute(.foregroundColor, at: ns.range(of: "calc").location, effectiveRange: nil) as? NSColor
+        XCTAssertNotEqual(pyDefColor, pyCalcColor, "Tilde-fenced Python alias highlights properly")
+
+        // 2. Math underscores/asterisks are not highlighted as italic titleColor
+        let aqua = try XCTUnwrap(NSAppearance(named: .aqua))
+        func srgb(_ color: NSColor?) -> NSColor? { color?.resolvedColor(for: aqua).usingColorSpace(.sRGB) }
+        let mathUnderscoreRange = ns.range(of: "_1 + a_")
+        let mathColor = storage.attribute(.foregroundColor, at: mathUnderscoreRange.location + 2, effectiveRange: nil) as? NSColor
+        XCTAssertEqual(srgb(mathColor), srgb(NotesTextProcessor.fontColor), "Math underscores must not pair as italic emphasis")
+        XCTAssertNotEqual(srgb(mathColor), srgb(NotesTextProcessor.titleColor))
+
+        let multiply = ns.range(of: "x*y*z").location + 2
+        XCTAssertEqual(srgb(storage.attribute(.foregroundColor, at: multiply, effectiveRange: nil) as? NSColor), srgb(NotesTextProcessor.fontColor))
+        let date = ns.range(of: "date:").location
+        let fieldColor = storage.attribute(.foregroundColor, at: date, effectiveRange: nil) as? NSColor
+        XCTAssertEqual(srgb(fieldColor), srgb(NotesTextProcessor.fontColor))
+        // 3. Inline code spans never receive clickable .link attributes
+        for snippet in ["NotALink", "https://no.example", "https://bare.example", "https://continued.example"] {
+            let loc = ns.range(of: snippet).location
+            XCTAssertNil(storage.attribute(.link, at: loc, effectiveRange: nil), "\(snippet) inside inline code must not be a link")
+        }
+    }
 }
 
 extension NSLayoutManager {

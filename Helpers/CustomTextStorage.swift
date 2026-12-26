@@ -11,7 +11,20 @@ extension NSTextStorage: @retroactive @preconcurrency NSTextStorageDelegate {
         guard editedMask != .editedAttributes else { return }
         EditTextView.textEdits &+= 1
         codeLines.textChanged(from: editedRange.location)
+        for manager in textStorage.layoutManagers {
+            for container in manager.textContainers {
+                guard let editor = container.textView as? EditTextView else { continue }
+                if editor.isComposingMarkedText || editor.isFillingNote { return }
+            }
+        }
         process(textStorage: textStorage, range: editedRange, changeInLength: delta)
+    }
+
+    @MainActor func rescanAfterMarkedTextCommit(in range: NSRange) {
+        guard EditTextView.note?.isMarkdown() == true, range.location >= 0, range.upperBound <= length else { return }
+        beginEditing()
+        scanParagraphs(in: self, delta: 0, editedRange: range)
+        endEditing()
     }
 
     @MainActor private func process(textStorage: NSTextStorage, range editedRange: NSRange, changeInLength delta: Int) {
@@ -22,26 +35,25 @@ extension NSTextStorage: @retroactive @preconcurrency NSTextStorageDelegate {
         let isFirstTyping = delta == textStorage.length && delta <= 16
         guard editedRange.length != textStorage.length || EditTextView.shouldForceRescan || isFirstTyping else { return }
 
-        let isInitialLoad = editedRange.length == textStorage.length && EditTextView.shouldForceRescan
-
         if shouldScanCompletely(textStorage: textStorage, editedRange: editedRange) {
-            if isInitialLoad {
-                rescanAllAsync(textStorage: textStorage)
-            } else {
-                rescanAll(textStorage: textStorage)
-            }
+            NotesTextProcessor.checkPerformanceLevel(attributedString: textStorage, note: note)
+            textStorage.styleMarkdown(note: note)
             ListHangingIndent.drawStructure(of: textStorage, editing: true)
         } else {
-            rescanPartial(textStorage: textStorage, delta: delta, editedRange: editedRange)
-            // The lines the highlighter just went over, so a table beside
-            // the edited paragraph is drawn again as well.
-            let paragraphs = textStorage.mutableString.paragraphRange(for: editedRange)
-            TableColumnAligner.align(around: expandedSyntaxContextRange(for: paragraphs, in: textStorage), in: textStorage)
-            ListHangingIndent.apply(in: paragraphs, of: textStorage)
+            scanParagraphs(in: textStorage, delta: delta, editedRange: editedRange)
         }
 
         EditTextView.shouldForceRescan = false
         EditTextView.lastRemoved = nil
+    }
+
+    @MainActor private func scanParagraphs(in textStorage: NSTextStorage, delta: Int, editedRange: NSRange) {
+        rescanPartial(textStorage: textStorage, delta: delta, editedRange: editedRange)
+        // The lines the highlighter just went over, so a table beside
+        // the edited paragraph is drawn again as well.
+        let paragraphs = textStorage.mutableString.paragraphRange(for: editedRange)
+        TableColumnAligner.align(around: expandedSyntaxContextRange(for: paragraphs, in: textStorage), in: textStorage)
+        ListHangingIndent.apply(in: paragraphs, of: textStorage)
     }
 
     @MainActor private func shouldScanCompletely(textStorage: NSTextStorage, editedRange: NSRange) -> Bool {
@@ -57,58 +69,34 @@ extension NSTextStorage: @retroactive @preconcurrency NSTextStorageDelegate {
         let trimmed = paragraph.trimmingCharacters(in: .whitespacesAndNewlines)
 
         // Full scan only when a fenced code block marker changes.
-        if trimmed.hasPrefix("```") {
+        if trimmed.hasPrefix("```") || trimmed.hasPrefix("~~~") {
             return true
         }
-        if EditTextView.lastRemoved == "`", trimmed.hasPrefix("``") {
+        if (EditTextView.lastRemoved == "`" && trimmed.hasPrefix("``"))
+            || (EditTextView.lastRemoved == "~" && trimmed.hasPrefix("~~"))
+        {
             return true
         }
 
         return false
     }
 
-    @MainActor private func rescanAll(textStorage: NSTextStorage) {
-        guard let note = EditTextView.note else { return }
-
-        NotesTextProcessor.checkPerformanceLevel(attributedString: textStorage, note: note)
-
-        removeAttribute(.backgroundColor, range: NSRange(0..<textStorage.length))
-        removeAttribute(.codeBlock, range: NSRange(0..<textStorage.length))
-        removeAttribute(.codeLanguage, range: NSRange(0..<textStorage.length))
-
+    @MainActor func styleMarkdown(note: Note, visibleOnly: Bool = false) {
+        let whole = NSRange(0..<length)
+        removeAttribute(.backgroundColor, range: whole)
+        removeAttribute(.codeBlock, range: whole)
+        removeAttribute(.codeLanguage, range: whole)
+        if visibleOnly {
+            addAttributes([.font: NotesTextProcessor.font, .foregroundColor: NotesTextProcessor.fontColor], range: whole)
+            return
+        }
         if NotesTextProcessor.shouldUseSimplifiedHighlighting {
-            NotesTextProcessor.highlightBasicMarkdown(attributedString: textStorage, note: note)
+            NotesTextProcessor.highlightBasicMarkdown(attributedString: self, note: note)
         } else {
-            NotesTextProcessor.highlightMarkdown(attributedString: textStorage, note: note)
+            NotesTextProcessor.highlightMarkdown(attributedString: self, note: note)
         }
-
         if !NotesTextProcessor.shouldSkipCodeHighlighting {
-            NotesTextProcessor.highlightFencedAndIndentCodeBlocks(attributedString: textStorage)
-        }
-    }
-
-    @MainActor private func rescanAllAsync(textStorage: NSTextStorage) {
-        guard let note = EditTextView.note else { return }
-
-        NotesTextProcessor.checkPerformanceLevel(attributedString: textStorage, note: note)
-
-        removeAttribute(.backgroundColor, range: NSRange(0..<textStorage.length))
-        removeAttribute(.codeBlock, range: NSRange(0..<textStorage.length))
-        removeAttribute(.codeLanguage, range: NSRange(0..<textStorage.length))
-
-        let fullRange = NSRange(0..<textStorage.length)
-        textStorage.addAttribute(.font, value: NotesTextProcessor.font, range: fullRange)
-        textStorage.addAttribute(.foregroundColor, value: NotesTextProcessor.fontColor, range: fullRange)
-
-        // Apply highlighting synchronously to prevent color flashing when switching notes
-        if NotesTextProcessor.shouldUseSimplifiedHighlighting {
-            NotesTextProcessor.highlightBasicMarkdown(attributedString: textStorage, note: note)
-        } else {
-            NotesTextProcessor.highlightMarkdown(attributedString: textStorage, note: note)
-        }
-
-        if !NotesTextProcessor.shouldSkipCodeHighlighting {
-            NotesTextProcessor.highlightFencedAndIndentCodeBlocks(attributedString: textStorage)
+            NotesTextProcessor.highlightFencedAndIndentCodeBlocks(attributedString: self)
         }
     }
 
@@ -234,7 +222,7 @@ extension NSTextStorage: @retroactive @preconcurrency NSTextStorageDelegate {
         }
     }
 
-    @MainActor private func expandedSyntaxContextRange(for range: NSRange, in textStorage: NSTextStorage) -> NSRange {
+    @MainActor func expandedSyntaxContextRange(for range: NSRange, in textStorage: NSTextStorage) -> NSRange {
         guard textStorage.length > 0 else { return NSRange(location: 0, length: 0) }
 
         var lowerBound = range.location
@@ -270,7 +258,7 @@ extension NSTextStorage: @retroactive @preconcurrency NSTextStorageDelegate {
 
     private func isSyntaxBoundaryParagraph(_ paragraph: String) -> Bool {
         let trimmed = paragraph.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty || trimmed.hasPrefix("```")
+        return trimmed.isEmpty || trimmed.hasPrefix("```") || trimmed.hasPrefix("~~~")
     }
 }
 

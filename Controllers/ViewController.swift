@@ -1527,7 +1527,7 @@ class ViewController:
                 (self.view.window?.windowController as? MainWindowController)?.revealWindowWhenReady()
             }
             guard let index = self.notesTableView.getIndex(note) else { return }
-            self.notesTableView.selectRow(index)
+            self.notesTableView.selectForExplicitFill(index)
             self.notesTableView.scrollRowToVisible(row: index, animated: false)
             self.editArea.fill(note: note, options: .silent)
             self.revealEditor()
@@ -1561,9 +1561,9 @@ class ViewController:
     private func selectSingleModeNote(for url: URL) {
         if !FileManager.default.directoryExists(atUrl: url) {
             guard let note = storage.getBy(url: url) else { return }
-            guard let index = notesTableView.getIndex(note) else { return }
             DispatchQueue.main.async {
-                self.notesTableView.selectRow(index)
+                guard let index = self.notesTableView.getIndex(note) else { return }
+                self.notesTableView.selectForExplicitFill(index)
                 self.notesTableView.scrollRowToVisible(row: index, animated: false)
                 self.editArea.fill(note: note, options: .silent)
                 self.revealEditor()
@@ -1571,7 +1571,7 @@ class ViewController:
         } else {
             DispatchQueue.main.async {
                 if let firstNote = self.notesTableView.noteList.first {
-                    self.notesTableView.selectRow(0)
+                    self.notesTableView.selectForExplicitFill(0)
                     self.notesTableView.scrollRowToVisible(row: 0, animated: false)
                     self.editArea.fill(note: firstNote, options: .silent)
                 } else {
@@ -1594,11 +1594,25 @@ class ViewController:
     }
 
     // MARK: - NSTextViewDelegate
+    func commitMarkedTextIfNeeded(from textView: EditTextView) {
+        guard textView == editArea,
+            !textView.isActivelyComposingIME,
+            let note = EditTextView.note,
+            textView.storageNote === note,
+            textView.string != note.content.string
+        else { return }
+        persistEditedBuffer(from: textView, to: note)
+    }
+
     func textDidChange(_ notification: Notification) {
         guard let textView = notification.object as? EditTextView,
             let note = EditTextView.note,
             textView == editArea
         else { return }
+
+        // Do not persist or debounce uncommitted IME composition (e.g. Pinyin
+        // letters before candidate selection).
+        guard !textView.isActivelyComposingIME else { return }
 
         // Tripwire: the buffer being edited must belong to the note we are
         // about to persist. The pre-#543 version of this guard compared
@@ -1614,6 +1628,10 @@ class ViewController:
             return
         }
 
+        persistEditedBuffer(from: textView, to: note)
+    }
+
+    private func persistEditedBuffer(from textView: EditTextView, to note: Note) {
         invalidateEditorLineCache()
 
         // Block FS events so the debounced disk write does not trigger

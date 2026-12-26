@@ -70,6 +70,13 @@ extension EditTextView {
 
     /// The document-view y of the point `fraction` down buffer line `line`.
     func documentY(ofSourceLine line: Int, fraction: CGFloat, lineStarts starts: [Int]) -> CGFloat? {
+        // After invalidation TextKit estimates a distant paragraph's origin
+        // with noncontiguous layout. Resolve the prefix only for an explicit
+        // jump to a source line, never on fill or when reading the viewport.
+        if let layout = layoutManager, layout.allowsNonContiguousLayout, starts.indices.contains(line) {
+            let end = line + 1 < starts.count ? starts[line + 1] : textStorage?.length ?? 0
+            layout.ensureLayout(forCharacterRange: NSRange(0..<min(end, textStorage?.length ?? 0)))
+        }
         guard let rect = sourceLineRect(line, lineStarts: starts) else { return nil }
         return rect.minY + max(0, min(fraction, 1)) * rect.height
     }

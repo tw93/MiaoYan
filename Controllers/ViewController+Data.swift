@@ -450,8 +450,7 @@ extension ViewController {
                     else if !self.notesTableView.noteList.isEmpty {
                         let firstNote = self.notesTableView.noteList[0]
 
-                        // Force selection execution for UI consistency
-                        self.notesTableView.selectRowIndexes([0], byExtendingSelection: false)
+                        self.notesTableView.selectForExplicitFill(0)
                         self.notesTableView.scrollRowToVisible(0)
 
                         self.editArea.fill(note: firstNote, options: .silent)
@@ -608,11 +607,11 @@ extension ViewController {
 
     @objc private func selectRowInstant() {
         // Only auto-select first row when no row is currently selected
-        guard notesTableView.selectedRow == -1 else {
+        guard notesTableView.selectedRow == -1, !notesTableView.noteList.isEmpty else {
             return
         }
 
-        notesTableView.selectRowIndexes([0], byExtendingSelection: false)
+        notesTableView.selectForExplicitFill(0)
         notesTableView.scrollRowToVisible(0)
 
         if !notesTableView.noteList.isEmpty {

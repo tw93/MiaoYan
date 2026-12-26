@@ -24,7 +24,7 @@ python3 scripts/ui_script.py compare <old MiaoYan.app> <new MiaoYan.app> scripts
 
 ```sh
 xcodebuild -project MiaoYan.xcodeproj -scheme MiaoYan -configuration Release \
-  PRODUCT_BUNDLE_IDENTIFIER=com.tw93.miaoyan.qa SWIFT_ACTIVE_COMPILATION_CONDITIONS=MIAOYAN_SCRIPT \
+  PRODUCT_BUNDLE_IDENTIFIER=com.tw93.miaoyan.qa 'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) MIAOYAN_SCRIPT' \
   -derivedDataPath build/dd-bench build
 python3 scripts/ui_scripts/gen_bench_library.py build/bench-lib
 python3 scripts/ui_script.py run build/dd-bench/Build/Products/Release/MiaoYan.app scripts/ui_scripts/bench.txt --library build/bench-lib

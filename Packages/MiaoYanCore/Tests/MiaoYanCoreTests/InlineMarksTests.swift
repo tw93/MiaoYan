@@ -3,6 +3,14 @@ import MiaoYanCore
 import XCTest
 
 final class InlineMarksTests: XCTestCase {
+    func testPricesLeaveProseAloneBesideAnInlineFormula() {
+        for source in ["$5 and *words* for $6. Then $x*y*z$.", "付$5，公式$x*y*z$", "付$5.50，公式$x*y*z$"] {
+            let units = Array(source.utf16)
+            let math = HighlightMarks.mathRanges(in: units)
+            XCTAssertEqual(math.map { String(decoding: units[$0], as: UTF16.self) }, ["$x*y*z$"])
+        }
+    }
+
     /// Runs `mark` on a text whose selection is written `[` to `]`, or whose
     /// caret is `|`, and gives the result back written the same way.
     private func toggle(_ mark: InlineMark, _ marked: String) -> String? {

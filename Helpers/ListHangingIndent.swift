@@ -35,15 +35,16 @@ enum ListHangingIndent {
         let location = min(max(range.location, 0), text.length)
         let paragraphs = text.paragraphRange(for: NSRange(location: location, length: min(range.length, text.length - location)))
         // The .codeBlock attribute is missing in a note with many code blocks while typing, so read the fences themselves.
-        // The scan reads every line from the top once a fence sits above, so it waits for a list item: prose pays nothing.
-        var code: Set<Int>?
+        // Reuse the editing cache so scrolling into a list near the end of
+        // a long note does not read the preceding lines for every viewport.
+        var code: CodeLines?
         text.enumerateSubstrings(in: paragraphs, options: [.byParagraphs, .substringNotRequired]) { _, line, enclosing, _ in
             var indent: CGFloat = 0
             if line.length > 1,
                 let match = marker.firstMatch(in: text as String, range: line), match.range.length < line.length
             {
-                if code == nil { code = TableEditing.codeLineStarts(in: text, covering: paragraphs) }
-                if code?.contains(line.location) == false {
+                if code == nil { code = storage.delegate === storage ? storage.codeLines : CodeLines() }
+                if code?.isCode(lineStart: line.location, in: text) == false {
                     indent = width(of: storage.attributedSubstring(from: match.range))
                 }
             }

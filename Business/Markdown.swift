@@ -303,34 +303,7 @@ private func isCurrencyDollar(
     at index: Int
 ) -> Bool {
     guard delimiter.count == 1, delimiter[0].value == 36 else { return false }
-    var cursor = index + 1
-    let digitStart = cursor
-    while cursor < scalars.count, (48...57).contains(scalars[cursor].value) {
-        cursor += 1
-    }
-    guard cursor > digitStart else { return false }
-
-    if cursor < scalars.count,
-        scalars[cursor].value == 46 || scalars[cursor].value == 44
-    {
-        let fractionalStart = cursor + 1
-        cursor = fractionalStart
-        while cursor < scalars.count, (48...57).contains(scalars[cursor].value) {
-            cursor += 1
-        }
-        if cursor == fractionalStart {
-            cursor -= 1
-        }
-    }
-
-    guard cursor < scalars.count else { return true }
-    let next = scalars[cursor].value
-    let isASCIIAlphaNumeric = (48...57).contains(next) || (65...90).contains(next) || (97...122).contains(next)
-    let isMathContinuation =
-        next == 40 || next == 42 || next == 43 || next == 45 || next == 47 || next == 60
-        || next == 61 || next == 62 || next == 92 || next == 94 || next == 95
-    let isInlineMathClose = next == delimiter[0].value
-    return !isASCIIAlphaNumeric && !isMathContinuation && !isInlineMathClose
+    return HighlightMarks.isCurrencyDollar(at: index, end: scalars.count) { scalars[$0].value }
 }
 
 private func appendProtectedMathScalars(_ scalars: [Unicode.Scalar], to output: inout String) {

@@ -468,6 +468,17 @@ final class MarkdownTableTests: XCTestCase {
         XCTAssertGreaterThan(tables, 150, "the texts did hold tables")
     }
 
+    func testFenceWindowsKeepTheOpeningStateAcrossEdits() {
+        let text = NSMutableString(string: "~~~py\r\nurl\r\n~~~~\r\nprose\r\n```\r\ntag")
+        let cache = CodeLines(stride: 4)
+        let window = text.range(of: "url\r\n~~~~\r\nprose\r\n```\r\ntag")
+        let blocks = cache.fencedRanges(in: text, covering: window)
+        XCTAssertEqual(blocks.map { text.substring(with: $0) }, ["url\r\n~~~~\r\n", "```\r\ntag"])
+        text.replaceCharacters(in: NSRange(0..<3), with: "abc")
+        cache.textChanged(from: 0)
+        XCTAssertEqual(cache.fencedRanges(in: text, covering: window).first?.location, text.range(of: "~~~~").location)
+    }
+
     /// `CodeLines` kept through random edits answers as a scan from the top
     /// does, with fences and formulas opened, closed and broken above it, and
     /// line starts moved by a `\n` typed after a `\r`.

@@ -597,9 +597,7 @@ extension AppDelegate {
             vc.view.layoutSubtreeIfNeeded()
             vc.prepareEditorLayoutForNavigation(wantsEditing: wantsEditing)
             if let index = vc.notesTableView.getIndex(matchedNote) {
-                vc.notesTableView.suppressTableFill = true
-                vc.notesTableView.selectRowIndexes([index], byExtendingSelection: false)
-                vc.notesTableView.suppressTableFill = false
+                vc.notesTableView.selectForExplicitFill(index)
                 vc.notesTableView.scrollRowToVisible(row: index, animated: false)
             }
             vc.editArea.fill(note: matchedNote, options: .handoff)

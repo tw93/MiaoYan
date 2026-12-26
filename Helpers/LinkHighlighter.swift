@@ -64,7 +64,7 @@ enum LinkHighlighter {
 
     private static let linkCandidates = ["://", "www.", "/i/", "/files/"]
 
-    static func highlightLinks(in storage: NSMutableAttributedString, range: NSRange, note: Note?) {
+    static func highlightLinks(in storage: NSMutableAttributedString, range: NSRange, note: Note?, inlineCode: IndexSet? = nil) {
         guard range.location >= 0,
             range.location <= storage.length,
             range.upperBound <= storage.length
@@ -88,6 +88,25 @@ enum LinkHighlighter {
             return
         }
 
+        var excluded = inlineCode ?? IndexSet()
+        if inlineCode == nil {
+            // A delayed pass may be confined to the middle line of a code
+            // span. Read the same context as a key edit, write only in range.
+            var context = range
+            if let text = storage as? NSTextStorage, range.length < storage.length {
+                context = text.expandedSyntaxContextRange(for: nsText.paragraphRange(for: range), in: text)
+            }
+            if nsText.range(of: "`", options: .literal, range: context).location != NSNotFound {
+                // A closing fence at the top of a window must never pair
+                // with the opening fence of the next block.
+                storage.enumerateAttribute(.codeBlock, in: context) { block, prose, _ in
+                    guard block == nil else { return }
+                    NotesTextProcessor.codeSpanRegex.regularExpression.enumerateMatches(in: storage.string, range: prose) { result, _, _ in
+                        if let span = result?.range { excluded.insert(integersIn: span.location..<span.upperBound) }
+                    }
+                }
+            }
+        }
         regex.enumerateMatches(in: storage.string, options: [], range: range) { result, _, _ in
             guard let matchRange = result?.range,
                 matchRange.upperBound <= storage.length
@@ -110,6 +129,9 @@ enum LinkHighlighter {
             if storage.attribute(.link, at: linkRange.location, effectiveRange: nil) != nil {
                 return
             }
+            guard linkRange.length > 0, !excluded.contains(linkRange.location),
+                storage.attribute(.codeBlock, at: linkRange.location, effectiveRange: nil) == nil
+            else { return }
 
             if str.starts(with: "/i/") || str.starts(with: "/files/"),
                 let note,

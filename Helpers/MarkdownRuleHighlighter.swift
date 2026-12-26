@@ -4,6 +4,7 @@ import MiaoYanCore
 @MainActor
 enum MarkdownRuleHighlighter {
     static func highlightBasicMarkdown(attributedString: NSMutableAttributedString, range: NSRange? = nil, note: Note) {
+        let isWindow = range != nil
         let range = range ?? NSRange(0..<attributedString.length)
         let string = attributedString.string
 
@@ -32,19 +33,19 @@ enum MarkdownRuleHighlighter {
             attributedString.addAttribute(.foregroundColor, value: NotesTextProcessor.listColor, range: range)
         }
 
-        if let regex = NotesTextProcessor.getCodeBlockRegex() {
-            regex.enumerateMatches(in: string, options: [], range: range) { result, _, _ in
-                guard let codeRange = result?.range, codeRange.upperBound <= attributedString.length else { return }
-
-                let codeColor = NotesTextProcessor.codeBlockPlainColor
-
-                if let codeFont = NotesTextProcessor.codeFont {
-                    attributedString.addAttribute(.font, value: codeFont, range: codeRange)
-                }
-                attributedString.addAttribute(.foregroundColor, value: codeColor, range: codeRange)
-                attributedString.addAttribute(.codeBlock, value: true, range: codeRange)
-                attributedString.removeAttribute(.codeLanguage, range: codeRange)
+        let blocks: [NSRange]
+        if let storage = attributedString as? NSTextStorage, isWindow {
+            blocks = storage.codeLines.fencedRanges(in: storage.mutableString, covering: range)
+        } else {
+            blocks = NotesTextProcessor.fencedCodeBlockRanges(in: attributedString)
+        }
+        for codeRange in blocks {
+            if let codeFont = NotesTextProcessor.codeFont {
+                attributedString.addAttribute(.font, value: codeFont, range: codeRange)
             }
+            attributedString.addAttribute(.foregroundColor, value: NotesTextProcessor.codeBlockPlainColor, range: codeRange)
+            attributedString.addAttribute(.codeBlock, value: true, range: codeRange)
+            attributedString.removeAttribute(.link, range: codeRange)
         }
 
         NotesTextProcessor.imageRegex.matches(string, range: range) { result in
@@ -52,7 +53,7 @@ enum MarkdownRuleHighlighter {
             attributedString.addAttribute(.foregroundColor, value: NotesTextProcessor.linkColor, range: range)
         }
 
-        if range.length <= 16_000 {
+        if isWindow || range.length <= 16_000 {
             LinkHighlighter.highlightLinks(in: attributedString, range: range, note: note)
         }
 
@@ -72,30 +73,53 @@ enum MarkdownRuleHighlighter {
         }
     }
 
-    /// `range` of `string` with inline code filled with backticks, so a `*`,
-    /// `_` or `~` in code cannot pair up as markup; `offset` is where the
-    /// text starts in `string`. Without inline code it is `string` itself.
-    private static func textWithCodeSpansMasked(_ string: String, range: NSRange) -> (text: String, offset: Int) {
-        var spans: [NSRange] = []
+    private struct MaskedEmphasisText {
+        let text: String
+        let offset: Int
+        let codeSpans: IndexSet
+    }
+
+    /// `range` of `string` with inline code filled with backticks and math
+    /// spans filled with `x`, so `*`, `_`, or `~` inside code or `$a_1 * b_2$`
+    /// cannot pair up as Markdown emphasis; `codeSpans` returns the inline code
+    /// ranges in document coordinates so links inside backticks are skipped too.
+    private static func textWithCodeAndMathMasked(_ string: String, range: NSRange) -> MaskedEmphasisText {
+        var spans = IndexSet()
         NotesTextProcessor.codeSpanRegex.regularExpression.enumerateMatches(in: string, options: [], range: range) { result, _, _ in
-            if let result { spans.append(result.range) }
+            if let result { spans.insert(integersIn: result.range.location..<result.range.upperBound) }
         }
-        guard !spans.isEmpty else { return (string, 0) }
+        let ns = string as NSString
+        let hasMathCandidate =
+            ns.range(of: "$", options: .literal, range: range).location != NSNotFound
+            || ns.range(of: "\\(", options: .literal, range: range).location != NSNotFound
+            || ns.range(of: "\\[", options: .literal, range: range).location != NSNotFound
+        guard !spans.isEmpty || hasMathCandidate else {
+            return MaskedEmphasisText(text: string, offset: 0, codeSpans: [])
+        }
 
         var units = [unichar](repeating: 0, count: range.length)
-        (string as NSString).getCharacters(&units, range: range)
+        ns.getCharacters(&units, range: range)
         let backtick: unichar = 0x60
-        for span in spans {
-            for index in (span.location - range.location)..<(span.upperBound - range.location)
+        for span in spans.rangeView {
+            for index in (span.lowerBound - range.location)..<(span.upperBound - range.location)
             where units[index] != 0x0A && units[index] != 0x0D {
                 units[index] = backtick
             }
         }
-        return (String(utf16CodeUnits: units, count: units.count), range.location)
+        if hasMathCandidate {
+            for math in HighlightMarks.mathRanges(in: units) {
+                for index in math where units[index] != 0x0A && units[index] != 0x0D {
+                    units[index] = 0x78  // 'x'
+                }
+            }
+        }
+        return MaskedEmphasisText(
+            text: String(utf16CodeUnits: units, count: units.count),
+            offset: range.location,
+            codeSpans: spans
+        )
     }
 
-    private static let highlightMathRegex = try? NSRegularExpression(
-        pattern: #"\$\$[\s\S]+?\$\$|(?<![\\$])\$[^$\r\n]+?(?<!\\)\$|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]"#)
     private static let bareURLRegex = try? NSRegularExpression(pattern: #"(?:(?:https?|ftp)://|www\.)[^\s<>]+"#)
     private static let tableRowRegex = try? NSRegularExpression(pattern: #"^[ \t]*\|.*$"#, options: [.anchorsMatchLines])
 
@@ -113,7 +137,9 @@ enum MarkdownRuleHighlighter {
                 for index in range.location..<range.upperBound where units[index] == from { units[index] = to }
             }
         }
-        replace(highlightMathRegex, 0x3D, with: 0x78)
+        for math in HighlightMarks.mathRanges(in: units) {
+            for index in math where units[index] == 0x3D { units[index] = 0x78 }
+        }
         replace(bareURLRegex, 0x3D, with: 0x78)
         replace(tableRowRegex, 0x7C, with: 0x0A)
         // `\=` is an escaped `=`, which the preview keeps literal
@@ -190,7 +216,12 @@ enum MarkdownRuleHighlighter {
             attributedString.addAttribute(.foregroundColor, value: NotesTextProcessor.fontColor, range: range)
         }
 
-        let emphasis = textWithCodeSpansMasked(string, range: paragraphRange)
+        let frontmatterEnd = Frontmatter.end(in: attributedString.mutableString)
+        let emphasis = textWithCodeAndMathMasked(string, range: paragraphRange)
+        let inlineCodeSpans = emphasis.codeSpans
+        func isInsideInlineCode(_ candidate: NSRange) -> Bool {
+            inlineCodeSpans.contains(candidate.location)
+        }
         let emphasisRange = NSRange(location: paragraphRange.location - emphasis.offset, length: paragraphRange.length)
         func emphasisMatches(_ regex: MarklightRegex, _ body: @escaping (_ range: NSRange, _ delimiterLength: Int) -> Void) {
             regex.matches(emphasis.text, range: emphasisRange) { result in
@@ -258,6 +289,9 @@ enum MarkdownRuleHighlighter {
             guard let range = result?.range,
                 range.upperBound <= attributedString.length
             else {
+                return
+            }
+            if let frontmatterEnd, range.location <= frontmatterEnd {
                 return
             }
             attributedString.fixAttributes(in: range)
@@ -343,13 +377,11 @@ enum MarkdownRuleHighlighter {
                 guard let innerRange = innerResult?.range else { return }
                 attributedString.addAttribute(.foregroundColor, value: NotesTextProcessor.syntaxColor, range: innerRange)
                 markDelimiters(of: innerRange, length: 1)
-                let initialSyntaxRange = NSRange(location: innerRange.location, length: 1)
-                let finalSyntaxRange = NSRange(location: innerRange.location + innerRange.length - 1, length: 1)
             }
         }
 
         NotesTextProcessor.anchorInlineRegex.matches(string, range: paragraphRange) { result in
-            guard let range = result?.range else { return }
+            guard let range = result?.range, !isInsideInlineCode(range) else { return }
             attributedString.fixAttributes(in: range)
 
             var destinationLink: String?
@@ -415,6 +447,7 @@ enum MarkdownRuleHighlighter {
 
         NotesTextProcessor.appUrlRegex.matches(string, range: paragraphRange) { result in
             guard let innerRange = result?.range,
+                !isInsideInlineCode(innerRange),
                 !NotesTextProcessor.isOrdinaryLinkText(innerRange, in: attributedString.mutableString)
             else { return }
             var _range = innerRange
@@ -446,7 +479,7 @@ enum MarkdownRuleHighlighter {
         }
 
         NotesTextProcessor.imageInlineRegex.matches(string, range: paragraphRange) { result in
-            guard let range = result?.range else { return }
+            guard let range = result?.range, !isInsideInlineCode(range) else { return }
 
             if let linkRange = result?.range(at: 3) {
                 let link = attributedString.mutableString.substring(with: linkRange).removingPercentEncoding
@@ -528,6 +561,6 @@ enum MarkdownRuleHighlighter {
         // were cleared above, so edits, undo/redo, and ±8-paragraph context
         // rescans never leave bare URLs, `<https://…>`, or `<img src="…">`
         // stripped of their link styling.
-        LinkHighlighter.highlightLinks(in: attributedString, range: paragraphRange, note: note)
+        LinkHighlighter.highlightLinks(in: attributedString, range: paragraphRange, note: note, inlineCode: inlineCodeSpans)
     }
 }

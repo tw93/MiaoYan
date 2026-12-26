@@ -42,7 +42,7 @@ public enum Frontmatter {
 
     /// The UTF-16 end of the closing `---` line, without its line ending, or
     /// nil when the text has no frontmatter.
-    static func end(in text: NSString) -> Int? {
+    public static func end(in text: NSString) -> Int? {
         guard text.hasPrefix("---") else { return nil }
         let markdown = text as String
         let count = lineCount(of: markdown)
