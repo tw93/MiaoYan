@@ -257,6 +257,14 @@ public class TextFormatter {
         if selectedRange.length == 0 {
             let text = storage.string as NSString
             if let edit = ListContinuation.edit(in: text, caret: selectedRange.location) {
+                // Counting the numbered items below on replaces the text down
+                // to the last number moved. A fenced block in between is
+                // drawn as code again only by a pass over the whole note:
+                // the pass over an edited range looks for a fence in its
+                // first paragraph alone.
+                if edit.range.length > 0, ["```", "~~~"].contains(where: { text.range(of: $0, options: .literal, range: edit.range).location != NSNotFound }) {
+                    EditTextView.shouldForceRescan = true
+                }
                 insertText(edit.replacement, replacementRange: edit.range, selectRange: NSRange(location: edit.caret, length: 0))
                 return
             }

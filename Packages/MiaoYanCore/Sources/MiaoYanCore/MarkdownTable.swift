@@ -369,7 +369,11 @@ public enum TableEditing {
         var end: Int?
         SourceLines.forEach(in: text) { _, line in
             let wasCode = state.isCode
-            state.take(text.substring(with: line))
+            // Only a line that can open or close a block is read as a
+            // string: Return in a list asks this on every item line.
+            var first = line.location
+            while first < NSMaxRange(line), text.character(at: first) == 0x20 || text.character(at: first) == 0x09 { first += 1 }
+            if first < NSMaxRange(line), state.mayChange(at: text.character(at: first)) { state.take(text.substring(with: line)) }
             if !wasCode, state.isCode {
                 opened = line.location
             } else if wasCode, !state.isCode {

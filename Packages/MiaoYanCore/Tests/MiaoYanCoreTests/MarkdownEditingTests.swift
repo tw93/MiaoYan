@@ -159,6 +159,44 @@ final class MarkdownEditingTests: XCTestCase {
         XCTAssertEqual(pressReturn("999999999. a\n1000000000. b", at: 12)?.0, "999999999. a\n1000000000. \n1000000000. b", "ten digits is no item")
     }
 
+    /// Found in review (2026-12-28): the first Return moved the numbers on
+    /// and the second, which hands the empty item back, left them there.
+    func testTheTwoReturnsThatLeaveANumberedListLeaveItsNumbers() throws {
+        let first = try XCTUnwrap(pressReturn("1. a\n2. b\n3. c", at: 4))
+        XCTAssertEqual(first.0, "1. a\n2. \n3. b\n4. c")
+        let second = try XCTUnwrap(pressReturn(first.0, at: first.1))
+        XCTAssertEqual(second.0, "1. a\n\n2. b\n3. c")
+        XCTAssertEqual(second.1, 5)
+        XCTAssertEqual(pressReturn("9. a\n10. \n11. b\nend", at: 9)?.0, "9. a\n\n10. b\nend")
+        XCTAssertEqual(pressReturn("1. \n2. b", at: 3)?.0, "\n1. b")
+        XCTAssertEqual(pressReturn("1. a\n2. \n5. b", at: 8)?.0, "1. a\n\n5. b", "a number out of step stays")
+        XCTAssertEqual(pressReturn("- a\n- \n- b", at: 6)?.0, "- a\n\n- b")
+    }
+
+    /// Found in the same review: a number written with a leading zero is the
+    /// writer's, and an empty line of a quoted list is its `>`.
+    func testCountingOnLeavesPaddedNumbersAndPassesAQuotesEmptyLine() {
+        XCTAssertEqual(pressReturn("01. a\n02. b\n03. c", at: 5)?.0, "01. a\n2. \n02. b\n03. c")
+        XCTAssertEqual(pressReturn("1. a\n02. b", at: 4)?.0, "1. a\n2. \n02. b")
+        XCTAssertEqual(pressReturn("> 1. a\n>\n> 2. b", at: 6)?.0, "> 1. a\n> 2. \n>\n> 3. b")
+        XCTAssertEqual(pressReturn("> 1. a\n> \n> 2. b", at: 6)?.0, "> 1. a\n> 2. \n> \n> 3. b")
+        XCTAssertEqual(pressReturn("1. a\n>\n2. b", at: 4)?.0, "1. a\n2. \n>\n2. b", "a quote under a list ends it")
+    }
+
+    /// Return inside a line used to be a plain line break everywhere; once
+    /// it carried the marker it wrote one into code the backtick scan does
+    /// not know (found in review, 2026-12-28).
+    func testReturnInCodeOfAnyKindIsAPlainNewline() {
+        XCTAssertNil(pressReturn("~~~\n- name: a b\n~~~", at: 14))
+        XCTAssertNil(pressReturn("~~~\n- name: a b\n~~~", at: 17))
+        XCTAssertNil(pressReturn("$$\n- b + c\n$$", at: 7))
+        XCTAssertNil(pressReturn("- x\n  ```\n  - a b\n  ```", at: 17))
+        XCTAssertNil(pressReturn("```yaml\n- name: a b\n```", at: 18))
+        // A fence never closed is no block, or one stray mark would end
+        // every list under it.
+        XCTAssertEqual(pressReturn("~~~\n- a b", at: 7)?.0, "~~~\n- a\n- b")
+    }
+
     func testReturnElsewhereIsAPlainNewline() {
         XCTAssertNil(pressReturn("plain text"))
         XCTAssertNil(pressReturn("plain text", at: 3))
@@ -239,8 +277,9 @@ final class MarkdownEditingTests: XCTestCase {
         // A fence never closed is drawn as text and stays a list.
         XCTAssertEqual(pressReturn("```\n- a")?.0, "```\n- a\n- ")
         XCTAssertEqual(pressReturn("```\nx\n```\n- a")?.0, "```\nx\n```\n- a\n- ")
-        // An indented fence is no fence for the editors' highlighting.
-        XCTAssertEqual(pressReturn("  ```\n- a\n  ```", at: 9)?.0, "  ```\n- a\n- \n  ```")
+        // A fence up to three columns in is drawn as code by both editors
+        // and the preview (`_codeQuoteBlockPattern`), so it is one here too.
+        XCTAssertNil(pressReturn("  ```\n- a\n  ```", at: 9))
     }
 
     /// Return and paste read the caret's line alone since 2026-11-26; before,
@@ -298,6 +337,7 @@ final class MarkdownEditingTests: XCTestCase {
         // the line before here, which no caret of that line is in.
         guard let line = SourceLines.range(ofLine: lineIndex, in: text), caret <= NSMaxRange(line),
             !countedIsInFence(line: lineIndex, in: text),
+            TableEditing.codeBlockEnd(holding: line.location, in: text) == nil,
             let edit = ListContinuation.lineEdit(in: text, line: line, caret: caret)
         else { return nil }
         return ListContinuation.countedOn(edit, in: text, line: line)

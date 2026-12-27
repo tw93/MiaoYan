@@ -162,9 +162,9 @@ public enum ListContinuation {
         let line = SourceLines.range(around: caret, in: text)
         // A caret between the two units of `\r\n` is past its line's end.
         guard caret <= NSMaxRange(line), let edit = lineEdit(in: text, line: line, caret: caret),
-            // Last, since it reads the note from the top: most lines are
+            // Last, since both read the note from the top: most lines are
             // neither items nor quotes.
-            !isInFencedCode(lineStart: line.location, in: text)
+            !isInFencedCode(lineStart: line.location, in: text), !isInOtherCode(lineStart: line.location, in: text)
         else { return nil }
         return countedOn(edit, in: text, line: line)
     }
@@ -212,19 +212,25 @@ public enum ListContinuation {
     private static let longestCount = 2000
 
     /// `edit` with the numbered items under the new one counted on: a new
-    /// `2.` above the old `2.` and `3.` makes them `3.` and `4.`. Only the
-    /// items of the same list that counted on from the caret's are moved
-    /// (same indent and quote, same `.` or `)`, each one more than the item
-    /// before), so a list of all `1.` or a number set by hand stays; what is
-    /// nested under an item and the empty lines between are passed over.
+    /// `2.` above the old `2.` and `3.` makes them `3.` and `4.`, and an
+    /// empty item handed back counts them back, so the two Returns that
+    /// leave a list leave its numbers as they were. Only the items of the
+    /// same list that counted on from the caret's are moved (same indent and
+    /// quote, same `.` or `)`, each one more than the item before, written
+    /// without a leading zero), so a list of all `1.`, a number set by hand
+    /// and `01.` stay; what is nested under an item and the empty lines
+    /// between are passed over.
     /// Internal for the test that holds `edit` to the line counting.
     static func countedOn(_ edit: Edit, in text: NSString, line: NSRange) -> Edit {
-        guard !edit.replacement.isEmpty, NSMaxRange(line) < text.length,
-            let match = itemRegex.firstMatch(in: text as String, range: line)
-        else { return edit }
+        guard NSMaxRange(line) < text.length, let match = itemRegex.firstMatch(in: text as String, range: line) else { return edit }
         let indent = text.substring(with: match.range(at: 1))
         let bullet = text.substring(with: match.range(at: 2))
-        guard let closer = bullet.last, closer == "." || closer == ")", let number = Int(bullet.dropLast()) else { return edit }
+        guard let closer = bullet.last, closer == "." || closer == ")", let number = Int(bullet.dropLast()),
+            bullet.dropLast() == String(number)
+        else { return edit }
+        let step = edit.replacement.isEmpty ? -1 : 1
+        // An empty line of a quoted list is its `>` alone.
+        let blank: Set<Character> = indent.contains(">") ? [" ", "\t", ">"] : [" ", "\t"]
 
         var expected = number + 1
         var moved: [(range: NSRange, number: Int)] = []
@@ -238,12 +244,12 @@ public enum ListContinuation {
             let source = text.substring(with: below)
             if let item = itemRegex.firstMatch(in: text as String, range: below), text.substring(with: item.range(at: 1)) == indent {
                 let marker = text.substring(with: item.range(at: 2))
-                guard marker.last == closer, Int(marker.dropLast()) == expected, expected < 999_999_999,
+                guard marker.last == closer, marker.dropLast() == String(expected), expected < 999_999_999,
                     ruleRegex.firstMatch(in: text as String, range: below) == nil
                 else { break }
-                moved.append((NSRange(location: item.range(at: 2).location, length: item.range(at: 2).length - 1), expected + 1))
+                moved.append((NSRange(location: item.range(at: 2).location, length: item.range(at: 2).length - 1), expected + step))
                 expected += 1
-            } else if !source.allSatisfy({ $0 == " " || $0 == "\t" }) {
+            } else if !source.allSatisfy(blank.contains) {
                 // Deeper than the item: its own lines and the lists in it.
                 let deeper = source.hasPrefix(indent) && [" ", "\t"].contains(source.dropFirst(indent.count).first)
                 guard deeper else { break }
@@ -300,6 +306,14 @@ public enum ListContinuation {
             return start < target
         }
         return inside
+    }
+
+    /// The blocks the scan above does not know: a fence of tildes, one
+    /// indented under a list item or by up to three columns, and a `$$`
+    /// formula, where Return inside a line wrote a marker into the code
+    /// (found in review, 2026-12-28). Read by the scan the table keys use.
+    private static func isInOtherCode(lineStart: Int, in text: NSString) -> Bool {
+        TableEditing.codeBlockEnd(holding: lineStart, in: text) != nil
     }
 
     private static func opensFence(_ line: NSRange, in text: NSString) -> Bool {

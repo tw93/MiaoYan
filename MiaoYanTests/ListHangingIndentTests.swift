@@ -140,4 +140,25 @@ final class ListHangingIndentTests: XCTestCase {
         let again = try edges(of: long, startingAt: "- ", in: editor)
         XCTAssertEqual(again.wrapped, again.text, accuracy: 1, "typing the dash back indents it again")
     }
+    /// Return above the numbered items of a list replaces the text down to
+    /// the last number it moves, in one edit. A fenced block between two of
+    /// them was drawn as prose after it: the pass over an edited range
+    /// looks for a fence in its first paragraph only (found in review,
+    /// 2026-12-28).
+    @MainActor
+    func testCountingOnPastAFencedBlockKeepsItDrawnAsCode() throws {
+        let body = "1. a\n   ```swift\n   let x = 1\n   ```\n2. b\n"
+        let editor = try show(body)
+        let storage = try XCTUnwrap(editor.textStorage)
+        let note = try XCTUnwrap(EditTextView.note)
+        func isCode() -> Bool {
+            storage.attribute(.codeBlock, at: (editor.string as NSString).range(of: "let x").location, effectiveRange: nil) != nil
+        }
+        XCTAssertTrue(isCode(), "drawn as code on opening")
+        editor.setSelectedRange(NSRange(location: 4, length: 0))
+        TextFormatter(textView: editor, note: note).newLine()
+        XCTAssertEqual(editor.string, "1. a\n2. \n   ```swift\n   let x = 1\n   ```\n3. b\n")
+        XCTAssertTrue(isCode(), "and still after the numbers under it moved")
+    }
+
 }
