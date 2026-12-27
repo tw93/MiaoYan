@@ -107,9 +107,62 @@ final class MarkdownEditingTests: XCTestCase {
         XCTAssertEqual(pressReturn("2. ")?.0, "")
     }
 
+    /// Return inside an item's words takes the rest of them to an item of
+    /// its own, as it does at their end with nothing to take. It used to
+    /// break the line there and leave the rest without a marker, a second
+    /// line of the same item (found trying the phone's keys, 2026-12-27).
+    func testReturnInsideAnItemTakesTheRestToAnItemOfItsOwn() {
+        XCTAssertEqual(pressReturn("- one two", at: 5)?.0, "- one\n- two")
+        XCTAssertEqual(pressReturn("- one two", at: 5)?.1, 8)
+        XCTAssertEqual(pressReturn("- one two", at: 6)?.0, "- one \n- two")
+        XCTAssertEqual(pressReturn("- one", at: 3)?.0, "- o\n- ne")
+        XCTAssertEqual(pressReturn("- [x] buy milk", at: 9)?.0, "- [x] buy\n- [ ] milk")
+        XCTAssertEqual(pressReturn("1. ab", at: 4)?.0, "1. a\n2. b")
+        XCTAssertEqual(pressReturn("  * ab\nend", at: 5)?.0, "  * a\n  * b\nend")
+        XCTAssertEqual(pressReturn("> ab", at: 3)?.0, "> a\n> b")
+        XCTAssertEqual(pressReturn("> - ab", at: 5)?.0, "> - a\n> - b")
+        XCTAssertEqual(pressReturn("- 中文条目", at: 4)?.0, "- 中文\n- 条目")
+        XCTAssertEqual(pressReturn("- a\r\n- bc", at: 8)?.0, "- a\r\n- b\r\n- c")
+        // In front of the words the item goes down a line under an empty one.
+        XCTAssertEqual(pressReturn("- one", at: 2)?.0, "- \n- one")
+        XCTAssertEqual(pressReturn("- one", at: 2)?.1, 5)
+        XCTAssertEqual(pressReturn("- [ ] one", at: 6)?.0, "- [ ] \n- [ ] one")
+        // Inside the marker, and before it, Return is a plain line break.
+        for caret in [0, 1] { XCTAssertNil(pressReturn("- one", at: caret), "\(caret)") }
+        for caret in 0...5 { XCTAssertNil(pressReturn("- [ ] one", at: caret), "\(caret)") }
+        for caret in 0...2 { XCTAssertNil(pressReturn("12. one", at: caret), "\(caret)") }
+        for caret in 0...1 { XCTAssertNil(pressReturn("> one", at: caret), "\(caret)") }
+        XCTAssertNil(pressReturn("```\n- one two\n```", at: 9), "code")
+        // An item with nothing in it still ends the list from anywhere after its marker.
+        XCTAssertEqual(pressReturn("- one\n-   ", at: 8)?.0, "- one\n")
+    }
+
+    /// A new item among numbered ones moves the numbers under it up by one,
+    /// for as long as they count on from it: the source read 1, 2, 2, 3.
+    func testReturnCountsTheNumberedItemsUnderTheNewOneOn() {
+        XCTAssertEqual(pressReturn("1. a\n2. b\n3. c", at: 4)?.0, "1. a\n2. \n3. b\n4. c")
+        XCTAssertEqual(pressReturn("1. a\n2. b\n3. c", at: 4)?.1, 8)
+        XCTAssertEqual(pressReturn("1. ab\n2. c", at: 4)?.0, "1. a\n2. b\n3. c")
+        XCTAssertEqual(pressReturn("8. a\n9. b\n10. c\nend", at: 4)?.0, "8. a\n9. \n10. b\n11. c\nend")
+        XCTAssertEqual(pressReturn("1) a\r\n2) b", at: 4)?.0, "1) a\r\n2) \r\n3) b")
+        XCTAssertEqual(pressReturn("> 1. a\n> 2. b", at: 6)?.0, "> 1. a\n> 2. \n> 3. b")
+        // What is nested under an item, and an empty line between two, is passed over.
+        XCTAssertEqual(pressReturn("1. a\n   - x\n\n2. b\n   more\n3. c", at: 4)?.0, "1. a\n2. \n   - x\n\n3. b\n   more\n4. c")
+        XCTAssertEqual(pressReturn("  1. a\n  2. b\n3. c", at: 6)?.0, "  1. a\n  2. \n  3. b\n3. c", "a list further out is another list")
+        // Numbers that did not count on from the item are the writer's.
+        XCTAssertEqual(pressReturn("1. a\n1. b\n1. c", at: 4)?.0, "1. a\n2. \n1. b\n1. c")
+        XCTAssertEqual(pressReturn("1. a\n5. b", at: 4)?.0, "1. a\n2. \n5. b")
+        XCTAssertEqual(pressReturn("1. a\n2) b", at: 4)?.0, "1. a\n2. \n2) b")
+        XCTAssertEqual(pressReturn("1. a\n2. b\ntext\n3. c", at: 4)?.0, "1. a\n2. \n3. b\ntext\n3. c")
+        XCTAssertEqual(pressReturn("1. a\n2. b\n4. c", at: 4)?.0, "1. a\n2. \n3. b\n4. c", "and stop where they stop counting on")
+        XCTAssertEqual(pressReturn("- a\n- b", at: 3)?.0, "- a\n- \n- b")
+        XCTAssertEqual(pressReturn("999999999. a\n1000000000. b", at: 12)?.0, "999999999. a\n1000000000. \n1000000000. b", "ten digits is no item")
+    }
+
     func testReturnElsewhereIsAPlainNewline() {
         XCTAssertNil(pressReturn("plain text"))
-        XCTAssertNil(pressReturn("- one", at: 3))
+        XCTAssertNil(pressReturn("plain text", at: 3))
+        XCTAssertNil(pressReturn("- one", at: 1))
         XCTAssertNil(pressReturn("-not a list"))
         XCTAssertNil(pressReturn("**bold** line"))
         XCTAssertNil(pressReturn("---"))
@@ -241,10 +294,13 @@ final class MarkdownEditingTests: XCTestCase {
     private static func countedEdit(in text: NSString, caret: Int) -> ListContinuation.Edit? {
         guard caret >= 0, caret <= text.length else { return nil }
         let lineIndex = SourceLines.line(atOffset: caret, in: text)
-        guard let line = SourceLines.range(ofLine: lineIndex, in: text), caret == NSMaxRange(line),
-            !countedIsInFence(line: lineIndex, in: text)
+        // The empty line after the note's last line break counts as part of
+        // the line before here, which no caret of that line is in.
+        guard let line = SourceLines.range(ofLine: lineIndex, in: text), caret <= NSMaxRange(line),
+            !countedIsInFence(line: lineIndex, in: text),
+            let edit = ListContinuation.lineEdit(in: text, line: line, caret: caret)
         else { return nil }
-        return ListContinuation.lineEdit(in: text, line: line, caret: caret)
+        return ListContinuation.countedOn(edit, in: text, line: line)
     }
 
     private static func countedIsInFence(at offset: Int, in text: NSString) -> Bool {

@@ -251,7 +251,7 @@ public class TextFormatter {
         let currentParagraph = storage.attributedSubstring(from: currentParagraphRange)
         let selectedRange = textView.selectedRange
 
-        // Return with the caret at the end of a list or quote line runs the
+        // Return with the caret in a list or quote line runs the
         // rule the iPhone and iPad editor run (MiaoYanCore), so both write
         // the same marker, end a list the same way and skip fenced code.
         if selectedRange.length == 0 {

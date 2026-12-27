@@ -61,7 +61,7 @@ public enum SourceLines {
         }
     }
 
-    private static func end(from start: Int, in text: NSString) -> (end: Int, next: Int) {
+    fileprivate static func end(from start: Int, in text: NSString) -> (end: Int, next: Int) {
         var index = start
         while index < text.length {
             let unit = text.character(at: index)
@@ -138,10 +138,12 @@ public enum TaskMarker {
         options: [.dotMatchesLineSeparators])
 }
 
-/// What Return does at the end of a list or quote line: the next item's
-/// marker, or the quote's `>`, is written for the writer, and Return on an
-/// item or quote line left empty ends the list or quote. The Mac editor and
-/// the iPhone and iPad editor both take their Return from here.
+/// What Return does in a list or quote line: the next item's marker, or the
+/// quote's `>`, is written for the writer, with the words after the caret
+/// behind it; the numbered items under a new one count on from it; and
+/// Return on an item or quote line left empty ends the list or quote. The
+/// Mac editor and the iPhone and iPad editor both take their Return from
+/// here.
 public enum ListContinuation {
     public struct Edit: Equatable {
         /// The range of the old text to replace.
@@ -152,22 +154,23 @@ public enum ListContinuation {
     }
 
     /// The edit for Return with the caret at `caret`, or nil when a plain
-    /// newline is right: the caret is not at the end of a list or quote
-    /// line, the line is neither, or it sits inside a fenced code block,
+    /// newline is right: the caret is in or before the marker, the line is
+    /// neither an item nor a quote, or it sits inside a fenced code block,
     /// where `- name:` is code.
     public static func edit(in text: NSString, caret: Int) -> Edit? {
         guard caret >= 0, caret <= text.length else { return nil }
         let line = SourceLines.range(around: caret, in: text)
-        guard caret == NSMaxRange(line), let edit = lineEdit(in: text, line: line, caret: caret),
+        // A caret between the two units of `\r\n` is past its line's end.
+        guard caret <= NSMaxRange(line), let edit = lineEdit(in: text, line: line, caret: caret),
             // Last, since it reads the note from the top: most lines are
             // neither items nor quotes.
             !isInFencedCode(lineStart: line.location, in: text)
         else { return nil }
-        return edit
+        return countedOn(edit, in: text, line: line)
     }
 
-    /// The rule on `line` alone, the caret at its end; internal for the test
-    /// that holds it to the line counting it replaced.
+    /// The rule on `line` alone; internal for the test that holds it to the
+    /// line counting it replaced.
     static func lineEdit(in text: NSString, line: NSRange, caret: Int) -> Edit? {
         let prefix: String
         if ruleRegex.firstMatch(in: text as String, range: line) == nil,  // `* * *` and `- - -` are rules, not items.
@@ -177,11 +180,15 @@ public enum ListContinuation {
             let bullet = text.substring(with: match.range(at: 2))
             let isTask = match.range(at: 3).location != NSNotFound
             guard !text.substring(with: match.range(at: 4)).trimmingCharacters(in: .whitespaces).isEmpty else {
-                // An item with nothing in it: Return hands the line back.
+                // An item with nothing in it: Return after its marker hands
+                // the line back.
+                guard caret > NSMaxRange(match.range(at: 2)) else { return nil }
                 return Edit(range: line, replacement: "", caret: line.location)
             }
+            guard caret >= match.range(at: 4).location else { return nil }
             prefix = indent + next(bullet) + " " + (isTask ? "[ ] " : "")
         } else if let match = quoteRegex.firstMatch(in: text as String, range: line) {
+            guard caret >= match.range(at: 2).location else { return nil }
             guard !text.substring(with: match.range(at: 2)).trimmingCharacters(in: .whitespaces).isEmpty else {
                 // An empty quote line ends the quote, however deep it was.
                 return Edit(range: line, replacement: "", caret: line.location)
@@ -191,10 +198,69 @@ public enum ListContinuation {
         } else {
             return nil
         }
+        // Inside the words, the rest of them go to the new item or quote
+        // line; the spaces that stood between stay out of it.
+        var rest = caret
+        while rest < NSMaxRange(line), text.character(at: rest) == 0x20 || text.character(at: rest) == 0x09 { rest += 1 }
         let insertion = lineBreak(in: text) + prefix
         return Edit(
-            range: NSRange(location: caret, length: 0), replacement: insertion,
+            range: NSRange(location: caret, length: rest - caret), replacement: insertion,
             caret: caret + (insertion as NSString).length)
+    }
+
+    /// The most lines a new item looks down for numbers to move.
+    private static let longestCount = 2000
+
+    /// `edit` with the numbered items under the new one counted on: a new
+    /// `2.` above the old `2.` and `3.` makes them `3.` and `4.`. Only the
+    /// items of the same list that counted on from the caret's are moved
+    /// (same indent and quote, same `.` or `)`, each one more than the item
+    /// before), so a list of all `1.` or a number set by hand stays; what is
+    /// nested under an item and the empty lines between are passed over.
+    /// Internal for the test that holds `edit` to the line counting.
+    static func countedOn(_ edit: Edit, in text: NSString, line: NSRange) -> Edit {
+        guard !edit.replacement.isEmpty, NSMaxRange(line) < text.length,
+            let match = itemRegex.firstMatch(in: text as String, range: line)
+        else { return edit }
+        let indent = text.substring(with: match.range(at: 1))
+        let bullet = text.substring(with: match.range(at: 2))
+        guard let closer = bullet.last, closer == "." || closer == ")", let number = Int(bullet.dropLast()) else { return edit }
+
+        var expected = number + 1
+        var moved: [(range: NSRange, number: Int)] = []
+        var start = SourceLines.end(from: line.location, in: text).next
+        var lines = 0
+        while true {
+            let (end, next) = SourceLines.end(from: start, in: text)
+            let below = NSRange(location: start, length: end - start)
+            lines += 1
+            guard lines <= longestCount else { return edit }
+            let source = text.substring(with: below)
+            if let item = itemRegex.firstMatch(in: text as String, range: below), text.substring(with: item.range(at: 1)) == indent {
+                let marker = text.substring(with: item.range(at: 2))
+                guard marker.last == closer, Int(marker.dropLast()) == expected, expected < 999_999_999,
+                    ruleRegex.firstMatch(in: text as String, range: below) == nil
+                else { break }
+                moved.append((NSRange(location: item.range(at: 2).location, length: item.range(at: 2).length - 1), expected + 1))
+                expected += 1
+            } else if !source.allSatisfy({ $0 == " " || $0 == "\t" }) {
+                // Deeper than the item: its own lines and the lists in it.
+                let deeper = source.hasPrefix(indent) && [" ", "\t"].contains(source.dropFirst(indent.count).first)
+                guard deeper else { break }
+            }
+            guard end < text.length else { break }
+            start = next
+        }
+        guard let last = moved.last else { return edit }
+
+        let from = NSMaxRange(edit.range)
+        let tail = NSMutableString(string: text.substring(with: NSRange(location: from, length: NSMaxRange(last.range) - from)))
+        for change in moved.reversed() {
+            tail.replaceCharacters(in: NSRange(location: change.range.location - from, length: change.range.length), with: String(change.number))
+        }
+        return Edit(
+            range: NSRange(location: edit.range.location, length: NSMaxRange(last.range) - edit.range.location),
+            replacement: edit.replacement + (tail as String), caret: edit.caret)
     }
 
     /// The line ending Return writes: a note written with CRLF keeps one
