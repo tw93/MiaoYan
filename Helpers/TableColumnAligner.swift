@@ -104,9 +104,9 @@ enum TableColumnAligner {
         commit(plan, in: range, to: storage)
     }
 
-    /// The editor's frame changed. A table is drawn aligned only while the
-    /// whole of it fits on a line, so when the width is another one each is
-    /// looked at again, once the width has settled. The frame also changes
+    /// The editor's frame changed. Only the columns that fit on a line are
+    /// lined up, so when the width is another one each table is looked at
+    /// again, once the width has settled. The frame also changes
     /// with every line typed, which is why the width is compared first.
     static func widthChanged(of storage: NSTextStorage) {
         let width = room(in: storage) ?? 0
@@ -284,11 +284,15 @@ enum TableColumnAligner {
     }
 
     /// Adds `layout` to `plan`: its pipes and dashes in the markup colour,
-    /// and the extra spacing that lines its columns up. The spacing is left
-    /// out, and the table drawn as typed, when it is wider than the editor
-    /// (every row would wrap) or holds a tab stop or an image, which the
-    /// layout places by its own rules. A table past `longestTable` gets
-    /// neither.
+    /// and the extra spacing that lines its columns up. In a table wider
+    /// than the editor the columns that fit on a line are lined up, and from
+    /// the first that does not each cell is as wide as its own words with a
+    /// space on either side: lined up, every row would wrap at the same
+    /// place, and as typed the padding the table keys write made every row
+    /// as long as the longest (reader feedback, 2026-12-27). The spacing is
+    /// left out, and the table drawn as typed, when it holds a tab stop or
+    /// an image, which the layout places by its own rules. A table past
+    /// `longestTable` gets neither.
     private static func draw(_ layout: TableEditing.Layout, in storage: NSTextStorage, into plan: inout Plan) {
         let text = storage.mutableString
         guard layout.rows.count <= longestTable, !layout.alignments.isEmpty else { return }
@@ -306,7 +310,8 @@ enum TableColumnAligner {
         let space = (" " as NSString).size(withAttributes: face).width
         let rows = layout.rows.map { cells(of: $0, in: storage, spacing: spacing) }
         // A column is as wide as its widest cell, and no narrower than `---`.
-        var widths = [CGFloat](repeating: ("---" as NSString).size(withAttributes: face).width, count: layout.alignments.count)
+        let dashes = ("---" as NSString).size(withAttributes: face).width
+        var widths = [CGFloat](repeating: dashes, count: layout.alignments.count)
         var pipes = [CGFloat](repeating: 0, count: layout.alignments.count)
         for (index, row) in rows.enumerated() {
             for (column, cell) in row.enumerated() {
@@ -314,8 +319,7 @@ enum TableColumnAligner {
                 pipes[column] = max(pipes[column], cell.pipeWidth)
             }
         }
-        let whole = zip(widths, pipes).reduce(0) { $0 + $1.0 + $1.1 + 2 * space } + (pipes.first ?? 0)
-        if let room = room(in: storage), whole > room { return }
+        let fitted = fittedColumns(widths: widths, pipes: pipes, space: space, room: room(in: storage))
 
         var extra: [Int: CGFloat] = [:]
         func add(_ width: CGFloat, over range: NSRange) {
@@ -323,18 +327,22 @@ enum TableColumnAligner {
         }
         for (index, row) in rows.enumerated() {
             for (column, cell) in row.enumerated() {
-                let total = pipes[column] + 2 * space + widths[column]
+                // Past the columns that fit, a cell is as wide as its own
+                // words and its dashes as `---`.
+                let isFitted = column < fitted
+                let width = isFitted ? widths[column] : index == 1 ? dashes : cell.contentWidth
+                let total = (isFitted ? pipes[column] : cell.pipeWidth) + 2 * space + width
                 var content = cell.contentWidth
                 var before: CGFloat = 0
-                if index == 1, content > widths[column], cell.content.length > 1 {
+                if index == 1, content > width, cell.content.length > 1 {
                     // More dashes than the column is wide are drawn closer.
-                    add(widths[column] - content, over: NSRange(location: cell.content.location, length: cell.content.length - 1))
-                    content = widths[column]
+                    add(width - content, over: NSRange(location: cell.content.location, length: cell.content.length - 1))
+                    content = width
                 } else if cell.content.length > 0 {
                     // The dashes stand where the column's words do: `--:` to the right.
                     switch layout.alignments[column] {
-                    case .right: before = widths[column] - content
-                    case .center: before = (widths[column] - content) / 2
+                    case .right: before = width - content
+                    case .center: before = (width - content) / 2
                     case .left, .none: break
                     }
                 }
@@ -359,6 +367,18 @@ enum TableColumnAligner {
             }
         }
         plan.spacing.merge(extra) { $0 + $1 }
+    }
+
+    /// How many columns from the left have their closing pipe still on a
+    /// line `room` wide.
+    private static func fittedColumns(widths: [CGFloat], pipes: [CGFloat], space: CGFloat, room: CGFloat?) -> Int {
+        guard let room else { return widths.count }
+        var edge = pipes.first ?? 0
+        for column in widths.indices {
+            edge += pipes[column] + 2 * space + widths[column]
+            if edge > room { return column }
+        }
+        return widths.count
     }
 
     /// The width a line of the editor holds, when it is on screen.

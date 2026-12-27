@@ -332,6 +332,107 @@ final class TableEditingTests: XCTestCase {
         }
     }
 
+    /// Where the glyph of the character at `offset` starts on its line.
+    @MainActor
+    private func glyphX(at offset: Int, in editor: EditTextView) throws -> CGFloat {
+        let manager = try XCTUnwrap(editor.layoutManager)
+        manager.ensureLayout(for: try XCTUnwrap(editor.textContainer))
+        let glyph = manager.glyphIndexForCharacter(at: offset)
+        return manager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil).minX + manager.location(forGlyphAt: glyph).x
+    }
+
+    /// A table wider than the editor was left as typed, and the table keys
+    /// pad every row to its widest cell: one long cell made every row as
+    /// long, all of them wrapped, and the pipes stood nowhere (reader
+    /// feedback on the iPhone, 2026-12-27). The columns that fit are lined
+    /// up, and from the first that does not a cell is as wide as its words.
+    @MainActor
+    func testATableWiderThanTheEditorLinesUpWhatFitsAndKeepsTheRestShort() throws {
+        let previousNote = EditTextView.note
+        defer { EditTextView.note = previousNote }
+        let long = String(repeating: "words that go on ", count: 12) + "to the end"
+        let rough = "| Name | Note |\n| --- | --- |\n| Ann | \(long) |\n| \u{897F}\u{74DC} | x |" as NSString
+        let tidy = try XCTUnwrap(TableEditing.edit(.align(.none), in: rough, selection: NSRange(location: 2, length: 0)))
+        let body = rough.replacingCharacters(in: tidy.range, with: tidy.replacement)
+        XCTAssertGreaterThan((body as NSString).range(of: "| x ").length + (body as NSString).range(of: "x   ").length, 4, "the keys padded the short cell")
+        let note = makeNote(body)
+        defer { note.discardPendingSave() }
+        let controller = EditorHost()
+        controller.textView.frame = NSRect(x: 0, y: 0, width: 520, height: 600)
+        controller.show(note)
+        let editor = controller.textView
+        let storage = try XCTUnwrap(editor.textStorage)
+        let manager = try XCTUnwrap(editor.layoutManager)
+        let text = editor.string as NSString
+        XCTAssertEqual(editor.string, body, "not a character of the note changes")
+
+        // The first column fits: its two pipes stand under each other.
+        let pipes = try pipeColumns(in: editor)
+        XCTAssertLessThan(spread(pipes[0]), 0.5)
+        XCTAssertLessThan(spread(pipes[1]), 0.5)
+
+        // The short cell under the long one ends a space after its letter,
+        // not sixty spaces after it, and its row and the line of dashes each
+        // stay on one line.
+        let space = (" " as NSString).size(withAttributes: [.font: NotesTextProcessor.font, .kern: UserDefaultsManagement.editorLetterSpacing]).width
+        let letter = text.range(of: "| x ").location + 2
+        let lastRow = text.lineRange(for: NSRange(location: letter, length: 0))
+        let closing = NSMaxRange(lastRow) - 1
+        XCTAssertEqual(text.character(at: closing), 0x7C)
+        XCTAssertEqual(try glyphX(at: closing, in: editor) - glyphX(at: letter + 1, in: editor), space, accuracy: 0.5)
+        func lines(of row: NSRange) -> Int {
+            var count = 0
+            manager.enumerateLineFragments(forGlyphRange: manager.glyphRange(forCharacterRange: row, actualCharacterRange: nil)) { _, _, _, _, _ in count += 1 }
+            return count
+        }
+        XCTAssertEqual(lines(of: lastRow), 1)
+        XCTAssertEqual(lines(of: text.lineRange(for: NSRange(location: text.range(of: "| ---").location, length: 0))), 1)
+        XCTAssertGreaterThan(lines(of: text.lineRange(for: NSRange(location: text.range(of: "| Ann").location, length: 0))), 1, "the long row is the one that wraps")
+
+        // With room for the whole table every column lines up again.
+        editor.frame = NSRect(x: 0, y: 0, width: 4000, height: 600)
+        TableColumnAligner.alignAll(in: storage)
+        for xs in try pipeColumns(in: editor) { XCTAssertLessThan(spread(xs), 0.5) }
+    }
+
+    /// A click in the spaces that pad a cell leaves the caret at the cell's
+    /// words: the spaces are drawn as wide as the column, and a letter typed
+    /// among them was drawn at the cell's other end.
+    @MainActor
+    func testAClickInACellsPaddingLeavesTheCaretAtItsWords() throws {
+        let previousNote = EditTextView.note
+        defer { EditTextView.note = previousNote }
+        let body = "Words | here.\n\n| Name | Price |\n| --- | --- |\n| Fig |  |\n| A long name | 12 |\n\n| a\tb | c |\n| --- | --- |\n| d | e |\n"
+        let note = makeNote(body)
+        defer { note.discardPendingSave() }
+        let controller = EditorHost()
+        controller.textView.frame = NSRect(x: 0, y: 0, width: 1200, height: 600)
+        controller.show(note)
+        let editor = controller.textView
+        let text = editor.string as NSString
+        func settled(from offset: Int) -> Int {
+            editor.setSelectedRange(NSRange(location: offset, length: 0))
+            editor.settleCaretInTableCell()
+            return editor.selectedRange().location
+        }
+        let fig = text.range(of: "| Fig |")
+        XCTAssertEqual(settled(from: fig.location + 1), fig.location + 2, "before the words")
+        XCTAssertEqual(settled(from: fig.location + 6), fig.location + 5, "after the words")
+        XCTAssertEqual(settled(from: fig.location + 9), fig.location + 8, "an empty cell, where Tab leaves the caret")
+        XCTAssertEqual(settled(from: fig.location + 4), fig.location + 4, "inside the words")
+        XCTAssertEqual(settled(from: NSMaxRange(text.range(of: "| Fig |  |"))), NSMaxRange(text.range(of: "| Fig |  |")), "after the row")
+        XCTAssertEqual(settled(from: 6), 6, "prose with a pipe")
+        // A table holding a tab keeps its spaces as typed, so a click among
+        // them is where it looks.
+        let plain = text.range(of: "| d | e |")
+        XCTAssertEqual(settled(from: plain.location + 1), plain.location + 1)
+        // A selection is not a caret.
+        editor.setSelectedRange(NSRange(location: fig.location + 1, length: 3))
+        editor.settleCaretInTableCell()
+        XCTAssertEqual(editor.selectedRange(), NSRange(location: fig.location + 1, length: 3))
+        XCTAssertEqual(editor.string, body)
+    }
+
     /// The characters drawn as part of a table: the spaces given another
     /// width and the pipes and dashes given the markup colour.
     @MainActor

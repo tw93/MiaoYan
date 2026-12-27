@@ -2,7 +2,8 @@ import Foundation
 
 /// Keys and commands for a Markdown table edited as text: Tab and Shift-Tab
 /// move between cells, Return goes to the next row and adds one after the
-/// last, and rows and columns can be added, removed and aligned. Every
+/// last, Return after a row's last pipe opens a row under it, and rows and
+/// columns can be added, removed and aligned. Every
 /// command also tidies the table, with the padding Format writes (Prettier's:
 /// columns as wide as their widest cell, a wide character counting two).
 ///
@@ -54,6 +55,47 @@ public enum TableEditing {
         locate(in: text, selection: selection) != nil
     }
 
+    /// Where a caret set down at `offset` by a tap or a click belongs, or nil
+    /// when it may stay: in the spaces that pad a cell it goes to the edge of
+    /// the cell's words, and in an empty cell to the place the table keys
+    /// leave it, one space after the pipe. An editor that lines the columns
+    /// up draws those spaces as wide as the column, so a tap anywhere in a
+    /// cell landed among them, and the letter then typed was drawn at the
+    /// cell's other end (reader feedback, 2026-12-27). Before a row's first
+    /// pipe, after its last and on the line of dashes the caret stays, and
+    /// so it does in a row with no line of dashes yet, which is not drawn
+    /// as a table.
+    public static func caretSpot(at offset: Int, in text: NSString, codeLines: CodeLines = CodeLines()) -> Int? {
+        guard let located = locate(in: text, selection: NSRange(location: offset, length: 0), codeLines: codeLines),
+            located.hasDelimiter
+        else { return nil }
+        let span = line(at: offset, in: text).contents
+        let source = text.substring(with: span)
+        let row = row(of: source, at: span)
+        guard !isDelimiter(row.cells) else { return nil }
+        let units = source as NSString
+        let cuts = separators(in: source)
+        let inRow = offset - span.location
+        // Each cell from the unit after its pipe to the next pipe, or to an
+        // end of the line where the row is written without that pipe.
+        var edges = cuts
+        if !row.leads { edges.insert((row.indent as NSString).length - 1, at: 0) }
+        if !row.trails { edges.append(units.length) }
+        for (index, edge) in edges.dropLast().enumerated() {
+            let start = edge + 1
+            let end = edges[index + 1]
+            guard inRow >= start, inRow <= end else { continue }
+            func isSpace(_ at: Int) -> Bool { units.character(at: at) == 0x20 || units.character(at: at) == 0x09 }
+            var first = start
+            while first < end, isSpace(first) { first += 1 }
+            var last = end
+            while last > first, isSpace(last - 1) { last -= 1 }
+            let spot = first == end ? start + (start < end && units.character(at: start) == 0x20 ? 1 : 0) : min(max(inRow, first), last)
+            return spot == inRow ? nil : span.location + spot
+        }
+        return nil
+    }
+
     /// The edit for `command`, or nil when the selection is not in a table
     /// (it spans lines, the line is prose or fenced code) or the command has
     /// nothing to act on there, like deleting the header row or a table's
@@ -70,7 +112,8 @@ public enum TableEditing {
         var table = located.table
         var focus = located.focus
         var leavesTable = false
-        guard apply(command, to: &table, focus: &focus, leavesTable: &leavesTable) else { return nil }
+        let opensRow = command == .nextRow && selection.length == 0 && located.atRowEnd
+        guard apply(command, to: &table, focus: &focus, leavesTable: &leavesTable, opensRow: opensRow) else { return nil }
 
         let lineBreak = located.lineBreak
         let rendered = render(table, lineBreak: lineBreak, focus: leavesTable ? nil : focus)
@@ -85,8 +128,11 @@ public enum TableEditing {
     }
 
     /// Changes `table` and moves `focus` as `command` asks; false when the
-    /// command has nothing to act on.
-    private static func apply(_ command: Command, to table: inout Table, focus: inout Focus, leavesTable: inout Bool) -> Bool {
+    /// command has nothing to act on. `opensRow` is Return with the caret
+    /// after the row's last pipe.
+    private static func apply(
+        _ command: Command, to table: inout Table, focus: inout Focus, leavesTable: inout Bool, opensRow: Bool = false
+    ) -> Bool {
         // Row 0 is the header and row 1 the line of dashes, as in the file.
         let bodyIndex = focus.row - 2
         let lastColumn = table.width - 1
@@ -115,7 +161,15 @@ public enum TableEditing {
                 table.body.removeLast()
                 leavesTable = true
             } else {
-                focus = Focus(row: focus.row < 2 ? 2 : focus.row + 1, column: 0)
+                let below = max(bodyIndex + 1, 0)
+                // After a row's last pipe Return is Return at the end of a
+                // line: a row of its own under this one, between two rows
+                // too. An empty row already there is that row, so the two
+                // a new table starts with are filled one after the other.
+                if opensRow, below < table.body.count, !table.body[below].allSatisfy(\.isEmpty) {
+                    table.body.insert(Array(repeating: "", count: table.width), at: below)
+                }
+                focus = Focus(row: below + 2, column: 0)
             }
         case .insertRowAbove, .insertRowBelow:
             let at = bodyIndex < 0 ? 0 : (command == .insertRowAbove ? bodyIndex : bodyIndex + 1)
@@ -188,6 +242,8 @@ public enum TableEditing {
         let focus: Focus
         /// The caret stands before the row's first pipe or first word.
         let atRowStart: Bool
+        /// The caret stands after the pipe that closes the row.
+        let atRowEnd: Bool
         /// The line break the table's own lines end with.
         let lineBreak: String
         /// False for a row still being typed, with no line of dashes yet.
@@ -260,7 +316,9 @@ public enum TableEditing {
         let row = caret - start
         let focusRow = hasDelimiter ? row : (row == 0 ? 0 : row + 1)
         let inRow = selection.location - rows[row].range.location
-        let column = min(self.column(at: inRow, in: text.substring(with: rows[row].range)), width - 1)
+        let rowText = text.substring(with: rows[row].range)
+        let column = min(self.column(at: inRow, in: rowText), width - 1)
+        let atRowEnd = rows[row].trails && inRow > (separators(in: rowText).last ?? Int.max)
         let range = NSRange(location: headerLine.range.location, length: NSMaxRange(lastLine.range) - headerLine.range.location)
         // The break after the header is the table's own; a table of one
         // line takes the note's.
@@ -269,7 +327,8 @@ public enum TableEditing {
         let lineBreak = afterHeader > headerEnd ? text.substring(with: NSRange(location: headerEnd, length: afterHeader - headerEnd)) : ListContinuation.lineBreak(in: text)
         return Located(
             table: table, range: range, focus: Focus(row: focusRow, column: column),
-            atRowStart: inRow <= (rows[row].indent as NSString).length, lineBreak: lineBreak, hasDelimiter: hasDelimiter)
+            atRowStart: inRow <= (rows[row].indent as NSString).length, atRowEnd: atRowEnd, lineBreak: lineBreak,
+            hasDelimiter: hasDelimiter)
     }
 
     /// The line of the file holding `offset`, without its line ending, and

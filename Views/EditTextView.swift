@@ -268,6 +268,7 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
         let index = manager.characterIndex(for: properPoint, in: container, fractionOfDistanceBetweenInsertionPoints: nil)
         _ = manager.boundingRect(forGlyphRange: NSRange(location: index, length: 1), in: container)
         super.mouseDown(with: event)
+        if event.clickCount == 1, !event.modifierFlags.contains(.shift) { settleCaretInTableCell() }
         saveCursorPosition()
         // A click must not make an unreadable note's placeholder buffer
         // editable; fill() keeps it read-only until a read succeeds.
@@ -277,6 +278,28 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
         if initRange.length > 0 {
             self.initRange = NSRange(location: 0, length: 0)
         }
+    }
+
+    /// A click in a table cell leaves the caret at the edge of the cell's
+    /// words. The spaces that pad a cell are drawn as wide as its column
+    /// (`TableColumnAligner`), so a click anywhere in the cell landed among
+    /// them and the letter then typed was drawn at the cell's other end
+    /// (reader feedback, 2026-12-27). Only a row drawn that way is touched:
+    /// in a table left as typed the spaces are as wide as they look.
+    func settleCaretInTableCell() {
+        guard !isActivelyComposingIME, let storage = textStorage else { return }
+        let caret = selectedRange()
+        guard caret.length == 0, caret.location <= storage.length else { return }
+        let text = storage.mutableString
+        let line = text.lineRange(for: NSRange(location: caret.location, length: 0))
+        var isDrawn = false
+        storage.enumerateAttribute(TableColumnAligner.widenedKey, in: line, options: .longestEffectiveRangeNotRequired) { value, _, stop in
+            guard value != nil else { return }
+            isDrawn = true
+            stop.pointee = true
+        }
+        guard isDrawn, let spot = TableEditing.caretSpot(at: caret.location, in: text, codeLines: storage.codeLines) else { return }
+        setSelectedRange(NSRange(location: spot, length: 0))
     }
 
     override func mouseMoved(with event: NSEvent) {

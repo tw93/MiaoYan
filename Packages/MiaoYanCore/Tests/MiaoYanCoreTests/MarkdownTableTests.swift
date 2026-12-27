@@ -80,6 +80,129 @@ final class MarkdownTableTests: XCTestCase {
             tidy + "\n| ^      |       |")
     }
 
+    /// Return after a row's last pipe is Return at the end of a line: a new
+    /// row under it. On the phone that is the key that puts a row between
+    /// two others; it used to go on to the next row and select its first
+    /// word, which the next key then wrote over (reader feedback, 2026-12-27).
+    func testReturnAfterARowsLastPipeOpensARowUnderIt() {
+        XCTAssertEqual(
+            run(.nextRow, tidy.replacingOccurrences(of: "| 3     |", with: "| 3     |^")),
+            tidy.replacingOccurrences(of: "| Pear", with: "| ^      |       |\n| Pear"))
+        // Under the header and under the line of dashes it is the first row.
+        let first = tidy.replacingOccurrences(of: "| Apple", with: "| ^      |       |\n| Apple")
+        XCTAssertEqual(run(.nextRow, tidy.replacingOccurrences(of: "Price |", with: "Price |^")), first)
+        XCTAssertEqual(run(.nextRow, tidy.replacingOccurrences(of: "----- |\n", with: "----- |^\n")), first)
+        // Spaces after the pipe are still the end of the row.
+        XCTAssertEqual(
+            run(.nextRow, tidy.replacingOccurrences(of: "| 3     |", with: "| 3     | ^")),
+            tidy.replacingOccurrences(of: "| Pear", with: "| ^      |       |\n| Pear"))
+        // After the last row it adds one, as anywhere in that row.
+        XCTAssertEqual(run(.nextRow, tidy + "^"), tidy + "\n| ^      |       |")
+    }
+
+    /// An empty row already under the caret's row is the new row: the
+    /// template's two empty rows are filled one Return at a time instead of
+    /// a third being put above them.
+    func testReturnAfterARowsLastPipeTakesAnEmptyRowAlreadyThere() {
+        let open = tidy + "\n|       |       |\n|       |       |"
+        XCTAssertEqual(
+            run(.nextRow, open.replacingOccurrences(of: "| 12    |", with: "| 12    |^")),
+            tidy + "\n| ^      |       |\n|       |       |")
+        // And on a last row left empty it still leaves the table.
+        XCTAssertEqual(run(.nextRow, tidy + "\n|       |       |^\n\nafter"), tidy + "\n^\n\nafter")
+    }
+
+    /// A row written without its closing pipe has no place after it, and a
+    /// selection is not a caret: both keep the move to the next row.
+    func testReturnInsideTheLastCellStillGoesToTheNextRow() {
+        XCTAssertEqual(
+            run(.nextRow, tidy.replacingOccurrences(of: "| 3     |", with: "| 3  ^   |")),
+            tidy.replacingOccurrences(of: "Pear", with: "^Pear^"))
+        XCTAssertEqual(
+            run(.nextRow, "Name | Price\n--- | ---\nApple | 3^\nPear | 12"),
+            "| Name  | Price |\n| ----- | ----- |\n| Apple | 3     |\n| ^Pear^  | 12    |")
+    }
+
+    /// `source` with `^` where the tap fell, and the same with `^` where the
+    /// caret belongs; unchanged when it may stay.
+    private func spot(_ source: String, file: StaticString = #filePath, line: UInt = #line) -> String {
+        let marks = source.components(separatedBy: "^")
+        XCTAssertEqual(marks.count, 2, "one caret", file: file, line: line)
+        let text = marks.joined() as NSString
+        let offset = (marks[0] as NSString).length
+        let result = NSMutableString(string: text)
+        result.insert("^", at: TableEditing.caretSpot(at: offset, in: text) ?? offset)
+        return result as String
+    }
+
+    func testATapInACellsPaddingGoesToTheEdgeOfItsWords() {
+        XCTAssertEqual(spot(tidy.replacingOccurrences(of: "| 3     |", with: "| 3    ^ |")), tidy.replacingOccurrences(of: "| 3 ", with: "| 3^ "))
+        XCTAssertEqual(spot(tidy.replacingOccurrences(of: "| 3     |", with: "| 3     ^|")), tidy.replacingOccurrences(of: "| 3 ", with: "| 3^ "))
+        XCTAssertEqual(spot(tidy.replacingOccurrences(of: "| Pear", with: "|^ Pear")), tidy.replacingOccurrences(of: "Pear", with: "^Pear"))
+        // The words of a centred cell have padding on both sides.
+        XCTAssertEqual(spot("| a |\n| :-: |\n| ^  b   |"), "| a |\n| :-: |\n|   ^b   |")
+        XCTAssertEqual(spot("| a |\n| :-: |\n|   b  ^ |"), "| a |\n| :-: |\n|   b^   |")
+        // A row written without its outer pipes.
+        XCTAssertEqual(spot("Name | Price\n--- | ---\nApple   ^ | 3"), "Name | Price\n--- | ---\nApple^    | 3")
+        XCTAssertEqual(spot("Name | Price\n--- | ---\nApple | 3   ^"), "Name | Price\n--- | ---\nApple | 3^   ")
+        // Chinese words, and a wikilink whose bar is not a cell's edge.
+        XCTAssertEqual(spot("| 名称 | 价格 |\n| ---- | ---- |\n| 苹果  ^ | [[a|b]] |"), "| 名称 | 价格 |\n| ---- | ---- |\n| 苹果^   | [[a|b]] |")
+        XCTAssertEqual(spot("| 名称 | 价格 |\n| ---- | ---- |\n| 苹果 | [[a|b]]  ^ |"), "| 名称 | 价格 |\n| ---- | ---- |\n| 苹果 | [[a|b]]^   |")
+    }
+
+    func testATapInAnEmptyCellGoesWhereTheKeysLeaveTheCaret() {
+        let home = tidy + "\n| ^      |       |"
+        XCTAssertEqual(spot(tidy + "\n|     ^  |       |"), home)
+        XCTAssertEqual(spot(tidy + "\n|^       |       |"), home)
+        XCTAssertEqual(spot(tidy + "\n|       ^|       |"), home)
+        XCTAssertEqual(spot(tidy + "\n|       |   ^    |"), tidy + "\n|       | ^      |")
+        XCTAssertEqual(spot(home), home)
+        XCTAssertEqual(TableEditing.edit(.nextRow, in: tidy as NSString, selection: NSRange(location: (tidy as NSString).length - 2, length: 0))?.selection.location, (home as NSString).range(of: "^").location)
+        XCTAssertEqual(spot("| a |\n| - |\n|^|"), "| a |\n| - |\n|^|", "a cell with no space in it")
+    }
+
+    func testATapOutsideACellOrInItsWordsStays() {
+        for source in [
+            tidy.replacingOccurrences(of: "Apple", with: "Ap^ple"), tidy.replacingOccurrences(of: "Apple", with: "^Apple"),
+            tidy.replacingOccurrences(of: "Apple", with: "Apple^"), tidy.replacingOccurrences(of: "| 3     |", with: "| 3     |^"),
+            tidy.replacingOccurrences(of: "| Pear", with: "^| Pear"), "  ^  | a |\n    | - |", tidy.replacingOccurrences(of: "| ----- | ----- |", with: "| ---^-- | ----- |"),
+            tidy.replacingOccurrences(of: "| ----- | ----- |", with: "| -----  ^| ----- |"), "two words  ^ | and a pipe", "| a |  ^ b |",
+            "```\n| a | b |\n| - | - |\n| c  ^ | d |\n```", "| a b  ^ c |\n| - |",
+        ] {
+            XCTAssertEqual(spot(source), source)
+        }
+        // Spaces between two words are the cell's words.
+        XCTAssertEqual(spot("| a |\n| - |\n| one  ^ two |"), "| a |\n| - |\n| one  ^ two |")
+    }
+
+    /// Every offset of every made-up text: the caret a tap is moved to is in
+    /// the same line, in a table, and is a place a second tap leaves alone.
+    func testATapIsMovedOnceAndStaysInItsLine() {
+        let texts = MadeUpTexts(seed: 0x2026_1227)
+        var moves = 0
+        for round in 0..<400 {
+            var text = (round % 2 == 0 ? texts.soup(4 + texts.random(36)) : texts.tableLike()) as NSString
+            // Tidied with a row added, where it holds a table: the padded
+            // and the empty cells a tap lands in.
+            if let offset = (0...text.length).first(where: { TableEditing.isInTable(in: text, selection: NSRange(location: $0, length: 0)) }),
+                let edit = TableEditing.edit(.insertRowBelow, in: text, selection: NSRange(location: offset, length: 0))
+            {
+                text = text.replacingCharacters(in: edit.range, with: edit.replacement) as NSString
+            }
+            for offset in 0...text.length {
+                guard let moved = TableEditing.caretSpot(at: offset, in: text) else { continue }
+                moves += 1
+                XCTAssertNotEqual(moved, offset)
+                guard moved >= 0, moved <= text.length else { return XCTFail("\(text.debugDescription) at \(offset)") }
+                let between = text.substring(with: NSRange(location: min(moved, offset), length: abs(moved - offset)))
+                XCTAssertTrue(between.allSatisfy { $0 == " " || $0 == "\t" }, "only padding is crossed in \(text.debugDescription) at \(offset)")
+                XCTAssertNil(TableEditing.caretSpot(at: moved, in: text), "\(text.debugDescription) at \(offset)")
+                XCTAssertTrue(TableEditing.isInTable(in: text, selection: NSRange(location: moved, length: 0)))
+            }
+        }
+        XCTAssertGreaterThan(moves, 500, "the texts did hold padded cells")
+    }
+
     func testReturnOnAnEmptyLastRowLeavesTheTable() {
         XCTAssertEqual(run(.nextRow, tidy + "\n| ^      |       |\n\nafter"), tidy + "\n^\n\nafter")
         // A row with words in it is a row like any other.
