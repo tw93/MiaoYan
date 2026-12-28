@@ -210,6 +210,7 @@ class MainWindowController: NSWindowController, NSWindowDelegate, NSWindowRestor
     func windowDidBecomeKey(_ notification: Notification) {
         applyMiaoYanAppearance()
         syncSystemAppearanceIfNeeded()
+        AppContext.shared.viewController?.fsManager?.reconcileOnActivation()
 
         // Ensure WebView background is transparent to avoid white flashes on reactivation
         if let vc = AppContext.shared.viewController,

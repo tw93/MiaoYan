@@ -65,13 +65,7 @@ class FileWatcher {
     }
 
     private func selectStreamScheduler() {
-        if let queue = queue {
-            FSEventStreamSetDispatchQueue(streamRef!, queue)
-        } else {
-            FSEventStreamScheduleWithRunLoop(
-                streamRef!, CFRunLoopGetMain(), CFRunLoopMode.defaultMode.rawValue
-            )
-        }
+        FSEventStreamSetDispatchQueue(streamRef!, queue ?? DispatchQueue.main)
     }
 }
 

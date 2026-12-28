@@ -699,6 +699,19 @@ class NotesTableView: NSTableView {
     /// title, immediately moves the row into its new sorted position instead
     /// of waiting for a relaunch.
     public func refreshRowAfterTitleChange(note: Note, storage: Storage, filter: String = "") {
+        refreshRowAndReposition(note: note, storage: storage, filter: filter, shouldReposition: UserDefaultsManagement.sort == .title)
+    }
+
+    /// Refreshes a note's row after an external / iCloud change and, when
+    /// sorted by modification date, moves the row into its new sorted position
+    /// without dropping the active selection.
+    public func refreshRowAfterExternalChange(note: Note, storage: Storage, filter: String = "") {
+        let sort = UserDefaultsManagement.sort
+        let shouldReposition = sort == .modificationDate || sort == .none
+        refreshRowAndReposition(note: note, storage: storage, filter: filter, shouldReposition: shouldReposition)
+    }
+
+    private func refreshRowAndReposition(note: Note, storage: Storage, filter: String, shouldReposition: Bool) {
         let storedTitle = note.title
 
         note.invalidateRowCache()
@@ -708,7 +721,7 @@ class NotesTableView: NSTableView {
 
         guard let oldRow = noteList.firstIndex(where: { $0 === note }) else { return }
 
-        guard UserDefaultsManagement.sort == .title else {
+        guard shouldReposition else {
             reloadData(forRowIndexes: IndexSet(integer: oldRow), columnIndexes: IndexSet(integer: 0))
             return
         }

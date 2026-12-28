@@ -824,7 +824,7 @@ extension ViewController: FileSystemEventHost {
     }
 
     func fsReload(_ note: Note) {
-        notesTableView.reloadRow(note: note)
+        notesTableView.refreshRowAfterExternalChange(note: note, storage: storage, filter: search.stringValue)
         // Renamed outside MiaoYan: the old name left in the title field would
         // rename the file back once the field is clicked and left.
         if note === EditTextView.note, titleLabel.currentEditor() == nil, titleLabel.stringValue != note.getTitleWithoutLabel() {

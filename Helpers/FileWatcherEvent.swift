@@ -40,6 +40,11 @@ extension FileWatcherEvent {
         let isLink = (flags & FSEventStreamEventFlags(kFSEventStreamEventFlagItemIsSymlink)) != 0
         return (dirChange || isLink) && (created || removed || renamed)
     }
+    /// File Provider can report a child folder materialization as a modified
+    /// event on its parent directory rather than a created event on the child.
+    var folderChildrenModified: Bool {
+        dirChange && modified && !folderChange
+    }
     /// Too much happened at once to be sent as events of their own.
     var mustScanFolder: Bool { (flags & FSEventStreamEventFlags(kFSEventStreamEventFlagMustScanSubDirs)) != 0 }
 }

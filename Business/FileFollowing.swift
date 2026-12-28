@@ -107,7 +107,7 @@ extension Storage {
         return between.contains(where: { Self.isNeverListed(String($0)) }) ? nil : folder
     }
 
-    static func isNeverListed(_ name: String) -> Bool {
+    nonisolated static func isNeverListed(_ name: String) -> Bool {
         name.hasPrefix(".") || name == "i" || name == "files" || name.caseInsensitiveCompare("Trash") == .orderedSame
     }
 

@@ -102,12 +102,31 @@ public class Project: Equatable {
         .resolvingSymlinksInPath()
 
     private func isCloudDriveFolder(url: URL) -> Bool {
-        if let iCloudDocumentsURL = Self.iCloudDocuments {
-            if FileManager.default.fileExists(atPath: iCloudDocumentsURL.path, isDirectory: nil),
-                url.path.contains(iCloudDocumentsURL.path)
-            {
+        Self.isCloudDrivePath(url.resolvingSymlinksInPath().path)
+    }
+
+    /// True when `path` sits inside the app's ubiquity container or macOS's
+    /// iCloud Drive trees. Direct-download builds have no iCloud entitlement so
+    /// `url(forUbiquityContainerIdentifier: nil)` may return nil or another
+    /// container even when the user chose an iCloud Drive folder.
+    nonisolated static func isCloudDrivePath(
+        _ path: String,
+        iCloudDocuments: URL? = Project.iCloudDocuments,
+        home: String = NSHomeDirectory()
+    ) -> Bool {
+        if let iCloudDocuments {
+            let root = iCloudDocuments.path
+            if path == root || path.hasPrefix(root + "/") {
                 return true
             }
+        }
+        let mobileDocuments = home + "/Library/Mobile Documents"
+        if path == mobileDocuments || path.hasPrefix(mobileDocuments + "/") {
+            return true
+        }
+        let cloudStorageICloud = home + "/Library/CloudStorage/iCloud"
+        if path.hasPrefix(cloudStorageICloud) {
+            return true
         }
         return false
     }

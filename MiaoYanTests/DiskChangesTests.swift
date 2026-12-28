@@ -793,6 +793,257 @@ final class DiskChangesTests: XCTestCase {
         XCTAssertEqual(notes(storage), ["Here.md"])
         XCTAssertEqual(folders(storage), [])
     }
+
+    // MARK: - iCloud / External Sync Regressions
+
+    /// iCloud / atomic replaces frequently coalesce Created + Modified on an
+    /// existing note. Treating it as a duplicate import dropped the content update.
+    @MainActor
+    func testExistingNoteReloadsWhenFSEventCombinesCreatedAndModified() async throws {
+        try write("before", to: "Draft.md")
+        let storage = makeStorage()
+        let host = DiskHostStub()
+        let manager = FileSystemEventManager(storage: storage, delegate: host)
+        let open = try note("Draft.md", in: storage)
+        EditTextView.note = open
+        defer { EditTextView.note = nil }
+
+        try write("from phone", to: "Draft.md")
+        let full = library.appendingPathComponent("Draft.md").path
+        let diskPath = full.hasPrefix("/var/") ? "/private" + full : full
+        let flags = UInt32(kFSEventStreamEventFlagItemIsFile | kFSEventStreamEventFlagItemCreated | kFSEventStreamEventFlagItemModified)
+        manager.handleFileSystemEvent(FileWatcherEvent(1, diskPath, flags))
+        try await wait(0.3)
+
+        XCTAssertEqual(open.content.string, "from phone")
+        XCTAssertEqual(host.refills, 1)
+        XCTAssertEqual(host.reloaded.count, 1)
+    }
+
+    /// An unloaded note modified on another device must refresh its
+    /// modification date so modification-date sorting floats it up.
+    @MainActor
+    func testUnloadedNoteUpdatesModifiedDateOnExternalChange() async throws {
+        try write("before", to: "Later.md")
+        let url = library.appendingPathComponent("Later.md")
+        let oldDate = Date(timeIntervalSinceNow: -3600)
+        try FileManager.default.setAttributes([.modificationDate: oldDate], ofItemAtPath: url.path)
+        let storage = makeStorage()
+        let host = DiskHostStub()
+        let manager = FileSystemEventManager(storage: storage, delegate: host)
+        let closed = try XCTUnwrap(storage.getBy(url: url))
+        XCTAssertFalse(closed.isContentLoaded)
+
+        try write("from phone", to: "Later.md")
+        let newDate = Date()
+        try FileManager.default.setAttributes([.modificationDate: newDate], ofItemAtPath: url.path)
+        let full = url.path
+        let diskPath = full.hasPrefix("/var/") ? "/private" + full : full
+        let flags = UInt32(kFSEventStreamEventFlagItemIsFile | kFSEventStreamEventFlagItemModified)
+        manager.handleFileSystemEvent(FileWatcherEvent(1, diskPath, flags))
+        try await wait(0.3)
+
+        XCTAssertGreaterThan(closed.modifiedLocalAt.timeIntervalSince(oldDate), 60)
+        XCTAssertEqual(host.reloaded.count, 1)
+    }
+
+    /// File Provider can report only a modified event on the parent directory
+    /// when a remote folder materializes inside it.
+    @MainActor
+    func testDirectoryModifiedEventDiscoversNewSubfolderAndItsNotes() async throws {
+        try write("here", to: "Here.md")
+        let storage = makeStorage()
+        let host = DiskHostStub()
+        let manager = FileSystemEventManager(storage: storage, delegate: host)
+
+        try write("from phone", to: "FromPhone/Note.md")
+        let full = library.path
+        let diskPath = full.hasPrefix("/var/") ? "/private" + full : full
+        let flags = UInt32(kFSEventStreamEventFlagItemIsDir | kFSEventStreamEventFlagItemModified)
+        manager.handleFileSystemEvent(FileWatcherEvent(1, diskPath, flags))
+        try await wait(folderCheck)
+
+        XCTAssertEqual(folders(storage), ["FromPhone"])
+        XCTAssertEqual(notes(storage), ["FromPhone/Note.md", "Here.md"])
+        XCTAssertGreaterThan(host.sidebarReloads, 0)
+    }
+
+    /// Direct-download builds have no iCloud ubiquity entitlement, so path
+    /// detection must still recognize Mobile Documents as iCloud Drive.
+    @MainActor
+    func testProjectRecognizesMobileDocumentsPathAsCloudDriveWithoutEntitlement() {
+        let home = "/Users/example"
+        XCTAssertTrue(
+            Project.isCloudDrivePath(
+                home + "/Library/Mobile Documents/iCloud~com~tw93~miaoyan/Documents/Work",
+                iCloudDocuments: nil,
+                home: home
+            )
+        )
+        XCTAssertTrue(
+            Project.isCloudDrivePath(
+                home + "/Library/Mobile Documents/com~apple~CloudDocs/Notes",
+                iCloudDocuments: nil,
+                home: home
+            )
+        )
+        XCTAssertFalse(
+            Project.isCloudDrivePath(
+                home + "/Documents/MiaoYan",
+                iCloudDocuments: nil,
+                home: home
+            )
+        )
+    }
+
+    /// An `.icloud` placeholder event starts downloading the file and registers
+    /// its folder instead of being dropped by the note extension filter.
+    @MainActor
+    func testUbiquitousPlaceholderEventTriggersDownloadAndFolderDiscovery() async throws {
+        let storage = makeStorage()
+        let host = DiskHostStub()
+        let manager = FileSystemEventManager(storage: storage, delegate: host)
+        let downloads = DownloadRecorder()
+        manager.startDownload = { url in downloads.record(url) }
+
+        let placeholder = library.appendingPathComponent("FromPhone/.Remote.md.icloud")
+        try FileManager.default.createDirectory(at: placeholder.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data().write(to: placeholder)
+
+        let full = placeholder.path
+        let diskPath = full.hasPrefix("/var/") ? "/private" + full : full
+        let flags = UInt32(kFSEventStreamEventFlagItemIsFile | kFSEventStreamEventFlagItemCreated)
+        manager.handleFileSystemEvent(FileWatcherEvent(1, diskPath, flags))
+        try await wait(folderCheck)
+
+        XCTAssertEqual(downloads.urls.map(\.lastPathComponent), [".Remote.md.icloud"])
+        XCTAssertEqual(folders(storage), ["FromPhone"])
+    }
+
+    /// A cloud metadata delta downloads non-current items and reconciles new
+    /// folders and edits even if FSEvents missed them.
+    @MainActor
+    func testCloudCatalogDeltaDownloadsAndReconcilesChanges() async throws {
+        try write("old", to: "Shared.md")
+        let storage = makeStorage()
+        let host = DiskHostStub()
+        let manager = FileSystemEventManager(storage: storage, delegate: host)
+        let downloads = DownloadRecorder()
+        manager.startDownload = { url in downloads.record(url) }
+        let open = try note("Shared.md", in: storage)
+        EditTextView.note = open
+        defer { EditTextView.note = nil }
+
+        try write("updated on phone", to: "Shared.md")
+        try write("nested", to: "PhoneFolder/Nested.md")
+        let sharedURL = library.appendingPathComponent("Shared.md")
+        let nestedURL = library.appendingPathComponent("PhoneFolder/Nested.md")
+        let folderURL = library.appendingPathComponent("PhoneFolder")
+
+        manager.applyCloudCatalogDelta(
+            FileSystemEventManager.CloudCatalogDelta(
+                added: [folderURL, nestedURL],
+                changed: [sharedURL],
+                removed: [],
+                needsDownload: [sharedURL]
+            )
+        )
+        try await wait(folderCheck)
+
+        XCTAssertEqual(downloads.urls, [sharedURL])
+        XCTAssertEqual(open.content.string, "updated on phone")
+        XCTAssertEqual(folders(storage), ["PhoneFolder"])
+        XCTAssertEqual(notes(storage), ["PhoneFolder/Nested.md", "Shared.md"])
+    }
+
+    /// Foreground/cloud reconciliation catches new folders, new notes, edits,
+    /// removals, and `.icloud` placeholders even when no FSEvent ever arrived.
+    @MainActor
+    func testReconcileFromDiskCatchesMissedFoldersEditsRemovalsAndPlaceholders() async throws {
+        try write("before", to: "Open.md")
+        try write("closed before", to: "Closed.md")
+        try write("gone", to: "DeletedOnPhone.md")
+        let closedURL = library.appendingPathComponent("Closed.md")
+        let oldDate = Date(timeIntervalSinceNow: -3600)
+        try FileManager.default.setAttributes([.modificationDate: oldDate], ofItemAtPath: closedURL.path)
+
+        let storage = makeStorage()
+        let host = DiskHostStub()
+        let manager = FileSystemEventManager(storage: storage, delegate: host)
+        let downloads = DownloadRecorder()
+        manager.startDownload = { url in downloads.record(url) }
+        let open = try note("Open.md", in: storage)
+        let closed = try XCTUnwrap(storage.getBy(url: closedURL))
+
+        try write("after on phone", to: "Open.md")
+        try write("closed after", to: "Closed.md")
+        try FileManager.default.setAttributes([.modificationDate: Date()], ofItemAtPath: closedURL.path)
+        try write("new note", to: "NewFolder/Fresh.md")
+        try FileManager.default.removeItem(at: library.appendingPathComponent("DeletedOnPhone.md"))
+        let placeholder = library.appendingPathComponent(".CloudOnly.md.icloud")
+        try Data().write(to: placeholder)
+
+        await manager.reconcileFromDiskNow(respectThrottle: false)
+        try await wait(0.3)
+
+        XCTAssertEqual(open.content.string, "after on phone")
+        XCTAssertGreaterThan(closed.modifiedLocalAt.timeIntervalSince(oldDate), 60)
+        XCTAssertEqual(folders(storage), ["NewFolder"])
+        XCTAssertEqual(notes(storage), ["Closed.md", "NewFolder/Fresh.md", "Open.md"])
+        XCTAssertEqual(downloads.urls.map(\.lastPathComponent), [".CloudOnly.md.icloud"])
+    }
+
+    /// When sorted by modification date, an external edit to an older note
+    /// moves its row to the top of the table view.
+    @MainActor
+    func testExternalChangeRepositionsRowWhenSortedByModificationDate() throws {
+        let originalSort = UserDefaultsManagement.sort
+        let originalDirection = UserDefaultsManagement.sortDirection
+        UserDefaultsManagement.sort = .modificationDate
+        UserDefaultsManagement.sortDirection = true
+        defer {
+            UserDefaultsManagement.sort = originalSort
+            UserDefaultsManagement.sortDirection = originalDirection
+        }
+
+        try write("older", to: "Older.md")
+        try write("newer", to: "Newer.md")
+        let olderURL = library.appendingPathComponent("Older.md")
+        let newerURL = library.appendingPathComponent("Newer.md")
+        try FileManager.default.setAttributes([.modificationDate: Date(timeIntervalSinceNow: -3600)], ofItemAtPath: olderURL.path)
+        try FileManager.default.setAttributes([.modificationDate: Date(timeIntervalSinceNow: -600)], ofItemAtPath: newerURL.path)
+
+        let storage = makeStorage()
+        let older = try XCTUnwrap(storage.getBy(url: olderURL))
+        let newer = try XCTUnwrap(storage.getBy(url: newerURL))
+
+        let tableView = NotesTableView(frame: NSRect(x: 0, y: 0, width: 200, height: 200))
+        tableView.addTableColumn(NSTableColumn(identifier: NSUserInterfaceItemIdentifier("NoteColumn")))
+        tableView.noteList = storage.sortNotes(noteList: [older, newer], filter: "")
+        tableView.reloadData()
+        XCTAssertTrue(tableView.noteList.first === newer)
+
+        older.modifiedLocalAt = Date()
+        tableView.refreshRowAfterExternalChange(note: older, storage: storage)
+        XCTAssertTrue(tableView.noteList.first === older)
+    }
+}
+
+private final class DownloadRecorder: @unchecked Sendable {
+    private let lock = NSLock()
+    private var recorded: [URL] = []
+
+    func record(_ url: URL) {
+        lock.lock()
+        recorded.append(url)
+        lock.unlock()
+    }
+
+    var urls: [URL] {
+        lock.lock()
+        defer { lock.unlock() }
+        return recorded
+    }
 }
 
 /// Records what the event manager asks a window to do.
@@ -804,6 +1055,7 @@ private final class DiskHostStub: FileSystemEventHost {
     var reloaded: [Note] = []
     var toasts: [String] = []
     var sidebarReloads = 0
+    var refills = 0
     var buffer: (owner: Note?, text: String)?
 
     func fsReloadList(selecting note: Note?, completion: (@MainActor @Sendable () -> Void)?) {
@@ -815,7 +1067,7 @@ private final class DiskHostStub: FileSystemEventHost {
     func fsSelectFirstNote() {}
     func fsRemove(_ notes: [Note]) { removed += notes }
     func fsReload(_ note: Note) { reloaded.append(note) }
-    func fsRefillEditor() {}
+    func fsRefillEditor() { refills += 1 }
     var fsEditorBuffer: (owner: Note?, text: String)? { buffer }
     func fsToast(_ message: String, style: ToastStyle) { toasts.append(message) }
 }

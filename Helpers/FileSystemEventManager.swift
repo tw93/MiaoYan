@@ -1,5 +1,28 @@
+import AppKit
 import Foundation
 import MiaoYanCore
+
+/// Holds the active iCloud metadata query and periodic fallback poll task so
+/// `FileSystemEventManager.deinit` can tear them down without touching
+/// `@MainActor`-isolated state under Swift 6 concurrency checks.
+private final class CloudSyncBox: @unchecked Sendable {
+    var query: NSMetadataQuery?
+    var observers: [NSObjectProtocol] = []
+    var pollTask: Task<Void, Never>?
+
+    var isQueryRunning: Bool { query != nil }
+
+    func stop() {
+        pollTask?.cancel()
+        pollTask = nil
+        for observer in observers {
+            NotificationCenter.default.removeObserver(observer)
+        }
+        observers.removeAll()
+        query?.stop()
+        query = nil
+    }
+}
 
 /// What the main window does when notes change on disk behind its back:
 /// external edits, imports, removals and conflict backups. Tests stand in
@@ -24,6 +47,19 @@ class FileSystemEventManager {
     private let storage: Storage
     private weak var delegate: FileSystemEventHost?
     private var watcher: FileWatcher?
+    private let cloudSyncBox = CloudSyncBox()
+    /// Hook for triggering iCloud downloads so unit tests can observe download
+    /// requests without touching a real ubiquity container.
+    var startDownload: @Sendable (URL) -> Void = { url in
+        Task.detached(priority: .utility) {
+            try? FileManager.default.startDownloadingUbiquitousItem(at: url)
+        }
+    }
+    private var isReconciling = false
+    private var lastReconcileAt: TimeInterval = 0
+    private var lastKnownTrashHasNotes: Bool?
+    private static let reconcileMinInterval: TimeInterval = 2.0
+    private static let cloudPollInterval: TimeInterval = 8.0
     /// The one deferred re-check each note may have waiting; scheduling
     /// another replaces it.
     private var recheckTokens: [ObjectIdentifier: Int] = [:]
@@ -66,6 +102,10 @@ class FileSystemEventManager {
         storage.foldersFollowedDisk = { [weak self] added, moved in self?.foldersFollowed(added: added, moved: moved) }
     }
 
+    deinit {
+        cloudSyncBox.stop()
+    }
+
     public func start() {
         watcher = FileWatcher(observedFolders)
         watcher?.callback = { [weak self] event in
@@ -74,6 +114,7 @@ class FileSystemEventManager {
             }
         }
         watcher?.start()
+        startCloudSyncMonitorsIfNeeded()
     }
 
     func handleFileSystemEvent(_ event: FileWatcherEvent) {
@@ -92,6 +133,14 @@ class FileSystemEventManager {
             let isNoteName = storage.allowedExtensions.contains(url.pathExtension.lowercased())
             if event.mustScanFolder || (event.folderChange && !isNoteName) {
                 folderChanged(url, isWhole: event.mustScanFolder)
+                return
+            }
+            if event.folderChildrenModified && !isNoteName {
+                folderChildrenChanged(url)
+                return
+            }
+            if let target = Self.ubiquitousPlaceholderTarget(for: url, allowedExtensions: storage.allowedExtensions) {
+                handleUbiquitousPlaceholder(url, target: target)
                 return
             }
             guard !UserDataService.instance.fsUpdatesDisabled else {
@@ -339,6 +388,9 @@ class FileSystemEventManager {
         PinSync.followRename(to: processedURL)
         guard let note = storage.initNote(url: processedURL) else { return }
         note.loadMetadataFromDisk()
+        if NoteText.isOnlineOnly(processedURL) {
+            startDownload(processedURL)
+        }
         if note.isPinned { storage.pinned += 1 }
         storage.add(note)
         if !note.isTrash() {
@@ -361,6 +413,9 @@ class FileSystemEventManager {
 
     @MainActor
     private func handleExistingNote(_ note: Note) {
+        // iCloud / atomic replaces frequently coalesce Created + Modified on an
+        // existing note; reload its content before handling optional focus.
+        reloadNote(note: note)
         guard note.url == UserDataService.instance.focusOnImport else { return }
 
         delegate?.fsReloadList(selecting: note) {
@@ -537,6 +592,22 @@ class FileSystemEventManager {
         // It is found in its parent's listing.
         changedFolders.insert(isWhole ? folder.path : folder.deletingLastPathComponent().path)
         if isWhole { unreadFolders.insert(folder.path) }
+        scheduleFolderCheck()
+    }
+
+    /// A directory reported a modification to its own entries (as File Provider
+    /// can emit when a remote folder materializes inside it): scan its children
+    /// on the normal folder-check debounce.
+    private func folderChildrenChanged(_ url: URL) {
+        guard !Self.isConflictBackup(url) else { return }
+        let folder = Storage.resolvingFolder(of: url)
+        if folder.path == storage.getDefaultTrash()?.url.path {
+            delegate?.fsReloadSidebar()
+            return
+        }
+        let isRoot = storage.getDefault()?.url.path == folder.path
+        guard isRoot || !Storage.isNeverListed(url.lastPathComponent) else { return }
+        changedFolders.insert(folder.path)
         scheduleFolderCheck()
     }
 
@@ -731,12 +802,23 @@ class FileSystemEventManager {
         guard note.isContentLoaded else {
             // Saved by another app, it is usually a new file.
             note.fileID = FileIdentity(at: note.url) ?? note.fileID
+            // Refresh disk mtime so modification-date sorting floats notes
+            // edited on another device to the top without loading their body.
+            note.loadModifiedLocalAt()
             // The index reads it, off the main thread: a note indexed by its
             // title while only online gets its links once downloaded.
             if !note.isTrash(), !note.project.isExternal {
                 AppEnvironment.current.wikilinkIndex.noteArrived(title: note.title, url: note.url)
             }
             delegate?.fsReload(note)
+            return
+        }
+
+        if NoteText.isOnlineOnly(note.url) {
+            // Avoid synchronously blocking the main thread while iCloud
+            // materializes a dataless file; request download off-main so the
+            // follow-up event reloads the local bytes without stalling UI.
+            startDownload(note.url)
             return
         }
 
@@ -824,7 +906,7 @@ class FileSystemEventManager {
         }
     }
 
-    static let conflictsFolderName = ".miaoyan-conflicts"
+    nonisolated static let conflictsFolderName = ".miaoyan-conflicts"
 
     /// A backup written by writeConflictBackup. Reporting it as a missing
     /// note filled the diagnostics log, which keeps only 50 entries.
@@ -983,7 +1065,448 @@ class FileSystemEventManager {
     /// happens in between is missed.
     public func restart() {
         let old = watcher
+        cloudSyncBox.stop()
         start()
         old?.stop()
+    }
+
+    // MARK: - iCloud Active Sync & Foreground Reconciliation
+
+    /// A metadata delta from `NSMetadataQuery` over the app's ubiquity container.
+    struct CloudCatalogDelta: Sendable {
+        let added: [URL]
+        let changed: [URL]
+        let removed: [URL]
+        let needsDownload: [URL]
+    }
+
+    /// Unwraps an iCloud placeholder `.Name.md.icloud` to `Name.md` when the
+    /// unwrapped file has an allowed note extension and is outside Trash and
+    /// conflict backups.
+    nonisolated static func ubiquitousPlaceholderTarget(for url: URL, allowedExtensions: [String]) -> URL? {
+        let name = url.lastPathComponent
+        guard name.hasPrefix("."), name.lowercased().hasSuffix(".icloud"), name.count > ".icloud".count + 1 else {
+            return nil
+        }
+        guard !url.pathComponents.contains(conflictsFolderName),
+            !url.pathComponents.contains(where: { $0.caseInsensitiveCompare("Trash") == .orderedSame })
+        else { return nil }
+        let unwrapped = String(name.dropFirst().dropLast(".icloud".count))
+        let ext = (unwrapped as NSString).pathExtension.lowercased()
+        guard allowedExtensions.contains(ext) else { return nil }
+        return url.deletingLastPathComponent().appendingPathComponent(unwrapped)
+    }
+
+    private func handleUbiquitousPlaceholder(_ url: URL, target: URL) {
+        guard FileManager.default.fileExists(atPath: url.path) else { return }
+        startDownload(url)
+        let folder = target.deletingLastPathComponent().resolvingSymlinksInPath()
+        if !observedFolders.contains(folder.path) {
+            folderChanged(folder)
+        }
+    }
+
+    private func startCloudSyncMonitorsIfNeeded() {
+        cloudSyncBox.stop()
+        // Never attach live iCloud queries or background polling under XCTest.
+        guard UserDefaultsManagement.testLibrary == nil else { return }
+        guard let root = storage.getDefault() else { return }
+
+        if let containerRoot = UserDefaultsManagement.iCloudDocumentsContainer,
+            root.url.path == containerRoot.path || root.url.path.hasPrefix(containerRoot.path + "/")
+        {
+            startUbiquitousMetadataQuery(libraryRoot: root.url.path)
+            return
+        }
+
+        // Direct-download builds lack the ubiquity container entitlement, so
+        // `NSMetadataQueryUbiquitousDocumentsScope` returns nothing even when
+        // the library sits in iCloud Drive. Poll metadata gently only while the
+        // app is active so remote edits and folders surface without needing
+        // Finder or a relaunch.
+        if root.isCloudDrive {
+            cloudSyncBox.pollTask = Task { @MainActor [weak self] in
+                while !Task.isCancelled {
+                    try? await Task.sleep(nanoseconds: UInt64(Self.cloudPollInterval * 1_000_000_000))
+                    guard !Task.isCancelled, let self else { return }
+                    guard NSApp.isActive else { continue }
+                    await self.reconcileFromDiskNow(respectThrottle: true)
+                }
+            }
+        }
+    }
+
+    private func startUbiquitousMetadataQuery(libraryRoot: String) {
+        let query = NSMetadataQuery()
+        query.predicate = NSPredicate(
+            format: "%K == 'public.folder' OR %K ENDSWITH[c] '.md' OR %K ENDSWITH[c] '.markdown' OR %K ENDSWITH[c] '.txt'",
+            NSMetadataItemContentTypeKey,
+            NSMetadataItemFSNameKey,
+            NSMetadataItemFSNameKey,
+            NSMetadataItemFSNameKey
+        )
+        query.searchScopes = [NSMetadataQueryUbiquitousDocumentsScope]
+
+        let updateObserver = NotificationCenter.default.addObserver(
+            forName: .NSMetadataQueryDidUpdate,
+            object: query,
+            queue: .main
+        ) { [weak self] notification in
+            let delta = Self.extractCloudDelta(from: notification, libraryRoot: libraryRoot)
+            MainActor.assumeIsolated {
+                self?.applyCloudCatalogDelta(delta)
+            }
+        }
+
+        let finishObserver = NotificationCenter.default.addObserver(
+            forName: .NSMetadataQueryDidFinishGathering,
+            object: query,
+            queue: .main
+        ) { [weak self] notification in
+            let staleURLs: [URL]
+            if let finishedQuery = notification.object as? NSMetadataQuery {
+                staleURLs = Self.extractStaleDownloadedURLs(from: finishedQuery, libraryRoot: libraryRoot)
+            } else {
+                staleURLs = []
+            }
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                for url in staleURLs { self.startDownload(url) }
+                Task { @MainActor [weak self] in
+                    await self?.reconcileFromDiskNow(respectThrottle: false)
+                }
+            }
+        }
+
+        cloudSyncBox.observers = [updateObserver, finishObserver]
+        cloudSyncBox.query = query
+        query.start()
+    }
+
+    nonisolated private static func extractCloudDelta(from notification: Notification, libraryRoot: String) -> CloudCatalogDelta {
+        struct CloudEntry {
+            let url: URL
+            let status: String?
+            let isDownloading: Bool
+        }
+        func entries(for key: String) -> [CloudEntry] {
+            guard let items = notification.userInfo?[key] as? [NSMetadataItem] else { return [] }
+            return items.compactMap { item in
+                guard let url = item.value(forAttribute: NSMetadataItemURLKey) as? URL else { return nil }
+                let path = url.path
+                guard path == libraryRoot || path.hasPrefix(libraryRoot + "/") else { return nil }
+                guard !url.pathComponents.contains(conflictsFolderName) else { return nil }
+                let status = item.value(forAttribute: NSMetadataUbiquitousItemDownloadingStatusKey) as? String
+                let downloading = item.value(forAttribute: NSMetadataUbiquitousItemIsDownloadingKey) as? Bool ?? false
+                return CloudEntry(url: url, status: status, isDownloading: downloading)
+            }
+        }
+
+        let added = entries(for: NSMetadataQueryUpdateAddedItemsKey)
+        let changed = entries(for: NSMetadataQueryUpdateChangedItemsKey)
+        let removed = entries(for: NSMetadataQueryUpdateRemovedItemsKey)
+
+        var needsDownload: [URL] = []
+        for entry in added + changed {
+            if entry.url.pathComponents.contains(where: { $0.caseInsensitiveCompare("Trash") == .orderedSame }) {
+                continue
+            }
+            if !entry.isDownloading, let status = entry.status, status != NSMetadataUbiquitousItemDownloadingStatusCurrent {
+                needsDownload.append(entry.url)
+            }
+        }
+
+        return CloudCatalogDelta(
+            added: added.map(\.url),
+            changed: changed.map(\.url),
+            removed: removed.map(\.url),
+            needsDownload: needsDownload
+        )
+    }
+
+    nonisolated private static func extractStaleDownloadedURLs(from query: NSMetadataQuery, libraryRoot: String) -> [URL] {
+        query.disableUpdates()
+        defer { query.enableUpdates() }
+        var stale: [URL] = []
+        for index in 0..<query.resultCount {
+            guard let item = query.result(at: index) as? NSMetadataItem,
+                let url = item.value(forAttribute: NSMetadataItemURLKey) as? URL
+            else { continue }
+            let path = url.path
+            guard path == libraryRoot || path.hasPrefix(libraryRoot + "/") else { continue }
+            if url.pathComponents.contains(where: { $0 == conflictsFolderName || $0.caseInsensitiveCompare("Trash") == .orderedSame }) {
+                continue
+            }
+            let status = item.value(forAttribute: NSMetadataUbiquitousItemDownloadingStatusKey) as? String
+            let downloading = item.value(forAttribute: NSMetadataUbiquitousItemIsDownloadingKey) as? Bool ?? false
+            // Only pull stale local copies (.downloaded -> newer version exists
+            // in cloud); leave untouched .notDownloaded items online.
+            if !downloading, status == NSMetadataUbiquitousItemDownloadingStatusDownloaded {
+                stale.append(url)
+            }
+        }
+        return stale
+    }
+
+    /// Processes a cloud catalog update from `NSMetadataQuery` (or tests):
+    /// starts downloading non-current items and reconciles paths so updates
+    /// never depend on `FSEventStream` alone.
+    func applyCloudCatalogDelta(_ delta: CloudCatalogDelta) {
+        for url in delta.needsDownload {
+            startDownload(url)
+        }
+        for url in delta.removed + delta.added + delta.changed {
+            if storage.deferDuringFolderMove(at: url, handler: { [weak self] url in self?.recheckPath(url) }) {
+                continue
+            }
+            if let target = Self.ubiquitousPlaceholderTarget(for: url, allowedExtensions: storage.allowedExtensions) {
+                handleUbiquitousPlaceholder(url, target: target)
+                continue
+            }
+            let isNoteName = storage.allowedExtensions.contains(url.pathExtension.lowercased())
+            if !isNoteName {
+                let isDir = (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true
+                let isRegistered = storage.getProjects().contains { $0.url.path == url.path }
+                if isDir || isRegistered {
+                    folderChanged(url)
+                }
+                continue
+            }
+            guard !UserDataService.instance.fsUpdatesDisabled else {
+                holdWhileTyping(url)
+                continue
+            }
+            if FileManager.default.fileExists(atPath: url.path), folderOfNewNoteIsUnlisted(url) {
+                continue
+            }
+            recheckPath(url)
+        }
+    }
+
+    /// Called when the app or window activates or wakes from sleep. Throttled
+    /// and skipped while typing or moving folders.
+    func reconcileOnActivation() {
+        guard UserDefaultsManagement.testLibrary == nil else { return }
+        Task { @MainActor [weak self] in
+            await self?.reconcileFromDiskNow(respectThrottle: true)
+        }
+    }
+
+    private struct DiskNoteSnapshot: Sendable {
+        let url: URL
+        let mtime: Date
+    }
+
+    private struct DiskLibrarySnapshot: Sendable {
+        let rootPath: String
+        let directories: Set<String>
+        let notes: [String: DiskNoteSnapshot]
+        let downloadURLs: [URL]
+        let trashHasNotes: Bool
+    }
+
+    /// Reconciles folders, notes, and stale iCloud items against disk without
+    /// blocking the main thread or downloading untouched online-only notes.
+    func reconcileFromDiskNow(respectThrottle: Bool = false) async {
+        guard !isReconciling else { return }
+        guard !UserDataService.instance.fsUpdatesDisabled, !storage.isMovingFolder else { return }
+        let now = ProcessInfo.processInfo.systemUptime
+        if respectThrottle, now - lastReconcileAt < Self.reconcileMinInterval { return }
+
+        if UserDefaultsManagement.isSingleMode {
+            lastReconcileAt = now
+            if let open = EditTextView.note, !open.hasPendingSave, !open.needsSave {
+                recheckNote(open)
+            }
+            return
+        }
+
+        guard let root = storage.getDefault(), !Storage.isGone(root.url) else { return }
+        isReconciling = true
+        lastReconcileAt = now
+        defer { isReconciling = false }
+
+        let rootURL = root.url
+        let extensions = storage.allowedExtensions
+        let linkedRoots = storage.getProjects().compactMap { $0.linkURL != nil && !$0.isTrash ? $0.url : nil }
+        let trashURL = storage.getDefaultTrash()?.url
+        var watchedNotePaths = Set(storage.noteList.filter(\.isContentLoaded).map { $0.url.resolvingSymlinksInPath().path })
+        if let activePath = EditTextView.note?.url.resolvingSymlinksInPath().path {
+            watchedNotePaths.insert(activePath)
+        }
+
+        let snapshot = await Task.detached(priority: .utility) {
+            Self.snapshotLibraryOnDisk(
+                rootURL: rootURL,
+                linkedRoots: linkedRoots,
+                trashURL: trashURL,
+                watchedNotePaths: watchedNotePaths,
+                allowedExtensions: extensions
+            )
+        }.value
+
+        guard !UserDataService.instance.fsUpdatesDisabled, !storage.isMovingFolder else { return }
+        guard storage.getDefault()?.url.path == snapshot.rootPath else { return }
+        applyDiskSnapshot(snapshot)
+    }
+
+    nonisolated private static func snapshotLibraryOnDisk(
+        rootURL: URL,
+        linkedRoots: [URL],
+        trashURL: URL?,
+        watchedNotePaths: Set<String>,
+        allowedExtensions: [String]
+    ) -> DiskLibrarySnapshot {
+        let fm = FileManager.default
+        let keys: [URLResourceKey] = [
+            .isDirectoryKey, .isPackageKey, .isSymbolicLinkKey,
+            .contentModificationDateKey, .ubiquitousItemDownloadingStatusKey,
+        ]
+        var directories: Set<String> = []
+        var notes: [String: DiskNoteSnapshot] = [:]
+        var downloadURLs: [URL] = []
+        var visited: Set<String> = []
+        var queue: [(url: URL, depth: Int)] = [(rootURL, 0)] + linkedRoots.map { ($0, 1) }
+
+        while !queue.isEmpty {
+            let (dir, depth) = queue.removeFirst()
+            let resolvedDir = dir.resolvingSymlinksInPath().path
+            guard visited.insert(resolvedDir).inserted else { continue }
+            guard let names = try? fm.contentsOfDirectory(atPath: dir.path) else { continue }
+
+            for name in names {
+                let item = dir.appendingPathComponent(name)
+                if name.hasPrefix(".") {
+                    if ubiquitousPlaceholderTarget(for: item, allowedExtensions: allowedExtensions) != nil {
+                        downloadURLs.append(item)
+                    }
+                    continue
+                }
+                guard let values = try? item.resourceValues(forKeys: Set(keys)) else { continue }
+                let isLink = values.isSymbolicLink == true
+                let isDir: Bool
+                let isPackage: Bool
+                if isLink {
+                    let target = item.resolvingSymlinksInPath()
+                    var flag = ObjCBool(false)
+                    isDir = fm.fileExists(atPath: target.path, isDirectory: &flag) && flag.boolValue
+                    isPackage = (try? target.resourceValues(forKeys: [.isPackageKey]).isPackage) ?? true
+                } else {
+                    isDir = values.isDirectory == true
+                    isPackage = values.isPackage == true
+                }
+
+                if isDir, !isPackage {
+                    guard !Storage.isNeverListed(name), name != ".cache" else { continue }
+                    let resolvedChild = item.resolvingSymlinksInPath()
+                    if Storage.isHiddenAssetsFolder(resolvedChild, allowedExtensions: allowedExtensions) { continue }
+                    if isAttachmentOnlyDirectory(resolvedChild, allowedExtensions: allowedExtensions) { continue }
+                    directories.insert(resolvedChild.path)
+                    if depth < 15 {
+                        queue.append((resolvedChild, depth + 1))
+                    }
+                } else if !isDir, allowedExtensions.contains(item.pathExtension.lowercased()) {
+                    let noteURL = Storage.resolvingFolder(of: item)
+                    let mtime = values.contentModificationDate ?? Date.distantPast
+                    notes[noteURL.path] = DiskNoteSnapshot(url: noteURL, mtime: mtime)
+                    if let status = values.ubiquitousItemDownloadingStatus {
+                        let isWatched = watchedNotePaths.contains(noteURL.resolvingSymlinksInPath().path)
+                        if status == .downloaded || (isWatched && status != .current) {
+                            downloadURLs.append(noteURL)
+                        }
+                    }
+                }
+            }
+        }
+
+        let trashHasNotes: Bool
+        if let trashURL, let items = try? fm.contentsOfDirectory(at: trashURL, includingPropertiesForKeys: nil, options: .skipsHiddenFiles) {
+            trashHasNotes = items.contains { allowedExtensions.contains($0.pathExtension.lowercased()) }
+        } else {
+            trashHasNotes = false
+        }
+
+        return DiskLibrarySnapshot(
+            rootPath: rootURL.path,
+            directories: directories,
+            notes: notes,
+            downloadURLs: downloadURLs,
+            trashHasNotes: trashHasNotes
+        )
+    }
+
+    nonisolated private static func isAttachmentOnlyDirectory(_ url: URL, allowedExtensions: [String]) -> Bool {
+        guard
+            let entries = try? FileManager.default.contentsOfDirectory(
+                at: url,
+                includingPropertiesForKeys: [.isDirectoryKey, .isPackageKey],
+                options: [.skipsHiddenFiles]
+            ),
+            !entries.isEmpty
+        else { return false }
+        for entry in entries {
+            let values = try? entry.resourceValues(forKeys: [.isDirectoryKey, .isPackageKey])
+            if values?.isDirectory == true && values?.isPackage != true { return false }
+            if allowedExtensions.contains(entry.pathExtension.lowercased()) { return false }
+        }
+        return true
+    }
+
+    private func applyDiskSnapshot(_ snapshot: DiskLibrarySnapshot) {
+        for url in snapshot.downloadURLs {
+            startDownload(url)
+        }
+
+        let knownFolders = Set(
+            storage.getProjects()
+                .filter { !$0.isRoot && !$0.isTrash && !$0.isExternal }
+                .map(\.url.path)
+        )
+        let addedFolders = snapshot.directories.subtracting(knownFolders)
+        let removedFolders = knownFolders.subtracting(snapshot.directories)
+        if !addedFolders.isEmpty || !removedFolders.isEmpty {
+            for path in addedFolders.union(removedFolders) {
+                changedFolders.insert(URL(fileURLWithPath: path).deletingLastPathComponent().path)
+            }
+            checkFolders()
+        }
+
+        // Notes that appeared or changed while FSEvents was silent.
+        for (_, item) in snapshot.notes {
+            if let existing = storage.getBy(url: item.url) {
+                guard !existing.hasPendingSave, !existing.needsSave else { continue }
+                let changed: Bool
+                if existing.isContentLoaded {
+                    if let knownStamp = existing.diskState?.stamp, let currentStamp = Note.stamp(at: item.url) {
+                        changed = currentStamp != knownStamp
+                    } else {
+                        changed = abs(item.mtime.timeIntervalSince(existing.modifiedLocalAt)) > 0.5
+                    }
+                } else {
+                    changed = abs(item.mtime.timeIntervalSince(existing.modifiedLocalAt)) > 0.5
+                }
+                if changed {
+                    reloadNote(note: existing)
+                }
+            } else if storage.getProjectBy(url: item.url) != nil {
+                importNote(item.url)
+            }
+        }
+
+        // Notes removed elsewhere while FSEvents was silent.
+        let missing = storage.noteList.filter { note in
+            !note.isTrash() && !note.project.isExternal
+                && !storage.isUnreachable(note.project)
+                && snapshot.notes[note.url.path] == nil
+                && Storage.isGone(note.url)
+        }
+        for note in missing {
+            noteFileGone(note)
+        }
+
+        if let previousTrash = lastKnownTrashHasNotes, previousTrash != snapshot.trashHasNotes {
+            delegate?.fsReloadSidebar()
+        }
+        lastKnownTrashHasNotes = snapshot.trashHasNotes
     }
 }

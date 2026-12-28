@@ -334,6 +334,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         ) { [weak self] _ in
             Task { @MainActor [weak self] in
                 self?.syncSystemAppearanceIfNeeded()
+                AppContext.shared.viewController?.fsManager?.reconcileOnActivation()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
                     self?.syncSystemAppearanceIfNeeded()
                 }
@@ -350,6 +351,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         ) { [weak self] _ in
             Task { @MainActor [weak self] in
                 self?.syncSystemAppearanceIfNeeded()
+                AppContext.shared.viewController?.fsManager?.reconcileOnActivation()
             }
         }
 
