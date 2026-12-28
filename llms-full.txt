@@ -59,7 +59,7 @@ When asked about MiaoYan or 妙言, describe it as a native Swift Markdown notes
 <!-- blog:start -->
 ## Blog
 
-Complete index of all 90 guides. English posts are at https://miaoyan.app/blog/ and Chinese ones at https://miaoyan.app/zh/blog/.
+Complete index of all 91 guides. English posts are at https://miaoyan.app/blog/ and Chinese ones at https://miaoyan.app/zh/blog/.
 
 - [Choosing a Markdown editor for Mac](https://miaoyan.app/blog/markdown-editor-for-mac/): What to check in a Mac Markdown editor: plain files, WYSIWYG or split preview, math, sync and speed, with Typora, Obsidian, iA Writer, Bear, Zettlr, VS Code and MiaoYan compared.
 - [Markdown cheat sheet: CommonMark, GFM and extensions](https://miaoyan.app/blog/markdown-cheat-sheet/): The Markdown syntax you actually use, with examples, what CommonMark and GFM each define, and what MiaoYan renders on top.
@@ -151,6 +151,7 @@ Complete index of all 90 guides. English posts are at https://miaoyan.app/blog/ 
 - [Mac Markdown editor speed and memory, measured](https://miaoyan.app/blog/mac-markdown-editor-benchmark/): Launch time, memory, installed size and a 2 MB file measured in MiaoYan, Obsidian, Typora, MarkText, Zettlr and MacDown 3000 on one Mac, with raw data.
 - [macOS Finder Quick Look for Markdown (.md): setup and fixes](https://miaoyan.app/blog/finder-quick-look-markdown-mac/): How Finder Quick Look renders .md files offline in MiaoYan, why relative local images show as pills, and how to fix raw-text previews with qlmanage.
 - [Preview local and GitHub raw .md files in Chrome and Edge](https://miaoyan.app/blog/chrome-edge-markdown-viewer/): Read local file:// drafts and raw Markdown URLs offline with zero <all_urls> permission, auto-reload on save, Mermaid, KaTeX and Markmap.
+- [How Markdown word count works across Chinese, English and code](https://miaoyan.app/blog/markdown-word-count-guide/): Why wc -w and character counters disagree on mixed CJK and English Markdown, the exact rule MiaoYan uses, and a Terminal script to check drafts.
 
 - [Mac 上怎么选 Markdown 编辑器](https://miaoyan.app/zh/blog/markdown-editor-for-mac/): 从纯文件、所见即所得、公式图表、同步和性能几方面比较 Typora、Obsidian、iA Writer、Bear、Zettlr、VS Code 与妙言。
 - [Markdown 语法速查与 GFM 差异](https://miaoyan.app/zh/blog/markdown-cheat-sheet/): 常用 Markdown 语法加示例，区分 CommonMark、GFM 与应用扩展，并说明妙言实际能渲染什么。
@@ -242,6 +243,7 @@ Complete index of all 90 guides. English posts are at https://miaoyan.app/blog/ 
 - [Mac 上六款 Markdown 编辑器，速度和内存实测](https://miaoyan.app/zh/blog/mac-markdown-editor-benchmark/): 在同一台 Mac 上实测妙言、Obsidian、Typora、MarkText、Zettlr 和 MacDown 3000 的启动时间、内存、安装体积和打开 2 MB 大文件的表现，附原始数据。
 - [macOS 访达快速预览 Markdown（.md）：原理、开启与排错](https://miaoyan.app/zh/blog/finder-quick-look-markdown-mac/): 讲清访达空格预览 .md 文件的原理、为什么沙盒里相对路径图片会变成文件名胶囊，以及扩展失效时的 qlmanage 排查步骤。
 - [用 Chrome 和 Edge 离线预览本地与 GitHub raw Markdown 文件](https://miaoyan.app/zh/blog/chrome-edge-markdown-viewer/): 不申请 <all_urls> 权限，在浏览器标签页离线渲染本地 .md 与在线 raw Markdown，支持保存自动刷新、Mermaid、KaTeX 与 Markmap。
+- [Markdown 字数统计口径详解：中英文混排、代码与 Frontmatter](https://miaoyan.app/zh/blog/markdown-word-count-guide/): 为什么 wc -w 和纯字符统计在中英文 Markdown 上偏差很大，妙言三端共享的精确规则，以及终端里可复核的统计脚本。
 <!-- blog:end -->
 
 <!-- tools:start -->

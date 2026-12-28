@@ -44,11 +44,11 @@
   <!-- blog:start -->
   <url>
     <loc>https://miaoyan.app/blog/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/zh/blog/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://miaoyan.app/blog/markdown-editor-for-mac/</loc>
@@ -769,6 +769,14 @@
   <url>
     <loc>https://miaoyan.app/zh/blog/chrome-edge-markdown-viewer/</loc>
     <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://miaoyan.app/blog/markdown-word-count-guide/</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://miaoyan.app/zh/blog/markdown-word-count-guide/</loc>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <!-- blog:end -->
   <!-- tools:start -->

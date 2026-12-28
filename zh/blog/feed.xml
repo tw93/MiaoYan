@@ -7,6 +7,13 @@
     <description>在 Mac、iPhone 和 iPad 上用 Markdown 写作，把笔记存成本地文件的指南。</description>
     <language>zh-CN</language>
     <item>
+      <title>Markdown 字数统计口径详解：中英文混排、代码与 Frontmatter</title>
+      <link>https://miaoyan.app/zh/blog/markdown-word-count-guide/</link>
+      <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-word-count-guide/</guid>
+      <pubDate>Mon, 28 Dec 2026 01:00:00 +0000</pubDate>
+      <description>为什么 wc -w 和纯字符统计在中英文 Markdown 上偏差很大，妙言三端共享的精确规则，以及终端里可复核的统计脚本。</description>
+    </item>
+    <item>
       <title>用 Chrome 和 Edge 离线预览本地与 GitHub raw Markdown 文件</title>
       <link>https://miaoyan.app/zh/blog/chrome-edge-markdown-viewer/</link>
       <guid isPermaLink="true">https://miaoyan.app/zh/blog/chrome-edge-markdown-viewer/</guid>

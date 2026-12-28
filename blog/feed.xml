@@ -7,6 +7,13 @@
     <description>Guides to writing in Markdown and keeping Markdown notes as local files on Mac, iPhone and iPad.</description>
     <language>en</language>
     <item>
+      <title>How Markdown word count works across Chinese, English and code</title>
+      <link>https://miaoyan.app/blog/markdown-word-count-guide/</link>
+      <guid isPermaLink="true">https://miaoyan.app/blog/markdown-word-count-guide/</guid>
+      <pubDate>Mon, 28 Dec 2026 01:00:00 +0000</pubDate>
+      <description>Why wc -w and character counters disagree on mixed CJK and English Markdown, the exact rule MiaoYan uses, and a Terminal script to check drafts.</description>
+    </item>
+    <item>
       <title>Preview local and GitHub raw .md files in Chrome and Edge</title>
       <link>https://miaoyan.app/blog/chrome-edge-markdown-viewer/</link>
       <guid isPermaLink="true">https://miaoyan.app/blog/chrome-edge-markdown-viewer/</guid>
