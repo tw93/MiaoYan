@@ -200,6 +200,13 @@ extension ViewController {
             type = .All
         }
 
+        // The tags offered are the library's, so a tag finds the same notes
+        // typed as it does chosen, and again when the list is refreshed. One
+        // typed in the Trash is about what is in it.
+        if Self.isTagSearch(filter) {
+            type = type == .Trash || finalProjects?.first?.isTrash == true ? .Trash : .All
+        }
+
         return SearchParameters(
             filter: lowercaseFilter,
             originalFilter: originalFilter,
@@ -591,6 +598,12 @@ extension ViewController {
         return false
     }
 
+    /// Whether a search text opens with a tag (`#work`, `#work plan`).
+    nonisolated static func isTagSearch(_ text: String) -> Bool {
+        guard let first = NoteSearchQuery.tokenize(text).first else { return false }
+        return !NoteSearchQuery.parse(terms: [first]).tags.isEmpty
+    }
+
     private func isInScope(note: Note, projects: [Project]?, type: SidebarItemType?) -> Bool {
         guard !note.name.isEmpty else { return false }
         guard type == .Trash ? note.isTrash() : !note.isTrash() else { return false }
@@ -604,12 +617,14 @@ extension ViewController {
         var filter = filter
         var terms = terms
         var projects = projects
+        var type = type
 
         if shouldLoadMain {
             projects = storageOutlineView.getSidebarProjects()
 
             filter = search.stringValue
             terms = search.stringValue.split(separator: " ")
+            if Self.isTagSearch(filter), projects?.first?.isTrash != true { type = .All }
         }
 
         guard isInScope(note: note, projects: projects, type: type) else { return false }
