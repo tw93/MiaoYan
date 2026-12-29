@@ -143,6 +143,34 @@ extension EditTextView {
         return true
     }
 
+    /// A page covers the editor, which then holds the text as it was when the
+    /// page came up.
+    var isCoveredByPage: Bool { isPreviewModeActive || isPresentationModeActive || isMagicPPTModeActive }
+
+    /// Toggles the task box holding `range` as one undo step, the caret and
+    /// the scroll position left where they are.
+    func toggleTask(at range: NSRange) -> Bool {
+        guard let storage = textStorage else { return false }
+        let replacement = HandlerCheckbox.toggled(storage.mutableString.substring(with: range))
+        let selection = selectedRanges
+        // A read-only text view refuses the change, and a covered one is.
+        let wasEditable = isEditable
+        isEditable = true
+        isTickedFromPage = true
+        defer {
+            isEditable = wasEditable
+            isTickedFromPage = false
+        }
+        breakUndoCoalescing()
+        guard shouldChangeText(in: range, replacementString: replacement) else { return false }
+        storage.replaceCharacters(in: range, with: replacement)
+        didChangeText()
+        breakUndoCoalescing()
+        // One character for another, so every position still holds.
+        selectedRanges = selection
+        return true
+    }
+
     func isPointingAtTaskCheckbox(_ properPoint: NSPoint, index: Int, manager: NSLayoutManager, container: NSTextContainer) -> Bool {
         guard !isPreviewModeActive, let storage = textStorage else { return false }
         let key = TaskBoxHover(edits: EditTextView.textEdits, storage: ObjectIdentifier(storage), length: storage.length, index: index)

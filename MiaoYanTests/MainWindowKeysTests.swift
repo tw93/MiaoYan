@@ -1,4 +1,5 @@
 import Carbon.HIToolbox
+import WebKit
 import XCTest
 
 @testable import MiaoYan
@@ -427,5 +428,174 @@ final class MainWindowKeysTests: XCTestCase {
             mainWindow.performClose(closeItem)
             XCTAssertFalse(vc.editArea.isSearchBarVisible)
         }
+    }
+
+    /// The title is editable whenever a note is open, and Command-Period in
+    /// the text took that for a rename and moved the focus to the list.
+    @MainActor
+    func testCommandPeriodLeavesTheTextAloneAndCancelsARename() throws {
+        try withListedNotes { vc, window in
+            let wasEditable = vc.titleLabel.isEditable
+            defer { vc.titleLabel.isEditable = wasEditable }
+            vc.titleLabel.isEditable = true
+            vc.editArea.isEditable = true
+            let period = try key(kVK_ANSI_Period, ".", .command)
+
+            window.makeFirstResponder(vc.editArea)
+            XCTAssertTrue(vc.handleKeyDown(with: period), "the text handles it")
+            XCTAssertTrue(window.firstResponder === vc.editArea)
+
+            window.makeFirstResponder(vc.titleLabel)
+            XCTAssertTrue(vc.titleLabel.hasFocus())
+            XCTAssertFalse(vc.handleKeyDown(with: period))
+            XCTAssertTrue(window.firstResponder === vc.notesTableView)
+        }
+    }
+
+    /// The presenter's hint to press Esc took the place of the progress of an
+    /// export that opened the slides only to print them.
+    @MainActor
+    func testExportingADeckDoesNotShowThePresentersHint() throws {
+        try withListedNotes { vc, _ in
+            let note = try XCTUnwrap(EditTextView.note)
+            note.content = NSMutableAttributedString(string: "# One\n\n---\n\n# Two\n")
+            let state = (vc.sessionFullScreenMode, vc.sessionIsExportingPPT, ExportHosts.current)
+            let columns = (vc.isSidebarVisible, vc.isNotelistVisible)
+            defer {
+                (vc.sessionFullScreenMode, vc.sessionIsExportingPPT, ExportHosts.current) = state
+                vc.resumeColumnAutosave()
+                if columns.0 { vc.showSidebar("") } else { vc.hideSidebar("") }
+                if columns.1 { vc.showNoteList("") } else { vc.hideNoteList("") }
+            }
+            // Nothing is printed, and the window is not moved to full screen.
+            ExportHosts.current = { nil }
+            vc.sessionFullScreenMode = true
+            vc.sessionIsExportingPPT = false
+            vc.exportMiaoYanPPT(vc)
+            XCTAssertTrue(vc.sessionMagicPPTMode)
+            // Its page takes the main thread first; the hint came after 0.6s.
+            RunLoop.main.run(until: Date().addingTimeInterval(1.5))
+            func words(_ view: NSView) -> [String] { view.subviews.flatMap { [($0 as? NSTextField)?.stringValue ?? ""] + words($0) } }
+            XCTAssertFalse(words(vc.view).contains(I18n.str("Press Esc to exit")))
+
+            vc.sessionFullScreenMode = false
+            vc.finishPPTExport()
+            settle()
+            XCTAssertFalse(vc.sessionMagicPPTMode)
+        }
+    }
+
+    /// Ticked in the preview, then another note opened for editing: the page
+    /// goes first, and the editor's older text was saved over the tick.
+    @MainActor
+    func testATickSurvivesOpeningAnotherNoteForEditing() throws {
+        try withListedNotes { vc, _ in
+            let note = try XCTUnwrap(EditTextView.note)
+            note.content = NSMutableAttributedString(string: "- [ ] task")
+            vc.editArea.publishStorage(note.content, owner: note)
+            defer { note.discardPendingSave() }
+            let shown = vc.editArea.markdownView
+            let preview = UpdateCountingPreviewView(frame: .zero, note: note, closure: {})
+            defer {
+                preview.removeFromSuperview()
+                vc.editArea.markdownView = shown
+            }
+            vc.editArea.markdownView = preview
+            try XCTUnwrap(vc.previewScrollView).addSubview(preview)
+            vc.sessionPreviewMode = true
+            vc.editArea.isEditable = false
+            HandlerCheckbox().userContentController(WKUserContentController(), didReceive: PreviewTick(line: 1, page: preview))
+            XCTAssertEqual(note.content.string, "- [x] task")
+            RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+            XCTAssertEqual(preview.updates, 0, "the page drew the tick itself")
+
+            vc.exitPreviewSynchronouslyForNavigation()
+            vc.notesTableView.selectRowIndexes([1], byExtendingSelection: false)
+            settle()
+            XCTAssertEqual(note.content.string, "- [x] task")
+        }
+    }
+
+    /// The tick's undo was kept by the window's list, so Command-Z in the
+    /// list wrote the old mark into the note opened since, at the same place.
+    @MainActor
+    func testUndoAfterATickNeverEditsTheNoteOpenedSince() throws {
+        try withListedNotes { vc, window in
+            let note = try XCTUnwrap(EditTextView.note)
+            let next = vc.notesTableView.noteList[1]
+            let list = try XCTUnwrap((window.windowController as? MainWindowController)?.notesListUndoManager)
+            list.removeAllActions()
+            defer { list.removeAllActions() }
+            note.content = NSMutableAttributedString(string: "- [ ] task")
+            vc.editArea.publishStorage(note.content, owner: note)
+            defer { note.discardPendingSave() }
+            let shown = vc.editArea.markdownView
+            let preview = MPreviewView(frame: .zero, note: note, closure: {})
+            defer {
+                preview.removeFromSuperview()
+                vc.editArea.markdownView = shown
+            }
+            vc.editArea.markdownView = preview
+            try XCTUnwrap(vc.previewScrollView).addSubview(preview)
+            vc.sessionPreviewMode = true
+            vc.editArea.isEditable = false
+            // Behind the preview the editor is no wider than nothing, which is
+            // what sent its undo to the list.
+            let panes = try XCTUnwrap(vc.editorContentSplitView)
+            vc.previewScrollView?.isHidden = false
+            panes.setDisplayMode(.previewOnly, animated: false)
+            defer { panes.setDisplayMode(.editorOnly, animated: false) }
+            window.layoutIfNeeded()
+            XCTAssertLessThanOrEqual(vc.editArea.visibleRect.width, 1)
+            window.makeFirstResponder(vc.notesTableView)
+            HandlerCheckbox().userContentController(WKUserContentController(), didReceive: PreviewTick(line: 1, page: preview))
+            settle()
+            XCTAssertEqual(note.content.string, "- [x] task")
+            XCTAssertFalse(list.canUndo, "the list has nothing of the tick")
+            XCTAssertTrue(vc.editArea.undoManager === list, "text behind a page is not undone")
+
+            vc.exitPreviewSynchronouslyForNavigation()
+            vc.notesTableView.selectRowIndexes([1], byExtendingSelection: false)
+            settle()
+            XCTAssertTrue(vc.editArea.storageNote === next)
+            XCTAssertTrue(vc.editArea.isEditable)
+            window.makeFirstResponder(vc.notesTableView)
+            for manager in [vc.notesTableView.undoManager, window.undoManager] where manager?.canUndo == true { manager?.undo() }
+            XCTAssertEqual(vc.editArea.string, "text of two")
+            XCTAssertEqual(next.content.string, "text of two")
+
+            // Typing keeps its undo, and the tick has its own back in its note.
+            window.makeFirstResponder(vc.editArea)
+            vc.editArea.insertText("typed ", replacementRange: NSRange(location: 0, length: 0))
+            settle()
+            vc.editArea.breakUndoCoalescing()
+            XCTAssertEqual(next.content.string, "typed text of two")
+            XCTAssertTrue(window.undoManager === vc.editArea.undoManager)
+            window.undoManager?.undo()
+            XCTAssertEqual(next.content.string, "text of two")
+            next.discardPendingSave()
+
+            vc.notesTableView.selectRowIndexes([0], byExtendingSelection: false)
+            settle()
+            window.makeFirstResponder(vc.editArea)
+            XCTAssertEqual(vc.editArea.string, "- [x] task")
+            window.undoManager?.undo()
+            XCTAssertEqual(note.content.string, "- [ ] task")
+
+            // The title's own editing goes where it went.
+            vc.titleLabel.isEditable = true
+            window.makeFirstResponder(vc.titleLabel)
+            XCTAssertTrue(window.undoManager === list)
+        }
+    }
+}
+
+@MainActor
+private final class UpdateCountingPreviewView: MPreviewView {
+    private(set) var updates = 0
+
+    override func updateContent(note: Note, preserveScroll: Bool = true) {
+        updates += 1
+        super.updateContent(note: note, preserveScroll: preserveScroll)
     }
 }

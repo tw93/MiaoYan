@@ -149,7 +149,7 @@ const MiaoYanCommon = {
     const id = element.dataset.checkbox;
     const line = element.dataset.line;
     if (window.webkit?.messageHandlers.checkbox) {
-      window.webkit.messageHandlers.checkbox.postMessage(line ? `line:${line}` : id);
+      window.webkit.messageHandlers.checkbox.postMessage(line ? `line:${line}:${element.hasAttribute('checked') ? 'x' : ' '}` : id);
     }
 
     const input = document.createElement('input');
@@ -169,6 +169,24 @@ const MiaoYanCommon = {
     input.addEventListener('click', () => {
       this.handleCheckboxClick(input);
     });
+    this.lastTicked = input;
+    // The block no longer shows what was rendered: a sync that takes the
+    // tick back renders the recorded HTML again, and has to replace it.
+    const block = document.getElementById('write')?.__miaoyanBlocks?.find(block => block.node.contains(input));
+    if (block) block.key = null;
+  },
+
+  // The app did not take the last tick (a note in the Trash, one it could not
+  // read), so the box shows the note's text again. A box an update has
+  // already drawn again is right as it is.
+  undoLastTick() {
+    const input = this.lastTicked;
+    this.lastTicked = null;
+    if (!input?.isConnected) return;
+    const wasTicked = !input.defaultChecked;
+    input.defaultChecked = wasTicked;
+    input.checked = wasTicked;
+    if (input.parentNode.nodeName === 'LI') input.parentNode.classList.toggle('strike', wasTicked);
   },
 
   optimizeImages() {

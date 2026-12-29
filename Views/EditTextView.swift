@@ -74,6 +74,8 @@ class EditTextView: NSTextView, @preconcurrency NSTextFinderClient {
     private(set) var storageNote: Note?
     public static var shouldForceRescan: Bool = false
     private(set) var isFillingNote = false
+    /// The edit under way is a task ticked on the page, which has drawn it.
+    var isTickedFromPage = false
     private var styledRange: NSRange?
     private var pendingVisibleStyle = false
     public static var lastRemoved: String?

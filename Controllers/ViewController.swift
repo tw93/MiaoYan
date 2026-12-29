@@ -1631,6 +1631,14 @@ class ViewController:
         persistEditedBuffer(from: textView, to: note)
     }
 
+    /// An edit belongs to the note whose text it is in. Asked through the
+    /// window, a task ticked behind a preview went to the list's undo, and
+    /// Command-Z made it again in whatever note was open by then.
+    func undoManager(for view: NSTextView) -> UndoManager? {
+        guard let editor = view as? EditTextView, editor.isEditable, let note = editor.storageNote else { return view.window?.undoManager }
+        return note.undoManager
+    }
+
     private func persistEditedBuffer(from textView: EditTextView, to note: Note) {
         invalidateEditorLineCache()
 
@@ -1644,7 +1652,8 @@ class ViewController:
         note.save(content: note.content)
 
         // Performance optimization: use lightweight updateContent with adaptive debounce
-        if sessionPreviewMode || sessionMagicPPTMode {
+        // A task ticked on the page is already drawn there.
+        if sessionPreviewMode || sessionMagicPPTMode, !textView.isTickedFromPage {
             previewUpdateTimer?.invalidate()
 
             // Adaptive debounce: longer delay for longer documents to reduce Markdown parsing overhead

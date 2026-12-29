@@ -59,27 +59,72 @@ class HandlerCheckbox: NSObject, WKScriptMessageHandler {
         // selection while a render is still landing.
         let preview = message.webView as? MPreviewView
         guard let note = preview?.displayedNote ?? EditTextView.note else { return }
-        note.ensureContentLoaded()
-        let text = note.content.unLoadImages().string
-
-        guard position.hasPrefix("line:"), let bodyLine = Int(position.dropFirst(5)),
-            let range = HandlerCheckbox.taskMarkerRange(in: text, bodyLine: bodyLine)
-        else { return }
-        let marker = (text as NSString).substring(with: range)
-        let toggled = marker == " " ? "x" : " "
-
-        // An editable editor holding this note takes the edit itself, so the
-        // next keystroke cannot copy the old buffer back over the toggle. In
-        // preview mode the editor is read-only and would drop the insert.
-        if let editor = preview?.window.flatMap(HandlerCheckbox.editor(in:)), editor.isEditable,
-            editor.storageNote === note, editor.string == text
-        {
-            editor.insertText(toggled, replacementRange: range)
+        let editor = preview?.window.flatMap(HandlerCheckbox.editor(in:))
+        // `line:12:x`: the item's line in the body and what its box held.
+        let parts = position.split(separator: ":")
+        // Until the new page is on screen, the click came from the old one.
+        guard parts.count == 3, parts[0] == "line", let bodyLine = Int(parts[1]), preview?.isShowingEarlierPage != true,
+            HandlerCheckbox.toggle(bodyLine: bodyLine, wasTicked: parts[2] == "x", shownIn: preview?.renderedText, note: note, editor: editor)
+        else {
+            // The page drew the tick before asking; the note did not take it.
+            preview?.evaluateJavaScript("MiaoYanCommon.undoLastTick(); true", completionHandler: nil)
+            // Not once another note was opened: its page is on the way.
+            if let preview, EditTextView.note === note, preview.renderedText != nil, preview.renderedText != note.content.string {
+                preview.updateContent(note: note)
+            }
             return
         }
+    }
+
+    /// Ticks or clears the task at `bodyLine`; false when the note keeps its
+    /// text. A note in the Trash is not edited, as in the editor
+    /// (`toggleTaskCheckboxIfClicked`), nor is one whose text could not be
+    /// read, nor one with letters still being composed.
+    static func toggle(bodyLine: Int, wasTicked: Bool, shownIn rendered: String?, note: Note, editor: EditTextView?) -> Bool {
+        let holder = editor?.storageNote === note ? editor : nil
+        guard !note.isTrash(), holder?.isActivelyComposingIME != true else { return false }
+        let text: String
+        // Beside the preview the editor's text is the newest. Under a page
+        // that covers it the note's is: a sync or an earlier tick may have
+        // changed the note alone.
+        if let holder, !holder.isCoveredByPage, EditTextView.note === note {
+            text = holder.string
+        } else {
+            note.ensureContentLoaded()
+            text = note.content.unLoadImages().string
+        }
+        guard !note.loadFailed, let range = taskMarkerRange(in: text, bodyLine: bodyLine) else { return false }
+        let marker = (text as NSString).substring(with: range)
+        guard (marker != " ") == wasTicked, rendered.map({ isSameTask(at: bodyLine, in: text, as: $0) }) ?? true else { return false }
+        // The same text in both: ticked in the editor, Command-Z can take it back.
+        if let holder, EditTextView.note === note, holder.string == text {
+            return holder.toggleTask(at: range)
+        }
         let updated = NSMutableAttributedString(string: text)
-        updated.replaceCharacters(in: range, with: toggled)
+        updated.replaceCharacters(in: range, with: toggled(marker))
         note.save(content: updated)
+        // Left as it was, the covered editor's text went back over the tick
+        // once the page was gone.
+        holder?.syncPreviewOwnedBuffer(for: note, previewOnly: false)
+        return true
+    }
+
+    /// Whether the task at `bodyLine` is the one the page shows there: a line
+    /// added above it since the page was drawn puts its neighbour on that
+    /// line. Ticks are left out, as the page draws its own.
+    nonisolated static func isSameTask(at bodyLine: Int, in text: String, as rendered: String) -> Bool {
+        func upToTask(_ text: String) -> String? {
+            guard let range = taskMarkerRange(in: text, bodyLine: bodyLine) else { return nil }
+            let text = text as NSString
+            return text.substring(to: NSMaxRange(text.lineRange(for: range)))
+                .replacingOccurrences(of: #"\[[xX]\]"#, with: "[ ]", options: .regularExpression)
+                .trimmingCharacters(in: .newlines)
+        }
+        return upToTask(text) == upToTask(rendered)
+    }
+
+    nonisolated static func toggled(_ marker: String) -> String {
+        marker == " " ? "x" : " "
     }
 
     /// The range of the space or x inside `[ ]` on the task item at
