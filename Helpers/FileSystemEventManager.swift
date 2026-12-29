@@ -55,6 +55,8 @@ class FileSystemEventManager {
             try? FileManager.default.startDownloadingUbiquitousItem(at: url)
         }
     }
+    /// Whether a note's bytes are only online; tests stand in for iCloud.
+    var isOnlineOnly: (URL) -> Bool = { NoteText.isOnlineOnly($0) }
     private var isReconciling = false
     private var lastReconcileAt: TimeInterval = 0
     private var lastKnownTrashHasNotes: Bool?
@@ -100,6 +102,7 @@ class FileSystemEventManager {
         self.delegate = delegate
         storage.noteFollowedItsFile = { [weak self] note in self?.noteFollowed(note) }
         storage.foldersFollowedDisk = { [weak self] added, moved in self?.foldersFollowed(added: added, moved: moved) }
+        storage.missingNotesListed = { [weak self] notes in self?.downloadArrivedNotes(notes) }
     }
 
     deinit {
@@ -388,7 +391,9 @@ class FileSystemEventManager {
         PinSync.followRename(to: processedURL)
         guard let note = storage.initNote(url: processedURL) else { return }
         note.loadMetadataFromDisk()
-        if NoteText.isOnlineOnly(processedURL) {
+        if Self.evictsInPlace {
+            downloadArrivedNotes([note])
+        } else if isOnlineOnly(processedURL) {
             startDownload(processedURL)
         }
         if note.isPinned { storage.pinned += 1 }
@@ -409,6 +414,25 @@ class FileSystemEventManager {
                 self?.handleReadmeFile(note)
             }
         }
+    }
+
+    /// Asks iCloud for notes that have just joined the list, or whose file
+    /// was replaced. Every folder but the Trash is listed at launch, so they
+    /// come from another device, unless the file is a listed note's under
+    /// another name. A note evicted from this Mac (Remove Download, or macOS
+    /// making room) keeps its file and stays online until opened.
+    private func downloadArrivedNotes(_ notes: [Note]) {
+        guard Self.evictsInPlace else { return }
+        let online = notes.filter { !$0.isTrash() && isOnlineOnly($0.url) }
+        guard !online.isEmpty else { return }
+        if online.count == 1, let note = online.first {
+            let isListed = note.fileID.map { id in storage.noteList.contains { $0 !== note && $0.fileID == id } } ?? false
+            if !isListed { startDownload(note.url) }
+            return
+        }
+        let arrived = Set(online.map(ObjectIdentifier.init))
+        let listed = Set(storage.noteList.lazy.filter { !arrived.contains(ObjectIdentifier($0)) }.compactMap(\.fileID))
+        for note in online where note.fileID.map(listed.contains) != true { startDownload(note.url) }
     }
 
     @MainActor
@@ -709,8 +733,13 @@ class FileSystemEventManager {
     }
 
     private func listArrivedNotes(_ notes: [Note]) {
+        // A folder just linked brings notes that were there all along.
+        let links = followedFolders?.added.filter { $0.linkURL != nil } ?? []
+        var arrived: [Note] = []
+        defer { downloadArrivedNotes(arrived) }
         for note in notes {
             guard !takesUpDepartedNote(note.url) else { continue }
+            if !links.contains(where: { note.project.isDescendant(of: $0) }) { arrived.append(note) }
             AppEnvironment.current.wikilinkIndex.noteArrived(title: note.title, url: note.url)
             arrivedNotes.append(note)
         }
@@ -795,6 +824,16 @@ class FileSystemEventManager {
         // Checked now, so a re-check still waiting has nothing left to do.
         recheckTokens[ObjectIdentifier(note)] = nil
 
+        // Deleted and made again on another device, or an edit iCloud brought
+        // as a new file: online only, but no eviction, which keeps the file's
+        // number.
+        var isReplacedOnline = false
+        if Self.evictsInPlace, isOnlineOnly(note.url), let known = note.fileID, let there = FileIdentity(at: note.url), there.inode != known.inode {
+            isReplacedOnline = true
+            note.fileID = there
+            if isOpen(note.url) { startDownload(note.url) } else { downloadArrivedNotes([note]) }
+        }
+
         // A note whose body was never read has nothing in memory to go stale:
         // opening it reads the disk. Comparing its empty buffer with the file
         // called every such note changed, so each iCloud touch loaded bodies
@@ -814,11 +853,18 @@ class FileSystemEventManager {
             return
         }
 
-        if NoteText.isOnlineOnly(note.url) {
+        if isOnlineOnly(note.url) {
             // Avoid synchronously blocking the main thread while iCloud
             // materializes a dataless file; request download off-main so the
             // follow-up event reloads the local bytes without stalling UI.
-            startDownload(note.url)
+            // A note not open was evicted and stays online: opening it reads
+            // the file, again if it changed meanwhile. One with text still to
+            // save is fetched, so that save can keep what the file held.
+            if !Self.evictsInPlace || isOpen(note.url) || note.needsSave {
+                if !isReplacedOnline { startDownload(note.url) }
+            } else if note.invalidateIfChangedOnDisk() {
+                reloadNote(note: note)
+            }
             return
         }
 
@@ -1077,7 +1123,44 @@ class FileSystemEventManager {
         let added: [URL]
         let changed: [URL]
         let removed: [URL]
+        /// Items asked for at once: a local copy older than the one in iCloud.
         let needsDownload: [URL]
+        /// Added or changed items with no local copy. Being evicted is such a
+        /// change, so only the open note is fetched; one another device added
+        /// is when it joins the list (`downloadArrivedNotes`).
+        var onlineOnly: [URL] = []
+    }
+
+    enum CloudRequest { case always, ifOpen }
+
+    /// Whether macOS evicts a file in place, leaving it listed. Before macOS
+    /// 14 it leaves only a placeholder, and the note would be gone from the
+    /// list.
+    nonisolated private static var evictsInPlace: Bool {
+        if #available(macOS 14, *) { return true }
+        return false
+    }
+
+    /// When an added or changed catalog item is asked for, nil for never.
+    /// Asked for whole, a folder may bring down its evicted notes.
+    nonisolated static func cloudRequest(
+        status: String?, isFolder: Bool, isDownloading: Bool, evictsInPlace: Bool = evictsInPlace
+    ) -> CloudRequest? {
+        guard !isDownloading, let status, status != NSMetadataUbiquitousItemDownloadingStatusCurrent else { return nil }
+        guard evictsInPlace else { return .always }
+        guard !isFolder else { return nil }
+        return status == NSMetadataUbiquitousItemDownloadingStatusDownloaded ? .always : .ifOpen
+    }
+
+    nonisolated private static func cloudRequest(for item: NSMetadataItem) -> CloudRequest? {
+        cloudRequest(
+            status: item.value(forAttribute: NSMetadataUbiquitousItemDownloadingStatusKey) as? String,
+            isFolder: item.value(forAttribute: NSMetadataItemContentTypeKey) as? String == "public.folder",
+            isDownloading: item.value(forAttribute: NSMetadataUbiquitousItemIsDownloadingKey) as? Bool ?? false)
+    }
+
+    private func isOpen(_ url: URL) -> Bool {
+        EditTextView.note?.url.resolvingSymlinksInPath().path == url.resolvingSymlinksInPath().path
     }
 
     /// Unwraps an iCloud placeholder `.Name.md.icloud` to `Name.md` when the
@@ -1186,8 +1269,7 @@ class FileSystemEventManager {
     nonisolated private static func extractCloudDelta(from notification: Notification, libraryRoot: String) -> CloudCatalogDelta {
         struct CloudEntry {
             let url: URL
-            let status: String?
-            let isDownloading: Bool
+            let request: CloudRequest?
         }
         func entries(for key: String) -> [CloudEntry] {
             guard let items = notification.userInfo?[key] as? [NSMetadataItem] else { return [] }
@@ -1196,9 +1278,7 @@ class FileSystemEventManager {
                 let path = url.path
                 guard path == libraryRoot || path.hasPrefix(libraryRoot + "/") else { return nil }
                 guard !url.pathComponents.contains(conflictsFolderName) else { return nil }
-                let status = item.value(forAttribute: NSMetadataUbiquitousItemDownloadingStatusKey) as? String
-                let downloading = item.value(forAttribute: NSMetadataUbiquitousItemIsDownloadingKey) as? Bool ?? false
-                return CloudEntry(url: url, status: status, isDownloading: downloading)
+                return CloudEntry(url: url, request: cloudRequest(for: item))
             }
         }
 
@@ -1207,12 +1287,15 @@ class FileSystemEventManager {
         let removed = entries(for: NSMetadataQueryUpdateRemovedItemsKey)
 
         var needsDownload: [URL] = []
+        var onlineOnly: [URL] = []
         for entry in added + changed {
             if entry.url.pathComponents.contains(where: { $0.caseInsensitiveCompare("Trash") == .orderedSame }) {
                 continue
             }
-            if !entry.isDownloading, let status = entry.status, status != NSMetadataUbiquitousItemDownloadingStatusCurrent {
-                needsDownload.append(entry.url)
+            switch entry.request {
+            case .always: needsDownload.append(entry.url)
+            case .ifOpen: onlineOnly.append(entry.url)
+            case nil: break
             }
         }
 
@@ -1220,7 +1303,8 @@ class FileSystemEventManager {
             added: added.map(\.url),
             changed: changed.map(\.url),
             removed: removed.map(\.url),
-            needsDownload: needsDownload
+            needsDownload: needsDownload,
+            onlineOnly: onlineOnly
         )
     }
 
@@ -1238,10 +1322,9 @@ class FileSystemEventManager {
                 continue
             }
             let status = item.value(forAttribute: NSMetadataUbiquitousItemDownloadingStatusKey) as? String
-            let downloading = item.value(forAttribute: NSMetadataUbiquitousItemIsDownloadingKey) as? Bool ?? false
             // Only pull stale local copies (.downloaded -> newer version exists
             // in cloud); leave untouched .notDownloaded items online.
-            if !downloading, status == NSMetadataUbiquitousItemDownloadingStatusDownloaded {
+            if status == NSMetadataUbiquitousItemDownloadingStatusDownloaded, cloudRequest(for: item) == .always {
                 stale.append(url)
             }
         }
@@ -1249,10 +1332,10 @@ class FileSystemEventManager {
     }
 
     /// Processes a cloud catalog update from `NSMetadataQuery` (or tests):
-    /// starts downloading non-current items and reconciles paths so updates
-    /// never depend on `FSEventStream` alone.
+    /// starts downloading stale items and the open note, and reconciles paths
+    /// so updates never depend on `FSEventStream` alone.
     func applyCloudCatalogDelta(_ delta: CloudCatalogDelta) {
-        for url in delta.needsDownload {
+        for url in delta.needsDownload + delta.onlineOnly.filter(isOpen) {
             startDownload(url)
         }
         for url in delta.removed + delta.added + delta.changed {
@@ -1330,17 +1413,14 @@ class FileSystemEventManager {
         let extensions = storage.allowedExtensions
         let linkedRoots = storage.getProjects().compactMap { $0.linkURL != nil && !$0.isTrash ? $0.url : nil }
         let trashURL = storage.getDefaultTrash()?.url
-        var watchedNotePaths = Set(storage.noteList.filter(\.isContentLoaded).map { $0.url.resolvingSymlinksInPath().path })
-        if let activePath = EditTextView.note?.url.resolvingSymlinksInPath().path {
-            watchedNotePaths.insert(activePath)
-        }
+        let openNotePath = EditTextView.note?.url.resolvingSymlinksInPath().path
 
         let snapshot = await Task.detached(priority: .utility) {
             Self.snapshotLibraryOnDisk(
                 rootURL: rootURL,
                 linkedRoots: linkedRoots,
                 trashURL: trashURL,
-                watchedNotePaths: watchedNotePaths,
+                openNotePath: openNotePath,
                 allowedExtensions: extensions
             )
         }.value
@@ -1354,7 +1434,7 @@ class FileSystemEventManager {
         rootURL: URL,
         linkedRoots: [URL],
         trashURL: URL?,
-        watchedNotePaths: Set<String>,
+        openNotePath: String?,
         allowedExtensions: [String]
     ) -> DiskLibrarySnapshot {
         let fm = FileManager.default
@@ -1410,8 +1490,8 @@ class FileSystemEventManager {
                     let mtime = values.contentModificationDate ?? Date.distantPast
                     notes[noteURL.path] = DiskNoteSnapshot(url: noteURL, mtime: mtime)
                     if let status = values.ubiquitousItemDownloadingStatus {
-                        let isWatched = watchedNotePaths.contains(noteURL.resolvingSymlinksInPath().path)
-                        if status == .downloaded || (isWatched && status != .current) {
+                        let isOpen = openNotePath == noteURL.resolvingSymlinksInPath().path
+                        if status == .downloaded || (isOpen && status != .current) {
                             downloadURLs.append(noteURL)
                         }
                     }

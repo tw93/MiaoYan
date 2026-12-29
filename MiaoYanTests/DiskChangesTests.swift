@@ -993,6 +993,228 @@ final class DiskChangesTests: XCTestCase {
         XCTAssertEqual(downloads.urls.map(\.lastPathComponent), [".CloudOnly.md.icloud"])
     }
 
+    @MainActor
+    private func makeOnlineOnlyManager(_ storage: Storage) -> (FileSystemEventManager, DownloadRecorder) {
+        let manager = FileSystemEventManager(storage: storage, delegate: DiskHostStub())
+        let downloads = DownloadRecorder()
+        manager.startDownload = { url in downloads.record(url) }
+        manager.isOnlineOnly = { _ in true }
+        return (manager, downloads)
+    }
+
+    /// Finder's Remove Download, or macOS making room, reaches the app as a
+    /// change to an item with no local copy. Asked for again, the note came
+    /// straight back.
+    @MainActor
+    func testAnEvictedNoteIsNotDownloadedAgain() async throws {
+        for name in ["Closed.md", "Read.md", "Saved.md", "Open.md", "Work/Renamed.md"] { try write(name, to: name) }
+        try write("in the Trash", to: "Trash/Deleted.md")
+        let storage = makeStorage()
+        let (manager, downloads) = makeOnlineOnlyManager(storage)
+        let readBefore = try note("Read.md", in: storage)
+        // A save writes a new file, which is no replacement from elsewhere.
+        let saved = try note("Saved.md", in: storage)
+        saved.save(attributed: NSAttributedString(string: "typed here"))
+        XCTAssertTrue(saved.flushPendingSave())
+        EditTextView.note = try note("Open.md", in: storage)
+        defer { EditTextView.note = nil }
+
+        let evicted = ["Closed.md", "Read.md", "Saved.md", "Open.md"].map { library.appendingPathComponent($0) }
+        manager.applyCloudCatalogDelta(
+            FileSystemEventManager.CloudCatalogDelta(added: [], changed: evicted, removed: [], needsDownload: [], onlineOnly: evicted))
+        for path in ["Read.md", "Trash/Deleted.md"] { send(.created, path, to: manager) }
+        try move("Work/Renamed.md", to: "Work/New name.md")
+        await manager.reconcileFromDiskNow()
+        try await wait(0.3)
+        XCTAssertEqual(Set(downloads.urls.map(\.lastPathComponent)), ["Open.md"])
+
+        // The same file changed elsewhere: read again when it is next opened.
+        XCTAssertTrue(readBefore.isContentLoaded)
+        let id = FileIdentity(at: readBefore.url)
+        try "longer text from the phone".write(to: readBefore.url, atomically: false, encoding: .utf8)
+        XCTAssertEqual(FileIdentity(at: readBefore.url), id)
+        send(.created, "Read.md", to: manager)
+        try await wait(0.3)
+        XCTAssertFalse(readBefore.isContentLoaded)
+        await readBefore.ensureContentLoadedAsync()
+        XCTAssertEqual(readBefore.content.string, "longer text from the phone")
+        XCTAssertEqual(Set(downloads.urls.map(\.lastPathComponent)), ["Open.md"])
+    }
+
+    /// Its next save reads the file, to keep a version written elsewhere.
+    @MainActor
+    func testAnEvictedNoteWithTextStillToSaveIsDownloaded() async throws {
+        try write("before", to: "Work/Unsaved.md")
+        let storage = makeStorage()
+        let (manager, downloads) = makeOnlineOnlyManager(storage)
+        let unsaved = try note("Work/Unsaved.md", in: storage)
+        let previous = Note.showWriteFailure
+        Note.showWriteFailure = { _ in }
+        defer { Note.showWriteFailure = previous }
+        let folder = library.appendingPathComponent("Work").path
+        try FileManager.default.setAttributes([.posixPermissions: 0o444], ofItemAtPath: unsaved.url.path)
+        try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: folder)
+        unsaved.save(attributed: NSAttributedString(string: "typed here"))
+        XCTAssertFalse(unsaved.flushPendingSave())
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder)
+        XCTAssertTrue(unsaved.needsSave)
+
+        send(.created, "Work/Unsaved.md", to: manager)
+        try await wait(0.3)
+        XCTAssertEqual(downloads.urls.map(\.lastPathComponent), ["Unsaved.md"])
+        XCTAssertEqual(unsaved.content.string, "typed here")
+        unsaved.discardPendingSave()
+    }
+
+    /// Deleted and made again on another device, or an edit that arrives as a
+    /// new file: only the end is seen, a listed note with no local copy.
+    @MainActor
+    func testAReplacedNoteIsDownloadedOnce() async throws {
+        let names = ["Event.md", "Loaded.md", "Open.md", "Delta.md", "Held.md", "Reconcile.md"]
+        for name in names { try write("before", to: name) }
+        let storage = makeStorage()
+        let (manager, downloads) = makeOnlineOnlyManager(storage)
+        _ = try note("Loaded.md", in: storage)
+        let open = try note("Open.md", in: storage)
+        defer { EditTextView.note = nil }
+        for (index, name) in names.enumerated() {
+            EditTextView.note = name == "Open.md" ? open : nil
+            try write("from the phone", to: name)
+            let url = library.appendingPathComponent(name)
+            try FileManager.default.setAttributes([.modificationDate: Date(timeIntervalSinceNow: 60)], ofItemAtPath: url.path)
+            switch name {
+            case "Delta.md":
+                manager.applyCloudCatalogDelta(
+                    FileSystemEventManager.CloudCatalogDelta(added: [url], changed: [], removed: [url], needsDownload: [], onlineOnly: [url]))
+            case "Held.md":
+                UserDataService.instance.fsUpdatesDisabled = true
+                defer { UserDataService.instance.fsUpdatesDisabled = false }
+                send(.created, name, to: manager)
+            case "Reconcile.md":
+                try await wait(0.5)
+                await manager.reconcileFromDiskNow()
+            default:
+                send(.created, name, to: manager)
+            }
+            try await wait(0.5)
+            XCTAssertEqual(downloads.urls.map(\.lastPathComponent), Array(names[...index]))
+        }
+    }
+
+    @MainActor
+    func testWhichCatalogItemsAreAskedFor() {
+        let current = NSMetadataUbiquitousItemDownloadingStatusCurrent
+        let stale = NSMetadataUbiquitousItemDownloadingStatusDownloaded
+        let online = NSMetadataUbiquitousItemDownloadingStatusNotDownloaded
+        typealias Request = FileSystemEventManager.CloudRequest
+        // Before macOS 14 a note left online has no row, so all are asked for.
+        struct Row {
+            let status: String?
+            let isFolder: Bool
+            let before14: Request?
+            let now: Request?
+        }
+        let table = [
+            Row(status: nil, isFolder: false, before14: nil, now: nil),
+            Row(status: nil, isFolder: true, before14: nil, now: nil),
+            Row(status: current, isFolder: false, before14: nil, now: nil),
+            Row(status: current, isFolder: true, before14: nil, now: nil),
+            Row(status: stale, isFolder: false, before14: .always, now: .always),
+            Row(status: stale, isFolder: true, before14: .always, now: nil),
+            Row(status: online, isFolder: false, before14: .always, now: .ifOpen),
+            Row(status: online, isFolder: true, before14: .always, now: nil),
+        ]
+        for row in table {
+            let request = { (isDownloading: Bool, evictsInPlace: Bool) in
+                FileSystemEventManager.cloudRequest(
+                    status: row.status, isFolder: row.isFolder, isDownloading: isDownloading, evictsInPlace: evictsInPlace)
+            }
+            XCTAssertEqual(request(false, false), row.before14, "\(row)")
+            XCTAssertEqual(request(false, true), row.now, "\(row)")
+            XCTAssertNil(request(true, false), "\(row)")
+            XCTAssertNil(request(true, true), "\(row)")
+        }
+    }
+
+    /// A folder another device adds is listed by the folder check, which no
+    /// download followed: its notes stayed online until opened.
+    @MainActor
+    func testANoteInANewFolderIsDownloadedOnce() async throws {
+        let storage = makeStorage()
+        let (manager, downloads) = makeOnlineOnlyManager(storage)
+        try write("two", to: "New/Nested.md")
+        let nested = library.appendingPathComponent("New/Nested.md")
+        let delta = FileSystemEventManager.CloudCatalogDelta(
+            added: [nested.deletingLastPathComponent(), nested], changed: [], removed: [], needsDownload: [], onlineOnly: [nested])
+        send(.created, "New", isFolder: true, to: manager)
+        manager.applyCloudCatalogDelta(delta)
+        try await wait(folderCheck)
+        manager.applyCloudCatalogDelta(delta)
+        send(.created, "New/Nested.md", to: manager)
+        await manager.reconcileFromDiskNow()
+        try await wait(folderCheck)
+        XCTAssertEqual(downloads.urls.map(\.lastPathComponent), ["Nested.md"])
+    }
+
+    /// Guards the folder check's request, which the old code did not make.
+    @MainActor
+    func testTheNotesOfAFolderJustLinkedStayOnline() async throws {
+        let outside = library.deletingLastPathComponent().appendingPathComponent("Linked-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: outside, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: outside) }
+        try "there all along".write(to: outside.appendingPathComponent("Old.md"), atomically: true, encoding: .utf8)
+        let storage = makeStorage()
+        let (manager, downloads) = makeOnlineOnlyManager(storage)
+        try FileManager.default.createSymbolicLink(at: library.appendingPathComponent("Link"), withDestinationURL: outside)
+        send(.created, "Link", isFolder: true, to: manager)
+        try await wait(folderCheck)
+        XCTAssertEqual(storage.noteList.map(\.name), ["Old.md"])
+        XCTAssertEqual(downloads.urls, [])
+    }
+
+    /// The query starts over when the watched folders change, and no delta
+    /// names what came in between. A click on a folder can list a note before
+    /// its event does.
+    @MainActor
+    func testANoteNoEventNamedIsDownloadedOnce() async throws {
+        try write("here", to: "Work/Here.md")
+        let storage = makeStorage()
+        let (manager, downloads) = makeOnlineOnlyManager(storage)
+        await manager.reconcileFromDiskNow()
+        XCTAssertEqual(downloads.urls, [], "listed at launch")
+
+        try write("one", to: "Between.md")
+        await manager.reconcileFromDiskNow()
+        XCTAssertEqual(downloads.urls.map(\.lastPathComponent), ["Between.md"])
+
+        try write("two", to: "Work/Clicked.md")
+        let work = try XCTUnwrap(storage.getProjects().first { $0.url.lastPathComponent == "Work" })
+        storage.loadMissingNotes(for: work)
+        send(.created, "Work/Clicked.md", to: manager)
+        await manager.reconcileFromDiskNow()
+        XCTAssertEqual(downloads.urls.map(\.lastPathComponent), ["Between.md", "Clicked.md"])
+    }
+
+    /// The two seen apart: the row went, so it comes back as a new note.
+    @MainActor
+    func testANoteDeletedAndMadeAgainElsewhereIsDownloaded() async throws {
+        try write("before", to: "Plan.md")
+        let storage = makeStorage()
+        let (manager, downloads) = makeOnlineOnlyManager(storage)
+        let url = library.appendingPathComponent("Plan.md")
+        try FileManager.default.removeItem(at: url)
+        manager.applyCloudCatalogDelta(
+            FileSystemEventManager.CloudCatalogDelta(added: [], changed: [], removed: [url], needsDownload: []))
+        try await wait(0.3)
+        XCTAssertNil(storage.getBy(url: url))
+
+        try write("made again on the phone", to: "Plan.md")
+        manager.applyCloudCatalogDelta(
+            FileSystemEventManager.CloudCatalogDelta(added: [url], changed: [], removed: [], needsDownload: [], onlineOnly: [url]))
+        try await wait(0.3)
+        XCTAssertEqual(downloads.urls.map(\.lastPathComponent), ["Plan.md"])
+    }
+
     /// When sorted by modification date, an external edit to an older note
     /// moves its row to the top of the table view.
     @MainActor

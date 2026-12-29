@@ -63,6 +63,8 @@ class Storage {
     var noteFollowedItsFile: ((Note) -> Void)?
     /// Folders were registered from disk, or moved along (`registerFolders(near:)`).
     var foldersFollowedDisk: ((_ added: [Project], _ moved: [Project]) -> Void)?
+    /// A folder listed before held notes no event had named yet (`loadMissingNotes(for:)`).
+    var missingNotesListed: (([Note]) -> Void)?
 
     private var scopedURLs = [URL]()
     private(set) var isMovingFolder = false
@@ -1016,6 +1018,8 @@ class Storage {
         // Built for the first document not found by its path: resolving every
         // note's links held each folder click in a large iCloud library.
         lazy var loadedResolvedPaths = Set(noteList.map { $0.url.resolvingSymlinksInPath().path })
+        let wasListed = loadedProjectInfo[projectPath]?.hadError == false
+        var arrived: [Note] = []
 
         for document in documents {
             let url = Self.resolvingFolder(of: document.url)
@@ -1044,12 +1048,14 @@ class Storage {
             }
 
             noteList.append(note)
+            arrived.append(note)
         }
         loadedProjectInfo[projectPath] = LoadedProjectInfo(
             lastScan: now,
             contentModifiedAt: contentModifiedAt,
             hadError: result.hadError
         )
+        if wasListed, !arrived.isEmpty { missingNotesListed?(arrived) }
     }
 
     /// Reconcile a Trash project before presenting it. FSEvents can coalesce
