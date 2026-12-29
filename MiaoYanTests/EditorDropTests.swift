@@ -314,17 +314,60 @@ final class EditorDropTests: XCTestCase {
         let local = note.project.url.path + String(link.dropFirst(4).dropLast())
         XCTAssertTrue(FileManager.default.fileExists(atPath: local), "the local link goes in first")
 
-        // Alt text typed while the upload runs, so the swap misses the link.
-        let altAt = (inserted as NSString).range(of: "![](").location + 2
-        editor.insertText("a red dot", replacementRange: NSRange(location: altAt, length: 0))
-        XCTAssertTrue(note.content.string.contains("![a red dot](/i/"), "typing reaches the note at once")
+        // The address changed while the upload runs, so the swap misses it.
+        let addressEnd = (inserted as NSString).range(of: ".png)").location
+        editor.insertText("-edited", replacementRange: NSRange(location: addressEnd, length: 0))
+        XCTAssertTrue(note.content.string.contains("-edited.png)"), "typing reaches the note at once")
         try await Task.sleep(nanoseconds: 1_500_000_000)
         withExtendedLifetime(manager) {}
 
-        XCTAssertTrue(editor.string.contains("![a red dot](/i/"), editor.string)
+        XCTAssertTrue(editor.string.contains("-edited.png)"), editor.string)
         XCTAssertFalse(editor.string.contains("img.example.com"), editor.string)
-        XCTAssertTrue(FileManager.default.fileExists(atPath: local), "the picture the note still links stays")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: local), "the picture stays when the note did not take the upload")
         try? FileManager.default.removeItem(atPath: local)
+    }
+
+    /// Alt text typed during the upload hid the link from the swap: the note
+    /// kept the local file though the upload was there. The caret stays in
+    /// the alt text, or the rest of it went in after the link.
+    @MainActor
+    func testAltTextTypedDuringTheUploadStaysOnTheUploadedPicture() throws {
+        let previousNote = EditTextView.note
+        defer { EditTextView.note = previousNote }
+        EditTextView.note = nil
+        let placeholder = "![](/i/shot.png)"
+        let uploaded = "https://img.example.com/shot.png"
+        let note = makeLoadedNote("upload-alt.md", body: placeholder + "\n")
+        defer { note.discardPendingSave() }
+        let controller = EditorHost()
+        controller.show(note)
+        let editor = controller.textView
+        editor.setSelectedRange(NSRange(location: 2, length: 0))
+        editor.insertText("a [red] d", replacementRange: editor.selectedRange())
+        XCTAssertEqual(editor.selectedRange().location, 11)
+
+        let manager = ClipboardManager(textView: editor)
+        XCTAssertTrue(manager.replacePlaceholderWithURL(placeholder: placeholder, cloudURL: uploaded, textView: editor, note: note))
+        XCTAssertEqual(editor.string, "![a [red] d](\(uploaded))\n")
+        editor.insertText("ot", replacementRange: editor.selectedRange())
+        XCTAssertEqual(note.content.string, "![a [red] dot](\(uploaded))\n")
+
+        // A caret that stood in the address goes after the link.
+        note.undoManager.removeAllActions()
+        note.content = NSMutableAttributedString(string: placeholder + " end")
+        controller.show(note)
+        editor.setSelectedRange(NSRange(location: 8, length: 0))
+        XCTAssertTrue(manager.replacePlaceholderWithURL(placeholder: placeholder, cloudURL: uploaded, textView: editor, note: note))
+        XCTAssertEqual(editor.selectedRange().location, ("![](\(uploaded))" as NSString).length)
+
+        // The same after the editor went on to another note.
+        let other = makeLoadedNote("other.md", body: "other")
+        defer { other.discardPendingSave() }
+        note.content = NSMutableAttributedString(string: "![dot](/i/shot.png)")
+        controller.show(other)
+        XCTAssertTrue(manager.replacePlaceholderWithURL(placeholder: placeholder, cloudURL: uploaded, textView: editor, note: note))
+        XCTAssertEqual(note.content.string, "![dot](\(uploaded))")
+        XCTAssertEqual(editor.string, "other")
     }
 
     /// The local file goes once the upload is linked, so a copy of the

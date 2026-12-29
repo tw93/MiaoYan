@@ -786,10 +786,11 @@ class ClipboardManager {
     func replacePlaceholderWithURL(placeholder: String, cloudURL: String, textView: EditTextView, note: Note) -> Bool {
         guard let storage = textView.textStorage else { return false }
 
-        let replacement = "![](\(cloudURL))"
-        let placeholderPattern = NSRegularExpression.escapedPattern(for: placeholder)
-
-        guard let regex = try? NSRegularExpression(pattern: placeholderPattern) else { return false }
+        // Only the address is swapped, so alt text typed while the upload ran
+        // stays, and so does a caret still in it.
+        guard placeholder.hasPrefix("![]("), placeholder.hasSuffix(")") else { return false }
+        let address = NSRegularExpression.escapedPattern(for: String(placeholder.dropFirst(4).dropLast()))
+        guard let regex = try? NSRegularExpression(pattern: #"\]\((\#(address))\)"#) else { return false }
 
         // Primary path: placeholder is still raw text in textStorage.
         // Only valid while the storage still belongs to the note the upload
@@ -802,27 +803,28 @@ class ClipboardManager {
         // Every copy is swapped: the local file goes once the note links the
         // upload, so a copy pasted during the upload would be left broken.
         let storageContent = storage.string
-        let storageMatches = regex.matches(in: storageContent, range: NSRange(location: 0, length: (storageContent as NSString).length))
+        let storageMatches = regex.matches(in: storageContent, range: NSRange(location: 0, length: (storageContent as NSString).length)).map { $0.range(at: 1) }
         if textView.storageNote === note, !storageMatches.isEmpty {
             guard !textView.hasMarkedText() else { return false }
             let selection = textView.selectedRange()
             var caretLocation = selection.location
-            let newLen = (replacement as NSString).length
+            let newLen = (cloudURL as NSString).length
             // Last first, so the earlier ranges still hold. Going through
             // shouldChangeText registers the swap with undo, so Command-Z
             // afterwards does not undo a stale range over the URL.
-            for match in storageMatches.reversed() {
-                if textView.shouldChangeText(in: match.range, replacementString: replacement) {
-                    storage.replaceCharacters(in: match.range, with: replacement)
+            for range in storageMatches.reversed() {
+                if textView.shouldChangeText(in: range, replacementString: cloudURL) {
+                    storage.replaceCharacters(in: range, with: cloudURL)
                     textView.didChangeText()
                 } else {
-                    storage.replaceCharacters(in: match.range, with: replacement)
+                    storage.replaceCharacters(in: range, with: cloudURL)
                     note.undoManager.removeAllActions()
                 }
-                if NSMaxRange(match.range) <= caretLocation {
-                    caretLocation += newLen - match.range.length
-                } else if match.range.location < caretLocation {
-                    caretLocation = match.range.location + newLen
+                if NSMaxRange(range) <= caretLocation {
+                    caretLocation += newLen - range.length
+                } else if range.location < caretLocation {
+                    // It was inside the old address: past the link's end.
+                    caretLocation = range.location + newLen + 1
                 }
             }
             if selection.length == 0 {
@@ -838,10 +840,10 @@ class ClipboardManager {
         // storage.string no longer contains the literal text. Search note.content (the raw
         // string synced from disk) instead, update it directly, then reload the editor.
         let rawContent = note.content.string
-        let rawMatches = regex.matches(in: rawContent, range: NSRange(location: 0, length: (rawContent as NSString).length))
+        let rawMatches = regex.matches(in: rawContent, range: NSRange(location: 0, length: (rawContent as NSString).length)).map { $0.range(at: 1) }
         if !rawMatches.isEmpty {
-            for match in rawMatches.reversed() {
-                note.content.replaceCharacters(in: match.range, with: replacement)
+            for range in rawMatches.reversed() {
+                note.content.replaceCharacters(in: range, with: cloudURL)
             }
             note.undoManager.removeAllActions()
             note.save()
