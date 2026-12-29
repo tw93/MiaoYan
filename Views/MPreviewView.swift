@@ -92,6 +92,10 @@ class MPreviewView: WKWebView, WKUIDelegate {
             return await owner.handleNavigationAction(navigationAction)
         }
 
+        func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+            owner?.isShowingEarlierPage = false
+        }
+
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
             owner?.webView(webView, didFinish: navigation)
         }
@@ -105,6 +109,15 @@ class MPreviewView: WKWebView, WKUIDelegate {
     private weak var note: Note?
     /// Bumped by every load and in-place switch; only the newest may land.
     private(set) var loadEpoch = 0
+    /// Column and row of the slide on screen when `exportPdf` took the page.
+    var slideBeforeExport: [Int]?
+    /// The note's text as the page shows it, which trails the note's own
+    /// while an update is on its way.
+    private(set) var renderedText: String?
+    /// The page on screen is still the one before `renderedText`'s. Ends with
+    /// the new page's first bytes, since an embedded page that never answers
+    /// holds `didFinish` back for good.
+    private(set) var isShowingEarlierPage = false
     private var closure: MPreviewViewClosure?
     public static var template: String?
     private static var bundleInitialized = false
@@ -1205,6 +1218,7 @@ class MPreviewView: WKWebView, WKUIDelegate {
         Task { @MainActor [weak self, note] in
             guard let self else { return }
             let markdownString = note.getPrettifiedContent()
+            let text = note.content.string
             let imagesStorage = note.project.url
             let css = HtmlManager.previewStyle()
             self.pageStyle = css
@@ -1275,6 +1289,8 @@ class MPreviewView: WKWebView, WKUIDelegate {
                 self.hasLoadedTemplate = true
                 self.pageIsDark = UserDataService.instance.isDark
                 self.note = note
+                self.renderedText = text
+                self.isShowingEarlierPage = true
             } catch {
                 self.hasLoadedTemplate = false
                 self.isLoadingTemplate = false
@@ -1371,6 +1387,7 @@ class MPreviewView: WKWebView, WKUIDelegate {
         Task { @MainActor [weak self, note] in
             guard let self else { return }
             let markdownString = note.getPrettifiedContent()
+            let text = note.content.string
             let imagesStorage = note.project.url
             let useGithubLineBreak = UserDefaultsManagement.editorLineBreak == "Github"
             let html = await Task.detached {
@@ -1388,6 +1405,7 @@ class MPreviewView: WKWebView, WKUIDelegate {
             self.inPlaceNote = nil
             if shown {
                 self.note = note
+                self.renderedText = text
                 completion?()
                 self.drainNoteShownCallbacks()
             } else {
@@ -1432,6 +1450,7 @@ class MPreviewView: WKWebView, WKUIDelegate {
             self.isUpdatingContent = true
 
             let markdownString = note.getPrettifiedContent()
+            let text = note.content.string
             let imagesStorage = note.project.url
             let useGithubLineBreak = UserDefaultsManagement.editorLineBreak == "Github"
 
@@ -1504,6 +1523,7 @@ class MPreviewView: WKWebView, WKUIDelegate {
                 return
             }
 
+            self.renderedText = text
             self.setupScrollObserver()
             self.refreshSearch()
 

@@ -1593,6 +1593,111 @@ final class MermaidExportTests: XCTestCase {
         XCTAssertEqual(answered, "x")
     }
 
+    /// Exported from slides on screen, a deck printed the one slide showing
+    /// (Export MiaoYan PPT), and either export left the slides as print pages.
+    @MainActor
+    func testADeckExportedFromItsSlidesPrintsWholeAndGoesBackToThem() async throws {
+        let markdown = "# One\n\n---\n\n# Two\n"
+        let url = tempDirectory.appendingPathComponent("deck.md")
+        try markdown.write(to: url, atomically: true, encoding: .utf8)
+        let note = Note(url: url, with: Project(url: tempDirectory, label: "deck", isRoot: true))
+        note.load()
+        let editor = EditorHost()
+        let vc = editor.windowController(selecting: note)
+        let previous = (UserDefaultsManagement.magicPPT, UserDefaultsManagement.isOnExportPPT, UserDefaultsManagement.isOnExport, ExportHosts.current)
+        let host = DeckExportHost(note: note, window: vc)
+        ExportHosts.current = { host }
+        defer {
+            (UserDefaultsManagement.magicPPT, UserDefaultsManagement.isOnExportPPT, UserDefaultsManagement.isOnExport, ExportHosts.current) = previous
+        }
+        UserDefaultsManagement.isOnExportPPT = false
+        UserDefaultsManagement.isOnExport = false
+        UserDefaultsManagement.magicPPT = true
+        let preview = LoadCountingPreviewView(frame: NSRect(x: 0, y: 0, width: 400, height: 300), note: note, closure: nil)
+        vc.editArea.markdownView = preview
+
+        for (name, export) in [("PPT", { vc.exportMiaoYanPPT(vc) }), ("PDF", { vc.exportFile(type: "PDF") })] {
+            preview.printLoads = []
+            host.notesLeft = 1
+            export()
+            let deadline = Date().addingTimeInterval(4)
+            while Date() < deadline, preview.printLoads.count < 2 { try await Task.sleep(nanoseconds: 25_000_000) }
+            XCTAssertEqual(preview.printLoads, [true, false], "\(name): the print pages, then the slides")
+            XCTAssertTrue(vc.sessionMagicPPTMode, name)
+            vc.endExport()
+        }
+    }
+
+    /// The comment with a deck's options goes into a script block of the
+    /// page, and `</script` in it closed the block over the slides.
+    @MainActor
+    func testADecksOptionsCannotCloseTheirBlock() async throws {
+        let previous = UserDefaultsManagement.magicPPT
+        UserDefaultsManagement.magicPPT = true
+        defer { UserDefaultsManagement.magicPPT = previous }
+        let deck = MarkdownSlides.renderDeckHTML(
+            markdown: "<!--\nnote: </SCRIPT><p id=\"leak\">x</p>\ntransition: fade\n-->\n# One\n\n---\n\n# Two\n",
+            useGithubLineBreak: false, documentLanguage: nil)
+        let page = try HtmlManager.htmlFromTemplate("", css: "", currentName: "deck", preRenderedSlides: deck)
+        let index = try XCTUnwrap(HtmlManager.createTemporaryBundle(pageHTMLString: page))
+        addTeardownBlock { try? FileManager.default.removeItem(at: index) }
+        let webView = makeWebView()
+        webView.loadFileURL(index, allowingReadAccessTo: index.deletingLastPathComponent())
+        try await waitFor(webView, "typeof Reveal !== 'undefined' && Reveal.isReady()")
+        let result = try await webView.evaluateJavaScript("[!!document.getElementById('leak'), Reveal.getConfig().transition, Reveal.getTotalSlides()].join()") as? String
+        XCTAssertEqual(result, "false,fade,2")
+    }
+
+    /// In `<!-->` the opening and the closing overlap, which was a crash.
+    func testADeckMayStartWithAnEmptyComment() {
+        let deck = MarkdownSlides.renderDeckHTML(markdown: "<!-->\n# One\n", useGithubLineBreak: false, documentLanguage: nil)
+        XCTAssertNil(deck.inlineOptionsComment)
+        XCTAssertTrue(deck.slidesHTML.contains("One"))
+    }
+
+    /// Back from the export at the slide that was on screen, not the first.
+    @MainActor
+    func testTheSlideOnScreenIsBackAfterTheExport() async throws {
+        let url = tempDirectory.appendingPathComponent("deck.md")
+        try "# One\n\n---\n\n# Two\n\n---\n\n# Three\n".write(to: url, atomically: true, encoding: .utf8)
+        let note = Note(url: url, with: Project(url: tempDirectory, label: "deck", isRoot: true))
+        note.load()
+        let vc = EditorHost().windowController(selecting: note)
+        let previous = (UserDefaultsManagement.magicPPT, UserDefaultsManagement.isOnExportPPT, UserDefaultsManagement.isOnExport, ExportHosts.current)
+        let host = DeckExportHost(note: note, window: vc)
+        host.notesLeft = 1
+        ExportHosts.current = { host }
+        defer {
+            (UserDefaultsManagement.magicPPT, UserDefaultsManagement.isOnExportPPT, UserDefaultsManagement.isOnExport, ExportHosts.current) = previous
+        }
+        UserDefaultsManagement.isOnExportPPT = false
+        UserDefaultsManagement.magicPPT = true
+        let preview = MPreviewView(frame: NSRect(x: 0, y: 0, width: 800, height: 600), note: note, closure: nil)
+        // As in `loadSlides`: a window off screen gets no animation frames.
+        preview.configuration.userContentController.addUserScript(
+            WKUserScript(
+                source: "window.requestAnimationFrame = (cb) => setTimeout(() => cb(performance.now()), 16);",
+                injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        let window = NSWindow(contentRect: preview.frame, styleMask: [.borderless], backing: .buffered, defer: true)
+        window.isReleasedWhenClosed = false
+        window.contentView = preview
+        defer { window.contentView = nil }
+        let onScreen = "typeof Reveal !== 'undefined' && Reveal.isReady() && Reveal.getTotalSlides() === 3 && !document.querySelector('[data-markdown]') && !/print-pdf/.test(location.search)"
+        preview.load(note: note)
+        try await waitFor(preview, onScreen)
+        _ = try await preview.evaluateJavaScript("Reveal.slide(1); true")
+
+        // The host has no note left to print, which ends the export; the
+        // print page it asked for still loads.
+        host.finish = {}
+        preview.exportPdf()
+        UserDefaultsManagement.isOnExportPPT = true
+        try await waitFor(preview, "/print-pdf/.test(location.search) && document.querySelectorAll('.pdf-page').length === 3")
+        UserDefaultsManagement.isOnExportPPT = false
+        preview.showSlidesAfterExport()
+        try await waitFor(preview, onScreen + " && Reveal.getIndices().h === 1")
+    }
+
     @MainActor
     func testWordExportPreservesFootnotesTableGridAndFlattensWikilinks() async throws {
         let md = """
@@ -1690,9 +1795,12 @@ private final class ExportTestViewController: ViewController {
 @MainActor
 private final class LoadCountingPreviewView: MPreviewView {
     private(set) var loads = 0
+    /// Whether each load was asked for as print pages.
+    var printLoads: [Bool] = []
 
     override func load(note: Note, force: Bool = false, completion: (() -> Void)? = nil) {
         loads += 1
+        printLoads.append(UserDefaultsManagement.isOnExportPPT)
         super.load(note: note, force: force, completion: completion)
     }
 }
@@ -1700,4 +1808,34 @@ private final class LoadCountingPreviewView: MPreviewView {
 @MainActor
 private final class ExportTestPreviewView: MPreviewView {
     override func load(note: Note, force: Bool = false, completion: (() -> Void)? = nil) {}
+}
+
+/// Has a note for the first `notesLeft` questions, so a deck export ends once
+/// its page is asked for, with nothing printed.
+@MainActor
+private final class DeckExportHost: ExportHost {
+    private let note: Note
+    private let window: ViewController
+    var notesLeft = 0
+    var finish: (() -> Void)?
+
+    init(note: Note, window: ViewController) {
+        self.note = note
+        self.window = window
+    }
+
+    var exportNote: Note? {
+        notesLeft -= 1
+        return notesLeft >= 0 ? note : nil
+    }
+    var exportTitle: String { "" }
+    func toastPersistent(message: String) {}
+    func toastUpdate(message: String) {}
+    func toastDismiss() {}
+    func toastExport(status: Bool) {}
+    func toastExported(to url: URL) {}
+    func endExport() {}
+    func finishPPTExport() {
+        if let finish { finish() } else { window.finishPPTExport() }
+    }
 }

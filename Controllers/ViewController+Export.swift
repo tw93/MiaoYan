@@ -117,7 +117,11 @@ extension ViewController: ExportHost {
     var exportTitle: String { titleLabel.stringValue }
 
     func finishPPTExport() {
-        guard shouldDisablePPTAfterExport else { return }
+        guard shouldDisablePPTAfterExport else {
+            // Started from slides on screen, which are print pages by now.
+            if sessionMagicPPTMode { editArea.markdownView?.showSlidesAfterExport() }
+            return
+        }
         disableMiaoYanPPT()
         shouldDisablePPTAfterExport = false
     }

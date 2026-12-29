@@ -760,6 +760,62 @@ final class PrintExportScriptTests: XCTestCase {
         XCTAssertFalse(page.contains("(prefers-color-scheme: dark)"))
     }
 
+    /// The exported file links the app's stylesheets, which follow the system,
+    /// beside the copy of them it carries, which does not. The copy comes
+    /// last and has to win everywhere: without it a light page drew dark
+    /// parts on a Mac set to dark.
+    @MainActor
+    func testALightExportLooksTheSameOnADarkMac() async throws {
+        UserDefaultsManagement.isOnExportHtml = true
+        defer { UserDefaultsManagement.isOnExportHtml = false }
+        let body = """
+            <h1>Title</h1><p>Text <code>code</code> <mark>mark</mark> <a href="https://example.com">link</a> <u title="x">u</u> <sup id="n">1</sup></p>
+            <hr><blockquote><p>Quote</p></blockquote><ul><li><code>item</code></li></ul>
+            <pre><code>block</code></pre><table><thead><tr><th>A</th></tr></thead><tbody><tr><td>1</td></tr></tbody></table>
+            <pre><code class="language-mermaid">graph TD</code></pre><div class="mermaid-image-container">d</div><div class="markmap-image-container">m</div>
+            """
+        let exported = try HtmlManager.htmlFromTemplate(
+            body, css: HtmlManager.previewStyle(notePage: true), currentName: "t", forceLightMode: true, notePage: true)
+        // The stylesheets as the CDN has them, from this build's bundle.
+        let index = try XCTUnwrap(HtmlManager.createTemporaryBundle(pageHTMLString: "<p></p>"))
+        let folder = index.deletingLastPathComponent()
+        let page = exported.replacingOccurrences(of: #"<base href="[^"]*">"#, with: "<base href=\"\(folder.absoluteString)\">", options: .regularExpression)
+            .replacingOccurrences(of: #"base-uri [^"]*"#, with: "base-uri file:", options: .regularExpression)
+        let url = folder.appendingPathComponent("light-\(UUID().uuidString).html")
+        try page.write(to: url, atomically: true, encoding: .utf8)
+        addTeardownBlock { try? FileManager.default.removeItem(at: url) }
+
+        var looks: [[String: String]] = []
+        for name in [NSAppearance.Name.aqua, .darkAqua] {
+            let webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 600, height: 800))
+            webView.appearance = NSAppearance(named: name)
+            webView.loadFileURL(try XCTUnwrap(URL(string: "#n", relativeTo: url)?.absoluteURL), allowingReadAccessTo: URL(fileURLWithPath: "/"))
+            let deadline = Date().addingTimeInterval(10)
+            while Date() < deadline, (try? await webView.evaluateJavaScript("document.readyState === 'complete' && !!document.querySelector('td')") as? Bool) != true {
+                try await Task.sleep(nanoseconds: 25_000_000)
+            }
+            let linked = try await webView.evaluateJavaScript("[...document.styleSheets].some((s) => (s.href || '').endsWith('css/base.css'))") as? Bool
+            XCTAssertEqual(linked, true, "the linked stylesheet is on the page")
+            let isDark = try await webView.evaluateJavaScript("matchMedia('(prefers-color-scheme: dark)').matches") as? Bool
+            XCTAssertEqual(isDark, name == .darkAqua)
+            let targeted = try await webView.evaluateJavaScript("!!document.querySelector('sup:target')") as? Bool
+            XCTAssertEqual(targeted, true)
+            let look =
+                try await webView.evaluateJavaScript(
+                    """
+                    Object.fromEntries(['html', 'body', ...[...document.querySelectorAll('#write *')].map((e, i) => i)].flatMap((key) => {
+                      const el = typeof key === 'string' ? document.querySelector(key) : document.querySelectorAll('#write *')[key];
+                      const style = getComputedStyle(el);
+                      return ['color', 'backgroundColor', 'borderTopColor', 'borderBottomColor'].map((p) => [`${el.tagName} ${key} ${p}`, style[p]]);
+                    }))
+                    """) as? [String: String]
+            looks.append(try XCTUnwrap(look))
+        }
+        XCTAssertGreaterThan(looks[0].count, 40)
+        let differing = looks[0].filter { looks[1][$0.key] != $0.value }.map { "\($0.key): \($0.value), on a dark Mac \(looks[1][$0.key] ?? "none")" }.sorted()
+        XCTAssertEqual(differing, [])
+    }
+
     /// A Mermaid label is a paragraph in a box as tall as its text; the print
     /// sheet's paragraph margin cut every label in half in the PDF.
     @MainActor

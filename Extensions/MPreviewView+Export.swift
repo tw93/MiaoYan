@@ -388,6 +388,10 @@ extension MPreviewView {
         // slide prints onto its own page instead of collapsing into one slide.
         if UserDefaultsManagement.magicPPT || UserDefaultsManagement.isOnExportPPT {
             UserDefaultsManagement.isOnExportPPT = true
+            slideBeforeExport = nil
+            evaluateJavaScript("(() => { const at = Reveal.getIndices(); return [at.h, at.v || 0]; })()") { [weak self] at, _ in
+                self?.slideBeforeExport = at as? [Int]
+            }
             load(note: note)
             exportPPTOptimized(awaitingPrintPage: true)
             return
@@ -396,6 +400,19 @@ extension MPreviewView {
         guard Self.claimExport(vc) else { return }
         vc.toastPersistent(message: "\(I18n.str("Exporting...")) 0%")
         exportPdfViaPrintOperation(note: note, viewController: vc)
+    }
+
+    /// The deck as it was presented before `exportPdf` turned it into print
+    /// pages, open at the same slide.
+    func showSlidesAfterExport() {
+        guard let note = displayedNote else { return }
+        let slide = slideBeforeExport
+        slideBeforeExport = nil
+        load(note: note)
+        guard let slide, slide.count == 2 else { return }
+        runWhenPreviewReady { [weak self] in
+            self?.evaluateJavaScript("Reveal.slide(\(slide[0]), \(slide[1]));", completionHandler: nil)
+        }
     }
 
     private static var editorPdfController: PdfExportController?

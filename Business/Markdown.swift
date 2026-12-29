@@ -753,8 +753,9 @@ enum MarkdownSlides {
 
     private static func extractLeadingOptionsComment(from markdown: String) -> (body: String, comment: String?) {
         let trimmed = markdown.drop(while: \.isWhitespace)
+        // Looked for after the opening: in `<!-->` the two overlap.
         guard trimmed.hasPrefix("<!--"),
-            let end = trimmed.range(of: "-->")
+            let end = trimmed.range(of: "-->", range: trimmed.index(trimmed.startIndex, offsetBy: 4)..<trimmed.endIndex)
         else { return (markdown, nil) }
         let inner = trimmed[trimmed.index(trimmed.startIndex, offsetBy: 4)..<end.lowerBound]
         // Only treat as Reveal options comment if it holds `key: value` lines and is not `.slide:`.

@@ -782,21 +782,24 @@ extension ViewController {
     @IBAction func exportMiaoYanPPT(_ sender: Any) {
         guard isMiaoYanPPT(), !sessionIsExportingPPT, !MPreviewView.isExporting else { return }
 
-        // Only enable PPT mode if not already enabled
-        let needsDisableAfterExport = !sessionMagicPPTMode
-        if needsDisableAfterExport {
-            enableMiaoYanPPT()
+        // Slides already on screen load again in the print layout; the page
+        // they are shown on prints as one slide.
+        if sessionMagicPPTMode {
+            exportFile(type: "PDF")
+            return
         }
-        shouldDisablePPTAfterExport = needsDisableAfterExport
 
-        // Mark export state
+        // Marked first: the hint to press Esc is for a presentation and
+        // took the place of the export's progress.
+        shouldDisablePPTAfterExport = true
         sessionIsExportingPPT = true
+        enableMiaoYanPPT()
 
         // The export waits for the deck itself (MPreviewView.deckReadyScript):
         // the page entering PPT reloads, reveal and every diagram. A fixed
         // 1.2s printed Mermaid slides before they were drawn.
         DispatchQueue.main.async {
-            self.editArea.markdownView?.exportPPTOptimized(awaitingPrintPage: needsDisableAfterExport)
+            self.editArea.markdownView?.exportPPTOptimized(awaitingPrintPage: true)
         }
     }
 
@@ -1673,8 +1676,9 @@ extension ViewController {
                 return false
             }
 
-            // Renaming is in progress
-            if titleLabel.isEditable {
+            // Renaming is in progress. The title is editable whenever a note
+            // is open, so only its focus tells.
+            if titleLabel.hasFocus() {
                 titleLabel.window?.makeFirstResponder(notesTableView)
                 return false
             }

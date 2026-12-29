@@ -1230,23 +1230,19 @@ class HtmlManager {
 
         if slides {
             replacements["DOWN_THEME"] = getPPTTheme()
-            if let deck = preRenderedSlides {
+            // Matched as the page has it: `withScriptPolicy` has given the
+            // script its nonce, and a block written out here without one was
+            // not found, so every deck showed one slide reading DOWN_RAW.
+            if let deck = preRenderedSlides,
+                let block = template.range(
+                    of: #"<section data-markdown>\s*<script[^>]*>\s*DOWN_RAW\s*</script>\s*</section>"#, options: .regularExpression)
+            {
                 let optionsBlock =
                     deck.inlineOptionsComment.map {
-                        "<script type=\"text/template\" id=\"miaoyan-ppt-options\">\($0)</script>\n"
+                        "<script type=\"text/template\" id=\"miaoyan-ppt-options\">\($0.replacingOccurrences(of: "</script", with: "<\\/script", options: .caseInsensitive))</script>\n"
                     } ?? ""
-                let markdownSlideBlock = """
-                          <section data-markdown>
-                            <script type="text/template">
-                                DOWN_RAW
-                              </script>
-                          </section>
-                    """
-                let templateWithSlides = template.replacingOccurrences(
-                    of: markdownSlideBlock,
-                    with: optionsBlock + deck.slidesHTML
-                )
-                return applyTemplateReplacements(templateWithSlides, replacements: replacements)
+                replacements[String(template[block])] = optionsBlock + deck.slidesHTML
+                return applyTemplateReplacements(template, replacements: replacements)
             }
             replacements["DOWN_RAW"] = prepareMarkdownForPPT(htmlString)
             return applyTemplateReplacements(template, replacements: replacements)
