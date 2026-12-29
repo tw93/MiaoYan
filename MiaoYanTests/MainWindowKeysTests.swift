@@ -475,7 +475,7 @@ final class MainWindowKeysTests: XCTestCase {
             XCTAssertTrue(vc.sessionMagicPPTMode)
             // Its page takes the main thread first; the hint came after 0.6s.
             RunLoop.main.run(until: Date().addingTimeInterval(1.5))
-            func words(_ view: NSView) -> [String] { view.subviews.flatMap { [($0 as? NSTextField)?.stringValue ?? ""] + words($0) } }
+            @MainActor func words(_ view: NSView) -> [String] { view.subviews.flatMap { [($0 as? NSTextField)?.stringValue ?? ""] + words($0) } }
             XCTAssertFalse(words(vc.view).contains(I18n.str("Press Esc to exit")))
 
             vc.sessionFullScreenMode = false
