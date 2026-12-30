@@ -19,7 +19,8 @@ body {
   margin: 0;
   background: var(--bg-color);
   font-family: var(--text-font);
-  overscroll-behavior: none;
+  /* Let vertical input reach the document when body has no scroll range. */
+  overscroll-behavior: none auto;
   -webkit-overflow-scrolling: touch;
   box-sizing: border-box;
   overflow-x: hidden;
