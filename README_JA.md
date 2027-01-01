@@ -18,8 +18,8 @@
 
 - **ローカルファースト**: ノートは選んだフォルダ内の Markdown ファイル、データ収集なし、デバイス間の同期は iCloud Drive や Nutstore で
 - **集中**: フォルダ、ノート一覧、エディタの3ペイン構成、ダークモード対応、プラグイン管理は不要
-- **ネイティブ**: Swift 6 製で Web ラッパーより軽量、2ペインプレビューは 60fps の双方向スクロール同期
-- **必要十分**: 双方向リンク、LaTeX 数式、Mermaid 図、バージョン履歴、自動整形、PPT プレゼンテーションを内蔵
+- **ネイティブ**: Swift 6 製で Web ラッパーより軽量、2ペインプレビューは 60fps の双方向スクロール同期、macOS Finder の Quick Look での `.md` プレビューも内蔵
+- **必要十分**: SQLite FTS5 全文検索（`#tag`、`todo:` フィルタ対応）、クイックオープン（`⇧⌘O`）、固定できる目次（`⌘5`）、双方向リンクとバックリンク、LaTeX 数式、Mermaid / PlantUML / Markmap 図、バージョン履歴のインライン差分、自動整形、PPT プレゼンテーション、ネイティブ S3 / Cloudflare R2 画像アップロード、Word（`.docx`）/ PDF / オフライン HTML / PNG 書き出し、Notion / Roam / Logseq / Bear インポートを内蔵
 - **どこでも**: iPhone と iPad 版は [App Store](https://apps.apple.com/app/miaoyan/id6759252269) にあり、Mac と一度のロック解除で共通、同じ iCloud Drive のフォルダを開くので、スマホやタブレットでも続きを書けて、ノートを画像として共有したり、ウィジェットや Siri、ショートカットから新規作成したりもできる
 
 ## インストール
@@ -44,12 +44,15 @@ MiaoYan は WebDAV やクラウドストレージのアカウントにログイ�
 curl -fsSL https://raw.githubusercontent.com/tw93/MiaoYan/main/scripts/install.sh | bash
 
 # 使い方
-miao open <タイトル|パス>    # ノートまたはフォルダを開く
-miao new <タイトル> [内容]   # 新規ノート作成
-miao search <キーワード>     # ターミナルでノート検索
-miao list [フォルダ]       # 最上位フォルダ、または指定フォルダの Markdown を一覧表示
-miao cat <タイトル|パス>     # ノート内容を表示
-miao update                 # CLI をアップデート
+miao list [フォルダ] [--json]       # 最上位フォルダ、または指定フォルダの Markdown を一覧表示
+miao search <キーワード> [--json]   # ノート検索（複数語・#tag・todo: 対応）
+miao tags [--json]                  # ライブラリ全体のタグ一覧
+miao todos [--json]                 # 未完了タスク（- [ ]）の一覧
+miao backlinks <タイトル> [--json]  # [[タイトル]] へのバックリンクを検索
+miao open <タイトル|パス>           # ノートまたはフォルダを開く
+miao cat <タイトル|パス>            # ノート内容を表示
+miao new <タイトル> [内容]          # 新規ノート作成
+miao update                         # CLI をアップデート
 ```
 
 ## 2ペイン編集・プレビューモード
@@ -63,8 +66,8 @@ miao update                 # CLI をアップデート
 - [MiaoYan の紹介](Resources/Initial/Introduction%20to%20MiaoYan.md) - 使い方とキーボードショートカット
 - [Markdown 構文ガイド](Resources/Initial/MiaoYan%20Markdown%20Syntax%20Guide.md) - 数式や図を含む構文リファレンス
 - [PPT プレゼンテーションモード](Resources/Initial/MiaoYan%20PPT.md) - `---` スライド区切りを使ったプレゼンテーションガイド
-- [MiaoYan Agent Skill](skills/miaoyan) - MiaoYan の構文、添付ファイル、PPT、CLI ワークフローをエージェントに学習させる
-- [MiaoYan Markdown Viewer（Chrome 拡張機能）](https://chromewebstore.google.com/detail/miaoyan-markdown-viewer-r/jfbhohfabjdpiinkigocnlgkhaopnaee) - ローカルの `.md` ファイルや Markdown の URL をオフラインで表示。[無料のオンライン Markdown ツール](https://miaoyan.app/tools/)もあります
+- [MiaoYan Agent Skill](skills/miaoyan) - MiaoYan の構文、検索、書き出し、添付ファイル、PPT、CLI ワークフローをエージェントに学習させる
+- [MiaoYan Markdown Viewer（Chrome 拡張機能）](https://chromewebstore.google.com/detail/miaoyan-markdown-viewer-r/jfbhohfabjdpiinkigocnlgkhaopnaee)（[Edge アドオン](https://microsoftedge.microsoft.com/addons/detail/miaoyan-markdown-viewer-/bpglhpjabingekgeidcdngbadjlijnki)）- ローカルの `.md` ファイルや Markdown の URL をオフラインで表示。[無料のオンライン Markdown ツール](https://miaoyan.app/tools/)もあります
 
 `npx skills add tw93/MiaoYan/skills/miaoyan -g` で公式 Skill をインストールできます。Claude Code では `/plugin install miaoyan --marketplace tw93/MiaoYan` でもインストールできます。
 

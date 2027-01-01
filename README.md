@@ -18,8 +18,8 @@
 
 - **Local-first**: Notes are Markdown files in a folder you choose, with no data collection, and iCloud Drive or Nutstore can sync them across devices
 - **Focused**: Folders, notes, and editor in three columns, with dark mode and no plugin system to maintain
-- **Native**: Built with Swift 6, lighter than web wrappers, with 60fps scroll sync in split preview
-- **Capable**: Wikilinks, LaTeX, Mermaid, version history, auto-formatting, and PPT presentations built in
+- **Native**: Built with Swift 6, lighter than web wrappers, with 60fps scroll sync in split preview and built-in macOS Finder Quick Look for `.md` files
+- **Capable**: SQLite FTS5 full-text search with `#tag` and `todo:` filters, Quick Open (`⇧⌘O`), docked table of contents (`⌘5`), wikilinks with backlinks, LaTeX, Mermaid/PlantUML/Markmap, version history with inline diff, auto-formatting, PPT presentations, native S3 / Cloudflare R2 image upload, Word (`.docx`) / PDF / offline HTML / PNG export, and Notion / Roam / Logseq / Bear import
 - **Portable**: The iPhone and iPad apps are on the [App Store](https://apps.apple.com/app/miaoyan/id6759252269), one unlock covers them and the Mac, and they open the same iCloud Drive folder, so you can keep writing on your phone and tablet, share a note as an image, or start one from a widget, Siri or Shortcuts
 
 ## Installation
@@ -44,12 +44,15 @@ MiaoYan does not sign in to WebDAV or cloud-drive accounts and only reads and wr
 curl -fsSL https://raw.githubusercontent.com/tw93/MiaoYan/main/scripts/install.sh | bash
 
 # Usage
-miao open <title|path>    # Open note or folder
-miao new <title> [text]   # Create new note
-miao search <query>       # Search notes in terminal
-miao list [folder]        # List top-level folders, or the Markdown files in a folder
-miao cat <title|path>     # Print note content
-miao update               # Update CLI
+miao list [folder] [--json]       # List top-level folders, or Markdown files in a folder
+miao search <query> [--json]      # Search notes (multi-word, #tag, todo:)
+miao tags [--json]                # List tags across the library
+miao todos [--json]               # List open tasks (- [ ]) across the library
+miao backlinks <title> [--json]   # Find notes linking to [[title]]
+miao open <title|path>            # Open note or folder in MiaoYan
+miao cat <title|path>             # Print note content
+miao new <title> [text]           # Create new note
+miao update                       # Update CLI
 ```
 
 ## Split Editor & Preview Mode
@@ -63,8 +66,8 @@ Edit and preview sit side by side. Press `⌘\` to toggle split mode, or open Se
 - [Introduction to MiaoYan](Resources/Initial/Introduction%20to%20MiaoYan.md) - Usage guide and keyboard shortcuts
 - [Markdown Syntax Guide](Resources/Initial/MiaoYan%20Markdown%20Syntax%20Guide.md) - Syntax reference with math and diagrams
 - [PPT Presentation Mode](Resources/Initial/MiaoYan%20PPT.md) - Guide to creating presentations with `---` slide separators
-- [MiaoYan Agent Skill](skills/miaoyan) - Teach your agent MiaoYan syntax, attachments, PPT patterns, and CLI workflows
-- [MiaoYan Markdown Viewer (Chrome Extension)](https://chromewebstore.google.com/detail/miaoyan-markdown-viewer-r/jfbhohfabjdpiinkigocnlgkhaopnaee) - Offline Chrome extension for local `.md` files and raw Markdown URLs, plus [free online Markdown tools](https://miaoyan.app/tools/)
+- [MiaoYan Agent Skill](skills/miaoyan) - Teach your agent MiaoYan syntax, search, exports, attachments, PPT patterns, and CLI workflows
+- [MiaoYan Markdown Viewer](https://chromewebstore.google.com/detail/miaoyan-markdown-viewer-r/jfbhohfabjdpiinkigocnlgkhaopnaee) ([Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/miaoyan-markdown-viewer-/bpglhpjabingekgeidcdngbadjlijnki)) - Offline browser extension for local `.md` files and raw Markdown URLs, plus [free online Markdown tools](https://miaoyan.app/tools/)
 
 Install the official skill with `npx skills add tw93/MiaoYan/skills/miaoyan -g`, or in Claude Code with `/plugin install miaoyan --marketplace tw93/MiaoYan`.
 

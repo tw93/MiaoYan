@@ -17,8 +17,8 @@
 
 - **纯本地**：笔记就是你选定文件夹里的 Markdown 文件，不收集数据，要跨设备就交给 iCloud 云盘或坚果云同步
 - **专注**：文件夹、笔记列表和编辑器分成三栏，带深色模式，不用维护插件
-- **原生**：Swift 6 开发，比网页套壳更轻，分栏预览支持 60fps 双向滚动同步
-- **称手**：双链、LaTeX 公式、Mermaid 图表、版本历史、自动排版和 PPT 演示都内置
+- **原生**：Swift 6 开发，比网页套壳更轻，分栏预览支持 60fps 双向滚动同步，内置 macOS 访达 Quick Look 空格预览 `.md`
+- **称手**：内置 SQLite FTS5 全文检索（支持 `#tag`、`todo:` 筛选）、快速打开（`⇧⌘O`）、可停靠目录（`⌘5`）、双链与反向链接、LaTeX 公式、Mermaid / PlantUML / Markmap 图表、版本历史行内对比、自动排版、PPT 演示、原生 S3 / Cloudflare R2 图床上传、Word（`.docx`）/ PDF / 离线 HTML / PNG 导出，以及 Notion / Roam / Logseq / Bear 导入
 - **随身**：iPhone 和 iPad 版在 [App Store](https://apps.apple.com/cn/app/miaoyan/id6759252269) 上，和 Mac 一次解锁通用，打开同一个 iCloud 云盘笔记文件夹，在手机和平板上也能接着写，还能把笔记分享成图片，用小组件、Siri 和快捷指令新建笔记
 
 ## 安装使用
@@ -43,12 +43,15 @@ Mac 开源版也可以用 Homebrew（`brew install --cask miaoyan`）安装，�
 curl -fsSL https://raw.githubusercontent.com/tw93/MiaoYan/main/scripts/install.sh | bash
 
 # 使用
-miao open <标题|路径>    # 打开笔记或文件夹
-miao new <标题> [内容]   # 创建新笔记
-miao search <关键词>     # 在终端搜索笔记
-miao list [目录]       # 列出一级目录，或列出指定目录下的 Markdown
-miao cat <标题|路径>     # 输出笔记内容
-miao update             # 更新 CLI
+miao list [目录] [--json]         # 列出一级目录，或列出指定目录下的 Markdown
+miao search <关键词> [--json]     # 搜索笔记（支持多词、#tag、todo:）
+miao tags [--json]                # 列出笔记库中的全部标签
+miao todos [--json]               # 列出未完成待办（- [ ]）
+miao backlinks <标题> [--json]    # 查找链接到 [[标题]] 的反向链接
+miao open <标题|路径>             # 在妙言中打开笔记或文件夹
+miao cat <标题|路径>              # 输出笔记内容
+miao new <标题> [内容]            # 创建新笔记
+miao update                       # 更新 CLI
 ```
 
 ## 分栏编辑预览模式
@@ -62,8 +65,8 @@ miao update             # 更新 CLI
 - [介绍妙言](Resources/Initial/介绍妙言.md) - 使用说明和快捷键
 - [Markdown 语法指南](Resources/Initial/妙言%20Markdown%20语法指南.md) - 语法演示，含数学公式和图表
 - [PPT 演示模式](Resources/Initial/妙言%20PPT.md) - 使用 `---` 分隔幻灯片的演示指南
-- [妙言 Agent Skill](skills/miaoyan) - 让 Agent 掌握妙言语法、附件、PPT 与 CLI 使用方式
-- [妙言 Markdown 预览（Chrome 扩展）](https://chromewebstore.google.com/detail/miaoyan-markdown-viewer-r/jfbhohfabjdpiinkigocnlgkhaopnaee) - 浏览器本地离线预览 `.md` 文件与在线 Markdown 原文，以及[免费在线 Markdown 工具箱](https://miaoyan.app/zh/tools/)
+- [妙言 Agent Skill](skills/miaoyan) - 让 Agent 掌握妙言语法、检索、导出、附件、PPT 与 CLI 使用方式
+- [妙言 Markdown 预览（Chrome 扩展）](https://chromewebstore.google.com/detail/miaoyan-markdown-viewer-r/jfbhohfabjdpiinkigocnlgkhaopnaee)（[Edge 扩展](https://microsoftedge.microsoft.com/addons/detail/miaoyan-markdown-viewer-/bpglhpjabingekgeidcdngbadjlijnki)）- 浏览器本地离线预览 `.md` 文件与在线 Markdown 原文，以及[免费在线 Markdown 工具箱](https://miaoyan.app/zh/tools/)
 
 运行 `npx skills add tw93/MiaoYan/skills/miaoyan -g` 安装官方 Skill，在 Claude Code 里也可以用 `/plugin install miaoyan --marketplace tw93/MiaoYan` 安装。
 

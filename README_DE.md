@@ -18,8 +18,8 @@
 
 - **Lokal zuerst**: Notizen sind Markdown-Dateien in einem Ordner deiner Wahl, ohne Datenerfassung; den Abgleich zwischen Geräten übernimmt iCloud Drive oder Nutstore
 - **Fokussiert**: Ordner, Notizen und Editor in drei Spalten, mit Dark Mode und ohne Plugin-System, das gepflegt werden muss
-- **Nativ**: Mit Swift 6 gebaut, leichter als Web-Wrapper, geteilte Vorschau mit 60fps-Bildlaufsynchronisation
-- **Gut ausgestattet**: Wikilinks, LaTeX, Mermaid, Versionsverlauf, automatische Formatierung und PPT-Präsentationen integriert
+- **Nativ**: Mit Swift 6 gebaut, leichter als Web-Wrapper, geteilte Vorschau mit 60fps-Bildlaufsynchronisation und integrierter macOS-Finder-Übersicht (Quick Look) für `.md`-Dateien
+- **Gut ausgestattet**: SQLite-FTS5-Volltextsuche mit `#tag`- und `todo:`-Filtern, Schnellöffnung (`⇧⌘O`), andockbares Inhaltsverzeichnis (`⌘5`), Wikilinks mit Backlinks, LaTeX, Mermaid/PlantUML/Markmap, Versionsverlauf mit Inline-Diff, automatische Formatierung, PPT-Präsentationen, nativer S3-/Cloudflare-R2-Bildupload, Word-(`.docx`), PDF-, Offline-HTML- und PNG-Export sowie Import aus Notion, Roam, Logseq und Bear
 - **Unterwegs**: Die Apps für iPhone und iPad gibt es im [App Store](https://apps.apple.com/app/miaoyan/id6759252269), eine Freischaltung gilt auch für den Mac, und alle öffnen denselben Ordner in iCloud Drive, sodass du auf Handy und Tablet weiterschreiben, Notizen als Bild teilen und neue per Widget, Siri oder Kurzbefehl anlegen kannst
 
 ## Installation
@@ -44,12 +44,15 @@ MiaoYan meldet sich nicht bei WebDAV oder Cloud-Diensten an; es liest und schrei
 curl -fsSL https://raw.githubusercontent.com/tw93/MiaoYan/main/scripts/install.sh | bash
 
 # Verwendung
-miao open <Titel|Pfad>    # Notiz oder Ordner öffnen
-miao new <Titel> [Text]   # Neue Notiz erstellen
-miao search <Suchbegriff> # Notizen im Terminal durchsuchen
-miao list [Ordner]        # Ordner der obersten Ebene oder Markdown-Dateien eines Ordners auflisten
-miao cat <Titel|Pfad>     # Notizinhalt ausgeben
-miao update               # CLI aktualisieren
+miao list [Ordner] [--json]       # Ordner der obersten Ebene oder Markdown-Dateien auflisten
+miao search <Suchbegriff> [--json] # Notizen durchsuchen (Mehrwort, #tag, todo:)
+miao tags [--json]                # Alle Tags der Bibliothek auflisten
+miao todos [--json]               # Offene Aufgaben (- [ ]) auflisten
+miao backlinks <Titel> [--json]   # Notizen mit Links auf [[Titel]] finden
+miao open <Titel|Pfad>            # Notiz oder Ordner öffnen
+miao cat <Titel|Pfad>             # Notizinhalt ausgeben
+miao new <Titel> [Text]           # Neue Notiz erstellen
+miao update                       # CLI aktualisieren
 ```
 
 ## Geteilte Ansicht (Editor & Vorschau)
@@ -63,8 +66,8 @@ Editor und Vorschau stehen nebeneinander. Drücke `⌘\`, um die geteilte Ansich
 - [Einführung in MiaoYan](Resources/Initial/Introduction%20to%20MiaoYan.md) - Bedienungsanleitung und Tastenkürzel
 - [Markdown-Syntaxanleitung](Resources/Initial/MiaoYan%20Markdown%20Syntax%20Guide.md) - Syntaxübersicht mit Formeln und Diagrammen
 - [PPT-Präsentationsmodus](Resources/Initial/MiaoYan%20PPT.md) - Anleitung zur Folienerstellung mit `---`-Trennlinien
-- [MiaoYan Agent Skill](skills/miaoyan) - Bringt KI-Agenten MiaoYan-Syntax, Anhänge, PPT-Strukturen und CLI-Abläufe bei
-- [MiaoYan Markdown Viewer (Chrome-Erweiterung)](https://chromewebstore.google.com/detail/miaoyan-markdown-viewer-r/jfbhohfabjdpiinkigocnlgkhaopnaee) - Offline-Vorschau für lokale `.md`-Dateien und Markdown-URLs, dazu [kostenlose Online-Tools für Markdown](https://miaoyan.app/tools/)
+- [MiaoYan Agent Skill](skills/miaoyan) - Bringt KI-Agenten MiaoYan-Syntax, Suche, Export, Anhänge, PPT-Strukturen und CLI-Abläufe bei
+- [MiaoYan Markdown Viewer (Chrome-Erweiterung)](https://chromewebstore.google.com/detail/miaoyan-markdown-viewer-r/jfbhohfabjdpiinkigocnlgkhaopnaee) ([Edge-Add-ons](https://microsoftedge.microsoft.com/addons/detail/miaoyan-markdown-viewer-/bpglhpjabingekgeidcdngbadjlijnki)) - Offline-Vorschau für lokale `.md`-Dateien und Markdown-URLs, dazu [kostenlose Online-Tools für Markdown](https://miaoyan.app/tools/)
 
 Installiere den offiziellen Skill mit `npx skills add tw93/MiaoYan/skills/miaoyan -g`, in Claude Code auch mit `/plugin install miaoyan --marketplace tw93/MiaoYan`.
 

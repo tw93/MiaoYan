@@ -18,8 +18,8 @@
 
 - **로컬 우선**: 노트는 직접 고른 폴더 안의 마크다운 파일, 데이터 수집 없음, 기기 간 동기화는 iCloud Drive나 Nutstore로
 - **집중**: 폴더, 노트 목록, 편집기로 나뉜 3단 구성, 다크 모드 지원, 관리할 플러그인 시스템 없음
-- **네이티브**: Swift 6으로 만들어 웹 래퍼보다 가볍고, 분할 미리보기는 60fps 양방향 스크롤 동기화
-- **충분한 기능**: 양방향 링크, LaTeX 수식, Mermaid 다이어그램, 버전 기록, 자동 서식, PPT 프레젠테이션 내장
+- **네이티브**: Swift 6으로 만들어 웹 래퍼보다 가볍고, 분할 미리보기는 60fps 양방향 스크롤 동기화, macOS Finder에서 `.md` 파일을 바로 보는 Quick Look 미리보기 내장
+- **충분한 기능**: `#tag` 및 `todo:` 필터를 지원하는 SQLite FTS5 전문 검색, 빠른 열기(`⇧⌘O`), 고정형 목차(`⌘5`), 양방향 링크와 백링크, LaTeX 수식, Mermaid / PlantUML / Markmap 다이어그램, 인라인 변경점 표시가 포함된 버전 기록, 자동 서식, PPT 프레젠테이션, 네이티브 S3 / Cloudflare R2 이미지 업로드, Word(`.docx`) / PDF / 오프라인 HTML / PNG 내보내기, Notion / Roam / Logseq / Bear 가져오기 내장
 - **어디서나**: iPhone과 iPad 버전은 [App Store](https://apps.apple.com/app/miaoyan/id6759252269)에 있고, Mac과 한 번 잠금 해제로 함께 쓰며, 같은 iCloud Drive 폴더를 열어 휴대폰과 태블릿에서도 이어서 쓸 수 있고, 노트를 이미지로 공유하거나 위젯, Siri, 단축어로 새 노트를 만들 수도 있음
 
 ## 설치
@@ -44,12 +44,15 @@ MiaoYan은 WebDAV나 클라우드 계정에 로그인하지 않고 지정된 마
 curl -fsSL https://raw.githubusercontent.com/tw93/MiaoYan/main/scripts/install.sh | bash
 
 # 사용법
-miao open <제목|경로>     # 노트 또는 폴더 열기
-miao new <제목> [내용]    # 새 노트 생성
-miao search <검색어>      # 터미널에서 노트 검색
-miao list [폴더]        # 최상위 폴더 또는 폴더 내 마크다운 목록
-miao cat <제목|경로>      # 노트 내용 출력
-miao update              # CLI 업데이트
+miao list [폴더] [--json]           # 최상위 폴더 또는 폴더 내 마크다운 목록
+miao search <검색어> [--json]       # 노트 검색 (다중 단어, #tag, todo: 지원)
+miao tags [--json]                  # 라이브러리 전체 태그 목록
+miao todos [--json]                 # 미완료 할 일(- [ ]) 목록
+miao backlinks <제목> [--json]      # [[제목]]을 참조하는 백링크 검색
+miao open <제목|경로>               # 노트 또는 폴더 열기
+miao cat <제목|경로>                # 노트 내용 출력
+miao new <제목> [내용]              # 새 노트 생성
+miao update                         # CLI 업데이트
 ```
 
 ## 분할 편집 및 미리보기 모드
@@ -63,8 +66,8 @@ miao update              # CLI 업데이트
 - [MiaoYan 소개](Resources/Initial/Introduction%20to%20MiaoYan.md) - 사용 가이드와 단축키
 - [마크다운 문법 가이드](Resources/Initial/MiaoYan%20Markdown%20Syntax%20Guide.md) - 수식과 다이어그램을 포함한 문법 레퍼런스
 - [PPT 프레젠테이션 모드](Resources/Initial/MiaoYan%20PPT.md) - `---` 슬라이드 구분선을 활용한 발표 가이드
-- [MiaoYan Agent Skill](skills/miaoyan) - 에이전트에게 MiaoYan 문법, 첨부파일, PPT 및 CLI 워크플로 학습
-- [MiaoYan Markdown Viewer(Chrome 확장 프로그램)](https://chromewebstore.google.com/detail/miaoyan-markdown-viewer-r/jfbhohfabjdpiinkigocnlgkhaopnaee) - 로컬 `.md` 파일과 Markdown 원문 URL을 오프라인으로 미리보기, [무료 온라인 Markdown 도구](https://miaoyan.app/tools/)도 제공
+- [MiaoYan Agent Skill](skills/miaoyan) - 에이전트에게 MiaoYan 문법, 검색, 내보내기, 첨부파일, PPT 및 CLI 워크플로 학습
+- [MiaoYan Markdown Viewer(Chrome 확장 프로그램)](https://chromewebstore.google.com/detail/miaoyan-markdown-viewer-r/jfbhohfabjdpiinkigocnlgkhaopnaee)([Edge 추가 기능](https://microsoftedge.microsoft.com/addons/detail/miaoyan-markdown-viewer-/bpglhpjabingekgeidcdngbadjlijnki)) - 로컬 `.md` 파일과 Markdown 원문 URL을 오프라인으로 미리보기, [무료 온라인 Markdown 도구](https://miaoyan.app/tools/)도 제공
 
 `npx skills add tw93/MiaoYan/skills/miaoyan -g` 명령어로 공식 Skill을 설치할 수 있습니다. Claude Code에서는 `/plugin install miaoyan --marketplace tw93/MiaoYan`으로도 설치할 수 있습니다.
 
