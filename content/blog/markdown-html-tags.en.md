@@ -100,7 +100,7 @@ The same renderer and the same script policy apply to slides and to PDF and HTML
 - **The tag appears as text.** A tagfilter renderer replaced the `<`. Use a tag outside the list of nine.
 - **The tag disappears but the text stays.** A sanitizer, as on GitHub, removed it. Switch to a tag the target keeps.
 - **The style is gone.** Inline styles are removed on GitHub. Use `<mark>`, `<ins>` or `align` instead.
-- **It works in MiaoYan and nowhere else.** The preview keeps tags and attributes that GitHub removes. Check the file where readers will see it.
+- **It works in MiaoYan and nowhere else.** The preview keeps tags and attributes that GitHub removes. Check the file where readers will see it, or test the rendered markup directly in the browser with [Markdown to HTML](/tools/markdown-to-html/).
 
 ## FAQ
 

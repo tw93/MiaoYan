@@ -1,5 +1,15 @@
 If you want to leave Bear but keep writing Markdown on a Mac, the move is to export your notes as `.md` files and open the folder in an editor that reads plain files. MiaoYan does this: folders are your categories, every note is a file, and an iCloud Drive folder carries the notes to iPhone and iPad. Bear organizes around a sidebar tag tree across the whole library, whereas MiaoYan uses folders as its main structure and indexes `#tags` for search filters, so a library built entirely on nested tag trees still benefits from a folder plan before you move.
 
+## Bear vs MiaoYan at a glance
+
+| Feature | Bear | MiaoYan |
+| --- | --- | --- |
+| Storage | SQLite database inside app container | Plain `.md`, `.markdown` and `.txt` files in any Finder folder |
+| Price | Free local tier; Pro subscription ($3.99/mo or $39.99/yr) for sync & DOCX/PDF export | Free MIT open-source Mac app ([GitHub](https://github.com/tw93/MiaoYan) / Homebrew); [App Store](https://apps.apple.com/app/id6759252269) free to read and try 5 notes, then $12.99 USD (¥88 CNY) once for Mac, iPhone and iPad |
+| Sync | CloudKit (Bear Pro required) | Your own iCloud Drive, Nutstore, Dropbox or git folder, with Apple Handoff across Mac, iPhone and iPad |
+| Diagrams & math | MathJax math and Mermaid | Bundled offline KaTeX 0.16.47 (`mhchem`) and Mermaid, plus Markmap, PlantUML and `---` PPT slides |
+| Import & portability | Export via menu (`.md`, `.textbundle`, `.bear2bk`) | Open any folder directly; native `.bear2bk`, `.textpack` and `.textbundle` import on Mac (V4.19+), plus [browser Markdown cleaner](/tools/notes-to-markdown/) |
+
 ## What Bear does well
 
 Bear's own FAQ describes tags as working like hashtags: type `#tag` anywhere in a note, put as many tags on a note as you like, wrap a phrase in pound signs for a multi-word tag (`#vacation plans#`), and nest them with a slash (`#recipes/italian`). Click a tag in the sidebar and you see every note that contains it. That is a different model from folders, because one note can sit under several tags at once.
@@ -27,7 +37,7 @@ Bear's export page does not say how attachments are laid out for each format, so
 
 ## Move them into MiaoYan
 
-MiaoYan reads a folder of `.md`, `.markdown` or `.txt` files, so the import is a folder choice.
+MiaoYan reads a folder of `.md`, `.markdown` or `.txt` files, so the import is a folder choice. On Mac (V4.19 and later), File > Import also imports Bear `.bear2bk` backups and `.textbundle` / `.textpack` packages directly while preserving attachments and timestamps; if you also have notes from Notion, Roam or Obsidian to normalize in the browser first, use the [Roam & Notion to Markdown cleaner](/tools/notes-to-markdown/).
 
 1. Copy the export folder to where you want the library, for example a `MiaoYan` folder in iCloud Drive.
 2. Open Settings with ⌘, and find "Note Location".

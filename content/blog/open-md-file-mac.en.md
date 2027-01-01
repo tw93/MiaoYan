@@ -25,7 +25,7 @@ The second is the extension. Under TextEdit > Settings > Open and Save there is 
 
 ## Quick Look from the Finder
 
-Select the file and press the Space bar. Apple's guide describes Quick Look as a way to see what a file contains without opening it, and it works for items in Finder windows, on the desktop, in Mail and in Messages. On its own, macOS shows raw Markdown text. Since V4.14.0, MiaoYan includes a native Finder Quick Look extension, so pressing Space renders headings, tables, task lists, GitHub Alerts and highlighted code in MiaoYan's warm paper or dark theme right inside Finder. It is still a preview, not an editor, so use it to find the right file and then open that file in a real app.
+Select the file and press the Space bar. Apple's guide describes Quick Look as a way to see what a file contains without opening it, and it works for items in Finder windows, on the desktop, in Mail and in Messages. On its own, macOS shows raw Markdown text. Since V4.14.0, [MiaoYan](https://apps.apple.com/app/id6759252269) (free MIT open source on [GitHub](https://github.com/tw93/MiaoYan) or `brew install --cask miaoyan`) includes a native Finder Quick Look extension, so pressing Space renders headings, tables, task lists, GitHub Alerts and highlighted code in warm paper or dark theme right inside Finder (see [macOS Finder Quick Look for Markdown](/blog/finder-quick-look-markdown-mac/) for setup and troubleshooting). It is still a preview, not an editor, so use it to find the right file and then open that file in a real app.
 
 ## Make one app the default
 
@@ -43,7 +43,7 @@ Three options cover most cases.
 
 - **VS Code.** Visual Studio Code supports Markdown out of the box. Its documentation describes a command to toggle between the code and the preview, and Markdown: Open Preview to the Side, which shows both next to each other and updates as you type. It is the right pick if you already work in a code editor.
 - **A Markdown app.** An app built for notes shows the rendered result alongside the source. MiaoYan is one, and [Choosing a Markdown editor for Mac](/blog/markdown-editor-for-mac/) compares it with Typora, Obsidian and VS Code.
-- **A browser.** For a quick look with no editor installed, drop the file into MiaoYan's [Markdown viewer](/tools/markdown-viewer/). It shows the file in MiaoYan's preview styling, reads it in your browser without uploading it, and can save it as a PDF. If you open local `.md` files or raw GitHub Markdown links in Chrome, Edge, Arc or Brave often, the offline [MiaoYan Markdown Viewer Chrome extension](https://chromewebstore.google.com/detail/miaoyan-markdown-viewer-r/jfbhohfabjdpiinkigocnlgkhaopnaee) renders them directly in the tab with Mermaid, KaTeX and Markmap built in.
+- **A browser.** For a quick look with no editor installed, drop the file into MiaoYan's [Markdown viewer](/tools/markdown-viewer/). It shows the file in MiaoYan's preview styling, reads it in your browser without uploading it, and can save it as a PDF. If you open local `.md` files or raw GitHub Markdown links in Chrome, Edge, Arc or Brave often, the offline MiaoYan Markdown Viewer extension ([Chrome Web Store](https://chromewebstore.google.com/detail/miaoyan-markdown-viewer-r/jfbhohfabjdpiinkigocnlgkhaopnaee) or [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/miaoyan-markdown-viewer-/bpglhpjabingekgeidcdngbadjlijnki)) renders them directly in the tab with Mermaid, KaTeX and Markmap built in.
 
 ## How MiaoYan opens .md files
 

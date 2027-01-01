@@ -1,5 +1,15 @@
 想离开 Bear 又继续在 Mac 上写 Markdown，做法是先把笔记导出成 `.md` 文件，再用一个直接读普通文件的编辑器打开那个文件夹，妙言就是这样一个选择。文件夹就是分类，每篇笔记就是一个文件，把文件夹放在 iCloud Drive 里，iPhone 和 iPad 上也能打开同一份。取舍也要说在前面，Bear 靠侧边栏标签树跨整个资料库组织笔记，妙言侧栏只按文件夹分层，正文里的 `#标签` 主要用于搜索框筛选，如果笔记完全靠多层标签树管理，搬之前最好先规划一下顶层文件夹。
 
+## Bear 与妙言核心对比
+
+| 对比项 | Bear | 妙言（MiaoYan） |
+| --- | --- | --- |
+| 存储方式 | 应用容器内的 SQLite 数据库 | 任意访达文件夹里的普通 `.md`、`.markdown`、`.txt` 文件 |
+| 价格与授权 | 免费版仅本地使用；Pro 订阅（$3.99/月或 $39.99/年）解锁同步与导出 | Mac 版在 [GitHub](https://github.com/tw93/MiaoYan) 与 Homebrew 按 MIT 开源免费；[App Store](https://apps.apple.com/app/id6759252269) 可免费阅读并试写 5 篇，¥88（$12.99）一次买断通用 Mac、iPhone 与 iPad |
+| 跨设备同步 | CloudKit（需 Bear Pro） | 交给 iCloud 云盘、坚果云、Dropbox 或 git，支持 Mac、iPhone、iPad 接力（Handoff） |
+| 公式与图表 | MathJax 公式与 Mermaid | 离线内置 KaTeX 0.16.47（含 `mhchem`）与 Mermaid，Mac 另支持 Markmap、PlantUML 与 `---` PPT 演示 |
+| 迁移与导入 | 需通过菜单导出（`.md`、`.textbundle`、`.bear2bk`） | 直接打开文件夹；Mac 版 V4.19 起支持直接导入 `.bear2bk`、`.textpack` 与 `.textbundle`，也可用在线 [笔记转标准 Markdown 工具](/zh/tools/notes-to-markdown/) 批量清理 |
+
 ## Bear 擅长什么
 
 Bear 官方 FAQ 把标签比作话题标签，在笔记任何位置输入 `#tag` 就行，一篇笔记可以带任意多个标签，多个词的标签用一对井号包起来（`#vacation plans#`），用斜杠做嵌套（`#recipes/italian`），在侧边栏点一个标签，就能看到所有包含它的笔记。这和文件夹不是一个模型，因为一篇笔记可以同时挂在好几个标签下。
@@ -27,7 +37,7 @@ Bear 的导出页没有说每种格式下附件怎么放，所以导出后挑一
 
 ## 搬进妙言
 
-妙言读的是一个装着 `.md`、`.markdown` 或 `.txt` 的文件夹，所以导入就是选文件夹。
+妙言读的是一个装着 `.md`、`.markdown` 或 `.txt` 的文件夹，所以导入就是选文件夹。Mac 版从 V4.19 起，还可以通过「文件 > 导入」直接导入 Bear 的 `.bear2bk` 备份包以及 `.textbundle` / `.textpack` 包，自动保留附件和修改时间；如果同时要清理来自 Notion、Roam 或 Obsidian 的旧笔记，可以先用网页端的 [笔记转标准 Markdown 清理工具](/zh/tools/notes-to-markdown/)。
 
 1. 把导出的文件夹复制到你想放资料库的地方，比如 iCloud Drive 里的 `MiaoYan` 文件夹。
 2. 按 ⌘, 打开设置，找到笔记位置。

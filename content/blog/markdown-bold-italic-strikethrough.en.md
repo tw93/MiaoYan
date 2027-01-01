@@ -71,7 +71,7 @@ To catch the closing-side failure across a folder before you publish, search for
 grep -rnE '[：；，。！？、）」』”.,:;!?)]\*\*[^[:space:]*：；，。！？、）」』”.,:;!?)]' --include='*.md' .
 ```
 
-Run on the failing and working examples in the table above plus `**注意**：这样可以`, `**注意：** 这样可以` and `（**括号**）继续`, it listed exactly the four lines cmark-gfm left as literal asterisks. It does not see the opening side, so a line it misses can still fail.
+Run on the failing and working examples in the table above plus `**注意**：这样可以`, `**注意：** 这样可以` and `（**括号**）继续`, it listed exactly the four lines cmark-gfm left as literal asterisks. It does not see the opening side, so a line it misses can still fail. To tidy mixed Chinese-English spacing and punctuation before checking emphasis, run the draft through the browser [Chinese Typography Cleaner](/tools/chinese-typography-cleaner/); to practice emphasis and core Markdown syntax step by step, try [Learn Markdown](/learn/).
 
 ## FAQ
 

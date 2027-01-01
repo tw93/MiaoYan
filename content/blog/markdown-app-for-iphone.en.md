@@ -40,7 +40,7 @@ Editing plain files across devices eventually causes a race if you type on a pla
 | Obsidian Mobile | Plain `.md` vault | iCloud Drive or paid Obsidian Sync | Community plugins, graph view, desktop vault parity | Slower startup if iCloud evicts `.obsidian` plugin files |
 | Bear | SQLite database | CloudKit (Bear Pro subscription) | Fast single-pane styling, nested `#tag` tree, Apple Watch app | Notes are not loose `.md` files in Finder or Files |
 
-Pick Bear if an Apple Watch app and sidebar tag trees outweigh loose files. Pick Obsidian Mobile if you rely on community plugins, Taio for scripted text workflows, or iA Writer for long essays pushed straight to Ghost or WordPress. MiaoYan fits when you want one plain-file library shared with your Mac, built to read like a book and edit on double tap, available on the [App Store](https://apps.apple.com/app/id6759252269) alongside the MIT Mac repo on [GitHub](https://github.com/tw93/MiaoYan).
+Pick Bear if an Apple Watch app and sidebar tag trees outweigh loose files. Pick Obsidian Mobile if you rely on community plugins, Taio for scripted text workflows, or iA Writer for long essays pushed straight to Ghost or WordPress. MiaoYan fits when you want one plain-file library shared with your Mac (see [Choosing a Markdown editor for Mac](/blog/markdown-editor-for-mac/)), built to read like a book and edit on double tap, available on the [App Store](https://apps.apple.com/app/id6759252269) alongside the MIT Mac repo on [GitHub](https://github.com/tw93/MiaoYan). To preview MiaoYan's phone-width long-image layout in a browser first, try [Markdown to Image](/tools/markdown-to-image/).
 
 ## FAQ
 

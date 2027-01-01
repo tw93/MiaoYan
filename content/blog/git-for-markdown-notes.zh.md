@@ -104,7 +104,7 @@ fi
 
 你边想边删改草稿的那一两个小时里，根本顾不上手敲 `git commit`。妙言会在后台按约五分钟一次的编辑间隔以及每次切换笔记的时机，自动在 `~/Library/Application Support/com.tw93.miaoyan/Versions/` 下为单篇笔记保留最多 20 个快照（从 V4.12.0 起整个资料库快照总量控制在 200 MB 以内），列表里直接标出 `+N -M` 增删行数，点开后新增行标绿、改写行标黄。由于快照存在应用支持目录而不是笔记文件夹里，它半点不会弄脏 `git status`，刚删错一段话按 `⇧⌘H` 秒级就能找回来；完整机制见 [Markdown 笔记的版本历史怎么用](/zh/blog/markdown-note-version-history/)。
 
-等一篇文章定稿或一周复盘结束，再跑一次 Git 提交，把超过 20 版以外的长期里程碑、`i/` 目录下的配图以及异地容灾备份稳稳落盘。而且当你在终端执行 `git switch` 切分支或 `git pull` 拉下新文件时，妙言的文件监听会立刻刷新侧栏与笔记列表，不需要重启应用。
+等一篇文章定稿或一周复盘结束，再跑一次 Git 提交，把超过 20 版以外的长期里程碑、`i/` 目录下的配图以及异地容灾备份稳稳落盘。而且当你在终端执行 `git switch` 切分支或 `git pull` 拉下新文件时，妙言的文件监听会立刻刷新侧栏与笔记列表，不需要重启应用。如果手边没有终端、想快速比对两份文稿的逐字差异，可以直接贴进网页端 [Markdown 文本对比](/zh/tools/markdown-diff/)。
 
 妙言可在 [App Store](https://apps.apple.com/app/id6759252269) 一次购买同时用于 Mac、iPhone 和 iPad，Mac 版源码在 [GitHub](https://github.com/tw93/MiaoYan) 开源。
 

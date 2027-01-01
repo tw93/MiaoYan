@@ -468,6 +468,13 @@ def card_html(p, lang):
 
 
 MIAOYAN = {"@type": "SoftwareApplication", "name": "MiaoYan", "url": SITE + "/"}
+PUBLISHER = {
+    "@type": "Organization",
+    "@id": SITE + "/#organization",
+    "name": "MiaoYan",
+    "url": SITE + "/",
+    "logo": {"@type": "ImageObject", "url": SITE + "/assets/icon-180.png"},
+}
 # A syntax guide is about the syntax and only mentions the app.
 TOPICS = (
     (("mermaid-",), "Mermaid", "https://mermaid.js.org/"),
@@ -510,6 +517,7 @@ def post_page(p, lang, posts):
         "timeRequired": f"PT{n}M",
         "articleSection": label,
         "author": AUTHOR,
+        "publisher": PUBLISHER,
         "isPartOf": {"@id": SITE + route(lang) + "#blog"},
         **subject(slug),
     }
@@ -658,7 +666,7 @@ def llms_block(posts, compact=True):
         lines = [
             "## Blog",
             "",
-            f"Selected guides on the blog (English at {SITE}{route('en')}, Chinese at {SITE}{route('zh')}). Full index of all {len(posts)} bilingual guides: {SITE}/llms-full.txt",
+            f"Selected guides on the blog ([English blog]({SITE}{route('en')}), [Chinese blog]({SITE}{route('zh')})). See the [full index of all {len(posts)} bilingual guides]({SITE}/llms-full.txt).",
             "",
         ]
         lines += [
@@ -670,7 +678,7 @@ def llms_block(posts, compact=True):
     lines = [
         "## Blog",
         "",
-        f"Complete index of all {len(posts)} guides. English posts are at {SITE}{route('en')} and Chinese ones at {SITE}{route('zh')}.",
+        f"Complete index of all {len(posts)} guides ([English blog]({SITE}{route('en')}), [Chinese blog]({SITE}{route('zh')})).",
         "",
     ]
     for lang in LANGS:
@@ -690,7 +698,22 @@ def outputs(posts):
     files[ROOT / "sitemap.xml"] = replace_block((ROOT / "sitemap.xml").read_text(encoding="utf-8"), sitemap_block(posts), "sitemap.xml")
     llms_src = (ROOT / "llms.txt").read_text(encoding="utf-8")
     files[ROOT / "llms.txt"] = replace_block(llms_src, llms_block(posts, compact=True), "llms.txt")
-    files[ROOT / "llms-full.txt"] = replace_block(llms_src, llms_block(posts, compact=False), "llms-full.txt")
+    # Derive llms-full.txt preamble from llms.txt while preserving its full bilingual
+    # <!-- tools:start --> block written by scripts/build-tools.py.
+    full_base = llms_src
+    full_path = ROOT / "llms-full.txt"
+    if full_path.is_file():
+        existing_full = full_path.read_text(encoding="utf-8")
+        m_tools = re.search(r"<!-- tools:start -->.*?<!-- tools:end -->", existing_full, re.S)
+        if m_tools:
+            full_base = re.sub(
+                r"<!-- tools:start -->.*?<!-- tools:end -->",
+                lambda _: m_tools.group(0),
+                full_base,
+                count=1,
+                flags=re.S,
+            )
+    files[full_path] = replace_block(full_base, llms_block(posts, compact=False), "llms-full.txt")
     return files
 
 

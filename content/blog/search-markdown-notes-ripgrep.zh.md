@@ -82,13 +82,13 @@ hit=$(rg --line-number --no-heading --color=always -S -t md -g '!Trash/**' '' ~/
 [ -n "$hit" ] && open -a MiaoYan "${hit%%:*}"
 ```
 
-如果电脑上已经装了 `miao` 命令行（安装和子命令说明见[在终端里使用 Markdown 笔记：miao 命令行](/zh/blog/markdown-notes-from-terminal/)），日常搜固定词组直接跑 `miao search "关键词"` 更省事，它底层就是调用 `rg -n --no-heading --color never -F --glob "*.md" --glob "!**/Trash/**"`，自动读取你的笔记库路径并输出相对路径，写成 `miao open "$(miao search '季度复盘' | head -1 | cut -d: -f1)"` 就能直接跳进妙言打开第一条命中笔记。
+如果电脑上已经装了 `miao` 命令行（安装和子命令说明见[在终端里使用 Markdown 笔记：miao 命令行](/zh/blog/markdown-notes-from-terminal/)），日常搜笔记直接跑 `miao search "关键词"` 更省事，V4.19.0 起还支持多词、`#标签`、`todo:` 和 `--json` 输出，自动读取你的笔记库路径并跳过 `Trash`，写成 `miao open "$(miao search '季度复盘' | head -1 | cut -d: -f1)"` 就能直接跳进妙言打开第一条命中笔记。
 
 ## 妙言内置的全文搜索与结构化过滤
 
 终端组合拳适合做全库盘点和写脚本，日常边写边查还是直接留在妙言窗口里最快。Mac 上按 `⌘/`（菜单栏文件 > 搜索）把焦点切到笔记库搜索框，按 `⌘F`（编辑 > 查找 > 查找…）在当前编辑器或渲染预览里做页内查找，按 `⌥⌘F` 调出查找与替换；iPhone 和 iPad 上则在底部切到搜索页查全库，或在阅读页里调出页内查找。
 
-Mac、iPhone 和 iPad 共用同一套查询解析逻辑（`NoteSearchQuery` 与 `NoteMetadataIndex`），除了空格分隔的多关键词匹配外，还原生支持两类结构化过滤：
+从 V4.19.0 起，妙言在 `MiaoYanCore` 里引入了零外部依赖的 SQLite FTS5 trigram 持久化索引（存放在应用缓存目录，按文件大小和修改时间增量同步，不会往你的笔记目录写入任何文件），提供 BM25 分列加权排序与命中上下文摘要。Mac、iPhone 和 iPad 共用同一套查询解析逻辑（`NoteSearchQuery` 与 `NoteMetadataIndex`），支持精确短语（`"connection pool"`）、排除词（`-draft`）、`title:` 与 `path:` 字段限定，以及两类结构化过滤：
 
 - 输入 `#标签` 或 `#父级/子级`，会同时匹配 YAML front matter 里的 `tags:` 列表和正文里的行内标签，搜 `#design` 时也会自动包含 `#design/ui` 这类子标签；解析器会自动跳过围栏代码块、行内代码、各级标题、链接地址、`#123` 这类纯数字，以及 `#fff`、`#1C5D33` 这类 CSS 十六进制色值，而像 `#facade`、`#decade` 这样恰好由十六进制字母组成的英文单词仍然保留为有效标签，什么时候用标签、什么时候用文件夹见[标签与文件夹](/zh/blog/markdown-tags-and-folders/)。
 - 输入 `todo:`，结果列表只保留正文里还有未勾选任务项（`- [ ]`、`* [ ]`、`+ [ ]` 或 `1. [ ]`，不含代码块与 front matter）的笔记；把它和标签或关键词拼在一起写，比如 `todo: #client 发票`，不仅会筛出带 `#client` 标签且有未完成待办的笔记，还会把“发票”正好出现在某条未完成待办行里的笔记排到最前，点开后直接滚到那一行复选框。

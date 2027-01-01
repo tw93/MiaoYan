@@ -21,7 +21,7 @@
 <meta property="og:description" content="对同一个纯文本文件夹同时用终端和图形界面搜笔记，整理查待办、标签、双链与 front matter 的 ripgrep 命令及妙言筛选语法。">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/search-markdown-notes-ripgrep.webp">
 <meta property="article:published_time" content="2026-11-28">
-<meta property="article:modified_time" content="2026-12-25">
+<meta property="article:modified_time" content="2027-01-01">
 <meta property="article:section" content="笔记管理">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -29,8 +29,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=e1c1a85d3fd1" crossorigin fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=74f7f4b99f59" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=cdb48085efb1" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=34ea96e10841" crossorigin fetchpriority="high">
 <style id="site-css">
 /* MiaoYan site. Tokens and type follow mole.fit so the two read as one family;
    the accent is MiaoYan's own green and the footer its dark paper. */
@@ -113,28 +113,28 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=e1c1a85d3fd1") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=cdb48085efb1") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=74f7f4b99f59") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=34ea96e10841") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=f76c57a752d3") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=49cf2325e548") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=5766fe23fccf") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=1d9dbde7c7e2") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1507,7 +1507,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "用 ripgrep、fzf 和妙言快速搜索 Markdown 笔记", "item": "https://miaoyan.app/zh/blog/search-markdown-notes-ripgrep/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/search-markdown-notes-ripgrep/#article", "headline": "用 ripgrep、fzf 和妙言快速搜索 Markdown 笔记", "description": "对同一个纯文本文件夹同时用终端和图形界面搜笔记，整理查待办、标签、双链与 front matter 的 ripgrep 命令及妙言筛选语法。", "url": "https://miaoyan.app/zh/blog/search-markdown-notes-ripgrep/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/search-markdown-notes-ripgrep/", "datePublished": "2026-11-28", "dateModified": "2026-12-25", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/search-markdown-notes-ripgrep.webp", "timeRequired": "PT10M", "articleSection": "笔记管理", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "Thing", "name": "Markdown", "sameAs": "https://daringfireball.net/projects/markdown/"}, "mentions": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "在终端里跑 ripgrep 或用脚本改笔记，会把妙言弄乱吗？", "acceptedAnswer": {"@type": "Answer", "text": "不会，只读搜索根本不改磁盘文件；就算用外部脚本或编辑器直接改了 .md 文件，妙言也会通过 macOS 文件系统事件自动重新加载，遇到当前正打开且有未保存改动的笔记，还会先把编辑器里的内容备份到 .miaoyan-conflicts 文件夹再刷新，不会静默丢字。"}}, {"@type": "Question", "name": "miao search 和直接跑 rg 怎么选？", "acceptedAnswer": {"@type": "Answer", "text": "miao search 省在不用手敲路径和排除项，它会自动读取 MIAOYAN_PATH 或妙言设置里的目录，用 rg -F 做固定字符串搜索并跳过 Trash，输出也是直接能喂给 miao open 和 miao cat 的相对路径；只要涉及正则表达式、-U 跨行查 front matter 或配合 fzf 交互预览，直接跑 rg 更灵活。"}}, {"@type": "Question", "name": "能搜到 i/ 或 files/ 附件目录里的 PDF 和图片文字吗？", "acceptedAnswer": {"@type": "Answer", "text": "搜不到，妙言内置搜索和标准 ripgrep 处理的都是纯文本笔记（md、markdown、txt），不会对 i/ 或 files/ 里的图片和 PDF 做光学字符识别或二进制解析。"}}, {"@type": "Question", "name": "为什么在妙言搜索框里输 #333 或 #123 不会按标签过滤？", "acceptedAnswer": {"@type": "Answer", "text": "妙言的标签提取器特意排除了纯数字以及 3 位、6 位、8 位十六进制色值，防止 GitHub Issue 编号和笔记里的 CSS 颜色代码把标签列表弄脏，输入这类词时会自动退回普通的忽略大小写全文匹配。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "用 ripgrep、fzf 和妙言快速搜索 Markdown 笔记", "item": "https://miaoyan.app/zh/blog/search-markdown-notes-ripgrep/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/search-markdown-notes-ripgrep/#article", "headline": "用 ripgrep、fzf 和妙言快速搜索 Markdown 笔记", "description": "对同一个纯文本文件夹同时用终端和图形界面搜笔记，整理查待办、标签、双链与 front matter 的 ripgrep 命令及妙言筛选语法。", "url": "https://miaoyan.app/zh/blog/search-markdown-notes-ripgrep/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/search-markdown-notes-ripgrep/", "datePublished": "2026-11-28", "dateModified": "2027-01-01", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/search-markdown-notes-ripgrep.webp", "timeRequired": "PT11M", "articleSection": "笔记管理", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "publisher": {"@type": "Organization", "@id": "https://miaoyan.app/#organization", "name": "MiaoYan", "url": "https://miaoyan.app/", "logo": {"@type": "ImageObject", "url": "https://miaoyan.app/assets/icon-180.png"}}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "Thing", "name": "Markdown", "sameAs": "https://daringfireball.net/projects/markdown/"}, "mentions": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "在终端里跑 ripgrep 或用脚本改笔记，会把妙言弄乱吗？", "acceptedAnswer": {"@type": "Answer", "text": "不会，只读搜索根本不改磁盘文件；就算用外部脚本或编辑器直接改了 .md 文件，妙言也会通过 macOS 文件系统事件自动重新加载，遇到当前正打开且有未保存改动的笔记，还会先把编辑器里的内容备份到 .miaoyan-conflicts 文件夹再刷新，不会静默丢字。"}}, {"@type": "Question", "name": "miao search 和直接跑 rg 怎么选？", "acceptedAnswer": {"@type": "Answer", "text": "miao search 省在不用手敲路径和排除项，它会自动读取 MIAOYAN_PATH 或妙言设置里的目录，用 rg -F 做固定字符串搜索并跳过 Trash，输出也是直接能喂给 miao open 和 miao cat 的相对路径；只要涉及正则表达式、-U 跨行查 front matter 或配合 fzf 交互预览，直接跑 rg 更灵活。"}}, {"@type": "Question", "name": "能搜到 i/ 或 files/ 附件目录里的 PDF 和图片文字吗？", "acceptedAnswer": {"@type": "Answer", "text": "搜不到，妙言内置搜索和标准 ripgrep 处理的都是纯文本笔记（md、markdown、txt），不会对 i/ 或 files/ 里的图片和 PDF 做光学字符识别或二进制解析。"}}, {"@type": "Question", "name": "为什么在妙言搜索框里输 #333 或 #123 不会按标签过滤？", "acceptedAnswer": {"@type": "Answer", "text": "妙言的标签提取器特意排除了纯数字以及 3 位、6 位、8 位十六进制色值，防止 GitHub Issue 编号和笔记里的 CSS 颜色代码把标签列表弄脏，输入这类词时会自动退回普通的忽略大小写全文匹配。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1528,7 +1528,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
   <article class="blog-article">
     <nav class="blog-crumb" aria-label="Breadcrumb"><a href="/zh/blog/">博客</a></nav>
     <h1 class="blog-title">用 ripgrep、fzf 和妙言快速搜索 Markdown 笔记</h1>
-    <p class="blog-meta"><span><a href="/zh/blog/#topic-notes">笔记管理</a></span><span><time datetime="2026-11-28">2026年11月28日</time></span><span>约 10 分钟</span></p>
+    <p class="blog-meta"><span><a href="/zh/blog/#topic-notes">笔记管理</a></span><span><time datetime="2026-11-28">2026年11月28日</time></span><span>约 11 分钟</span></p>
     <figure class="blog-cover" aria-hidden="true"><img src="/img/blog/cards/search-markdown-notes-ripgrep.webp" width="1600" height="900" alt="" fetchpriority="high"></figure>
     <div class="blog-body">
 <p>把笔记存成同一个文件夹里的普通 <code>.md</code> 文件，平时写作时直接用妙言内置搜索（Mac 上按 <code>⌘/</code> 搜整个笔记库，按 <code>⌘F</code> 在当前笔记或预览里查找，配合 <code>#标签</code> 和 <code>todo:</code> 过滤），遇到需要写正则、跨行查 YAML front matter 或者批量盘点几千篇笔记的时候，再切到终端跑 <code>ripgrep</code>（<code>rg</code>）和 <code>fzf</code>。两边读的都是磁盘上同一批纯文本文件，中间没有私有数据库阻隔，妙言里刚存下的一行字下一毫秒就能被 <code>rg</code> 搜出来，终端里查到的结果也能顺手调起妙言打开。唯一要留心的是云盘空间优化，如果 iCloud 云盘把很久没碰的旧笔记卸载成了 <code>.icloud</code> 占位文件，还没拉回本地之前，终端里的文本搜索是读不到正文的。</p>
@@ -1576,10 +1576,10 @@ comm -23 \
       --preview 'sed -n &quot;$(( {2} &gt; 5 ? {2} - 5 : 1 )),$(( {2} + 20 ))p&quot; {1}')
 [ -n &quot;$hit&quot; ] &amp;&amp; open -a MiaoYan &quot;${hit%%:*}&quot;
 </code></pre>
-<p>如果电脑上已经装了 <code>miao</code> 命令行（安装和子命令说明见<a href="/zh/blog/markdown-notes-from-terminal/">在终端里使用 Markdown 笔记：miao 命令行</a>），日常搜固定词组直接跑 <code>miao search "关键词"</code> 更省事，它底层就是调用 <code>rg -n --no-heading --color never -F --glob "*.md" --glob "!**/Trash/**"</code>，自动读取你的笔记库路径并输出相对路径，写成 <code>miao open "$(miao search '季度复盘' | head -1 | cut -d: -f1)"</code> 就能直接跳进妙言打开第一条命中笔记。</p>
+<p>如果电脑上已经装了 <code>miao</code> 命令行（安装和子命令说明见<a href="/zh/blog/markdown-notes-from-terminal/">在终端里使用 Markdown 笔记：miao 命令行</a>），日常搜笔记直接跑 <code>miao search "关键词"</code> 更省事，V4.19.0 起还支持多词、<code>#标签</code>、<code>todo:</code> 和 <code>--json</code> 输出，自动读取你的笔记库路径并跳过 <code>Trash</code>，写成 <code>miao open "$(miao search '季度复盘' | head -1 | cut -d: -f1)"</code> 就能直接跳进妙言打开第一条命中笔记。</p>
 <h2 id="妙言内置的全文搜索与结构化过滤">妙言内置的全文搜索与结构化过滤</h2>
 <p>终端组合拳适合做全库盘点和写脚本，日常边写边查还是直接留在妙言窗口里最快。Mac 上按 <code>⌘/</code>（菜单栏文件 &gt; 搜索）把焦点切到笔记库搜索框，按 <code>⌘F</code>（编辑 &gt; 查找 &gt; 查找…）在当前编辑器或渲染预览里做页内查找，按 <code>⌥⌘F</code> 调出查找与替换；iPhone 和 iPad 上则在底部切到搜索页查全库，或在阅读页里调出页内查找。</p>
-<p>Mac、iPhone 和 iPad 共用同一套查询解析逻辑（<code>NoteSearchQuery</code> 与 <code>NoteMetadataIndex</code>），除了空格分隔的多关键词匹配外，还原生支持两类结构化过滤：</p>
+<p>从 V4.19.0 起，妙言在 <code>MiaoYanCore</code> 里引入了零外部依赖的 SQLite FTS5 trigram 持久化索引（存放在应用缓存目录，按文件大小和修改时间增量同步，不会往你的笔记目录写入任何文件），提供 BM25 分列加权排序与命中上下文摘要。Mac、iPhone 和 iPad 共用同一套查询解析逻辑（<code>NoteSearchQuery</code> 与 <code>NoteMetadataIndex</code>），支持精确短语（<code>"connection pool"</code>）、排除词（<code>-draft</code>）、<code>title:</code> 与 <code>path:</code> 字段限定，以及两类结构化过滤：</p>
 <ul>
 <li>输入 <code>#标签</code> 或 <code>#父级/子级</code>，会同时匹配 YAML front matter 里的 <code>tags:</code> 列表和正文里的行内标签，搜 <code>#design</code> 时也会自动包含 <code>#design/ui</code> 这类子标签；解析器会自动跳过围栏代码块、行内代码、各级标题、链接地址、<code>#123</code> 这类纯数字，以及 <code>#fff</code>、<code>#1C5D33</code> 这类 CSS 十六进制色值，而像 <code>#facade</code>、<code>#decade</code> 这样恰好由十六进制字母组成的英文单词仍然保留为有效标签，什么时候用标签、什么时候用文件夹见<a href="/zh/blog/markdown-tags-and-folders/">标签与文件夹</a>。</li>
 <li>输入 <code>todo:</code>，结果列表只保留正文里还有未勾选任务项（<code>- [ ]</code>、<code>* [ ]</code>、<code>+ [ ]</code> 或 <code>1. [ ]</code>，不含代码块与 front matter）的笔记；把它和标签或关键词拼在一起写，比如 <code>todo: #client 发票</code>，不仅会筛出带 <code>#client</code> 标签且有未完成待办的笔记，还会把“发票”正好出现在某条未完成待办行里的笔记排到最前，点开后直接滚到那一行复选框。</li>
@@ -1626,7 +1626,7 @@ comm -23 \
         <p class="foot-name">MiaoYan · <span class="cn" lang="zh-Hant">語</span></p>
         <p class="foot-about">轻灵的原生 Markdown 笔记本</p>
       </div>
-      <nav class="foot-cols" aria-label="页脚"><div class="foot-col"><p class="foot-col-title">产品</p><a href="https://apps.apple.com/cn/app/id6759252269" target="_blank" rel="noopener" data-store>App Store</a><a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a><a href="/zh/releases/">更新日志</a><a href="https://x.com/HiTw93" target="_blank" rel="noopener">X</a><a href="https://t.me/+9f9gf4ZrFSQ2OWVl" target="_blank" rel="noopener">Telegram</a></div><div class="foot-col"><p class="foot-col-title">帮助</p><a href="/zh/#faq">常见问题</a><a href="/zh/blog/">博客</a><a href="/zh/learn/">Markdown 闯关</a><a href="/privacy.html">隐私政策</a></div><div class="foot-col"><p class="foot-col-title">写作</p><a href="/zh/tools/mermaid-editor/">Mermaid 编辑器</a><a href="/zh/tools/markdown-table-generator/">表格生成器</a><a href="/zh/tools/markdown-viewer/">Markdown 预览</a><a href="/zh/tools/markmap-editor/">Markmap 思维导图</a><a href="/zh/tools/chinese-typography-cleaner/">中英文排版整理</a><a href="/zh/tools/markdown-word-counter/">Markdown 字数统计</a><a href="/zh/tools/markdown-diff/">文本对比</a><a href="/zh/tools/latex-equation-editor/">LaTeX 公式编辑</a></div><div class="foot-col"><p class="foot-col-title">转换</p><a href="/zh/tools/html-to-markdown/">网页转 Markdown</a><a href="/zh/tools/markdown-to-html/">Markdown 转 HTML</a><a href="/zh/tools/markdown-to-pdf/">Markdown 转 PDF</a><a href="/zh/tools/markdown-to-wechat/">公众号排版</a><a href="/zh/tools/markdown-to-word/">Markdown 转 Word</a><a href="/zh/tools/markdown-to-image/">Markdown 转长图</a><a href="/zh/tools/markdown-slides/">妙言 PPT</a><a href="/zh/tools/netnewswire-theme/">NetNewsWire 主题</a></div><div class="foot-col"><p class="foot-col-title">更多产品</p><a href="https://mole.fit/zh/" target="_blank" rel="noopener">Mole <span class="foot-cn" lang="zh-Hans">鼹</span></a><a href="https://yado.house/zh/" target="_blank" rel="noopener">Yado <span class="foot-cn" lang="zh-Hant">宿</span></a><a class="foot-new" href="https://clam.day/zh/" target="_blank" rel="noopener">Clam <span class="foot-cn" lang="zh-Hans">潮</span></a><a href="https://pake.run/zh" target="_blank" rel="noopener">Pake <span class="foot-cn" lang="zh-Hant">殼</span></a><a href="https://kaku.fun/zh" target="_blank" rel="noopener">Kaku <span class="foot-cn" lang="zh-Hant">書</span></a></div></nav>
+      <nav class="foot-cols" aria-label="页脚"><div class="foot-col"><p class="foot-col-title">产品</p><a href="https://apps.apple.com/cn/app/id6759252269" target="_blank" rel="noopener" data-store>App Store</a><a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a><a href="/zh/releases/">更新日志</a><a href="https://x.com/HiTw93" target="_blank" rel="noopener">X</a><a href="https://t.me/+9f9gf4ZrFSQ2OWVl" target="_blank" rel="noopener">Telegram</a></div><div class="foot-col"><p class="foot-col-title">帮助</p><a href="/zh/#faq">常见问题</a><a href="/zh/blog/">博客</a><a href="/zh/tools/">在线工具</a><a href="/zh/learn/">Markdown 闯关</a><a href="/privacy.html">隐私政策</a></div><div class="foot-col"><p class="foot-col-title">写作</p><a href="/zh/tools/mermaid-editor/">Mermaid 编辑器</a><a href="/zh/tools/markdown-table-generator/">表格生成器</a><a href="/zh/tools/markdown-viewer/">Markdown 预览</a><a href="/zh/tools/markmap-editor/">Markmap 思维导图</a><a href="/zh/tools/chinese-typography-cleaner/">中英文排版整理</a><a href="/zh/tools/markdown-word-counter/">Markdown 字数统计</a><a href="/zh/tools/markdown-diff/">文本对比</a><a href="/zh/tools/latex-equation-editor/">LaTeX 公式编辑</a></div><div class="foot-col"><p class="foot-col-title">转换</p><a href="/zh/tools/html-to-markdown/">网页转 Markdown</a><a href="/zh/tools/notes-to-markdown/">Roam / Notion 迁移</a><a href="/zh/tools/markdown-to-html/">Markdown 转 HTML</a><a href="/zh/tools/markdown-to-pdf/">Markdown 转 PDF</a><a href="/zh/tools/markdown-to-wechat/">公众号排版</a><a href="/zh/tools/markdown-to-word/">Markdown 转 Word</a><a href="/zh/tools/markdown-to-image/">Markdown 转长图</a><a href="/zh/tools/markdown-slides/">妙言 PPT</a><a href="/zh/tools/netnewswire-theme/">NetNewsWire 主题</a></div><div class="foot-col"><p class="foot-col-title">更多产品</p><a href="https://mole.fit/zh/" target="_blank" rel="noopener">Mole <span class="foot-cn" lang="zh-Hans">鼹</span></a><a href="https://yado.house/zh/" target="_blank" rel="noopener">Yado <span class="foot-cn" lang="zh-Hant">宿</span></a><a class="foot-new" href="https://clam.day/zh/" target="_blank" rel="noopener">Clam <span class="foot-cn" lang="zh-Hans">潮</span></a><a href="https://pake.run/zh" target="_blank" rel="noopener">Pake <span class="foot-cn" lang="zh-Hant">殼</span></a><a href="https://kaku.fun/zh" target="_blank" rel="noopener">Kaku <span class="foot-cn" lang="zh-Hant">書</span></a></div></nav>
     </div>
   </div>
 </footer>

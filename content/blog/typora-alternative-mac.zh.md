@@ -58,7 +58,7 @@ Typora 把渲染后的视图当作编辑界面，保存时把 Markdown 写到磁
 
 ## 在哪里获取
 
-妙言的 Mac 版在 [github.com/tw93/MiaoYan](https://github.com/tw93/MiaoYan) 以 MIT 开源免费提供（也支持 `brew install --cask miaoyan`），[App Store](https://apps.apple.com/app/id6759252269) 通用版支持先下载试写 5 篇，¥88（美区 $12.99）一次买断解锁 Mac、iPhone 和 iPad，无订阅。更全面的编辑器对比见 [Mac 上怎么选 Markdown 编辑器](/zh/blog/markdown-editor-for-mac/)，只看开源的可以读[开源 Markdown 编辑器怎么选](/zh/blog/open-source-markdown-editor-mac/)，Typora 和妙言的启动速度、内存占用在[六款编辑器的实测](/zh/blog/mac-markdown-editor-benchmark/)里有数字。
+妙言的 Mac 版在 [github.com/tw93/MiaoYan](https://github.com/tw93/MiaoYan) 以 MIT 开源免费提供（也支持 `brew install --cask miaoyan`），[App Store](https://apps.apple.com/app/id6759252269) 通用版支持先下载试写 5 篇，¥88（美区 $12.99）一次买断解锁 Mac、iPhone 和 iPad，无订阅。安装前想先体验妙言的排版和 PDF 导出效果，可以直接用网页端的 [Markdown 转 PDF 工具](/zh/tools/markdown-to-pdf/)。更全面的编辑器对比见 [Mac 上怎么选 Markdown 编辑器](/zh/blog/markdown-editor-for-mac/)，只看开源的可以读[开源 Markdown 编辑器怎么选](/zh/blog/open-source-markdown-editor-mac/)，Typora 和妙言的启动速度、内存占用在[六款编辑器的实测](/zh/blog/mac-markdown-editor-benchmark/)里有数字。
 
 ## 常见问题
 

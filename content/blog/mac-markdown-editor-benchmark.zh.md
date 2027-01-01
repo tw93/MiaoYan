@@ -89,7 +89,7 @@ Obsidian 只能打开仓库里的文件，要先把 `notes` 文件夹作为仓�
 
 ## 看完这些数字该选哪个
 
-平时写笔记，几款的启动时间差不多，按自己喜欢的写法选就好，内存比较紧张的话，MacDown 3000 和妙言占得最少，经常要开几 MB 的大文件，先试 Obsidian。功能、价格和同步的比较见 [Mac 上怎么选 Markdown 编辑器](/zh/blog/markdown-editor-for-mac/)，开源协议和各自适合谁见 [Mac 开源 Markdown 编辑器](/zh/blog/open-source-markdown-editor-mac/)。
+平时写笔记，几款的启动时间差不多，按自己喜欢的写法选就好，内存比较紧张的话，MacDown 3000 和妙言占得最少，经常要开几 MB 的大文件，先试 Obsidian。妙言 Mac 版在 [GitHub](https://github.com/tw93/MiaoYan) 与 `brew install --cask miaoyan` 免费开源，[App Store](https://apps.apple.com/app/id6759252269) 版支持免费阅读并试写 5 篇，¥88（$12.99）一次买断通用 Mac、iPhone 与 iPad。功能、价格和同步的比较见 [Mac 上怎么选 Markdown 编辑器](/zh/blog/markdown-editor-for-mac/)，开源协议和各自适合谁见 [Mac 开源 Markdown 编辑器](/zh/blog/open-source-markdown-editor-mac/)。
 
 ## 常见问题
 

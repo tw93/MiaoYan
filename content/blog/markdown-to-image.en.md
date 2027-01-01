@@ -4,7 +4,7 @@ To turn a Markdown note into one long image on a Mac, the shortest route is an a
 
 Select the note in the list, then choose File > Export, which opens the Export submenu beside the selected row with HTML, Image, PDF, Word and MiaoYan PPT PDF. The Chinese interface calls the item 图片 under 导出 (while Share as Image on iPhone and iPad makes 1080px long images and 3:4 paged cards across nine paper palettes). With the note list focused and slide mode off, `Control + Shift + I` exports the full preview PNG. With no row selected, nothing is exported.
 
-If the preview is hidden, MiaoYan switches it on, waits one second, exports, and switches it off again. A toast shows `Exporting...` with a percentage, then `Saved to Downloads` (已导出到下载文件夹 in Chinese) or `Export failed`. The file is `Note title.png`; if that name is already in Downloads, the time is added to the name as `_yyyy-MM-dd_HH-mm-ss`. If the write to Downloads fails, as it can in a sandboxed build, a save panel opens instead. The shortcut, the preview switch and the file naming are the same as for PDF, which [Markdown to PDF on Mac](/blog/markdown-to-pdf-mac/) walks through.
+Since V4.19.0, MiaoYan renders PNG exports offscreen in tiled 2x Retina strips without flashing the preview pane or hitting macOS Metal's 16,384-pixel texture cap, so very long notes stay sharp from top to bottom. A toast shows `Exporting...` with a percentage, then `Saved to Downloads` (已导出到下载文件夹 in Chinese) or `Export failed`. The file is `Note title.png`; if that name is already in Downloads, the time is added to the name as `_yyyy-MM-dd_HH-mm-ss`. If the write to Downloads fails, as it can in a sandboxed build, a save panel opens instead. The shortcut and file naming are the same as for PDF, which [Markdown to PDF on Mac](/blog/markdown-to-pdf-mac/) walks through.
 
 ## What ends up in the PNG
 
@@ -36,7 +36,7 @@ If you are not at your Mac or only have a snippet on the clipboard, open MiaoYan
 
 Export the note to HTML, open it in Chrome, and use DevTools device mode. Open DevTools, click Toggle device toolbar, then in the More options menu choose Capture a full size screenshot. [Chrome's documentation](https://developer.chrome.com/docs/devtools/device-mode#screenshot) lists it next to Capture screenshot, which saves only the visible viewport. The width is whatever device width you set in the toolbar, which makes this route good for a phone-shaped image.
 
-The catch is the HTML itself. MiaoYan's HTML export loads its stylesheets and scripts from a CDN, so the page needs a network while you capture it, and the details are in [Markdown to HTML](/blog/markdown-to-html/).
+The catch is scripts in the HTML. While V4.19.0 inlines the core reading CSS and local images for offline viewing, MiaoYan's HTML export still loads Mermaid, KaTeX and highlight.js scripts from a CDN, so diagram-heavy pages need a network while you capture them; details are in [Markdown to HTML](/blog/markdown-to-html/).
 
 ### Pandoc, then the same screenshot
 

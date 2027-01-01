@@ -1,4 +1,4 @@
-MiaoYan ships a small command-line tool called `miao` that lists, searches, prints, opens and creates notes from the terminal. It has six commands (`open`, `new`, `search`, `list`, `cat`, `update`), and it does not edit existing notes. Your notes are plain Markdown files, so a script or an AI coding agent can edit them directly, and MiaoYan picks the change up from disk.
+MiaoYan ships a small command-line tool called `miao` that lists, searches, prints, opens and creates notes from the terminal. Its subcommands cover `list`, `search`, `tags`, `todos`, `backlinks`, `cat`, `open`, `new` and `update` (with `--json` output on `list`, `search`, `tags` and `todos` since V4.19.0), and it does not edit existing notes. Your notes are plain Markdown files, so a script or an AI coding agent can edit them directly, and MiaoYan picks the change up from disk.
 
 ## Install and check
 
@@ -15,19 +15,24 @@ Check the install with `miao help`, which prints the command list. The CLI is a 
 ## The commands
 
 ```bash
-miao list [folder]        # top-level folders, or the Markdown files in a folder
-miao search <query>       # search notes in the terminal
-miao cat <title|path>     # print a note
-miao open <title|path>    # open a note or folder in MiaoYan
-miao new <title> [text]   # create a note
-miao update               # update the CLI
+miao list [folder] [--json]   # top-level folders, or the Markdown files in a folder
+miao search <query> [--json]  # search notes (supports multi-word, #tag, todo:)
+miao tags [--json]            # list tags across the library
+miao todos [--json]           # list open tasks (- [ ]) across the library
+miao backlinks <title>        # find notes linking to [[title]]
+miao cat <title|path>         # print a note
+miao open <title|path>        # open a note or folder in MiaoYan
+miao new <title> [text]       # create a note
+miao update                   # update the CLI
 ```
 
-**`miao list`** with no argument prints the top-level folders of your library that contain Markdown notes. `miao list Projects` prints the Markdown files directly inside that folder, as paths relative to the library root. Notes at the root of the library are hidden by default, and the CLI prints a tip to run `miao list .` to show them.
+**`miao list`** with no argument prints the top-level folders of your library that contain Markdown notes. `miao list Projects` prints the Markdown files directly inside that folder, as paths relative to the library root. Notes at the root of the library are hidden by default, and the CLI prints a tip to run `miao list .` to show them. Add `--json` for structured output in scripts and agents.
 
-**`miao search`** prints matches as `path:line:text`, relative to the library root. If ripgrep (`rg`) is installed, it is used with a fixed-string match, so special characters in your query are not treated as a pattern. Without ripgrep, the CLI falls back to `grep`. Files under a `Trash` folder are excluded. When nothing matches, it prints "No matches found" to standard error and exits with a non-zero status.
+**`miao search`** prints matches as `path:line:text`, relative to the library root, or structured JSON with `--json`. Since V4.19.0 it supports multi-word queries alongside `#tag` and `todo:` filters, using ripgrep (`rg`) when installed and falling back to `grep`, while excluding files under `Trash`. When nothing matches, it prints "No matches found" to standard error and exits with a non-zero status.
 
-**`miao cat`** prints the whole file, including front matter, to standard output. It accepts a path, a path relative to the library, or a title. A title is matched against file names, without the `.md` extension, and an exact title resolves to the first match found.
+**`miao tags`**, **`miao todos`** and **`miao backlinks <title>`** (added in V4.19.0) inspect tags across the library, list open `- [ ]` tasks, and print notes containing `[[title]]` wikilinks. `tags` and `todos` accept `--json`.
+
+**`miao cat`** prints the whole file, including front matter, to standard output. It accepts a path, a relative `Folder/Title` path, or a bare title. A title is matched against file names without the `.md` extension, and an exact title resolves to the first match found.
 
 **`miao open`** opens a resolved file or folder in MiaoYan. If the argument is not a path, it falls back to the `miaoyan://goto/<title>` address, the same route that wikilinks use (see [Wikilinks and backlinks](/blog/wikilinks-and-backlinks/)).
 
@@ -90,10 +95,16 @@ Search output is relative to the library root, and the path forms of `open` and 
 
 Because the library is a folder, an agent that can read files can already read your notes. The CLI helps in two ways: `miao search` and `miao list` give an agent a cheap map of the library without crawling the whole tree, and `miao open` shows a result to you in the app.
 
-MiaoYan also publishes an agent skill that teaches an agent MiaoYan's syntax: wikilinks by exact title, local images as `/i/<filename>` in an `i/` folder, math and diagram fences, PPT slide separators, and the CLI commands. Install it with:
+MiaoYan also publishes an agent skill that teaches an agent MiaoYan's syntax: wikilinks (including `[[Folder/Title#Heading|alias]]`), local images as `/i/<filename>` in an `i/` folder, math and diagram fences, PPT slide separators, and the CLI commands (including `--json`, `tags`, `todos` and `backlinks`). Install it with:
 
 ```bash
 npx skills add tw93/MiaoYan/skills/miaoyan -g
+```
+
+In Claude Code, you can also install it directly as a plugin:
+
+```bash
+/plugin install miaoyan --marketplace tw93/MiaoYan
 ```
 
 The skill tells agents to use only the real commands, not to invent `miao edit` or `miao append`, and to set `MIAOYAN_PATH` when the CLI cannot find the library. It also instructs them never to guess a private folder or write outside the approved library.

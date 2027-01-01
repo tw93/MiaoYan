@@ -57,6 +57,41 @@
       "permanent": false
     },
     {
+      "source": "/:lang(zh|tw|ja|ko|de|fr|es)",
+      "destination": "/:lang/",
+      "permanent": true
+    },
+    {
+      "source": "/:section(blog|tools|learn|releases)",
+      "destination": "/:section/",
+      "permanent": true
+    },
+    {
+      "source": "/zh/:section(blog|tools|learn|releases)",
+      "destination": "/zh/:section/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/:slug([a-z0-9-]+)",
+      "destination": "/blog/:slug/",
+      "permanent": true
+    },
+    {
+      "source": "/zh/blog/:slug([a-z0-9-]+)",
+      "destination": "/zh/blog/:slug/",
+      "permanent": true
+    },
+    {
+      "source": "/tools/:slug([a-z0-9-]+)",
+      "destination": "/tools/:slug/",
+      "permanent": true
+    },
+    {
+      "source": "/zh/tools/:slug([a-z0-9-]+)",
+      "destination": "/zh/tools/:slug/",
+      "permanent": true
+    },
+    {
       "source": "/about",
       "destination": "/releases/",
       "permanent": false
@@ -138,15 +173,6 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=3600"
-        }
-      ]
-    },
-    {
-      "source": "/pricing.md",
-      "headers": [
-        {
-          "key": "Content-Type",
-          "value": "text/markdown; charset=utf-8"
         }
       ]
     },

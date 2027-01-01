@@ -24,4 +24,4 @@ No. The conversion runs in your browser, so what you paste and the files you ope
 
 ### How do I use the Markdown?
 
-Copy it into MiaoYan, GitHub, Obsidian or anywhere else that takes Markdown, or download it as a .md file named after the file you opened or the first heading. To see it laid out first, paste it into the [Markdown Viewer](/tools/markdown-viewer/).
+Copy it into MiaoYan, GitHub, Obsidian or anywhere else that takes Markdown, or download it as a .md file named after the file you opened or the first heading. To see it laid out first, paste it into the [Markdown Viewer](/tools/markdown-viewer/). For Google Docs and batch conversion tips, see [Google Docs, Word and web pages to Markdown](/blog/word-and-html-to-markdown/) and [Export Notion and Evernote to Markdown](/blog/migrate-notes-to-markdown/).

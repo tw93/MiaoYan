@@ -605,7 +605,7 @@ def page(lang):
             "teaches": "Markdown",
             "isAccessibleForFree": True,
             "author": bt.AUTHOR,
-            "publisher": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": SITE + "/"},
+            "publisher": bt.PUBLISHER,
         },
     ]
     if faqs:
@@ -747,7 +747,11 @@ def replace_block(text, inner, name):
 
 def outputs():
     files = {output(lang): page(lang) for lang in LANGS}
-    for name, block in (("sitemap.xml", sitemap_block()), ("llms.txt", llms_block())):
+    for name, block in (
+        ("sitemap.xml", sitemap_block()),
+        ("llms.txt", llms_block()),
+        ("llms-full.txt", llms_block()),
+    ):
         files[ROOT / name] = replace_block((ROOT / name).read_text(encoding="utf-8"), block, name)
     return files
 

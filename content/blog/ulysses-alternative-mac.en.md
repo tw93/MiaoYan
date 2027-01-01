@@ -51,7 +51,7 @@ find . -name '*.md' -exec sed -i '' -E \
   -e 's/\+\+([^+]+)\+\+/<!-- \1 -->/g' {} +
 ```
 
-If you exported `.textbundle` packages for image notes, move each `assets/` image into an `i/` folder beside the `.md` file and rewrite `assets/` links to `/i/`, which is the path MiaoYan uses on the Mac, iPhone and iPad.
+If you exported `.textbundle` or `.textpack` packages for image notes, MiaoYan on Mac (V4.19 and later) imports `.textbundle`, `.textpack` and unzipped directories directly via File > Import, moving `assets/` images into `i/` and rewriting links automatically. If you are cleaning files manually or migrating notes from Notion, Roam or Obsidian at the same time, you can also run them through the browser [Roam & Notion to Markdown cleaner](/tools/notes-to-markdown/).
 
 ## Open the folder in MiaoYan across Mac, iPhone, and iPad
 
@@ -63,7 +63,7 @@ Once your drafts sit in normal folders, point MiaoYan at them:
 
 | Feature | Ulysses | MiaoYan |
 | --- | --- | --- |
-| Pricing | Monthly or annual subscription | Free MIT Mac app on GitHub; one-time App Store purchase for Mac, iPhone, and iPad |
+| Pricing | Monthly ($5.99) or annual ($39.99) subscription | Free MIT Mac app on [GitHub](https://github.com/tw93/MiaoYan) / Homebrew; [App Store](https://apps.apple.com/app/id6759252269) free to read and try 5 notes, then $12.99 USD (¥88 CNY) one-time universal unlock for Mac, iPhone and iPad |
 | Default storage | Its own library, with External Folders as an option | Plain `.md` files in any Finder or iCloud Drive folder |
 | Markup dialect | Markdown XL (`::`, `||`, `++`, `(img)`) | CommonMark + GFM + `==highlight==`, footnotes, `[[wikilinks]]` |
 | Math and diagrams | [LaTeX equations between `$$`](https://help.ulysses.app/en_US/dive-into-editing/writing-equations); no diagram syntax in its help pages | Offline KaTeX 0.16.47 (`mhchem`), Mermaid, Markmap, PlantUML |
@@ -78,7 +78,7 @@ In daily use, MiaoYan keeps the three-column layout (`⌘1` folders, `⌘2` note
 
 Stay with Ulysses if gluing and splitting scene sheets is how you draft books, if you build ePubs inside your editor, or if direct Ghost and WordPress publishing saves you weekly work. Move to plain `.md` files and MiaoYan if you want an archive you can open in Finder and edit without an active subscription, or if your notes need Mermaid diagrams and wikilinks. Compare other options in [Choosing a Markdown editor for Mac](/blog/markdown-editor-for-mac/), [A Bear alternative for Mac](/blog/bear-alternative-mac/), and [Local-first Markdown notes](/blog/local-first-markdown-notes/).
 
-MiaoYan is a single purchase for Mac, iPhone, and iPad on the [App Store](https://apps.apple.com/app/id6759252269), with the Mac source on [GitHub](https://github.com/tw93/MiaoYan).
+MiaoYan is free and MIT open source on Mac via [GitHub](https://github.com/tw93/MiaoYan) (`brew install --cask miaoyan`), and the [App Store](https://apps.apple.com/app/id6759252269) edition lets you read freely and try writing up to 5 notes before unlocking Mac, iPhone, and iPad permanently for $12.99 USD (¥88 CNY) once with no subscription.
 
 ## FAQ
 

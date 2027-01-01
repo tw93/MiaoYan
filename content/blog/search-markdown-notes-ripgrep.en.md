@@ -82,13 +82,13 @@ hit=$(rg --line-number --no-heading --color=always -S -t md -g '!Trash/**' '' ~/
 [ -n "$hit" ] && open -a MiaoYan "${hit%%:*}"
 ```
 
-Pressing Return opens the chosen `.md` file in MiaoYan. With the `miao` CLI installed (see [Markdown notes from the terminal](/blog/markdown-notes-from-terminal/)), `miao search "query"` runs `rg -F` against your detected library while skipping `Trash` and prints relative `path:line:text` hits, so `miao open "$(miao search 'quarterly review' | head -1 | cut -d: -f1)"` opens the first match directly.
+Pressing Return opens the chosen `.md` file in MiaoYan. With the `miao` CLI installed (see [Markdown notes from the terminal](/blog/markdown-notes-from-terminal/)), `miao search "query"` runs against your detected library while skipping `Trash` (with multi-word, `#tag`, `todo:` and `--json` support since V4.19.0) and prints relative `path:line:text` hits, so `miao open "$(miao search 'quarterly review' | head -1 | cut -d: -f1)"` opens the first match directly.
 
 ## Built-in search and filters in MiaoYan
 
 Inside MiaoYan on Mac, press `⌘/` (`File > Search`) to focus library search, `⌘F` to find inside the active editor or rendered preview, and `⌥⌘F` for Find and Replace. On iPhone and iPad, use the Search tab across the library or the reader's find bar inside a note.
 
-All three devices share the same query parser (`NoteSearchQuery` and `NoteMetadataIndex`) and support two structured prefixes:
+Since V4.19.0, MiaoYan backs library search with a zero-dependency SQLite FTS5 trigram index in `MiaoYanCore` (stored in the app's cache folder, synced incrementally by file size and modification time, never touching your plain `.md` files) with BM25 column-weighted ranking and matching snippet extraction. All three devices share the same query parser (`NoteSearchQuery` and `NoteMetadataIndex`), supporting exact phrases (`"connection pool"`), exclusions (`-draft`), `title:` and `path:` field filters, and two structured prefixes:
 
 - `#tag` and `#parent/child` match tags in YAML frontmatter (`tags:`) and inline prose, automatically including child tags under `#tag/`. Fenced code, inline code, headings, URLs, pure numbers (`#123`), and CSS hex colors (`#fff`, `#1C5D33`) are ignored, while hex-letter English words like `#facade` and `#decade` stay valid tags. [Tags and folders in Markdown](/blog/markdown-tags-and-folders/) covers when to use which.
 - `todo:` filters to notes with at least one open task (`- [ ]`, `* [ ]`, `+ [ ]`, or `1. [ ]`) outside frontmatter and fenced code. Combining `todo: #client invoice` ranks notes higher when `invoice` appears inside the open task line itself and scrolls straight to that checkbox.

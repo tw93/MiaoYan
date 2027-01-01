@@ -25,8 +25,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=e1c1a85d3fd1" crossorigin fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=74f7f4b99f59" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=cdb48085efb1" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=34ea96e10841" crossorigin fetchpriority="high">
 <style id="site-css">
 /* MiaoYan site. Tokens and type follow mole.fit so the two read as one family;
    the accent is MiaoYan's own green and the footer its dark paper. */
@@ -109,28 +109,28 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=e1c1a85d3fd1") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=cdb48085efb1") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=74f7f4b99f59") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=34ea96e10841") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=f76c57a752d3") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=49cf2325e548") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=5766fe23fccf") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=1d9dbde7c7e2") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1503,7 +1503,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "Markdown 在线工具", "item": "https://miaoyan.app/zh/tools/"}, {"@type": "ListItem", "position": 3, "name": "Markdown 转 Word", "item": "https://miaoyan.app/zh/tools/markdown-to-word/"}]}, {"@type": "WebApplication", "@id": "https://miaoyan.app/zh/tools/markdown-to-word/#app", "name": "Markdown 转 Word", "description": "免费的 Markdown 转 Word 在线工具，在浏览器里生成 .docx，用妙言的预览样式排版，标题、多级列表、表格、代码块、复选框和链接都保留，公式转成可以编辑的 Word 公式，Mermaid 图表转成图片。", "url": "https://miaoyan.app/zh/tools/markdown-to-word/", "inLanguage": "zh-CN", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "publisher": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "能生成目录吗？", "acceptedAnswer": {"@type": "Answer", "text": "能，标题用的是 Word 自带的标题 1 到标题 6，在 Word 里插入目录就能直接生成，导航窗格里也能按标题跳转。"}}, {"@type": "Question", "name": "公式在 Word 里还能改吗？", "acceptedAnswer": {"@type": "Answer", "text": "能，公式转成了 Word 自己的公式，不是图片，点进去就能改，独立成行的公式居中，行内的公式跟着文字走。"}}, {"@type": "Question", "name": "图片为什么少了几张？", "acceptedAnswer": {"@type": "Answer", "text": "网上的图片由浏览器下载后放进文档，有的网站不允许别的网页读取它的图片，这类图片和 images/a.png 这种本地路径的图片放不进去，下载完状态栏会说少了几张，在 Word 里自己插入就行。"}}, {"@type": "Question", "name": "文档会上传吗？", "acceptedAnswer": {"@type": "Answer", "text": "不会，.docx 是在浏览器里生成的，内容不会发到服务器，只有文中的网络图片会从它所在的网站下载。"}}, {"@type": "Question", "name": "用 Word 以外的软件能打开吗？", "acceptedAnswer": {"@type": "Answer", "text": "能，下载的是标准的 .docx，标题、列表、表格、复选框和公式的排版在 LibreOffice 里核对过，有的软件对公式和复选框支持得不如 Word 完整。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "Markdown 在线工具", "item": "https://miaoyan.app/zh/tools/"}, {"@type": "ListItem", "position": 3, "name": "Markdown 转 Word", "item": "https://miaoyan.app/zh/tools/markdown-to-word/"}]}, {"@type": "WebApplication", "@id": "https://miaoyan.app/zh/tools/markdown-to-word/#app", "name": "Markdown 转 Word", "description": "免费的 Markdown 转 Word 在线工具，在浏览器里生成 .docx，用妙言的预览样式排版，标题、多级列表、表格、代码块、复选框和链接都保留，公式转成可以编辑的 Word 公式，Mermaid 图表转成图片。", "url": "https://miaoyan.app/zh/tools/markdown-to-word/", "inLanguage": "zh-CN", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "publisher": {"@type": "Organization", "@id": "https://miaoyan.app/#organization", "name": "MiaoYan", "url": "https://miaoyan.app/", "logo": {"@type": "ImageObject", "url": "https://miaoyan.app/assets/icon-180.png"}}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "能生成目录吗？", "acceptedAnswer": {"@type": "Answer", "text": "能，标题用的是 Word 自带的标题 1 到标题 6，在 Word 里插入目录就能直接生成，导航窗格里也能按标题跳转。"}}, {"@type": "Question", "name": "公式在 Word 里还能改吗？", "acceptedAnswer": {"@type": "Answer", "text": "能，公式转成了 Word 自己的公式，不是图片，点进去就能改，独立成行的公式居中，行内的公式跟着文字走。"}}, {"@type": "Question", "name": "图片为什么少了几张？", "acceptedAnswer": {"@type": "Answer", "text": "网上的图片由浏览器下载后放进文档，有的网站不允许别的网页读取它的图片，这类图片和 images/a.png 这种本地路径的图片放不进去，下载完状态栏会说少了几张，在 Word 里自己插入就行。"}}, {"@type": "Question", "name": "文档会上传吗？", "acceptedAnswer": {"@type": "Answer", "text": "不会，.docx 是在浏览器里生成的，内容不会发到服务器，只有文中的网络图片会从它所在的网站下载。"}}, {"@type": "Question", "name": "用 Word 以外的软件能打开吗？", "acceptedAnswer": {"@type": "Answer", "text": "能，下载的是标准的 .docx，标题、列表、表格、复选框和公式的排版在 LibreOffice 里核对过，有的软件对公式和复选框支持得不如 Word 完整。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1593,7 +1593,7 @@ flowchart LR
   <div class="blog-body tool-body">
 <h2 id="下载下来是什么样">下载下来是什么样</h2>
 <p>左边写或粘贴 Markdown，右边按妙言的预览样式实时排版，点下载 Word 得到一个 .docx，排版和右边看到的一样：标题、加粗、斜体和删除线照原样，多级列表还是 Word 的列表，表格带着边框，代码块保留缩进和高亮的颜色，任务列表变成 Word 里能点的复选框，链接点得开。公式会转成 Word 自己的公式，打开以后可以接着改，Mermaid 图转成两倍清晰度的图片。中文页面用 A4 纸、四边各留一英寸，正文字体是 Helvetica Neue 和苹方，在没有这两个字体的 Windows 上 Word 会换成自己的字体。</p>
-<p>也可以打开一个 .md 文件或者直接拖进来，快捷键和妙言一样，<code>⌘B</code> 加粗、<code>⌘I</code> 斜体、<code>⌘K</code> 链接，<code>⌘S</code> 把 Markdown 存成文件，最后写的内容会留在这个浏览器里。</p>
+<p>也可以打开一个 .md 文件或者直接拖进来，快捷键和妙言一样，<code>⌘B</code> 加粗、<code>⌘I</code> 斜体、<code>⌘K</code> 链接，<code>⌘S</code> 把 Markdown 存成文件，最后写的内容会留在这个浏览器里。妙言客户端本身也支持在 Mac、iPhone 和 iPad 上直接导出 <code>.docx</code>；需要配合 Pandoc 或 <code>reference.docx</code> 定制模板时，见 <a href="/zh/blog/markdown-to-word/">Markdown 转 Word</a>。</p>
 <section class="faq tool-faq"><h2 id="常见问题">常见问题</h2><details><summary><span>能生成目录吗？</span></summary><p>能，标题用的是 Word 自带的标题 1 到标题 6，在 Word 里插入目录就能直接生成，导航窗格里也能按标题跳转。</p></details><details><summary><span>公式在 Word 里还能改吗？</span></summary><p>能，公式转成了 Word 自己的公式，不是图片，点进去就能改，独立成行的公式居中，行内的公式跟着文字走。</p></details><details><summary><span>图片为什么少了几张？</span></summary><p>网上的图片由浏览器下载后放进文档，有的网站不允许别的网页读取它的图片，这类图片和 <code>images/a.png</code> 这种本地路径的图片放不进去，下载完状态栏会说少了几张，在 Word 里自己插入就行。</p></details><details><summary><span>文档会上传吗？</span></summary><p>不会，.docx 是在浏览器里生成的，内容不会发到服务器，只有文中的网络图片会从它所在的网站下载。</p></details><details><summary><span>用 Word 以外的软件能打开吗？</span></summary><p>能，下载的是标准的 .docx，标题、列表、表格、复选框和公式的排版在 LibreOffice 里核对过，有的软件对公式和复选框支持得不如 Word 完整。</p></details></section>
 
   </div>
@@ -1603,8 +1603,8 @@ flowchart LR
   </nav>
   <section class="tool-app" aria-labelledby="tool-app-title">
     <div class="tool-app-text">
-      <h2 class="tool-app-title" id="tool-app-title">在妙言里写</h2>
-      <p>妙言是 Mac、iPhone 和 iPad 上的 Markdown 笔记本，每篇笔记都是一个普通的 .md 文件，这个页面用它的预览样式排好版再放进 Word。</p>
+      <h2 class="tool-app-title" id="tool-app-title">在妙言里直接导出 Word</h2>
+      <p>妙言是 Mac、iPhone 和 iPad 上的 Markdown 笔记本，每篇笔记都是普通的 .md 文件，Mac 版内置原生导出 Word（.docx），直接沿用这套预览样式、公式与图表。</p>
       <a class="btn btn-ghost" href="https://apps.apple.com/cn/app/id6759252269" target="_blank" rel="noopener" data-store><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M11.18 8.5c-.02-1.6 1.31-2.37 1.37-2.41-.75-1.09-1.91-1.24-2.32-1.26-.99-.1-1.93.58-2.43.58-.5 0-1.27-.57-2.09-.55-1.08.02-2.07.62-2.62 1.58-1.12 1.94-.29 4.81.8 6.38.53.77 1.17 1.63 2 1.6.8-.03 1.11-.52 2.08-.52.97 0 1.25.52 2.1.5.87-.01 1.42-.78 1.95-1.55.61-.89.86-1.75.88-1.8-.02-.01-1.69-.65-1.72-2.55zM9.6 3.81c.44-.54.74-1.29.66-2.03-.64.03-1.41.43-1.87.96-.41.47-.77 1.23-.67 1.96.71.05 1.44-.36 1.88-.89z"/></svg>在 App Store 获取</a>
     </div>
     <figure class="tool-app-shot"><img src="/assets/shots/zh-preview-1400.webp" width="1400" height="910" alt="Mac 上的妙言，左边是笔记列表，右边是一篇笔记的预览" loading="lazy" decoding="async"></figure>
@@ -1618,7 +1618,7 @@ flowchart LR
         <p class="foot-name">MiaoYan · <span class="cn" lang="zh-Hant">語</span></p>
         <p class="foot-about">轻灵的原生 Markdown 笔记本</p>
       </div>
-      <nav class="foot-cols" aria-label="页脚"><div class="foot-col"><p class="foot-col-title">产品</p><a href="https://apps.apple.com/cn/app/id6759252269" target="_blank" rel="noopener" data-store>App Store</a><a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a><a href="/zh/releases/">更新日志</a><a href="https://x.com/HiTw93" target="_blank" rel="noopener">X</a><a href="https://t.me/+9f9gf4ZrFSQ2OWVl" target="_blank" rel="noopener">Telegram</a></div><div class="foot-col"><p class="foot-col-title">帮助</p><a href="/zh/#faq">常见问题</a><a href="/zh/blog/">博客</a><a href="/zh/learn/">Markdown 闯关</a><a href="/privacy.html">隐私政策</a></div><div class="foot-col"><p class="foot-col-title">写作</p><a href="/zh/tools/mermaid-editor/">Mermaid 编辑器</a><a href="/zh/tools/markdown-table-generator/">表格生成器</a><a href="/zh/tools/markdown-viewer/">Markdown 预览</a><a href="/zh/tools/markmap-editor/">Markmap 思维导图</a><a href="/zh/tools/chinese-typography-cleaner/">中英文排版整理</a><a href="/zh/tools/markdown-word-counter/">Markdown 字数统计</a><a href="/zh/tools/markdown-diff/">文本对比</a><a href="/zh/tools/latex-equation-editor/">LaTeX 公式编辑</a></div><div class="foot-col"><p class="foot-col-title">转换</p><a href="/zh/tools/html-to-markdown/">网页转 Markdown</a><a href="/zh/tools/markdown-to-html/">Markdown 转 HTML</a><a href="/zh/tools/markdown-to-pdf/">Markdown 转 PDF</a><a href="/zh/tools/markdown-to-wechat/">公众号排版</a><a href="/zh/tools/markdown-to-word/">Markdown 转 Word</a><a href="/zh/tools/markdown-to-image/">Markdown 转长图</a><a href="/zh/tools/markdown-slides/">妙言 PPT</a><a href="/zh/tools/netnewswire-theme/">NetNewsWire 主题</a></div><div class="foot-col"><p class="foot-col-title">更多产品</p><a href="https://mole.fit/zh/" target="_blank" rel="noopener">Mole <span class="foot-cn" lang="zh-Hans">鼹</span></a><a href="https://yado.house/zh/" target="_blank" rel="noopener">Yado <span class="foot-cn" lang="zh-Hant">宿</span></a><a class="foot-new" href="https://clam.day/zh/" target="_blank" rel="noopener">Clam <span class="foot-cn" lang="zh-Hans">潮</span></a><a href="https://pake.run/zh" target="_blank" rel="noopener">Pake <span class="foot-cn" lang="zh-Hant">殼</span></a><a href="https://kaku.fun/zh" target="_blank" rel="noopener">Kaku <span class="foot-cn" lang="zh-Hant">書</span></a></div></nav>
+      <nav class="foot-cols" aria-label="页脚"><div class="foot-col"><p class="foot-col-title">产品</p><a href="https://apps.apple.com/cn/app/id6759252269" target="_blank" rel="noopener" data-store>App Store</a><a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a><a href="/zh/releases/">更新日志</a><a href="https://x.com/HiTw93" target="_blank" rel="noopener">X</a><a href="https://t.me/+9f9gf4ZrFSQ2OWVl" target="_blank" rel="noopener">Telegram</a></div><div class="foot-col"><p class="foot-col-title">帮助</p><a href="/zh/#faq">常见问题</a><a href="/zh/blog/">博客</a><a href="/zh/tools/">在线工具</a><a href="/zh/learn/">Markdown 闯关</a><a href="/privacy.html">隐私政策</a></div><div class="foot-col"><p class="foot-col-title">写作</p><a href="/zh/tools/mermaid-editor/">Mermaid 编辑器</a><a href="/zh/tools/markdown-table-generator/">表格生成器</a><a href="/zh/tools/markdown-viewer/">Markdown 预览</a><a href="/zh/tools/markmap-editor/">Markmap 思维导图</a><a href="/zh/tools/chinese-typography-cleaner/">中英文排版整理</a><a href="/zh/tools/markdown-word-counter/">Markdown 字数统计</a><a href="/zh/tools/markdown-diff/">文本对比</a><a href="/zh/tools/latex-equation-editor/">LaTeX 公式编辑</a></div><div class="foot-col"><p class="foot-col-title">转换</p><a href="/zh/tools/html-to-markdown/">网页转 Markdown</a><a href="/zh/tools/notes-to-markdown/">Roam / Notion 迁移</a><a href="/zh/tools/markdown-to-html/">Markdown 转 HTML</a><a href="/zh/tools/markdown-to-pdf/">Markdown 转 PDF</a><a href="/zh/tools/markdown-to-wechat/">公众号排版</a><a href="/zh/tools/markdown-to-word/">Markdown 转 Word</a><a href="/zh/tools/markdown-to-image/">Markdown 转长图</a><a href="/zh/tools/markdown-slides/">妙言 PPT</a><a href="/zh/tools/netnewswire-theme/">NetNewsWire 主题</a></div><div class="foot-col"><p class="foot-col-title">更多产品</p><a href="https://mole.fit/zh/" target="_blank" rel="noopener">Mole <span class="foot-cn" lang="zh-Hans">鼹</span></a><a href="https://yado.house/zh/" target="_blank" rel="noopener">Yado <span class="foot-cn" lang="zh-Hant">宿</span></a><a class="foot-new" href="https://clam.day/zh/" target="_blank" rel="noopener">Clam <span class="foot-cn" lang="zh-Hans">潮</span></a><a href="https://pake.run/zh" target="_blank" rel="noopener">Pake <span class="foot-cn" lang="zh-Hant">殼</span></a><a href="https://kaku.fun/zh" target="_blank" rel="noopener">Kaku <span class="foot-cn" lang="zh-Hant">書</span></a></div></nav>
     </div>
   </div>
 </footer>

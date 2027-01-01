@@ -21,7 +21,7 @@
 <meta property="og:description" content="写出在 GitHub 上渲染良好的 README.md，包括放哪里、章节顺序、相对链接、徽章，以及推送前的预览。">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/how-to-write-a-readme.webp">
 <meta property="article:published_time" content="2026-11-03">
-<meta property="article:modified_time" content="2026-12-25">
+<meta property="article:modified_time" content="2027-01-01">
 <meta property="article:section" content="Markdown 写作">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -29,8 +29,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=e1c1a85d3fd1" crossorigin fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=74f7f4b99f59" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=cdb48085efb1" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=34ea96e10841" crossorigin fetchpriority="high">
 <style id="site-css">
 /* MiaoYan site. Tokens and type follow mole.fit so the two read as one family;
    the accent is MiaoYan's own green and the footer its dark paper. */
@@ -113,28 +113,28 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=e1c1a85d3fd1") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=cdb48085efb1") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=74f7f4b99f59") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=34ea96e10841") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=f76c57a752d3") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=49cf2325e548") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=5766fe23fccf") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=1d9dbde7c7e2") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1507,7 +1507,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "README 怎么写：章节顺序、链接与预览", "item": "https://miaoyan.app/zh/blog/how-to-write-a-readme/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/how-to-write-a-readme/#article", "headline": "README 怎么写：章节顺序、链接与预览", "description": "写出在 GitHub 上渲染良好的 README.md，包括放哪里、章节顺序、相对链接、徽章，以及推送前的预览。", "url": "https://miaoyan.app/zh/blog/how-to-write-a-readme/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/how-to-write-a-readme/", "datePublished": "2026-11-03", "dateModified": "2026-12-25", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/how-to-write-a-readme.webp", "timeRequired": "PT8M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "Thing", "name": "Markdown", "sameAs": "https://daringfireball.net/projects/markdown/"}, "mentions": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "文件名该叫 README.md 还是 README？", "acceptedAnswer": {"@type": "Answer", "text": "用 README.md 就好，GitHub 的 README 文档只说 README 文件，但 .md 扩展名才会让 GitHub 和编辑器把它当 Markdown 处理。"}}, {"@type": "Question", "name": "README 写多长合适？", "acceptedAnswer": {"@type": "Answer", "text": "够访问者装上并跑起来就行，详细的指南放进 docs/ 再链过去。"}}, {"@type": "Question", "name": "可以每种语言一份 README 吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以，主 README 放根目录，开头几行链到 README_CN.md 这样的同级文件，妙言就是这么做的。"}}, {"@type": "Question", "name": "提示块和 Mermaid 在 GitHub 之外能用吗？", "acceptedAnswer": {"@type": "Answer", "text": "不一定，它们是 GitHub 的功能，不支持的工具会显示成普通引用或代码块。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "README 怎么写：章节顺序、链接与预览", "item": "https://miaoyan.app/zh/blog/how-to-write-a-readme/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/how-to-write-a-readme/#article", "headline": "README 怎么写：章节顺序、链接与预览", "description": "写出在 GitHub 上渲染良好的 README.md，包括放哪里、章节顺序、相对链接、徽章，以及推送前的预览。", "url": "https://miaoyan.app/zh/blog/how-to-write-a-readme/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/how-to-write-a-readme/", "datePublished": "2026-11-03", "dateModified": "2027-01-01", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/how-to-write-a-readme.webp", "timeRequired": "PT8M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "publisher": {"@type": "Organization", "@id": "https://miaoyan.app/#organization", "name": "MiaoYan", "url": "https://miaoyan.app/", "logo": {"@type": "ImageObject", "url": "https://miaoyan.app/assets/icon-180.png"}}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "Thing", "name": "Markdown", "sameAs": "https://daringfireball.net/projects/markdown/"}, "mentions": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "文件名该叫 README.md 还是 README？", "acceptedAnswer": {"@type": "Answer", "text": "用 README.md 就好，GitHub 的 README 文档只说 README 文件，但 .md 扩展名才会让 GitHub 和编辑器把它当 Markdown 处理。"}}, {"@type": "Question", "name": "README 写多长合适？", "acceptedAnswer": {"@type": "Answer", "text": "够访问者装上并跑起来就行，详细的指南放进 docs/ 再链过去。"}}, {"@type": "Question", "name": "可以每种语言一份 README 吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以，主 README 放根目录，开头几行链到 README_CN.md 这样的同级文件，妙言就是这么做的。"}}, {"@type": "Question", "name": "提示块和 Mermaid 在 GitHub 之外能用吗？", "acceptedAnswer": {"@type": "Answer", "text": "不一定，它们是 GitHub 的功能，不支持的工具会显示成普通引用或代码块。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1576,7 +1576,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <h2 id="推送前先看一眼">推送前先看一眼</h2>
 <p>README 容易出一些小毛病，表格的分隔行和表头单元格数量对不上就退回普通文字，相对路径写错，围栏没闭合把后面整页吞掉，最好在 GitHub 替你发现之前先预览。</p>
 <p>在妙言里把 README 当笔记打开，按 <code>⌘\</code> 切换分栏，Markdown 和渲染结果并排显示。预览用的是 cmark-gfm，开启了表格、脚注、删除线、任务列表和自动链接，会渲染 Mermaid，原始 HTML 直接放行，所以很多 README 里居中的 <code>&lt;div&gt;</code> 和带 <code>width</code> 的 <code>&lt;img&gt;</code> 会按写的样子显示，<code>&gt; [!NOTE]</code> 这类引用也会转成和 GitHub 类似的提示块。依赖 GitHub 本身的东西它查不了，相对链接要等推送后按分支解析，shields.io 徽章需要联网，Outline 菜单只在 github.com 上有，推送之后再打开一次仓库页确认。</p>
-<p>任何本地的 Markdown 预览都行，关键是在别人之前先看到渲染结果，也可以装上 <a href="https://chromewebstore.google.com/detail/miaoyan-markdown-viewer-r/jfbhohfabjdpiinkigocnlgkhaopnaee" target="_blank" rel="noopener">妙言 Markdown 预览浏览器扩展</a> 直接在 Chrome 或 Edge 里看本地和 GitHub 的 <code>.md</code> 原文，在 Mac 上选编辑器可以看 <a href="/zh/blog/markdown-editor-for-mac/">Mac 上怎么选 Markdown 编辑器</a>。</p>
+<p>任何本地的 Markdown 预览都行，关键是在别人之前先看到渲染结果，也可以把 README 贴进 <a href="/zh/tools/markdown-to-html/">Markdown 转 HTML 工具</a> 检查生成的网页结构，或装上妙言 Markdown 预览扩展（<a href="https://chromewebstore.google.com/detail/miaoyan-markdown-viewer-r/jfbhohfabjdpiinkigocnlgkhaopnaee" target="_blank" rel="noopener">Chrome 应用商店</a> 或 <a href="https://microsoftedge.microsoft.com/addons/detail/miaoyan-markdown-viewer-/bpglhpjabingekgeidcdngbadjlijnki" target="_blank" rel="noopener">Microsoft Edge 加载项</a>）直接在 Chrome 或 Edge 里看本地和 GitHub 的 <code>.md</code> 原文；在 Mac 上选编辑器可以看 <a href="/zh/blog/markdown-editor-for-mac/">Mac 上怎么选 Markdown 编辑器</a>。</p>
 <h2 id="常见问题">常见问题</h2>
 <h3 id="文件名该叫-readmemd-还是-readme">文件名该叫 README.md 还是 README？</h3>
 <p>用 <code>README.md</code> 就好，GitHub 的 README 文档只说 README 文件，但 <code>.md</code> 扩展名才会让 GitHub 和编辑器把它当 Markdown 处理。</p>
@@ -1611,7 +1611,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
         <p class="foot-name">MiaoYan · <span class="cn" lang="zh-Hant">語</span></p>
         <p class="foot-about">轻灵的原生 Markdown 笔记本</p>
       </div>
-      <nav class="foot-cols" aria-label="页脚"><div class="foot-col"><p class="foot-col-title">产品</p><a href="https://apps.apple.com/cn/app/id6759252269" target="_blank" rel="noopener" data-store>App Store</a><a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a><a href="/zh/releases/">更新日志</a><a href="https://x.com/HiTw93" target="_blank" rel="noopener">X</a><a href="https://t.me/+9f9gf4ZrFSQ2OWVl" target="_blank" rel="noopener">Telegram</a></div><div class="foot-col"><p class="foot-col-title">帮助</p><a href="/zh/#faq">常见问题</a><a href="/zh/blog/">博客</a><a href="/zh/learn/">Markdown 闯关</a><a href="/privacy.html">隐私政策</a></div><div class="foot-col"><p class="foot-col-title">写作</p><a href="/zh/tools/mermaid-editor/">Mermaid 编辑器</a><a href="/zh/tools/markdown-table-generator/">表格生成器</a><a href="/zh/tools/markdown-viewer/">Markdown 预览</a><a href="/zh/tools/markmap-editor/">Markmap 思维导图</a><a href="/zh/tools/chinese-typography-cleaner/">中英文排版整理</a><a href="/zh/tools/markdown-word-counter/">Markdown 字数统计</a><a href="/zh/tools/markdown-diff/">文本对比</a><a href="/zh/tools/latex-equation-editor/">LaTeX 公式编辑</a></div><div class="foot-col"><p class="foot-col-title">转换</p><a href="/zh/tools/html-to-markdown/">网页转 Markdown</a><a href="/zh/tools/markdown-to-html/">Markdown 转 HTML</a><a href="/zh/tools/markdown-to-pdf/">Markdown 转 PDF</a><a href="/zh/tools/markdown-to-wechat/">公众号排版</a><a href="/zh/tools/markdown-to-word/">Markdown 转 Word</a><a href="/zh/tools/markdown-to-image/">Markdown 转长图</a><a href="/zh/tools/markdown-slides/">妙言 PPT</a><a href="/zh/tools/netnewswire-theme/">NetNewsWire 主题</a></div><div class="foot-col"><p class="foot-col-title">更多产品</p><a href="https://mole.fit/zh/" target="_blank" rel="noopener">Mole <span class="foot-cn" lang="zh-Hans">鼹</span></a><a href="https://yado.house/zh/" target="_blank" rel="noopener">Yado <span class="foot-cn" lang="zh-Hant">宿</span></a><a class="foot-new" href="https://clam.day/zh/" target="_blank" rel="noopener">Clam <span class="foot-cn" lang="zh-Hans">潮</span></a><a href="https://pake.run/zh" target="_blank" rel="noopener">Pake <span class="foot-cn" lang="zh-Hant">殼</span></a><a href="https://kaku.fun/zh" target="_blank" rel="noopener">Kaku <span class="foot-cn" lang="zh-Hant">書</span></a></div></nav>
+      <nav class="foot-cols" aria-label="页脚"><div class="foot-col"><p class="foot-col-title">产品</p><a href="https://apps.apple.com/cn/app/id6759252269" target="_blank" rel="noopener" data-store>App Store</a><a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a><a href="/zh/releases/">更新日志</a><a href="https://x.com/HiTw93" target="_blank" rel="noopener">X</a><a href="https://t.me/+9f9gf4ZrFSQ2OWVl" target="_blank" rel="noopener">Telegram</a></div><div class="foot-col"><p class="foot-col-title">帮助</p><a href="/zh/#faq">常见问题</a><a href="/zh/blog/">博客</a><a href="/zh/tools/">在线工具</a><a href="/zh/learn/">Markdown 闯关</a><a href="/privacy.html">隐私政策</a></div><div class="foot-col"><p class="foot-col-title">写作</p><a href="/zh/tools/mermaid-editor/">Mermaid 编辑器</a><a href="/zh/tools/markdown-table-generator/">表格生成器</a><a href="/zh/tools/markdown-viewer/">Markdown 预览</a><a href="/zh/tools/markmap-editor/">Markmap 思维导图</a><a href="/zh/tools/chinese-typography-cleaner/">中英文排版整理</a><a href="/zh/tools/markdown-word-counter/">Markdown 字数统计</a><a href="/zh/tools/markdown-diff/">文本对比</a><a href="/zh/tools/latex-equation-editor/">LaTeX 公式编辑</a></div><div class="foot-col"><p class="foot-col-title">转换</p><a href="/zh/tools/html-to-markdown/">网页转 Markdown</a><a href="/zh/tools/notes-to-markdown/">Roam / Notion 迁移</a><a href="/zh/tools/markdown-to-html/">Markdown 转 HTML</a><a href="/zh/tools/markdown-to-pdf/">Markdown 转 PDF</a><a href="/zh/tools/markdown-to-wechat/">公众号排版</a><a href="/zh/tools/markdown-to-word/">Markdown 转 Word</a><a href="/zh/tools/markdown-to-image/">Markdown 转长图</a><a href="/zh/tools/markdown-slides/">妙言 PPT</a><a href="/zh/tools/netnewswire-theme/">NetNewsWire 主题</a></div><div class="foot-col"><p class="foot-col-title">更多产品</p><a href="https://mole.fit/zh/" target="_blank" rel="noopener">Mole <span class="foot-cn" lang="zh-Hans">鼹</span></a><a href="https://yado.house/zh/" target="_blank" rel="noopener">Yado <span class="foot-cn" lang="zh-Hant">宿</span></a><a class="foot-new" href="https://clam.day/zh/" target="_blank" rel="noopener">Clam <span class="foot-cn" lang="zh-Hans">潮</span></a><a href="https://pake.run/zh" target="_blank" rel="noopener">Pake <span class="foot-cn" lang="zh-Hant">殼</span></a><a href="https://kaku.fun/zh" target="_blank" rel="noopener">Kaku <span class="foot-cn" lang="zh-Hant">書</span></a></div></nav>
     </div>
   </div>
 </footer>

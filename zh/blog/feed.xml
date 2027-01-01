@@ -179,7 +179,7 @@
       <link>https://miaoyan.app/zh/blog/open-source-markdown-editor-mac/</link>
       <guid isPermaLink="true">https://miaoyan.app/zh/blog/open-source-markdown-editor-mac/</guid>
       <pubDate>Sun, 15 Nov 2026 01:00:00 +0000</pubDate>
-      <description>对比 Zettlr、MarkText、VS Code、CotEditor、MacDown 3000 与妙言各自适合写什么，开源协议、发版情况、系统要求和纯文本迁移都核对过。</description>
+      <description>对比妙言、MarkEdit、Zettlr、MarkText、VS Code、CotEditor 与 MacDown 3000 各自适合写什么，协议、发版、系统要求和纯文本迁移都核对过。</description>
     </item>
     <item>
       <title>LaTeX 数学符号速查：希腊字母、箭头、运算符</title>
@@ -280,11 +280,11 @@
       <description>用 YYYY-MM-DD.md 一天一个文件做日记，配简短模板、创建今天文件的脚本、日期间的 wikilink 和搜索。</description>
     </item>
     <item>
-      <title>Markdown 里的 Mermaid 时间线：语法、分组和示例</title>
+      <title>Mermaid 时间线语法：可复制示例与在线编辑器</title>
       <link>https://miaoyan.app/zh/blog/mermaid-timeline/</link>
       <guid isPermaLink="true">https://miaoyan.app/zh/blog/mermaid-timeline/</guid>
       <pubDate>Sat, 31 Oct 2026 01:00:00 +0000</pubDate>
-      <description>学会在 Markdown 里写 Mermaid 时间线，包括多个事件、分组、换行、方向和颜色，以及什么时候该换甘特图。</description>
+      <description>直接可用的 Markdown Mermaid 时间线写法：时间节点、多事件、分组、换行，附带免费的浏览器在线实时编辑器，支持导出 SVG 和 PNG。</description>
     </item>
     <item>
       <title>Excel 转 Markdown 表格，粘贴转换和检查</title>
@@ -385,11 +385,11 @@
       <description>用 Pandoc、cmark-gfm、markdown-it 转 HTML，片段与完整页面，原始 HTML 的安全，以及妙言的 HTML 导出。</description>
     </item>
     <item>
-      <title>Mac 上怎么打开 .md 文件</title>
+      <title>Mac 怎么打开 .md 文件：访达快速预览、默认应用与在线查看</title>
       <link>https://miaoyan.app/zh/blog/open-md-file-mac/</link>
       <guid isPermaLink="true">https://miaoyan.app/zh/blog/open-md-file-mac/</guid>
       <pubDate>Fri, 16 Oct 2026 01:00:00 +0000</pubDate>
-      <description>md 是纯文本。用文本编辑、快速查看或 Markdown 应用打开，用显示简介设默认应用，避开富文本的坑。</description>
+      <description>.md 文件是纯文本。教你用访达空格排版预览、免安装浏览器打开，或把 Markdown 应用设为默认，避开文本编辑富文本的坑。</description>
     </item>
     <item>
       <title>Markdown 引用与嵌套列表的缩进规则</title>
@@ -441,25 +441,25 @@
       <description>用 plantuml 围栏画时序图、类图和活动图，妙言如何经 plantuml.com 渲染、隐私代价，以及本地渲染和 Mermaid 的替代做法。</description>
     </item>
     <item>
-      <title>用 Markdown 大纲画 Markmap 思维导图</title>
+      <title>Markmap 思维导图：Markdown 大纲语法与免费在线编辑器</title>
       <link>https://miaoyan.app/zh/blog/markmap-mind-maps/</link>
       <guid isPermaLink="true">https://miaoyan.app/zh/blog/markmap-mind-maps/</guid>
       <pubDate>Thu, 08 Oct 2026 01:00:00 +0000</pubDate>
-      <description>用 markmap 围栏把标题和列表画成思维导图，妙言离线渲染的行为、选项限制，以及和 Mermaid mindmap 的区别。</description>
+      <description>用 Markdown 标题和列表自动生成 Markmap 思维导图：完整语法示例、免费浏览器在线编辑器（支持折叠与 PNG/SVG 导出）及离线渲染。</description>
     </item>
     <item>
-      <title>Markdown 待办列表与复选框写法</title>
+      <title>Markdown 复选框与待办清单：- [ ] 写法与在线预览</title>
       <link>https://miaoyan.app/zh/blog/markdown-task-lists/</link>
       <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-task-lists/</guid>
       <pubDate>Wed, 07 Oct 2026 01:00:00 +0000</pubDate>
-      <description>- [ ] 与 - [x] 的写法、嵌套、各处渲染差异，妙言点击复选框如何改写原文，以及用 ripgrep 找未完成事项。</description>
+      <description>用 - [ ] 和 - [x] 写可勾选的 Markdown 待办清单、嵌套子任务，附在线实时预览、各平台差异和命令行筛选未完成项。</description>
     </item>
     <item>
-      <title>Markdown 表格：对齐、竖线与单元格换行</title>
+      <title>Markdown 表格写法：列对齐、单元格换行与在线生成器</title>
       <link>https://miaoyan.app/zh/blog/markdown-tables/</link>
       <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-tables/</guid>
       <pubDate>Tue, 06 Oct 2026 01:00:00 +0000</pubDate>
-      <description>表格写法、列对齐、转义竖线、单元格内换行，妙言里宽表格的表现，以及合并单元格时退回 HTML。</description>
+      <description>Markdown 表格语法、左右居中对齐、竖线转义与单元格内换行，附带免费的 Excel 和 CSV 粘贴转对齐表格工具。</description>
     </item>
     <item>
       <title>iPad 上写 Markdown：文件、同步和编辑器</title>
@@ -476,11 +476,11 @@
       <description>行内、引用式与自动链接，网址里的空格和括号，GitHub 的标题锚点，以及妙言预览如何处理片段和相对链接。</description>
     </item>
     <item>
-      <title>Markdown 换行：软换行、硬换行与妙言的设置</title>
+      <title>Markdown 换行怎么写：两个空格、反斜杠与 &lt;br&gt; 的区别</title>
       <link>https://miaoyan.app/zh/blog/markdown-line-breaks/</link>
       <guid isPermaLink="true">https://miaoyan.app/zh/blog/markdown-line-breaks/</guid>
       <pubDate>Sat, 03 Oct 2026 01:00:00 +0000</pubDate>
-      <description>单个回车为什么不换行，反斜杠、两个空格和 &lt;br&gt; 有何区别，以及妙言的换行方式如何影响预览和导出。</description>
+      <description>解决 Markdown 敲回车不换行的问题：对比两个空格、反斜杠、空行与 &lt;br&gt; 在 GitHub、CommonMark 和妙言里的效果。</description>
     </item>
     <item>
       <title>Markdown 图片：插入、调整大小与路径</title>
@@ -616,11 +616,11 @@
       <description>用 --- 把笔记分成幻灯片，配置 reveal.js 选项，并比较妙言 PPT 模式与 Marp、Slidev。</description>
     </item>
     <item>
-      <title>Markdown 里画 Mermaid 图：流程图、时序图、甘特图和时间线</title>
+      <title>Markdown 画 Mermaid 图：流程图、时序图、甘特图与时间线示例</title>
       <link>https://miaoyan.app/zh/blog/mermaid-diagrams-in-markdown/</link>
       <guid isPermaLink="true">https://miaoyan.app/zh/blog/mermaid-diagrams-in-markdown/</guid>
       <pubDate>Sun, 13 Sep 2026 01:00:00 +0000</pubDate>
-      <description>流程图、时序图、甘特图和时间线的 Mermaid 写法示例，对比 PlantUML 与 Markmap，并说明妙言哪些图离线可用。</description>
+      <description>可直接复制的 Mermaid 流程图、时序图、甘特图和时间线写法，附渲染效果、免费在线编辑器，以及 PlantUML 与 Markmap 离线对比。</description>
     </item>
     <item>
       <title>Markdown 里写 LaTeX 公式</title>

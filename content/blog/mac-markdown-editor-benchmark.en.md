@@ -89,7 +89,7 @@ Obsidian only opens files inside a vault, so open the `notes` folder as a vault 
 
 ## What to choose from this
 
-For everyday notes, choose by how you want to write, because the launch times are close. If memory is tight, MacDown 3000 and MiaoYan leave the most room. If you regularly open files of several megabytes, start with Obsidian. For features, prices and sync, see [Choosing a Markdown editor for Mac](/blog/markdown-editor-for-mac/), and for licenses, see [Open-source Markdown editors for Mac](/blog/open-source-markdown-editor-mac/).
+For everyday notes, choose by how you want to write, because the launch times are close. If memory is tight, MacDown 3000 and MiaoYan leave the most room. If you regularly open files of several megabytes, start with Obsidian. MiaoYan for Mac is free and MIT open source on [GitHub](https://github.com/tw93/MiaoYan) (`brew install --cask miaoyan`), and the [App Store](https://apps.apple.com/app/id6759252269) edition lets you read freely and try writing up to 5 notes before a one-time $12.99 USD (¥88 CNY) unlock for Mac, iPhone and iPad. For features, prices and sync, see [Choosing a Markdown editor for Mac](/blog/markdown-editor-for-mac/), and for licenses, see [Open-source Markdown editors for Mac](/blog/open-source-markdown-editor-mac/).
 
 ## FAQ
 

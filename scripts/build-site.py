@@ -7,6 +7,7 @@ apart. The languages are the README's seven plus Spanish, which the Mac app
 ships. The output is committed; Vercel serves it as static files.
 
     python3 scripts/build-site.py
+    python3 scripts/build-site.py --check
 """
 
 import hashlib
@@ -14,6 +15,8 @@ import html
 import json
 import pathlib
 import re
+import subprocess
+import sys
 import time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -683,6 +686,8 @@ COUNTER_LABEL = {"en": "Word Counter", "zh": "Markdown 字数统计", "tw": "Mar
 DIFF_LABEL = {"en": "Markdown Diff", "zh": "文本对比", "tw": "文字比對", "ja": "テキスト比較", "ko": "텍스트 비교", "de": "Markdown-Vergleich", "fr": "Comparateur Markdown", "es": "Comparar Markdown"}
 LATEX_LABEL = {"en": "LaTeX Equations", "zh": "LaTeX 公式编辑", "tw": "LaTeX 公式編輯", "ja": "LaTeX 数式エディタ", "ko": "LaTeX 수식 편집기", "de": "LaTeX-Formeln", "fr": "Équations LaTeX", "es": "Ecuaciones LaTeX"}
 M2H_LABEL = {"en": "Markdown to HTML", "zh": "Markdown 转 HTML", "tw": "Markdown 轉 HTML", "ja": "Markdown を HTML に変換", "ko": "Markdown을 HTML로", "de": "Markdown zu HTML", "fr": "Markdown vers HTML", "es": "Markdown a HTML"}
+NOTES_CLEAN_LABEL = {"en": "Roam & Notion to MD", "zh": "Roam / Notion 迁移", "tw": "Roam / Notion 遷移", "ja": "Roam・Notion 変換", "ko": "Roam·Notion 변환", "de": "Roam & Notion zu MD", "fr": "Roam & Notion en MD", "es": "Roam y Notion a MD"}
+TOOLS_HUB_LABEL = {"en": "Tools", "zh": "在线工具", "tw": "線上工具", "ja": "オンラインツール", "ko": "온라인 도구", "de": "Online-Tools", "fr": "Outils en ligne", "es": "Herramientas"}
 RELEASES_LABEL = {"en": "Release Notes", "zh": "更新日志", "tw": "更新日誌", "ja": "リリースノート", "ko": "릴리스 노트", "de": "Versionshinweise", "fr": "Notes de version", "es": "Notas de versión"}
 
 ICONS = (
@@ -803,6 +808,10 @@ def tool_path(key, slug="mermaid-editor"):
     return f"/zh/tools/{slug}/" if key in ("zh", "tw") else f"/tools/{slug}/"
 
 
+def tools_hub_path(key):
+    return "/zh/tools/" if key in ("zh", "tw") else "/tools/"
+
+
 def releases_path(key):
     return "/zh/releases/" if key in ("zh", "tw") else "/releases/"
 
@@ -921,6 +930,7 @@ def footer_html(key, *, faq_href="#faq", tools_new_tab=False):
         f'<a href="https://x.com/HiTw93"{ext}>X</a><a href="https://t.me/+9f9gf4ZrFSQ2OWVl"{ext}>Telegram</a></div>'
         f'<div class="foot-col"><p class="foot-col-title">{esc(col_help)}</p>'
         f'<a href="{faq_href}">{esc(faq_label)}</a><a href="{blog_path(key)}">{esc(BLOG_LABEL[key])}</a>'
+        f'<a href="{tools_hub_path(key)}">{esc(TOOLS_HUB_LABEL[key])}</a>'
         f'<a href="{learn_path(key)}">{esc(LEARN_LABEL[key])}</a>'
         f'<a href="/privacy.html">{esc(privacy_label)}</a></div>'
         f'<div class="foot-col"><p class="foot-col-title">{esc(WRITE_TITLE[key])}</p>'
@@ -934,6 +944,7 @@ def footer_html(key, *, faq_href="#faq", tools_new_tab=False):
         f'<a href="{tool_path(key, "latex-equation-editor")}"{tab}>{esc(LATEX_LABEL[key])}</a></div>'
         f'<div class="foot-col"><p class="foot-col-title">{esc(CONVERT_TITLE[key])}</p>'
         f'<a href="{tool_path(key, "html-to-markdown")}"{tab}>{esc(H2M_LABEL[key])}</a>'
+        f'<a href="{tool_path(key, "notes-to-markdown")}"{tab}>{esc(NOTES_CLEAN_LABEL[key])}</a>'
         f'<a href="{tool_path(key, "markdown-to-html")}"{tab}>{esc(M2H_LABEL[key])}</a>'
         f'<a href="{tool_path(key, "markdown-to-pdf")}"{tab}>{esc(PDF_LABEL[key])}</a>'
         f'<a href="{tool_path(key, "markdown-to-wechat")}"{tab}>{esc(WECHAT_LABEL[key])}</a>'
@@ -1234,46 +1245,66 @@ def blog_latest_html(key):
             f'<ul class="blog-latest-list">{items}</ul></section>\n')
 
 
-def chrome_pages():
-    """privacy.html and 404.html are hand-written, but take the same nav, footer
-    and nav scripts as every other page, so a visitor never lands on a bare bar."""
+def chrome_page_text(name):
+    """Return updated chrome text for a hand-written page without writing disk."""
     script = page_script(STORE_JS, LANG_JS)
+    path = ROOT / name
+    text = path.read_text(encoding="utf-8")
+    text = re.sub(
+        r'<link rel="stylesheet" href="/site.css">|<style id="site-css">.*?</script>\n<script id="prefetch-fallback">.*?</script>',
+        lambda m: HEAD_ASSETS, text, count=1, flags=re.S,
+    )
+    text = re.sub(r'<header class="nav">.*?</header>', lambda m: header_html("en", home="/"), text, count=1, flags=re.S)
+    # Every bare <script> here is page_script's. It starts with a comment since
+    # the footer chrome, so matching on its first line left a copy per build.
+    text = re.sub(r'\n<script>\n.*?\n</script>', "", text, flags=re.S)
+    footer = footer_html("en", faq_href="/#faq")
+    if "<footer>" in text:
+        text = re.sub(r"<footer>.*?</footer>", lambda m: footer, text, count=1, flags=re.S)
+    else:
+        text = text.replace("</main>\n</div>\n", "</main>\n</div>\n" + footer + "\n", 1)
+    text = text.replace("</footer>\n", "</footer>\n" + script + "\n", 1)
+    if text.count("<script>\n") != 1:
+        raise SystemExit(f"{name}: expected one page script, found {text.count(chr(60) + 'script>' + chr(10))}")
+    return text
+
+
+def outputs():
+    files = {}
+    for key, path, *_ in LANGS:
+        out = ROOT / "index.html" if path == "/" else ROOT / path.strip("/") / "index.html"
+        files[out] = page(key)
     for name in ("privacy.html", "404.html"):
-        path = ROOT / name
-        text = path.read_text()
-        text = re.sub(
-            r'<link rel="stylesheet" href="/site.css">|<style id="site-css">.*?</script>\n<script id="prefetch-fallback">.*?</script>',
-            lambda m: HEAD_ASSETS, text, count=1, flags=re.S,
-        )
-        text = re.sub(r'<header class="nav">.*?</header>', lambda m: header_html("en", home="/"), text, count=1, flags=re.S)
-        # Every bare <script> here is page_script's. It starts with a comment since
-        # the footer chrome, so matching on its first line left a copy per build.
-        text = re.sub(r'\n<script>\n.*?\n</script>', "", text, flags=re.S)
-        footer = footer_html("en", faq_href="/#faq")
-        if "<footer>" in text:
-            text = re.sub(r"<footer>.*?</footer>", lambda m: footer, text, count=1, flags=re.S)
-        else:
-            text = text.replace("</main>\n</div>\n", "</main>\n</div>\n" + footer + "\n", 1)
-        text = text.replace("</footer>\n", "</footer>\n" + script + "\n", 1)
-        if text.count("<script>\n") != 1:
-            raise SystemExit(f"{name}: expected one page script, found {text.count(chr(60) + 'script>' + chr(10))}")
-        path.write_text(text)
-    print("wrote privacy.html, 404.html chrome")
+        files[ROOT / name] = chrome_page_text(name)
+    return files
 
 
 def main():
-    for key, path, *_ in LANGS:
-        out = ROOT / "index.html" if path == "/" else ROOT / path.strip("/") / "index.html"
-        out.parent.mkdir(exist_ok=True)
-        out.write_text(page(key))
-    print("wrote", ", ".join(p for _, p, *_ in LANGS))
-    chrome_pages()
+    check = "--check" in sys.argv
+    files = outputs()
+    if check:
+        stale = [
+            str(path.relative_to(ROOT))
+            for path, text in files.items()
+            if not path.is_file() or path.read_text(encoding="utf-8") != text
+        ]
+        for s in stale:
+            print(f"stale: {s}", file=sys.stderr)
+        if stale:
+            sys.exit("site is out of date: run python3 -I scripts/build-site.py")
+    else:
+        for path, text in files.items():
+            path.parent.mkdir(exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+        print("wrote", ", ".join(p for _, p, *_ in LANGS))
+        print("wrote privacy.html, 404.html chrome")
     # A Chinese character missing from the font subset would fall back to the
     # system face; fail loudly so the subsets get regenerated with the copy.
-    import subprocess, sys
     checked = subprocess.run([sys.executable, "-I", str(ROOT / "scripts" / "build-fonts.py"), "--check"])
     if checked.returncode:
         sys.exit("font subsets are out of date: run python3 scripts/build-fonts.py")
+    if check:
+        print(f"site-ok ({len(LANGS)} locales)")
 
 
 if __name__ == "__main__":

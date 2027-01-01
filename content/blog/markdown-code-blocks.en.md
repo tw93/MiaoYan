@@ -83,7 +83,7 @@ Math is different: it is not a fence. Dollar-delimited math is handled outside c
 
 The preview has no copy button on code blocks, so you select the text and copy it as usual. In the other direction, when you paste structured HTML copied from a web page, MiaoYan converts it to Markdown, and a code block becomes a fence carrying the language class it found, with a longer fence if the code itself contains three backticks.
 
-The Export submenu offers HTML, Image, PDF and Word, plus a PDF of the slides. PDF export is covered in [Markdown to PDF on Mac](/blog/markdown-to-pdf-mac/). An exported HTML file points at MiaoYan's CDN for the highlighter and diagram scripts, so colors and diagrams in that file need a network connection when it is opened.
+The Export submenu offers HTML, Image, PDF and Word, plus a PDF of the slides. PDF export is covered in [Markdown to PDF on Mac](/blog/markdown-to-pdf-mac/). Since V4.19.0, exported HTML inlines the core reading stylesheets for offline reading, while the highlight.js and diagram scripts still load from MiaoYan's CDN when online.
 
 ## What goes wrong
 

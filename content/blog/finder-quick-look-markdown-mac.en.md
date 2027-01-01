@@ -69,8 +69,8 @@ If `qlmanage -p` renders cleanly while Finder still shows raw text, relaunch Fin
 | Task | Best option |
 | --- | --- |
 | Skim a `.md` file in Finder without opening an app | Finder Quick Look (`Space`) |
-| Read local files with Mermaid, KaTeX, or live reload | [Markdown Viewer](/tools/markdown-viewer/) or the [Chrome extension](https://chromewebstore.google.com/detail/miaoyan-markdown-viewer-r/jfbhohfabjdpiinkigocnlgkhaopnaee) |
-| Edit, search and view local `i/` attachments | MiaoYan on Mac ([local-first guide](/blog/local-first-markdown-notes/)) |
+| Read local files with Mermaid, KaTeX, or live reload | [Markdown Viewer](/tools/markdown-viewer/) or the [Chrome](https://chromewebstore.google.com/detail/miaoyan-markdown-viewer-r/jfbhohfabjdpiinkigocnlgkhaopnaee) / [Edge](https://microsoftedge.microsoft.com/addons/detail/miaoyan-markdown-viewer-/bpglhpjabingekgeidcdngbadjlijnki) extension |
+| Edit, search and view local `i/` attachments | MiaoYan on Mac ([Choosing a Markdown editor for Mac](/blog/markdown-editor-for-mac/) and [local-first guide](/blog/local-first-markdown-notes/)) |
 
 ## FAQ
 

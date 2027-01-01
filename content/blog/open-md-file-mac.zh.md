@@ -25,7 +25,7 @@ Markdown 文件就是普通文本，用几个标点符号代替排版，`#` 是�
 
 ## 在访达里快速查看
 
-选中文件按空格键。苹果的说明是不用打开文件就能看到里面有什么，访达窗口、桌面、邮件和信息里的项目都可以用。系统默认只显示原始 Markdown 文本；从 V4.14.0 起，妙言内置了原生访达快速查看（Quick Look）扩展，按空格就能直接看到按妙言暖纸或深色排好的标题、表格、任务列表、GitHub 提示卡片和代码高亮。它仍是预览而非编辑器，用来找到对的文件，再用真正的应用打开。
+选中文件按空格键。苹果的说明是不用打开文件就能看到里面有什么，访达窗口、桌面、邮件和信息里的项目都可以用。系统默认只显示原始 Markdown 文本；从 V4.14.0 起，[妙言](https://apps.apple.com/app/id6759252269)（Mac 版在 [GitHub](https://github.com/tw93/MiaoYan) 和 `brew install --cask miaoyan` 免费开源）内置了原生访达快速查看（Quick Look）扩展，按空格就能直接看到暖纸或深色排好的标题、表格、任务列表、GitHub 提示卡片和代码高亮（开启与排查见 [macOS 访达快速预览 Markdown](/zh/blog/finder-quick-look-markdown-mac/)）。它仍是预览而非编辑器，用来找到对的文件，再用真正的应用打开。
 
 ## 把某个应用设为默认
 
@@ -43,7 +43,7 @@ Markdown 文件就是普通文本，用几个标点符号代替排版，`#` 是�
 
 - **VS Code。** Visual Studio Code 开箱就支持 Markdown，文档里写了在代码和预览之间切换的命令，也有 Markdown: Open Preview to the Side，把预览放在旁边，边写边更新，已经在用代码编辑器的话选它最顺手。
 - **Markdown 应用。** 为笔记设计的应用会把渲染结果和源码并排显示，妙言就是其中一个，[Mac 上怎么选 Markdown 编辑器](/zh/blog/markdown-editor-for-mac/)把它和 Typora、Obsidian、VS Code 做了对比。
-- **浏览器。** 只想临时看一眼、手边又没装编辑器时，把文件拖进妙言的 [Markdown 在线预览](/zh/tools/markdown-viewer/)，按妙言的预览样式显示，文件只在浏览器里读，不发到服务器，看完还能存成 PDF。如果经常在 Chrome、Edge、Arc 或 Brave 里打开本地 `.md` 文件或 GitHub 原始 Markdown 链接，也可以直接安装离线开源的 [妙言 Markdown 预览 Chrome 扩展](https://chromewebstore.google.com/detail/miaoyan-markdown-viewer-r/jfbhohfabjdpiinkigocnlgkhaopnaee)，打开标签页即刻渲染，内置 Mermaid、KaTeX 和 Markmap。
+- **浏览器。** 只想临时看一眼、手边又没装编辑器时，把文件拖进妙言的 [Markdown 在线预览](/zh/tools/markdown-viewer/)，按妙言的预览样式显示，文件只在浏览器里读，不发到服务器，看完还能存成 PDF。如果经常在 Chrome、Edge、Arc 或 Brave 里打开本地 `.md` 文件或 GitHub 原始 Markdown 链接，也可以直接安装离线开源的妙言 Markdown 预览扩展（[Chrome 应用商店](https://chromewebstore.google.com/detail/miaoyan-markdown-viewer-r/jfbhohfabjdpiinkigocnlgkhaopnaee) 或 [Microsoft Edge 加载项](https://microsoftedge.microsoft.com/addons/detail/miaoyan-markdown-viewer-/bpglhpjabingekgeidcdngbadjlijnki)），打开标签页即刻渲染，内置 Mermaid、KaTeX 和 Markmap。
 
 ## 妙言怎么打开 .md 文件
 

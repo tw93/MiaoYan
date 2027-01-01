@@ -27,7 +27,7 @@ See [[Project plan]] for next steps, and [[Meeting notes 2026-10]] for context.
 
 The title is the file name without its extension, so `Project plan.md` is `[[Project plan]]`. The match is case-sensitive and exact, so extra characters break the link. MiaoYan's agent skill makes the same point: keep the target aligned with the note title and do not invent alias, heading or block-reference syntax.
 
-Obsidian documents `[[Example|Custom name]]` for display text, `[[Note#Heading]]` for headings and `#^block-id` for blocks. MiaoYan supports the first two forms: `[[Project plan|plan]]` shows "plan" in the preview, opens Project plan, and counts as a backlink for Project plan, while `[[Project plan#Budget]]` opens Project plan and jumps to the Budget heading. Block references (`#^block-id`) and embeds (`![[Note]]`) are not implemented.
+Obsidian documents `[[Example|Custom name]]` for display text, `[[Note#Heading]]` for headings and `#^block-id` for blocks. MiaoYan supports display aliases, heading jumps, and (since V4.19.0) folder-qualified paths when two folders contain notes with the same title: `[[Projects/Plan#Budget|Q4 plan]]` resolves directly to `Projects/Plan.md`, jumps to the Budget heading, and displays "Q4 plan" in the preview. Typing `[[` offers folder-qualified completions automatically for duplicate titles, and renaming a note or heading inside MiaoYan refactors incoming wikilinks and relative Markdown links. Block references (`#^block-id`) and embeds (`![[Note]]`) are not implemented.
 
 ## How MiaoYan implements them
 
@@ -47,7 +47,7 @@ Here is how it works, based on the source.
 
 Backlinks show which notes link to the current note. MiaoYan displays them in the document info popover, opened with Command Option I (or Note Info on iPhone and iPad), alongside four live statistics (words, characters, paragraphs and estimated reading time) and the created and modified dates.
 
-Clicking any backlink title in the popover opens that note directly.
+Since V4.19.0, Note Info shows surrounding context snippets for each backlink, jumps straight to the matching line on click, and scans for unlinked mentions of the current note's title across the library so you can turn plain text references into wikilinks.
 
 ## What goes wrong and how to check
 

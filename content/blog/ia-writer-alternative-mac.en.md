@@ -21,9 +21,9 @@ Writers usually look for an alternative when twenty essays turn into hundreds of
 | Math and diagrams | KaTeX math; no built-in Mermaid or mind maps | Bundled offline KaTeX and Mermaid, plus Markmap and PlantUML on Mac |
 | Linking and search | [Wikilinks with autocomplete](https://ia.net/writer/support/library/wikilinks) on Mac, iPhone and iPad, hashtags, `/file.md` Content Blocks | `[[Title]]` completion, a backlinks list, links rewritten on rename, `#tag` and `todo:` filters |
 | Presentations | None | `---` separators launch Reveal.js slides (`⌥⌘P`) |
-| Licensing | Proprietary; separate desktop and mobile purchases | MIT open-source Mac app; one lower-priced universal App Store purchase for Mac, iPhone, iPad |
+| Licensing & price | Proprietary; separate desktop and mobile purchases | Free MIT Mac app ([GitHub](https://github.com/tw93/MiaoYan) / Homebrew); [App Store](https://apps.apple.com/app/id6759252269) free to read and try 5 notes, then $12.99 USD (¥88 CNY) one-time universal unlock for Mac, iPhone and iPad |
 
-MiaoYan also adds details tailored to technical notebooks: Note Info counts words, characters, paragraphs, and reading time above clickable backlinks; pasted screenshots save to `i/` or upload straight to S3 or Cloudflare R2 (with secrets stored in your Mac Keychain); and terminal users get the `miao` CLI (`list`, `search`, `cat`, `open`, `new`).
+MiaoYan also adds details tailored to technical notebooks: Note Info counts words, characters, paragraphs, and reading time above clickable backlinks; pasted screenshots save to `i/` or upload straight to S3 or Cloudflare R2 (with secrets stored in your Mac Keychain); and terminal or AI-agent users get the `miao` CLI (`list`, `search`, `tags`, `todos`, `backlinks`, `cat`, `open`, `new`, with `--json` support).
 
 ## Opening an existing iA Writer folder in MiaoYan
 
@@ -51,7 +51,7 @@ Rewrite chapter embeds into `[[Chapter-01]]` wikilinks, image lines into standar
 
 ## When to stay with iA Writer, and when to move
 
-Stay with iA Writer if you rely on Syntax Control and Style Check, compile manuscripts from `/file.md` Content Blocks, need a Windows app, or publish straight to Ghost, WordPress, or Medium. Switch to MiaoYan (or run both on the same folder) when you want a fast three-column notebook with live Mermaid, Markmap, KaTeX, `[[wikilinks]]`, and `---` slide decks. Read or install the MIT Mac app on [GitHub](https://github.com/tw93/MiaoYan), or get the universal Mac, iPhone, and iPad build on the [App Store](https://apps.apple.com/app/id6759252269).
+Stay with iA Writer if you rely on Syntax Control and Style Check, compile manuscripts from `/file.md` Content Blocks, need a Windows app, or publish straight to Ghost, WordPress, or Medium. Switch to MiaoYan (or run both on the same folder) when you want a fast three-column notebook with live Mermaid, Markmap, KaTeX, `[[wikilinks]]`, and `---` slide decks. Install the free MIT Mac app via [GitHub](https://github.com/tw93/MiaoYan) or `brew install --cask miaoyan`, or get the universal Mac, iPhone, and iPad build on the [App Store](https://apps.apple.com/app/id6759252269) (free to read and try up to 5 notes, then $12.99 USD / ¥88 CNY once with no subscription).
 
 ## FAQ
 

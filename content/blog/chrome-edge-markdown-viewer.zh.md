@@ -4,7 +4,7 @@
 
 不少同类扩展会申请 `<all_urls>` 权限，等于允许读取你访问的每一个网站。安装前最好先看一眼它的 `manifest.json` 范围。
 
-开源的 [妙言 Markdown 预览扩展](https://chromewebstore.google.com/detail/miaoyan-markdown-viewer-r/jfbhohfabjdpiinkigocnlgkhaopnaee)（MIT 协议，[GitHub 源码](https://github.com/tw93/miaoyan-chrome)）把 `host_permissions` 和 `content_scripts` 严格限制在 Markdown 文件路径上：
+开源的妙言 Markdown 预览扩展（MIT 协议，[Chrome 应用商店](https://chromewebstore.google.com/detail/miaoyan-markdown-viewer-r/jfbhohfabjdpiinkigocnlgkhaopnaee)、[Microsoft Edge 加载项](https://microsoftedge.microsoft.com/addons/detail/miaoyan-markdown-viewer-/bpglhpjabingekgeidcdngbadjlijnki)、[GitHub 源码](https://github.com/tw93/miaoyan-chrome)）把 `host_permissions` 和 `content_scripts` 严格限制在 Markdown 文件路径上：
 
 - 本地路径：`file://*/*.md`、`.markdown`、`.mdown`、`.mkd`
 - 在线路径：以这些后缀结尾的 `http://` 和 `https://` 地址（支持 GitHub raw 等带参数的链接）
@@ -27,7 +27,7 @@
 
 ## 开启本地 `file://` 文件预览
 
-Chrome、Edge、Arc 和 Brave 出于安全默认，不允许扩展读取本地文件。安装完成后多做一步即可：
+Chrome、Edge、Arc 和 Brave 出于安全默认，不允许扩展读取本地文件。从 [Chrome 应用商店](https://chromewebstore.google.com/detail/miaoyan-markdown-viewer-r/jfbhohfabjdpiinkigocnlgkhaopnaee) 或 [Microsoft Edge 加载项](https://microsoftedge.microsoft.com/addons/detail/miaoyan-markdown-viewer-/bpglhpjabingekgeidcdngbadjlijnki) 安装完成后多做一步即可：
 
 1. 打开 `chrome://extensions`（Edge 里打开 `edge://extensions`）。
 2. 找到「妙言 Markdown 预览」，点「详情」。

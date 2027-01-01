@@ -40,7 +40,7 @@ iCloud 云盘在手机上的默认行为是先同步目录清单、后下载正�
 | Obsidian 移动端 | vault 目录纯 `.md` | iCloud 云盘或付费官方同步 | 社区插件丰富、支持关系图谱、桌面端能力完整 | 走 iCloud 时 `.obsidian` 插件目录被系统清理会导致启动变慢 |
 | Bear | SQLite 私有数据库 | CloudKit（需订 Pro） | 单窗格混排顺滑、多级 `#标签` 树好用、带 Apple Watch 应用 | 笔记不是独立 `.md` 文件，跨设备同步需持续订阅 |
 
-平时重度依赖 Apple Watch 抬腕记备忘、习惯靠多级标签树归档就留着 Bear；非用 Dataview 等社区插件不可就选 Obsidian 移动端；喜欢在手机上折腾文本批处理脚本可以看 Taio；专注写英文长稿并直接推送到独立博客平台则适合 iA Writer。如果你想要的是一套和 Mac 完全共用的纯文本文件夹，在手机上打开像读纸书一样干净、双击就能改、改完随时切一张无落款卡片发出去，可以直接在 [App Store](https://apps.apple.com/app/id6759252269) 入手妙言，Mac 端的开源代码也随时可以在 [GitHub](https://github.com/tw93/MiaoYan) 查阅。
+平时重度依赖 Apple Watch 抬腕记备忘、习惯靠多级标签树归档就留着 Bear；非用 Dataview 等社区插件不可就选 Obsidian 移动端；喜欢在手机上折腾文本批处理脚本可以看 Taio；专注写英文长稿并直接推送到独立博客平台则适合 iA Writer。如果你想要的是一套和 Mac 完全共用的纯文本文件夹（桌面端选型见 [Mac 上怎么选 Markdown 编辑器](/zh/blog/markdown-editor-for-mac/)），在手机上打开像读纸书一样干净、双击就能改、改完随时切一张无落款卡片发出去，可以直接在 [App Store](https://apps.apple.com/app/id6759252269) 入手妙言，Mac 端的开源代码也随时可以在 [GitHub](https://github.com/tw93/MiaoYan) 查阅；想先在浏览器里试一下手机宽度长图排版，可以直接打开 [Markdown 转长图](/zh/tools/markdown-to-image/)。
 
 ## 常见问题
 

@@ -1,4 +1,4 @@
-Mac 上值得试的开源 Markdown 编辑器大概有六款，选哪款看你平时写什么，写带引文的论文用 Zettlr，喜欢边写边出格式用 MarkText，文档和代码放一起用 VS Code，临时改个纯文本用 CotEditor，想要最简单的左右两栏用 MacDown 3000，有一整个文件夹的笔记、想一边写一边看预览可以用妙言。它们读写的都是普通的 `.md` 文件，拿同一个文件夹的副本让两款各开一遍，半小时就能比出来。妙言是我做的，所以它适合什么、不适合什么，下面都会写。
+Mac 上值得试的开源 Markdown 编辑器主要有七款，选哪款看你平时写什么：有一整个文件夹的笔记、需要分栏预览、公式图表和访达快速预览用妙言，喜欢像文本编辑那样单文件秒开用 MarkEdit，写带引文的论文用 Zettlr，喜欢边写边出格式用 MarkText，文档和代码放一起用 VS Code，临时改个纯文本用 CotEditor，想要最简单的左右两栏用 MacDown 3000。它们读写的都是普通的 `.md` 文件，拿同一个文件夹的副本让两款各开一遍，半小时就能比出来。妙言是我做的，所以它适合什么、不适合什么，下面都会写。
 
 ## 开源协议和底层架构在 Mac 上到底差在哪
 
@@ -17,16 +17,21 @@ ls /Applications/MiaoYan.app/Contents/Frameworks
 
 ## 几款主流 Mac 开源编辑器各自擅长啥
 
-| 编辑器 | 协议和底座 | 适合场景 | 主要局限 |
-| --- | --- | --- | --- |
-| [Zettlr](https://github.com/Zettlr/Zettlr) | GPL-3.0，Electron | 用 Zotero 和 Pandoc 写论文 | 普通笔记用不上那么多面板 |
-| [MarkText](https://github.com/marktext/marktext) | MIT，Electron | 边写边看到格式 | 2026 年以前四年没有发版 |
-| [VS Code](https://github.com/microsoft/vscode)、[VSCodium](https://vscodium.com/) | 源码 MIT，Electron | 和代码放在一起的文档 | 笔记外面包着整个开发工具 |
-| [CotEditor](https://github.com/coteditor/CotEditor) | 代码 Apache-2.0，Swift | 临时修改、查编码、跑正则 | 没有预览，要 macOS 26 |
-| [MacDown 3000](https://github.com/schuyler/macdown3000) | MIT，Objective-C | 单个文件，源码和预览并排 | 没有笔记列表 |
-| [妙言](https://github.com/tw93/MiaoYan) | Mac 版 MIT，Swift | 一整个文件夹、常写公式和图表 | 只有苹果平台，没有所见即所得和插件 |
+| 编辑器 | 价格与协议 | 底层架构 | 适合场景 | 主要局限 |
+| --- | --- | --- | --- | --- |
+| [妙言](https://github.com/tw93/MiaoYan) | Mac 版 MIT 免费；可选 App Store ¥88（$12.99）一次买断三端 | 原生 Swift 6（AppKit） | 一整个笔记文件夹、分栏预览、离线公式图表、访达快速预览、PPT 与命令行 | 只有苹果平台，没有所见即所得和插件 |
+| [MarkEdit](https://github.com/MarkEdit-app/MarkEdit) | 免费，MIT | 原生 macOS 外壳 + CodeMirror 6 | 类似「文本编辑」的单文件快速编辑，约 4 MB，超大文件流畅 | 无文件夹笔记库，预览需装扩展，新版需 macOS 26+ |
+| [Zettlr](https://github.com/Zettlr/Zettlr) | 免费，GPL-3.0 | Electron | 用 Zotero 和 Pandoc 写论文 | 普通笔记用不上那么多面板 |
+| [MarkText](https://github.com/marktext/marktext) | 免费，MIT | Electron | 边写边看到格式 | 2026 年以前四年没有发版 |
+| [VS Code](https://github.com/microsoft/vscode)、[VSCodium](https://vscodium.com/) | 免费（源码 MIT；VSCodium 二进制 MIT） | Electron | 和代码放在一起的文档 | 笔记外面包着整个开发工具 |
+| [CotEditor](https://github.com/coteditor/CotEditor) | 免费，代码 Apache-2.0 | 原生 Swift | 临时修改、查编码、跑正则 | 没有预览，要 macOS 26 |
+| [MacDown 3000](https://github.com/schuyler/macdown3000) | 免费，MIT | 原生 Objective-C | 单个文件，源码和预览并排 | 没有笔记列表 |
 
-每一行都链到项目自己的页面，协议、版本和系统要求是 2026 年 12 月 25 日在那里看的。
+每一行都链到项目自己的页面，协议、版本和系统要求截至 2027 年 1 月 1 日已逐一核对。
+
+### MarkEdit
+
+[MarkEdit](https://github.com/MarkEdit-app/MarkEdit) 定位成专门写 Markdown 的 macOS「文本编辑」，把原生窗口体验、快捷指令和 AppleScript 支持与 [CodeMirror 6](https://codemirror.net/) 结合在一起，安装包约 4 MB，多光标编辑和大文件打开都非常快（2026 年 12 月发布 v1.38.0，MIT 协议）。它不是笔记库应用，没有三栏目录树，也不内置分栏预览（预览和隐藏语法需要通过扩展实现），也没有 iPhone 或 iPad 版；最新版要求 macOS 26+，旧系统需在 Releases 里下载 macOS 12 至 15 的对应构建。
 
 ### Zettlr
 
@@ -50,7 +55,7 @@ ls /Applications/MiaoYan.app/Contents/Frameworks
 
 ### 妙言
 
-[妙言](https://github.com/tw93/MiaoYan) 管的是一个放着 `.md`、`.markdown` 和 `.txt` 的文件夹，三栏分别是文件夹、笔记列表和编辑区，按 `⌘\` 打开同步滚动的分栏预览。KaTeX、Mermaid 和 Markmap 都打包在应用里，离线能用，`[[双链]]` 输入时有补全，笔记改名后链接跟着改，搜索认 `#标签` 和 `todo:`，带 `---` 分隔符的笔记按 `⌥⌘P` 就能当幻灯片放，终端里还有 `miao` 命令，macOS 12 就能装。
+[妙言](https://github.com/tw93/MiaoYan) 管的是一个放着 `.md`、`.markdown` 和 `.txt` 的文件夹，三栏分别是文件夹、笔记列表和原生 Swift 6 编辑区，按 `⌘\` 打开 60fps 同步滚动的分栏预览，按 `⌘5` 可固定侧边目录。KaTeX、Mermaid 和 Markmap 都打包在应用里，离线能用，同时自带原生 macOS [访达快速预览扩展](/zh/blog/finder-quick-look-markdown-mac/)（在访达按空格即可排版预览 `.md`）；`[[双链]]` 输入时有补全且改名自动联动，搜索认 `#标签` 和 `todo:`，带 `---` 分隔符的笔记按 `⌥⌘P` 就能当幻灯片放，导出支持 Word（`.docx`）、HTML、PDF 和 PNG，终端与 AI Agent 用户还可以用 `miao` 命令行（`list`、`search`、`tags`、`todos`、`backlinks`、`cat`、`open`、`new`），macOS 12 就能装。
 
 [[figure:miaoyan-split-zh|妙言 Mac 版，左边是文件夹，旁边是笔记列表，中间是 Markdown 源码，右边是渲染后的笔记和 Mermaid 流程图。|妙言里的一个笔记文件夹，中间写源码，右边看渲染后的页面。]]
 
@@ -61,12 +66,13 @@ ls /Applications/MiaoYan.app/Contents/Frameworks
 这几款 Homebrew 里都有，挑想试的装就行：
 
 ```bash
+brew install --cask miaoyan
+brew install --cask markedit
 brew install --cask zettlr
 brew install --cask mark-text
 brew install --cask vscodium
 brew install --cask coteditor
 brew install --cask macdown-3000
-brew install --cask miaoyan
 ```
 
 妙言装好以后按 `⌘,` 打开设置，在通用页的笔记位置点更改，选好文件夹再点同一行出现的重新启动。不管选哪款，把攒了几年的笔记交给它之前，先拿一份文件夹副本核对三件事：

@@ -80,7 +80,7 @@ Obsidian 一栏基于 2026-10-18 查阅的帮助页，妙言一栏来自 README 
 
 ## 什么时候留在 Obsidian
 
-如果你用了无法替代的社区插件，靠图谱来思考，依赖嵌入和块引用，或者要在妙言不支持的平台上工作，就留下。如果你想要一个不碍事的原生 Mac 应用，笔记库只是文件，就迁过来。
+如果你用了无法替代的社区插件，靠图谱来思考，依赖嵌入和块引用，或者要在妙言不支持的平台上工作，就留下。如果你想要一个不碍事的原生 Mac 应用，笔记库只是文件，就迁过来。迁移前想把 Obsidian 的 `![[image.png]]` 嵌入和 `#^block-id` 锚点批量清理成标准 Markdown，可以先用浏览器端的 [Roam / Notion 转标准 Markdown 工具](/zh/tools/notes-to-markdown/)，更多编辑器对比见 [Mac 上怎么选 Markdown 编辑器](/zh/blog/markdown-editor-for-mac/)。
 
 Mac 版在 [GitHub](https://github.com/tw93/MiaoYan) 以 MIT 开源免费提供（支持 `brew install --cask miaoyan`），[App Store](https://apps.apple.com/app/id6759252269) 版本支持下载试写 5 篇，¥88（美区 $12.99）一次买断解锁 Mac、iPhone 和 iPad，无订阅。
 

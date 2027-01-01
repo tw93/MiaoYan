@@ -80,7 +80,7 @@ Obsidian's cells come from its help pages checked on 2026-10-18, MiaoYan's from 
 
 ## When to stay with Obsidian
 
-Stay if you use community plugins you cannot replace, if the graph view is central to how you organize notes, if you depend on embeds and block references, or if you work across platforms MiaoYan does not run on. Move if you want a native Mac app that stays out of the way and a library that is only ever files.
+Stay if you use community plugins you cannot replace, if the graph view is central to how you organize notes, if you depend on embeds and block references, or if you work across platforms MiaoYan does not run on. Move if you want a native Mac app that stays out of the way and a library that is only ever files. To strip Obsidian `![[image.png]]` embeds and `#^block-id` anchors into standard Markdown before switching, run a copy through the browser [Roam & Notion to Markdown cleaner](/tools/notes-to-markdown/), and see [Choosing a Markdown editor for Mac](/blog/markdown-editor-for-mac/) for a broader comparison.
 
 The Mac app is free and MIT open source on [GitHub](https://github.com/tw93/MiaoYan) (`brew install --cask miaoyan`), and the [App Store](https://apps.apple.com/app/id6759252269) version lets you download to read and try up to 5 notes before unlocking Mac, iPhone and iPad permanently with one $12.99 USD / ¥88 CNY purchase and no subscription.
 

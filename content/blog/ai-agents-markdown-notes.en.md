@@ -57,14 +57,20 @@ MiaoYan stores each note as a `.md` file in the folder you choose, so the folder
 
 ### The `miao` command
 
-`miao` is a Bash script that lists, searches, prints, opens and creates notes. Besides `help`, its commands are `list [folder]`, `search <query>`, `open <title|path>`, `cat <title|path>`, `new <title> [text]` and `update`. None of them edits an existing note, so an agent edits the file directly. How the CLI finds your library, with examples, is in [Markdown notes from the terminal with the miao CLI](/blog/markdown-notes-from-terminal/).
+`miao` is a Bash script that lists, searches, prints, opens and creates notes. Besides `help`, its commands are `list [folder] [--json]`, `search <query> [--json]` (supporting multi-word queries, `#tag` and `todo:`), `tags [--json]`, `todos [--json]`, `backlinks <title>`, `open <title|path>`, `cat <title|path>`, `new <title> [text]` and `update`. None of them edits an existing note, so an agent edits the file directly. How the CLI finds your library, with examples, is in [Markdown notes from the terminal with the miao CLI](/blog/markdown-notes-from-terminal/).
 
 ### The MiaoYan Agent Skill
 
-The repository ships a skill in `skills/miaoyan`, with a `SKILL.md`. The README describes it as a way to teach your agent MiaoYan syntax, attachments, PPT patterns and CLI workflows, and gives this install command:
+The repository ships a skill in `skills/miaoyan`, with a `SKILL.md`. The README describes it as a way to teach your agent MiaoYan syntax, attachments, PPT patterns and CLI workflows, and gives two install commands:
 
 ```bash
 npx skills add tw93/MiaoYan/skills/miaoyan -g
+```
+
+Or inside Claude Code as a plugin:
+
+```bash
+/plugin install miaoyan --marketplace tw93/MiaoYan
 ```
 
 The skill is a set of instructions, not a plugin that connects to the app. It tells an agent to:

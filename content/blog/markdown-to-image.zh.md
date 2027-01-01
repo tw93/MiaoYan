@@ -4,7 +4,7 @@
 
 在笔记列表里选中笔记，点文件 > 导出，会在选中那一行旁边弹出导出子菜单，里面有 HTML、图片、PDF、Word 和妙言 PPT PDF（在 iPhone 和 iPad 上点“分享为图片”则可挑九种纸色生成 1080 像素宽长图或 3:4 分页卡片）。笔记列表获得焦点、且没开幻灯片模式时，按 `Control + Shift + I` 会导出整页预览 PNG，没有选中任何一行就什么都不会导出。
 
-预览如果是关着的，妙言会先打开它，等一秒再导出，导完再关回去。导出时提示条显示“正在导出”和百分比，结束后是“已导出到下载文件夹”或“导出失败”。文件名是 `笔记标题.png`，下载文件夹里已有同名文件时，会在名字后面加上 `_yyyy-MM-dd_HH-mm-ss` 的时间，写不进下载文件夹时，比如在沙盒版本里，会改为弹出存储面板。快捷键、预览开关和命名规则都和 PDF 导出一致，细节在 [Mac 上把 Markdown 导出成 PDF](/zh/blog/markdown-to-pdf-mac/)。
+从 V4.19.0 起，妙言改为在离屏视图中按 2 倍 Retina 分块拼接导出长图，既不会闪烁切换当前编辑画面，也绕开了 Metal 16,384 像素单张纹理上限，超长笔记也能完整清晰导出。导出时提示条显示“正在导出”和百分比，结束后是“已导出到下载文件夹”或“导出失败”。文件名是 `笔记标题.png`，下载文件夹里已有同名文件时，会在名字后面加上 `_yyyy-MM-dd_HH-mm-ss` 的时间，写不进下载文件夹时，比如在沙盒版本里，会改为弹出存储面板。快捷键和命名规则都和 PDF 导出一致，细节在 [Mac 上把 Markdown 导出成 PDF](/zh/blog/markdown-to-pdf-mac/)。
 
 ## PNG 里有什么
 
@@ -36,7 +36,7 @@
 
 先把笔记导出成 HTML，用 Chrome 打开，再用开发者工具的设备模式。打开开发者工具，点 Toggle device toolbar，在 More options 菜单里选 Capture a full size screenshot，[Chrome 文档](https://developer.chrome.com/docs/devtools/device-mode#screenshot)把它和只截可视区域的 Capture screenshot 放在一起。宽度就是你在工具栏里设的设备宽度，所以适合做手机比例的图。
 
-问题出在 HTML 本身。妙言导出的 HTML 样式和脚本从 CDN 加载，截图时页面要联网，细节见 [Markdown 转 HTML](/zh/blog/markdown-to-html/)。
+需要注意 HTML 里的脚本依赖：V4.19.0 起妙言导出的 HTML 已内联核心阅读样式和本地图片，但 Mermaid、KaTeX 与 highlight.js 脚本仍从 CDN 加载，带图表和公式的页面截图时仍需联网，细节见 [Markdown 转 HTML](/zh/blog/markdown-to-html/)。
 
 ### Pandoc 转好再截图
 

@@ -1,4 +1,4 @@
-Six open-source Markdown editors are worth trying on a Mac, and what you write decides between them. Zettlr is for papers with citations, MarkText for people who want the formatting to appear as they type, VS Code for docs that live beside code, CotEditor for quick plain-text edits, MacDown 3000 for a simple two-pane window, and MiaoYan for a folder of notes with a preview beside the source. All of them read ordinary `.md` files, so you can point two of them at a copy of the same folder and compare. I make MiaoYan, so its section says where it does not fit as well as where it does.
+Seven open-source Markdown editors are worth trying on a Mac, and what you write decides between them. MiaoYan is for a folder of notes with split preview, math, diagrams and Finder Quick Look, MarkEdit for a minimal TextEdit-style single-document editor, Zettlr for papers with citations, MarkText for seeing formatting as you type, VS Code for docs beside code, CotEditor for quick plain-text edits, and MacDown 3000 for a classic two-pane window. All of them read ordinary `.md` files, so you can point two of them at a copy of the same folder and compare. I make MiaoYan, so its section says where it does not fit as well as where it does.
 
 ## What open source and runtime architecture change on a Mac
 
@@ -17,16 +17,21 @@ A native Apple Silicon or Universal binary reports `Mach-O 64-bit executable arm
 
 ## Comparing the active open-source options
 
-| Editor | License and stack | Best fit | Main caveat |
-| --- | --- | --- | --- |
-| [Zettlr](https://github.com/Zettlr/Zettlr) | GPL-3.0, Electron | Academic writing with Zotero and Pandoc | More interface than plain notes need |
-| [MarkText](https://github.com/marktext/marktext) | MIT, Electron | Seeing the formatting while you type | Four years without a release until 2026 |
-| [VS Code](https://github.com/microsoft/vscode), [VSCodium](https://vscodium.com/) | MIT source, Electron | Docs inside a code repository | An IDE around your notes |
-| [CotEditor](https://github.com/coteditor/CotEditor) | Apache-2.0 code, Swift | Quick edits, encodings, regex | No preview; needs macOS 26 |
-| [MacDown 3000](https://github.com/schuyler/macdown3000) | MIT, Objective-C | One file, source beside preview | No note library |
-| [MiaoYan](https://github.com/tw93/MiaoYan) | MIT on the Mac, Swift | A folder of notes with math and diagrams | Apple only; no WYSIWYG, no plugins |
+| Editor | Price & license | Runtime stack | Best fit | Main caveat |
+| --- | --- | --- | --- | --- |
+| [MiaoYan](https://github.com/tw93/MiaoYan) | Free MIT on Mac; optional $12.99 (¥88) one-time App Store unlock adds iPhone & iPad | Native Swift 6 (AppKit) | A folder of notes with split preview, offline KaTeX/Mermaid, Quick Look, PPT & CLI | Apple only; no WYSIWYG, no plugins |
+| [MarkEdit](https://github.com/MarkEdit-app/MarkEdit) | Free, MIT | Native macOS shell + CodeMirror 6 | Fast TextEdit-style single `.md` editing on huge files (~4 MB app) | No folder library; preview needs an extension; latest release targets macOS 26+ |
+| [Zettlr](https://github.com/Zettlr/Zettlr) | Free, GPL-3.0 | Electron | Academic writing with Zotero and Pandoc | More interface than plain notes need |
+| [MarkText](https://github.com/marktext/marktext) | Free, MIT | Electron | Seeing the formatting while you type | Four years without a release until 2026 |
+| [VS Code](https://github.com/microsoft/vscode), [VSCodium](https://vscodium.com/) | Free (MIT source; VSCodium MIT binary) | Electron | Docs inside a code repository | An IDE around your notes |
+| [CotEditor](https://github.com/coteditor/CotEditor) | Free, Apache-2.0 code | Native Swift | Quick edits, encodings, regex | No preview; needs macOS 26 |
+| [MacDown 3000](https://github.com/schuyler/macdown3000) | Free, MIT | Native Objective-C | One file, source beside preview | No note library |
 
-Every row links to the project itself. Licenses, versions and system requirements were read there on December 25, 2026.
+Every row links to the project itself. Licenses, versions and system requirements were checked against each repository through January 1, 2027.
+
+### MarkEdit
+
+[MarkEdit](https://github.com/MarkEdit-app/MarkEdit) bills itself as TextEdit dedicated to Markdown. It pairs native macOS window chrome, Shortcuts and AppleScript support with [CodeMirror 6](https://codemirror.net/) for fast multi-caret editing and huge files in a ~4 MB bundle (v1.38.0 released December 2026, MIT). Unlike a notebook app, MarkEdit opens individual documents with no folder sidebar, no built-in split preview (preview and syntax hiding come from optional extensions), and no iPhone or iPad companion; current builds target macOS 26+, with separate release tags kept for macOS 12 through 15.
 
 ### Zettlr
 
@@ -50,7 +55,7 @@ When `README.md` and the specs sit in a git repository, the editor you already h
 
 ### MiaoYan
 
-[MiaoYan](https://github.com/tw93/MiaoYan) keeps a folder of `.md`, `.markdown` and `.txt` files in three columns: folders, notes, and a source editor with a synced preview (`⌘\`). KaTeX, Mermaid and Markmap are bundled and work offline, `[[wikilinks]]` complete as you type and follow a rename, search understands `#tag` and `todo:`, a note with `---` separators plays as slides (`⌥⌘P`), and there is a `miao` command for the terminal. It requires macOS 12 or later.
+[MiaoYan](https://github.com/tw93/MiaoYan) keeps a folder of `.md`, `.markdown` and `.txt` files in three columns: folders, notes, and a native Swift 6 source editor with a 60fps synced split preview (`⌘\`) and a dockable table of contents (`⌘5`). KaTeX, Mermaid and Markmap are bundled and work offline, a native macOS [Finder Quick Look extension](/blog/finder-quick-look-markdown-mac/) renders `.md` files when you press Space in Finder, `[[wikilinks]]` complete as you type and follow a rename, search understands `#tag` and `todo:`, a note with `---` separators plays as slides (`⌥⌘P`), exports cover Word (`.docx`), HTML, PDF and PNG, and terminal or AI-agent users get the `miao` CLI (`list`, `search`, `tags`, `todos`, `backlinks`, `cat`, `open`, `new`). It requires macOS 12 or later.
 
 [[figure:miaoyan-split-en|MiaoYan with folders on the left, the note list beside it, Markdown source in the middle and the rendered note with a Mermaid diagram on the right.|MiaoYan with a folder of notes, the source, and the rendered page.]]
 
@@ -61,12 +66,13 @@ Look elsewhere if you want any of these: formatting rendered in place (MarkText)
 Homebrew has a cask for each of them. Install only the ones you want to try:
 
 ```bash
+brew install --cask miaoyan
+brew install --cask markedit
 brew install --cask zettlr
 brew install --cask mark-text
 brew install --cask vscodium
 brew install --cask coteditor
 brew install --cask macdown-3000
-brew install --cask miaoyan
 ```
 
 In MiaoYan, press `⌘,`, click `Change` beside `Note Location` in General, select a folder, and click `Restart`. Before moving a library to any editor, run three checks on a copy of the folder:

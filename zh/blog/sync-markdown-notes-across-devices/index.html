@@ -21,7 +21,7 @@
 <meta property="og:description" content="用 iCloud 云盘、坚果云、Dropbox 或 git 同步笔记文件夹，在妙言里设置笔记位置，并避开冲突副本。">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/sync-markdown-notes-across-devices.webp">
 <meta property="article:published_time" content="2026-09-18">
-<meta property="article:modified_time" content="2026-12-25">
+<meta property="article:modified_time" content="2027-01-01">
 <meta property="article:section" content="笔记管理">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -29,8 +29,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=e1c1a85d3fd1" crossorigin fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=74f7f4b99f59" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=cdb48085efb1" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=34ea96e10841" crossorigin fetchpriority="high">
 <style id="site-css">
 /* MiaoYan site. Tokens and type follow mole.fit so the two read as one family;
    the accent is MiaoYan's own green and the footer its dark paper. */
@@ -113,28 +113,28 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=e1c1a85d3fd1") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=cdb48085efb1") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=74f7f4b99f59") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=34ea96e10841") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=f76c57a752d3") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=49cf2325e548") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=5766fe23fccf") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=1d9dbde7c7e2") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1507,7 +1507,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "跨设备同步 Markdown 笔记的几种做法", "item": "https://miaoyan.app/zh/blog/sync-markdown-notes-across-devices/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/sync-markdown-notes-across-devices/#article", "headline": "跨设备同步 Markdown 笔记的几种做法", "description": "用 iCloud 云盘、坚果云、Dropbox 或 git 同步笔记文件夹，在妙言里设置笔记位置，并避开冲突副本。", "url": "https://miaoyan.app/zh/blog/sync-markdown-notes-across-devices/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/sync-markdown-notes-across-devices/", "datePublished": "2026-09-18", "dateModified": "2026-12-25", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/sync-markdown-notes-across-devices.webp", "timeRequired": "PT8M", "articleSection": "笔记管理", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "Thing", "name": "Markdown", "sameAs": "https://daringfireball.net/projects/markdown/"}, "mentions": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "妙言有自己的同步服务吗？", "acceptedAnswer": {"@type": "Answer", "text": "没有，它读写你选的文件夹，由 iCloud 云盘、坚果云、Dropbox 或别的客户端去同步这个文件夹。"}}, {"@type": "Question", "name": "可以配合坚果云使用吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以，在坚果云桌面客户端同步的本地文件夹里新建一个文件夹，设为笔记位置即可，妙言不直接连接坚果云或 WebDAV。"}}, {"@type": "Question", "name": "哪种方式最适合 iPhone？", "acceptedAnswer": {"@type": "Answer", "text": "iCloud 云盘，因为 README 写明了第三方网盘可能没有在系统的“文件”App 里提供可写的文件夹。"}}, {"@type": "Question", "name": "为什么改了文件夹没有生效？", "acceptedAnswer": {"@type": "Answer", "text": "笔记库是在启动时打开的，选了新的笔记位置之后需要重新启动妙言才会生效。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "跨设备同步 Markdown 笔记的几种做法", "item": "https://miaoyan.app/zh/blog/sync-markdown-notes-across-devices/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/sync-markdown-notes-across-devices/#article", "headline": "跨设备同步 Markdown 笔记的几种做法", "description": "用 iCloud 云盘、坚果云、Dropbox 或 git 同步笔记文件夹，在妙言里设置笔记位置，并避开冲突副本。", "url": "https://miaoyan.app/zh/blog/sync-markdown-notes-across-devices/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/sync-markdown-notes-across-devices/", "datePublished": "2026-09-18", "dateModified": "2027-01-01", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/sync-markdown-notes-across-devices.webp", "timeRequired": "PT8M", "articleSection": "笔记管理", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "publisher": {"@type": "Organization", "@id": "https://miaoyan.app/#organization", "name": "MiaoYan", "url": "https://miaoyan.app/", "logo": {"@type": "ImageObject", "url": "https://miaoyan.app/assets/icon-180.png"}}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "Thing", "name": "Markdown", "sameAs": "https://daringfireball.net/projects/markdown/"}, "mentions": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "妙言有自己的同步服务吗？", "acceptedAnswer": {"@type": "Answer", "text": "没有，它读写你选的文件夹，由 iCloud 云盘、坚果云、Dropbox 或别的客户端去同步这个文件夹。"}}, {"@type": "Question", "name": "可以配合坚果云使用吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以，在坚果云桌面客户端同步的本地文件夹里新建一个文件夹，设为笔记位置即可，妙言不直接连接坚果云或 WebDAV。"}}, {"@type": "Question", "name": "哪种方式最适合 iPhone？", "acceptedAnswer": {"@type": "Answer", "text": "iCloud 云盘，因为 README 写明了第三方网盘可能没有在系统的“文件”App 里提供可写的文件夹。"}}, {"@type": "Question", "name": "为什么改了文件夹没有生效？", "acceptedAnswer": {"@type": "Answer", "text": "笔记库是在启动时打开的，选了新的笔记位置之后需要重新启动妙言才会生效。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1599,7 +1599,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 <li>一个文件夹只用一种同步机制。</li>
 <li>在同步工具之外再留一份副本，比如 Time Machine 备份，因为同步会把错误和成果一样忠实地复制过去。</li>
 </ul>
-<p>想知道纯文件夹为什么值得这些麻烦，看 <a href="/zh/blog/local-first-markdown-notes/">本地优先的 Markdown 笔记</a>，想对同步后的文件夹写脚本，看 <a href="/zh/blog/markdown-notes-from-terminal/">在终端里使用 Markdown 笔记</a>。</p>
+<p>想知道纯文件夹为什么值得这些麻烦，看 <a href="/zh/blog/local-first-markdown-notes/">本地优先的 Markdown 笔记</a>；万一同步冲突留下两份副本，合并前可以放进浏览器端的 <a href="/zh/tools/markdown-diff/">Markdown 文本对比</a> 左右核对差异；想对同步后的文件夹写脚本，看 <a href="/zh/blog/markdown-notes-from-terminal/">在终端里使用 Markdown 笔记</a>。</p>
 <p>妙言 Mac 版在 <a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a> 开源，<a href="https://apps.apple.com/app/id6759252269" target="_blank" rel="noopener">App Store</a> 版本一次购买覆盖 Mac、iPhone 和 iPad。</p>
 <h2 id="常见问题">常见问题</h2>
 <h3 id="妙言有自己的同步服务吗">妙言有自己的同步服务吗？</h3>
@@ -1624,7 +1624,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
   </aside>
   <nav class="blog-related" aria-labelledby="blog-related-title">
     <h2 class="blog-related-title" id="blog-related-title">继续阅读</h2>
-    <ul class="blog-related-list"><li><a href="/zh/blog/local-first-markdown-notes/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">本地优先的 Markdown 笔记怎么管</span><span class="blog-related-meta">约 8 分钟</span></a></li><li><a href="/zh/blog/wikilinks-and-backlinks/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">Markdown 笔记里的 Wikilink 与反向链接</span><span class="blog-related-meta">约 7 分钟</span></a></li><li><a href="/zh/blog/markdown-notes-from-terminal/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">在终端里使用 Markdown 笔记：miao 命令行</span><span class="blog-related-meta">约 6 分钟</span></a></li></ul>
+    <ul class="blog-related-list"><li><a href="/zh/blog/local-first-markdown-notes/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">本地优先的 Markdown 笔记怎么管</span><span class="blog-related-meta">约 8 分钟</span></a></li><li><a href="/zh/blog/wikilinks-and-backlinks/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">Markdown 笔记里的 Wikilink 与反向链接</span><span class="blog-related-meta">约 7 分钟</span></a></li><li><a href="/zh/blog/markdown-notes-from-terminal/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">在终端里使用 Markdown 笔记：miao 命令行</span><span class="blog-related-meta">约 7 分钟</span></a></li></ul>
   </nav>
 </main>
 </div>
@@ -1635,7 +1635,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
         <p class="foot-name">MiaoYan · <span class="cn" lang="zh-Hant">語</span></p>
         <p class="foot-about">轻灵的原生 Markdown 笔记本</p>
       </div>
-      <nav class="foot-cols" aria-label="页脚"><div class="foot-col"><p class="foot-col-title">产品</p><a href="https://apps.apple.com/cn/app/id6759252269" target="_blank" rel="noopener" data-store>App Store</a><a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a><a href="/zh/releases/">更新日志</a><a href="https://x.com/HiTw93" target="_blank" rel="noopener">X</a><a href="https://t.me/+9f9gf4ZrFSQ2OWVl" target="_blank" rel="noopener">Telegram</a></div><div class="foot-col"><p class="foot-col-title">帮助</p><a href="/zh/#faq">常见问题</a><a href="/zh/blog/">博客</a><a href="/zh/learn/">Markdown 闯关</a><a href="/privacy.html">隐私政策</a></div><div class="foot-col"><p class="foot-col-title">写作</p><a href="/zh/tools/mermaid-editor/">Mermaid 编辑器</a><a href="/zh/tools/markdown-table-generator/">表格生成器</a><a href="/zh/tools/markdown-viewer/">Markdown 预览</a><a href="/zh/tools/markmap-editor/">Markmap 思维导图</a><a href="/zh/tools/chinese-typography-cleaner/">中英文排版整理</a><a href="/zh/tools/markdown-word-counter/">Markdown 字数统计</a><a href="/zh/tools/markdown-diff/">文本对比</a><a href="/zh/tools/latex-equation-editor/">LaTeX 公式编辑</a></div><div class="foot-col"><p class="foot-col-title">转换</p><a href="/zh/tools/html-to-markdown/">网页转 Markdown</a><a href="/zh/tools/markdown-to-html/">Markdown 转 HTML</a><a href="/zh/tools/markdown-to-pdf/">Markdown 转 PDF</a><a href="/zh/tools/markdown-to-wechat/">公众号排版</a><a href="/zh/tools/markdown-to-word/">Markdown 转 Word</a><a href="/zh/tools/markdown-to-image/">Markdown 转长图</a><a href="/zh/tools/markdown-slides/">妙言 PPT</a><a href="/zh/tools/netnewswire-theme/">NetNewsWire 主题</a></div><div class="foot-col"><p class="foot-col-title">更多产品</p><a href="https://mole.fit/zh/" target="_blank" rel="noopener">Mole <span class="foot-cn" lang="zh-Hans">鼹</span></a><a href="https://yado.house/zh/" target="_blank" rel="noopener">Yado <span class="foot-cn" lang="zh-Hant">宿</span></a><a class="foot-new" href="https://clam.day/zh/" target="_blank" rel="noopener">Clam <span class="foot-cn" lang="zh-Hans">潮</span></a><a href="https://pake.run/zh" target="_blank" rel="noopener">Pake <span class="foot-cn" lang="zh-Hant">殼</span></a><a href="https://kaku.fun/zh" target="_blank" rel="noopener">Kaku <span class="foot-cn" lang="zh-Hant">書</span></a></div></nav>
+      <nav class="foot-cols" aria-label="页脚"><div class="foot-col"><p class="foot-col-title">产品</p><a href="https://apps.apple.com/cn/app/id6759252269" target="_blank" rel="noopener" data-store>App Store</a><a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a><a href="/zh/releases/">更新日志</a><a href="https://x.com/HiTw93" target="_blank" rel="noopener">X</a><a href="https://t.me/+9f9gf4ZrFSQ2OWVl" target="_blank" rel="noopener">Telegram</a></div><div class="foot-col"><p class="foot-col-title">帮助</p><a href="/zh/#faq">常见问题</a><a href="/zh/blog/">博客</a><a href="/zh/tools/">在线工具</a><a href="/zh/learn/">Markdown 闯关</a><a href="/privacy.html">隐私政策</a></div><div class="foot-col"><p class="foot-col-title">写作</p><a href="/zh/tools/mermaid-editor/">Mermaid 编辑器</a><a href="/zh/tools/markdown-table-generator/">表格生成器</a><a href="/zh/tools/markdown-viewer/">Markdown 预览</a><a href="/zh/tools/markmap-editor/">Markmap 思维导图</a><a href="/zh/tools/chinese-typography-cleaner/">中英文排版整理</a><a href="/zh/tools/markdown-word-counter/">Markdown 字数统计</a><a href="/zh/tools/markdown-diff/">文本对比</a><a href="/zh/tools/latex-equation-editor/">LaTeX 公式编辑</a></div><div class="foot-col"><p class="foot-col-title">转换</p><a href="/zh/tools/html-to-markdown/">网页转 Markdown</a><a href="/zh/tools/notes-to-markdown/">Roam / Notion 迁移</a><a href="/zh/tools/markdown-to-html/">Markdown 转 HTML</a><a href="/zh/tools/markdown-to-pdf/">Markdown 转 PDF</a><a href="/zh/tools/markdown-to-wechat/">公众号排版</a><a href="/zh/tools/markdown-to-word/">Markdown 转 Word</a><a href="/zh/tools/markdown-to-image/">Markdown 转长图</a><a href="/zh/tools/markdown-slides/">妙言 PPT</a><a href="/zh/tools/netnewswire-theme/">NetNewsWire 主题</a></div><div class="foot-col"><p class="foot-col-title">更多产品</p><a href="https://mole.fit/zh/" target="_blank" rel="noopener">Mole <span class="foot-cn" lang="zh-Hans">鼹</span></a><a href="https://yado.house/zh/" target="_blank" rel="noopener">Yado <span class="foot-cn" lang="zh-Hant">宿</span></a><a class="foot-new" href="https://clam.day/zh/" target="_blank" rel="noopener">Clam <span class="foot-cn" lang="zh-Hans">潮</span></a><a href="https://pake.run/zh" target="_blank" rel="noopener">Pake <span class="foot-cn" lang="zh-Hant">殼</span></a><a href="https://kaku.fun/zh" target="_blank" rel="noopener">Kaku <span class="foot-cn" lang="zh-Hant">書</span></a></div></nav>
     </div>
   </div>
 </footer>

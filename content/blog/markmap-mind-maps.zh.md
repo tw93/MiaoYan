@@ -1,4 +1,4 @@
-想把一份 Markdown 大纲变成思维导图，做法是把大纲放进语言名为 `markmap` 的围栏代码块，标题和嵌套的列表项会[变成分支](https://markmap.js.org/docs/guide/writing)，预览里画成 SVG 树。妙言把 Markmap 库打包在应用里，所以导图离线也能渲染，文字不会离开你的 Mac。代价是可控的东西少，颜色、间距和初始展开层级都由应用固定，普通预览里的导图不响应点击和滚轮，Markmap 官方文档里的那些选项在这里也不会生效。下面的大纲示例可以在 [Markmap 思维导图](/zh/tools/markmap-editor/) 工具里打开，能折叠分支，也能下载成 PNG 或 SVG。
+Markmap 可以把任意 Markdown 大纲（`#` 标题和嵌套列表）直接变成可交互的 SVG 思维导图。把大纲放进 `markmap` 围栏代码块即可，或者直接贴进免费的浏览器 [Markmap 在线编辑器](/zh/tools/markmap-editor/) 实时预览、折叠分支并导出 PNG / SVG，无需安装任何软件。在 Mac 版妙言里，Markmap 库随应用本地打包，导图完全离线渲染，文字不会离开你的电脑；代价是笔记静态预览里的配色、间距和初始展开层级固定且不响应点击，需要手动折叠分支或单独导图时，直接用在线 [Markmap 编辑器](/zh/tools/markmap-editor/) 最顺手。
 
 ## Markmap 是什么
 

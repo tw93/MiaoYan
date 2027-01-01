@@ -179,7 +179,7 @@
       <link>https://miaoyan.app/blog/open-source-markdown-editor-mac/</link>
       <guid isPermaLink="true">https://miaoyan.app/blog/open-source-markdown-editor-mac/</guid>
       <pubDate>Sun, 15 Nov 2026 01:00:00 +0000</pubDate>
-      <description>Zettlr, MarkText, VS Code, CotEditor, MacDown 3000 and MiaoYan compared by what they suit, with licenses, last releases, system requirements and file lock-in checked.</description>
+      <description>MiaoYan, MarkEdit, Zettlr, MarkText, VS Code, CotEditor and MacDown 3000 compared by what they suit, with licenses, releases, system requirements and lock-in checked.</description>
     </item>
     <item>
       <title>LaTeX math symbols: Greek letters, arrows, operators and more</title>
@@ -280,11 +280,11 @@
       <description>Set up a Markdown journal as one YYYY-MM-DD.md file per day, with a small template, a shell script for today&#x27;s note, wikilinks between days and search.</description>
     </item>
     <item>
-      <title>Mermaid timeline in Markdown: syntax, sections and examples</title>
+      <title>Mermaid timeline syntax: copy-ready examples and live editor</title>
       <link>https://miaoyan.app/blog/mermaid-timeline/</link>
       <guid isPermaLink="true">https://miaoyan.app/blog/mermaid-timeline/</guid>
       <pubDate>Sat, 31 Oct 2026 01:00:00 +0000</pubDate>
-      <description>Write a Mermaid timeline in Markdown with periods, several events, sections, line breaks, TD direction and colours, plus when to pick a Gantt chart instead.</description>
+      <description>Copy-ready Mermaid timeline examples for Markdown: periods, sections, multiple events, line breaks, and a free browser live editor with SVG/PNG export.</description>
     </item>
     <item>
       <title>Excel to Markdown table: paste, convert and check</title>
@@ -385,11 +385,11 @@
       <description>Convert Markdown to HTML with Pandoc, cmark-gfm or markdown-it, fragment vs full page, raw HTML safety, and what MiaoYan&#x27;s HTML export includes.</description>
     </item>
     <item>
-      <title>How to open a .md file on Mac</title>
+      <title>How to open a .md file on Mac (Finder, Quick Look &amp; apps)</title>
       <link>https://miaoyan.app/blog/open-md-file-mac/</link>
       <guid isPermaLink="true">https://miaoyan.app/blog/open-md-file-mac/</guid>
       <pubDate>Fri, 16 Oct 2026 01:00:00 +0000</pubDate>
-      <description>A .md file is plain text. Open it with TextEdit, Quick Look or a Markdown app, set a default app with Get Info, and avoid the rich text trap.</description>
+      <description>Open any .md Markdown file on Mac: preview formatted pages with Finder Quick Look, view in a browser with no install, or set a default Markdown app.</description>
     </item>
     <item>
       <title>Markdown blockquotes and nested lists: indent rules</title>
@@ -441,25 +441,25 @@
       <description>Write sequence, class and activity diagrams in a plantuml fence, how MiaoYan renders them with plantuml.com, the privacy cost, and local or Mermaid options.</description>
     </item>
     <item>
-      <title>Markmap: turn a Markdown outline into a mind map</title>
+      <title>Markmap: Markdown to mind map syntax &amp; free online editor</title>
       <link>https://miaoyan.app/blog/markmap-mind-maps/</link>
       <guid isPermaLink="true">https://miaoyan.app/blog/markmap-mind-maps/</guid>
       <pubDate>Thu, 08 Oct 2026 01:00:00 +0000</pubDate>
-      <description>Turn headings and lists into a mind map with a markmap fence, what MiaoYan renders offline, which options apply, and how it differs from Mermaid.</description>
+      <description>Turn any Markdown outline into an interactive Markmap mind map. Copy-ready syntax, live browser editor with PNG/SVG export, and offline rendering.</description>
     </item>
     <item>
-      <title>Markdown checkbox and checklist: - [ ] and - [x]</title>
+      <title>Markdown checkbox &amp; checklist: - [ ] syntax and live preview</title>
       <link>https://miaoyan.app/blog/markdown-task-lists/</link>
       <guid isPermaLink="true">https://miaoyan.app/blog/markdown-task-lists/</guid>
       <pubDate>Wed, 07 Oct 2026 01:00:00 +0000</pubDate>
-      <description>Make checkboxes in Markdown with - [ ] and - [x], nest them, see where they render and can be clicked, and find open tasks with ripgrep.</description>
+      <description>Write clickable Markdown checkboxes with - [ ] and - [x], nest subtasks, test them in a free live preview, and filter open tasks across notes.</description>
     </item>
     <item>
-      <title>Markdown tables: alignment, pipes and line breaks</title>
+      <title>Markdown tables: syntax, alignment, line breaks &amp; generator</title>
       <link>https://miaoyan.app/blog/markdown-tables/</link>
       <guid isPermaLink="true">https://miaoyan.app/blog/markdown-tables/</guid>
       <pubDate>Tue, 06 Oct 2026 01:00:00 +0000</pubDate>
-      <description>Write a Markdown table, align columns, escape pipes, break lines in cells, handle wide tables in MiaoYan, and fall back to HTML for merged cells.</description>
+      <description>Write and align Markdown tables, escape pipes, add line breaks inside cells, or paste straight from Excel into a free browser table generator.</description>
     </item>
     <item>
       <title>Markdown on iPad: files, sync and editors</title>
@@ -476,11 +476,11 @@
       <description>Inline, reference and autolinks, spaces in URLs, heading anchors on GitHub, and how MiaoYan&#x27;s preview handles fragments and relative links.</description>
     </item>
     <item>
-      <title>Markdown line break and new line: soft, hard and &lt;br&gt;</title>
+      <title>Markdown line break &amp; new line: &lt;br&gt;, backslash &amp; two spaces</title>
       <link>https://miaoyan.app/blog/markdown-line-breaks/</link>
       <guid isPermaLink="true">https://miaoyan.app/blog/markdown-line-breaks/</guid>
       <pubDate>Sat, 03 Oct 2026 01:00:00 +0000</pubDate>
-      <description>Why a single newline vanishes in Markdown, how backslash, two spaces and &lt;br&gt; differ, and what MiaoYan&#x27;s Line Break setting changes in preview and export.</description>
+      <description>Fix Markdown line breaks that collapse into one line: compare two trailing spaces, backslash, blank lines and &lt;br&gt;, with live preview tips.</description>
     </item>
     <item>
       <title>Markdown image syntax: insert, resize and fix paths</title>
@@ -616,11 +616,11 @@
       <description>Turn a Markdown note into a slide deck with --- separators, configure reveal.js options, and compare Marp, reveal.js and Slidev.</description>
     </item>
     <item>
-      <title>Mermaid in Markdown: flowchart, sequence, Gantt and timeline examples</title>
+      <title>Mermaid in Markdown: copy-ready examples &amp; free live editor</title>
       <link>https://miaoyan.app/blog/mermaid-diagrams-in-markdown/</link>
       <guid isPermaLink="true">https://miaoyan.app/blog/mermaid-diagrams-in-markdown/</guid>
       <pubDate>Sun, 13 Sep 2026 01:00:00 +0000</pubDate>
-      <description>Copy-ready Mermaid examples for flowcharts, sequence diagrams, Gantt charts and timelines in Markdown, plus PlantUML and Markmap, and which ones MiaoYan renders offline.</description>
+      <description>Copy-ready Mermaid examples for flowcharts, sequence, Gantt and timeline diagrams in Markdown, with rendered previews and a free online editor.</description>
     </item>
     <item>
       <title>LaTeX math in Markdown: syntax, KaTeX and pitfalls</title>

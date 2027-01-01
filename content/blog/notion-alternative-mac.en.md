@@ -56,7 +56,7 @@ For manual shell cleanup and Evernote comparisons, see [Migrating notes to Markd
 
 Notion's pricing and export behavior reflect its public documentation checked in December 2026.
 
-The Mac app is free and MIT open source on [GitHub](https://github.com/tw93/MiaoYan) and via `brew install --cask miaoyan`, and the [App Store](https://apps.apple.com/app/id6759252269) version lets you download to try up to 5 notes before unlocking Mac, iPhone and iPad once for $12.99 USD or ¥88 CNY with no subscription.
+The Mac app is free and MIT open source on [GitHub](https://github.com/tw93/MiaoYan) and via `brew install --cask miaoyan`, and the [App Store](https://apps.apple.com/app/id6759252269) version lets you download to try up to 5 notes before unlocking Mac, iPhone and iPad once for $12.99 USD or ¥88 CNY with no subscription. For a wider look at Mac Markdown apps, see [Choosing a Markdown editor for Mac](/blog/markdown-editor-for-mac/).
 
 ## FAQ
 

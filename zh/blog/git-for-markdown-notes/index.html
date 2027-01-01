@@ -21,7 +21,7 @@
 <meta property="og:description" content="给本地 Markdown 笔记文件夹配上 Git，解决中文文件名转义与长段对比，配好 .gitignore，并避开把 .git 放进云盘的损坏陷阱。">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/git-for-markdown-notes.webp">
 <meta property="article:published_time" content="2026-11-27">
-<meta property="article:modified_time" content="2026-12-25">
+<meta property="article:modified_time" content="2027-01-01">
 <meta property="article:section" content="笔记管理">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -29,8 +29,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=e1c1a85d3fd1" crossorigin fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=74f7f4b99f59" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=cdb48085efb1" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=34ea96e10841" crossorigin fetchpriority="high">
 <style id="site-css">
 /* MiaoYan site. Tokens and type follow mole.fit so the two read as one family;
    the accent is MiaoYan's own green and the footer its dark paper. */
@@ -113,28 +113,28 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=e1c1a85d3fd1") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=cdb48085efb1") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=74f7f4b99f59") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=34ea96e10841") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=f76c57a752d3") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=49cf2325e548") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=5766fe23fccf") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=1d9dbde7c7e2") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1507,7 +1507,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "用 Git 管理 Markdown 笔记：配置与云盘避坑", "item": "https://miaoyan.app/zh/blog/git-for-markdown-notes/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/git-for-markdown-notes/#article", "headline": "用 Git 管理 Markdown 笔记：配置与云盘避坑", "description": "给本地 Markdown 笔记文件夹配上 Git，解决中文文件名转义与长段对比，配好 .gitignore，并避开把 .git 放进云盘的损坏陷阱。", "url": "https://miaoyan.app/zh/blog/git-for-markdown-notes/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/git-for-markdown-notes/", "datePublished": "2026-11-27", "dateModified": "2026-12-25", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/git-for-markdown-notes.webp", "timeRequired": "PT10M", "articleSection": "笔记管理", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "Thing", "name": "Markdown", "sameAs": "https://daringfireball.net/projects/markdown/"}, "mentions": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "已经放在 iCloud 云盘里的 Git 仓库报错损坏了怎么救？", "acceptedAnswer": {"@type": "Answer", "text": "先把整个文件夹复制到本地目录（比如 ~/Documents/NotesRecovery）脱离网盘同步，确认所有带云朵图标的占位文件都已完整下载，再跑 git fsck --full 检查。如果 .git/objects 已经缺块且之前推过远端，最干净的办法是在非网盘目录重新 git clone 一份，再把本地最新的 .md 正文拷过去提交。"}}, {"@type": "Question", "name": "为什么 git diff 看中文长段落总是整段变红变绿？", "acceptedAnswer": {"@type": "Answer", "text": "Git 默认按换行符切分对比单元，一段两百字没硬换行的 Markdown 在它眼里就是同一行。查看改动时加上 git diff --word-diff 或 git log -p --word-diff，就会只标出真正改动的那几个词。"}}, {"@type": "Question", "name": ".git 文件夹会出现在妙言左侧的文件夹栏里吗？", "acceptedAnswer": {"@type": "Answer", "text": "不会。妙言扫描笔记库时默认跳过所有以英文句点 . 开头的隐藏目录，.git/、.github/ 和 .miaoyan-conflicts/ 都不会出现在侧边栏里。"}}, {"@type": "Question", "name": "i/ 目录里的本地图片该不该一起提交进 Git？", "acceptedAnswer": {"@type": "Answer", "text": "普通截图和流程图直接一起提交最好，换电脑克隆仓库后图文链接完全自包含不会断。只有几十上百兆的视频附件或大量未压缩原图，才需要挂 Git LFS 或改走 S3、R2 图床。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "用 Git 管理 Markdown 笔记：配置与云盘避坑", "item": "https://miaoyan.app/zh/blog/git-for-markdown-notes/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/git-for-markdown-notes/#article", "headline": "用 Git 管理 Markdown 笔记：配置与云盘避坑", "description": "给本地 Markdown 笔记文件夹配上 Git，解决中文文件名转义与长段对比，配好 .gitignore，并避开把 .git 放进云盘的损坏陷阱。", "url": "https://miaoyan.app/zh/blog/git-for-markdown-notes/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/git-for-markdown-notes/", "datePublished": "2026-11-27", "dateModified": "2027-01-01", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/git-for-markdown-notes.webp", "timeRequired": "PT10M", "articleSection": "笔记管理", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "publisher": {"@type": "Organization", "@id": "https://miaoyan.app/#organization", "name": "MiaoYan", "url": "https://miaoyan.app/", "logo": {"@type": "ImageObject", "url": "https://miaoyan.app/assets/icon-180.png"}}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "Thing", "name": "Markdown", "sameAs": "https://daringfireball.net/projects/markdown/"}, "mentions": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "已经放在 iCloud 云盘里的 Git 仓库报错损坏了怎么救？", "acceptedAnswer": {"@type": "Answer", "text": "先把整个文件夹复制到本地目录（比如 ~/Documents/NotesRecovery）脱离网盘同步，确认所有带云朵图标的占位文件都已完整下载，再跑 git fsck --full 检查。如果 .git/objects 已经缺块且之前推过远端，最干净的办法是在非网盘目录重新 git clone 一份，再把本地最新的 .md 正文拷过去提交。"}}, {"@type": "Question", "name": "为什么 git diff 看中文长段落总是整段变红变绿？", "acceptedAnswer": {"@type": "Answer", "text": "Git 默认按换行符切分对比单元，一段两百字没硬换行的 Markdown 在它眼里就是同一行。查看改动时加上 git diff --word-diff 或 git log -p --word-diff，就会只标出真正改动的那几个词。"}}, {"@type": "Question", "name": ".git 文件夹会出现在妙言左侧的文件夹栏里吗？", "acceptedAnswer": {"@type": "Answer", "text": "不会。妙言扫描笔记库时默认跳过所有以英文句点 . 开头的隐藏目录，.git/、.github/ 和 .miaoyan-conflicts/ 都不会出现在侧边栏里。"}}, {"@type": "Question", "name": "i/ 目录里的本地图片该不该一起提交进 Git？", "acceptedAnswer": {"@type": "Answer", "text": "普通截图和流程图直接一起提交最好，换电脑克隆仓库后图文链接完全自包含不会断。只有几十上百兆的视频附件或大量未压缩原图，才需要挂 Git LFS 或改走 S3、R2 图床。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1599,7 +1599,7 @@ fi
 <h2 id="妙言自带版本历史和-git-各自管哪一段">妙言自带版本历史和 Git 各自管哪一段</h2>
 <p>接上 Git 以后，妙言自带的“版本历史”（<code>⇧⌘H</code>）依然大有用处，因为两边负责的时间尺度完全互补。</p>
 <p>你边想边删改草稿的那一两个小时里，根本顾不上手敲 <code>git commit</code>。妙言会在后台按约五分钟一次的编辑间隔以及每次切换笔记的时机，自动在 <code>~/Library/Application Support/com.tw93.miaoyan/Versions/</code> 下为单篇笔记保留最多 20 个快照（从 V4.12.0 起整个资料库快照总量控制在 200 MB 以内），列表里直接标出 <code>+N -M</code> 增删行数，点开后新增行标绿、改写行标黄。由于快照存在应用支持目录而不是笔记文件夹里，它半点不会弄脏 <code>git status</code>，刚删错一段话按 <code>⇧⌘H</code> 秒级就能找回来；完整机制见 <a href="/zh/blog/markdown-note-version-history/">Markdown 笔记的版本历史怎么用</a>。</p>
-<p>等一篇文章定稿或一周复盘结束，再跑一次 Git 提交，把超过 20 版以外的长期里程碑、<code>i/</code> 目录下的配图以及异地容灾备份稳稳落盘。而且当你在终端执行 <code>git switch</code> 切分支或 <code>git pull</code> 拉下新文件时，妙言的文件监听会立刻刷新侧栏与笔记列表，不需要重启应用。</p>
+<p>等一篇文章定稿或一周复盘结束，再跑一次 Git 提交，把超过 20 版以外的长期里程碑、<code>i/</code> 目录下的配图以及异地容灾备份稳稳落盘。而且当你在终端执行 <code>git switch</code> 切分支或 <code>git pull</code> 拉下新文件时，妙言的文件监听会立刻刷新侧栏与笔记列表，不需要重启应用。如果手边没有终端、想快速比对两份文稿的逐字差异，可以直接贴进网页端 <a href="/zh/tools/markdown-diff/">Markdown 文本对比</a>。</p>
 <p>妙言可在 <a href="https://apps.apple.com/app/id6759252269" target="_blank" rel="noopener">App Store</a> 一次购买同时用于 Mac、iPhone 和 iPad，Mac 版源码在 <a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a> 开源。</p>
 <h2 id="常见问题">常见问题</h2>
 <h3 id="已经放在-icloud-云盘里的-git-仓库报错损坏了怎么救">已经放在 iCloud 云盘里的 Git 仓库报错损坏了怎么救？</h3>
@@ -1624,7 +1624,7 @@ fi
   </aside>
   <nav class="blog-related" aria-labelledby="blog-related-title">
     <h2 class="blog-related-title" id="blog-related-title">继续阅读</h2>
-    <ul class="blog-related-list"><li><a href="/zh/blog/local-first-markdown-notes/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">本地优先的 Markdown 笔记怎么管</span><span class="blog-related-meta">约 8 分钟</span></a></li><li><a href="/zh/blog/ulysses-alternative-mac/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">Mac、iPhone 与 iPad 上的 Ulysses 替代品</span><span class="blog-related-meta">约 9 分钟</span></a></li><li><a href="/zh/blog/search-markdown-notes-ripgrep/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">用 ripgrep、fzf 和妙言快速搜索 Markdown 笔记</span><span class="blog-related-meta">约 10 分钟</span></a></li></ul>
+    <ul class="blog-related-list"><li><a href="/zh/blog/local-first-markdown-notes/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">本地优先的 Markdown 笔记怎么管</span><span class="blog-related-meta">约 8 分钟</span></a></li><li><a href="/zh/blog/ulysses-alternative-mac/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">Mac、iPhone 与 iPad 上的 Ulysses 替代品</span><span class="blog-related-meta">约 10 分钟</span></a></li><li><a href="/zh/blog/search-markdown-notes-ripgrep/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">用 ripgrep、fzf 和妙言快速搜索 Markdown 笔记</span><span class="blog-related-meta">约 11 分钟</span></a></li></ul>
   </nav>
 </main>
 </div>
@@ -1635,7 +1635,7 @@ fi
         <p class="foot-name">MiaoYan · <span class="cn" lang="zh-Hant">語</span></p>
         <p class="foot-about">轻灵的原生 Markdown 笔记本</p>
       </div>
-      <nav class="foot-cols" aria-label="页脚"><div class="foot-col"><p class="foot-col-title">产品</p><a href="https://apps.apple.com/cn/app/id6759252269" target="_blank" rel="noopener" data-store>App Store</a><a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a><a href="/zh/releases/">更新日志</a><a href="https://x.com/HiTw93" target="_blank" rel="noopener">X</a><a href="https://t.me/+9f9gf4ZrFSQ2OWVl" target="_blank" rel="noopener">Telegram</a></div><div class="foot-col"><p class="foot-col-title">帮助</p><a href="/zh/#faq">常见问题</a><a href="/zh/blog/">博客</a><a href="/zh/learn/">Markdown 闯关</a><a href="/privacy.html">隐私政策</a></div><div class="foot-col"><p class="foot-col-title">写作</p><a href="/zh/tools/mermaid-editor/">Mermaid 编辑器</a><a href="/zh/tools/markdown-table-generator/">表格生成器</a><a href="/zh/tools/markdown-viewer/">Markdown 预览</a><a href="/zh/tools/markmap-editor/">Markmap 思维导图</a><a href="/zh/tools/chinese-typography-cleaner/">中英文排版整理</a><a href="/zh/tools/markdown-word-counter/">Markdown 字数统计</a><a href="/zh/tools/markdown-diff/">文本对比</a><a href="/zh/tools/latex-equation-editor/">LaTeX 公式编辑</a></div><div class="foot-col"><p class="foot-col-title">转换</p><a href="/zh/tools/html-to-markdown/">网页转 Markdown</a><a href="/zh/tools/markdown-to-html/">Markdown 转 HTML</a><a href="/zh/tools/markdown-to-pdf/">Markdown 转 PDF</a><a href="/zh/tools/markdown-to-wechat/">公众号排版</a><a href="/zh/tools/markdown-to-word/">Markdown 转 Word</a><a href="/zh/tools/markdown-to-image/">Markdown 转长图</a><a href="/zh/tools/markdown-slides/">妙言 PPT</a><a href="/zh/tools/netnewswire-theme/">NetNewsWire 主题</a></div><div class="foot-col"><p class="foot-col-title">更多产品</p><a href="https://mole.fit/zh/" target="_blank" rel="noopener">Mole <span class="foot-cn" lang="zh-Hans">鼹</span></a><a href="https://yado.house/zh/" target="_blank" rel="noopener">Yado <span class="foot-cn" lang="zh-Hant">宿</span></a><a class="foot-new" href="https://clam.day/zh/" target="_blank" rel="noopener">Clam <span class="foot-cn" lang="zh-Hans">潮</span></a><a href="https://pake.run/zh" target="_blank" rel="noopener">Pake <span class="foot-cn" lang="zh-Hant">殼</span></a><a href="https://kaku.fun/zh" target="_blank" rel="noopener">Kaku <span class="foot-cn" lang="zh-Hant">書</span></a></div></nav>
+      <nav class="foot-cols" aria-label="页脚"><div class="foot-col"><p class="foot-col-title">产品</p><a href="https://apps.apple.com/cn/app/id6759252269" target="_blank" rel="noopener" data-store>App Store</a><a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a><a href="/zh/releases/">更新日志</a><a href="https://x.com/HiTw93" target="_blank" rel="noopener">X</a><a href="https://t.me/+9f9gf4ZrFSQ2OWVl" target="_blank" rel="noopener">Telegram</a></div><div class="foot-col"><p class="foot-col-title">帮助</p><a href="/zh/#faq">常见问题</a><a href="/zh/blog/">博客</a><a href="/zh/tools/">在线工具</a><a href="/zh/learn/">Markdown 闯关</a><a href="/privacy.html">隐私政策</a></div><div class="foot-col"><p class="foot-col-title">写作</p><a href="/zh/tools/mermaid-editor/">Mermaid 编辑器</a><a href="/zh/tools/markdown-table-generator/">表格生成器</a><a href="/zh/tools/markdown-viewer/">Markdown 预览</a><a href="/zh/tools/markmap-editor/">Markmap 思维导图</a><a href="/zh/tools/chinese-typography-cleaner/">中英文排版整理</a><a href="/zh/tools/markdown-word-counter/">Markdown 字数统计</a><a href="/zh/tools/markdown-diff/">文本对比</a><a href="/zh/tools/latex-equation-editor/">LaTeX 公式编辑</a></div><div class="foot-col"><p class="foot-col-title">转换</p><a href="/zh/tools/html-to-markdown/">网页转 Markdown</a><a href="/zh/tools/notes-to-markdown/">Roam / Notion 迁移</a><a href="/zh/tools/markdown-to-html/">Markdown 转 HTML</a><a href="/zh/tools/markdown-to-pdf/">Markdown 转 PDF</a><a href="/zh/tools/markdown-to-wechat/">公众号排版</a><a href="/zh/tools/markdown-to-word/">Markdown 转 Word</a><a href="/zh/tools/markdown-to-image/">Markdown 转长图</a><a href="/zh/tools/markdown-slides/">妙言 PPT</a><a href="/zh/tools/netnewswire-theme/">NetNewsWire 主题</a></div><div class="foot-col"><p class="foot-col-title">更多产品</p><a href="https://mole.fit/zh/" target="_blank" rel="noopener">Mole <span class="foot-cn" lang="zh-Hans">鼹</span></a><a href="https://yado.house/zh/" target="_blank" rel="noopener">Yado <span class="foot-cn" lang="zh-Hant">宿</span></a><a class="foot-new" href="https://clam.day/zh/" target="_blank" rel="noopener">Clam <span class="foot-cn" lang="zh-Hans">潮</span></a><a href="https://pake.run/zh" target="_blank" rel="noopener">Pake <span class="foot-cn" lang="zh-Hant">殼</span></a><a href="https://kaku.fun/zh" target="_blank" rel="noopener">Kaku <span class="foot-cn" lang="zh-Hant">書</span></a></div></nav>
     </div>
   </div>
 </footer>

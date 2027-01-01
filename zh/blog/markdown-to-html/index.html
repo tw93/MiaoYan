@@ -21,7 +21,7 @@
 <meta property="og:description" content="用 Pandoc、cmark-gfm、markdown-it 转 HTML，片段与完整页面，原始 HTML 的安全，以及妙言的 HTML 导出。">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/markdown-to-html.webp">
 <meta property="article:published_time" content="2026-10-17">
-<meta property="article:modified_time" content="2026-12-25">
+<meta property="article:modified_time" content="2027-01-01">
 <meta property="article:section" content="Markdown 写作">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -29,8 +29,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=e1c1a85d3fd1" crossorigin fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=74f7f4b99f59" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=cdb48085efb1" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=34ea96e10841" crossorigin fetchpriority="high">
 <style id="site-css">
 /* MiaoYan site. Tokens and type follow mole.fit so the two read as one family;
    the accent is MiaoYan's own green and the footer its dark paper. */
@@ -113,28 +113,28 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=e1c1a85d3fd1") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=cdb48085efb1") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=74f7f4b99f59") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=34ea96e10841") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=f76c57a752d3") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=49cf2325e548") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=5766fe23fccf") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=1d9dbde7c7e2") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1507,7 +1507,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown 转 HTML：命令行与妙言导出", "item": "https://miaoyan.app/zh/blog/markdown-to-html/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/markdown-to-html/#article", "headline": "Markdown 转 HTML：命令行与妙言导出", "description": "用 Pandoc、cmark-gfm、markdown-it 转 HTML，片段与完整页面，原始 HTML 的安全，以及妙言的 HTML 导出。", "url": "https://miaoyan.app/zh/blog/markdown-to-html/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/markdown-to-html/", "datePublished": "2026-10-17", "dateModified": "2026-12-25", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/markdown-to-html.webp", "timeRequired": "PT8M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "Thing", "name": "Markdown", "sameAs": "https://daringfireball.net/projects/markdown/"}, "mentions": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "一定要托管吗？", "acceptedAnswer": {"@type": "Answer", "text": "不需要，用浏览器从磁盘直接打开就行，只是妙言导出的文件要联网才能加载样式和脚本。"}}, {"@type": "Question", "name": "哪个工具输出的 HTML 最干净？", "acceptedAnswer": {"@type": "Answer", "text": "cmark-gfm 和 markdown-it 给的是朴素的片段，Pandoc 加 -s 给完整页面，输出取决于你启用了哪些扩展。"}}, {"@type": "Question", "name": "妙言能整个文件夹一起转吗？", "acceptedAnswer": {"@type": "Answer", "text": "导出菜单只作用于选中的那一篇笔记。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "Markdown 转 HTML：命令行与妙言导出", "item": "https://miaoyan.app/zh/blog/markdown-to-html/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/markdown-to-html/#article", "headline": "Markdown 转 HTML：命令行与妙言导出", "description": "用 Pandoc、cmark-gfm、markdown-it 转 HTML，片段与完整页面，原始 HTML 的安全，以及妙言的 HTML 导出。", "url": "https://miaoyan.app/zh/blog/markdown-to-html/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/markdown-to-html/", "datePublished": "2026-10-17", "dateModified": "2027-01-01", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/markdown-to-html.webp", "timeRequired": "PT8M", "articleSection": "Markdown 写作", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "publisher": {"@type": "Organization", "@id": "https://miaoyan.app/#organization", "name": "MiaoYan", "url": "https://miaoyan.app/", "logo": {"@type": "ImageObject", "url": "https://miaoyan.app/assets/icon-180.png"}}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "Thing", "name": "Markdown", "sameAs": "https://daringfireball.net/projects/markdown/"}, "mentions": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "一定要托管吗？", "acceptedAnswer": {"@type": "Answer", "text": "不需要，用浏览器从磁盘直接打开就行。从 V4.19.0 起，妙言导出的 HTML 已内联核心阅读样式与本地图片，离线就能正常阅读；只有包含 KaTeX 公式、代码高亮、Mermaid 或 Markmap 图表时需要联网加载脚本。"}}, {"@type": "Question", "name": "哪个工具输出的 HTML 最干净？", "acceptedAnswer": {"@type": "Answer", "text": "cmark-gfm 和 markdown-it 给的是朴素的片段，Pandoc 加 -s 给完整页面，输出取决于你启用了哪些扩展。"}}, {"@type": "Question", "name": "妙言能整个文件夹一起转吗？", "acceptedAnswer": {"@type": "Answer", "text": "导出菜单只作用于选中的那一篇笔记。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1531,7 +1531,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
     <p class="blog-meta"><span><a href="/zh/blog/#topic-writing">Markdown 写作</a></span><span><time datetime="2026-10-17">2026年10月17日</time></span><span>约 8 分钟</span></p>
     <figure class="blog-cover" aria-hidden="true"><img src="/img/blog/cards/markdown-to-html.webp" width="1600" height="900" alt="" fetchpriority="high"></figure>
     <div class="blog-body">
-<p>Markdown 转 HTML 分两步，解析器先读懂 Markdown 并建出文档树，渲染器再把这棵树写成 HTML 标签。如果只是临时转一段片段或完整网页，打开妙言网页端免费的 <a href="/zh/tools/markdown-to-html/">Markdown 转 HTML 工具</a>，在浏览器本地就能一键切换语义片段与带妙言暖纸样式的独立文件；命令行里用 Pandoc（<code>pandoc -s note.md -o note.html</code>）也能得到放哪儿都能用的完整页面；在妙言里，文件 &gt; 导出 &gt; HTML 在应用里做同样的事，只有一个限制要先知道，导出的文件从妙言的 CDN 加载样式和脚本，不过本地图片会嵌在文件里。</p>
+<p>Markdown 转 HTML 分两步，解析器先读懂 Markdown 并建出文档树，渲染器再把这棵树写成 HTML 标签。如果只是临时转一段片段或完整网页，打开妙言网页端免费的 <a href="/zh/tools/markdown-to-html/">Markdown 转 HTML 工具</a>，在浏览器本地就能一键切换语义片段与带妙言暖纸样式的独立文件；命令行里用 Pandoc（<code>pandoc -s note.md -o note.html</code>）也能得到放哪儿都能用的完整页面；在妙言里，文件 &gt; 导出 &gt; HTML 在应用里做同样的事，从 V4.19.0 起会内联核心阅读样式、把本地图片嵌进文件（并对 HEIC/TIFF 转码以兼容各浏览器）以及展平双链，断网也能保留排版，只有代码高亮、公式和图表脚本仍按需从妙言 CDN 加载。</p>
 <h2 id="片段还是完整页面">片段还是完整页面</h2>
 <p>解析器默认给的是片段，一堆 <code>&lt;h1&gt;</code>、<code>&lt;p&gt;</code>、<code>&lt;ul&gt;</code>，没有 <code>&lt;html&gt;</code> 和 <code>&lt;body&gt;</code>，要把 HTML 放进模板、CMS 或邮件时，要的就是它。完整页面则需要在片段外面包一层带字符集、标题和样式表链接的 head。</p>
 <p><a href="https://pandoc.org/MANUAL.html#using-pandoc" target="_blank" rel="noopener">Pandoc 的手册</a>写得很明确，默认只生成文档片段，加 <code>-s</code> 或 <code>--standalone</code> 才生成带 <code>&lt;head&gt;</code> 和 <code>&lt;body&gt;</code> 的完整文档，<code>--css</code> 要和 <code>-s</code> 一起用，因为样式表的链接是写进文档头部的。</p>
@@ -1560,7 +1560,7 @@ npx markdown-it note.md -o note.html
 <li>正文是 cmark-gfm 的输出，原始 HTML 放行，所以你写的标签会保留，笔记开头的 front matter 会先被去掉。</li>
 <li>妙言会在顶部补一个笔记标题的 <code>&lt;h1&gt;</code>，笔记本身以一级 <code>#</code> 标题开头时跳过，V4.10.0 之前这个判断从来不成立，以标题开头的笔记会把标题印两次。</li>
 <li>页面用的是预览的模板，字体取你设置的预览字体，正文宽度限制在 760 像素，颜色按当前主题的浅色或深色。</li>
-<li>除了本地图片，它不内联别的东西。一个 <code>&lt;base&gt;</code> 标签指向 <code>https://cdn.miaoyan.app/Resources/DownView.bundle/</code>，模板里排版、KaTeX、highlight.js、Mermaid 和 Markmap 的样式与脚本都从那里加载，离线打开时，写在页面里的背景色、文字颜色和正文宽度还在，排版样式表加载不到，公式和图表也画不出来。</li>
+<li>从 V4.19.0 起，妙言会把核心阅读样式表直接内联进导出的 HTML，同时把本地 HEIC、TIFF 图片转码成通用格式，并将 <code>[[双链]]</code> 展平为普通可读文本；完全离线打开时，正文排版、表格、引用和内嵌本地图片都照常显示。<code>&lt;base&gt;</code> 标签仍指向 <code>https://cdn.miaoyan.app/Resources/DownView.bundle/</code>，用于按需加载 KaTeX、highlight.js、Mermaid 和 Markmap 脚本，只有含公式、代码高亮或图表的页面仍需联网渲染。</li>
 </ul>
 <p>图片倒是离线也能用。HTML 导出会把每张本地图片转成数据嵌进文件，所以 <code>/i/photo.png</code> 和 <code>images/fig.png</code> 会跟着文件走，文件也会多出图片那么大，<code>https://</code> 开头的远程图片仍是链接，从原地址加载。要在完全没有网络时也看着正常的文件，就导出 PDF，见 <a href="/zh/blog/markdown-to-pdf-mac/">Mac 上把 Markdown 导出 PDF</a>，图片路径的细节见 <a href="/zh/blog/markdown-images/">Markdown 图片</a>。</p>
 <h2 id="放到网上">放到网上</h2>
@@ -1571,7 +1571,7 @@ npx markdown-it note.md -o note.html
 <p>DOMPurify 自称是只依赖 DOM 的 HTML、MathML 和 SVG 的 XSS 净化器，用法是 <code>DOMPurify.sanitize(dirty)</code>，在服务器上运行需要 jsdom 这类 DOM 实现。转自己的笔记时这些都不要紧，Markdown 来自别人时才要紧，因为妙言的预览和导出都保留原始 HTML。从 V4.17.0 起笔记里的脚本在两边都不会运行，但内嵌页面和远程图片照样会加载，发布之前还是先净化一遍。</p>
 <h2 id="常见问题的排查">常见问题的排查</h2>
 <ul>
-<li><strong>页面没有样式。</strong> Pandoc 的页面不加 <code>--css</code> 就没有你自己的样式表，妙言导出的文件离线打开则加载不到它的样式。</li>
+<li><strong>页面没有样式。</strong> Pandoc 的页面不加 <code>--css</code> 就没有你自己的样式表，V4.19.0 之前妙言导出的文件离线也加载不到排版样式（V4.19.0 起核心阅读 CSS 已内联离线可用）。</li>
 <li><strong>图片是坏的。</strong> 导出时找不到或读不了的本地图片会保持原来的路径，按妙言的 CDN 地址解析，先在预览里确认路径，或者在 Pandoc 里用 <code>--embed-resources</code>。</li>
 <li><strong>表格显示成竖线。</strong> 用的是没有表格扩展的纯 CommonMark 解析器，Pandoc 和 markdown-it 默认就能读管道表格，cmark-gfm 要挂上表格扩展才行。</li>
 <li><strong>公式显示成原始的美元符号。</strong> 页面没有公式渲染器，妙言导出的页面需要 CDN 能访问。</li>
@@ -1579,7 +1579,7 @@ npx markdown-it note.md -o note.html
 </ul>
 <h2 id="常见问题">常见问题</h2>
 <h3 id="一定要托管吗">一定要托管吗？</h3>
-<p>不需要，用浏览器从磁盘直接打开就行，只是妙言导出的文件要联网才能加载样式和脚本。</p>
+<p>不需要，用浏览器从磁盘直接打开就行。从 V4.19.0 起，妙言导出的 HTML 已内联核心阅读样式与本地图片，离线就能正常阅读；只有包含 KaTeX 公式、代码高亮、Mermaid 或 Markmap 图表时需要联网加载脚本。</p>
 <h3 id="哪个工具输出的-html-最干净">哪个工具输出的 HTML 最干净？</h3>
 <p>cmark-gfm 和 markdown-it 给的是朴素的片段，Pandoc 加 <code>-s</code> 给完整页面，输出取决于你启用了哪些扩展。</p>
 <h3 id="妙言能整个文件夹一起转吗">妙言能整个文件夹一起转吗？</h3>
@@ -1609,7 +1609,7 @@ npx markdown-it note.md -o note.html
         <p class="foot-name">MiaoYan · <span class="cn" lang="zh-Hant">語</span></p>
         <p class="foot-about">轻灵的原生 Markdown 笔记本</p>
       </div>
-      <nav class="foot-cols" aria-label="页脚"><div class="foot-col"><p class="foot-col-title">产品</p><a href="https://apps.apple.com/cn/app/id6759252269" target="_blank" rel="noopener" data-store>App Store</a><a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a><a href="/zh/releases/">更新日志</a><a href="https://x.com/HiTw93" target="_blank" rel="noopener">X</a><a href="https://t.me/+9f9gf4ZrFSQ2OWVl" target="_blank" rel="noopener">Telegram</a></div><div class="foot-col"><p class="foot-col-title">帮助</p><a href="/zh/#faq">常见问题</a><a href="/zh/blog/">博客</a><a href="/zh/learn/">Markdown 闯关</a><a href="/privacy.html">隐私政策</a></div><div class="foot-col"><p class="foot-col-title">写作</p><a href="/zh/tools/mermaid-editor/">Mermaid 编辑器</a><a href="/zh/tools/markdown-table-generator/">表格生成器</a><a href="/zh/tools/markdown-viewer/">Markdown 预览</a><a href="/zh/tools/markmap-editor/">Markmap 思维导图</a><a href="/zh/tools/chinese-typography-cleaner/">中英文排版整理</a><a href="/zh/tools/markdown-word-counter/">Markdown 字数统计</a><a href="/zh/tools/markdown-diff/">文本对比</a><a href="/zh/tools/latex-equation-editor/">LaTeX 公式编辑</a></div><div class="foot-col"><p class="foot-col-title">转换</p><a href="/zh/tools/html-to-markdown/">网页转 Markdown</a><a href="/zh/tools/markdown-to-html/">Markdown 转 HTML</a><a href="/zh/tools/markdown-to-pdf/">Markdown 转 PDF</a><a href="/zh/tools/markdown-to-wechat/">公众号排版</a><a href="/zh/tools/markdown-to-word/">Markdown 转 Word</a><a href="/zh/tools/markdown-to-image/">Markdown 转长图</a><a href="/zh/tools/markdown-slides/">妙言 PPT</a><a href="/zh/tools/netnewswire-theme/">NetNewsWire 主题</a></div><div class="foot-col"><p class="foot-col-title">更多产品</p><a href="https://mole.fit/zh/" target="_blank" rel="noopener">Mole <span class="foot-cn" lang="zh-Hans">鼹</span></a><a href="https://yado.house/zh/" target="_blank" rel="noopener">Yado <span class="foot-cn" lang="zh-Hant">宿</span></a><a class="foot-new" href="https://clam.day/zh/" target="_blank" rel="noopener">Clam <span class="foot-cn" lang="zh-Hans">潮</span></a><a href="https://pake.run/zh" target="_blank" rel="noopener">Pake <span class="foot-cn" lang="zh-Hant">殼</span></a><a href="https://kaku.fun/zh" target="_blank" rel="noopener">Kaku <span class="foot-cn" lang="zh-Hant">書</span></a></div></nav>
+      <nav class="foot-cols" aria-label="页脚"><div class="foot-col"><p class="foot-col-title">产品</p><a href="https://apps.apple.com/cn/app/id6759252269" target="_blank" rel="noopener" data-store>App Store</a><a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a><a href="/zh/releases/">更新日志</a><a href="https://x.com/HiTw93" target="_blank" rel="noopener">X</a><a href="https://t.me/+9f9gf4ZrFSQ2OWVl" target="_blank" rel="noopener">Telegram</a></div><div class="foot-col"><p class="foot-col-title">帮助</p><a href="/zh/#faq">常见问题</a><a href="/zh/blog/">博客</a><a href="/zh/tools/">在线工具</a><a href="/zh/learn/">Markdown 闯关</a><a href="/privacy.html">隐私政策</a></div><div class="foot-col"><p class="foot-col-title">写作</p><a href="/zh/tools/mermaid-editor/">Mermaid 编辑器</a><a href="/zh/tools/markdown-table-generator/">表格生成器</a><a href="/zh/tools/markdown-viewer/">Markdown 预览</a><a href="/zh/tools/markmap-editor/">Markmap 思维导图</a><a href="/zh/tools/chinese-typography-cleaner/">中英文排版整理</a><a href="/zh/tools/markdown-word-counter/">Markdown 字数统计</a><a href="/zh/tools/markdown-diff/">文本对比</a><a href="/zh/tools/latex-equation-editor/">LaTeX 公式编辑</a></div><div class="foot-col"><p class="foot-col-title">转换</p><a href="/zh/tools/html-to-markdown/">网页转 Markdown</a><a href="/zh/tools/notes-to-markdown/">Roam / Notion 迁移</a><a href="/zh/tools/markdown-to-html/">Markdown 转 HTML</a><a href="/zh/tools/markdown-to-pdf/">Markdown 转 PDF</a><a href="/zh/tools/markdown-to-wechat/">公众号排版</a><a href="/zh/tools/markdown-to-word/">Markdown 转 Word</a><a href="/zh/tools/markdown-to-image/">Markdown 转长图</a><a href="/zh/tools/markdown-slides/">妙言 PPT</a><a href="/zh/tools/netnewswire-theme/">NetNewsWire 主题</a></div><div class="foot-col"><p class="foot-col-title">更多产品</p><a href="https://mole.fit/zh/" target="_blank" rel="noopener">Mole <span class="foot-cn" lang="zh-Hans">鼹</span></a><a href="https://yado.house/zh/" target="_blank" rel="noopener">Yado <span class="foot-cn" lang="zh-Hant">宿</span></a><a class="foot-new" href="https://clam.day/zh/" target="_blank" rel="noopener">Clam <span class="foot-cn" lang="zh-Hans">潮</span></a><a href="https://pake.run/zh" target="_blank" rel="noopener">Pake <span class="foot-cn" lang="zh-Hant">殼</span></a><a href="https://kaku.fun/zh" target="_blank" rel="noopener">Kaku <span class="foot-cn" lang="zh-Hant">書</span></a></div></nav>
     </div>
   </div>
 </footer>

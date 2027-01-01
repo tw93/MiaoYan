@@ -1,4 +1,4 @@
-Converting Markdown to HTML takes two steps: a parser reads the Markdown and builds a document tree, and a renderer writes that tree out as HTML tags. For a quick browser conversion without installing anything, MiaoYan's free [Markdown to HTML converter](/tools/markdown-to-html/) outputs either a clean semantic fragment or a standalone styled HTML page locally in your browser. For a one-off page on the command line, a tool such as Pandoc (`pandoc -s note.md -o note.html`) gives a complete file you can host anywhere. In MiaoYan, File > Export > HTML does the same from the app, with one limit that matters: the file loads its styles and scripts from MiaoYan's CDN, though your local images are embedded in it.
+Converting Markdown to HTML takes two steps: a parser reads the Markdown and builds a document tree, and a renderer writes that tree out as HTML tags. For a quick browser conversion without installing anything, MiaoYan's free [Markdown to HTML converter](/tools/markdown-to-html/) outputs either a clean semantic fragment or a standalone styled HTML page locally in your browser. For a one-off page on the command line, a tool such as Pandoc (`pandoc -s note.md -o note.html`) gives a complete file you can host anywhere. In MiaoYan, File > Export > HTML does the same from the app: since V4.19.0 it embeds local images (transcoding HEIC/TIFF for browser compatibility), flattens wikilinks, and inlines the core reading stylesheets so prose, tables and quotes stay styled completely offline, while syntax highlighting, math and diagram scripts still load from MiaoYan's CDN when online.
 
 ## Fragment or full page
 
@@ -43,7 +43,7 @@ What the file contains:
 - The body is cmark-gfm's output with raw HTML allowed, so tags you typed are kept. Front matter at the top of the note is removed first.
 - MiaoYan puts the note title in an `<h1>` at the top unless the note already opens with a level-one `#` heading. Before V4.10.0 that check never matched, so a note starting with its own heading got the title twice.
 - The page uses the preview template, with your Preview Font setting, a content column limited to 760 pixels, and light or dark colors depending on the current theme.
-- Apart from local images, it inlines nothing. A `<base>` tag points to `https://cdn.miaoyan.app/Resources/DownView.bundle/`, so the template's stylesheets and scripts for typography, KaTeX, highlight.js, Mermaid and Markmap load from there. Opened offline, the file keeps the background, text color and column width written into the page itself but loses the typography stylesheet, and math and diagrams are not drawn.
+- Since V4.19.0, MiaoYan inlines the core reading stylesheets directly into the exported HTML, transcodes local HEIC and TIFF images so Chrome, Firefox and Windows browsers display them, and flattens `[[wikilinks]]` into readable text. Opened completely offline, headings, typography, tables, quotes and embedded local images still render cleanly. A `<base>` tag pointing to `https://cdn.miaoyan.app/Resources/DownView.bundle/` remains only for the optional JavaScript bundles (KaTeX, highlight.js, Mermaid and Markmap), which still need a network connection to execute in the browser.
 
 Images are the part that does work offline. HTML export turns every local image into a data URI inside the file, so `/i/photo.png` and `images/fig.png` travel with it and the file grows by the size of the images. Remote images with an `https://` address stay links and load from there. For a file that has to look right with no network at all, export a PDF as covered in [Markdown to PDF on Mac](/blog/markdown-to-pdf-mac/). [Markdown images](/blog/markdown-images/) has the details on image paths.
 
@@ -61,7 +61,7 @@ DOMPurify describes itself as a DOM-only XSS sanitizer for HTML, MathML and SVG,
 
 ## What goes wrong
 
-- **The page is unstyled.** A Pandoc page has no stylesheet of yours unless you pass `--css`, and a MiaoYan export opened offline cannot load its stylesheet.
+- **The page is unstyled.** A Pandoc page has no stylesheet of yours unless you pass `--css`, and a MiaoYan export from before V4.19.0 needed a network connection to load its typography stylesheet (since V4.19.0 the core reading CSS is inlined offline).
 - **Images are broken.** A local image that was missing or unreadable at export time stays a plain path and resolves against MiaoYan's CDN. Check the path in the preview first, or use `--embed-resources` in Pandoc.
 - **A table appears as pipes.** The converter is a plain CommonMark parser with no table extension. Pandoc and markdown-it read pipe tables by default, and cmark-gfm reads them once its table extension is attached.
 - **Math shows as raw dollar signs.** The page has no math renderer. In MiaoYan's export it needs the CDN to be reachable.
@@ -71,7 +71,7 @@ DOMPurify describes itself as a DOM-only XSS sanitizer for HTML, MathML and SVG,
 
 ### Do I need to host the HTML?
 
-No. It opens from disk in any browser, though a MiaoYan export needs a network connection for its styles and scripts.
+No. It opens from disk in any browser. Since V4.19.0, MiaoYan's exported HTML inlines its core reading CSS and local images for offline reading, and only needs a network connection if the note relies on KaTeX, highlight.js, Mermaid or Markmap scripts from the CDN.
 
 ### Which tool gives the cleanest HTML?
 

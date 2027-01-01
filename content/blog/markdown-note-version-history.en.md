@@ -3,7 +3,7 @@ MiaoYan keeps up to 20 earlier versions of each note, saved automatically while 
 ## Open and restore a version
 
 1. Select a note and press Command Shift H, or use the "Version History" item in the note menu.
-2. The window lists "Current Version" at the top, then saved versions with their time and a relative description such as "2 hours ago". Since V4.12.0 each row also shows `+N -M`, the lines that version added and removed against the one before it, so the version before a bad edit is easy to spot. Click one to preview its text: lines it added are tinted green, lines it rewrote yellow, and the preview opens at the first change.
+2. The window lists "Current Version" at the top, then saved versions with their time and a relative description such as "2 hours ago". Since V4.12.0 each row also shows `+N -M`, the lines that version added and removed against the one before it, so the version before a bad edit is easy to spot. Click one to preview its text: lines it added are tinted green, lines it rewrote yellow (with inline word and CJK character-level diff highlights added in V4.19.0), and the preview opens at the first change.
 3. Click "Restore to This Version". MiaoYan replaces the note's text with that version and shows a confirmation, "Restored to version from" followed by that version's time.
 
 If the note has no snapshots yet, the window says "No Version History".
@@ -48,7 +48,7 @@ What MiaoYan's history does not cover:
 - **Attachments.** Images in `i/` are not versioned.
 - **External overwrites.** If another tool or a sync conflict replaces a note, MiaoYan writes your unsaved editor text to a hidden `.miaoyan-conflicts` folder in the library root, which is a separate safety net, kept for the 100 newest files and anything under 30 days.
 
-If you already have two standalone drafts, use [Markdown diff to compare them](/blog/compare-two-markdown-drafts/) before deciding which text to keep.
+If you already have two standalone drafts, paste them into the free browser [Markdown Diff tool](/tools/markdown-diff/) (see [Compare two Markdown drafts](/blog/compare-two-markdown-drafts/)) before deciding which text to keep.
 
 ## A practical setup
 

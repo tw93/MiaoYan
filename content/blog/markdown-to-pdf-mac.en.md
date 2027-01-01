@@ -6,7 +6,7 @@ File > Export opens the note menu's Export submenu beside the selected row: HTML
 
 With the note list focused and slide mode off, `Control + Shift + P` exports to PDF, `Control + Shift + I` exports to Image, and `Option + Control + Shift + P` exports to MiaoYan PPT PDF. During slide mode those keys are ignored.
 
-PDF and Image turn the preview on if it was off, wait one second, then export, and turn the preview off again if this export enabled it. The toast reads `Exporting...` with a percentage, then `Saved to Downloads` or `Export failed`. The file name is the note title with `/` replaced by `_`, followed by `.pdf`. A UUID title becomes `Untitled Note`. A name already in Downloads gains `_yyyy-MM-dd_HH-mm-ss`, and a failed write opens a save panel. In Preview, confirm the inserted title, the footer `1 / N`, and an outline of h1 through h3. Image writes a PNG of the same preview.
+Since V4.19.0, PDF export renders directly from the editor in a hidden print view without toggling the preview pane on screen, generates bookmarks for headings `h1` through `h6`, repeats table headers across page breaks, and scales wide KaTeX equations to fit the column. The toast reads `Exporting...` with a percentage, then `Saved to Downloads` or `Export failed`. The file name is the note title with `/` replaced by `_`, followed by `.pdf`. A UUID title becomes `Untitled Note`. A name already in Downloads gains `_yyyy-MM-dd_HH-mm-ss`, and a failed write opens a save panel. In Preview, confirm the inserted title, the footer `1 / N`, and the heading outline. Image writes a tiled 2x Retina PNG of the same rendered note.
 
 ## What the PDF contains
 
@@ -56,7 +56,7 @@ Inline TeX reaches the LaTeX writer, so `\newpage` breaks a page there and does 
 
 In VS Code, yzane's Markdown PDF extension puts `markdown-pdf: Export (pdf)` on the editor's right-click menu and in the palette opened with F1. It prints through Chrome, Edge, Chromium, or a Chromium it downloads. Math is KaTeX with no network, Mermaid fences are included but the Mermaid script loads from a CDN by default (`markdown-pdf.mermaidServer`), and `markdown-pdf.displayHeaderFooter` defaults to true.
 
-MiaoYan has no File > Print, so this route runs in another app that opens the note. [Apple's Mac User Guide](https://support.apple.com/guide/mac-help/save-a-document-as-a-pdf-on-mac-mchlp1531/mac) gives this route for any printable document: File > Print, then the PDF menu, Save as PDF, and the same Print dialog is where paper size is chosen. MiaoYan's HTML export is a poor choice to open in a browser and print: its base URL is `https://cdn.miaoyan.app/Resources/DownView.bundle/`, so its styles and scripts load from that CDN and need a network connection, while local images are embedded in the file and still show.
+MiaoYan has no File > Print, so this route runs in another app that opens the note. [Apple's Mac User Guide](https://support.apple.com/guide/mac-help/save-a-document-as-a-pdf-on-mac-mchlp1531/mac) gives this route for any printable document: File > Print, then the PDF menu, Save as PDF, and the same Print dialog is where paper size is chosen. If you open a MiaoYan HTML export in a browser to print, remember that while V4.19.0 inlines the core reading CSS and local images offline, diagram and math scripts still load from `https://cdn.miaoyan.app/Resources/DownView.bundle/` and need a network connection.
 
 ## What goes wrong
 

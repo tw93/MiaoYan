@@ -52,7 +52,7 @@ For keeping a daily journal convention after moving, see [Daily notes in Markdow
 
 Roam Research's pricing and export notes reflect publicly documented details checked in December 2026; check Roam's site for current terms.
 
-The Mac app is free and MIT open source on [GitHub](https://github.com/tw93/MiaoYan) and via `brew install --cask miaoyan`, and the [App Store](https://apps.apple.com/app/id6759252269) version lets you download to try writing up to 5 notes before unlocking Mac, iPhone and iPad once for $12.99 USD or ¥88 CNY with no subscription.
+The Mac app is free and MIT open source on [GitHub](https://github.com/tw93/MiaoYan) and via `brew install --cask miaoyan`, and the [App Store](https://apps.apple.com/app/id6759252269) version lets you download to try writing up to 5 notes before unlocking Mac, iPhone and iPad once for $12.99 USD or ¥88 CNY with no subscription. To compare other local Mac Markdown apps side by side, see [Choosing a Markdown editor for Mac](/blog/markdown-editor-for-mac/).
 
 ## FAQ
 

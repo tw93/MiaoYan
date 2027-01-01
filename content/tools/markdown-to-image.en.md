@@ -2,7 +2,7 @@
 
 Write or paste Markdown on the left and the right side lays it out in MiaoYan's preview style as you type. Download image saves that whole page as one PNG, with headings, lists, quotes, tables, highlighted code, formulas and Mermaid diagrams as the preview shows them. It starts at a phone's width, 375 pixels at three times the detail, so the picture is 1125 pixels wide and reads well on a phone; turn Phone width off for the 760-pixel column MiaoYan exports with, at twice the detail, for reading on a computer. When you opened a .md file whose text does not start with a top-level heading, the file name goes on top as the title, as MiaoYan's own image export does.
 
-You can also open a .md file or drop one on the page. The shortcuts are MiaoYan's, `⌘B` bold, `⌘I` italic, `⌘K` link and `⌘S` to save the Markdown, and the last text you wrote stays in this browser.
+You can also open a .md file or drop one on the page. The shortcuts are MiaoYan's, `⌘B` bold, `⌘I` italic, `⌘K` link and `⌘S` to save the Markdown, and the last text you wrote stays in this browser. For desktop export widths, long-note tips and MiaoYan's native image export, see [Markdown to image](/blog/markdown-to-image/).
 
 ## FAQ
 

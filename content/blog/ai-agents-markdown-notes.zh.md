@@ -57,14 +57,20 @@ git commit -m "notes before agent session"
 
 ### miao 命令
 
-`miao` 是一个 Bash 脚本，可以列出、搜索、打印、打开和新建笔记，除了 `help`，命令有 `list [folder]`、`search <query>`、`open <title|path>`、`cat <title|path>`、`new <title> [text]` 和 `update`。其中没有修改已有笔记的命令，所以 Agent 直接改文件。命令行怎么找到你的笔记库、有哪些例子，见[在终端里使用 Markdown 笔记](/zh/blog/markdown-notes-from-terminal/)。
+`miao` 是一个 Bash 脚本，可以列出、搜索、查标签与待办、查反向链接、打印、打开和新建笔记，除了 `help`，命令有 `list [folder] [--json]`、`search <query> [--json]`（支持多词、`#tag` 与 `todo:`）、`tags [--json]`、`todos [--json]`、`backlinks <title>`、`open <title|path>`、`cat <title|path>`、`new <title> [text]` 和 `update`。其中没有修改已有笔记的命令，所以 Agent 直接改文件。命令行怎么找到你的笔记库、有哪些例子，见[在终端里使用 Markdown 笔记](/zh/blog/markdown-notes-from-terminal/)。
 
 ### 妙言 Agent Skill
 
-仓库在 `skills/miaoyan` 里带了一个 Skill，主体是 `SKILL.md`，README 说它用来教 Agent 妙言的语法、附件、PPT 写法和命令行用法，安装命令是：
+仓库在 `skills/miaoyan` 里带了一个 Skill，主体是 `SKILL.md`，README 说它用来教 Agent 妙言的语法、附件、PPT 写法和命令行用法，提供两种安装方式：
 
 ```bash
 npx skills add tw93/MiaoYan/skills/miaoyan -g
+```
+
+在 Claude Code 里也可以直接用插件命令安装：
+
+```bash
+/plugin install miaoyan --marketplace tw93/MiaoYan
 ```
 
 这个 Skill 是一套说明，不是连到应用上的插件，它要求 Agent：

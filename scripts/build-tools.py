@@ -45,6 +45,13 @@ SITE = site.SITE
 esc = site.esc
 LANGS = ("en", "zh")
 AUTHOR = {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}
+PUBLISHER = {
+    "@type": "Organization",
+    "@id": SITE + "/#organization",
+    "name": "MiaoYan",
+    "url": SITE + "/",
+    "logo": {"@type": "ImageObject", "url": SITE + "/assets/icon-180.png"},
+}
 
 UI = {
     "en": {
@@ -54,9 +61,11 @@ UI = {
             "head_title": "Free Markdown Tools: Mermaid, Markmap, tables and preview",
             "lede": "Small tools for writing Markdown, free and in your browser.",
             "description": "Free browser tools from MiaoYan: Mermaid and Markmap editors, Markdown viewer, table generator, word counter, text diff, LaTeX equation editor, Markdown slides, Markdown to PDF, WeChat, HTML, Word, image, HTML to Markdown and Roam/Notion cleaners, Chinese typography cleaner, and the NetNewsWire theme.",
-            "ext_group": "Browser extension",
+            "ext_group": "Browser extensions",
             "ext_title": "MiaoYan Markdown Viewer for Chrome",
-            "ext_lede": "Render local .md files and raw Markdown URLs directly in Chrome, Edge, Arc or Brave in MiaoYan's warm paper styling, 100% offline with Mermaid, KaTeX and Markmap.",
+            "ext_lede": "Render local .md files and raw Markdown URLs directly in Chrome, Arc or Brave in MiaoYan's warm paper styling, 100% offline with Mermaid, KaTeX and Markmap.",
+            "edge_title": "MiaoYan Markdown Viewer for Edge",
+            "edge_lede": "Install from Microsoft Edge Add-ons to preview local .md files and raw GitHub Markdown offline in Edge with MiaoYan's typography, TOC, Mermaid and KaTeX.",
             "learn_group": "Learn",
             "learn_title": "Learn Markdown",
             "learn_lede": "26 levels, one way of writing in each: make your text draw the same as the goal and the level is done.",
@@ -225,8 +234,8 @@ UI = {
             "app_shot": "preview",
         },
         "word": {
-            "app_title": "Write it in MiaoYan",
-            "app_text": "MiaoYan is a Markdown notebook for Mac, iPhone and iPad that keeps every note as a plain .md file, and this page lays a note out with its preview stylesheets before it goes into Word.",
+            "app_title": "Export Word right from MiaoYan",
+            "app_text": "MiaoYan is a Markdown notebook for Mac, iPhone and iPad that keeps every note as a plain .md file, with native Word (.docx) export built into the Mac app using these same preview styles, formulas and diagrams.",
             "app_alt": "MiaoYan on a Mac, with the note list on the left and a note in its preview on the right",
             "app_shot": "preview",
         },
@@ -351,7 +360,7 @@ UI = {
             "copy": "Copy HTML",
             "download": "Download .html",
             "app_title": "Export HTML right from MiaoYan",
-            "app_text": "MiaoYan is a Markdown notebook for Mac, iPhone and iPad that exports notes to styled HTML, PDF and images in one click.",
+            "app_text": "MiaoYan is a Markdown notebook for Mac, iPhone and iPad that exports notes to styled HTML, Word (.docx), PDF and images in one click.",
             "app_alt": "MiaoYan on a Mac, with the note list on the left and a note in its preview on the right",
             "app_shot": "preview",
             "strings": {
@@ -480,7 +489,9 @@ UI = {
             "description": "妙言的免费在线工具，包含 Mermaid 与 Markmap 编辑器、Markdown 在线预览、表格生成器、Markdown 字数统计、Markdown 文本对比、LaTeX 公式编辑器、妙言 PPT、Markdown 转 PDF、公众号排版、转 HTML、转 Word、转长图、网页和 Word 转 Markdown、Roam / Notion 转标准 Markdown、中英文排版整理与 NetNewsWire 主题。",
             "ext_group": "浏览器扩展",
             "ext_title": "妙言 Markdown 预览（Chrome 扩展）",
-            "ext_lede": "在 Chrome、Edge、Arc 或 Brave 里直接把本地 .md 文件和在线 Markdown 原文渲染为妙言暖纸排版，内置 Mermaid、KaTeX 与 Markmap，完全离线运行。",
+            "ext_lede": "在 Chrome、Arc 或 Brave 里直接把本地 .md 文件和在线 Markdown 原文渲染为妙言暖纸排版，内置 Mermaid、KaTeX 与 Markmap，完全离线运行。",
+            "edge_title": "妙言 Markdown 预览（Edge 扩展）",
+            "edge_lede": "从 Microsoft Edge 外接程序商店安装，在 Edge 里离线渲染本地 .md 与 GitHub 原始 Markdown，自带妙言暖纸排版、目录、Mermaid 与 KaTeX。",
             "learn_group": "学习",
             "learn_title": "Markdown 闯关",
             "learn_lede": "26 关，每关学一种写法，让你写的和目标排出来一样就过关，做完常用的 Markdown 就都会了。",
@@ -648,8 +659,8 @@ UI = {
             "app_shot": "preview",
         },
         "word": {
-            "app_title": "在妙言里写",
-            "app_text": "妙言是 Mac、iPhone 和 iPad 上的 Markdown 笔记本，每篇笔记都是一个普通的 .md 文件，这个页面用它的预览样式排好版再放进 Word。",
+            "app_title": "在妙言里直接导出 Word",
+            "app_text": "妙言是 Mac、iPhone 和 iPad 上的 Markdown 笔记本，每篇笔记都是普通的 .md 文件，Mac 版内置原生导出 Word（.docx），直接沿用这套预览样式、公式与图表。",
             "app_alt": "Mac 上的妙言，左边是笔记列表，右边是一篇笔记的预览",
             "app_shot": "preview",
         },
@@ -774,7 +785,7 @@ UI = {
             "copy": "复制 HTML",
             "download": "下载 .html",
             "app_title": "在妙言里一键导出 HTML",
-            "app_text": "妙言是 Mac、iPhone 和 iPad 上的 Markdown 笔记本，写完笔记即可一键导出带排版样式的 HTML、PDF 或长图。",
+            "app_text": "妙言是 Mac、iPhone 和 iPad 上的 Markdown 笔记本，写完笔记即可一键导出带排版样式的 HTML、Word（.docx）、PDF 或长图。",
             "app_alt": "Mac 上的妙言，左边是笔记列表，右边是一篇笔记的预览",
             "app_shot": "preview",
             "strings": {
@@ -1169,7 +1180,7 @@ def tool_page(tool, lang, *, category, tool_html, data_id, data, script, before=
             "isAccessibleForFree": True,
             "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
             "author": AUTHOR,
-            "publisher": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": SITE + "/"},
+            "publisher": PUBLISHER,
         },
     ]
     if faqs:
@@ -2073,15 +2084,20 @@ def hub_page(tools, lang):
                      f'\n    <h2 class="blog-group-title" id="{group}-title">{esc(label)}</h2>'
                      f'\n    <ul class="blog-cards">{cards}</ul>\n  </section>')
     ext_url = "https://chromewebstore.google.com/detail/miaoyan-markdown-viewer-r/jfbhohfabjdpiinkigocnlgkhaopnaee"
-    ext_card = (
+    edge_url = "https://microsoftedge.microsoft.com/addons/detail/miaoyan-markdown-viewer-/bpglhpjabingekgeidcdngbadjlijnki"
+    ext_cards = (
         f'<li class="blog-card"><a href="{ext_url}" target="_blank" rel="noopener"><span class="blog-card-body">'
         f'<h3 class="blog-card-title">{esc(hub["ext_title"])}</h3>'
         f'<span class="blog-card-desc">{esc(hub["ext_lede"])}</span>'
         f"</span></a></li>"
+        f'<li class="blog-card"><a href="{edge_url}" target="_blank" rel="noopener"><span class="blog-card-body">'
+        f'<h3 class="blog-card-title">{esc(hub["edge_title"])}</h3>'
+        f'<span class="blog-card-desc">{esc(hub["edge_lede"])}</span>'
+        f"</span></a></li>"
     )
     sections += (f'\n  <section id="extension" class="blog-group" aria-labelledby="extension-title">'
                  f'\n    <h2 class="blog-group-title" id="extension-title">{esc(hub["ext_group"])}</h2>'
-                 f'\n    <ul class="blog-cards">{ext_card}</ul>\n  </section>')
+                 f'\n    <ul class="blog-cards">{ext_cards}</ul>\n  </section>')
     learn_card = (
         f'<li class="blog-card"><a href="{site.learn_path(lang)}"><span class="blog-card-body">'
         f'<h3 class="blog-card-title">{esc(hub["learn_title"])}</h3>'
@@ -2113,8 +2129,20 @@ def sitemap_block(tools):
     return "".join(f"\n  <url>\n    <loc>{loc}</loc>\n    <lastmod>{mod}</lastmod>\n  </url>" for loc, mod in rows) + "\n  "
 
 
-def llms_block(tools):
+def llms_block(tools, compact=True):
     lines = ["## Tools", ""]
+    if compact:
+        en_hub = UI["en"]["hub"]
+        zh_hub = UI["zh"]["hub"]
+        lines.append(
+            f"All {len(tools)} browser tools are free in English ([{en_hub['title']}]({SITE}{route('en')})) "
+            f"and Chinese ([{zh_hub['title']}]({SITE}{route('zh')})). "
+            f"See the [full bilingual tool index]({SITE}/llms-full.txt)."
+        )
+        lines.append("")
+        for t in tools:
+            lines.append(f"- [{t['en']['title']}]({SITE}{route('en', t['slug'])}): {t['en']['description']}")
+        return "\n" + "\n".join(lines) + "\n"
     for lang in LANGS:
         hub = UI[lang]["hub"]
         lines.append(f"- [{hub['title']}]({SITE}{route(lang)}): {hub['description']}")
@@ -2137,7 +2165,11 @@ def outputs(tools):
             files[output(lang, t["slug"])] = PAGES[t["slug"]](t, lang)
     if any(t["slug"] == "markdown-slides" for t in tools):
         files[ROOT / DECK] = deck_page()
-    for name, block in (("sitemap.xml", sitemap_block(tools)), ("llms.txt", llms_block(tools))):
+    for name, block in (
+        ("sitemap.xml", sitemap_block(tools)),
+        ("llms.txt", llms_block(tools, compact=True)),
+        ("llms-full.txt", llms_block(tools, compact=False)),
+    ):
         files[ROOT / name] = replace_block((ROOT / name).read_text(encoding="utf-8"), block, name)
     return files
 

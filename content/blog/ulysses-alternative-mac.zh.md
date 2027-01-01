@@ -55,7 +55,7 @@ find . -name '*.md' -exec sed -i '' -E \
   -e 's/\+\+([^+]+)\+\+/<!-- \1 -->/g' {} +
 ```
 
-用 TextBundle 导出的图文笔记，把里面的图片放进同级目录的 `i/` 文件夹，再把图片路径改成 `/i/文件名`，妙言在 Mac、iPhone 和 iPad 上都能找到。
+用 TextBundle 或 `.textpack` 导出的图文笔记，Mac 版妙言从 V4.19 起支持通过「文件 > 导入」直接导入 `.textbundle`、`.textpack` 和解压后的目录，自动把 `assets/` 图片收进 `i/` 并改写链接；如果要顺手清理从 Notion、Roam 或 Obsidian 导出的其他旧笔记，也可以用网页端的 [笔记转标准 Markdown 清理工具](/zh/tools/notes-to-markdown/)。
 
 ## 在妙言里打开同一份文件夹
 
@@ -67,7 +67,7 @@ find . -name '*.md' -exec sed -i '' -E \
 
 | 对比维度 | Ulysses | 妙言 |
 | --- | --- | --- |
-| 付费方式 | 按月或按年订阅，停订后只读 | Mac 版在 GitHub 以 MIT 开源免费；App Store 一次买断通用 Mac、iPhone、iPad |
+| 付费方式 | 按月（$5.99）或按年（$39.99）订阅，停订后只读 | Mac 版在 [GitHub](https://github.com/tw93/MiaoYan) 与 Homebrew 以 MIT 开源免费；[App Store](https://apps.apple.com/app/id6759252269) 免费阅读并试写 5 篇，¥88（$12.99）一次买断通用 Mac、iPhone、iPad |
 | 默认存储结构 | 自己的资料库，可以另加外部文件夹 | 访达或 iCloud 云盘里看得见的普通 `.md` 文件 |
 | 标记语言 | Markdown XL（`::`、`||`、`++`、`(img)`） | CommonMark + GFM + `==高亮==`、内联脚注、`[[双向链接]]` |
 | 公式与技术图表 | 公式用 `$$` 写 [LaTeX](https://help.ulysses.app/en_US/dive-into-editing/writing-equations)，帮助页没有图表语法 | 离线内置 KaTeX 0.16.47（含 `mhchem`）、Mermaid、Markmap、PlantUML |
@@ -82,7 +82,7 @@ find . -name '*.md' -exec sed -i '' -E \
 
 要是你手头在写几十万字的小说或非虚构书稿，每天都要把长章拆成小场景调顺序再粘起来通读，或者每周都要导出带封面的 ePub、直发 Ghost 和 WordPress，留在 Ulysses 更省事。反过来，如果你不想为了改自己的旧文稿年年续费，希望每篇笔记都是访达里干干净净的 `.md` 文件，平时还要画 Mermaid 图、用双链，换成纯文件会踏实很多。更多编辑器横向取舍见 [Mac 上怎么选 Markdown 编辑器](/zh/blog/markdown-editor-for-mac/)、[Mac 上的 Bear 替代品](/zh/blog/bear-alternative-mac/) 与 [本地优先的 Markdown 笔记怎么管](/zh/blog/local-first-markdown-notes/)。
 
-妙言在 [App Store](https://apps.apple.com/app/id6759252269) 一次购买覆盖 Mac、iPhone 和 iPad，Mac 版源码在 [GitHub](https://github.com/tw93/MiaoYan) 开源。
+妙言 Mac 版在 [GitHub](https://github.com/tw93/MiaoYan) 与 `brew install --cask miaoyan` 免费开源，[App Store](https://apps.apple.com/app/id6759252269) 版支持免费阅读并试写 5 篇，¥88（美区 $12.99）一次买断永久覆盖 Mac、iPhone 和 iPad，无订阅。
 
 ## 常见问题
 

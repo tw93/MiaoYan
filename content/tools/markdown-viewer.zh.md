@@ -12,9 +12,9 @@
 
 右边用的是妙言预览同一套样式表，代码高亮、公式和 Mermaid 也是 App 里那几份文件，所以字体、行距、表格和代码块都和笔记里看到的一样。不同的是这里用 markdown-it 解析 Markdown，App 里用的是 cmark-gfm，两者都遵循 CommonMark 和 GitHub 的表格、删除线、任务列表写法，只有很少见的写法结果会有差别。
 
-## Chrome 扩展
+## Chrome 与 Edge 扩展
 
-如果经常在浏览器里直接打开本地 `.md` 文件或 GitHub 原始 Markdown 链接，可以安装开源的 [妙言 Markdown 预览 Chrome 扩展](https://chromewebstore.google.com/detail/miaoyan-markdown-viewer-r/jfbhohfabjdpiinkigocnlgkhaopnaee)（Chrome、Edge、Arc、Brave 通用）。它不用拖拽粘贴，直接在标签页里按妙言暖纸或炭灰深色排版渲染，内置 Mermaid、KaTeX 与 Markmap，完全离线运行，也不申请 `<all_urls>` 权限。
+如果经常在浏览器里直接打开本地 `.md` 文件或 GitHub 原始 Markdown 链接，可以从 [Chrome 应用商店](https://chromewebstore.google.com/detail/miaoyan-markdown-viewer-r/jfbhohfabjdpiinkigocnlgkhaopnaee) 或 [Microsoft Edge 加载项](https://microsoftedge.microsoft.com/addons/detail/miaoyan-markdown-viewer-/bpglhpjabingekgeidcdngbadjlijnki) 安装开源的妙言 Markdown 预览扩展（Chrome、Edge、Arc、Brave 通用）。它不用拖拽粘贴，直接在标签页里按妙言暖纸或炭灰深色排版渲染，内置 Mermaid、KaTeX 与 Markmap，完全离线运行，也不申请 `<all_urls>` 权限。
 
 ## 常见问题
 

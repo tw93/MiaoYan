@@ -83,7 +83,7 @@ console.log("inner");
 
 预览里代码块没有复制按钮，选中文字照常复制即可。反过来，从网页复制带结构的 HTML 再粘贴进来，妙言会转成 Markdown，代码块会变成带语言类的围栏，代码里自带三个反引号时还会自动用更长的围栏。
 
-导出子菜单里有 HTML、图片、PDF 和 Word，还能把幻灯片导成 PDF，PDF 的细节见 [在 Mac 上把 Markdown 转成 PDF](/zh/blog/markdown-to-pdf-mac/)。导出的 HTML 文件会从妙言的 CDN 加载高亮和图表脚本，所以打开那个文件时，要联网才有颜色和图。
+导出子菜单里有 HTML、图片、PDF 和 Word，还能把幻灯片导成 PDF，PDF 的细节见 [在 Mac 上把 Markdown 转成 PDF](/zh/blog/markdown-to-pdf-mac/)。从 V4.19.0 起，导出的 HTML 会内联核心阅读样式以支持离线打开，代码高亮和图表脚本则仍按需从妙言的 CDN 加载。
 
 ## 容易出错的地方
 

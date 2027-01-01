@@ -69,8 +69,8 @@ qlmanage -p ~/path/to/note.md
 | 场景 | 推荐方式 |
 | --- | --- |
 | 在访达里快速翻看 `.md` 不想开软件 | 访达空格快速预览 |
-| 需要看 Mermaid、KaTeX 公式或保存自动刷新 | [Markdown 在线预览](/zh/tools/markdown-viewer/) 或 [Chrome 扩展](https://chromewebstore.google.com/detail/miaoyan-markdown-viewer-r/jfbhohfabjdpiinkigocnlgkhaopnaee) |
-| 需要编辑、搜索以及完整显示本地 `i/` 附图 | 妙言客户端（见 [本地优先的 Markdown 笔记](/zh/blog/local-first-markdown-notes/)） |
+| 需要看 Mermaid、KaTeX 公式或保存自动刷新 | [Markdown 在线预览](/zh/tools/markdown-viewer/) 或 [Chrome](https://chromewebstore.google.com/detail/miaoyan-markdown-viewer-r/jfbhohfabjdpiinkigocnlgkhaopnaee) / [Edge](https://microsoftedge.microsoft.com/addons/detail/miaoyan-markdown-viewer-/bpglhpjabingekgeidcdngbadjlijnki) 扩展 |
+| 需要编辑、搜索以及完整显示本地 `i/` 附图 | 妙言客户端（见 [Mac 上怎么选 Markdown 编辑器](/zh/blog/markdown-editor-for-mac/) 与 [本地优先的 Markdown 笔记](/zh/blog/local-first-markdown-notes/)） |
 
 ## 常见问题
 

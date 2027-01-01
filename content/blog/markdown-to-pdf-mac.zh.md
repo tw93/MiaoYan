@@ -6,7 +6,7 @@
 
 焦点在笔记列表上，而且没有开着幻灯片模式时，`Control + Shift + P` 导出 PDF，`Control + Shift + I` 导出图片，`Option + Control + Shift + P` 导出妙言 PPT PDF。幻灯片模式开着的时候这几个键会被忽略。
 
-PDF 和图片如果当时没开预览，会先打开预览，等一秒再导出，这次导出打开的预览，结束时再关掉。提示先显示带百分比的“正在导出”，成功是“已导出到下载文件夹”，失败是“导出失败”。文件名用笔记标题，标题里的 `/` 换成 `_`，再加 `.pdf`，标题如果还是一串 UUID，会变成“无标题”。下载目录里已有同名文件时，后面补 `_yyyy-MM-dd_HH-mm-ss`，写不进去就弹出存储面板。用预览打开这份 PDF，核对插入的标题、页脚的 `1 / N`，以及 h1 到 h3 的大纲，同一菜单里的图片写出的是同一份预览的 PNG。
+从 V4.19.0 起，PDF 导出可以直接在编辑状态下通过隐藏打印视图完成，不用先在屏幕上切出预览，同时支持 H1 到 H6 书签目录、跨页表格自动重复表头以及超宽 KaTeX 公式自适应缩放。提示先显示带百分比的“正在导出”，成功是“已导出到下载文件夹”，失败是“导出失败”。文件名用笔记标题，标题里的 `/` 换成 `_`，再加 `.pdf`，标题如果还是一串 UUID，会变成“无标题”。下载目录里已有同名文件时，后面补 `_yyyy-MM-dd_HH-mm-ss`，写不进去就弹出存储面板。用预览打开这份 PDF，核对插入的标题、页脚的 `1 / N` 和标题大纲，同一菜单里的图片会离屏分块导出 2 倍 Retina PNG。
 
 ## PDF 里有什么
 
@@ -60,7 +60,7 @@ pandoc note.md -o note.pdf --pdf-engine=weasyprint
 
 VS Code 里，yzane 的 Markdown PDF 扩展把 `markdown-pdf: Export (pdf)` 放在编辑器的右键菜单里，用 F1 打开的命令面板里也有这一项。打印经过本机的 Chrome、Edge、Chromium，或者扩展自己下载的 Chromium。公式用 KaTeX，不需要网络，Mermaid 围栏也包含在导出里，不过 Mermaid 脚本默认从 CDN 加载（`markdown-pdf.mermaidServer`），`markdown-pdf.displayHeaderFooter` 的默认值是 true。
 
-妙言没有“打印”命令，这条路要在另一个能打开笔记的应用里走。Apple 的 [Mac 使用手册](https://support.apple.com/guide/mac-help/save-a-document-as-a-pdf-on-mac-mchlp1531/mac)给的办法是，在能打印的文稿里从文件菜单选打印，再打开 PDF 弹出式菜单，选取保存为 PDF，纸张大小也在同一个打印对话框里定。妙言导出的 HTML 不适合拿到浏览器里打印，文件的 base URL 是 `https://cdn.miaoyan.app/Resources/DownView.bundle/`，样式和脚本要从这个 CDN 加载，需要联网，本地图片则已经嵌进文件里，照常显示。
+妙言没有“打印”命令，这条路要在另一个能打开笔记的应用里走。Apple 的 [Mac 使用手册](https://support.apple.com/guide/mac-help/save-a-document-as-a-pdf-on-mac-mchlp1531/mac)给的办法是，在能打印的文稿里从文件菜单选打印，再打开 PDF 弹出式菜单，选取保存为 PDF，纸张大小也在同一个打印对话框里定。如果把妙言导出的 HTML 拿到浏览器里打印，注意 V4.19.0 起核心阅读样式和本地图片虽然已经内联离线可用，但公式和图表脚本仍从 `https://cdn.miaoyan.app/Resources/DownView.bundle/` 加载，需要联网。
 
 ## 对不上的时候
 

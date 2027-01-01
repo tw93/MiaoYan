@@ -35,7 +35,7 @@
   {
    "slug": "markdown-viewer",
    "date": "2026-11-25",
-   "modified": "2026-12-09",
+   "modified": "2027-01-01",
    "en": {
     "title": "Markdown Viewer",
     "head_title": "Markdown Viewer Online: open .md files, save as PDF or HTML",
@@ -95,7 +95,8 @@
     "head_title": "网页转 Markdown：把网页、Word 和 Google 文档转成 Markdown",
     "lede": "粘贴网页、Word 或 Google 文档，或者打开一个 .docx，标题、列表、表格、链接和代码都会变成 Markdown。",
     "description": "免费的在线 HTML 转 Markdown 工具，把粘贴的网页、Word、Google 文档和 .docx、.html 文件在浏览器里转成 Markdown，规则和妙言 Mac 版粘贴时的转换一样，标题、列表、表格、链接和代码块连语言都保留。"
-   }
+   },
+   "modified": "2027-01-01"
   },
   {
    "slug": "markdown-to-word",
@@ -111,7 +112,8 @@
     "head_title": "Markdown 转 Word：在线把 Markdown 转成 .docx 文档",
     "lede": "写或粘贴 Markdown，下载一份 Word 文档，标题、列表、表格、代码和任务框都在，公式变成 Word 公式，Mermaid 图变成图片。",
     "description": "免费的 Markdown 转 Word 在线工具，在浏览器里生成 .docx，用妙言的预览样式排版，标题、多级列表、表格、代码块、复选框和链接都保留，公式转成可以编辑的 Word 公式，Mermaid 图表转成图片。"
-   }
+   },
+   "modified": "2027-01-01"
   },
   {
    "slug": "markdown-to-image",
@@ -127,7 +129,8 @@
     "head_title": "Markdown 转长图：在线把 Markdown 生成分享长图",
     "lede": "写或粘贴 Markdown，按妙言的预览样式存成一张长图，手机宽度或电脑宽度都行，代码、表格、公式和 Mermaid 图都画在里面。",
     "description": "免费的 Markdown 转长图在线工具，在浏览器里把 Markdown 生成一张 PNG 长图，用妙言的预览样式排版，可选手机或电脑宽度，标题、列表、表格、代码高亮、公式和 Mermaid 图表都保留，可以直接下载或复制去分享。"
-   }
+   },
+   "modified": "2027-01-01"
   },
   {
    "slug": "markdown-slides",
@@ -143,7 +146,8 @@
     "head_title": "妙言 PPT：Markdown 在线做幻灯片，全屏演示、存成 PDF",
     "lede": "用 Markdown 写幻灯片，一行 --- 分一页，右边实时画出妙言 PPT 模式的那套幻灯片，写好了直接全屏演示，或者存成 PDF。",
     "description": "免费的 Markdown 转 PPT 在线工具，--- 分页，代码可以逐行高亮，支持 LaTeX 公式、背景色和分步出现，能全屏演示、存成 PDF，用的是妙言 PPT 模式的浅色和深色主题。"
-   }
+   },
+   "modified": "2027-01-01"
   },
   {
    "slug": "netnewswire-theme",

@@ -101,7 +101,7 @@ fi
 
 Git and MiaoYan's built-in Version History (`⇧⌘H`) cover different time scales. While you write, MiaoYan saves snapshots automatically every five minutes of editing and on every note switch, keeping up to 20 versions per note under `~/Library/Application Support/com.tw93.miaoyan/Versions/` (capped at 200 MB across the library since V4.12.0). Each row shows `+N -M` line changes and highlights added lines green and rewritten lines yellow. Because snapshots live in Application Support outside your notes folder, they leave `git status` clean while rescuing paragraphs deleted ten minutes ago before any commit; see [Markdown note version history](/blog/markdown-note-version-history/).
 
-Git handles everything past 20 edits: permanent milestones, versioned `i/` diagrams, cross-note history searches, and off-site clones. When `git switch` or `git pull` adds, renames, or deletes `.md` files on disk, MiaoYan's file watcher updates the sidebar and note list immediately. MiaoYan is on the [App Store](https://apps.apple.com/app/id6759252269) for Mac, iPhone, and iPad, with the Mac source on [GitHub](https://github.com/tw93/MiaoYan).
+Git handles everything past 20 edits: permanent milestones, versioned `i/` diagrams, cross-note history searches, and off-site clones. When `git switch` or `git pull` adds, renames, or deletes `.md` files on disk, MiaoYan's file watcher updates the sidebar and note list immediately. To inspect line and word changes between two drafts in the browser without opening a terminal, paste them into [Markdown Diff](/tools/markdown-diff/). MiaoYan is on the [App Store](https://apps.apple.com/app/id6759252269) for Mac, iPhone, and iPad, with the Mac source on [GitHub](https://github.com/tw93/MiaoYan).
 
 ## FAQ
 

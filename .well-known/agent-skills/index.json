@@ -6,7 +6,7 @@
       "type": "skill-md",
       "description": "Use when a user asks an agent to create, edit, review, organize, or present Markdown notes for MiaoYan on macOS, iPhone, or iPad: wikilinks and backlinks, KaTeX math and mhchem chemistry, Mermaid/PlantUML/Markmap diagrams, local i/ and files/ attachments, Reveal.js PPT slides, and the local miao CLI. Skip for generic Markdown unrelated to MiaoYan.",
       "url": "/skills/miaoyan/SKILL.md",
-      "digest": "sha256:f8d67ce9caa689a2b2f33b62acea40c0ac0d5f818d2eee5256ae92bb6dc4291",
+      "digest": "sha256:4ef88b73e7300a9c2c119988990a15b2dc11fcf013e27e109223788e31c8568a",
       "license": "MIT",
       "homepage": "https://miaoyan.app",
       "repository": "https://github.com/tw93/MiaoYan",

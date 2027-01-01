@@ -59,7 +59,7 @@ On iPhone, pick the same cloud-drive folder in the system Files app. The README 
 - Keep one sync mechanism per folder.
 - Keep a second copy outside the sync tool, such as a Time Machine backup, because sync copies mistakes as faithfully as it copies work.
 
-For the bigger picture of why a plain folder is worth this trouble, read [Local-first Markdown notes](/blog/local-first-markdown-notes/). If you want to script against the synced folder, see [Markdown notes from the terminal](/blog/markdown-notes-from-terminal/).
+For the bigger picture of why a plain folder is worth this trouble, read [Local-first Markdown notes](/blog/local-first-markdown-notes/). When a sync conflict leaves two copies of a note, compare them side by side in the browser with [Markdown Diff](/tools/markdown-diff/) before merging. If you want to script against the synced folder, see [Markdown notes from the terminal](/blog/markdown-notes-from-terminal/).
 
 MiaoYan for Mac is open source on [GitHub](https://github.com/tw93/MiaoYan), and the [App Store](https://apps.apple.com/app/id6759252269) version covers Mac, iPhone and iPad with one purchase.
 

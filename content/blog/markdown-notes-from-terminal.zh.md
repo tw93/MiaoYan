@@ -1,4 +1,4 @@
-妙言自带一个叫 `miao` 的小命令行工具，可以在终端里列出、搜索、打印、打开和新建笔记，一共六个命令（`open`、`new`、`search`、`list`、`cat`、`update`），不能编辑已有笔记，不过笔记本来就是纯 Markdown 文件，脚本或者 AI 编码 Agent 可以直接改文件，妙言会从磁盘读到变化。
+妙言自带一个叫 `miao` 的小命令行工具，可以在终端里列出、搜索、查标签与待办、查反向链接、打印、打开和新建笔记，提供 `list`、`search`、`tags`、`todos`、`backlinks`、`cat`、`open`、`new` 和 `update` 命令（V4.19.0 起 `list`、`search`、`tags`、`todos` 支持 `--json` 输出），不直接编辑已有笔记，不过笔记本来就是纯 Markdown 文件，脚本或者 AI 编码 Agent 可以直接改文件，妙言会从磁盘读到变化。
 
 ## 安装和检查
 
@@ -15,19 +15,24 @@ curl -fsSL https://raw.githubusercontent.com/tw93/MiaoYan/main/scripts/install.s
 ## 各个命令
 
 ```bash
-miao list [folder]        # 顶层文件夹，或某个文件夹里的 Markdown 文件
-miao search <query>       # 在终端里搜索笔记
-miao cat <title|path>     # 打印笔记
-miao open <title|path>    # 在妙言里打开笔记或文件夹
-miao new <title> [text]   # 新建笔记
-miao update               # 更新 CLI
+miao list [folder] [--json]   # 顶层文件夹，或某个文件夹里的 Markdown 文件
+miao search <query> [--json]  # 搜索笔记（支持多词、#标签、todo:）
+miao tags [--json]            # 列出全库使用过的标签
+miao todos [--json]           # 列出全库未完成待办（- [ ]）
+miao backlinks <title>        # 查找指向 [[title]] 的反向链接
+miao cat <title|path>         # 打印笔记
+miao open <title|path>        # 在妙言里打开笔记或文件夹
+miao new <title> [text]       # 新建笔记
+miao update                   # 更新 CLI
 ```
 
-**`miao list`** 不带参数时，打印笔记库里含有 Markdown 笔记的顶层文件夹。`miao list Projects` 打印该文件夹下直接包含的 Markdown 文件，路径相对于笔记库根目录。放在笔记库根目录的笔记默认不显示，CLI 会提示用 `miao list .` 把它们列出来。
+**`miao list`** 不带参数时，打印笔记库里含有 Markdown 笔记的顶层文件夹。`miao list Projects` 打印该文件夹下直接包含的 Markdown 文件，路径相对于笔记库根目录。放在笔记库根目录的笔记默认不显示，CLI 会提示用 `miao list .` 把它们列出来。加上 `--json` 可输出结构化 JSON，方便脚本和 Agent 读取。
 
-**`miao search`** 以 `路径:行号:内容` 的形式打印匹配，路径相对于笔记库根目录。如果装了 ripgrep（`rg`）就用它做固定字符串匹配，查询里的特殊字符不会被当成正则，没有 ripgrep 则回退到 `grep`，`Trash` 文件夹里的文件会被排除。没有匹配时会向标准错误输出「No matches found」并以非零状态退出。
+**`miao search`** 以 `路径:行号:内容` 的形式打印匹配，路径相对于笔记库根目录，也可加 `--json` 输出结构化结果。从 V4.19.0 起支持多词检索以及 `#标签`、`todo:` 过滤，装了 ripgrep（`rg`）时优先调用它，没有则回退到 `grep`，`Trash` 文件夹里的文件会被排除。没有匹配时会向标准错误输出「No matches found」并以非零状态退出。
 
-**`miao cat`** 把整个文件连同 front matter 一起打印到标准输出，参数可以是路径、相对笔记库的路径或标题。标题按去掉 `.md` 的文件名匹配，完全一致的标题会解析到找到的第一个。
+**`miao tags`**、**`miao todos`** 和 **`miao backlinks <title>`**（V4.19.0 新增）分别用于列出全库标签、收集未勾选的 `- [ ]` 待办，以及找出包含 `[[title]]` 双链的来源笔记；`tags` 和 `todos` 同样支持 `--json`。
+
+**`miao cat`** 把整个文件连同 front matter 一起打印到标准输出，参数可以是路径、`文件夹/标题` 形式的相对路径或纯标题。标题按去掉 `.md` 的文件名匹配，完全一致的标题会解析到找到的第一个。
 
 **`miao open`** 在妙言里打开解析到的文件或文件夹。参数不是路径时，回退到 `miaoyan://goto/<标题>` 这个地址，wikilink 走的也是这条路（见 [Wikilink 与反向链接](/zh/blog/wikilinks-and-backlinks/)）。
 
@@ -90,10 +95,16 @@ miao open "$(miao search 'quarterly review' | head -1 | cut -d: -f1)"
 
 笔记库是个文件夹，能读文件的 Agent 本来就能读你的笔记。CLI 能帮上忙的有两处，`miao search` 和 `miao list` 让 Agent 不用遍历整棵目录树就能用很少的开销看清笔记库的结构，`miao open` 则把结果展示给你看。
 
-妙言还发布了一个 Agent skill，教 Agent 认识妙言的语法，包括按精确标题写的 wikilink、放在 `i/` 文件夹里以 `/i/<文件名>` 引用的本地图片、数学公式和图表围栏、PPT 的分页符，以及 CLI 命令。安装方式：
+妙言还发布了一个 Agent skill，教 Agent 认识妙言的语法，包括 `[[文件夹/标题#小节|别名]]` 双链、放在 `i/` 文件夹里以 `/i/<文件名>` 引用的本地图片、数学公式和图表围栏、PPT 的分页符，以及 CLI 命令（含 `--json`、`tags`、`todos` 和 `backlinks`）。安装方式：
 
 ```bash
 npx skills add tw93/MiaoYan/skills/miaoyan -g
+```
+
+在 Claude Code 里，也可以直接作为插件安装：
+
+```bash
+/plugin install miaoyan --marketplace tw93/MiaoYan
 ```
 
 这个 skill 要求 Agent 只用真实存在的命令，不要自己编出 `miao edit` 或 `miao append`，CLI 找不到笔记库时设置 `MIAOYAN_PATH`，并且不能猜私人文件夹的位置，也不能写到你批准的笔记库之外。

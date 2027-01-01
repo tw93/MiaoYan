@@ -59,7 +59,7 @@ iPhone 上用系统的“文件”App 选同一个网盘文件夹。README 写�
 - 一个文件夹只用一种同步机制。
 - 在同步工具之外再留一份副本，比如 Time Machine 备份，因为同步会把错误和成果一样忠实地复制过去。
 
-想知道纯文件夹为什么值得这些麻烦，看 [本地优先的 Markdown 笔记](/zh/blog/local-first-markdown-notes/)，想对同步后的文件夹写脚本，看 [在终端里使用 Markdown 笔记](/zh/blog/markdown-notes-from-terminal/)。
+想知道纯文件夹为什么值得这些麻烦，看 [本地优先的 Markdown 笔记](/zh/blog/local-first-markdown-notes/)；万一同步冲突留下两份副本，合并前可以放进浏览器端的 [Markdown 文本对比](/zh/tools/markdown-diff/) 左右核对差异；想对同步后的文件夹写脚本，看 [在终端里使用 Markdown 笔记](/zh/blog/markdown-notes-from-terminal/)。
 
 妙言 Mac 版在 [GitHub](https://github.com/tw93/MiaoYan) 开源，[App Store](https://apps.apple.com/app/id6759252269) 版本一次购买覆盖 Mac、iPhone 和 iPad。
 

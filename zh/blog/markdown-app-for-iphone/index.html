@@ -21,7 +21,7 @@
 <meta property="og:description" content="拆解 iOS 沙盒与 iCloud 占位文件机制，介绍妙言离线预下载、双击编辑与长图分享，并对比 iA Writer、Taio、Obsidian 与 Bear。">
 <meta property="og:image" content="https://miaoyan.app/img/blog/cards/markdown-app-for-iphone.webp">
 <meta property="article:published_time" content="2026-11-16">
-<meta property="article:modified_time" content="2026-12-25">
+<meta property="article:modified_time" content="2027-01-01">
 <meta property="article:section" content="笔记管理">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@HiTw93">
@@ -29,8 +29,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=e1c1a85d3fd1" crossorigin fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=74f7f4b99f59" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-regular.woff2?v=cdb48085efb1" crossorigin fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/miaoyan-serif-sc-semibold.woff2?v=34ea96e10841" crossorigin fetchpriority="high">
 <style id="site-css">
 /* MiaoYan site. Tokens and type follow mole.fit so the two read as one family;
    the accent is MiaoYan's own green and the footer its dark paper. */
@@ -113,28 +113,28 @@
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=e1c1a85d3fd1") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-regular.woff2?v=cdb48085efb1") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif SC";
-  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=74f7f4b99f59") format("woff2");
+  src: url("/fonts/miaoyan-serif-sc-semibold.woff2?v=34ea96e10841") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=f76c57a752d3") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-regular.woff2?v=49cf2325e548") format("woff2");
   font-weight: 400;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "MiaoYan Serif TC";
-  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=5766fe23fccf") format("woff2");
+  src: url("/fonts/miaoyan-serif-tc-semibold.woff2?v=1d9dbde7c7e2") format("woff2");
   font-weight: 500 700;
   font-display: block;
   unicode-range: U+201C-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
@@ -1507,7 +1507,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </style>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*/"},{"href_matches":"/*.html"}]},{"not":{"selector_matches":"[target=_blank], [download], [data-lang]"}}]},"eagerness":"moderate"}]}</script>
 <script id="prefetch-fallback">if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){var done={},timer;document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.target||a.hasAttribute('download')||a.hasAttribute('data-lang')||a.pathname===location.pathname||done[a.pathname]||!/\/$|\.html$/.test(a.pathname))return;clearTimeout(timer);timer=setTimeout(function(){done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.appendChild(l)},100)});document.addEventListener('pointerout',function(){clearTimeout(timer)})}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "iPhone 上的 Markdown 笔记应用怎么选", "item": "https://miaoyan.app/zh/blog/markdown-app-for-iphone/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/markdown-app-for-iphone/#article", "headline": "iPhone 上的 Markdown 笔记应用怎么选", "description": "拆解 iOS 沙盒与 iCloud 占位文件机制，介绍妙言离线预下载、双击编辑与长图分享，并对比 iA Writer、Taio、Obsidian 与 Bear。", "url": "https://miaoyan.app/zh/blog/markdown-app-for-iphone/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/markdown-app-for-iphone/", "datePublished": "2026-11-16", "dateModified": "2026-12-25", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/markdown-app-for-iphone.webp", "timeRequired": "PT10M", "articleSection": "笔记管理", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "妙言 iPhone 版需要按月或按年订阅吗？", "acceptedAnswer": {"@type": "Answer", "text": "不需要订阅。妙言在 App Store 免费下载，阅读、浏览和搜索都不限，可以先试写 5 篇，觉得合适再在应用里付费解锁一次，同一个 Apple 账户下的 iPhone、iPad 和 Mac 就都不限篇数了，iPhone 和 iPad 版要求 iOS 或 iPadOS 18 及以上。"}}, {"@type": "Question", "name": "手机上可以用坚果云、Dropbox 同步的文件夹或已有 Obsidian 库吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以在“设置 > 笔记库 > 选择文件夹”里直接指向这些目录；如果某个第三方网盘在 iOS“文件”App 里默认只给只读预览权限，需要先在那个网盘自己的 App 里把笔记目录设为“离线可用”，或者直接把笔记库放在系统原生的 iCloud 云盘下。"}}, {"@type": "Question", "name": "看一半或写一半被 iOS 后台杀掉进程会丢进度吗？", "acceptedAnswer": {"@type": "Answer", "text": "不会，应用切到非活动状态时会立刻把 800 毫秒防抖窗口内还没落盘的文字强制写入磁盘，同时记下当前阅读的笔记和具体行号，下次在 iPhone 上点开妙言会直接回到那一行接着读。"}}, {"@type": "Question", "name": "iPhone 上哪些图可以离线看？", "acceptedAnswer": {"@type": "Answer", "text": "iPhone 和 iPad 上的 Mermaid、Markmap、KaTeX 公式和代码高亮都在本机运行。PlantUML 会把图的源码发给公共 PlantUML 服务器渲染，需要联网。图里有不想发出设备的内容，可以用 Mermaid。"}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "妙言", "item": "https://miaoyan.app/zh/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://miaoyan.app/zh/blog/"}, {"@type": "ListItem", "position": 3, "name": "iPhone 上的 Markdown 笔记应用怎么选", "item": "https://miaoyan.app/zh/blog/markdown-app-for-iphone/"}]}, {"@type": "BlogPosting", "@id": "https://miaoyan.app/zh/blog/markdown-app-for-iphone/#article", "headline": "iPhone 上的 Markdown 笔记应用怎么选", "description": "拆解 iOS 沙盒与 iCloud 占位文件机制，介绍妙言离线预下载、双击编辑与长图分享，并对比 iA Writer、Taio、Obsidian 与 Bear。", "url": "https://miaoyan.app/zh/blog/markdown-app-for-iphone/", "mainEntityOfPage": "https://miaoyan.app/zh/blog/markdown-app-for-iphone/", "datePublished": "2026-11-16", "dateModified": "2027-01-01", "inLanguage": "zh-CN", "image": "https://miaoyan.app/img/blog/cards/markdown-app-for-iphone.webp", "timeRequired": "PT10M", "articleSection": "笔记管理", "author": {"@type": "Person", "name": "Tw93", "url": "https://tw93.fun/", "sameAs": ["https://github.com/tw93", "https://x.com/HiTw93"]}, "publisher": {"@type": "Organization", "@id": "https://miaoyan.app/#organization", "name": "MiaoYan", "url": "https://miaoyan.app/", "logo": {"@type": "ImageObject", "url": "https://miaoyan.app/assets/icon-180.png"}}, "isPartOf": {"@id": "https://miaoyan.app/zh/blog/#blog"}, "about": {"@type": "SoftwareApplication", "name": "MiaoYan", "url": "https://miaoyan.app/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "妙言 iPhone 版需要按月或按年订阅吗？", "acceptedAnswer": {"@type": "Answer", "text": "不需要订阅。妙言在 App Store 免费下载，阅读、浏览和搜索都不限，可以先试写 5 篇，觉得合适再在应用里付费解锁一次，同一个 Apple 账户下的 iPhone、iPad 和 Mac 就都不限篇数了，iPhone 和 iPad 版要求 iOS 或 iPadOS 18 及以上。"}}, {"@type": "Question", "name": "手机上可以用坚果云、Dropbox 同步的文件夹或已有 Obsidian 库吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以在“设置 > 笔记库 > 选择文件夹”里直接指向这些目录；如果某个第三方网盘在 iOS“文件”App 里默认只给只读预览权限，需要先在那个网盘自己的 App 里把笔记目录设为“离线可用”，或者直接把笔记库放在系统原生的 iCloud 云盘下。"}}, {"@type": "Question", "name": "看一半或写一半被 iOS 后台杀掉进程会丢进度吗？", "acceptedAnswer": {"@type": "Answer", "text": "不会，应用切到非活动状态时会立刻把 800 毫秒防抖窗口内还没落盘的文字强制写入磁盘，同时记下当前阅读的笔记和具体行号，下次在 iPhone 上点开妙言会直接回到那一行接着读。"}}, {"@type": "Question", "name": "iPhone 上哪些图可以离线看？", "acceptedAnswer": {"@type": "Answer", "text": "iPhone 和 iPad 上的 Mermaid、Markmap、KaTeX 公式和代码高亮都在本机运行。PlantUML 会把图的源码发给公共 PlantUML 服务器渲染，需要联网。图里有不想发出设备的内容，可以用 Mermaid。"}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -1602,7 +1602,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
 </tr>
 </tbody>
 </table>
-<p>平时重度依赖 Apple Watch 抬腕记备忘、习惯靠多级标签树归档就留着 Bear；非用 Dataview 等社区插件不可就选 Obsidian 移动端；喜欢在手机上折腾文本批处理脚本可以看 Taio；专注写英文长稿并直接推送到独立博客平台则适合 iA Writer。如果你想要的是一套和 Mac 完全共用的纯文本文件夹，在手机上打开像读纸书一样干净、双击就能改、改完随时切一张无落款卡片发出去，可以直接在 <a href="https://apps.apple.com/app/id6759252269" target="_blank" rel="noopener">App Store</a> 入手妙言，Mac 端的开源代码也随时可以在 <a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a> 查阅。</p>
+<p>平时重度依赖 Apple Watch 抬腕记备忘、习惯靠多级标签树归档就留着 Bear；非用 Dataview 等社区插件不可就选 Obsidian 移动端；喜欢在手机上折腾文本批处理脚本可以看 Taio；专注写英文长稿并直接推送到独立博客平台则适合 iA Writer。如果你想要的是一套和 Mac 完全共用的纯文本文件夹（桌面端选型见 <a href="/zh/blog/markdown-editor-for-mac/">Mac 上怎么选 Markdown 编辑器</a>），在手机上打开像读纸书一样干净、双击就能改、改完随时切一张无落款卡片发出去，可以直接在 <a href="https://apps.apple.com/app/id6759252269" target="_blank" rel="noopener">App Store</a> 入手妙言，Mac 端的开源代码也随时可以在 <a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a> 查阅；想先在浏览器里试一下手机宽度长图排版，可以直接打开 <a href="/zh/tools/markdown-to-image/">Markdown 转长图</a>。</p>
 <h2 id="常见问题">常见问题</h2>
 <h3 id="妙言-iphone-版需要按月或按年订阅吗">妙言 iPhone 版需要按月或按年订阅吗？</h3>
 <p>不需要订阅。妙言在 App Store 免费下载，阅读、浏览和搜索都不限，可以先试写 5 篇，觉得合适再在应用里付费解锁一次，同一个 Apple 账户下的 iPhone、iPad 和 Mac 就都不限篇数了，iPhone 和 iPad 版要求 iOS 或 iPadOS 18 及以上。</p>
@@ -1626,7 +1626,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
   </aside>
   <nav class="blog-related" aria-labelledby="blog-related-title">
     <h2 class="blog-related-title" id="blog-related-title">继续阅读</h2>
-    <ul class="blog-related-list"><li><a href="/zh/blog/local-first-markdown-notes/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">本地优先的 Markdown 笔记怎么管</span><span class="blog-related-meta">约 8 分钟</span></a></li><li><a href="/zh/blog/open-source-markdown-editor-mac/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">Mac 开源 Markdown 编辑器怎么选</span><span class="blog-related-meta">约 9 分钟</span></a></li><li><a href="/zh/blog/ia-writer-alternative-mac/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">Mac、iPhone 与 iPad 上的 iA Writer 替代品</span><span class="blog-related-meta">约 10 分钟</span></a></li></ul>
+    <ul class="blog-related-list"><li><a href="/zh/blog/local-first-markdown-notes/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">本地优先的 Markdown 笔记怎么管</span><span class="blog-related-meta">约 8 分钟</span></a></li><li><a href="/zh/blog/open-source-markdown-editor-mac/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">Mac 开源 Markdown 编辑器怎么选</span><span class="blog-related-meta">约 11 分钟</span></a></li><li><a href="/zh/blog/ia-writer-alternative-mac/"><span class="blog-related-cat">笔记管理</span><span class="blog-related-name">Mac、iPhone 与 iPad 上的 iA Writer 替代品</span><span class="blog-related-meta">约 10 分钟</span></a></li></ul>
   </nav>
 </main>
 </div>
@@ -1637,7 +1637,7 @@ html:is([lang="zh-CN"], [lang="zh-Hant"]) .blog-card-desc { color: var(--olive);
         <p class="foot-name">MiaoYan · <span class="cn" lang="zh-Hant">語</span></p>
         <p class="foot-about">轻灵的原生 Markdown 笔记本</p>
       </div>
-      <nav class="foot-cols" aria-label="页脚"><div class="foot-col"><p class="foot-col-title">产品</p><a href="https://apps.apple.com/cn/app/id6759252269" target="_blank" rel="noopener" data-store>App Store</a><a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a><a href="/zh/releases/">更新日志</a><a href="https://x.com/HiTw93" target="_blank" rel="noopener">X</a><a href="https://t.me/+9f9gf4ZrFSQ2OWVl" target="_blank" rel="noopener">Telegram</a></div><div class="foot-col"><p class="foot-col-title">帮助</p><a href="/zh/#faq">常见问题</a><a href="/zh/blog/">博客</a><a href="/zh/learn/">Markdown 闯关</a><a href="/privacy.html">隐私政策</a></div><div class="foot-col"><p class="foot-col-title">写作</p><a href="/zh/tools/mermaid-editor/">Mermaid 编辑器</a><a href="/zh/tools/markdown-table-generator/">表格生成器</a><a href="/zh/tools/markdown-viewer/">Markdown 预览</a><a href="/zh/tools/markmap-editor/">Markmap 思维导图</a><a href="/zh/tools/chinese-typography-cleaner/">中英文排版整理</a><a href="/zh/tools/markdown-word-counter/">Markdown 字数统计</a><a href="/zh/tools/markdown-diff/">文本对比</a><a href="/zh/tools/latex-equation-editor/">LaTeX 公式编辑</a></div><div class="foot-col"><p class="foot-col-title">转换</p><a href="/zh/tools/html-to-markdown/">网页转 Markdown</a><a href="/zh/tools/markdown-to-html/">Markdown 转 HTML</a><a href="/zh/tools/markdown-to-pdf/">Markdown 转 PDF</a><a href="/zh/tools/markdown-to-wechat/">公众号排版</a><a href="/zh/tools/markdown-to-word/">Markdown 转 Word</a><a href="/zh/tools/markdown-to-image/">Markdown 转长图</a><a href="/zh/tools/markdown-slides/">妙言 PPT</a><a href="/zh/tools/netnewswire-theme/">NetNewsWire 主题</a></div><div class="foot-col"><p class="foot-col-title">更多产品</p><a href="https://mole.fit/zh/" target="_blank" rel="noopener">Mole <span class="foot-cn" lang="zh-Hans">鼹</span></a><a href="https://yado.house/zh/" target="_blank" rel="noopener">Yado <span class="foot-cn" lang="zh-Hant">宿</span></a><a class="foot-new" href="https://clam.day/zh/" target="_blank" rel="noopener">Clam <span class="foot-cn" lang="zh-Hans">潮</span></a><a href="https://pake.run/zh" target="_blank" rel="noopener">Pake <span class="foot-cn" lang="zh-Hant">殼</span></a><a href="https://kaku.fun/zh" target="_blank" rel="noopener">Kaku <span class="foot-cn" lang="zh-Hant">書</span></a></div></nav>
+      <nav class="foot-cols" aria-label="页脚"><div class="foot-col"><p class="foot-col-title">产品</p><a href="https://apps.apple.com/cn/app/id6759252269" target="_blank" rel="noopener" data-store>App Store</a><a href="https://github.com/tw93/MiaoYan" target="_blank" rel="noopener">GitHub</a><a href="/zh/releases/">更新日志</a><a href="https://x.com/HiTw93" target="_blank" rel="noopener">X</a><a href="https://t.me/+9f9gf4ZrFSQ2OWVl" target="_blank" rel="noopener">Telegram</a></div><div class="foot-col"><p class="foot-col-title">帮助</p><a href="/zh/#faq">常见问题</a><a href="/zh/blog/">博客</a><a href="/zh/tools/">在线工具</a><a href="/zh/learn/">Markdown 闯关</a><a href="/privacy.html">隐私政策</a></div><div class="foot-col"><p class="foot-col-title">写作</p><a href="/zh/tools/mermaid-editor/">Mermaid 编辑器</a><a href="/zh/tools/markdown-table-generator/">表格生成器</a><a href="/zh/tools/markdown-viewer/">Markdown 预览</a><a href="/zh/tools/markmap-editor/">Markmap 思维导图</a><a href="/zh/tools/chinese-typography-cleaner/">中英文排版整理</a><a href="/zh/tools/markdown-word-counter/">Markdown 字数统计</a><a href="/zh/tools/markdown-diff/">文本对比</a><a href="/zh/tools/latex-equation-editor/">LaTeX 公式编辑</a></div><div class="foot-col"><p class="foot-col-title">转换</p><a href="/zh/tools/html-to-markdown/">网页转 Markdown</a><a href="/zh/tools/notes-to-markdown/">Roam / Notion 迁移</a><a href="/zh/tools/markdown-to-html/">Markdown 转 HTML</a><a href="/zh/tools/markdown-to-pdf/">Markdown 转 PDF</a><a href="/zh/tools/markdown-to-wechat/">公众号排版</a><a href="/zh/tools/markdown-to-word/">Markdown 转 Word</a><a href="/zh/tools/markdown-to-image/">Markdown 转长图</a><a href="/zh/tools/markdown-slides/">妙言 PPT</a><a href="/zh/tools/netnewswire-theme/">NetNewsWire 主题</a></div><div class="foot-col"><p class="foot-col-title">更多产品</p><a href="https://mole.fit/zh/" target="_blank" rel="noopener">Mole <span class="foot-cn" lang="zh-Hans">鼹</span></a><a href="https://yado.house/zh/" target="_blank" rel="noopener">Yado <span class="foot-cn" lang="zh-Hant">宿</span></a><a class="foot-new" href="https://clam.day/zh/" target="_blank" rel="noopener">Clam <span class="foot-cn" lang="zh-Hans">潮</span></a><a href="https://pake.run/zh" target="_blank" rel="noopener">Pake <span class="foot-cn" lang="zh-Hant">殼</span></a><a href="https://kaku.fun/zh" target="_blank" rel="noopener">Kaku <span class="foot-cn" lang="zh-Hant">書</span></a></div></nav>
     </div>
   </div>
 </footer>

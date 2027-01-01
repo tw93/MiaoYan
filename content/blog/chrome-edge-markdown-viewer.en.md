@@ -4,7 +4,7 @@ Opening a local `.md` file or a raw GitHub Markdown URL in Chrome or Edge normal
 
 Many browser Markdown viewers ask for broad `<all_urls>` permission, which lets an extension read every website you visit. When picking one, check its `manifest.json` scope first.
 
-The open-source [MiaoYan Markdown Viewer extension](https://chromewebstore.google.com/detail/miaoyan-markdown-viewer-r/jfbhohfabjdpiinkigocnlgkhaopnaee) (MIT, [source on GitHub](https://github.com/tw93/miaoyan-chrome)) restricts its `host_permissions` and `content_scripts` strictly to Markdown file patterns:
+The open-source MiaoYan Markdown Viewer extension (MIT, [Chrome Web Store](https://chromewebstore.google.com/detail/miaoyan-markdown-viewer-r/jfbhohfabjdpiinkigocnlgkhaopnaee), [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/miaoyan-markdown-viewer-/bpglhpjabingekgeidcdngbadjlijnki), [source on GitHub](https://github.com/tw93/miaoyan-chrome)) restricts its `host_permissions` and `content_scripts` strictly to Markdown file patterns:
 
 - `file://*/*.md`, `.markdown`, `.mdown`, `.mkd`
 - `http://` and `https://` URLs ending in those same extensions (including query strings such as raw GitHub URLs)
@@ -27,7 +27,7 @@ Because Mermaid, KaTeX and Markmap load on demand, plain text notes open instant
 
 ## How to enable local `file://` Markdown previews
 
-Chrome, Edge, Arc and Brave block extensions from reading local files by default. After installing from the Chrome Web Store:
+Chrome, Edge, Arc and Brave block extensions from reading local files by default. After installing from the [Chrome Web Store](https://chromewebstore.google.com/detail/miaoyan-markdown-viewer-r/jfbhohfabjdpiinkigocnlgkhaopnaee) or [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/miaoyan-markdown-viewer-/bpglhpjabingekgeidcdngbadjlijnki):
 
 1. Open `chrome://extensions` (or `edge://extensions` in Edge).
 2. Find **MiaoYan Markdown Viewer** and click **Details**.

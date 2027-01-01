@@ -24,4 +24,4 @@ Markdown 里只能放图片的地址，所以 Word 里插入的图片、截图�
 
 ### 转出来的 Markdown 怎么用？
 
-复制以后贴进妙言、GitHub、Obsidian 这类支持 Markdown 的地方就行，也可以下载成 .md 文件，文件名取自打开的文件或者第一个标题，想先看看排出来的样子，可以贴到 [Markdown 在线预览](/zh/tools/markdown-viewer/)里。
+复制以后贴进妙言、GitHub、Obsidian 这类支持 Markdown 的地方就行，也可以下载成 .md 文件，文件名取自打开的文件或者第一个标题，想先看看排出来的样子，可以贴到 [Markdown 在线预览](/zh/tools/markdown-viewer/)里。更多 Google 文档与批量迁移做法，见 [Google 文档、Word 与网页转 Markdown](/zh/blog/word-and-html-to-markdown/) 和 [把 Notion、印象笔记迁移到 Markdown](/zh/blog/migrate-notes-to-markdown/)。
