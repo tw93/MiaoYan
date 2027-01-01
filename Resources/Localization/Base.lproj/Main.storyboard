@@ -23,12 +23,6 @@
                                                 <action selector="showAboutWindow:" target="Voe-Tx-rLC" id="PR0-oC-n1f"/>
                                             </connections>
                                         </menuItem>
-                                        <menuItem title="Open Source Licenses" id="oSL-mN-iTm">
-                                            <modifierMask key="keyEquivalentModifierMask"/>
-                                            <connections>
-                                                <action selector="showOpenSourceLicenses:" target="Voe-Tx-rLC" id="oSL-aC-tIn"/>
-                                            </connections>
-                                        </menuItem>
                                         <menuItem title="Check for Updates…" id="BWp-m7-ySj">
                                             <modifierMask key="keyEquivalentModifierMask"/>
                                             <connections>
@@ -66,15 +60,6 @@
                                             </connections>
                                         </menuItem>
                                         <menuItem isSeparatorItem="YES" id="mP6-CN-t7D"/>
-                                        <menuItem title="Clean Unused Attachments" identifier="cleanAttachmentsMenu" id="G9H-Lg-TXE">
-                                            <string key="keyEquivalent" base64-UTF8="YES">
-CA
-</string>
-                                            <modifierMask key="keyEquivalentModifierMask" shift="YES" option="YES" command="YES"/>
-                                            <connections>
-                                                <action selector="cleanUnusedAttachments:" target="L4m-js-agn" id="d27-Z5-1ap"/>
-                                            </connections>
-                                        </menuItem>
                                         <menuItem title="Quit MiaoYan" keyEquivalent="q" id="4sb-4s-VLi">
                                             <connections>
                                                 <action selector="quiteApp:" target="Voe-Tx-rLC" id="3eE-cX-iqp"/>
@@ -180,6 +165,15 @@ CA
                                         <menuItem title="Move" identifier="fileMenu.move" id="CvG-Kp-kdK">
                                             <modifierMask key="keyEquivalentModifierMask"/>
                                             <menu key="submenu" title="Move" id="Mov-Mn-Sub"/>
+                                        </menuItem>
+                                        <menuItem title="Clean Unused Attachments" identifier="cleanAttachmentsMenu" id="G9H-Lg-TXE">
+                                            <string key="keyEquivalent" base64-UTF8="YES">
+CA
+</string>
+                                            <modifierMask key="keyEquivalentModifierMask" shift="YES" option="YES" command="YES"/>
+                                            <connections>
+                                                <action selector="cleanUnusedAttachments:" target="L4m-js-agn" id="d27-Z5-1ap"/>
+                                            </connections>
                                         </menuItem>
                                         <menuItem title="Close" keyEquivalent="w" id="kIy-TN-XMS">
                                             <connections>

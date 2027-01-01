@@ -12,32 +12,39 @@ class AboutViewController: NSViewController {
             versionLabel.stringValue = "\(I18n.str("Version")) \(ver)"
             versionLabel.isSelectable = true
         }
-        addMobileAppLink()
+        addLinks()
     }
 
-    /// One quiet line under the copyright, opening the iPhone and iPad app's
-    /// App Store page. The storyboard view is 175pt tall; the line adds its
-    /// own height below.
-    private func addMobileAppLink() {
+    private func addLinks() {
         guard let copyright = view.subviews.compactMap({ $0 as? NSTextField }).min(by: { $0.frame.minY < $1.frame.minY }) else { return }
-        let link = NSButton(title: I18n.str("MiaoYan for iPhone and iPad"), target: NSApp.delegate, action: #selector(AppDelegate.openMobileApp(_:)))
-        link.isBordered = false
-        link.focusRingType = .none
-        link.font = NSFont.systemFont(ofSize: NSFont.systemFontSize)
-        link.contentTintColor = Theme.brand
-        link.attributedTitle = NSAttributedString(
-            string: link.title, attributes: [.foregroundColor: Theme.brand, .font: NSFont.systemFont(ofSize: NSFont.systemFontSize)])
-        link.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(link)
+        let mobile = link("MiaoYan for iPhone and iPad", action: #selector(AppDelegate.openMobileApp(_:)))
+        let licenses = link("Open Source Licenses", action: #selector(AppDelegate.showOpenSourceLicenses(_:)))
+        let links = NSStackView(views: [mobile, licenses])
+        links.spacing = 16
+        // Keep the storyboard width, even when both titles are long in translation.
+        if links.fittingSize.width > view.bounds.width - 32 {
+            links.orientation = .vertical
+            links.alignment = .centerX
+            links.spacing = 4
+        }
+        links.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(links)
         NSLayoutConstraint.activate([
-            link.topAnchor.constraint(equalTo: copyright.bottomAnchor, constant: 6),
-            link.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            links.topAnchor.constraint(equalTo: copyright.bottomAnchor, constant: 6),
+            links.centerXAnchor.constraint(equalTo: view.centerXAnchor),
         ])
-        mobileLink = link
-        preferredContentSize = NSSize(width: 300, height: 175 + 26)
+        preferredContentSize = NSSize(width: view.bounds.width, height: view.bounds.height + 10 + links.fittingSize.height)
     }
 
-    private var mobileLink: NSButton?
+    private func link(_ title: String, action: Selector) -> NSButton {
+        let button = NSButton(title: I18n.str(title), target: NSApp.delegate, action: action)
+        button.isBordered = false
+        button.focusRingType = .none
+        button.attributedTitle = NSAttributedString(
+            string: button.title, attributes: [.foregroundColor: Theme.brand, .font: NSFont.systemFont(ofSize: NSFont.systemFontSize)])
+        return button
+    }
+
     private var appearanceObservation: NSKeyValueObservation?
 
     override func viewDidAppear() {

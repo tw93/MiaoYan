@@ -1,4 +1,4 @@
-"""THIRD-PARTY-NOTICES.md is what MiaoYan > Open Source Licenses shows, and what the bundled licenses ask the app
+"""THIRD-PARTY-NOTICES.md is what About MiaoYan > Open Source Licenses shows, and what the bundled licenses ask the app
 to carry. These gates fail when a vendored preview file or a Swift package is added or bumped without its entry.
 
     python3 -m unittest discover -s scripts -p 'test_*.py'

@@ -451,9 +451,6 @@
 /* Class = "NSMenuItem"; title = "/markmap - Mind Map"; ObjectID = "nCA-V8-jEl"; */
 "nCA-V8-jEl.title" = "/markmap - 마인드맵";
 
-/* Class = "NSMenuItem"; title = "Open Source Licenses"; ObjectID = "oSL-mN-iTm"; */
-"oSL-mN-iTm.title" = "오픈 소스 라이선스";
-
 /* Class = "NSMenuItem"; title = "Format"; ObjectID = "pEY-cr-bnn"; */
 "pEY-cr-bnn.title" = "포맷";
 

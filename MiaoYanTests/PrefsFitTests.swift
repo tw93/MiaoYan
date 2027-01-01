@@ -53,6 +53,26 @@ final class PrefsFitTests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testAboutLinksFitAndReachTheirActionsInEveryLanguage() throws {
+        let storyboard = NSStoryboard(name: "Main", bundle: nil)
+        defer { I18n.overrideBundle = nil }
+        for language in ["zh-Hans", "en", "ja", "zh-Hant", "es", "de", "fr", "ko"] {
+            I18n.overrideBundle = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj").flatMap(Bundle.init(path:)))
+            let controller = try XCTUnwrap(storyboard.instantiateController(withIdentifier: "About") as? AboutWindowController)
+            let view = try XCTUnwrap(controller.window?.contentView)
+            view.layoutSubtreeIfNeeded()
+            let buttons = Self.buttons(in: view)
+            XCTAssertEqual(buttons.map(\.action), [#selector(AppDelegate.openMobileApp(_:)), #selector(AppDelegate.showOpenSourceLicenses(_:))])
+            for button in buttons {
+                XCTAssertTrue(button.target === NSApp.delegate)
+                let frame = button.convert(button.bounds, to: view)
+                XCTAssertTrue(view.bounds.contains(frame), "\(language): \(frame) in \(view.bounds)")
+                XCTAssertGreaterThanOrEqual(frame.width + 0.5, button.intrinsicContentSize.width, language)
+            }
+        }
+    }
+
     /// The iPhone and iPad app is offered in Settings beside the note
     /// location, where people decide where their notes live, and its button
     /// opens the App Store page; nothing else in the app brings it up unasked.

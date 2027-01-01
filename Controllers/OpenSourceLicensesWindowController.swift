@@ -1,6 +1,6 @@
 import AppKit
 
-/// MiaoYan > Open Source Licenses: the bundled `THIRD-PARTY-NOTICES.md`, read
+/// About MiaoYan > Open Source Licenses: the bundled `THIRD-PARTY-NOTICES.md`, read
 /// only and selectable, so the notices the licenses ask for ship inside the app.
 @MainActor
 final class OpenSourceLicensesWindowController: NSWindowController, NSWindowDelegate {

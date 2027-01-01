@@ -39,8 +39,8 @@ they are documented in a separate manifest:
 
 ## Open Source Licenses
 
-`THIRD-PARTY-NOTICES.md` is bundled into the app and shown at MiaoYan > Open
-Source Licenses. Adding, removing or bumping a Swift package or a vendored
+`THIRD-PARTY-NOTICES.md` is bundled into the app and shown in About MiaoYan
+under Open Source Licenses. Adding, removing or bumping a Swift package or a vendored
 preview file updates its entry there in the same commit, including copyright
 lines and any library the file bundles (Mermaid carries DOMPurify and, in its
 ELK layout, elkjs under EPL-2.0); `scripts/test_notices.py` fails when a

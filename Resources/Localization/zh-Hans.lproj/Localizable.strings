@@ -361,7 +361,7 @@
 "View in App Store" = "在 App Store 查看";
 "Opened Files" = "临时打开";
 
-/* Window title of MiaoYan > Open Source Licenses */
+/* About link and window title for Open Source Licenses */
 "Open Source Licenses" = "开源许可";
 
 "Allow MiaoYan to read this folder to show the note's images" = "允许妙言读取这个文件夹，笔记里的图片才能显示";

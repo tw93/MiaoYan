@@ -834,17 +834,13 @@ class ViewController:
         let canUseMenu = UserDefaultsManagement.canUseMenu
         if let title = menuItem.menu?.identifier?.rawValue {
             switch title {
-            case "miaoyanMenu":
-                if menuItem.identifier?.rawValue == "cleanAttachmentsMenu" {
-                    return canUseMenu
-                }
             case "fileMenu":
                 if menuItem.action == #selector(closeSingleMode(_:))
                     || menuItem.identifier?.rawValue == "fileMenu.closeSingleMode"
                 {
                     return canUseMenu && UserDefaultsManagement.isSingleMode
                 }
-                if ["fileMenu.new", "fileMenu.searchAndCreate", "fileMenu.quickOpen", "fileMenu.open", "fileMenu.openRecent", "fileMenu.import"].contains(menuItem.identifier?.rawValue) {
+                if ["fileMenu.new", "fileMenu.searchAndCreate", "fileMenu.quickOpen", "fileMenu.open", "fileMenu.openRecent", "fileMenu.import", "cleanAttachmentsMenu"].contains(menuItem.identifier?.rawValue) {
                     return canUseMenu
                 }
                 if notesTableView.selectedRow == -1 {
