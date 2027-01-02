@@ -2059,13 +2059,22 @@ function buildStore(state) {
 // carries a third element, 1, when it is not whole: a currency with no rate
 // yet, or a day before `through` whose report this store never got (a failed
 // fetch), which this page also shows as not reported rather than as no sales.
+// `netDays` is what Apple pays out for the same days, its commission and tax
+// taken and refunds netted, so Mole's net income reads like its own products'.
 function salesFeed(state) {
   const convert = converter(state.fx, 'USD');
   const days = {};
   const freeDays = {};
-  for (const [date, type, units, , , price, cur, , , promo] of state.sales.rows) {
-    if (units <= 0) continue;
+  const netDays = {};
+  for (const [date, type, units, proceeds, proceedsCur, price, cur, , , promo] of state.sales.rows) {
+    if (!units) continue;
     const kind = kindOf(type, price);
+    if (kind === 'sale') {
+      const net = convert(proceeds, proceedsCur);
+      netDays[date] = (netDays[date] || 0) + (net || 0) * units * 100;
+      if (net === null) (days[date] ||= [0, 0])[2] = 1;
+    }
+    if (units < 0) continue;
     if (kind === 'free' && !String(promo || '').trim()) {
       freeDays[date] = (freeDays[date] || 0) + units;
       continue;
@@ -2091,6 +2100,7 @@ function salesFeed(state) {
     generatedAt: state.syncedAt || null,
     through,
     days,
+    netDays: Object.fromEntries(Object.entries(netDays).map(([date, cents]) => [date, Math.round(cents)])),
     ...(Object.keys(freeDays).length ? { freeDays } : {}),
   };
 }

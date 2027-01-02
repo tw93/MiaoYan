@@ -544,6 +544,8 @@ eq(JSON.stringify(q('/payroom', 'miaoyan_payroom_view=bogus%7CEUR').view), JSON.
   const feed = lib.salesFeed(st);
   eq(feed.days, { '2026-11-09': [2, 2514], '2026-11-10': [1, 1257] }, 'paid units and buyer-paid USD cents per Apple day, refunds, free and redownloads left out');
   const pageView = lib.buildView(st, { range: 'all', today: '2026-11-12', currency: 'USD' });
+  eq(feed.netDays, { '2026-11-09': 1098, '2026-11-10': 1098 }, 'what Apple pays out per day, a refund taken off the day it was reported');
+  eq(Math.round(pageView.totals.proceeds * 100), 2197, 'the page\'s own proceeds, within a cent of the two days');
   eq([Object.values(feed.days).reduce((a, d) => a + d[0], 0), Math.round(pageView.totals.gross * 100)], [pageView.totals.sold, Object.values(feed.days).reduce((a, d) => a + d[1], 0)], 'the same units and gross as the page');
   eq([feed.through, feed.timeZone, feed.generatedAt], ['2026-11-10', 'America/Los_Angeles', '2026-11-12T10:17:00.000Z'], 'through is the last day Apple reported, not a 404 day');
   const gap = structuredClone(st);
@@ -555,6 +557,9 @@ eq(JSON.stringify(q('/payroom', 'miaoyan_payroom_view=bogus%7CEUR').view), JSON.
   const gapFeed = lib.salesFeed(gap);
   eq(gapFeed.days['2026-11-09'][2], 1, 'a day before through whose report never came is marked incomplete, not counted as whole');
   eq(gapFeed.days['2026-11-07'][2], 1, 'a currency with no rate marks its day incomplete');
+  const noNet = structuredClone(st);
+  noNet.sales.rows[0][4] = 'XXX';
+  eq(lib.salesFeed(noNet).days['2026-11-09'][2], 1, 'proceeds in a currency with no rate mark the day too');
   eq([gapFeed.days['2026-11-08'].length, gapFeed.days['2026-11-10'].length], [2, 2], 'whole days carry no mark');
 
   const ask = (headers) => new Promise((resolve) => {
